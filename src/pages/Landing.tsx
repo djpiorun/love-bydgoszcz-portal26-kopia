@@ -18,6 +18,7 @@ import {
   TrendingUp,
   ChevronRight,
   Flame,
+  Map as MapIcon,
 } from "lucide-react";
 
 function HeroSection() {
@@ -119,6 +120,57 @@ function NaTopieSection() {
   );
 }
 
+function MapSection() {
+  return (
+    <section className="py-16 bg-background">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
+          className="flex items-center gap-3 mb-8"
+        >
+          <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center">
+            <MapIcon className="w-5 h-5 text-emerald-600" />
+          </div>
+          <div>
+            <h2 className="text-2xl font-bold">Mapa Wydarzeń</h2>
+            <p className="text-sm text-muted-foreground">Odkryj co dzieje się w Twojej okolicy</p>
+          </div>
+        </motion.div>
+        
+        <motion.div
+          initial={{ opacity: 0, scale: 0.98 }}
+          whileInView={{ opacity: 1, scale: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
+          className="w-full h-[400px] rounded-2xl overflow-hidden border border-border shadow-sm relative bg-muted"
+        >
+          <iframe
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d76684.18181115386!2d17.92751145!3d53.1234804!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47031386764ee6f3%3A0x49b6711617220f8c!2sBydgoszcz!5e0!3m2!1sen!2spl!4v1710000000000!5m2!1sen!2spl"
+            width="100%"
+            height="100%"
+            style={{ border: 0 }}
+            allowFullScreen={false}
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            className="absolute inset-0"
+          ></iframe>
+          
+          {/* Overlay for interactivity hint */}
+          <div className="absolute bottom-4 left-4 right-4 flex justify-center pointer-events-none">
+            <div className="bg-background/90 backdrop-blur-sm px-4 py-2 rounded-full shadow-lg border border-border text-sm font-medium flex items-center gap-2 pointer-events-auto">
+              <MapIcon className="w-4 h-4 text-primary" />
+              Przeglądaj interaktywną mapę
+            </div>
+          </div>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
 function EventsSection() {
   const events = useQuery(api.events.getUpcoming, { limit: 6 });
 
@@ -141,7 +193,37 @@ function EventsSection() {
               <p className="text-sm text-muted-foreground">Co dzieje się w Bydgoszczy</p>
             </div>
           </div>
+          <div className="hidden sm:flex items-center gap-2">
+            {["Wszystkie", "Dziś", "Weekend", "Darmowe"].map((filter, i) => (
+              <button
+                key={filter}
+                className={`px-4 py-1.5 rounded-full text-sm font-medium transition-colors ${
+                  i === 0 
+                    ? "bg-primary text-primary-foreground" 
+                    : "bg-background border border-border hover:bg-muted text-foreground"
+                }`}
+              >
+                {filter}
+              </button>
+            ))}
+          </div>
         </motion.div>
+        
+        {/* Mobile filters */}
+        <div className="flex sm:hidden overflow-x-auto pb-4 mb-4 gap-2 snap-x [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+          {["Wszystkie", "Dziś", "Weekend", "Darmowe"].map((filter, i) => (
+            <button
+              key={filter}
+              className={`px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap snap-start transition-colors ${
+                i === 0 
+                  ? "bg-primary text-primary-foreground" 
+                  : "bg-background border border-border hover:bg-muted text-foreground"
+              }`}
+            >
+              {filter}
+            </button>
+          ))}
+        </div>
 
         {!events ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -252,6 +334,8 @@ export default function Landing() {
       </div>
 
       <EventsSection />
+      
+      <MapSection />
 
       {/* Category Sections */}
       {categorySections.map((section) => (

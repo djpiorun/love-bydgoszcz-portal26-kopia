@@ -51,9 +51,11 @@ export default function CategorySection({ id, title, category, description, icon
             <p>Brak artykułów w tej kategorii.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             {articles.map((article, i) => (
-              <ArticleCard key={article._id} article={article} featured index={i} />
+              <div key={article._id} className={i === 0 ? "md:col-span-2 lg:col-span-2" : ""}>
+                <ArticleCard article={article} featured index={i} />
+              </div>
             ))}
           </div>
         )}

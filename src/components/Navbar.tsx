@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, Heart } from "lucide-react";
+import { Menu, X, Heart, Search, User, Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Link } from "react-router";
 
 const navLinks = [
   { label: "Miasto", href: "#miasto" },
@@ -63,15 +65,44 @@ export default function Navbar() {
             ))}
           </nav>
 
+          {/* Actions */}
+          <div className="hidden md:flex items-center gap-2">
+            <div className="relative group">
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors" />
+              <Input 
+                type="search" 
+                placeholder="Szukaj..." 
+                className="w-40 focus:w-60 transition-all duration-300 pl-9 h-9 bg-muted/50 border-transparent focus:bg-background"
+              />
+            </div>
+            <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-primary">
+              <Bell className="w-4 h-4" />
+            </Button>
+            <Link to="/auth">
+              <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-primary">
+                <User className="w-4 h-4" />
+              </Button>
+            </Link>
+          </div>
+
           {/* Mobile Menu Button */}
-          <Button
-            variant="ghost"
-            size="icon"
-            className="md:hidden"
-            onClick={() => setIsOpen(!isOpen)}
-          >
-            {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </Button>
+          <div className="flex items-center gap-1 md:hidden">
+            <Button variant="ghost" size="icon" className="text-muted-foreground">
+              <Search className="w-5 h-5" />
+            </Button>
+            <Link to="/auth">
+              <Button variant="ghost" size="icon" className="text-muted-foreground">
+                <User className="w-5 h-5" />
+              </Button>
+            </Link>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setIsOpen(!isOpen)}
+            >
+              {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </Button>
+          </div>
         </div>
       </div>
 

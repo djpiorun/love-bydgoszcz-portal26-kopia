@@ -1,6 +1,8 @@
 import { motion } from "framer-motion";
-import { Calendar, User, Tag } from "lucide-react";
+import { Calendar, User, Tag, Heart } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
 
 const categoryLabels: Record<string, string> = {
   miasto: "Miasto",
@@ -42,6 +44,8 @@ function formatDate(ts: number) {
 }
 
 export default function ArticleCard({ article, featured = false, index = 0 }: ArticleCardProps) {
+  const [isFavorite, setIsFavorite] = useState(false);
+
   if (featured) {
     return (
       <motion.article
@@ -51,7 +55,7 @@ export default function ArticleCard({ article, featured = false, index = 0 }: Ar
         className="group relative overflow-hidden rounded-2xl bg-card border border-border shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer"
       >
         {article.imageUrl && (
-          <div className="relative h-56 overflow-hidden">
+          <div className="relative h-64 overflow-hidden">
             <img
               src={article.imageUrl}
               alt={article.title}
@@ -59,10 +63,21 @@ export default function ArticleCard({ article, featured = false, index = 0 }: Ar
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
             <div className="absolute bottom-3 left-3">
-              <span className={`text-xs font-semibold px-2 py-1 rounded-full ${categoryColors[article.category]}`}>
+              <span className={`text-xs font-semibold px-2 py-1 rounded-full ${categoryColors[article.category]} shadow-md`}>
                 {categoryLabels[article.category]}
               </span>
             </div>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="absolute top-3 right-3 bg-white/20 hover:bg-white/40 backdrop-blur-md rounded-full text-white opacity-0 group-hover:opacity-100 transition-opacity"
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsFavorite(!isFavorite);
+              }}
+            >
+              <Heart className={`w-4 h-4 ${isFavorite ? "fill-red-500 text-red-500" : ""}`} />
+            </Button>
           </div>
         )}
         <div className="p-4">

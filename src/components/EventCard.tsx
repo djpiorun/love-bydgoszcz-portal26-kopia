@@ -1,6 +1,8 @@
 import { motion } from "framer-motion";
-import { Calendar, MapPin, Ticket, Clock } from "lucide-react";
+import { Calendar, MapPin, Ticket, Clock, Heart } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
 
 const categoryColors: Record<string, string> = {
   miasto: "bg-blue-100 text-blue-700 border-blue-200",
@@ -43,6 +45,7 @@ function formatEventDate(ts: number) {
 }
 
 export default function EventCard({ event, index = 0 }: EventCardProps) {
+  const [isFavorite, setIsFavorite] = useState(false);
   const dateStr = event.endDate
     ? `${formatEventDate(event.startDate)} – ${formatEventDate(event.endDate)}`
     : formatEventDate(event.startDate);
@@ -55,7 +58,7 @@ export default function EventCard({ event, index = 0 }: EventCardProps) {
       className="group relative overflow-hidden rounded-2xl bg-card border border-border shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer"
     >
       {event.imageUrl && (
-        <div className="relative h-44 overflow-hidden">
+        <div className="relative h-52 overflow-hidden">
           <img
             src={event.imageUrl}
             alt={event.title}
@@ -68,11 +71,22 @@ export default function EventCard({ event, index = 0 }: EventCardProps) {
             </span>
           </div>
           {event.price && (
-            <div className="absolute top-3 right-3 bg-primary text-primary-foreground text-xs font-bold px-2 py-1 rounded-full flex items-center gap-1">
+            <div className="absolute top-3 right-3 bg-primary text-primary-foreground text-xs font-bold px-2 py-1 rounded-full flex items-center gap-1 shadow-md">
               <Ticket className="w-3 h-3" />
               {event.price}
             </div>
           )}
+          <Button
+            variant="ghost"
+            size="icon"
+            className="absolute bottom-3 right-3 bg-white/20 hover:bg-white/40 backdrop-blur-md rounded-full text-white opacity-0 group-hover:opacity-100 transition-opacity"
+            onClick={(e) => {
+              e.stopPropagation();
+              setIsFavorite(!isFavorite);
+            }}
+          >
+            <Heart className={`w-4 h-4 ${isFavorite ? "fill-red-500 text-red-500" : ""}`} />
+          </Button>
         </div>
       )}
       <div className="p-4">
