@@ -1,9 +1,8 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, Heart, Search, User, Bell, CloudSun } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Link } from "react-router";
+import { Search, Bell, User, Menu, X, Heart, ChevronDown, Sun, Cloud, CloudRain, Flame } from "lucide-react";
+import { useNavigate } from "react-router";
+import { useAuth } from "@/hooks/use-auth";
 
 const navLinks = [
   { label: "Miasto", href: "#miasto" },
@@ -11,129 +10,186 @@ const navLinks = [
   { label: "Kultura", href: "#kultura" },
   { label: "Biznes", href: "#biznes" },
   { label: "Gastronomia", href: "#gastronomia" },
-  { label: "Kontakt", href: "#kontakt" },
+  { label: "Wydarzenia", href: "#wydarzenia" },
 ];
 
 export default function Navbar() {
-  const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const handleNavClick = (href: string) => {
-    setIsOpen(false);
-    const el = document.querySelector(href);
+  const scrollTo = (href: string) => {
+    setMobileOpen(false);
+    const id = href.replace("#", "");
+    const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
-    <motion.header
-      initial={{ y: -80 }}
-      animate={{ y: 0 }}
-      transition={{ duration: 0.5, ease: "easeOut" }}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled ? "bg-white/95 backdrop-blur-md shadow-md" : "bg-white/80 backdrop-blur-sm"
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          {/* Logo */}
-          <a href="#" className="flex items-center gap-2 group">
-            <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
-              <Heart className="w-4 h-4 text-white fill-white" />
+    <>
+      {/* Breaking news ticker */}
+      <div className="bg-primary text-primary-foreground text-xs py-1.5 overflow-hidden">
+        <div className="flex items-center gap-2 px-4">
+          <span className="shrink-0 font-bold uppercase tracking-wider flex items-center gap-1 bg-white/20 px-2 py-0.5 rounded text-[10px]">
+            <Flame className="w-3 h-3" /> Na żywo
+          </span>
+          <div className="overflow-hidden flex-1">
+            <div className="ticker-animate whitespace-nowrap">
+              🎵 Festiwal Muzyczny nad Brdą — bilety w sprzedaży &nbsp;•&nbsp; 🏛️ Noc Muzeów 2024 — bezpłatne zwiedzanie &nbsp;•&nbsp; 🍽️ Targi Gastronomiczne na Wyspie Młyńskiej &nbsp;•&nbsp; 🏃 Maraton Bydgoski — zapisy otwarte &nbsp;•&nbsp; 🎭 Carmen w Operze Nova — premiera już wkrótce
             </div>
-            <span className="font-bold text-xl tracking-tight">
-              <span className="text-primary">Love</span>
-              <span className="text-foreground"> Bydgoszcz</span>
-            </span>
-          </a>
-
-          {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center gap-1">
-            {navLinks.map((link) => (
-              <button
-                key={link.href}
-                onClick={() => handleNavClick(link.href)}
-                className="px-3 py-2 text-sm font-medium text-muted-foreground hover:text-primary transition-colors rounded-md hover:bg-accent"
-              >
-                {link.label}
-              </button>
-            ))}
-          </nav>
-
-          {/* Actions */}
-          <div className="hidden md:flex items-center gap-2">
-            <div className="flex items-center gap-2 mr-2 px-3 py-1.5 rounded-full bg-muted/50 text-sm font-medium text-muted-foreground">
-              <CloudSun className="w-4 h-4 text-blue-500" />
-              <span>18°C</span>
-            </div>
-            <div className="relative group">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors" />
-              <Input 
-                type="search" 
-                placeholder="Szukaj..." 
-                className="w-40 focus:w-60 transition-all duration-300 pl-9 h-9 bg-muted/50 border-transparent focus:bg-background"
-              />
-            </div>
-            <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-primary">
-              <Bell className="w-4 h-4" />
-            </Button>
-            <Link to="/auth">
-              <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-primary">
-                <User className="w-4 h-4" />
-              </Button>
-            </Link>
-          </div>
-
-          {/* Mobile Menu Button */}
-          <div className="flex items-center gap-1 md:hidden">
-            <Button variant="ghost" size="icon" className="text-muted-foreground">
-              <Search className="w-5 h-5" />
-            </Button>
-            <Link to="/auth">
-              <Button variant="ghost" size="icon" className="text-muted-foreground">
-                <User className="w-5 h-5" />
-              </Button>
-            </Link>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setIsOpen(!isOpen)}
-            >
-              {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </Button>
           </div>
         </div>
       </div>
 
-      {/* Mobile Menu */}
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.2 }}
-            className="md:hidden bg-white border-t border-border overflow-hidden"
-          >
-            <div className="px-4 py-3 space-y-1">
+      <motion.header
+        initial={{ y: -10, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.4 }}
+        className={`sticky top-0 z-50 transition-all duration-300 ${
+          scrolled
+            ? "bg-background/95 backdrop-blur-xl shadow-lg border-b border-border"
+            : "bg-background border-b border-border"
+        }`}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16">
+            {/* Logo */}
+            <button
+              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+              className="flex items-center gap-2 group"
+            >
+              <div className="w-9 h-9 bg-primary rounded-xl flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
+                <Heart className="w-5 h-5 text-white fill-white" />
+              </div>
+              <div className="leading-none">
+                <span className="font-black text-xl text-primary">Love</span>
+                <span className="font-black text-xl text-foreground"> Bydgoszcz</span>
+              </div>
+            </button>
+
+            {/* Desktop Nav */}
+            <nav className="hidden lg:flex items-center gap-1">
               {navLinks.map((link) => (
                 <button
-                  key={link.href}
-                  onClick={() => handleNavClick(link.href)}
-                  className="block w-full text-left px-3 py-2 text-sm font-medium text-muted-foreground hover:text-primary hover:bg-accent rounded-md transition-colors"
+                  key={link.label}
+                  onClick={() => scrollTo(link.href)}
+                  className="px-3 py-2 text-sm font-medium text-muted-foreground hover:text-primary hover:bg-primary/5 rounded-lg transition-all"
                 >
                   {link.label}
                 </button>
               ))}
+            </nav>
+
+            {/* Right actions */}
+            <div className="flex items-center gap-2">
+              {/* Weather mini */}
+              <div className="hidden md:flex items-center gap-1.5 bg-sky-50 border border-sky-100 text-sky-700 text-xs font-semibold px-3 py-1.5 rounded-full">
+                <Cloud className="w-3.5 h-3.5" />
+                <span>18°C</span>
+              </div>
+
+              {/* Search */}
+              <button
+                onClick={() => setSearchOpen(!searchOpen)}
+                className="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
+              >
+                <Search className="w-4.5 h-4.5" />
+              </button>
+
+              {/* Notifications */}
+              <button className="relative w-9 h-9 flex items-center justify-center rounded-xl hover:bg-muted transition-colors text-muted-foreground hover:text-foreground">
+                <Bell className="w-4.5 h-4.5" />
+                <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-primary rounded-full" />
+              </button>
+
+              {/* User */}
+              <button
+                onClick={() => navigate(isAuthenticated ? "/" : "/auth")}
+                className="hidden sm:flex items-center gap-2 bg-primary text-primary-foreground text-sm font-semibold px-4 py-2 rounded-xl hover:bg-primary/90 transition-colors"
+              >
+                <User className="w-4 h-4" />
+                {isAuthenticated ? "Konto" : "Zaloguj"}
+              </button>
+
+              {/* Mobile menu */}
+              <button
+                onClick={() => setMobileOpen(!mobileOpen)}
+                className="lg:hidden w-9 h-9 flex items-center justify-center rounded-xl hover:bg-muted transition-colors"
+              >
+                {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              </button>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.header>
+          </div>
+
+          {/* Search bar */}
+          <AnimatePresence>
+            {searchOpen && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                className="overflow-hidden pb-3"
+              >
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <input
+                    autoFocus
+                    type="text"
+                    placeholder="Szukaj artykułów, wydarzeń, miejsc..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full pl-10 pr-4 py-2.5 bg-muted rounded-xl text-sm border border-border focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                  />
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        {/* Mobile menu */}
+        <AnimatePresence>
+          {mobileOpen && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.25 }}
+              className="lg:hidden overflow-hidden border-t border-border bg-background"
+            >
+              <div className="px-4 py-4 space-y-1">
+                {navLinks.map((link) => (
+                  <button
+                    key={link.label}
+                    onClick={() => scrollTo(link.href)}
+                    className="w-full text-left px-4 py-3 text-sm font-medium text-foreground hover:bg-muted rounded-xl transition-colors"
+                  >
+                    {link.label}
+                  </button>
+                ))}
+                <div className="pt-2 border-t border-border mt-2">
+                  <button
+                    onClick={() => { navigate(isAuthenticated ? "/" : "/auth"); setMobileOpen(false); }}
+                    className="w-full flex items-center gap-2 bg-primary text-primary-foreground text-sm font-semibold px-4 py-3 rounded-xl hover:bg-primary/90 transition-colors"
+                  >
+                    <User className="w-4 h-4" />
+                    {isAuthenticated ? "Moje konto" : "Zaloguj się"}
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.header>
+    </>
   );
 }
