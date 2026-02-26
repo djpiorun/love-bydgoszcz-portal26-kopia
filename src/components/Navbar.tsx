@@ -36,53 +36,41 @@ export default function Navbar() {
 
   return (
     <>
-      {/* Breaking news ticker */}
-      <div className="bg-primary text-primary-foreground text-xs py-1.5 overflow-hidden">
-        <div className="flex items-center gap-2 px-4">
-          <span className="shrink-0 font-bold uppercase tracking-wider flex items-center gap-1 bg-white/20 px-2 py-0.5 rounded text-[10px]">
-            <Flame className="w-3 h-3" /> Na żywo
-          </span>
-          <div className="overflow-hidden flex-1">
-            <div className="ticker-animate whitespace-nowrap">
-              🎵 Festiwal Muzyczny nad Brdą — bilety w sprzedaży &nbsp;•&nbsp; 🏛️ Noc Muzeów 2024 — bezpłatne zwiedzanie &nbsp;•&nbsp; 🍽️ Targi Gastronomiczne na Wyspie Młyńskiej &nbsp;•&nbsp; 🏃 Maraton Bydgoski — zapisy otwarte &nbsp;•&nbsp; 🎭 Carmen w Operze Nova — premiera już wkrótce
-            </div>
-          </div>
-        </div>
-      </div>
-
       <motion.header
-        initial={{ y: -10, opacity: 0 }}
+        initial={{ y: -20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.4 }}
-        className={`sticky top-0 z-50 transition-all duration-300 ${
-          scrolled
-            ? "bg-background/95 backdrop-blur-xl shadow-lg border-b border-border"
-            : "bg-background border-b border-border"
+        transition={{ duration: 0.5, ease: "easeOut" }}
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
+          scrolled ? "py-3" : "py-5"
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
+          <div className={`flex items-center justify-between transition-all duration-500 ${
+            scrolled 
+              ? "glass rounded-full px-6 py-3 shadow-xl shadow-black/5" 
+              : "bg-transparent px-2 py-2"
+          }`}>
             {/* Logo */}
             <button
               onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-              className="flex items-center gap-2 group"
+              className="flex items-center gap-2.5 group"
             >
-              <div className="w-9 h-9 bg-primary rounded-xl flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
+              <div className="w-10 h-10 bg-gradient-to-br from-primary to-rose-400 rounded-2xl flex items-center justify-center shadow-lg shadow-primary/20 group-hover:scale-105 transition-transform duration-300">
                 <Heart className="w-5 h-5 text-white fill-white" />
               </div>
-              <div className="leading-none">
-                <span className="font-black text-xl text-primary">Love</span>
-                <span className="font-black text-xl text-foreground"> Bydgoszcz</span>
+              <div className="leading-none text-left">
+                <span className="font-black text-2xl tracking-tight text-foreground">Love.</span>
+                <span className="font-medium text-lg text-muted-foreground block -mt-1">Bydgoszcz</span>
               </div>
             </button>
 
             {/* Desktop Nav */}
-            <nav className="hidden lg:flex items-center gap-1">
+            <nav className="hidden lg:flex items-center gap-2">
               {navLinks.map((link) => (
                 <button
                   key={link.label}
                   onClick={() => scrollTo(link.href)}
-                  className="px-3 py-2 text-sm font-medium text-muted-foreground hover:text-primary hover:bg-primary/5 rounded-lg transition-all"
+                  className="px-4 py-2 text-sm font-semibold text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-full transition-all"
                 >
                   {link.label}
                 </button>
@@ -92,38 +80,32 @@ export default function Navbar() {
             {/* Right actions */}
             <div className="flex items-center gap-2">
               {/* Weather mini */}
-              <div className="hidden md:flex items-center gap-1.5 bg-sky-50 border border-sky-100 text-sky-700 text-xs font-semibold px-3 py-1.5 rounded-full">
-                <Cloud className="w-3.5 h-3.5" />
-                <span>18°C</span>
+              <div className="hidden md:flex items-center gap-2 bg-background/50 backdrop-blur-md border border-border text-foreground text-xs font-bold px-4 py-2 rounded-full shadow-sm">
+                <Sun className="w-4 h-4 text-amber-500" />
+                <span>22°C</span>
               </div>
 
               {/* Search */}
               <button
                 onClick={() => setSearchOpen(!searchOpen)}
-                className="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
+                className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-muted transition-colors text-foreground"
               >
-                <Search className="w-4.5 h-4.5" />
-              </button>
-
-              {/* Notifications */}
-              <button className="relative w-9 h-9 flex items-center justify-center rounded-xl hover:bg-muted transition-colors text-muted-foreground hover:text-foreground">
-                <Bell className="w-4.5 h-4.5" />
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-primary rounded-full" />
+                <Search className="w-5 h-5" />
               </button>
 
               {/* User */}
               <button
                 onClick={() => navigate(isAuthenticated ? "/" : "/auth")}
-                className="hidden sm:flex items-center gap-2 bg-primary text-primary-foreground text-sm font-semibold px-4 py-2 rounded-xl hover:bg-primary/90 transition-colors"
+                className="hidden sm:flex items-center gap-2 bg-foreground text-background text-sm font-bold px-5 py-2.5 rounded-full hover:bg-foreground/90 transition-transform hover:scale-105 active:scale-95"
               >
                 <User className="w-4 h-4" />
-                {isAuthenticated ? "Konto" : "Zaloguj"}
+                {isAuthenticated ? "Profil" : "Dołącz"}
               </button>
 
               {/* Mobile menu */}
               <button
                 onClick={() => setMobileOpen(!mobileOpen)}
-                className="lg:hidden w-9 h-9 flex items-center justify-center rounded-xl hover:bg-muted transition-colors"
+                className="lg:hidden w-10 h-10 flex items-center justify-center rounded-full hover:bg-muted transition-colors"
               >
                 {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
               </button>

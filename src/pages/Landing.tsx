@@ -28,104 +28,105 @@ import {
   Sparkles,
   Clock,
   Eye,
+  Heart,
 } from "lucide-react";
 
 // ─── Hero Section ────────────────────────────────────────────────────────────
 function HeroSection() {
   return (
-    <section className="relative min-h-[85vh] flex items-end overflow-hidden">
-      {/* Background */}
-      <div className="absolute inset-0 z-0">
-        <img
-          src="https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=1800&q=85"
-          alt="Bydgoszcz"
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-black/10" />
-        <div className="absolute inset-0 bg-gradient-to-r from-black/60 to-transparent" />
-      </div>
-
-      {/* Floating stats */}
-      <div className="absolute top-24 right-8 hidden lg:flex flex-col gap-3 z-10">
-        {[
-          { icon: Users, value: "120K+", label: "Czytelników" },
-          { icon: Calendar, value: "500+", label: "Wydarzeń/mies." },
-          { icon: Star, value: "4.9", label: "Ocena portalu" },
-        ].map((stat, i) => (
-          <motion.div
-            key={stat.label}
-            initial={{ opacity: 0, x: 30 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5, delay: 0.8 + i * 0.15 }}
-            className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl px-4 py-3 text-white text-right"
-          >
-            <p className="text-xl font-black">{stat.value}</p>
-            <p className="text-xs text-white/70">{stat.label}</p>
-          </motion.div>
-        ))}
-      </div>
-
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 w-full">
+    <section className="relative min-h-[90vh] flex items-center pt-20 overflow-hidden bg-background">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full grid grid-cols-1 lg:grid-cols-2 gap-12 items-center relative z-10">
+        
         <motion.div
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: "easeOut" }}
-          className="max-w-3xl"
+          className="max-w-2xl"
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.4, delay: 0.2 }}
-            className="inline-flex items-center gap-2 bg-primary text-white text-xs font-bold px-4 py-2 rounded-full mb-6 shadow-lg"
+            className="inline-flex items-center gap-2 bg-muted text-foreground text-xs font-bold px-4 py-2 rounded-full mb-8 border border-border"
           >
-            <Flame className="w-3.5 h-3.5" />
-            Twój portal miejski #1 w Bydgoszczy
+            <Sparkles className="w-3.5 h-3.5 text-primary" />
+            Nowy wymiar miasta
           </motion.div>
 
-          <h1 className="text-6xl sm:text-7xl lg:text-8xl font-black text-white leading-none mb-6">
-            <span className="text-primary">Love</span>
-            <br />
-            <span>Bydgoszcz</span>
+          <h1 className="text-6xl sm:text-7xl lg:text-8xl font-black text-foreground leading-[1.1] mb-6 tracking-tight">
+            Odkryj <br />
+            <span className="gradient-text">Bydgoszcz</span> <br />
+            na nowo.
           </h1>
           
-          <p className="text-lg sm:text-xl text-white/75 mb-8 leading-relaxed max-w-xl">
-            Odkryj najlepsze miejsca, wydarzenia i aktualności. Kultura, rozrywka, biznes i gastronomia — wszystko w jednym miejscu.
+          <p className="text-lg sm:text-xl text-muted-foreground mb-10 leading-relaxed max-w-lg font-medium">
+            Twój lifestylowy przewodnik po mieście. Najlepsze miejsca, inspirujące wydarzenia i kultura w jednym, eleganckim miejscu.
           </p>
 
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap gap-4">
             <motion.button
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.97 }}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
               onClick={() => document.getElementById("na-topie")?.scrollIntoView({ behavior: "smooth" })}
-              className="bg-primary hover:bg-primary/90 text-white font-bold px-7 py-3.5 rounded-2xl transition-colors flex items-center gap-2 shadow-lg shadow-primary/30"
+              className="bg-foreground text-background font-bold px-8 py-4 rounded-full transition-all flex items-center gap-2 shadow-xl shadow-black/10 hover:shadow-2xl hover:shadow-black/20"
             >
-              <TrendingUp className="w-4 h-4" />
-              Na topie
+              Czytaj magazyn <ArrowRight className="w-4 h-4" />
             </motion.button>
             <motion.button
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.97 }}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
               onClick={() => document.getElementById("wydarzenia")?.scrollIntoView({ behavior: "smooth" })}
-              className="bg-white/10 hover:bg-white/20 text-white font-bold px-7 py-3.5 rounded-2xl backdrop-blur-sm transition-colors border border-white/25 flex items-center gap-2"
+              className="bg-background text-foreground font-bold px-8 py-4 rounded-full transition-all border-2 border-border hover:border-foreground flex items-center gap-2"
             >
               <Calendar className="w-4 h-4" />
-              Nadchodzące wydarzenia
+              Wydarzenia
             </motion.button>
           </div>
-
-          {/* Category quick links */}
-          <div className="flex flex-wrap gap-2 mt-8">
-            {["Miasto", "Rozrywka", "Kultura", "Biznes", "Gastronomia"].map((cat) => (
-              <button
-                key={cat}
-                onClick={() => document.getElementById(cat.toLowerCase())?.scrollIntoView({ behavior: "smooth" })}
-                className="text-xs font-semibold text-white/70 hover:text-white bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-full transition-colors border border-white/10"
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
         </motion.div>
+
+        {/* Hero Visuals - Magazine Style */}
+        <div className="relative h-[600px] hidden lg:block">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9, rotate: -5 }}
+            animate={{ opacity: 1, scale: 1, rotate: -2 }}
+            transition={{ duration: 0.8, delay: 0.2 }}
+            className="absolute top-10 right-10 w-3/4 h-[450px] rounded-[2rem] overflow-hidden shadow-2xl z-10 border-4 border-background"
+          >
+            <img
+              src="https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=800&q=80"
+              alt="Bydgoszcz"
+              className="w-full h-full object-cover"
+            />
+          </motion.div>
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9, rotate: 5 }}
+            animate={{ opacity: 1, scale: 1, rotate: 3 }}
+            transition={{ duration: 0.8, delay: 0.4 }}
+            className="absolute bottom-10 left-0 w-2/3 h-[350px] rounded-[2rem] overflow-hidden shadow-2xl z-20 border-4 border-background"
+          >
+            <img
+              src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800&q=80"
+              alt="Kultura"
+              className="w-full h-full object-cover"
+            />
+          </motion.div>
+          
+          {/* Floating badge */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.8 }}
+            className="absolute top-1/2 -left-10 glass px-6 py-4 rounded-2xl z-30 flex items-center gap-4 shadow-xl"
+          >
+            <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center">
+              <Heart className="w-6 h-6 text-white fill-white" />
+            </div>
+            <div>
+              <p className="text-sm font-bold text-foreground">Love. Bydgoszcz</p>
+              <p className="text-xs text-muted-foreground">Twój nowy portal</p>
+            </div>
+          </motion.div>
+        </div>
       </div>
     </section>
   );
