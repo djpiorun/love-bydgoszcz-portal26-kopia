@@ -43,7 +43,7 @@ function formatDate(ts: number) {
   });
 }
 
-export default function ArticleCard({ article, featured = false, index = 0 }: ArticleCardProps) {
+export default function ArticleCard({ article, featured = false, index = 0, large = false }: ArticleCardProps & { large?: boolean }) {
   const [isFavorite, setIsFavorite] = useState(false);
 
   if (featured) {
@@ -52,10 +52,10 @@ export default function ArticleCard({ article, featured = false, index = 0 }: Ar
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, delay: index * 0.1 }}
-        className="group relative overflow-hidden rounded-2xl bg-card border border-border shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer"
+        className="group relative overflow-hidden rounded-2xl bg-card border border-border shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer flex flex-col h-full"
       >
         {article.imageUrl && (
-          <div className="relative h-64 overflow-hidden">
+          <div className={`relative overflow-hidden shrink-0 ${large ? "h-64 sm:h-80 lg:h-[28rem]" : "h-48 sm:h-52"}`}>
             <img
               src={article.imageUrl}
               alt={article.title}
@@ -80,12 +80,12 @@ export default function ArticleCard({ article, featured = false, index = 0 }: Ar
             </Button>
           </div>
         )}
-        <div className="p-4">
-          <h3 className="font-bold text-lg leading-tight mb-2 group-hover:text-primary transition-colors line-clamp-2">
+        <div className="p-4 flex flex-col flex-1">
+          <h3 className={`font-bold leading-tight mb-2 group-hover:text-primary transition-colors line-clamp-2 ${large ? "text-xl sm:text-2xl" : "text-lg"}`}>
             {article.title}
           </h3>
-          <p className="text-sm text-muted-foreground line-clamp-2 mb-3">{article.excerpt}</p>
-          <div className="flex items-center gap-3 text-xs text-muted-foreground">
+          <p className={`text-muted-foreground line-clamp-2 mb-4 flex-1 ${large ? "text-base" : "text-sm"}`}>{article.excerpt}</p>
+          <div className="flex items-center gap-3 text-xs text-muted-foreground mt-auto">
             <span className="flex items-center gap-1">
               <User className="w-3 h-3" />
               {article.author}

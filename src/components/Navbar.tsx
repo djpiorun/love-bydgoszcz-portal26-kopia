@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, Heart, Search, User, Bell } from "lucide-react";
+import { Menu, X, Heart, Search, User, Bell, CloudSun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Link } from "react-router";
@@ -67,6 +67,10 @@ export default function Navbar() {
 
           {/* Actions */}
           <div className="hidden md:flex items-center gap-2">
+            <div className="flex items-center gap-2 mr-2 px-3 py-1.5 rounded-full bg-muted/50 text-sm font-medium text-muted-foreground">
+              <CloudSun className="w-4 h-4 text-blue-500" />
+              <span>18°C</span>
+            </div>
             <div className="relative group">
               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors" />
               <Input 

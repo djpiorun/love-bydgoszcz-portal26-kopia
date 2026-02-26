@@ -14,10 +14,10 @@ interface CategorySectionProps {
 }
 
 export default function CategorySection({ id, title, category, description, icon, accentColor }: CategorySectionProps) {
-  const articles = useQuery(api.articles.list, { category, limit: 4 });
+  const articles = useQuery(api.articles.list, { category, limit: 5 });
 
   return (
-    <section id={id} className="py-16 scroll-mt-20">
+    <section id={id} className="py-16 scroll-mt-20 even:bg-muted/30">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -41,9 +41,9 @@ export default function CategorySection({ id, title, category, description, icon
         </motion.div>
 
         {!articles ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {[...Array(4)].map((_, i) => (
-              <div key={i} className="h-64 rounded-2xl bg-muted animate-pulse" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {[...Array(5)].map((_, i) => (
+              <div key={i} className={`h-64 rounded-2xl bg-muted animate-pulse ${i === 0 ? "md:col-span-2 lg:col-span-2 lg:row-span-2 h-full" : ""}`} />
             ))}
           </div>
         ) : articles.length === 0 ? (
@@ -51,10 +51,10 @@ export default function CategorySection({ id, title, category, description, icon
             <p>Brak artykułów w tej kategorii.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
             {articles.map((article, i) => (
-              <div key={article._id} className={i === 0 ? "md:col-span-2 lg:col-span-2" : ""}>
-                <ArticleCard article={article} featured index={i} />
+              <div key={article._id} className={i === 0 ? "md:col-span-2 lg:col-span-2 lg:row-span-2" : ""}>
+                <ArticleCard article={article} featured index={i} large={i === 0} />
               </div>
             ))}
           </div>

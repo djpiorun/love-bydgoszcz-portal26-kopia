@@ -34,7 +34,7 @@ function HeroSection() {
         <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/50 to-transparent" />
       </div>
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-16">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-16 w-full">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
@@ -84,8 +84,8 @@ function NaTopieSection() {
   const featured = useQuery(api.articles.getFeatured);
 
   return (
-    <section id="na-topie" className="py-16 bg-background scroll-mt-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="na-topie" className="scroll-mt-20">
+      <div>
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -103,14 +103,14 @@ function NaTopieSection() {
         </motion.div>
 
         {!featured ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {[...Array(3)].map((_, i) => (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            {[...Array(4)].map((_, i) => (
               <div key={i} className="h-72 rounded-2xl bg-muted animate-pulse" />
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {featured.slice(0, 3).map((article, i) => (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            {featured.slice(0, 4).map((article, i) => (
               <ArticleCard key={article._id} article={article} featured index={i} />
             ))}
           </div>
@@ -247,7 +247,7 @@ function SidebarWidgets() {
   const latest = useQuery(api.articles.getLatest, { limit: 5 });
 
   return (
-    <aside className="space-y-6">
+    <aside className="space-y-6 sticky top-24">
       <WeatherWidget />
       <NewsletterSection />
       <SocialWidget />

@@ -55,10 +55,10 @@ export default function EventCard({ event, index = 0 }: EventCardProps) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay: index * 0.1 }}
-      className="group relative overflow-hidden rounded-2xl bg-card border border-border shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer"
+      className="group relative overflow-hidden rounded-2xl bg-card border border-border shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer flex flex-col h-full"
     >
       {event.imageUrl && (
-        <div className="relative h-52 overflow-hidden">
+        <div className="relative h-48 sm:h-52 overflow-hidden shrink-0">
           <img
             src={event.imageUrl}
             alt={event.title}
@@ -89,12 +89,12 @@ export default function EventCard({ event, index = 0 }: EventCardProps) {
           </Button>
         </div>
       )}
-      <div className="p-4">
+      <div className="p-4 flex flex-col flex-1">
         <h3 className="font-bold text-base leading-tight mb-2 group-hover:text-primary transition-colors line-clamp-2">
           {event.title}
         </h3>
-        <p className="text-sm text-muted-foreground line-clamp-2 mb-3">{event.description}</p>
-        <div className="space-y-1.5 text-xs text-muted-foreground">
+        <p className="text-sm text-muted-foreground line-clamp-2 mb-4 flex-1">{event.description}</p>
+        <div className="space-y-1.5 text-xs text-muted-foreground mt-auto">
           <div className="flex items-center gap-1.5">
             <Calendar className="w-3.5 h-3.5 text-primary" />
             <span>{dateStr}</span>
