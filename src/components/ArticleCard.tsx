@@ -106,10 +106,10 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: index * 0.1 }}
-        className="group relative overflow-hidden rounded-[2.5rem] bg-card border border-border shadow-sm hover:shadow-2xl transition-all duration-500 cursor-pointer flex flex-col sm:flex-row"
+        className="group relative overflow-hidden rounded-[2.5rem] bg-card border border-border shadow-sm hover:shadow-2xl transition-all duration-500 cursor-pointer flex flex-col"
       >
         {article.imageUrl && (
-          <div className="relative w-full sm:w-2/5 min-h-[280px] sm:min-h-[340px] shrink-0 overflow-hidden">
+          <div className="relative w-full h-[300px] sm:h-[450px] shrink-0 overflow-hidden">
             <img
               src={article.imageUrl}
               alt={article.title}

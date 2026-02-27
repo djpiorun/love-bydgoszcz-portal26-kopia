@@ -153,9 +153,9 @@ export default function CategoryPage() {
         </div>
 
         {!articles ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="flex flex-col gap-8">
             {[...Array(6)].map((_, i) => (
-              <div key={i} className="h-[400px] rounded-[2rem] bg-white/60 animate-pulse border border-slate-100" />
+              <div key={i} className="h-[500px] rounded-[2.5rem] bg-white/60 animate-pulse border border-slate-100" />
             ))}
           </div>
         ) : articles.length === 0 ? (
@@ -169,7 +169,7 @@ export default function CategoryPage() {
             <p className="text-muted-foreground">W tej kategorii nie ma jeszcze żadnych wpisów.</p>
           </motion.div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="flex flex-col gap-8">
             {articles.map((article, i) => (
               <motion.div
                 key={article._id}
@@ -177,7 +177,7 @@ export default function CategoryPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: i * 0.1 }}
               >
-                <ArticleCard article={article} index={i} />
+                <ArticleCard article={article} index={i} list />
               </motion.div>
             ))}
           </div>
