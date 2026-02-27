@@ -192,30 +192,30 @@ function AktualnosciSection() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ duration: 0.5 }}
-        className="flex items-center justify-between mb-6"
+        className="flex items-center justify-between mb-8"
       >
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-primary/10 flex items-center justify-center">
-            <TrendingUp className="w-5 h-5 text-primary" />
+        <div className="flex items-center gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center shadow-inner">
+            <TrendingUp className="w-6 h-6 text-primary" />
           </div>
           <div>
-            <h2 className="text-2xl font-black">Aktualności</h2>
-            <p className="text-xs text-muted-foreground">ostatnio opublikowane przez autorów</p>
+            <h2 className="text-3xl font-black tracking-tight">Aktualności</h2>
+            <p className="text-sm text-muted-foreground mt-1 font-medium">Najnowsze artykuły, wywiady i relacje z życia miasta</p>
           </div>
         </div>
-        <button className="hidden sm:flex items-center gap-1.5 text-sm text-primary font-semibold hover:underline">
-          Wszystkie <ChevronRight className="w-4 h-4" />
+        <button className="hidden sm:flex items-center gap-2 text-sm text-primary font-bold hover:bg-primary/10 px-4 py-2 rounded-full transition-colors">
+          Wszystkie wpisy <ChevronRight className="w-4 h-4" />
         </button>
       </motion.div>
 
       {!latest ? (
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-6">
           {[...Array(7)].map((_, i) => (
-            <div key={i} className="h-64 rounded-[2rem] bg-muted animate-pulse" />
+            <div key={i} className="h-72 rounded-[2rem] bg-muted animate-pulse" />
           ))}
         </div>
       ) : (
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-6">
           {latest.map((article, i) => (
             <ArticleCard key={article._id} article={article} index={i} list />
           ))}
