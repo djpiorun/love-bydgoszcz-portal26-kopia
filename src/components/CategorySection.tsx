@@ -3,6 +3,7 @@ import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import ArticleCard from "./ArticleCard";
 import { ChevronRight } from "lucide-react";
+import { useNavigate } from "react-router";
 
 interface CategorySectionProps {
   id: string;
@@ -16,6 +17,7 @@ interface CategorySectionProps {
 
 export default function CategorySection({ id, title, category, description, icon, accentColor, bgColor }: CategorySectionProps) {
   const articles = useQuery(api.articles.list, { category, limit: 5 });
+  const navigate = useNavigate();
 
   return (
     <section id={id} className={`py-16 scroll-mt-20 ${bgColor || ""}`}>
@@ -36,7 +38,10 @@ export default function CategorySection({ id, title, category, description, icon
               <p className="text-sm text-muted-foreground">{description}</p>
             </div>
           </div>
-          <button className="hidden sm:flex items-center gap-1.5 text-sm text-primary font-semibold hover:underline bg-primary/5 px-4 py-2 rounded-xl hover:bg-primary/10 transition-colors">
+          <button 
+            onClick={() => navigate(`/kategoria/${category}`)}
+            className="hidden sm:flex items-center gap-1.5 text-sm text-primary font-semibold hover:underline bg-primary/5 px-4 py-2 rounded-xl hover:bg-primary/10 transition-colors"
+          >
             Więcej <ChevronRight className="w-4 h-4" />
           </button>
         </motion.div>

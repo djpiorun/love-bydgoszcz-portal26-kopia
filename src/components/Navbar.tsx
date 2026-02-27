@@ -1,16 +1,16 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, Bell, User, Menu, X, Heart, ChevronDown, Sun, Cloud, CloudRain, Flame } from "lucide-react";
-import { useNavigate } from "react-router";
+import { useNavigate, useLocation } from "react-router";
 import { useAuth } from "@/hooks/use-auth";
 
 const navLinks = [
-  { label: "Miasto", href: "#miasto" },
-  { label: "Rozrywka", href: "#rozrywka" },
-  { label: "Kultura", href: "#kultura" },
-  { label: "Biznes", href: "#biznes" },
-  { label: "Gastronomia", href: "#gastronomia" },
-  { label: "Wydarzenia", href: "#wydarzenia" },
+  { label: "Miasto", href: "/kategoria/miasto" },
+  { label: "Rozrywka", href: "/kategoria/rozrywka" },
+  { label: "Kultura", href: "/kategoria/kultura" },
+  { label: "Biznes", href: "/kategoria/biznes" },
+  { label: "Gastronomia", href: "/kategoria/gastronomia" },
+  { label: "Wydarzenia", href: "/#wydarzenia" },
 ];
 
 export default function Navbar() {
@@ -19,6 +19,7 @@ export default function Navbar() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const navigate = useNavigate();
+  const location = useLocation();
   const { isAuthenticated } = useAuth();
 
   useEffect(() => {
@@ -29,9 +30,18 @@ export default function Navbar() {
 
   const scrollTo = (href: string) => {
     setMobileOpen(false);
-    const id = href.replace("#", "");
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: "smooth" });
+    if (href.startsWith("/#")) {
+      if (location.pathname !== "/") {
+        navigate(href);
+      } else {
+        const id = href.replace("/#", "");
+        const el = document.getElementById(id);
+        if (el) el.scrollIntoView({ behavior: "smooth" });
+      }
+    } else {
+      navigate(href);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   };
 
   return (
@@ -52,7 +62,13 @@ export default function Navbar() {
           }`}>
             {/* Logo */}
             <button
-              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+              onClick={() => {
+                if (location.pathname !== "/") {
+                  navigate("/");
+                } else {
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }
+              }}
               className="flex items-center gap-2.5 group"
             >
               <div className="w-10 h-10 bg-gradient-to-br from-primary to-rose-400 rounded-2xl flex items-center justify-center shadow-lg shadow-primary/20 group-hover:scale-105 transition-transform duration-300">

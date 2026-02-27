@@ -13,6 +13,7 @@ import "./types/global.d.ts";
 import Landing from "./pages/Landing.tsx";
 import AuthPage from "./pages/Auth.tsx";
 import NotFound from "./pages/NotFound.tsx";
+import CategoryPage from "./pages/CategoryPage.tsx";
 
 // Simple loading fallback for route transitions
 function RouteLoading() {
@@ -61,6 +62,7 @@ createRoot(document.getElementById("root")!).render(
           <Suspense fallback={<RouteLoading />}>
             <Routes>
               <Route path="/" element={<Landing />} />
+              <Route path="/kategoria/:slug" element={<CategoryPage />} />
               <Route path="/auth" element={<AuthPage redirectAfterAuth="/" />} /> {/* TODO: change redirect after auth to correct page */}
               <Route path="*" element={<NotFound />} />
             </Routes>
