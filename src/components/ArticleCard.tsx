@@ -106,14 +106,14 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: index * 0.1 }}
-        className="group relative overflow-hidden rounded-[2rem] bg-card border border-border shadow-sm hover:shadow-xl transition-all duration-500 cursor-pointer flex flex-col sm:flex-row h-auto sm:h-72"
+        className="group relative overflow-hidden rounded-[2rem] bg-card border border-border shadow-sm hover:shadow-xl transition-all duration-500 cursor-pointer flex flex-col sm:flex-row"
       >
         {article.imageUrl && (
-          <div className="relative w-full sm:w-5/12 h-64 sm:h-full shrink-0 overflow-hidden">
+          <div className="relative w-full sm:w-5/12 h-64 sm:h-auto shrink-0 overflow-hidden">
             <img
               src={article.imageUrl}
               alt={article.title}
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+              className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
             <div className="absolute top-4 left-4">
@@ -135,10 +135,10 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
               {formatDate(article.publishedAt)}
             </span>
           </div>
-          <h3 className={`font-black text-2xl sm:text-3xl leading-tight mb-4 transition-colors line-clamp-2 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
+          <h3 className={`font-black text-2xl sm:text-3xl text-foreground leading-tight mb-4 transition-colors line-clamp-2 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
             {article.title}
           </h3>
-          <p className="text-muted-foreground text-base line-clamp-3 mb-6 flex-1 leading-relaxed">
+          <p className="text-muted-foreground text-base line-clamp-3 mb-6 leading-relaxed">
             {article.excerpt}
           </p>
           
