@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { Calendar, User, Heart, ArrowRight, Clock } from "lucide-react";
 import { useState } from "react";
+import { useNavigate } from "react-router";
 
 const categoryLabels: Record<string, string> = {
   miasto: "Miasto",
@@ -53,11 +54,13 @@ function timeAgo(ts: number) {
 
 export default function ArticleCard({ article, featured = false, index = 0, large = false, compact = false }: ArticleCardProps) {
   const [isFavorite, setIsFavorite] = useState(false);
+  const navigate = useNavigate();
 
   // Compact list style (sidebar)
   if (compact) {
     return (
       <motion.article
+        onClick={() => navigate(`/artykul/${article._id}`)}
         initial={{ opacity: 0, x: -10 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.3, delay: index * 0.06 }}
@@ -89,6 +92,7 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
   // Featured card (Magazine Style)
   return (
     <motion.article
+      onClick={() => navigate(`/artykul/${article._id}`)}
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: index * 0.1 }}

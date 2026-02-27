@@ -2,6 +2,23 @@ import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
 import { categoryValidator } from "./schema";
 
+export const get = query({
+  args: { id: v.id("articles") },
+  handler: async (ctx, args) => {
+    return await ctx.db.get(args.id);
+  },
+});
+
+export const search = query({
+  args: { query: v.string() },
+  handler: async (ctx, args) => {
+    return await ctx.db
+      .query("articles")
+      .withSearchIndex("search_title", (q) => q.search("title", args.query))
+      .take(10);
+  },
+});
+
 export const list = query({
   args: {
     category: v.optional(categoryValidator),

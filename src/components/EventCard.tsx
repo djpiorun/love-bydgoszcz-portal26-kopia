@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { Calendar, MapPin, Ticket, Heart, Clock, ArrowRight } from "lucide-react";
 import { useState } from "react";
+import { useNavigate } from "react-router";
 
 const categoryColors: Record<string, string> = {
   miasto: "bg-blue-500",
@@ -53,6 +54,7 @@ function getDaysUntil(ts: number) {
 
 export default function EventCard({ event, index = 0 }: EventCardProps) {
   const [isFavorite, setIsFavorite] = useState(false);
+  const navigate = useNavigate();
   const dateStr = event.endDate
     ? `${formatEventDate(event.startDate)} – ${formatEventDate(event.endDate)}`
     : formatEventDate(event.startDate);
@@ -60,6 +62,7 @@ export default function EventCard({ event, index = 0 }: EventCardProps) {
 
   return (
     <motion.div
+      onClick={() => navigate(`/wydarzenie/${event._id}`)}
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: index * 0.1 }}

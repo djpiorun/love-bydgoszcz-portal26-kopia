@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Search, Bell, User, Menu, X, Heart, ChevronDown, Sun, Cloud, CloudRain, Flame } from "lucide-react";
 import { useNavigate, useLocation } from "react-router";
 import { useAuth } from "@/hooks/use-auth";
+import { useAction } from "convex/react";
+import { api } from "@/convex/_generated/api";
 
 const navLinks = [
   { label: "Miasto", href: "/kategoria/miasto" },
@@ -18,15 +20,35 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [weather, setWeather] = useState<{ temp: number; icon: React.ReactNode } | null>(null);
   const navigate = useNavigate();
   const location = useLocation();
   const { isAuthenticated } = useAuth();
+  const getWeather = useAction(api.weather.get);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  useEffect(() => {
+    async function fetchWeather() {
+      const data = await getWeather({});
+      if (data && data.current) {
+        const temp = Math.round(data.current.temperature_2m);
+        const code = data.current.weather_code;
+        let icon = <Cloud className="w-4 h-4 text-slate-400" />;
+        if (code <= 1) icon = <Sun className="w-4 h-4 text-amber-500" />;
+        else if (code <= 3) icon = <Cloud className="w-4 h-4 text-slate-400" />;
+        else if (code >= 51 && code <= 67) icon = <CloudRain className="w-4 h-4 text-blue-500" />;
+        else if (code >= 71) icon = <CloudRain className="w-4 h-4 text-blue-600" />;
+        
+        setWeather({ temp, icon });
+      }
+    }
+    fetchWeather();
+  }, [getWeather]);
 
   const scrollTo = (href: string) => {
     setMobileOpen(false);
@@ -41,6 +63,14 @@ export default function Navbar() {
     } else {
       navigate(href);
       window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
+  const handleSearch = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter" && searchQuery.trim()) {
+      navigate(`/szukaj?q=${encodeURIComponent(searchQuery.trim())}`);
+      setSearchOpen(false);
+      setSearchQuery("");
     }
   };
 
@@ -96,10 +126,12 @@ export default function Navbar() {
             {/* Right actions */}
             <div className="flex items-center gap-2">
               {/* Weather mini */}
-              <div className="hidden md:flex items-center gap-2 bg-background/50 backdrop-blur-md border border-border text-foreground text-xs font-bold px-4 py-2 rounded-full shadow-sm">
-                <Sun className="w-4 h-4 text-amber-500" />
-                <span>22°C</span>
-              </div>
+              {weather && (
+                <div className="hidden md:flex items-center gap-2 bg-background/50 backdrop-blur-md border border-border text-foreground text-xs font-bold px-4 py-2 rounded-full shadow-sm">
+                  {weather.icon}
+                  <span>{weather.temp}°C</span>
+                </div>
+              )}
 
               {/* Search */}
               <button
@@ -143,9 +175,10 @@ export default function Navbar() {
                   <input
                     autoFocus
                     type="text"
-                    placeholder="Szukaj artykułów, wydarzeń, miejsc..."
+                    placeholder="Szukaj artykułów, wydarzeń, miejsc... (wciśnij Enter)"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
+                    onKeyDown={handleSearch}
                     className="w-full pl-10 pr-4 py-2.5 bg-muted rounded-xl text-sm border border-border focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
                   />
                 </div>

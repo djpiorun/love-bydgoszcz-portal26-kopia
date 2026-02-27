@@ -57,7 +57,8 @@ const schema = defineSchema(
     })
       .index("by_category", ["category"])
       .index("by_featured", ["featured"])
-      .index("by_publishedAt", ["publishedAt"]),
+      .index("by_publishedAt", ["publishedAt"])
+      .searchIndex("search_title", { searchField: "title" }),
 
     events: defineTable({
       title: v.string(),
@@ -73,7 +74,8 @@ const schema = defineSchema(
     })
       .index("by_category", ["category"])
       .index("by_startDate", ["startDate"])
-      .index("by_featured", ["featured"]),
+      .index("by_featured", ["featured"])
+      .searchIndex("search_title", { searchField: "title" }),
 
     newsletter: defineTable({
       email: v.string(),
