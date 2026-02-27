@@ -181,12 +181,12 @@ function HeroSection() {
   );
 }
 
-// ─── Na Topie Section ─────────────────────────────────────────────────────────
-function NaTopieSection() {
-  const featured = useQuery(api.articles.getFeatured);
+// ─── Aktualności Section ─────────────────────────────────────────────────────────
+function AktualnosciSection() {
+  const latest = useQuery(api.articles.getLatest, { limit: 7 });
 
   return (
-    <section id="na-topie" className="scroll-mt-20">
+    <section id="aktualnosci" className="scroll-mt-20">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -199,8 +199,8 @@ function NaTopieSection() {
             <TrendingUp className="w-5 h-5 text-primary" />
           </div>
           <div>
-            <h2 className="text-2xl font-black">Na Topie</h2>
-            <p className="text-xs text-muted-foreground">Najważniejsze i najnowsze informacje</p>
+            <h2 className="text-2xl font-black">Aktualności</h2>
+            <p className="text-xs text-muted-foreground">ostatnio opublikowane przez autorów</p>
           </div>
         </div>
         <button className="hidden sm:flex items-center gap-1.5 text-sm text-primary font-semibold hover:underline">
@@ -208,16 +208,16 @@ function NaTopieSection() {
         </button>
       </motion.div>
 
-      {!featured ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          {[...Array(4)].map((_, i) => (
-            <div key={i} className="h-72 rounded-2xl bg-muted animate-pulse" />
+      {!latest ? (
+        <div className="flex flex-col gap-5">
+          {[...Array(7)].map((_, i) => (
+            <div key={i} className="h-64 rounded-[2rem] bg-muted animate-pulse" />
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          {featured.slice(0, 4).map((article, i) => (
-            <ArticleCard key={article._id} article={article} featured index={i} />
+        <div className="flex flex-col gap-5">
+          {latest.map((article, i) => (
+            <ArticleCard key={article._id} article={article} index={i} list />
           ))}
         </div>
       )}
@@ -507,7 +507,7 @@ export default function Landing() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2">
-            <NaTopieSection />
+            <AktualnosciSection />
           </div>
           <div className="lg:col-span-1">
             <SidebarWidgets />
