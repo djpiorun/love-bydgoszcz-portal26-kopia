@@ -106,65 +106,75 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: index * 0.1 }}
-        className="group relative overflow-hidden rounded-[2rem] bg-card border border-border shadow-sm hover:shadow-xl transition-all duration-500 cursor-pointer flex flex-col sm:flex-row"
+        className="group relative overflow-hidden rounded-[2.5rem] bg-card border border-border shadow-sm hover:shadow-2xl transition-all duration-500 cursor-pointer flex flex-col sm:flex-row"
       >
         {article.imageUrl && (
-          <div className="relative w-full sm:w-5/12 h-64 sm:h-auto shrink-0 overflow-hidden">
+          <div className="relative w-full sm:w-2/5 min-h-[280px] sm:min-h-[340px] shrink-0 overflow-hidden">
             <img
               src={article.imageUrl}
               alt={article.title}
-              className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+              className="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000 ease-out"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-            <div className="absolute top-4 left-4">
-              <span className={`text-[10px] font-bold px-3 py-1.5 rounded-full text-white ${categoryColors[article.category]} shadow-lg backdrop-blur-md bg-opacity-90 uppercase tracking-wider`}>
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent opacity-60 group-hover:opacity-80 transition-opacity duration-500" />
+            <div className="absolute top-6 left-6">
+              <span className={`text-[11px] font-black px-4 py-2 rounded-full text-white ${categoryColors[article.category]} shadow-xl backdrop-blur-md bg-opacity-90 uppercase tracking-widest`}>
                 {categoryLabels[article.category]}
               </span>
             </div>
           </div>
         )}
-        <div className="p-6 sm:p-8 flex flex-col flex-1 bg-gradient-to-br from-background to-muted/20">
-          <div className="flex items-center gap-4 text-[11px] text-muted-foreground font-semibold uppercase tracking-wider mb-3">
+        <div className="p-6 sm:p-8 lg:p-10 flex flex-col flex-1 bg-gradient-to-br from-background via-background to-muted/30 relative z-10">
+          {/* Decorative element */}
+          <div className="absolute top-0 right-0 w-40 h-40 bg-primary/5 rounded-bl-full -z-10 transition-transform duration-700 group-hover:scale-125" />
+          
+          <div className="flex items-center gap-4 text-xs text-muted-foreground font-bold uppercase tracking-widest mb-5">
             <span className="flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5" />
+              <Clock className="w-4 h-4 text-primary/70" />
               {timeAgo(article.publishedAt)}
             </span>
-            <span className="w-1 h-1 rounded-full bg-border" />
+            <span className="w-1.5 h-1.5 rounded-full bg-primary/30" />
             <span className="flex items-center gap-1.5">
-              <Calendar className="w-3.5 h-3.5" />
+              <Calendar className="w-4 h-4 text-primary/70" />
               {formatDate(article.publishedAt)}
             </span>
           </div>
-          <h3 className={`font-black text-2xl sm:text-3xl text-foreground leading-tight mb-4 transition-colors line-clamp-2 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
+          
+          <h3 className={`font-black text-2xl sm:text-3xl lg:text-4xl text-foreground leading-[1.15] mb-5 transition-colors line-clamp-2 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
             {article.title}
           </h3>
-          <p className="text-muted-foreground text-base line-clamp-3 mb-6 leading-relaxed">
+          
+          <p className="text-muted-foreground text-base sm:text-lg line-clamp-3 mb-8 leading-relaxed font-medium">
             {article.excerpt}
           </p>
           
           {article.tags && article.tags.length > 0 && (
-            <div className="flex flex-wrap gap-2 mb-6">
+            <div className="flex flex-wrap gap-2 mb-8">
               {article.tags.slice(0, 3).map(tag => (
-                <span key={tag} className="text-[10px] font-bold px-2.5 py-1 rounded-md bg-muted text-muted-foreground uppercase tracking-wider">
+                <span key={tag} className="text-[11px] font-bold px-3 py-1.5 rounded-xl bg-muted/80 text-muted-foreground uppercase tracking-wider border border-border/50 group-hover:border-primary/20 group-hover:text-foreground transition-colors">
                   #{tag}
                 </span>
               ))}
             </div>
           )}
 
-          <div className="mt-auto pt-5 border-t border-border flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-primary/20 to-primary/10 border border-primary/10 overflow-hidden flex items-center justify-center">
-                <User className="w-5 h-5 text-primary/70" />
+          <div className="mt-auto pt-6 border-t border-border/50 flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary/20 to-primary/5 border border-primary/20 overflow-hidden flex items-center justify-center shadow-inner">
+                <User className="w-6 h-6 text-primary/80" />
               </div>
               <div className="flex flex-col">
-                <span className="text-sm font-bold text-foreground leading-none">{article.author}</span>
-                <span className="text-[10px] text-muted-foreground mt-1">Redakcja Love Bydgoszcz</span>
+                <span className="text-sm font-black text-foreground tracking-wide">{article.author}</span>
+                <span className="text-[11px] font-semibold text-muted-foreground mt-0.5 uppercase tracking-wider">Redakcja Love Bydgoszcz</span>
               </div>
             </div>
-            <span className="text-sm text-foreground font-bold flex items-center gap-2 group-hover:gap-3 transition-all bg-muted/50 px-4 py-2 rounded-full group-hover:bg-primary/10 group-hover:text-primary">
-              Przeczytaj <ArrowRight className="w-4 h-4" />
-            </span>
+            <div className="flex items-center gap-3">
+              <span className="hidden sm:block text-sm font-bold text-muted-foreground group-hover:text-primary transition-colors">
+                Czytaj dalej
+              </span>
+              <div className="flex items-center justify-center w-12 h-12 rounded-full bg-muted group-hover:bg-primary group-hover:text-white transition-all duration-300 shadow-sm group-hover:shadow-lg group-hover:shadow-primary/30 group-hover:-translate-y-1">
+                <ArrowRight className="w-5 h-5" />
+              </div>
+            </div>
           </div>
         </div>
       </motion.article>
