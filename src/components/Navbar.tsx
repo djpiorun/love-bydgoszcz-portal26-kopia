@@ -99,15 +99,13 @@ export default function Navbar() {
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }
               }}
-              className="flex items-center gap-2.5 group"
+              className="flex items-center group"
             >
-              <div className="w-10 h-10 bg-gradient-to-br from-primary to-rose-400 rounded-2xl flex items-center justify-center shadow-lg shadow-primary/20 group-hover:scale-105 transition-transform duration-300">
-                <Heart className="w-5 h-5 text-white fill-white" />
-              </div>
-              <div className="leading-none text-left">
-                <span className="font-black text-2xl tracking-tight text-foreground">Love.</span>
-                <span className="font-medium text-lg text-muted-foreground block -mt-1">Bydgoszcz</span>
-              </div>
+              <img 
+                src="https://harmless-tapir-303.convex.cloud/api/storage/cd54c74b-558d-4476-b3db-910294e2c544" 
+                alt="Love Bydgoszcz" 
+                className="h-12 w-auto object-contain group-hover:scale-105 transition-transform duration-300"
+              />
             </button>
 
             {/* Desktop Nav */}

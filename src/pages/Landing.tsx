@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
@@ -30,6 +30,94 @@ import {
   Eye,
   Heart,
 } from "lucide-react";
+
+// ─── Hero Card Stack ─────────────────────────────────────────────────────────
+function HeroCardStack() {
+  const latestArticles = useQuery(api.articles.getLatest, { limit: 5 });
+  const [order, setOrder] = useState<number[]>([]);
+
+  useEffect(() => {
+    if (latestArticles && order.length === 0) {
+      setOrder(latestArticles.map((_, i) => i));
+    }
+  }, [latestArticles, order.length]);
+
+  useEffect(() => {
+    if (order.length === 0) return;
+    const interval = setInterval(() => {
+      setOrder((prev) => {
+        const newOrder = [...prev];
+        const first = newOrder.shift();
+        if (first !== undefined) newOrder.push(first);
+        return newOrder;
+      });
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [order.length]);
+
+  if (!latestArticles) {
+    return <div className="w-full h-[450px] bg-muted animate-pulse rounded-[2rem]"></div>;
+  }
+
+  return (
+    <div className="relative w-full h-[500px] flex items-center justify-center">
+      {order.map((articleIndex, visualIndex) => {
+        const article = latestArticles[articleIndex];
+        if (!article) return null;
+        
+        const isFront = visualIndex === 0;
+        
+        return (
+          <motion.div
+            key={article._id}
+            layout
+            initial={false}
+            animate={{
+              scale: 1 - visualIndex * 0.05,
+              y: visualIndex * 20,
+              zIndex: order.length - visualIndex,
+              opacity: visualIndex < 3 ? 1 - visualIndex * 0.2 : 0,
+            }}
+            transition={{ duration: 0.6, ease: "easeInOut" }}
+            className="absolute w-4/5 h-[400px] rounded-[2rem] overflow-hidden shadow-2xl border-4 border-background bg-card cursor-pointer"
+            onClick={() => {
+              if (isFront) {
+                window.location.href = `/artykul/${article._id}`;
+              } else {
+                setOrder((prev) => {
+                  const newOrder = [...prev];
+                  const clickedIdx = newOrder.indexOf(articleIndex);
+                  const moved = newOrder.splice(0, clickedIdx);
+                  return [...newOrder, ...moved];
+                });
+              }
+            }}
+          >
+            {article.imageUrl && (
+              <img
+                src={article.imageUrl}
+                alt={article.title}
+                className="w-full h-full object-cover"
+              />
+            )}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
+            <div className="absolute bottom-0 left-0 right-0 p-8 text-white">
+              <span className="inline-block px-3 py-1 bg-primary text-white text-xs font-bold rounded-full mb-3 uppercase tracking-wider">
+                {article.category}
+              </span>
+              <h3 className="text-2xl sm:text-3xl font-black leading-tight mb-2 line-clamp-2">
+                {article.title}
+              </h3>
+              <p className="text-sm sm:text-base text-white/80 line-clamp-2">
+                {article.excerpt}
+              </p>
+            </div>
+          </motion.div>
+        );
+      })}
+    </div>
+  );
+}
 
 // ─── Hero Section ────────────────────────────────────────────────────────────
 function HeroSection() {
@@ -84,48 +172,9 @@ function HeroSection() {
           </div>
         </motion.div>
 
-        {/* Hero Visuals - Magazine Style */}
-        <div className="relative h-[600px] hidden lg:block">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9, rotate: -5 }}
-            animate={{ opacity: 1, scale: 1, rotate: -2 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className="absolute top-10 right-10 w-3/4 h-[450px] rounded-[2rem] overflow-hidden shadow-2xl z-10 border-4 border-background"
-          >
-            <img
-              src="https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=800&q=80"
-              alt="Bydgoszcz"
-              className="w-full h-full object-cover"
-            />
-          </motion.div>
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9, rotate: 5 }}
-            animate={{ opacity: 1, scale: 1, rotate: 3 }}
-            transition={{ duration: 0.8, delay: 0.4 }}
-            className="absolute bottom-10 left-0 w-2/3 h-[350px] rounded-[2rem] overflow-hidden shadow-2xl z-20 border-4 border-background"
-          >
-            <img
-              src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800&q=80"
-              alt="Kultura"
-              className="w-full h-full object-cover"
-            />
-          </motion.div>
-          
-          {/* Floating badge */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.8 }}
-            className="absolute top-1/2 -left-10 glass px-6 py-4 rounded-2xl z-30 flex items-center gap-4 shadow-xl"
-          >
-            <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center">
-              <Heart className="w-6 h-6 text-white fill-white" />
-            </div>
-            <div>
-              <p className="text-sm font-bold text-foreground">Love. Bydgoszcz</p>
-              <p className="text-xs text-muted-foreground">Twój nowy portal</p>
-            </div>
-          </motion.div>
+        {/* Hero Visuals - Animated Card Stack */}
+        <div className="relative hidden lg:block">
+          <HeroCardStack />
         </div>
       </div>
     </section>
