@@ -1,6 +1,7 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
 import { categoryValidator } from "./schema";
+import { paginationOptsValidator } from "convex/server";
 
 export const get = query({
   args: { id: v.id("articles") },
@@ -60,6 +61,41 @@ export const getLatest = query({
       .withIndex("by_publishedAt")
       .order("desc")
       .take(args.limit ?? 6);
+  },
+});
+
+export const listPaginated = query({
+  args: {
+    category: v.optional(categoryValidator),
+    paginationOpts: paginationOptsValidator,
+  },
+  handler: async (ctx, args) => {
+    if (args.category) {
+      return await ctx.db
+        .query("articles")
+        .withIndex("by_category", (q) => q.eq("category", args.category!))
+        .order("desc")
+        .paginate(args.paginationOpts);
+    }
+    return await ctx.db
+      .query("articles")
+      .withIndex("by_publishedAt")
+      .order("desc")
+      .paginate(args.paginationOpts);
+  },
+});
+
+export const getByAuthor = query({
+  args: {
+    author: v.string(),
+    paginationOpts: paginationOptsValidator,
+  },
+  handler: async (ctx, args) => {
+    return await ctx.db
+      .query("articles")
+      .withIndex("by_author", (q) => q.eq("author", args.author))
+      .order("desc")
+      .paginate(args.paginationOpts);
   },
 });
 

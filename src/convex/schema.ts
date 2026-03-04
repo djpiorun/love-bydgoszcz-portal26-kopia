@@ -58,6 +58,7 @@ const schema = defineSchema(
       .index("by_category", ["category"])
       .index("by_featured", ["featured"])
       .index("by_publishedAt", ["publishedAt"])
+      .index("by_author", ["author"])
       .searchIndex("search_title", { searchField: "title" }),
 
     events: defineTable({

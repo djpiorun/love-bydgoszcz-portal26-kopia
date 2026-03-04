@@ -163,7 +163,15 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
                 <User className="w-6 h-6 text-primary/80" />
               </div>
               <div className="flex flex-col">
-                <span className="text-sm font-black text-foreground tracking-wide">{article.author}</span>
+                <span 
+                  className="text-sm font-black text-foreground tracking-wide hover:text-primary transition-colors cursor-pointer"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    navigate(`/autor/${encodeURIComponent(article.author)}`);
+                  }}
+                >
+                  {article.author}
+                </span>
                 <span className="text-[11px] font-semibold text-muted-foreground mt-0.5 uppercase tracking-wider">Redakcja Love Bydgoszcz</span>
               </div>
             </div>
@@ -227,7 +235,13 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
                   <Clock className="w-3.5 h-3.5" />
                   {timeAgo(article.publishedAt)}
                 </span>
-                <span className="flex items-center gap-1.5">
+                <span 
+                  className="flex items-center gap-1.5 hover:text-primary transition-colors cursor-pointer"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    navigate(`/autor/${encodeURIComponent(article.author)}`);
+                  }}
+                >
                   <User className="w-3.5 h-3.5" />
                   {article.author}
                 </span>
@@ -246,7 +260,15 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
               {timeAgo(article.publishedAt)}
             </span>
             <span>•</span>
-            <span>{article.author}</span>
+            <span 
+              className="hover:text-primary transition-colors cursor-pointer"
+              onClick={(e) => {
+                e.stopPropagation();
+                navigate(`/autor/${encodeURIComponent(article.author)}`);
+              }}
+            >
+              {article.author}
+            </span>
           </div>
           <h3 className={`font-bold text-lg leading-tight mb-3 transition-colors line-clamp-2 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
             {article.title}

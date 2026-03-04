@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useQuery } from "convex/react";
+import { useQuery, usePaginatedQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import Navbar from "@/components/Navbar";
 import WeatherWidget from "@/components/WeatherWidget";
@@ -183,7 +183,22 @@ function HeroSection() {
 
 // ─── Aktualności Section ─────────────────────────────────────────────────────────
 function AktualnosciSection() {
-  const latest = useQuery(api.articles.getLatest, { limit: 7 });
+  const [activeCategory, setActiveCategory] = useState<string | "all">("all");
+  
+  const { results, status, loadMore } = usePaginatedQuery(
+    api.articles.listPaginated,
+    { category: activeCategory === "all" ? undefined : (activeCategory as any) },
+    { initialNumItems: 7 }
+  );
+
+  const categories = [
+    { id: "all", label: "Wszystkie" },
+    { id: "miasto", label: "Miasto" },
+    { id: "rozrywka", label: "Rozrywka" },
+    { id: "kultura", label: "Kultura" },
+    { id: "biznes", label: "Biznes" },
+    { id: "gastronomia", label: "Gastronomia" },
+  ];
 
   return (
     <section id="aktualnosci" className="scroll-mt-20">
@@ -192,7 +207,7 @@ function AktualnosciSection() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ duration: 0.5 }}
-        className="flex items-center justify-between mb-8"
+        className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8"
       >
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center shadow-inner">
@@ -203,22 +218,55 @@ function AktualnosciSection() {
             <p className="text-sm text-muted-foreground mt-1 font-medium">Najnowsze artykuły, wywiady i relacje z życia miasta</p>
           </div>
         </div>
-        <button className="hidden sm:flex items-center gap-2 text-sm text-primary font-bold hover:bg-primary/10 px-4 py-2 rounded-full transition-colors">
-          Wszystkie wpisy <ChevronRight className="w-4 h-4" />
-        </button>
+        
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 [&::-webkit-scrollbar]:hidden">
+          {categories.map((cat) => (
+            <button
+              key={cat.id}
+              onClick={() => setActiveCategory(cat.id)}
+              className={`px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all ${
+                activeCategory === cat.id
+                  ? "bg-primary text-primary-foreground shadow-md shadow-primary/20"
+                  : "bg-background border border-border hover:bg-muted text-foreground"
+              }`}
+            >
+              {cat.label}
+            </button>
+          ))}
+        </div>
       </motion.div>
 
-      {!latest ? (
+      {status === "LoadingFirstPage" ? (
         <div className="flex flex-col gap-6">
           {[...Array(7)].map((_, i) => (
             <div key={i} className="h-72 rounded-[2rem] bg-muted animate-pulse" />
           ))}
         </div>
+      ) : results.length === 0 ? (
+        <div className="text-center py-12 bg-muted/30 rounded-[2rem] border border-border">
+          <p className="text-muted-foreground font-medium">Brak artykułów w tej kategorii.</p>
+        </div>
       ) : (
         <div className="flex flex-col gap-6">
-          {latest.map((article, i) => (
+          {results.map((article, i) => (
             <ArticleCard key={article._id} article={article} index={i} list />
           ))}
+          
+          {status === "CanLoadMore" && (
+            <div className="flex justify-center mt-8">
+              <button
+                onClick={() => loadMore(7)}
+                className="bg-background text-foreground font-bold px-8 py-3 rounded-full transition-all border-2 border-border hover:border-foreground flex items-center gap-2"
+              >
+                Załaduj więcej
+              </button>
+            </div>
+          )}
+          {status === "LoadingMore" && (
+            <div className="flex justify-center mt-8">
+              <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+            </div>
+          )}
         </div>
       )}
     </section>
