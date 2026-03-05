@@ -126,38 +126,50 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: index * 0.1 }}
-        className="group relative overflow-hidden rounded-[1.5rem] bg-card border border-border shadow-sm hover:shadow-xl transition-all duration-500 cursor-pointer flex flex-col"
+        className="group relative overflow-hidden rounded-[1.5rem] bg-background border border-border shadow-sm hover:shadow-xl transition-all duration-500 cursor-pointer flex flex-col"
       >
-        {article.imageUrl && (
-          <div className="relative w-full h-[200px] sm:h-[250px] shrink-0 overflow-hidden">
+        <div className="relative w-full h-[260px] sm:h-[320px] shrink-0 overflow-hidden">
+          {article.imageUrl ? (
             <img
               src={article.imageUrl}
               alt={article.title}
               className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent opacity-60 group-hover:opacity-80 transition-opacity duration-500" />
-          </div>
-        )}
-        <div className="p-4 sm:p-6 flex flex-col flex-1 bg-gradient-to-br from-background via-background to-muted/30 relative z-10">
-          {/* Decorative element */}
-          <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-bl-full -z-10 transition-transform duration-700 group-hover:scale-125" />
+          ) : (
+            <div className="absolute inset-0 w-full h-full bg-muted" />
+          )}
+          {/* Gradients for smooth blending */}
+          <div className="absolute inset-0 bg-gradient-to-t from-background/40 to-transparent" />
+          <div className="absolute bottom-0 left-0 right-0 h-3/4 bg-gradient-to-t from-background via-background/80 to-transparent" />
           
-          <h3 className={`font-bold text-xl sm:text-2xl text-foreground leading-tight mb-3 transition-colors line-clamp-2 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
-            {article.title}
-          </h3>
-          
-          <div className="mb-3">
-            <span className={`inline-block text-[10px] font-bold px-3 py-1.5 rounded-full text-white ${categoryColors[article.category]} shadow-sm uppercase tracking-wider`}>
+          {/* Category on the right */}
+          <div className="absolute top-4 right-4 z-20">
+            <span 
+              onClick={(e) => {
+                e.stopPropagation();
+                navigate(`/kategoria/${article.category}`);
+              }}
+              className={`inline-block text-[10px] font-bold px-3 py-1.5 rounded-full text-white ${categoryColors[article.category]} shadow-md uppercase tracking-wider hover:scale-105 transition-transform cursor-pointer`}
+            >
               {categoryLabels[article.category]}
             </span>
           </div>
-          
-          <p className="text-muted-foreground text-sm line-clamp-2 mb-4 leading-relaxed">
+
+          {/* Title moved onto the gradient */}
+          <div className="absolute bottom-0 left-0 right-0 px-4 sm:px-5 pb-2 z-20">
+            <h3 className={`font-black text-2xl sm:text-3xl text-foreground leading-tight transition-colors line-clamp-3 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
+              {article.title}
+            </h3>
+          </div>
+        </div>
+
+        <div className="px-4 pb-4 sm:px-5 sm:pb-5 flex flex-col flex-1 bg-background relative z-10">
+          <p className="text-muted-foreground text-sm sm:text-base line-clamp-3 sm:line-clamp-4 mb-3 leading-relaxed">
             {article.excerpt}
           </p>
           
           {article.tags && article.tags.length > 0 && (
-            <div className="flex flex-wrap gap-1.5 mb-4">
+            <div className="flex flex-wrap gap-1.5 mb-3">
               {article.tags.slice(0, 3).map(tag => (
                 <span key={tag} className="text-[10px] font-semibold px-2 py-1 rounded-lg bg-muted/80 text-muted-foreground uppercase tracking-wider border border-border/50 group-hover:border-primary/20 group-hover:text-foreground transition-colors">
                   #{tag}
@@ -166,10 +178,10 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
             </div>
           )}
 
-          <div className="mt-auto pt-4 border-t border-border/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="mt-auto pt-2 flex flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary/20 to-primary/5 border border-primary/20 overflow-hidden flex items-center justify-center shadow-inner shrink-0">
-                <User className="w-5 h-5 text-primary/80" />
+              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-primary/20 to-primary/5 border border-primary/20 overflow-hidden flex items-center justify-center shadow-inner shrink-0">
+                <User className="w-4 h-4 text-primary/80" />
               </div>
               <div className="flex flex-col">
                 <div className="flex items-center gap-1.5">
@@ -182,7 +194,6 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
                   >
                     {article.author}
                   </span>
-                  <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">(Redaktor)</span>
                 </div>
                 <div className="flex items-center gap-1 text-[11px] text-muted-foreground font-medium mt-0.5">
                   <Clock className="w-3 h-3" />
@@ -190,8 +201,8 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
                 </div>
               </div>
             </div>
-            <div className="flex items-center gap-2 self-end sm:self-auto">
-              <span className="text-xs font-bold text-muted-foreground group-hover:text-primary transition-colors">
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-bold text-muted-foreground group-hover:text-primary transition-colors hidden sm:inline-block">
                 Czytaj
               </span>
               <div className="flex items-center justify-center w-8 h-8 rounded-full bg-muted group-hover:bg-primary group-hover:text-white transition-all duration-300 shadow-sm group-hover:shadow-md group-hover:-translate-y-0.5">
