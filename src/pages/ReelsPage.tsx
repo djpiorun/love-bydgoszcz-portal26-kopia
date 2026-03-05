@@ -241,10 +241,10 @@ export default function ReelsPage() {
       </div>
 
       {/* Main Mobile/Desktop Container */}
-      <div className="absolute inset-0 md:relative w-full h-[100dvh] md:h-[800px] md:max-h-[85vh] bg-black z-10 overflow-hidden md:w-[460px] md:rounded-[48px] md:shadow-[0_20px_60px_-15px_rgba(0,0,0,0.5)] isolation-isolate md:ring-1 md:ring-white/10">
+      <div className="relative w-full h-[100dvh] md:h-[800px] md:max-h-[85vh] bg-black z-10 overflow-hidden md:w-[460px] md:rounded-[48px] md:shadow-[0_20px_60px_-15px_rgba(0,0,0,0.5)] isolation-isolate md:ring-1 md:ring-white/10">
         
         {/* Header */}
-        <div className="absolute top-0 left-0 right-0 z-50 p-4 pt-8 md:pt-8 flex items-center justify-between bg-gradient-to-b from-black/80 via-black/40 to-transparent pointer-events-none">
+        <div className="absolute top-0 left-0 right-0 z-50 p-4 pt-8 md:pt-8 flex items-center justify-between bg-gradient-to-b from-black/80 via-black/40 to-black/0 pointer-events-none">
           <button 
             onClick={() => navigate(-1)}
             className="md:hidden w-10 h-10 flex items-center justify-center rounded-full bg-white/10 backdrop-blur-md text-white hover:bg-white/20 transition-colors border border-white/10 cursor-pointer pointer-events-auto"
@@ -281,7 +281,7 @@ export default function ReelsPage() {
                 ) : (
                   <div className="w-full h-full bg-gradient-to-br from-primary/40 to-purple-900/40" />
                 )}
-                <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/95" />
+                <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/0 to-black/95" />
               </div>
 
               {/* Progress Bar */}
@@ -297,7 +297,7 @@ export default function ReelsPage() {
               )}
 
               {/* Content Overlay */}
-              <div className="absolute bottom-0 left-0 right-0 p-4 pb-6 md:p-5 md:pb-6 flex items-end justify-between z-20 bg-gradient-to-t from-black via-black/80 to-transparent pt-40">
+              <div className="absolute bottom-0 left-0 right-0 p-4 pb-6 md:p-5 md:pb-6 flex items-end justify-between z-20 bg-gradient-to-t from-black via-black/80 to-black/0 pt-40">
                 <div className="flex-1 pr-4">
                   {/* Category Badge */}
                   <motion.div

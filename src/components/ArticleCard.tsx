@@ -152,7 +152,7 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
           </div>
 
           {/* Gradient Overlay for Title - extended to prevent line */}
-          <div className="absolute -bottom-2 left-0 right-0 h-3/4 bg-gradient-to-t from-white via-white/90 to-transparent z-10 pointer-events-none" />
+          <div className="absolute -bottom-[2px] left-0 right-0 h-[200px] sm:h-[250px] bg-gradient-to-t from-white via-white/95 to-white/0 z-10 pointer-events-none" />
 
           {/* Title on Gradient */}
           <div className="absolute bottom-0 left-0 right-0 px-5 sm:px-6 pb-2 z-20">
@@ -163,7 +163,7 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
         </div>
 
         {/* Content Section */}
-        <div className="px-5 sm:px-6 pb-5 sm:pb-6 pt-3 flex flex-col flex-1 bg-white relative z-20">
+        <div className="px-5 sm:px-6 pb-5 sm:pb-6 pt-3 flex flex-col flex-1 bg-white relative z-20 -mt-[1px]">
           {/* Excerpt */}
           <p className="text-slate-600 text-sm sm:text-base mb-6 leading-relaxed" style={{ display: '-webkit-box', WebkitLineClamp: 8, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
             {article.excerpt.length > 450 ? article.excerpt.substring(0, 450) + '...' : article.excerpt}
@@ -220,7 +220,7 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
             alt={article.title}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-80 group-hover:opacity-100 transition-opacity duration-500" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/0 opacity-80 group-hover:opacity-100 transition-opacity duration-500" />
           
           {/* Category badge */}
           <div className="absolute top-3 left-3">
