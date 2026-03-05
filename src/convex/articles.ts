@@ -162,6 +162,7 @@ export const update = mutation({
     isPatronage: v.optional(v.boolean()),
     tags: v.optional(v.array(v.string())),
     hideInReels: v.optional(v.boolean()),
+    likes: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
     const { id, ...updates } = args;
@@ -174,6 +175,17 @@ export const remove = mutation({
   handler: async (ctx, args) => {
     await ctx.db.delete(args.id);
   },
+});
+
+export const updateLike = mutation({
+  args: { id: v.id("articles"), isLiked: v.boolean() },
+  handler: async (ctx, args) => {
+    const article = await ctx.db.get(args.id);
+    if (!article) return;
+    const currentLikes = article.likes ?? 0;
+    const newLikes = args.isLiked ? currentLikes + 1 : Math.max(0, currentLikes - 1);
+    await ctx.db.patch(args.id, { likes: newLikes });
+  }
 });
 
 export const generateUploadUrl = mutation({

@@ -56,6 +56,7 @@ const schema = defineSchema(
       isPatronage: v.optional(v.boolean()),
       tags: v.optional(v.array(v.string())),
       hideInReels: v.optional(v.boolean()),
+      likes: v.optional(v.number()),
     })
       .index("by_category", ["category"])
       .index("by_featured", ["featured"])

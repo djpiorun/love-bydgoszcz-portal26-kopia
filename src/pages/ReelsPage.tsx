@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { useQuery } from "convex/react";
+import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Heart, MessageCircle, Share2, ArrowLeft, MoreVertical, ChevronUp, ChevronDown, Eye, X } from "lucide-react";
 import { useNavigate } from "react-router";
@@ -14,6 +14,18 @@ export default function ReelsPage() {
   const [liked, setLiked] = useState<Record<string, boolean>>({});
   const [expandedText, setExpandedText] = useState<Record<string, boolean>>({});
   const [showComments, setShowComments] = useState<string | null>(null);
+  const updateLikeMutation = useMutation(api.articles.updateLike);
+
+  useEffect(() => {
+    const savedLikes = localStorage.getItem('reels_liked_articles');
+    if (savedLikes) {
+      try {
+        setLiked(JSON.parse(savedLikes));
+      } catch (e) {
+        console.error("Failed to parse likes", e);
+      }
+    }
+  }, []);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -50,8 +62,22 @@ export default function ReelsPage() {
     return () => clearInterval(timer);
   }, [activeIndex, articles]);
 
-  const toggleLike = (id: string) => {
-    setLiked(prev => ({ ...prev, [id]: !prev[id] }));
+  const toggleLike = async (id: string) => {
+    const isCurrentlyLiked = liked[id];
+    const newLikedState = !isCurrentlyLiked;
+    
+    const newLiked = { ...liked, [id]: newLikedState };
+    setLiked(newLiked);
+    localStorage.setItem('reels_liked_articles', JSON.stringify(newLiked));
+
+    try {
+      await updateLikeMutation({ id: id as any, isLiked: newLikedState });
+    } catch (error) {
+      console.error("Failed to update like", error);
+      const revertedLiked = { ...liked, [id]: isCurrentlyLiked };
+      setLiked(revertedLiked);
+      localStorage.setItem('reels_liked_articles', JSON.stringify(revertedLiked));
+    }
   };
 
   const toggleExpand = (id: string) => {
@@ -87,9 +113,11 @@ export default function ReelsPage() {
   }
 
   return (
-    <div className="fixed inset-0 w-full bg-[#f8fafc] overflow-hidden z-50 flex justify-center items-center">
+    <div className="fixed inset-0 w-full bg-slate-50 overflow-hidden z-50 flex justify-center items-center">
       {/* Desktop Background Visualizations */}
       <div className="hidden md:block absolute inset-0 overflow-hidden pointer-events-none">
+        {/* Subtle dot pattern */}
+        <div className="absolute inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:32px_32px] opacity-50" />
         {/* Animated gradient orbs */}
         <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-gradient-to-br from-violet-400/40 to-fuchsia-400/40 blur-[120px] mix-blend-multiply animate-blob" />
         <div className="absolute top-[20%] right-[-10%] w-[60%] h-[60%] rounded-full bg-gradient-to-br from-cyan-400/40 to-blue-400/40 blur-[120px] mix-blend-multiply animate-blob animation-delay-2000" />
@@ -205,7 +233,7 @@ export default function ReelsPage() {
       </div>
 
       {/* Main Mobile/Desktop Container */}
-      <div className="w-full h-full relative bg-black z-10 overflow-hidden sm:rounded-none md:w-[400px] md:h-[85vh] md:rounded-[3rem] md:border-[12px] md:border-slate-900 md:shadow-[0_20px_60px_-15px_rgba(0,0,0,0.5)] md:my-auto">
+      <div className="w-full h-full relative bg-black z-10 overflow-hidden sm:rounded-none md:w-[360px] lg:w-[380px] md:h-[85vh] md:max-h-[850px] md:rounded-[3rem] md:border-[12px] md:border-slate-900 md:shadow-[0_20px_60px_-15px_rgba(0,0,0,0.5)] md:my-auto">
         
         {/* Desktop Phone Notch */}
         <div className="hidden md:block absolute top-0 left-1/2 -translate-x-1/2 w-32 h-7 bg-slate-900 rounded-b-3xl z-[60]">
@@ -350,7 +378,9 @@ export default function ReelsPage() {
                     <div className="p-3 rounded-full bg-black/20 backdrop-blur-sm border border-white/10 flex items-center justify-center group-active:scale-90 transition-all duration-300 group-hover:bg-black/40">
                       <Heart className={`w-7 h-7 transition-colors duration-300 ${liked[article._id] ? 'fill-red-500 text-red-500 scale-110' : 'text-white group-hover:text-red-400'}`} />
                     </div>
-                    <span className="text-white text-xs font-bold drop-shadow-md">{liked[article._id] ? '1,235' : '1,234'}</span>
+                    <span className="text-white text-xs font-bold drop-shadow-md">
+                      {article.likes || 0}
+                    </span>
                   </button>
 
                   <button 
@@ -365,12 +395,16 @@ export default function ReelsPage() {
 
                   <button 
                     onClick={() => {
+                      const url = `${window.location.origin}/artykul/${article._id}`;
                       if (navigator.share) {
                         navigator.share({
                           title: article.title,
                           text: article.excerpt,
-                          url: `${window.location.origin}/artykul/${article._id}`,
+                          url: url,
                         }).catch(console.error);
+                      } else {
+                        navigator.clipboard.writeText(url);
+                        alert("Link skopiowany do schowka!");
                       }
                     }}
                     className="flex flex-col items-center gap-1.5 group"
