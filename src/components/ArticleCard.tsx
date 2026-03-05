@@ -90,31 +90,31 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
         initial={{ opacity: 0, x: -10 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.3, delay: index * 0.06 }}
-        className="group flex gap-3 p-2.5 rounded-xl hover:bg-muted/60 transition-colors cursor-pointer"
+        className="group flex gap-4 p-3 rounded-2xl hover:bg-slate-50 transition-colors cursor-pointer"
       >
         {article.imageUrl && (
-          <div className="w-16 h-14 rounded-lg overflow-hidden flex-shrink-0">
+          <div className="w-20 h-20 rounded-xl overflow-hidden shrink-0 shadow-sm">
             <img
               src={article.imageUrl}
               alt={article.title}
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
             />
           </div>
         )}
-        <div className="flex-1 min-w-0">
+        <div className="flex flex-col justify-center py-0.5 flex-1 min-w-0">
           {article.isPatronage && (
-            <div className="mb-1">
-              <span className="text-[8px] font-bold bg-amber-500 text-white px-1.5 py-0.5 rounded uppercase tracking-wider flex items-center gap-1 w-fit">
-                <Star className="w-2 h-2 fill-current" />
-                Patronat Redakcji
+            <div className="mb-1.5">
+              <span className="text-[9px] font-bold text-amber-500 uppercase tracking-wider flex items-center gap-1 w-fit">
+                <Star className="w-3 h-3 fill-current" />
+                Patronat
               </span>
             </div>
           )}
-          <h4 className={`font-semibold text-xs leading-tight line-clamp-2 transition-colors ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
+          <h4 className={`font-bold text-sm text-slate-900 leading-snug line-clamp-2 transition-colors ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
             {article.title}
           </h4>
-          <p className="text-[10px] text-muted-foreground mt-1 flex items-center gap-1">
-            <Clock className="w-2.5 h-2.5" />
+          <p className="text-xs text-slate-500 mt-1.5 flex items-center gap-1.5">
+            <Clock className="w-3 h-3" />
             {timeAgo(article.publishedAt)}
           </p>
         </div>

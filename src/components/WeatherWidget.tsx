@@ -99,37 +99,38 @@ export default function WeatherWidget() {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
-      className={`rounded-3xl overflow-hidden shadow-lg ${bgClass} text-white p-5 relative`}
+      className={`rounded-3xl overflow-hidden shadow-md ${bgClass} text-white p-6 relative`}
     >
       {/* Decorative background elements */}
-      <div className="absolute -top-10 -right-10 w-32 h-32 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+      <div className="absolute -top-12 -right-12 w-40 h-40 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div className="absolute -bottom-8 -left-8 w-32 h-32 bg-black/10 rounded-full blur-2xl pointer-events-none"></div>
       
       <div className="flex items-center justify-between relative z-10">
         <div>
-          <div className="flex items-center gap-1.5 mb-1">
-            <p className="text-[11px] font-bold text-white/80 uppercase tracking-widest">{w.city}</p>
+          <div className="flex items-center gap-1.5 mb-2">
+            <p className="text-xs font-bold text-white/80 uppercase tracking-widest">{w.city}</p>
           </div>
-          <div className="flex items-center gap-3">
-            <span className="text-4xl font-black tracking-tighter leading-none">{w.temp}°</span>
+          <div className="flex items-center gap-4">
+            <span className="text-5xl font-black tracking-tighter leading-none">{w.temp}°</span>
             <WeatherIcon icon={w.icon} isDay={w.isDay} size="lg" />
           </div>
-          <p className="text-sm text-white/90 mt-1.5 font-medium">{w.condition}</p>
+          <p className="text-sm text-white/90 mt-2 font-medium">{w.condition}</p>
         </div>
         
-        <div className="flex flex-col gap-2 text-right">
-          <div className="flex items-center justify-end gap-1.5 text-xs">
+        <div className="flex flex-col gap-2.5 text-right">
+          <div className="flex items-center justify-end gap-2 text-sm">
             <span className="text-white/80">Wiatr:</span>
             <span className="font-bold">{w.wind} km/h</span>
-            <Wind className="w-3 h-3 text-white/70" />
+            <Wind className="w-4 h-4 text-white/70" />
           </div>
-          <div className="flex items-center justify-end gap-1.5 text-xs">
+          <div className="flex items-center justify-end gap-2 text-sm">
             <span className="text-white/80">Wilg:</span>
             <span className="font-bold">{w.humidity}%</span>
-            <Droplets className="w-3 h-3 text-white/70" />
+            <Droplets className="w-4 h-4 text-white/70" />
           </div>
           {w.aqi > 0 && (
-            <div className="flex items-center justify-end gap-1.5 text-xs mt-1">
-              <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md ${w.aqi < 50 ? 'bg-green-500/80' : w.aqi < 100 ? 'bg-yellow-500/80' : 'bg-red-500/80'}`}>
+            <div className="flex items-center justify-end gap-2 text-sm mt-1">
+              <span className={`text-[10px] font-bold px-2 py-1 rounded-lg ${w.aqi < 50 ? 'bg-green-500/80' : w.aqi < 100 ? 'bg-yellow-500/80' : 'bg-red-500/80'}`}>
                 AQI: {w.aqi}
               </span>
             </div>
