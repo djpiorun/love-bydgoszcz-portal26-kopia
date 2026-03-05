@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { User, ArrowRight, Clock } from "lucide-react";
+import { User, ArrowRight, Clock, Star } from "lucide-react";
 import { useNavigate } from "react-router";
 
 const categoryLabels: Record<string, string> = {
@@ -36,6 +36,7 @@ interface ArticleCardProps {
     author: string;
     publishedAt: number;
     tags?: string[];
+    isPatronage?: boolean;
   };
   featured?: boolean;
   index?: number;
@@ -93,6 +94,14 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
           </div>
         )}
         <div className="flex-1 min-w-0">
+          {article.isPatronage && (
+            <div className="mb-1">
+              <span className="text-[8px] font-bold bg-amber-500 text-white px-1.5 py-0.5 rounded uppercase tracking-wider flex items-center gap-1 w-fit">
+                <Star className="w-2 h-2 fill-current" />
+                Patronat
+              </span>
+            </div>
+          )}
           <h4 className={`font-semibold text-xs leading-tight line-clamp-2 transition-colors ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
             {article.title}
           </h4>
@@ -127,6 +136,16 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
             <div className="absolute inset-0 bg-slate-200" />
           )}
           
+          {/* Patronage Badge - Top Left */}
+          {article.isPatronage && (
+            <div className="absolute top-4 left-4 z-20">
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold px-3 py-1.5 rounded-full bg-amber-500 text-white shadow-md uppercase tracking-wider">
+                <Star className="w-3 h-3 fill-current" />
+                Patronat Medialny
+              </span>
+            </div>
+          )}
+
           {/* Category Badge - Top Right */}
           <div className="absolute top-4 right-4 z-20">
             <span 
@@ -221,10 +240,16 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
           />
           
           {/* Category badge */}
-          <div className="absolute top-3 left-3">
+          <div className="absolute top-3 left-3 flex flex-col gap-1.5 items-start">
             <span className={`text-[9px] font-bold px-2.5 py-1 rounded-full text-white ${categoryColors[article.category]} shadow-md uppercase tracking-wider`}>
               {categoryLabels[article.category]}
             </span>
+            {article.isPatronage && (
+              <span className="flex items-center gap-1 text-[9px] font-bold px-2.5 py-1 rounded-full bg-amber-500 text-white shadow-md uppercase tracking-wider">
+                <Star className="w-2.5 h-2.5 fill-current" />
+                Patronat
+              </span>
+            )}
           </div>
 
           {/* Content overlay for large cards */}

@@ -35,7 +35,7 @@ export default function PatronageSlider() {
       <div className="bg-card rounded-xl overflow-hidden relative h-[320px]">
         <div className="absolute top-3 left-3 z-20 flex items-center gap-1.5 bg-amber-500 text-white px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider shadow-md">
           <Star className="w-3.5 h-3.5 fill-current" />
-          Patronat
+          Patronat Redakcji
         </div>
 
         <AnimatePresence mode="wait">

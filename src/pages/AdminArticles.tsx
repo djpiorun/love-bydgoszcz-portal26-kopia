@@ -325,7 +325,7 @@ export default function AdminArticles() {
                     className="w-5 h-5 rounded border-amber-500 text-amber-600 focus:ring-amber-500"
                   />
                   <div>
-                    <label htmlFor="isPatronage" className="text-sm font-bold cursor-pointer block text-amber-900 dark:text-amber-500">Patronat Redakcji</label>
+                    <label htmlFor="isPatronage" className="text-sm font-bold cursor-pointer block text-amber-900 dark:text-amber-500">Patronat Medialny</label>
                     <p className="text-xs text-amber-700/70 dark:text-amber-500/70">Artykuł zostanie oznaczony jako patronat i pojawi się w specjalnym sliderze.</p>
                   </div>
                 </div>
