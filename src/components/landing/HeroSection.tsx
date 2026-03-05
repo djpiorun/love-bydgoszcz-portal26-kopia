@@ -57,8 +57,8 @@ function HeroCardStack() {
               opacity: visualIndex < 4 ? 1 : 0,
             }}
             whileHover={{
-              y: isFront ? -10 : visualIndex * 12 - 10,
-              scale: isFront ? 1.02 : 1 - visualIndex * 0.06 + 0.02,
+              y: isFront ? -8 : visualIndex * 12 - 8,
+              scale: isFront ? 1.01 : 1 - visualIndex * 0.06 + 0.01,
             }}
             drag={isFront ? "x" : false}
             dragConstraints={{ left: 0, right: 0 }}
@@ -83,7 +83,7 @@ function HeroCardStack() {
               }
             }}
             transition={{ duration: 0.6, type: "spring", bounce: 0.3 }}
-            className="absolute w-[85%] h-[360px] rounded-[2rem] overflow-hidden shadow-2xl border-[6px] border-white bg-card cursor-pointer origin-bottom"
+            className="absolute w-[85%] h-[360px] rounded-[2rem] overflow-hidden shadow-[0_20px_50px_-12px_rgba(0,0,0,0.5)] bg-card cursor-pointer origin-bottom"
             onClick={(e) => {
               if (isFront) {
                 window.location.href = `/artykul/${article._id}`;
@@ -104,21 +104,21 @@ function HeroCardStack() {
                 className="w-full h-full object-cover"
               />
             )}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
             
             {/* Decorative elements for the "card" look */}
-            <div className="absolute top-4 right-4 w-10 h-10 border-2 border-white/30 rounded-full flex items-center justify-center backdrop-blur-md bg-black/20">
-              <span className="text-white font-black text-lg">{visualIndex + 1}</span>
+            <div className="absolute top-4 right-4 w-10 h-10 border border-white/20 rounded-full flex items-center justify-center backdrop-blur-md bg-black/30">
+              <span className="text-white/90 font-bold text-sm">{visualIndex + 1}</span>
             </div>
 
             <div className="absolute bottom-0 left-0 right-0 p-8 text-white">
-              <span className="inline-block px-3 py-1.5 bg-primary text-white text-[10px] font-black rounded-full mb-3 uppercase tracking-widest shadow-lg">
+              <span className="inline-block px-3 py-1 bg-primary/90 backdrop-blur-sm text-white text-[10px] font-bold rounded-full mb-3 uppercase tracking-widest">
                 {article.category}
               </span>
-              <h3 className="text-2xl sm:text-3xl font-black leading-tight mb-3 line-clamp-2 drop-shadow-lg">
+              <h3 className="text-2xl sm:text-3xl font-bold leading-tight mb-2 line-clamp-2">
                 {article.title}
               </h3>
-              <p className="text-sm text-white/90 line-clamp-2 font-medium drop-shadow-md">
+              <p className="text-sm text-white/80 line-clamp-2 font-medium">
                 {article.excerpt}
               </p>
             </div>
