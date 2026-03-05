@@ -129,15 +129,13 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
         className="group relative overflow-hidden rounded-3xl bg-white border border-slate-100 shadow-sm hover:shadow-xl transition-all duration-500 cursor-pointer flex flex-col"
       >
         {/* Image Section */}
-        <div className="relative w-full h-[320px] sm:h-[400px] overflow-hidden shrink-0">
-          {article.imageUrl ? (
+        <div className="relative w-full h-[350px] sm:h-[450px] bg-slate-100 overflow-hidden shrink-0">
+          {article.imageUrl && (
             <img
               src={article.imageUrl}
               alt={article.title}
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+              className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
             />
-          ) : (
-            <div className="w-full h-full bg-slate-100" />
           )}
           
           {/* Category Badge - Top Right */}
@@ -153,11 +151,11 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
             </span>
           </div>
 
-          {/* Gradient Overlay for Title */}
-          <div className="absolute bottom-0 left-0 right-0 h-3/5 bg-gradient-to-t from-white via-white/80 to-transparent z-10" />
+          {/* Gradient Overlay for Title - extended to prevent line */}
+          <div className="absolute -bottom-2 left-0 right-0 h-3/4 bg-gradient-to-t from-white via-white/90 to-transparent z-10 pointer-events-none" />
 
           {/* Title on Gradient */}
-          <div className="absolute bottom-0 left-0 right-0 px-5 sm:px-6 pb-3 z-20">
+          <div className="absolute bottom-0 left-0 right-0 px-5 sm:px-6 pb-2 z-20">
             <h3 className={`font-extrabold text-2xl sm:text-3xl text-slate-900 leading-tight transition-colors line-clamp-3 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
               {article.title}
             </h3>
@@ -165,10 +163,10 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
         </div>
 
         {/* Content Section */}
-        <div className="px-5 sm:px-6 pb-5 sm:pb-6 pt-2 flex flex-col flex-1 bg-white relative z-20">
+        <div className="px-5 sm:px-6 pb-5 sm:pb-6 pt-3 flex flex-col flex-1 bg-white relative z-20">
           {/* Excerpt */}
-          <p className="text-slate-600 text-sm sm:text-base line-clamp-4 sm:line-clamp-5 mb-5 leading-relaxed">
-            {article.excerpt}
+          <p className="text-slate-600 text-sm sm:text-base mb-6 leading-relaxed" style={{ display: '-webkit-box', WebkitLineClamp: 8, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+            {article.excerpt.length > 450 ? article.excerpt.substring(0, 450) + '...' : article.excerpt}
           </p>
           
           {/* Footer: Author, Date, Read Button */}
