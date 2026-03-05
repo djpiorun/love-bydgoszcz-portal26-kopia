@@ -141,23 +141,23 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
             </span>
           </div>
 
-          {/* Gradient Overlay - fades to white at bottom, title sits right at gradient end */}
+          {/* Gradient Overlay - adjusted to end exactly at title position */}
           <div 
             className="absolute inset-0 z-10 pointer-events-none"
-            style={{ background: 'linear-gradient(to top, rgba(255,255,255,1) 0%, rgba(255,255,255,0.98) 22%, rgba(255,255,255,0.6) 45%, rgba(255,255,255,0) 65%)' }}
+            style={{ background: 'linear-gradient(to top, rgba(255,255,255,1) 0%, rgba(255,255,255,0.95) 15%, rgba(255,255,255,0.4) 40%, rgba(255,255,255,0) 60%)' }}
           />
 
-          {/* Title positioned at gradient end - bottom of image */}
-          <div className="absolute bottom-4 left-0 right-0 px-5 z-20">
-            <h3 className={`font-extrabold text-xl sm:text-2xl text-slate-900 leading-tight transition-colors line-clamp-3 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
+          {/* Title positioned at gradient end - slightly higher as requested */}
+          <div className="absolute bottom-10 left-0 right-0 px-5 z-20">
+            <h3 className={`font-extrabold text-xl sm:text-2xl text-slate-900 leading-tight transition-colors line-clamp-2 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
               {article.title}
             </h3>
           </div>
         </div>
 
-        {/* Content Section - negative margin to pull content up, overlapping with image bottom */}
-        <div className="px-5 pb-4 pt-0 flex flex-col flex-1 bg-white" style={{ marginTop: '-4px' }}>
-          {/* Excerpt - 450 chars */}
+        {/* Content Section */}
+        <div className="px-5 pb-4 pt-0 flex flex-col flex-1 bg-white" style={{ marginTop: '-8px' }}>
+          {/* Excerpt - 450 chars, no line clamp to show more content */}
           <p className="text-slate-600 text-sm mb-4 leading-relaxed">
             {article.excerpt.length > 450 ? article.excerpt.substring(0, 450) + '...' : article.excerpt}
           </p>

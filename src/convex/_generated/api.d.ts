@@ -15,6 +15,7 @@ import type * as comments from "../comments.js";
 import type * as events from "../events.js";
 import type * as http from "../http.js";
 import type * as newsletter from "../newsletter.js";
+import type * as seed from "../seed.js";
 import type * as stories from "../stories.js";
 import type * as users from "../users.js";
 import type * as weather from "../weather.js";
@@ -33,6 +34,7 @@ declare const fullApi: ApiFromModules<{
   events: typeof events;
   http: typeof http;
   newsletter: typeof newsletter;
+  seed: typeof seed;
   stories: typeof stories;
   users: typeof users;
   weather: typeof weather;
