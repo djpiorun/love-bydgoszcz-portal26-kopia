@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { Heart, MessageCircle, Share2, ArrowLeft, MoreVertical, ChevronUp, ChevronDown, Eye, X } from "lucide-react";
+import { Heart, MessageCircle, Share2, ArrowLeft, ChevronUp, ChevronDown, X } from "lucide-react";
 import { useNavigate } from "react-router";
 import { motion, AnimatePresence } from "framer-motion";
 import Comments from "@/components/Comments";
@@ -224,13 +224,8 @@ export default function ReelsPage() {
       </div>
 
       {/* Main Mobile/Desktop Container */}
-      <div className="w-full h-full md:h-[85vh] relative bg-black z-10 overflow-hidden md:w-[400px] md:max-h-[850px] md:rounded-[3rem] md:border-[12px] md:border-slate-900 md:shadow-[0_20px_60px_-15px_rgba(0,0,0,0.5)] md:my-auto">
+      <div className="w-full h-full md:h-[90vh] relative bg-black z-10 overflow-hidden md:w-[400px] md:max-h-[900px] md:rounded-3xl md:shadow-[0_20px_60px_-15px_rgba(0,0,0,0.5)] md:my-auto">
         
-        {/* Desktop Phone Notch */}
-        <div className="hidden md:block absolute top-0 left-1/2 -translate-x-1/2 w-32 h-7 bg-slate-900 rounded-b-3xl z-[60]">
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-1.5 bg-slate-800 rounded-full"></div>
-        </div>
-
         {/* Header */}
         <div className="absolute top-0 left-0 right-0 z-50 p-4 pt-8 md:pt-8 flex items-center justify-between bg-gradient-to-b from-black/80 via-black/40 to-transparent pointer-events-none">
           <button 
@@ -286,32 +281,11 @@ export default function ReelsPage() {
               {/* Content Overlay */}
               <div className="absolute bottom-0 left-0 right-0 p-4 pb-10 md:p-5 md:pb-10 flex items-end justify-between z-10 bg-gradient-to-t from-black via-black/80 to-transparent pt-40 pointer-events-none">
                 <div className="flex-1 pr-4 pointer-events-auto">
-                  {/* Author Info */}
-                  <motion.div 
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: index === activeIndex ? 1 : 0, y: index === activeIndex ? 0 : 20 }}
-                    transition={{ duration: 0.5, delay: 0.2 }}
-                    className="flex items-center gap-2 md:gap-3 mb-3 md:mb-4"
-                  >
-                    <div className="relative">
-                      <div className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-gradient-to-tr from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold text-xs md:text-sm border-2 border-white shadow-[0_0_15px_rgba(236,72,153,0.5)]">
-                        {article.author.charAt(0)}
-                      </div>
-                      <div className="absolute -bottom-1 -right-1 w-3.5 h-3.5 md:w-4 md:h-4 bg-blue-500 rounded-full border-2 border-black flex items-center justify-center">
-                        <svg className="w-2 h-2 md:w-2.5 md:h-2.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="3"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7"></path></svg>
-                      </div>
-                    </div>
-                    <span className="text-white font-bold text-xs md:text-sm drop-shadow-md">{article.author}</span>
-                    <button className="text-white text-[10px] md:text-xs font-bold bg-white/20 backdrop-blur-md border border-white/30 rounded-full px-2.5 py-1 md:px-3 md:py-1 hover:bg-white/30 transition-colors">
-                      Obserwuj
-                    </button>
-                  </motion.div>
-                  
                   {/* Title */}
                   <motion.h2 
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: index === activeIndex ? 1 : 0, y: index === activeIndex ? 0 : 20 }}
-                    transition={{ duration: 0.5, delay: 0.3 }}
+                    transition={{ duration: 0.5, delay: 0.2 }}
                     className="text-white font-extrabold text-lg md:text-xl mb-2 leading-tight drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]"
                   >
                     {article.title}
@@ -321,8 +295,8 @@ export default function ReelsPage() {
                   <motion.div 
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: index === activeIndex ? 1 : 0, y: index === activeIndex ? 0 : 20 }}
-                    transition={{ duration: 0.5, delay: 0.4 }}
-                    className="mb-4 md:mb-5"
+                    transition={{ duration: 0.5, delay: 0.3 }}
+                    className="mb-3 md:mb-4"
                   >
                     <p className={`text-white/90 text-xs md:text-sm drop-shadow-md transition-all duration-300 ${expandedText[article._id] ? '' : 'line-clamp-2'}`}>
                       {article.excerpt}
@@ -333,6 +307,24 @@ export default function ReelsPage() {
                     >
                       {expandedText[article._id] ? 'Zwiń' : 'Czytaj więcej'}
                     </button>
+                  </motion.div>
+
+                  {/* Author Info */}
+                  <motion.div 
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: index === activeIndex ? 1 : 0, y: index === activeIndex ? 0 : 20 }}
+                    transition={{ duration: 0.5, delay: 0.4 }}
+                    className="flex items-center gap-2 md:gap-3 mb-4 md:mb-5"
+                  >
+                    <div className="relative">
+                      <div className="w-6 h-6 md:w-8 md:h-8 rounded-full bg-gradient-to-tr from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold text-[10px] md:text-xs border border-white shadow-[0_0_10px_rgba(236,72,153,0.5)]">
+                        {article.author.charAt(0)}
+                      </div>
+                      <div className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 md:w-3 md:h-3 bg-blue-500 rounded-full border border-black flex items-center justify-center">
+                        <svg className="w-1.5 h-1.5 md:w-2 md:h-2 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="3"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7"></path></svg>
+                      </div>
+                    </div>
+                    <span className="text-white font-bold text-xs md:text-sm drop-shadow-md">{article.author}</span>
                   </motion.div>
 
                   {/* Action Buttons Row */}
@@ -346,12 +338,8 @@ export default function ReelsPage() {
                       onClick={() => navigate(`/artykul/${article._id}`)}
                       className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white px-5 md:px-6 py-2 md:py-2.5 rounded-full text-xs md:text-sm font-bold transition-all shadow-[0_0_20px_rgba(236,72,153,0.4)] hover:shadow-[0_0_25px_rgba(236,72,153,0.6)] hover:scale-105 active:scale-95"
                     >
-                      Pełny artykuł
+                      Zobacz więcej...
                     </button>
-                    <div className="flex items-center gap-1.5 text-white/90 text-xs font-bold bg-white/10 border border-white/20 px-3 md:px-4 py-2 md:py-2.5 rounded-full backdrop-blur-md">
-                      <Eye className="w-3.5 h-3.5 md:w-4 md:h-4" />
-                      <span>{Math.floor(Math.random() * 5000) + 1000}</span>
-                    </div>
                   </motion.div>
                 </div>
 
@@ -360,14 +348,14 @@ export default function ReelsPage() {
                   initial={{ opacity: 0, x: 20 }}
                   animate={{ opacity: index === activeIndex ? 1 : 0, x: index === activeIndex ? 0 : 20 }}
                   transition={{ duration: 0.5, delay: 0.6 }}
-                  className="flex flex-col items-center gap-4 md:gap-6 pb-2 md:pb-4 pointer-events-auto"
+                  className="flex flex-col items-center gap-4 md:gap-5 pb-2 md:pb-4 pointer-events-auto"
                 >
                   <button 
                     onClick={() => toggleLike(article._id)}
                     className="flex flex-col items-center gap-1 md:gap-1.5 group"
                   >
-                    <div className="p-2.5 md:p-3 rounded-full bg-black/20 backdrop-blur-sm border border-white/10 flex items-center justify-center group-active:scale-90 transition-all duration-300 group-hover:bg-black/40">
-                      <Heart className={`w-6 h-6 md:w-7 md:h-7 transition-colors duration-300 ${liked[article._id] ? 'fill-red-500 text-red-500 scale-110' : 'text-white group-hover:text-red-400'}`} />
+                    <div className="p-2 md:p-2.5 rounded-full bg-black/20 backdrop-blur-sm border border-white/10 flex items-center justify-center group-active:scale-90 transition-all duration-300 group-hover:bg-black/40">
+                      <Heart className={`w-5 h-5 md:w-6 md:h-6 transition-colors duration-300 ${liked[article._id] ? 'fill-red-500 text-red-500 scale-110' : 'text-white group-hover:text-red-400'}`} />
                     </div>
                     <span className="text-white text-[10px] md:text-xs font-bold drop-shadow-md">
                       {article.likes || 0}
@@ -378,8 +366,8 @@ export default function ReelsPage() {
                     onClick={() => setShowComments(article._id)}
                     className="flex flex-col items-center gap-1 md:gap-1.5 group"
                   >
-                    <div className="p-2.5 md:p-3 rounded-full bg-black/20 backdrop-blur-sm border border-white/10 flex items-center justify-center group-active:scale-90 transition-all duration-300 group-hover:bg-black/40">
-                      <MessageCircle className="w-6 h-6 md:w-7 md:h-7 text-white group-hover:text-blue-400 transition-colors" />
+                    <div className="p-2 md:p-2.5 rounded-full bg-black/20 backdrop-blur-sm border border-white/10 flex items-center justify-center group-active:scale-90 transition-all duration-300 group-hover:bg-black/40">
+                      <MessageCircle className="w-5 h-5 md:w-6 md:h-6 text-white group-hover:text-blue-400 transition-colors" />
                     </div>
                     <span className="text-white text-[10px] md:text-xs font-bold drop-shadow-md">45</span>
                   </button>
@@ -400,16 +388,10 @@ export default function ReelsPage() {
                     }}
                     className="flex flex-col items-center gap-1 md:gap-1.5 group"
                   >
-                    <div className="p-2.5 md:p-3 rounded-full bg-black/20 backdrop-blur-sm border border-white/10 flex items-center justify-center group-active:scale-90 transition-all duration-300 group-hover:bg-black/40">
-                      <Share2 className="w-6 h-6 md:w-7 md:h-7 text-white group-hover:text-green-400 transition-colors" />
+                    <div className="p-2 md:p-2.5 rounded-full bg-black/20 backdrop-blur-sm border border-white/10 flex items-center justify-center group-active:scale-90 transition-all duration-300 group-hover:bg-black/40">
+                      <Share2 className="w-5 h-5 md:w-6 md:h-6 text-white group-hover:text-green-400 transition-colors" />
                     </div>
                     <span className="text-white text-[10px] md:text-xs font-bold drop-shadow-md">Udostępnij</span>
-                  </button>
-
-                  <button className="flex flex-col items-center gap-1 md:gap-1.5 group mt-1 md:mt-2">
-                    <div className="p-2 rounded-full bg-black/20 backdrop-blur-sm border border-white/10 flex items-center justify-center group-active:scale-90 transition-all duration-300 group-hover:bg-black/40">
-                      <MoreVertical className="w-5 h-5 text-white/90 group-hover:text-white transition-colors" />
-                    </div>
                   </button>
                 </motion.div>
               </div>
