@@ -144,21 +144,21 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
           {/* Gradient Overlay - fades to white at bottom, title sits right at gradient end */}
           <div 
             className="absolute inset-0 z-10 pointer-events-none"
-            style={{ background: 'linear-gradient(to top, rgba(255,255,255,1) 0%, rgba(255,255,255,0.98) 28%, rgba(255,255,255,0.7) 50%, rgba(255,255,255,0) 70%)' }}
+            style={{ background: 'linear-gradient(to top, rgba(255,255,255,1) 0%, rgba(255,255,255,0.98) 22%, rgba(255,255,255,0.6) 45%, rgba(255,255,255,0) 65%)' }}
           />
 
           {/* Title positioned higher, right where gradient ends */}
-          <div className="absolute bottom-10 left-0 right-0 px-5 z-20">
+          <div className="absolute bottom-16 left-0 right-0 px-5 z-20">
             <h3 className={`font-extrabold text-xl sm:text-2xl text-slate-900 leading-tight transition-colors line-clamp-3 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
               {article.title}
             </h3>
           </div>
         </div>
 
-        {/* Content Section - reduced top padding, content closer to title */}
-        <div className="px-5 pb-4 pt-2 flex flex-col flex-1 bg-white">
-          {/* Excerpt - 450 chars */}
-          <p className="text-slate-600 text-sm mb-3 leading-relaxed" style={{ display: '-webkit-box', WebkitLineClamp: 10, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+        {/* Content Section - negative margin to pull content up, overlapping with image bottom */}
+        <div className="px-5 pb-4 pt-0 flex flex-col flex-1 bg-white" style={{ marginTop: '-4px' }}>
+          {/* Excerpt - 450 chars, more lines */}
+          <p className="text-slate-600 text-sm mb-4 leading-relaxed" style={{ display: '-webkit-box', WebkitLineClamp: 12, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
             {article.excerpt.length > 450 ? article.excerpt.substring(0, 450) + '...' : article.excerpt}
           </p>
           
