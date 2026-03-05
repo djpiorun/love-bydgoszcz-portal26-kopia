@@ -155,13 +155,44 @@ export default function StoryViewer({ stories, initialStoryIndex, onClose }: Sto
                 />
               )}
               
+              {/* Gradient Overlay for better text readability */}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-80" />
+
               {/* Text Overlay */}
               {currentItem.text && (
-                <div className="absolute bottom-20 left-0 right-0 p-6 text-center z-20">
-                  <div className="inline-block bg-black/50 backdrop-blur-md text-white px-6 py-3 rounded-2xl text-lg font-medium shadow-xl">
+                <motion.div 
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.2 }}
+                  className="absolute bottom-28 left-0 right-0 px-6 text-center z-20"
+                >
+                  <div className="inline-block bg-black/40 backdrop-blur-md text-white px-6 py-3.5 rounded-2xl text-lg font-medium shadow-2xl border border-white/10 max-w-[90%]">
                     {currentItem.text}
                   </div>
-                </div>
+                </motion.div>
+              )}
+
+              {/* Link / Swipe Up */}
+              {currentItem.link && (
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.4 }}
+                  className="absolute bottom-8 left-0 right-0 flex justify-center z-30"
+                >
+                  <a 
+                    href={currentItem.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex flex-col items-center gap-1 text-white group"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <div className="w-10 h-10 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center group-hover:-translate-y-2 transition-transform duration-300 border border-white/30">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+                    </div>
+                    <span className="text-xs font-bold uppercase tracking-widest drop-shadow-md">Zobacz więcej</span>
+                  </a>
+                </motion.div>
               )}
             </motion.div>
           </AnimatePresence>

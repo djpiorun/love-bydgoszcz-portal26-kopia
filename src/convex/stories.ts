@@ -12,6 +12,69 @@ export const getActive = query({
   },
 });
 
+export const getAll = query({
+  args: {},
+  handler: async (ctx) => {
+    return await ctx.db.query("stories").order("desc").collect();
+  },
+});
+
+export const create = mutation({
+  args: {
+    title: v.string(),
+    coverImage: v.string(),
+    author: v.string(),
+    isActive: v.boolean(),
+    items: v.array(
+      v.object({
+        type: v.union(v.literal("image"), v.literal("video")),
+        url: v.string(),
+        duration: v.optional(v.number()),
+        text: v.optional(v.string()),
+        link: v.optional(v.string()),
+      })
+    ),
+  },
+  handler: async (ctx, args) => {
+    return await ctx.db.insert("stories", {
+      ...args,
+      createdAt: Date.now(),
+    });
+  },
+});
+
+export const update = mutation({
+  args: {
+    id: v.id("stories"),
+    title: v.optional(v.string()),
+    coverImage: v.optional(v.string()),
+    author: v.optional(v.string()),
+    isActive: v.optional(v.boolean()),
+    items: v.optional(
+      v.array(
+        v.object({
+          type: v.union(v.literal("image"), v.literal("video")),
+          url: v.string(),
+          duration: v.optional(v.number()),
+          text: v.optional(v.string()),
+          link: v.optional(v.string()),
+        })
+      )
+    ),
+  },
+  handler: async (ctx, args) => {
+    const { id, ...updates } = args;
+    await ctx.db.patch(id, updates);
+  },
+});
+
+export const remove = mutation({
+  args: { id: v.id("stories") },
+  handler: async (ctx, args) => {
+    await ctx.db.delete(args.id);
+  },
+});
+
 export const seed = mutation({
   args: {},
   handler: async (ctx) => {
