@@ -82,59 +82,54 @@ export default function WeatherWidget() {
 
   if (!weatherData) {
     return (
-      <div className="rounded-2xl overflow-hidden border border-border shadow-sm h-[100px] bg-muted animate-pulse flex items-center justify-center">
-        <Cloud className="w-8 h-8 text-muted-foreground opacity-50" />
+      <div className="rounded-3xl overflow-hidden border border-slate-100 shadow-sm h-[120px] bg-slate-50 animate-pulse flex items-center justify-center">
+        <Cloud className="w-8 h-8 text-slate-300" />
       </div>
     );
   }
 
   const w = weatherData;
 
-  const bgClass = w.isDay 
-    ? "bg-gradient-to-br from-sky-400 to-blue-500" 
-    : "bg-gradient-to-br from-slate-800 to-indigo-950";
-
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
-      className={`rounded-3xl overflow-hidden shadow-md ${bgClass} text-white p-6 relative`}
+      className="rounded-3xl overflow-hidden shadow-lg bg-white border border-slate-100 p-6 relative group hover:shadow-xl transition-all"
     >
-      {/* Decorative background elements */}
-      <div className="absolute -top-12 -right-12 w-40 h-40 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
-      <div className="absolute -bottom-8 -left-8 w-32 h-32 bg-black/10 rounded-full blur-2xl pointer-events-none"></div>
+      {/* Decorative background gradient based on time of day */}
+      <div className={`absolute inset-0 opacity-[0.03] group-hover:opacity-[0.05] transition-opacity ${w.isDay ? 'bg-gradient-to-br from-blue-400 to-amber-200' : 'bg-gradient-to-br from-indigo-900 to-slate-800'}`} />
       
       <div className="flex items-center justify-between relative z-10">
         <div>
-          <div className="flex items-center gap-1.5 mb-2">
-            <p className="text-xs font-bold text-white/80 uppercase tracking-widest">{w.city}</p>
+          <div className="flex items-center gap-2 mb-1">
+            <p className="text-xs font-black text-slate-400 uppercase tracking-widest">{w.city}</p>
+            {w.aqi > 0 && (
+              <span className={`text-[9px] font-bold px-2 py-0.5 rounded-md text-white ${w.aqi < 50 ? 'bg-emerald-500' : w.aqi < 100 ? 'bg-amber-500' : 'bg-rose-500'}`}>
+                AQI {w.aqi}
+              </span>
+            )}
           </div>
-          <div className="flex items-center gap-4">
-            <span className="text-5xl font-black tracking-tighter leading-none">{w.temp}°</span>
-            <WeatherIcon icon={w.icon} isDay={w.isDay} size="lg" />
+          <div className="flex items-center gap-3">
+            <span className="text-5xl font-black tracking-tighter text-slate-900">{w.temp}°</span>
+            <div className="p-2 bg-slate-50 rounded-2xl shadow-inner">
+              <WeatherIcon icon={w.icon} isDay={w.isDay} size="lg" />
+            </div>
           </div>
-          <p className="text-sm text-white/90 mt-2 font-medium">{w.condition}</p>
+          <p className="text-sm text-slate-600 mt-2 font-bold">{w.condition}</p>
         </div>
         
-        <div className="flex flex-col gap-2.5 text-right">
-          <div className="flex items-center justify-end gap-2 text-sm">
-            <span className="text-white/80">Wiatr:</span>
-            <span className="font-bold">{w.wind} km/h</span>
-            <Wind className="w-4 h-4 text-white/70" />
+        <div className="flex flex-col gap-3 text-right">
+          <div className="flex items-center justify-end gap-2 text-sm bg-slate-50 px-3 py-1.5 rounded-xl">
+            <span className="text-slate-500 font-medium">Wiatr</span>
+            <span className="font-bold text-slate-700">{w.wind} km/h</span>
+            <Wind className="w-4 h-4 text-blue-400" />
           </div>
-          <div className="flex items-center justify-end gap-2 text-sm">
-            <span className="text-white/80">Wilg:</span>
-            <span className="font-bold">{w.humidity}%</span>
-            <Droplets className="w-4 h-4 text-white/70" />
+          <div className="flex items-center justify-end gap-2 text-sm bg-slate-50 px-3 py-1.5 rounded-xl">
+            <span className="text-slate-500 font-medium">Wilg.</span>
+            <span className="font-bold text-slate-700">{w.humidity}%</span>
+            <Droplets className="w-4 h-4 text-blue-400" />
           </div>
-          {w.aqi > 0 && (
-            <div className="flex items-center justify-end gap-2 text-sm mt-1">
-              <span className={`text-[10px] font-bold px-2 py-1 rounded-lg ${w.aqi < 50 ? 'bg-green-500/80' : w.aqi < 100 ? 'bg-yellow-500/80' : 'bg-red-500/80'}`}>
-                AQI: {w.aqi}
-              </span>
-            </div>
-          )}
         </div>
       </div>
     </motion.div>

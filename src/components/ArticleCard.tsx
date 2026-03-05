@@ -90,7 +90,7 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
         initial={{ opacity: 0, x: -10 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.3, delay: index * 0.06 }}
-        className="group flex gap-4 p-3 rounded-2xl hover:bg-slate-50 transition-colors cursor-pointer"
+        className="group flex gap-4 p-3 rounded-2xl hover:bg-white hover:shadow-md border border-transparent hover:border-slate-100 transition-all cursor-pointer bg-slate-50/50"
       >
         {article.imageUrl && (
           <div className="w-20 h-20 rounded-xl overflow-hidden shrink-0 shadow-sm">
@@ -102,24 +102,23 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
           </div>
         )}
         <div className="flex flex-col justify-center py-0.5 flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-1.5">
+          <h4 className={`font-bold text-sm text-slate-900 leading-snug line-clamp-2 mb-2 transition-colors ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
+            {article.title}
+          </h4>
+          <div className="flex items-center gap-2 flex-wrap mt-auto">
             <span className={`text-[9px] font-bold px-2 py-0.5 rounded-md text-white ${categoryColors[article.category]} uppercase tracking-wider`}>
               {categoryLabels[article.category] || article.category}
             </span>
+            <span className="text-[10px] text-slate-500 font-medium flex items-center gap-1">
+              <Clock className="w-3 h-3" />
+              {timeAgo(article.publishedAt)}
+            </span>
             {article.isPatronage && (
-              <span className="text-[9px] font-bold text-amber-500 uppercase tracking-wider flex items-center gap-1">
+              <span className="text-[9px] font-bold text-amber-500 uppercase tracking-wider flex items-center gap-1 ml-auto">
                 <Star className="w-3 h-3 fill-current" />
-                Patronat
               </span>
             )}
           </div>
-          <h4 className={`font-bold text-sm text-slate-900 leading-snug line-clamp-2 transition-colors ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
-            {article.title}
-          </h4>
-          <p className="text-xs text-slate-500 mt-1.5 flex items-center gap-1.5">
-            <Clock className="w-3 h-3" />
-            {timeAgo(article.publishedAt)}
-          </p>
         </div>
       </motion.article>
     );
