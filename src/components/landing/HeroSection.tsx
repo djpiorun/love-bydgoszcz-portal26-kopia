@@ -32,12 +32,16 @@ function HeroCardStack() {
   }
 
   return (
-    <div className="relative w-full h-[400px] flex items-center justify-center">
+    <div className="relative w-full h-[450px] flex items-center justify-center perspective-[1000px]">
       {order.map((articleIndex, visualIndex) => {
         const article = latestArticles[articleIndex];
         if (!article) return null;
         
         const isFront = visualIndex === 0;
+        
+        // Calculate fan effect
+        const rotateZ = isFront ? 0 : visualIndex % 2 === 0 ? visualIndex * 3 : -visualIndex * 3;
+        const xOffset = isFront ? 0 : visualIndex % 2 === 0 ? visualIndex * 15 : -visualIndex * 15;
         
         return (
           <motion.div
@@ -45,13 +49,19 @@ function HeroCardStack() {
             layout
             initial={false}
             animate={{
-              scale: 1 - visualIndex * 0.05,
-              y: visualIndex * 20,
+              scale: isFront ? 1 : 1 - visualIndex * 0.06,
+              y: isFront ? 0 : visualIndex * 12,
+              x: xOffset,
+              rotateZ: rotateZ,
               zIndex: order.length - visualIndex,
-              opacity: visualIndex < 3 ? 1 - visualIndex * 0.2 : 0,
+              opacity: visualIndex < 4 ? 1 : 0,
             }}
-            transition={{ duration: 0.6, ease: "easeInOut" }}
-            className="absolute w-4/5 h-[320px] rounded-[1.5rem] overflow-hidden shadow-2xl border-4 border-background bg-card cursor-pointer"
+            whileHover={{
+              y: isFront ? -10 : visualIndex * 12 - 10,
+              scale: isFront ? 1.02 : 1 - visualIndex * 0.06 + 0.02,
+            }}
+            transition={{ duration: 0.6, type: "spring", bounce: 0.3 }}
+            className="absolute w-[85%] h-[360px] rounded-[2rem] overflow-hidden shadow-2xl border-[6px] border-white bg-card cursor-pointer origin-bottom"
             onClick={() => {
               if (isFront) {
                 window.location.href = `/artykul/${article._id}`;
@@ -72,15 +82,21 @@ function HeroCardStack() {
                 className="w-full h-full object-cover"
               />
             )}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
-            <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
-              <span className="inline-block px-2.5 py-1 bg-primary text-white text-[10px] font-bold rounded-full mb-2 uppercase tracking-wider">
+            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
+            
+            {/* Decorative elements for the "card" look */}
+            <div className="absolute top-4 right-4 w-10 h-10 border-2 border-white/30 rounded-full flex items-center justify-center backdrop-blur-md bg-black/20">
+              <span className="text-white font-black text-lg">{visualIndex + 1}</span>
+            </div>
+
+            <div className="absolute bottom-0 left-0 right-0 p-8 text-white">
+              <span className="inline-block px-3 py-1.5 bg-primary text-white text-[10px] font-black rounded-full mb-3 uppercase tracking-widest shadow-lg">
                 {article.category}
               </span>
-              <h3 className="text-xl sm:text-2xl font-black leading-tight mb-2 line-clamp-2">
+              <h3 className="text-2xl sm:text-3xl font-black leading-tight mb-3 line-clamp-2 drop-shadow-lg">
                 {article.title}
               </h3>
-              <p className="text-xs sm:text-sm text-white/80 line-clamp-2">
+              <p className="text-sm text-white/90 line-clamp-2 font-medium drop-shadow-md">
                 {article.excerpt}
               </p>
             </div>

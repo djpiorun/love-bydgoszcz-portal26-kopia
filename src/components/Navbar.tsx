@@ -36,9 +36,9 @@ export default function Navbar() {
     async function fetchWeather() {
       try {
         const data = await getWeather({});
-        if (data && data.current) {
-          const temp = Math.round(data.current.temperature_2m);
-          const code = data.current.weather_code;
+        if (data && data.weather && data.weather.current) {
+          const temp = Math.round(data.weather.current.temperature_2m);
+          const code = data.weather.current.weather_code;
           let icon = <Cloud className="w-4 h-4 text-slate-400" />;
           if (code <= 1) icon = <Sun className="w-4 h-4 text-amber-500" />;
           else if (code <= 3) icon = <Cloud className="w-4 h-4 text-slate-400" />;

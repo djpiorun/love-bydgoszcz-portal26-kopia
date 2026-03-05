@@ -26,6 +26,14 @@ const categoryTextColors: Record<string, string> = {
   gastronomia: "group-hover:text-orange-500",
 };
 
+const categoryHoverBg: Record<string, string> = {
+  miasto: "group-hover:bg-blue-500 group-hover:text-white group-hover:border-blue-500",
+  rozrywka: "group-hover:bg-purple-500 group-hover:text-white group-hover:border-purple-500",
+  kultura: "group-hover:bg-amber-500 group-hover:text-white group-hover:border-amber-500",
+  biznes: "group-hover:bg-emerald-500 group-hover:text-white group-hover:border-emerald-500",
+  gastronomia: "group-hover:bg-orange-500 group-hover:text-white group-hover:border-orange-500",
+};
+
 interface ArticleCardProps {
   article: {
     _id: string;
@@ -98,7 +106,7 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
             <div className="mb-1">
               <span className="text-[8px] font-bold bg-amber-500 text-white px-1.5 py-0.5 rounded uppercase tracking-wider flex items-center gap-1 w-fit">
                 <Star className="w-2 h-2 fill-current" />
-                Patronat
+                Patronat Redakcji
               </span>
             </div>
           )}
@@ -138,10 +146,10 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
           
           {/* Patronage Badge - Top Left */}
           {article.isPatronage && (
-            <div className="absolute top-4 left-4 z-20">
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold px-3 py-1.5 rounded-full bg-amber-500 text-white shadow-md uppercase tracking-wider">
-                <Star className="w-3 h-3 fill-current" />
-                Patronat Medialny
+            <div className="absolute top-3 left-3 z-20">
+              <span className="inline-flex items-center gap-1 text-[9px] font-bold px-2.5 py-1 rounded-full bg-amber-500 text-white shadow-sm uppercase tracking-wider">
+                <Star className="w-2.5 h-2.5 fill-current" />
+                Patronat Redakcji
               </span>
             </div>
           )}
@@ -198,7 +206,7 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
               </div>
             </div>
             
-            <div className="flex items-center gap-2 text-slate-900 group-hover:text-primary transition-colors bg-slate-50 group-hover:bg-primary/5 px-4 py-2 rounded-full border border-slate-100 group-hover:border-primary/20">
+            <div className={`flex items-center gap-2 text-slate-900 transition-all duration-300 bg-slate-50 px-4 py-2 rounded-full border border-slate-100 ${categoryHoverBg[article.category] || "group-hover:bg-primary group-hover:text-white group-hover:border-primary"}`}>
               <span className="text-xs font-bold uppercase tracking-wider">
                 Czytaj
               </span>
@@ -237,9 +245,9 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
               {categoryLabels[article.category]}
             </span>
             {article.isPatronage && (
-              <span className="flex items-center gap-1 text-[9px] font-bold px-2.5 py-1 rounded-full bg-amber-500 text-white shadow-md uppercase tracking-wider">
+              <span className="flex items-center gap-1 text-[9px] font-bold px-2.5 py-1 rounded-full bg-amber-500 text-white shadow-sm uppercase tracking-wider">
                 <Star className="w-2.5 h-2.5 fill-current" />
-                Patronat
+                Patronat Redakcji
               </span>
             )}
           </div>

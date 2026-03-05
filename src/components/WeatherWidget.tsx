@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Cloud, Sun, CloudRain, Wind, Droplets, Thermometer, Eye } from "lucide-react";
+import { Cloud, Sun, CloudRain, Wind, Droplets, Thermometer, Eye, Leaf } from "lucide-react";
 import { useAction } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { useEffect, useState } from "react";
@@ -36,8 +36,8 @@ export default function WeatherWidget() {
     async function fetchWeather() {
       try {
         const data = await getWeather({});
-        if (data && data.current) {
-          const code = data.current.weather_code;
+        if (data && data.weather && data.weather.current) {
+          const code = data.weather.current.weather_code;
           let icon = "cloudy";
           let condition = "Pochmurno";
           if (code <= 1) { icon = "sunny"; condition = "Słonecznie"; }
@@ -45,8 +45,8 @@ export default function WeatherWidget() {
           else if (code >= 51 && code <= 67) { icon = "rainy"; condition = "Deszczowo"; }
           else if (code >= 71) { icon = "rainy"; condition = "Śnieg"; }
 
-          const forecast = data.daily.time.slice(1, 5).map((time: string, i: number) => {
-            const dCode = data.daily.weather_code[i + 1];
+          const forecast = data.weather.daily.time.slice(1, 5).map((time: string, i: number) => {
+            const dCode = data.weather.daily.weather_code[i + 1];
             let dIcon = "cloudy";
             if (dCode <= 1) dIcon = "sunny";
             else if (dCode >= 51) dIcon = "rainy";
@@ -57,20 +57,21 @@ export default function WeatherWidget() {
             return {
               day: days[date.getDay()],
               icon: dIcon,
-              high: Math.round(data.daily.temperature_2m_max[i + 1]),
-              low: Math.round(data.daily.temperature_2m_min[i + 1])
+              high: Math.round(data.weather.daily.temperature_2m_max[i + 1]),
+              low: Math.round(data.weather.daily.temperature_2m_min[i + 1])
             };
           });
 
           setWeatherData({
             city: "Bydgoszcz",
-            temp: Math.round(data.current.temperature_2m),
-            feelsLike: Math.round(data.current.apparent_temperature),
+            temp: Math.round(data.weather.current.temperature_2m),
+            feelsLike: Math.round(data.weather.current.apparent_temperature),
             condition,
-            humidity: data.current.relative_humidity_2m,
-            wind: Math.round(data.current.wind_speed_10m),
+            humidity: data.weather.current.relative_humidity_2m,
+            wind: Math.round(data.weather.current.wind_speed_10m),
             icon,
-            forecast
+            forecast,
+            aqi: data.aqi?.current?.european_aqi || 0,
           });
         }
       } catch (error) {
@@ -128,6 +129,18 @@ export default function WeatherWidget() {
             <p className="text-[10px] text-white/70">Wiatr</p>
             <p className="text-xs font-bold">{w.wind} km/h</p>
           </div>
+          
+          {w.aqi > 0 && (
+            <div className="col-span-3 mt-2 pt-2 border-t border-white/10 flex justify-between items-center">
+              <div className="flex items-center gap-1.5">
+                <Leaf className="w-3.5 h-3.5 text-white/80" />
+                <span className="text-[10px] text-white/80 uppercase tracking-wider font-semibold">Jakość powietrza (AQI)</span>
+              </div>
+              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${w.aqi < 50 ? 'bg-green-500/80' : w.aqi < 100 ? 'bg-yellow-500/80' : 'bg-red-500/80'}`}>
+                {w.aqi} {w.aqi < 50 ? '(Dobra)' : w.aqi < 100 ? '(Umiarkowana)' : '(Zła)'}
+              </span>
+            </div>
+          )}
         </div>
       </div>
 
