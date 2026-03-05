@@ -49,13 +49,10 @@ export default function ReelsPage() {
     const timer = setInterval(() => {
       if (containerRef.current) {
         const nextIndex = (activeIndex + 1) % articles.length;
-        const child = containerRef.current.children[nextIndex] as HTMLElement;
-        if (child) {
-          containerRef.current.scrollTo({
-            top: child.offsetTop,
-            behavior: "smooth"
-          });
-        }
+        containerRef.current.scrollTo({
+          top: nextIndex * containerRef.current.clientHeight,
+          behavior: "smooth"
+        });
       }
     }, 8000);
 
@@ -87,20 +84,14 @@ export default function ReelsPage() {
   const scrollNext = () => {
     if (containerRef.current && articles) {
       const nextIndex = Math.min(activeIndex + 1, articles.length - 1);
-      const child = containerRef.current.children[nextIndex] as HTMLElement;
-      if (child) {
-        containerRef.current.scrollTo({ top: child.offsetTop, behavior: "smooth" });
-      }
+      containerRef.current.scrollTo({ top: nextIndex * containerRef.current.clientHeight, behavior: "smooth" });
     }
   };
 
   const scrollPrev = () => {
     if (containerRef.current && articles) {
       const prevIndex = Math.max(activeIndex - 1, 0);
-      const child = containerRef.current.children[prevIndex] as HTMLElement;
-      if (child) {
-        containerRef.current.scrollTo({ top: child.offsetTop, behavior: "smooth" });
-      }
+      containerRef.current.scrollTo({ top: prevIndex * containerRef.current.clientHeight, behavior: "smooth" });
     }
   };
 
@@ -233,7 +224,7 @@ export default function ReelsPage() {
       </div>
 
       {/* Main Mobile/Desktop Container */}
-      <div className="w-full h-[100dvh] md:h-[85vh] relative bg-black z-10 overflow-hidden md:w-[380px] md:max-h-[850px] md:rounded-[3rem] md:border-[12px] md:border-slate-900 md:shadow-[0_20px_60px_-15px_rgba(0,0,0,0.5)] md:my-auto">
+      <div className="w-full h-full md:h-[85vh] relative bg-black z-10 overflow-hidden md:w-[400px] md:max-h-[850px] md:rounded-[3rem] md:border-[12px] md:border-slate-900 md:shadow-[0_20px_60px_-15px_rgba(0,0,0,0.5)] md:my-auto">
         
         {/* Desktop Phone Notch */}
         <div className="hidden md:block absolute top-0 left-1/2 -translate-x-1/2 w-32 h-7 bg-slate-900 rounded-b-3xl z-[60]">
@@ -241,10 +232,10 @@ export default function ReelsPage() {
         </div>
 
         {/* Header */}
-        <div className="absolute top-0 left-0 right-0 z-50 p-4 pt-8 md:pt-8 flex items-center justify-between bg-gradient-to-b from-black/80 via-black/40 to-transparent">
+        <div className="absolute top-0 left-0 right-0 z-50 p-4 pt-8 md:pt-8 flex items-center justify-between bg-gradient-to-b from-black/80 via-black/40 to-transparent pointer-events-none">
           <button 
             onClick={() => navigate(-1)}
-            className="w-10 h-10 flex items-center justify-center rounded-full bg-white/10 backdrop-blur-md text-white hover:bg-white/20 transition-colors border border-white/10"
+            className="w-10 h-10 flex items-center justify-center rounded-full bg-white/10 backdrop-blur-md text-white hover:bg-white/20 transition-colors border border-white/10 pointer-events-auto"
           >
             <ArrowLeft className="w-6 h-6" />
           </button>
@@ -293,8 +284,8 @@ export default function ReelsPage() {
               )}
 
               {/* Content Overlay */}
-              <div className="absolute bottom-0 left-0 right-0 p-4 pb-10 md:p-5 md:pb-10 flex items-end justify-between z-10 bg-gradient-to-t from-black via-black/80 to-transparent pt-40">
-                <div className="flex-1 pr-4">
+              <div className="absolute bottom-0 left-0 right-0 p-4 pb-10 md:p-5 md:pb-10 flex items-end justify-between z-10 bg-gradient-to-t from-black via-black/80 to-transparent pt-40 pointer-events-none">
+                <div className="flex-1 pr-4 pointer-events-auto">
                   {/* Author Info */}
                   <motion.div 
                     initial={{ opacity: 0, y: 20 }}
@@ -369,7 +360,7 @@ export default function ReelsPage() {
                   initial={{ opacity: 0, x: 20 }}
                   animate={{ opacity: index === activeIndex ? 1 : 0, x: index === activeIndex ? 0 : 20 }}
                   transition={{ duration: 0.5, delay: 0.6 }}
-                  className="flex flex-col items-center gap-4 md:gap-6 pb-2 md:pb-4"
+                  className="flex flex-col items-center gap-4 md:gap-6 pb-2 md:pb-4 pointer-events-auto"
                 >
                   <button 
                     onClick={() => toggleLike(article._id)}
@@ -441,14 +432,14 @@ export default function ReelsPage() {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 onClick={() => setShowComments(null)}
-                className="absolute inset-0 bg-black/60 z-50 backdrop-blur-sm"
+                className="absolute inset-0 bg-black/60 z-50 backdrop-blur-sm pointer-events-auto"
               />
               <motion.div 
                 initial={{ y: "100%" }}
                 animate={{ y: 0 }}
                 exit={{ y: "100%" }}
                 transition={{ type: "spring", damping: 25, stiffness: 200 }}
-                className="absolute bottom-0 left-0 right-0 h-[75%] md:h-[65%] bg-white rounded-t-3xl z-50 flex flex-col shadow-[0_-10px_40px_rgba(0,0,0,0.3)]"
+                className="absolute bottom-0 left-0 right-0 h-[75%] md:h-[65%] bg-white rounded-t-3xl z-50 flex flex-col shadow-[0_-10px_40px_rgba(0,0,0,0.3)] pointer-events-auto"
               >
                 <div className="flex items-center justify-between p-5 border-b border-slate-100">
                   <h3 className="font-bold text-lg text-slate-800">Komentarze (45)</h3>
