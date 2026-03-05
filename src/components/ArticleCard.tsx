@@ -126,9 +126,9 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: index * 0.1 }}
-        className="group relative overflow-hidden rounded-[1.5rem] bg-background border border-border shadow-sm hover:shadow-xl transition-all duration-500 cursor-pointer flex flex-col"
+        className="group relative overflow-hidden rounded-2xl bg-background border border-border shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer flex flex-col"
       >
-        <div className="relative w-full h-[300px] sm:h-[380px] shrink-0 overflow-hidden">
+        <div className="relative w-full h-[350px] sm:h-[450px] shrink-0 overflow-hidden">
           {article.imageUrl ? (
             <img
               src={article.imageUrl}
@@ -138,8 +138,8 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
           ) : (
             <div className="absolute inset-0 w-full h-full bg-muted" />
           )}
-          {/* Delicate gradient for smooth blending */}
-          <div className="absolute bottom-0 left-0 right-0 h-1/2 bg-gradient-to-t from-background via-background/60 to-transparent" />
+          {/* Subtle gradient between the background and the image */}
+          <div className="absolute bottom-0 left-0 right-0 h-3/4 bg-gradient-to-t from-background via-background/80 to-transparent" />
           
           {/* Category on the right */}
           <div className="absolute top-3 right-3 z-20">
@@ -148,65 +148,51 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
                 e.stopPropagation();
                 navigate(`/kategoria/${article.category}`);
               }}
-              className={`inline-block text-[10px] font-bold px-3 py-1.5 rounded-full text-white ${categoryColors[article.category]} shadow-md uppercase tracking-wider hover:scale-105 transition-transform cursor-pointer`}
+              className={`inline-block text-[11px] font-bold px-3 py-1.5 rounded-full text-white ${categoryColors[article.category]} shadow-sm uppercase tracking-wider hover:scale-105 transition-transform cursor-pointer`}
             >
               {categoryLabels[article.category]}
             </span>
           </div>
 
-          {/* Title moved onto the gradient */}
-          <div className="absolute bottom-0 left-0 right-0 px-3 sm:px-4 pb-1 z-20">
-            <h3 className={`font-black text-3xl sm:text-4xl text-foreground leading-tight transition-colors line-clamp-3 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
+          {/* Title moved onto the gradient area */}
+          <div className="absolute bottom-0 left-0 right-0 px-2 sm:px-3 pb-1 z-20">
+            <h3 className={`font-black text-3xl sm:text-4xl md:text-5xl text-foreground leading-tight transition-colors line-clamp-3 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
               {article.title}
             </h3>
           </div>
         </div>
 
-        <div className="px-3 pb-3 sm:px-4 sm:pb-4 pt-2 flex flex-col flex-1 bg-background relative z-10">
-          <p className="text-muted-foreground text-sm sm:text-base line-clamp-4 sm:line-clamp-5 mb-2 leading-relaxed">
+        <div className="px-2 pb-2 sm:px-3 sm:pb-3 pt-1 flex flex-col flex-1 bg-background relative z-10">
+          <p className="text-muted-foreground text-sm sm:text-base line-clamp-4 sm:line-clamp-6 mb-2 leading-relaxed">
             {article.excerpt}
           </p>
           
-          {article.tags && article.tags.length > 0 && (
-            <div className="flex flex-wrap gap-1.5 mb-2">
-              {article.tags.slice(0, 3).map(tag => (
-                <span key={tag} className="text-[10px] font-semibold px-2 py-1 rounded-lg bg-muted/80 text-muted-foreground uppercase tracking-wider border border-border/50 group-hover:border-primary/20 group-hover:text-foreground transition-colors">
-                  #{tag}
-                </span>
-              ))}
-            </div>
-          )}
-
-          <div className="mt-auto pt-2 flex flex-row items-center justify-between gap-2">
+          <div className="mt-auto pt-2 border-t border-border/50 flex flex-row items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary/20 to-primary/5 border border-primary/20 overflow-hidden flex items-center justify-center shadow-inner shrink-0">
-                <User className="w-3.5 h-3.5 text-primary/80" />
+              <div className="w-8 h-8 rounded-full bg-muted overflow-hidden flex items-center justify-center shrink-0">
+                <User className="w-4 h-4 text-muted-foreground" />
               </div>
               <div className="flex flex-col">
-                <div className="flex items-center gap-1">
-                  <span 
-                    className="text-xs font-bold text-foreground tracking-wide hover:text-primary transition-colors cursor-pointer"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      navigate(`/autor/${encodeURIComponent(article.author)}`);
-                    }}
-                  >
-                    {article.author}
-                  </span>
-                </div>
+                <span 
+                  className="text-xs font-bold text-foreground hover:text-primary transition-colors cursor-pointer"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    navigate(`/autor/${encodeURIComponent(article.author)}`);
+                  }}
+                >
+                  {article.author}
+                </span>
                 <div className="flex items-center gap-1 text-[10px] text-muted-foreground font-medium">
-                  <Clock className="w-2.5 h-2.5" />
+                  <Clock className="w-3 h-3" />
                   {formatDateTime(article.publishedAt)}
                 </div>
               </div>
             </div>
-            <div className="flex items-center gap-1.5">
-              <span className="text-[11px] font-bold text-muted-foreground group-hover:text-primary transition-colors hidden sm:inline-block">
+            <div className="flex items-center gap-1.5 group-hover:text-primary transition-colors">
+              <span className="text-xs font-bold hidden sm:inline-block">
                 Czytaj
               </span>
-              <div className="flex items-center justify-center w-7 h-7 rounded-full bg-muted group-hover:bg-primary group-hover:text-white transition-all duration-300 shadow-sm group-hover:shadow-md group-hover:-translate-y-0.5">
-                <ArrowRight className="w-3.5 h-3.5" />
-              </div>
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </div>
           </div>
         </div>
