@@ -309,3 +309,16 @@ export const seed = mutation({
     }
   },
 });
+
+export const fixPatronageData = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const articles = await ctx.db.query("articles").order("desc").take(10);
+    // Set first 3 articles as patronage
+    for (let i = 0; i < 3; i++) {
+      if (articles[i]) {
+        await ctx.db.patch(articles[i]._id, { isPatronage: true });
+      }
+    }
+  }
+});

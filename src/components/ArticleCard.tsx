@@ -125,7 +125,7 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
         className="group relative overflow-hidden rounded-3xl bg-white border border-slate-100 shadow-sm hover:shadow-xl transition-all duration-500 cursor-pointer flex flex-col"
       >
         {/* Image Section */}
-        <div className="relative w-full overflow-hidden shrink-0" style={{ height: '280px' }}>
+        <div className="relative w-full overflow-hidden shrink-0" style={{ height: '240px' }}>
           {article.imageUrl ? (
             <img
               src={article.imageUrl}
@@ -158,23 +158,15 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
               {categoryLabels[article.category] || article.category}
             </span>
           </div>
-
-          {/* Gradient Overlay - White gradient at the bottom for dark text */}
-          <div 
-            className="absolute inset-0 z-10 pointer-events-none"
-            style={{ background: 'linear-gradient(to top, rgba(255,255,255,1) 0%, rgba(255,255,255,0.6) 30%, rgba(255,255,255,0) 80%)' }}
-          />
-
-          {/* Title positioned on the gradient */}
-          <div className="absolute bottom-0 left-0 right-0 px-5 pb-1 z-20">
-            <h3 className={`font-extrabold text-xl sm:text-2xl text-slate-900 leading-tight transition-colors line-clamp-2 drop-shadow-sm ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
-              {article.title}
-            </h3>
-          </div>
         </div>
 
         {/* Content Section */}
-        <div className="px-5 pb-4 pt-1 flex flex-col flex-1 bg-white relative">
+        <div className="px-5 pb-4 pt-4 flex flex-col flex-1 bg-white relative">
+          {/* Title moved to content section for solid white background */}
+          <h3 className={`font-extrabold text-xl sm:text-2xl text-slate-900 leading-tight mb-2 transition-colors line-clamp-2 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
+            {article.title}
+          </h3>
+
           {/* Excerpt - 600 chars, no line clamp to show more content */}
           <p className="text-slate-700 text-base mb-3 leading-relaxed relative z-10">
             {article.excerpt.length > 600 ? article.excerpt.substring(0, 600) + '...' : article.excerpt}
