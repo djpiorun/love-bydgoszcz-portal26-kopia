@@ -11,6 +11,7 @@
 import type * as articles from "../articles.js";
 import type * as auth from "../auth.js";
 import type * as auth_emailOtp from "../auth/emailOtp.js";
+import type * as comments from "../comments.js";
 import type * as events from "../events.js";
 import type * as http from "../http.js";
 import type * as newsletter from "../newsletter.js";
@@ -28,6 +29,7 @@ declare const fullApi: ApiFromModules<{
   articles: typeof articles;
   auth: typeof auth;
   "auth/emailOtp": typeof auth_emailOtp;
+  comments: typeof comments;
   events: typeof events;
   http: typeof http;
   newsletter: typeof newsletter;

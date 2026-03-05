@@ -86,6 +86,15 @@ const schema = defineSchema(
       subscribedAt: v.number(),
     }).index("by_email", ["email"]),
 
+    comments: defineTable({
+      targetId: v.string(),
+      targetType: v.string(),
+      authorName: v.string(),
+      content: v.string(),
+      createdAt: v.number(),
+      likes: v.number(),
+    }).index("by_target", ["targetId", "targetType"]),
+
     stories: defineTable({
       title: v.string(),
       coverImage: v.string(),

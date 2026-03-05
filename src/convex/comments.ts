@@ -1,0 +1,46 @@
+import { query, mutation } from "./_generated/server";
+import { v } from "convex/values";
+
+export const list = query({
+  args: {
+    targetId: v.string(),
+    targetType: v.string(),
+  },
+  handler: async (ctx, args) => {
+    return await ctx.db
+      .query("comments")
+      .withIndex("by_target", (q) => 
+        q.eq("targetId", args.targetId).eq("targetType", args.targetType)
+      )
+      .order("desc")
+      .collect();
+  },
+});
+
+export const create = mutation({
+  args: {
+    targetId: v.string(),
+    targetType: v.string(),
+    authorName: v.string(),
+    content: v.string(),
+  },
+  handler: async (ctx, args) => {
+    return await ctx.db.insert("comments", {
+      ...args,
+      createdAt: Date.now(),
+      likes: 0,
+    });
+  },
+});
+
+export const like = mutation({
+  args: {
+    id: v.id("comments"),
+  },
+  handler: async (ctx, args) => {
+    const comment = await ctx.db.get(args.id);
+    if (comment) {
+      await ctx.db.patch(args.id, { likes: comment.likes + 1 });
+    }
+  },
+});
