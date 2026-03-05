@@ -112,6 +112,18 @@ const schema = defineSchema(
       isActive: v.boolean(),
       createdAt: v.number(),
     }).index("by_isActive", ["isActive"]),
+
+    settings: defineTable({
+      portalName: v.string(),
+      seoDescription: v.string(),
+      contactEmail: v.string(),
+      contactPhone: v.string(),
+      contactAddress: v.string(),
+      facebookUrl: v.string(),
+      instagramUrl: v.string(),
+      youtubeUrl: v.string(),
+      twitterUrl: v.string(),
+    }),
   },
   {
     schemaValidation: false,
