@@ -223,7 +223,7 @@ export default function ReelsPage() {
       </button>
 
       {/* Desktop Navigation Arrows */}
-      <div className="hidden md:flex absolute left-1/2 -translate-x-[340px] top-1/2 -translate-y-1/2 flex-col gap-6 z-40">
+      <div className="hidden md:flex absolute left-1/2 -translate-x-[320px] top-1/2 -translate-y-1/2 flex-col gap-6 z-40">
         <button 
           onClick={scrollPrev}
           disabled={activeIndex === 0}
@@ -241,7 +241,7 @@ export default function ReelsPage() {
       </div>
 
       {/* Main Mobile/Desktop Container */}
-      <div className="w-full h-full md:h-[850px] md:max-h-[90vh] relative bg-black z-10 overflow-hidden md:w-[420px] lg:w-[460px] md:rounded-[40px] md:shadow-[0_20px_60px_-15px_rgba(0,0,0,0.5)] md:my-auto isolation-isolate ring-1 ring-white/10">
+      <div className="w-full h-full md:h-[800px] md:max-h-[85vh] relative bg-black z-10 overflow-hidden md:w-[400px] lg:w-[440px] md:rounded-[40px] md:shadow-[0_20px_60px_-15px_rgba(0,0,0,0.5)] isolation-isolate ring-1 ring-white/10">
         
         {/* Header */}
         <div className="absolute top-0 left-0 right-0 z-50 p-4 pt-8 md:pt-8 flex items-center justify-between bg-gradient-to-b from-black/80 via-black/40 to-transparent">

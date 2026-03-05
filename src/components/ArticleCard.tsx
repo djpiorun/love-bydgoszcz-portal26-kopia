@@ -128,7 +128,7 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
         transition={{ duration: 0.5, delay: index * 0.1 }}
         className="group relative overflow-hidden rounded-2xl bg-background border border-border shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer flex flex-col"
       >
-        <div className="relative w-full h-[350px] sm:h-[450px] shrink-0 overflow-hidden">
+        <div className="relative w-full h-[280px] sm:h-[360px] shrink-0 overflow-hidden">
           {article.imageUrl ? (
             <img
               src={article.imageUrl}
@@ -139,10 +139,10 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
             <div className="absolute inset-0 w-full h-full bg-muted" />
           )}
           {/* Subtle gradient between the background and the image */}
-          <div className="absolute bottom-0 left-0 right-0 h-3/4 bg-gradient-to-t from-background via-background/80 to-transparent" />
+          <div className="absolute bottom-0 left-0 right-0 h-1/2 bg-gradient-to-t from-background via-background/90 to-transparent" />
           
           {/* Category on the right */}
-          <div className="absolute top-3 right-3 z-20">
+          <div className="absolute top-4 right-4 z-20">
             <span 
               onClick={(e) => {
                 e.stopPropagation();
@@ -155,19 +155,19 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
           </div>
 
           {/* Title moved onto the gradient area */}
-          <div className="absolute bottom-0 left-0 right-0 px-2 sm:px-3 pb-1 z-20">
-            <h3 className={`font-black text-3xl sm:text-4xl md:text-5xl text-foreground leading-tight transition-colors line-clamp-3 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
+          <div className="absolute bottom-0 left-0 right-0 px-4 sm:px-5 pb-2 z-20">
+            <h3 className={`font-extrabold text-2xl sm:text-3xl text-foreground leading-tight transition-colors line-clamp-3 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
               {article.title}
             </h3>
           </div>
         </div>
 
-        <div className="px-2 pb-2 sm:px-3 sm:pb-3 pt-1 flex flex-col flex-1 bg-background relative z-10">
-          <p className="text-muted-foreground text-sm sm:text-base line-clamp-4 sm:line-clamp-6 mb-2 leading-relaxed">
+        <div className="px-4 pb-4 sm:px-5 sm:pb-5 pt-2 flex flex-col flex-1 bg-background relative z-10">
+          <p className="text-muted-foreground text-sm sm:text-base line-clamp-4 mb-4 leading-relaxed">
             {article.excerpt}
           </p>
           
-          <div className="mt-auto pt-2 border-t border-border/50 flex flex-row items-center justify-between gap-2">
+          <div className="mt-auto pt-4 border-t border-border/50 flex flex-row items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <div className="w-8 h-8 rounded-full bg-muted overflow-hidden flex items-center justify-center shrink-0">
                 <User className="w-4 h-4 text-muted-foreground" />
