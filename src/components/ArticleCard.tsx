@@ -114,6 +114,7 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: index * 0.1 }}
         className="group relative overflow-hidden rounded-3xl bg-white border border-slate-100 shadow-sm hover:shadow-xl transition-all duration-500 cursor-pointer flex flex-col"
+        style={{ background: 'linear-gradient(135deg, #ffffff 0%, #f8fafc 100%)' }}
       >
         {/* Image Section */}
         <div className="relative w-full overflow-hidden shrink-0" style={{ height: '320px' }}>
@@ -140,29 +141,32 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
             </span>
           </div>
 
-          {/* Gradient Overlay - using inline CSS for Chrome compatibility */}
+          {/* Gradient Overlay - fades to white at bottom, title sits right at gradient end */}
           <div 
             className="absolute inset-0 z-10 pointer-events-none"
-            style={{ background: 'linear-gradient(to top, rgba(255,255,255,1) 0%, rgba(255,255,255,0.85) 35%, rgba(255,255,255,0) 70%)' }}
+            style={{ background: 'linear-gradient(to top, rgba(255,255,255,1) 0%, rgba(255,255,255,0.95) 20%, rgba(255,255,255,0.6) 45%, rgba(255,255,255,0) 65%)' }}
           />
 
-          {/* Title on Gradient */}
-          <div className="absolute bottom-0 left-0 right-0 px-5 pb-3 z-20">
+          {/* Title positioned higher, right where gradient ends */}
+          <div className="absolute bottom-6 left-0 right-0 px-5 z-20">
             <h3 className={`font-extrabold text-xl sm:text-2xl text-slate-900 leading-tight transition-colors line-clamp-3 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
               {article.title}
             </h3>
           </div>
         </div>
 
-        {/* Content Section */}
-        <div className="px-5 pb-5 pt-3 flex flex-col flex-1 bg-white">
-          {/* Excerpt */}
-          <p className="text-slate-600 text-sm mb-4 leading-relaxed line-clamp-6">
+        {/* Content Section - reduced top padding, content closer to title */}
+        <div className="px-5 pb-4 pt-2 flex flex-col flex-1 bg-white">
+          {/* Excerpt - 450 chars */}
+          <p className="text-slate-600 text-sm mb-3 leading-relaxed line-clamp-6">
             {article.excerpt.length > 450 ? article.excerpt.substring(0, 450) + '...' : article.excerpt}
           </p>
           
-          {/* Footer: Author, Date, Read Button */}
-          <div className="mt-auto pt-4 border-t border-slate-100 flex flex-row items-center justify-between gap-2">
+          {/* Decorative background pattern */}
+          <div className="absolute bottom-0 right-0 w-32 h-32 opacity-[0.03] pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle, #000 1px, transparent 1px)', backgroundSize: '8px 8px' }} />
+          
+          {/* Footer: Author, Date, Read Button - kreska bezpośrednio nad */}
+          <div className="pt-3 border-t border-slate-100 flex flex-row items-center justify-between gap-2 mt-auto">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-full bg-slate-100 overflow-hidden flex items-center justify-center shrink-0 border border-slate-200">
                 <User className="w-4 h-4 text-slate-500" />
@@ -184,7 +188,7 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
               </div>
             </div>
             
-            <div className="flex items-center gap-2 text-slate-900 group-hover:text-primary transition-colors bg-slate-50 group-hover:bg-primary/5 px-4 py-2 rounded-full">
+            <div className="flex items-center gap-2 text-slate-900 group-hover:text-primary transition-colors bg-slate-50 group-hover:bg-primary/5 px-4 py-2 rounded-full border border-slate-100 group-hover:border-primary/20">
               <span className="text-xs font-bold uppercase tracking-wider">
                 Czytaj
               </span>
