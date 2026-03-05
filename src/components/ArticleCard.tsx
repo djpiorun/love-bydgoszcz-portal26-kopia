@@ -126,55 +126,60 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: index * 0.1 }}
-        className="group relative overflow-hidden rounded-2xl bg-background border border-border shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer flex flex-col"
+        className="group relative overflow-hidden rounded-3xl bg-white border border-slate-100 shadow-sm hover:shadow-xl transition-all duration-500 cursor-pointer flex flex-col"
       >
-        <div className="relative w-full h-[280px] sm:h-[360px] shrink-0 overflow-hidden">
+        {/* Image Section */}
+        <div className="relative w-full h-[320px] sm:h-[400px] overflow-hidden shrink-0">
           {article.imageUrl ? (
             <img
               src={article.imageUrl}
               alt={article.title}
-              className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
             />
           ) : (
-            <div className="absolute inset-0 w-full h-full bg-muted" />
+            <div className="w-full h-full bg-slate-100" />
           )}
-          {/* Subtle gradient between the background and the image */}
-          <div className="absolute bottom-0 left-0 right-0 h-1/2 bg-gradient-to-t from-background via-background/90 to-transparent" />
           
-          {/* Category on the right */}
+          {/* Category Badge - Top Right */}
           <div className="absolute top-4 right-4 z-20">
             <span 
               onClick={(e) => {
                 e.stopPropagation();
                 navigate(`/kategoria/${article.category}`);
               }}
-              className={`inline-block text-[11px] font-bold px-3 py-1.5 rounded-full text-white ${categoryColors[article.category]} shadow-sm uppercase tracking-wider hover:scale-105 transition-transform cursor-pointer`}
+              className={`inline-block text-[11px] font-bold px-4 py-1.5 rounded-full text-white ${categoryColors[article.category]} shadow-md uppercase tracking-wider hover:scale-105 transition-transform cursor-pointer`}
             >
-              {categoryLabels[article.category]}
+              {categoryLabels[article.category] || article.category}
             </span>
           </div>
 
-          {/* Title moved onto the gradient area */}
-          <div className="absolute bottom-0 left-0 right-0 px-4 sm:px-5 pb-2 z-20">
-            <h3 className={`font-extrabold text-2xl sm:text-3xl text-foreground leading-tight transition-colors line-clamp-3 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
+          {/* Gradient Overlay for Title */}
+          <div className="absolute bottom-0 left-0 right-0 h-3/5 bg-gradient-to-t from-white via-white/80 to-transparent z-10" />
+
+          {/* Title on Gradient */}
+          <div className="absolute bottom-0 left-0 right-0 px-5 sm:px-6 pb-3 z-20">
+            <h3 className={`font-extrabold text-2xl sm:text-3xl text-slate-900 leading-tight transition-colors line-clamp-3 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
               {article.title}
             </h3>
           </div>
         </div>
 
-        <div className="px-4 pb-4 sm:px-5 sm:pb-5 pt-2 flex flex-col flex-1 bg-background relative z-10">
-          <p className="text-muted-foreground text-sm sm:text-base line-clamp-4 mb-4 leading-relaxed">
+        {/* Content Section */}
+        <div className="px-5 sm:px-6 pb-5 sm:pb-6 pt-2 flex flex-col flex-1 bg-white relative z-20">
+          {/* Excerpt */}
+          <p className="text-slate-600 text-sm sm:text-base line-clamp-4 sm:line-clamp-5 mb-5 leading-relaxed">
             {article.excerpt}
           </p>
           
-          <div className="mt-auto pt-4 border-t border-border/50 flex flex-row items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-full bg-muted overflow-hidden flex items-center justify-center shrink-0">
-                <User className="w-4 h-4 text-muted-foreground" />
+          {/* Footer: Author, Date, Read Button */}
+          <div className="mt-auto pt-4 border-t border-slate-100 flex flex-row items-center justify-between gap-2">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-full bg-slate-100 overflow-hidden flex items-center justify-center shrink-0 border border-slate-200">
+                <User className="w-4 h-4 text-slate-500" />
               </div>
               <div className="flex flex-col">
                 <span 
-                  className="text-xs font-bold text-foreground hover:text-primary transition-colors cursor-pointer"
+                  className="text-sm font-bold text-slate-900 hover:text-primary transition-colors cursor-pointer"
                   onClick={(e) => {
                     e.stopPropagation();
                     navigate(`/autor/${encodeURIComponent(article.author)}`);
@@ -182,14 +187,15 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
                 >
                   {article.author}
                 </span>
-                <div className="flex items-center gap-1 text-[10px] text-muted-foreground font-medium">
+                <div className="flex items-center gap-1.5 text-[11px] text-slate-500 font-medium">
                   <Clock className="w-3 h-3" />
                   {formatDateTime(article.publishedAt)}
                 </div>
               </div>
             </div>
-            <div className="flex items-center gap-1.5 group-hover:text-primary transition-colors">
-              <span className="text-xs font-bold hidden sm:inline-block">
+            
+            <div className="flex items-center gap-2 text-slate-900 group-hover:text-primary transition-colors bg-slate-50 group-hover:bg-primary/5 px-4 py-2 rounded-full">
+              <span className="text-xs font-bold uppercase tracking-wider">
                 Czytaj
               </span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />

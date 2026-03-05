@@ -241,13 +241,13 @@ export default function ReelsPage() {
       </div>
 
       {/* Main Mobile/Desktop Container */}
-      <div className="w-full h-full md:h-[800px] md:max-h-[85vh] relative bg-black z-10 overflow-hidden md:w-[400px] lg:w-[440px] md:rounded-[40px] md:shadow-[0_20px_60px_-15px_rgba(0,0,0,0.5)] isolation-isolate ring-1 ring-white/10">
+      <div className="w-full h-full md:h-[800px] md:max-h-[85vh] relative bg-black z-10 overflow-hidden md:w-[460px] md:rounded-[48px] md:shadow-[0_20px_60px_-15px_rgba(0,0,0,0.5)] isolation-isolate ring-1 ring-white/10">
         
         {/* Header */}
-        <div className="absolute top-0 left-0 right-0 z-50 p-4 pt-8 md:pt-8 flex items-center justify-between bg-gradient-to-b from-black/80 via-black/40 to-transparent">
+        <div className="absolute top-0 left-0 right-0 z-50 p-4 pt-8 md:pt-8 flex items-center justify-between bg-gradient-to-b from-black/80 via-black/40 to-transparent pointer-events-none">
           <button 
             onClick={() => navigate(-1)}
-            className="md:hidden w-10 h-10 flex items-center justify-center rounded-full bg-white/10 backdrop-blur-md text-white hover:bg-white/20 transition-colors border border-white/10 cursor-pointer"
+            className="md:hidden w-10 h-10 flex items-center justify-center rounded-full bg-white/10 backdrop-blur-md text-white hover:bg-white/20 transition-colors border border-white/10 cursor-pointer pointer-events-auto"
           >
             <ArrowLeft className="w-6 h-6" />
           </button>
@@ -259,13 +259,13 @@ export default function ReelsPage() {
         {/* Reels Container */}
         <div 
           ref={containerRef}
-          className="h-full w-full overflow-y-scroll snap-y snap-mandatory hide-scrollbar"
+          className="absolute inset-0 overflow-y-scroll snap-y snap-mandatory hide-scrollbar"
           style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
         >
           {articles.map((article, index) => (
             <div 
               key={article._id} 
-              className="h-full w-full snap-start relative flex justify-center bg-zinc-900 shrink-0 overflow-hidden"
+              className="h-full w-full snap-start snap-always relative flex justify-center bg-zinc-900 shrink-0 overflow-hidden"
             >
               {/* Background Image with subtle zoom animation */}
               <div className="absolute inset-0">
