@@ -1,12 +1,13 @@
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { User, Mail, ChevronLeft, ChevronRight } from "lucide-react";
+import { User, Mail, ChevronLeft, ChevronRight, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useState } from "react";
 
 export default function AdminUsers() {
   const users = useQuery(api.users.getAll);
   const updateRole = useMutation(api.users.updateRole);
+  const removeUser = useMutation(api.users.remove);
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
 
@@ -15,7 +16,18 @@ export default function AdminUsers() {
       await updateRole({ id, role: newRole });
       toast.success("Rola użytkownika zaktualizowana");
     } catch (error) {
-      toast.error("Błąd podczas aktualizacji roli");
+      toast.error("Błąd podczas aktualizacji roli. Upewnij się, że masz uprawnienia administratora.");
+    }
+  };
+
+  const handleDeleteUser = async (id: any) => {
+    if (window.confirm("Czy na pewno chcesz usunąć tego użytkownika? Ta operacja jest nieodwracalna.")) {
+      try {
+        await removeUser({ id });
+        toast.success("Użytkownik został usunięty");
+      } catch (error) {
+        toast.error("Błąd podczas usuwania użytkownika. Upewnij się, że masz uprawnienia administratora.");
+      }
     }
   };
 
@@ -37,6 +49,7 @@ export default function AdminUsers() {
                 <th className="p-4 font-semibold">Użytkownik</th>
                 <th className="p-4 font-semibold">Email</th>
                 <th className="p-4 font-semibold">Rola</th>
+                <th className="p-4 font-semibold text-right">Akcje</th>
               </tr>
             </thead>
             <tbody>
@@ -46,11 +59,12 @@ export default function AdminUsers() {
                     <td className="p-4"><div className="h-10 bg-slate-100 rounded-full w-10 animate-pulse inline-block"></div><div className="h-5 bg-slate-100 rounded w-32 animate-pulse inline-block ml-3"></div></td>
                     <td className="p-4"><div className="h-5 bg-slate-100 rounded w-48 animate-pulse"></div></td>
                     <td className="p-4"><div className="h-8 bg-slate-100 rounded w-24 animate-pulse"></div></td>
+                    <td className="p-4"><div className="h-8 bg-slate-100 rounded w-8 animate-pulse ml-auto"></div></td>
                   </tr>
                 ))
               ) : paginatedUsers?.length === 0 ? (
                 <tr>
-                  <td colSpan={3} className="p-8 text-center text-slate-500">
+                  <td colSpan={4} className="p-8 text-center text-slate-500">
                     Brak użytkowników.
                   </td>
                 </tr>
@@ -89,6 +103,15 @@ export default function AdminUsers() {
                         <option value="member">Członek</option>
                         <option value="admin">Administrator</option>
                       </select>
+                    </td>
+                    <td className="p-4 text-right">
+                      <button
+                        onClick={() => handleDeleteUser(user._id)}
+                        className="p-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                        title="Usuń użytkownika"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
                     </td>
                   </tr>
                 ))

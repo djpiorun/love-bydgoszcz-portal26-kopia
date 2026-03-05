@@ -1,4 +1,5 @@
 import { Upload, Save, ArrowLeft } from "lucide-react";
+import { toast } from "sonner";
 
 export const CATEGORIES = [
   { value: "miasto", label: "Miasto" },
@@ -17,6 +18,25 @@ export default function ArticleForm({
   setEditingId,
   editingId
 }: any) {
+  const validateForm = () => {
+    if (!formData.title?.trim()) return "Tytuł jest wymagany";
+    if (!formData.excerpt?.trim()) return "Zajawka jest wymagana";
+    if (!formData.content?.trim()) return "Treść jest wymagana";
+    if (!formData.category) return "Kategoria jest wymagana";
+    if (!formData.author?.trim()) return "Autor jest wymagany";
+    if (!formData.publishedAt) return "Data publikacji jest wymagana";
+    return null;
+  };
+
+  const onSaveClick = () => {
+    const error = validateForm();
+    if (error) {
+      toast.error(error);
+      return;
+    }
+    handleSave();
+  };
+
   return (
     <div className="bg-card border border-border rounded-3xl p-6 sm:p-8 shadow-sm">
       <div className="flex items-center justify-between mb-6 pb-6 border-b border-border">
@@ -194,7 +214,7 @@ export default function ArticleForm({
           Anuluj
         </button>
         <button
-          onClick={handleSave}
+          onClick={onSaveClick}
           disabled={isUploading}
           className={`bg-primary text-primary-foreground px-8 py-2.5 rounded-xl font-bold flex items-center gap-2 hover:bg-primary/90 transition-colors shadow-lg shadow-primary/20 ${isUploading ? 'opacity-50 cursor-not-allowed' : ''}`}
         >

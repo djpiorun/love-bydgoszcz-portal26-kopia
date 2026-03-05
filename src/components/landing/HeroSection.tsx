@@ -60,9 +60,31 @@ function HeroCardStack() {
               y: isFront ? -10 : visualIndex * 12 - 10,
               scale: isFront ? 1.02 : 1 - visualIndex * 0.06 + 0.02,
             }}
+            drag={isFront ? "x" : false}
+            dragConstraints={{ left: 0, right: 0 }}
+            onDragEnd={(e, { offset, velocity }) => {
+              const swipe = Math.abs(offset.x) * velocity.x;
+              if (swipe < -10000 || offset.x < -100) {
+                // Swipe left - next card
+                setOrder((prev) => {
+                  const newOrder = [...prev];
+                  const first = newOrder.shift();
+                  if (first !== undefined) newOrder.push(first);
+                  return newOrder;
+                });
+              } else if (swipe > 10000 || offset.x > 100) {
+                // Swipe right - previous card
+                setOrder((prev) => {
+                  const newOrder = [...prev];
+                  const last = newOrder.pop();
+                  if (last !== undefined) newOrder.unshift(last);
+                  return newOrder;
+                });
+              }
+            }}
             transition={{ duration: 0.6, type: "spring", bounce: 0.3 }}
             className="absolute w-[85%] h-[360px] rounded-[2rem] overflow-hidden shadow-2xl border-[6px] border-white bg-card cursor-pointer origin-bottom"
-            onClick={() => {
+            onClick={(e) => {
               if (isFront) {
                 window.location.href = `/artykul/${article._id}`;
               } else {
