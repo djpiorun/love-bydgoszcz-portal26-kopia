@@ -1,6 +1,5 @@
 import { motion } from "framer-motion";
-import { Calendar, User, Heart, ArrowRight, Clock } from "lucide-react";
-import { useState } from "react";
+import { User, ArrowRight, Clock } from "lucide-react";
 import { useNavigate } from "react-router";
 
 const categoryLabels: Record<string, string> = {
@@ -45,13 +44,6 @@ interface ArticleCardProps {
   list?: boolean;
 }
 
-function formatDate(ts: number) {
-  return new Date(ts).toLocaleDateString("pl-PL", {
-    day: "numeric",
-    month: "short",
-  });
-}
-
 function timeAgo(ts: number) {
   const diff = Date.now() - ts;
   const hours = Math.floor(diff / 3600000);
@@ -65,9 +57,7 @@ function formatDateTime(ts: number) {
   const date = new Date(ts);
   const diff = Date.now() - ts;
   const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-  
   const timeString = date.toLocaleTimeString("pl-PL", { hour: '2-digit', minute: '2-digit' });
-  
   if (days === 0) {
     const hours = Math.floor(diff / 3600000);
     if (hours < 1) return `przed chwilą`;
@@ -77,12 +67,10 @@ function formatDateTime(ts: number) {
     if (days === 1) return `wczoraj o ${timeString}`;
     return `${days} dni temu o ${timeString}`;
   }
-  
   return `${date.toLocaleDateString("pl-PL", { day: "numeric", month: "short" })} o ${timeString}`;
 }
 
 export default function ArticleCard({ article, featured = false, index = 0, large = false, compact = false, list = false }: ArticleCardProps) {
-  const [isFavorite, setIsFavorite] = useState(false);
   const navigate = useNavigate();
 
   // Compact list style (sidebar)
@@ -105,7 +93,6 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
           </div>
         )}
         <div className="flex-1 min-w-0">
-          <div className={`inline-block w-1.5 h-1.5 rounded-full ${categoryColors[article.category]} mb-1`} />
           <h4 className={`font-semibold text-xs leading-tight line-clamp-2 transition-colors ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
             {article.title}
           </h4>
@@ -129,13 +116,15 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
         className="group relative overflow-hidden rounded-3xl bg-white border border-slate-100 shadow-sm hover:shadow-xl transition-all duration-500 cursor-pointer flex flex-col"
       >
         {/* Image Section */}
-        <div className="relative w-full h-[350px] sm:h-[450px] bg-slate-100 overflow-hidden shrink-0">
-          {article.imageUrl && (
+        <div className="relative w-full overflow-hidden shrink-0" style={{ height: '320px' }}>
+          {article.imageUrl ? (
             <img
               src={article.imageUrl}
               alt={article.title}
               className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
             />
+          ) : (
+            <div className="absolute inset-0 bg-slate-200" />
           )}
           
           {/* Category Badge - Top Right */}
@@ -151,24 +140,24 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
             </span>
           </div>
 
-          {/* Gradient Overlay for Title - extended to prevent line */}
+          {/* Gradient Overlay - using inline CSS for Chrome compatibility */}
           <div 
-            className="absolute -bottom-[2px] left-0 right-0 h-[200px] sm:h-[250px] z-10 pointer-events-none"
-            style={{ background: 'linear-gradient(to top, rgba(255,255,255,1) 0%, rgba(255,255,255,0.9) 40%, rgba(255,255,255,0) 100%)' }}
+            className="absolute inset-0 z-10 pointer-events-none"
+            style={{ background: 'linear-gradient(to top, rgba(255,255,255,1) 0%, rgba(255,255,255,0.85) 35%, rgba(255,255,255,0) 70%)' }}
           />
 
           {/* Title on Gradient */}
-          <div className="absolute bottom-0 left-0 right-0 px-5 sm:px-6 pb-2 z-20">
-            <h3 className={`font-extrabold text-2xl sm:text-3xl text-slate-900 leading-tight transition-colors line-clamp-3 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
+          <div className="absolute bottom-0 left-0 right-0 px-5 pb-3 z-20">
+            <h3 className={`font-extrabold text-xl sm:text-2xl text-slate-900 leading-tight transition-colors line-clamp-3 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
               {article.title}
             </h3>
           </div>
         </div>
 
         {/* Content Section */}
-        <div className="px-5 sm:px-6 pb-5 sm:pb-6 pt-3 flex flex-col flex-1 bg-white relative z-20 -mt-[1px]">
+        <div className="px-5 pb-5 pt-3 flex flex-col flex-1 bg-white">
           {/* Excerpt */}
-          <p className="text-slate-600 text-sm sm:text-base mb-6 leading-relaxed" style={{ display: '-webkit-box', WebkitLineClamp: 8, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+          <p className="text-slate-600 text-sm mb-4 leading-relaxed line-clamp-6">
             {article.excerpt.length > 450 ? article.excerpt.substring(0, 450) + '...' : article.excerpt}
           </p>
           
@@ -230,20 +219,10 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
           
           {/* Category badge */}
           <div className="absolute top-3 left-3">
-            <span className={`text-[9px] font-bold px-2.5 py-1 rounded-full text-white ${categoryColors[article.category]} shadow-md backdrop-blur-md bg-opacity-90 uppercase tracking-wider`}>
+            <span className={`text-[9px] font-bold px-2.5 py-1 rounded-full text-white ${categoryColors[article.category]} shadow-md uppercase tracking-wider`}>
               {categoryLabels[article.category]}
             </span>
           </div>
-
-          {/* Favorite button */}
-          <button
-            className={`absolute top-3 right-3 w-8 h-8 flex items-center justify-center rounded-full backdrop-blur-md transition-all duration-300 ${
-              isFavorite ? "bg-primary text-white shadow-md shadow-primary/30" : "bg-white/20 text-white hover:bg-white/40"
-            }`}
-            onClick={(e) => { e.stopPropagation(); setIsFavorite(!isFavorite); }}
-          >
-            <Heart className={`w-3.5 h-3.5 ${isFavorite ? "fill-white" : ""}`} />
-          </button>
 
           {/* Content overlay for large cards */}
           {large && (

@@ -1,10 +1,11 @@
 import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { Heart, MessageCircle, Share2, ArrowLeft, ArrowRight, ArrowUp, ArrowDown, X } from "lucide-react";
+import { Heart, ArrowLeft, ArrowUp, ArrowDown, X } from "lucide-react";
 import { useNavigate } from "react-router";
 import { motion, AnimatePresence } from "framer-motion";
 import Comments from "@/components/Comments";
+import ReelItem from "@/components/ReelItem";
 
 const categoryLabels: Record<string, string> = {
   miasto: "Miasto",
@@ -38,14 +39,12 @@ export default function ReelsPage() {
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
-
     const handleScroll = () => {
       const index = Math.round(container.scrollTop / container.clientHeight);
       if (index !== activeIndex && index >= 0 && index < (articles?.length || 0)) {
         setActiveIndex(index);
       }
     };
-
     container.addEventListener("scroll", handleScroll, { passive: true });
     return () => container.removeEventListener("scroll", handleScroll);
   }, [activeIndex, articles]);
@@ -53,7 +52,6 @@ export default function ReelsPage() {
   // Auto-advance every 8 seconds
   useEffect(() => {
     if (!articles || articles.length === 0) return;
-    
     const timer = setInterval(() => {
       if (containerRef.current) {
         const nextIndex = (activeIndex + 1) % articles.length;
@@ -63,25 +61,21 @@ export default function ReelsPage() {
         });
       }
     }, 8000);
-
     return () => clearInterval(timer);
   }, [activeIndex, articles]);
 
   const toggleLike = async (id: string) => {
     const isCurrentlyLiked = liked[id];
     const newLikedState = !isCurrentlyLiked;
-    
     const newLiked = { ...liked, [id]: newLikedState };
     setLiked(newLiked);
     localStorage.setItem('reels_liked_articles', JSON.stringify(newLiked));
-
     try {
       await updateLikeMutation({ id: id as any, isLiked: newLikedState });
     } catch (error) {
       console.error("Failed to update like", error);
-      const revertedLiked = { ...liked, [id]: isCurrentlyLiked };
-      setLiked(revertedLiked);
-      localStorage.setItem('reels_liked_articles', JSON.stringify(revertedLiked));
+      setLiked({ ...liked, [id]: isCurrentlyLiked });
+      localStorage.setItem('reels_liked_articles', JSON.stringify({ ...liked, [id]: isCurrentlyLiked }));
     }
   };
 
@@ -112,24 +106,26 @@ export default function ReelsPage() {
   }
 
   return (
-    <div className="fixed inset-0 w-full bg-slate-50 overflow-hidden z-50 flex justify-center items-center">
-      {/* Desktop Background Visualizations */}
+    <div
+      className="fixed inset-0 w-full bg-slate-50 overflow-hidden z-50 flex justify-center items-center"
+      style={{ touchAction: 'none' }}
+    >
+      {/* Desktop Background */}
       <div className="hidden md:block absolute inset-0 overflow-hidden pointer-events-none">
-        {/* Subtle dot pattern */}
         <div className="absolute inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:32px_32px] opacity-50" />
-        {/* Animated gradient orbs */}
         <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-gradient-to-br from-violet-400/40 to-fuchsia-400/40 blur-[120px] mix-blend-multiply animate-blob" />
         <div className="absolute top-[20%] right-[-10%] w-[60%] h-[60%] rounded-full bg-gradient-to-br from-cyan-400/40 to-blue-400/40 blur-[120px] mix-blend-multiply animate-blob animation-delay-2000" />
         <div className="absolute bottom-[-20%] left-[20%] w-[70%] h-[70%] rounded-full bg-gradient-to-br from-pink-400/40 to-rose-400/40 blur-[120px] mix-blend-multiply animate-blob animation-delay-4000" />
-        
-        {/* Decorative Elements */}
-        <motion.div 
+
+        {/* Decorative left card */}
+        <motion.div
           initial={{ opacity: 0, x: -50 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.8, delay: 0.2 }}
-          className="absolute left-[8%] top-[25%] flex items-center gap-4 animate-bounce-slow"
+          className="absolute left-[8%] top-[25%] flex items-center gap-4"
+          style={{ animation: 'bounce-slow 4s ease-in-out infinite' }}
         >
-          <div className="bg-white/60 backdrop-blur-xl px-6 py-4 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-white/80">
+          <div className="bg-white/60 backdrop-blur-xl px-6 py-4 rounded-3xl shadow-lg border border-white/80">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center shadow-inner">
                 <Heart className="w-5 h-5 text-white fill-white" />
@@ -142,21 +138,16 @@ export default function ReelsPage() {
               </div>
             </div>
           </div>
-          <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-purple-400/60 rotate-12">
-            <path d="M5 12h14M12 5l7 7-7 7"/>
-          </svg>
         </motion.div>
 
-        <motion.div 
+        {/* Decorative right card */}
+        <motion.div
           initial={{ opacity: 0, x: 50 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.8, delay: 0.4 }}
-          className="absolute right-[8%] top-[45%] flex items-center gap-4 animate-bounce-slow animation-delay-2000"
+          className="absolute right-[8%] top-[45%] flex items-center gap-4"
         >
-          <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-pink-400/60 rotate-[160deg]">
-            <path d="M5 12h14M12 5l7 7-7 7"/>
-          </svg>
-          <div className="bg-white/60 backdrop-blur-xl px-6 py-4 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-white/80">
+          <div className="bg-white/60 backdrop-blur-xl px-6 py-4 rounded-3xl shadow-lg border border-white/80">
             <div className="flex flex-col gap-2">
               <span className="inline-block px-4 py-1.5 rounded-full bg-gradient-to-r from-orange-400 to-pink-500 text-white font-bold text-sm shadow-md w-fit">
                 {articles[activeIndex]?.category ? categoryLabels[articles[activeIndex].category] || articles[activeIndex].category : 'Kategorie'}
@@ -166,274 +157,112 @@ export default function ReelsPage() {
           </div>
         </motion.div>
 
-        <motion.div 
+        {/* Decorative bottom card */}
+        <motion.div
           initial={{ opacity: 0, y: 50 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.6 }}
-          className="absolute left-[15%] bottom-[15%] flex flex-col items-center gap-4 animate-bounce-slow animation-delay-4000"
+          className="absolute left-[15%] bottom-[15%] flex flex-col items-center gap-4"
         >
-          <div className="bg-white/60 backdrop-blur-xl px-6 py-4 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-white/80">
+          <div className="bg-white/60 backdrop-blur-xl px-6 py-4 rounded-3xl shadow-lg border border-white/80">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
                 <ArrowDown className="w-5 h-5 text-blue-600" strokeWidth={2.5} />
               </div>
-              <p className="text-md font-bold text-slate-700">
-                Przewiń w dół
-              </p>
+              <p className="text-md font-bold text-slate-700">Przewiń w dół</p>
             </div>
           </div>
         </motion.div>
       </div>
 
       <style>{`
-        .hide-scrollbar::-webkit-scrollbar {
-          display: none;
-        }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
         @keyframes blob {
           0% { transform: translate(0px, 0px) scale(1); }
           33% { transform: translate(30px, -50px) scale(1.1); }
           66% { transform: translate(-20px, 20px) scale(0.9); }
           100% { transform: translate(0px, 0px) scale(1); }
         }
-        .animate-blob {
-          animation: blob 7s infinite;
-        }
-        .animation-delay-2000 {
-          animation-delay: 2s;
-        }
-        .animation-delay-4000 {
-          animation-delay: 4s;
-        }
+        .animate-blob { animation: blob 7s infinite; }
+        .animation-delay-2000 { animation-delay: 2s; }
+        .animation-delay-4000 { animation-delay: 4s; }
         @keyframes bounce-slow {
           0%, 100% { transform: translateY(-5%); }
           50% { transform: translateY(5%); }
         }
-        .animate-bounce-slow {
-          animation: bounce-slow 4s ease-in-out infinite;
-        }
       `}</style>
 
       {/* Desktop Back Button */}
-      <button 
+      <button
         onClick={() => navigate(-1)}
-        className="hidden md:flex fixed top-8 left-8 z-50 items-center gap-2 px-5 py-2.5 rounded-full bg-white/90 backdrop-blur-md shadow-[0_8px_30px_rgb(0,0,0,0.15)] border border-white text-slate-800 hover:bg-white hover:scale-105 transition-all duration-300 font-bold cursor-pointer"
+        className="hidden md:flex fixed top-8 left-8 z-50 items-center gap-2 px-5 py-2.5 rounded-full bg-white/90 backdrop-blur-md shadow-lg border border-white text-slate-800 hover:bg-white hover:scale-105 transition-all duration-300 font-bold cursor-pointer"
       >
         <ArrowLeft className="w-5 h-5" />
         Powrót
       </button>
 
       {/* Desktop Navigation Arrows */}
-      <div className="hidden md:flex absolute left-1/2 -translate-x-[320px] top-1/2 -translate-y-1/2 flex-col gap-6 z-40">
-        <button 
+      <div className="hidden md:flex absolute z-40 flex-col gap-6" style={{ left: 'calc(50% - 320px)', top: '50%', transform: 'translateY(-50%)' }}>
+        <button
           onClick={scrollPrev}
           disabled={activeIndex === 0}
-          className="w-14 h-14 rounded-full bg-white/80 backdrop-blur-md shadow-[0_8px_30px_rgb(0,0,0,0.1)] border border-white flex items-center justify-center text-purple-600 hover:bg-white hover:scale-110 hover:shadow-[0_8px_30px_rgb(147,51,234,0.2)] transition-all duration-300 disabled:opacity-40 disabled:hover:scale-100 disabled:hover:bg-white/80 disabled:hover:shadow-[0_8px_30px_rgb(0,0,0,0.1)]"
+          className="w-14 h-14 rounded-full bg-white/80 backdrop-blur-md shadow-lg border border-white flex items-center justify-center text-purple-600 hover:bg-white hover:scale-110 transition-all duration-300 disabled:opacity-40 disabled:hover:scale-100"
         >
           <ArrowUp className="w-6 h-6" strokeWidth={2.5} />
         </button>
-        <button 
+        <button
           onClick={scrollNext}
           disabled={activeIndex === (articles?.length || 1) - 1}
-          className="w-14 h-14 rounded-full bg-white/80 backdrop-blur-md shadow-[0_8px_30px_rgb(0,0,0,0.1)] border border-white flex items-center justify-center text-pink-600 hover:bg-white hover:scale-110 hover:shadow-[0_8px_30px_rgb(236,72,153,0.2)] transition-all duration-300 disabled:opacity-40 disabled:hover:scale-100 disabled:hover:bg-white/80 disabled:hover:shadow-[0_8px_30px_rgb(0,0,0,0.1)]"
+          className="w-14 h-14 rounded-full bg-white/80 backdrop-blur-md shadow-lg border border-white flex items-center justify-center text-pink-600 hover:bg-white hover:scale-110 transition-all duration-300 disabled:opacity-40 disabled:hover:scale-100"
         >
           <ArrowDown className="w-6 h-6" strokeWidth={2.5} />
         </button>
       </div>
 
-      {/* Main Mobile/Desktop Container */}
-      <div className="relative w-full h-full md:h-[800px] md:max-h-[85vh] bg-black z-10 overflow-hidden md:w-[460px] md:rounded-[48px] md:shadow-[0_20px_60px_-15px_rgba(0,0,0,0.5)] isolation-isolate md:ring-1 md:ring-white/10">
-        
+      {/* Main Phone Container */}
+      <div
+        className="relative bg-black z-10 overflow-hidden w-full h-full md:w-[460px] md:rounded-[48px] md:shadow-[0_20px_60px_-15px_rgba(0,0,0,0.5)] md:ring-1 md:ring-white/10"
+        style={{ maxHeight: '100%' }}
+      >
         {/* Header */}
-        <div 
+        <div
           className="absolute top-0 left-0 right-0 z-50 p-4 pt-8 md:pt-8 flex items-center justify-between pointer-events-none"
           style={{ background: 'linear-gradient(to bottom, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.4) 50%, rgba(0,0,0,0) 100%)' }}
         >
-          <button 
+          <button
             onClick={() => navigate(-1)}
             className="md:hidden w-10 h-10 flex items-center justify-center rounded-full bg-white/10 backdrop-blur-md text-white hover:bg-white/20 transition-colors border border-white/10 cursor-pointer pointer-events-auto"
           >
             <ArrowLeft className="w-6 h-6" />
           </button>
-          <div className="hidden md:block w-10" /> {/* Spacer for desktop to keep title centered */}
+          <div className="hidden md:block w-10" />
           <h1 className="text-white font-bold text-lg tracking-widest drop-shadow-md uppercase">ROLKI</h1>
-          <div className="w-10" /> {/* Spacer */}
+          <div className="w-10" />
         </div>
 
-        {/* Reels Container */}
-        <div 
+        {/* Reels Scroll Container */}
+        <div
           ref={containerRef}
           className="absolute inset-0 overflow-y-scroll snap-y snap-mandatory hide-scrollbar"
-          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}
         >
           {articles.map((article, index) => (
-            <div 
-              key={article._id} 
-              className="h-full w-full snap-start snap-always relative flex justify-center bg-zinc-900 shrink-0 overflow-hidden"
-            >
-              {/* Background Image with subtle zoom animation */}
-              <div className="absolute inset-0">
-                {article.imageUrl ? (
-                  <motion.img 
-                    initial={{ scale: 1 }}
-                    animate={{ scale: index === activeIndex ? 1.05 : 1 }}
-                    transition={{ duration: 10, ease: "linear" }}
-                    src={article.imageUrl} 
-                    alt={article.title}
-                    className="w-full h-full object-cover opacity-90"
-                  />
-                ) : (
-                  <div className="w-full h-full bg-gradient-to-br from-primary/40 to-purple-900/40" />
-                )}
-                <div 
-                  className="absolute inset-0"
-                  style={{ background: 'linear-gradient(to bottom, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0) 40%, rgba(0,0,0,0.95) 100%)' }}
-                />
-              </div>
-
-              {/* Progress Bar */}
-              {index === activeIndex && (
-                <div className="absolute top-0 left-0 right-0 h-1 bg-white/10 z-50">
-                  <motion.div 
-                    initial={{ width: "0%" }}
-                    animate={{ width: "100%" }}
-                    transition={{ duration: 8, ease: "linear" }}
-                    className="h-full bg-gradient-to-r from-purple-500 to-pink-500"
-                  />
-                </div>
-              )}
-
-              {/* Content Overlay */}
-              <div 
-                className="absolute bottom-0 left-0 right-0 p-4 pb-6 md:p-5 md:pb-6 flex items-end justify-between z-20 pt-40"
-                style={{ background: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,0.8) 40%, rgba(0,0,0,0) 100%)' }}
-              >
-                <div className="flex-1 pr-4">
-                  {/* Category Badge */}
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: index === activeIndex ? 1 : 0, y: index === activeIndex ? 0 : 20 }}
-                    transition={{ duration: 0.5, delay: 0.1 }}
-                    className="mb-3"
-                  >
-                    <span className="px-3 py-1 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white text-[10px] md:text-xs font-bold uppercase tracking-wider shadow-lg">
-                      {categoryLabels[article.category] || article.category}
-                    </span>
-                  </motion.div>
-
-                  {/* Title */}
-                  <motion.h2 
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: index === activeIndex ? 1 : 0, y: index === activeIndex ? 0 : 20 }}
-                    transition={{ duration: 0.5, delay: 0.2 }}
-                    className="text-white font-extrabold text-lg md:text-xl mb-2 leading-tight drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]"
-                  >
-                    {article.title}
-                  </motion.h2>
-                  
-                  {/* Excerpt */}
-                  <motion.div 
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: index === activeIndex ? 1 : 0, y: index === activeIndex ? 0 : 20 }}
-                    transition={{ duration: 0.5, delay: 0.3 }}
-                    className="mb-3 md:mb-4"
-                  >
-                    <p className={`text-white/90 text-xs md:text-sm drop-shadow-md transition-all duration-300 ${expandedText[article._id] ? '' : 'line-clamp-2'}`}>
-                      {article.excerpt}
-                    </p>
-                    <button 
-                      onClick={() => toggleExpand(article._id)}
-                      className="text-white/80 text-xs font-bold mt-2 hover:text-white transition-colors uppercase tracking-wider cursor-pointer py-1"
-                    >
-                      {expandedText[article._id] ? 'Zwiń' : 'Czytaj więcej'}
-                    </button>
-                  </motion.div>
-
-                  {/* Author Info */}
-                  <motion.div 
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: index === activeIndex ? 1 : 0, y: index === activeIndex ? 0 : 20 }}
-                    transition={{ duration: 0.5, delay: 0.4 }}
-                    className="flex items-center gap-2 md:gap-3 mb-4 md:mb-5"
-                  >
-                    <div className="w-6 h-6 md:w-8 md:h-8 rounded-full bg-gradient-to-tr from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold text-[10px] md:text-xs border border-white shadow-[0_0_10px_rgba(236,72,153,0.5)] shrink-0">
-                      {article.author.charAt(0)}
-                    </div>
-                    <span className="text-white font-bold text-xs md:text-sm drop-shadow-md">{article.author}</span>
-                  </motion.div>
-
-                  {/* Action Buttons Row */}
-                  <motion.div 
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: index === activeIndex ? 1 : 0, y: index === activeIndex ? 0 : 20 }}
-                    transition={{ duration: 0.5, delay: 0.5 }}
-                    className="flex items-center gap-2 md:gap-3"
-                  >
-                    <button 
-                      onClick={() => navigate(`/artykul/${article._id}`)}
-                      className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white px-6 py-2.5 rounded-full text-xs md:text-sm font-bold transition-all shadow-[0_0_20px_rgba(236,72,153,0.4)] hover:shadow-[0_0_25px_rgba(236,72,153,0.6)] hover:scale-105 active:scale-95 cursor-pointer flex items-center gap-2"
-                    >
-                      Przeczytaj <ArrowRight className="w-4 h-4" />
-                    </button>
-                  </motion.div>
-                </div>
-
-                {/* Right Actions Sidebar */}
-                <motion.div 
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: index === activeIndex ? 1 : 0, x: index === activeIndex ? 0 : 20 }}
-                  transition={{ duration: 0.5, delay: 0.6 }}
-                  className="flex flex-col items-center gap-3 md:gap-4 pb-1 md:pb-2"
-                >
-                  <button 
-                    onClick={() => toggleLike(article._id)}
-                    className="flex flex-col items-center gap-1 group cursor-pointer"
-                  >
-                    <div className="p-2 md:p-2.5 rounded-full bg-black/20 backdrop-blur-sm border border-white/10 flex items-center justify-center group-active:scale-90 transition-all duration-300 group-hover:bg-black/40">
-                      <Heart className={`w-5 h-5 md:w-5 md:h-5 transition-colors duration-300 ${liked[article._id] ? 'fill-red-500 text-red-500 scale-110' : 'text-white group-hover:text-red-400'}`} />
-                    </div>
-                    <span className="text-white text-[10px] font-bold drop-shadow-md">
-                      {article.likes || 0}
-                    </span>
-                  </button>
-
-                  <button 
-                    onClick={() => setShowComments(article._id)}
-                    className="flex flex-col items-center gap-1 group cursor-pointer"
-                  >
-                    <div className="p-2 md:p-2.5 rounded-full bg-black/20 backdrop-blur-sm border border-white/10 flex items-center justify-center group-active:scale-90 transition-all duration-300 group-hover:bg-black/40">
-                      <MessageCircle className="w-5 h-5 md:w-5 md:h-5 text-white group-hover:text-blue-400 transition-colors" />
-                    </div>
-                    <span className="text-white text-[10px] font-bold drop-shadow-md">45</span>
-                  </button>
-
-                  <button 
-                    onClick={() => {
-                      const url = `${window.location.origin}/artykul/${article._id}`;
-                      if (navigator.share) {
-                        navigator.share({
-                          title: article.title,
-                          text: article.excerpt,
-                          url: url,
-                        }).catch(console.error);
-                      } else {
-                        navigator.clipboard.writeText(url);
-                        alert("Link skopiowany do schowka!");
-                      }
-                    }}
-                    className="flex flex-col items-center gap-1 group cursor-pointer"
-                  >
-                    <div className="p-2 md:p-2.5 rounded-full bg-black/20 backdrop-blur-sm border border-white/10 flex items-center justify-center group-active:scale-90 transition-all duration-300 group-hover:bg-black/40">
-                      <Share2 className="w-5 h-5 md:w-5 md:h-5 text-white group-hover:text-green-400 transition-colors" />
-                    </div>
-                    <span className="text-white text-[10px] font-bold drop-shadow-md">Udostępnij</span>
-                  </button>
-                </motion.div>
-              </div>
+            <div key={article._id} style={{ height: '100%', width: '100%', flexShrink: 0 }}>
+              <ReelItem
+                article={article}
+                index={index}
+                activeIndex={activeIndex}
+                isLiked={!!liked[article._id]}
+                expandedText={!!expandedText[article._id]}
+                onToggleLike={toggleLike}
+                onToggleExpand={toggleExpand}
+                onShowComments={setShowComments}
+              />
             </div>
           ))}
-          
+
           {articles.length === 0 && (
-            <div className="h-full w-full flex items-center justify-center text-white">
+            <div className="flex items-center justify-center text-white" style={{ height: '100%' }}>
               Brak dostępnych rolek.
             </div>
           )}
@@ -443,30 +272,30 @@ export default function ReelsPage() {
         <AnimatePresence>
           {showComments && (
             <>
-              <motion.div 
+              <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 onClick={() => setShowComments(null)}
                 className="absolute inset-0 bg-black/60 z-50 backdrop-blur-sm pointer-events-auto"
               />
-              <motion.div 
+              <motion.div
                 initial={{ y: "100%" }}
                 animate={{ y: 0 }}
                 exit={{ y: "100%" }}
                 transition={{ type: "spring", damping: 25, stiffness: 200 }}
-                className="absolute bottom-0 left-0 right-0 h-[75%] md:h-[65%] bg-white rounded-t-3xl z-50 flex flex-col shadow-[0_-10px_40px_rgba(0,0,0,0.3)] pointer-events-auto"
+                className="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl z-50 flex flex-col shadow-[0_-10px_40px_rgba(0,0,0,0.3)] pointer-events-auto"
+                style={{ height: '75%' }}
               >
                 <div className="flex items-center justify-between p-5 border-b border-slate-100">
-                  <h3 className="font-bold text-lg text-slate-800">Komentarze (45)</h3>
-                  <button 
+                  <h3 className="font-bold text-lg text-slate-800">Komentarze</h3>
+                  <button
                     onClick={() => setShowComments(null)}
                     className="w-8 h-8 flex items-center justify-center rounded-full bg-slate-100 hover:bg-slate-200 transition-colors text-slate-600"
                   >
                     <X className="w-5 h-5" />
                   </button>
                 </div>
-                
                 <div className="flex-1 overflow-hidden bg-slate-50/50">
                   <Comments targetId={showComments} targetType="reel" />
                 </div>
