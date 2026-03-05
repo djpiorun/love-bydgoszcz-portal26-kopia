@@ -1,30 +1,14 @@
 import { motion } from "framer-motion";
-import { Cloud, Sun, CloudRain, Wind, Droplets, Thermometer, Eye, Leaf } from "lucide-react";
+import { Cloud, Sun, Moon, CloudRain, Wind, Droplets } from "lucide-react";
 import { useAction } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { useEffect, useState } from "react";
 
-const weatherData = {
-  city: "Bydgoszcz",
-  temp: 18,
-  feelsLike: 16,
-  condition: "Częściowe zachmurzenie",
-  humidity: 65,
-  wind: 12,
-  visibility: 10,
-  icon: "partly-cloudy",
-  forecast: [
-    { day: "Wt", icon: "sunny", high: 21, low: 14 },
-    { day: "Śr", icon: "cloudy", high: 17, low: 12 },
-    { day: "Cz", icon: "rainy", high: 14, low: 10 },
-    { day: "Pt", icon: "sunny", high: 22, low: 15 },
-  ],
-};
-
-function WeatherIcon({ icon, size = "md" }: { icon: string; size?: "sm" | "md" | "lg" }) {
+function WeatherIcon({ icon, isDay = true, size = "md" }: { icon: string; isDay?: boolean; size?: "sm" | "md" | "lg" }) {
   const cls = size === "lg" ? "w-12 h-12" : size === "sm" ? "w-4 h-4" : "w-6 h-6";
-  if (icon === "sunny") return <Sun className={`${cls} text-yellow-500`} />;
-  if (icon === "rainy") return <CloudRain className={`${cls} text-blue-500`} />;
+  if (icon === "sunny") return isDay ? <Sun className={`${cls} text-yellow-400`} /> : <Moon className={`${cls} text-slate-200`} />;
+  if (icon === "partly-cloudy") return isDay ? <Cloud className={`${cls} text-slate-200`} /> : <Cloud className={`${cls} text-slate-400`} />;
+  if (icon === "rainy") return <CloudRain className={`${cls} text-blue-300`} />;
   return <Cloud className={`${cls} text-slate-200`} />;
 }
 
@@ -38,12 +22,26 @@ export default function WeatherWidget() {
         const data = await getWeather({});
         if (data && data.weather && data.weather.current) {
           const code = data.weather.current.weather_code;
+          const isDay = data.weather.current.is_day === 1;
           let icon = "cloudy";
           let condition = "Pochmurno";
-          if (code <= 1) { icon = "sunny"; condition = "Słonecznie"; }
-          else if (code <= 3) { icon = "partly-cloudy"; condition = "Częściowe zachmurzenie"; }
-          else if (code >= 51 && code <= 67) { icon = "rainy"; condition = "Deszczowo"; }
-          else if (code >= 71) { icon = "rainy"; condition = "Śnieg"; }
+          
+          if (code <= 1) { 
+            icon = "sunny"; 
+            condition = isDay ? "Słonecznie" : "Bezchmurnie"; 
+          }
+          else if (code <= 3) { 
+            icon = "partly-cloudy"; 
+            condition = "Częściowe zachmurzenie"; 
+          }
+          else if (code >= 51 && code <= 67) { 
+            icon = "rainy"; 
+            condition = "Deszczowo"; 
+          }
+          else if (code >= 71) { 
+            icon = "rainy"; 
+            condition = "Śnieg"; 
+          }
 
           const forecast = data.weather.daily.time.slice(1, 5).map((time: string, i: number) => {
             const dCode = data.weather.daily.weather_code[i + 1];
@@ -70,6 +68,7 @@ export default function WeatherWidget() {
             humidity: data.weather.current.relative_humidity_2m,
             wind: Math.round(data.weather.current.wind_speed_10m),
             icon,
+            isDay,
             forecast,
             aqi: data.aqi?.current?.european_aqi || 0,
           });
@@ -91,21 +90,30 @@ export default function WeatherWidget() {
 
   const w = weatherData;
 
+  const bgClass = w.isDay 
+    ? "bg-gradient-to-br from-sky-400 to-blue-500" 
+    : "bg-gradient-to-br from-slate-800 to-indigo-950";
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
-      className="rounded-2xl overflow-hidden border border-border shadow-sm bg-gradient-to-br from-sky-500 to-blue-600 text-white p-4"
+      className={`rounded-3xl overflow-hidden shadow-lg ${bgClass} text-white p-5 relative`}
     >
-      <div className="flex items-center justify-between">
+      {/* Decorative background elements */}
+      <div className="absolute -top-10 -right-10 w-32 h-32 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+      
+      <div className="flex items-center justify-between relative z-10">
         <div>
-          <p className="text-[10px] font-semibold text-white/70 uppercase tracking-wider mb-0.5">{w.city}</p>
-          <div className="flex items-center gap-2">
-            <span className="text-3xl font-black leading-none">{w.temp}°</span>
-            <WeatherIcon icon={w.icon} size="md" />
+          <div className="flex items-center gap-1.5 mb-1">
+            <p className="text-[11px] font-bold text-white/80 uppercase tracking-widest">{w.city}</p>
           </div>
-          <p className="text-xs text-white/90 mt-1 font-medium">{w.condition}</p>
+          <div className="flex items-center gap-3">
+            <span className="text-4xl font-black tracking-tighter leading-none">{w.temp}°</span>
+            <WeatherIcon icon={w.icon} isDay={w.isDay} size="lg" />
+          </div>
+          <p className="text-sm text-white/90 mt-1.5 font-medium">{w.condition}</p>
         </div>
         
         <div className="flex flex-col gap-2 text-right">

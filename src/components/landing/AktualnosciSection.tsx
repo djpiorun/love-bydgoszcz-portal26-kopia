@@ -1,18 +1,54 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { usePaginatedQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import ArticleCard from "@/components/ArticleCard";
-import { TrendingUp } from "lucide-react";
+import { TrendingUp, ChevronLeft, ChevronRight } from "lucide-react";
+
+const ITEMS_PER_PAGE = 5;
 
 export default function AktualnosciSection() {
   const [activeCategory, setActiveCategory] = useState<string | "all">("all");
+  const [currentPage, setCurrentPage] = useState(1);
   
   const { results, status, loadMore } = usePaginatedQuery(
     api.articles.listPaginated,
     { category: activeCategory === "all" ? undefined : (activeCategory as any) },
-    { initialNumItems: 7 }
+    { initialNumItems: ITEMS_PER_PAGE }
   );
+
+  // Reset page when category changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [activeCategory]);
+
+  const handleNextPage = () => {
+    if (currentPage * ITEMS_PER_PAGE >= results.length && status === "CanLoadMore") {
+      loadMore(ITEMS_PER_PAGE);
+    }
+    setCurrentPage(p => p + 1);
+    
+    // Scroll to top of section smoothly
+    const el = document.getElementById("aktualnosci");
+    if (el) {
+      const y = el.getBoundingClientRect().top + window.scrollY - 100;
+      window.scrollTo({ top: y, behavior: "smooth" });
+    }
+  };
+
+  const handlePrevPage = () => {
+    setCurrentPage(p => Math.max(1, p - 1));
+    
+    // Scroll to top of section smoothly
+    const el = document.getElementById("aktualnosci");
+    if (el) {
+      const y = el.getBoundingClientRect().top + window.scrollY - 100;
+      window.scrollTo({ top: y, behavior: "smooth" });
+    }
+  };
+
+  const currentResults = results.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
+  const totalPages = Math.max(1, Math.ceil(results.length / ITEMS_PER_PAGE) + (status === "CanLoadMore" ? 1 : 0));
 
   const categories = [
     { id: "all", label: "Wszystkie" },
@@ -61,7 +97,7 @@ export default function AktualnosciSection() {
 
       {status === "LoadingFirstPage" ? (
         <div className="flex flex-col gap-6">
-          {[...Array(7)].map((_, i) => (
+          {[...Array(ITEMS_PER_PAGE)].map((_, i) => (
             <div key={i} className="h-64 rounded-[2rem] bg-slate-100 animate-pulse" />
           ))}
         </div>
@@ -71,25 +107,47 @@ export default function AktualnosciSection() {
         </div>
       ) : (
         <div className="flex flex-col gap-6">
-          {results.map((article, i) => (
-            <ArticleCard key={article._id} article={article} index={i} list />
-          ))}
-          
-          {status === "CanLoadMore" && (
-            <div className="flex justify-center mt-8">
-              <button
-                onClick={() => loadMore(7)}
-                className="bg-white text-slate-900 font-bold px-8 py-3.5 rounded-full transition-all border-2 border-slate-200 hover:border-slate-900 hover:bg-slate-50 flex items-center gap-2 text-sm shadow-sm"
-              >
-                Załaduj więcej
-              </button>
-            </div>
-          )}
-          {status === "LoadingMore" && (
-            <div className="flex justify-center mt-8">
+          {currentResults.length > 0 ? (
+            currentResults.map((article, i) => (
+              <ArticleCard key={article._id} article={article} index={i} list />
+            ))
+          ) : (
+            <div className="flex justify-center py-12">
               <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
             </div>
           )}
+          
+          {/* Pagination Controls */}
+          <div className="flex items-center justify-between mt-8 bg-white border border-slate-200 rounded-2xl p-2 shadow-sm">
+            <button
+              onClick={handlePrevPage}
+              disabled={currentPage === 1}
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed hover:bg-slate-50 text-slate-700"
+            >
+              <ChevronLeft className="w-4 h-4" />
+              <span className="hidden sm:inline">Poprzednia</span>
+            </button>
+            
+            <div className="flex items-center gap-2 px-4">
+              <span className="text-sm font-bold text-slate-700">
+                Strona {currentPage}
+              </span>
+              {status !== "CanLoadMore" && (
+                <span className="text-sm text-slate-400 font-medium">
+                  z {Math.ceil(results.length / ITEMS_PER_PAGE)}
+                </span>
+              )}
+            </div>
+
+            <button
+              onClick={handleNextPage}
+              disabled={currentPage * ITEMS_PER_PAGE >= results.length && status !== "CanLoadMore"}
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed hover:bg-slate-50 text-slate-700"
+            >
+              <span className="hidden sm:inline">Następna</span>
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       )}
     </section>

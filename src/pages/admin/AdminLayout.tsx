@@ -10,13 +10,13 @@ export default function AdminLayout() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   
   const navItems = [
-    { path: "/admin", icon: LayoutDashboard, label: "Pulpit", exact: true },
-    { path: "/admin/artykuly", icon: FileText, label: "Artykuły", exact: false },
-    { path: "/admin/stories", icon: ImageIcon, label: "Relacje (Stories)", exact: false },
-    { path: "/admin/wydarzenia", icon: Calendar, label: "Wydarzenia", exact: false },
-    { path: "/admin/komentarze", icon: MessageSquare, label: "Komentarze", exact: false },
-    { path: "/admin/uzytkownicy", icon: Users, label: "Użytkownicy", exact: false },
-    { path: "/admin/ustawienia", icon: Settings, label: "Ustawienia", exact: false },
+    { path: "/panel", icon: LayoutDashboard, label: "Pulpit", exact: true },
+    { path: "/panel/artykuly", icon: FileText, label: "Artykuły", exact: false },
+    { path: "/panel/stories", icon: ImageIcon, label: "Relacje (Stories)", exact: false },
+    { path: "/panel/wydarzenia", icon: Calendar, label: "Wydarzenia", exact: false },
+    { path: "/panel/komentarze", icon: MessageSquare, label: "Komentarze", exact: false },
+    { path: "/panel/uzytkownicy", icon: Users, label: "Użytkownicy", exact: false },
+    { path: "/panel/ustawienia", icon: Settings, label: "Ustawienia", exact: false },
   ];
 
   if (currentUser === undefined) {
