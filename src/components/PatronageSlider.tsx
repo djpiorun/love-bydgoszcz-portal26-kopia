@@ -29,14 +29,15 @@ export default function PatronageSlider() {
   const prevSlide = () => setCurrentIndex((prev) => (prev - 1 + patronages.length) % patronages.length);
 
   return (
-    <div className="bg-gradient-to-br from-amber-500 to-orange-600 rounded-2xl p-1 shadow-lg overflow-hidden relative">
-      <div className="absolute top-0 left-0 w-full h-full bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10 mix-blend-overlay pointer-events-none"></div>
-      
-      <div className="bg-card rounded-xl overflow-hidden relative h-[320px]">
-        <div className="absolute top-3 left-3 z-20 flex items-center gap-1.5 bg-amber-500 text-white px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider shadow-md">
-          <Star className="w-3.5 h-3.5 fill-current" />
-          Patronat Redakcji
-        </div>
+    <div className="relative pt-3">
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1 bg-gradient-to-r from-amber-500 to-orange-600 text-white px-4 py-1 rounded-full text-[10px] font-black uppercase tracking-wider shadow-lg border-2 border-background">
+        <Star className="w-3 h-3 fill-current" />
+        Patronat Redakcji
+      </div>
+      <div className="bg-gradient-to-br from-amber-500 to-orange-600 rounded-2xl p-1 shadow-lg relative">
+        <div className="absolute top-0 left-0 w-full h-full bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10 mix-blend-overlay pointer-events-none rounded-2xl"></div>
+        
+        <div className="bg-card rounded-xl overflow-hidden relative h-[320px]">
 
         <AnimatePresence mode="wait">
           <motion.div
@@ -65,9 +66,6 @@ export default function PatronageSlider() {
                 <h4 className="font-black text-lg leading-tight mb-2 line-clamp-3 group-hover:text-amber-400 transition-colors">
                   {patronages[currentIndex].title}
                 </h4>
-                <p className="text-xs text-white/70 line-clamp-2">
-                  {patronages[currentIndex].excerpt}
-                </p>
               </div>
             </Link>
           </motion.div>
@@ -100,6 +98,7 @@ export default function PatronageSlider() {
             ))}
           </div>
         )}
+        </div>
       </div>
     </div>
   );

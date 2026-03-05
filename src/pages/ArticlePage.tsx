@@ -71,7 +71,17 @@ export default function ArticlePage() {
     <div className="min-h-screen flex flex-col bg-background">
       <Navbar />
       
-      <main className="flex-1 pt-24 pb-16">
+      {article.isPatronage && (
+        <div className="w-full bg-gradient-to-r from-amber-500 to-orange-500 text-white py-2 mt-16 z-40 relative shadow-md">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-center gap-2 text-xs sm:text-sm font-black uppercase tracking-widest">
+            <Star className="w-4 h-4 fill-current" />
+            Patronat Redakcji Love Bydgoszcz
+            <Star className="w-4 h-4 fill-current" />
+          </div>
+        </div>
+      )}
+
+      <main className={`flex-1 ${article.isPatronage ? 'pt-8' : 'pt-24'} pb-16`}>
         <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <button 
             onClick={() => navigate(-1)}
@@ -86,12 +96,6 @@ export default function ArticlePage() {
             transition={{ duration: 0.5 }}
           >
             <div className="flex flex-wrap items-center gap-3 mb-6">
-              {article.isPatronage && (
-                <span className="flex items-center gap-1.5 text-xs font-black px-3 py-1 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-white uppercase tracking-wider shadow-md shadow-amber-500/20">
-                  <Star className="w-3.5 h-3.5 fill-current" />
-                  Patronat Redakcji
-                </span>
-              )}
               <span className={`text-xs font-bold px-3 py-1 rounded-full text-white ${categoryColors[article.category]} uppercase tracking-wider`}>
                 {categoryLabels[article.category]}
               </span>
@@ -142,6 +146,31 @@ export default function ArticlePage() {
               ))}
             </div>
           </motion.div>
+
+          {article.isPatronage && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.5 }}
+              className="mt-12 p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-amber-500/10 to-orange-500/10 border border-amber-500/20 relative overflow-hidden"
+            >
+              <div className="absolute top-0 right-0 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl -mr-10 -mt-10 pointer-events-none" />
+              <div className="absolute bottom-0 left-0 w-24 h-24 bg-orange-500/10 rounded-full blur-2xl -ml-10 -mb-10 pointer-events-none" />
+              
+              <div className="relative z-10 flex flex-col sm:flex-row items-center sm:items-start gap-6 text-center sm:text-left">
+                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center shrink-0 shadow-lg shadow-amber-500/30 rotate-3">
+                  <Star className="w-8 h-8 text-white fill-current" />
+                </div>
+                <div>
+                  <h3 className="text-xl font-black text-foreground mb-2">Patronat Medialny</h3>
+                  <p className="text-muted-foreground leading-relaxed">
+                    Redakcja Love Bydgoszcz objęła patronat medialny nad wydarzeniem/projektem: <strong className="text-foreground">{article.title}</strong>. 
+                    Patronat świadczy o weryfikacji partnera oraz jego projektów, gwarantując najwyższą jakość i rzetelność informacji.
+                  </p>
+                </div>
+              </div>
+            </motion.div>
+          )}
 
           {article.tags && article.tags.length > 0 && (
             <motion.div
