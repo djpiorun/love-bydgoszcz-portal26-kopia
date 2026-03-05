@@ -19,6 +19,7 @@ import EventPage from "./pages/EventPage.tsx";
 import SearchPage from "./pages/SearchPage.tsx";
 import AuthorPage from "./pages/AuthorPage.tsx";
 import AdminStories from "./pages/AdminStories.tsx";
+import AdminArticles from "./pages/AdminArticles.tsx";
 
 // Simple loading fallback for route transitions
 function RouteLoading() {
@@ -73,6 +74,7 @@ createRoot(document.getElementById("root")!).render(
               <Route path="/szukaj" element={<SearchPage />} />
               <Route path="/autor/:name" element={<AuthorPage />} />
               <Route path="/admin/stories" element={<AdminStories />} />
+              <Route path="/admin/artykuly" element={<AdminArticles />} />
               <Route path="/auth" element={<AuthPage redirectAfterAuth="/" />} /> {/* TODO: change redirect after auth to correct page */}
               <Route path="*" element={<NotFound />} />
             </Routes>

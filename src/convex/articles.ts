@@ -99,6 +99,70 @@ export const getByAuthor = query({
   },
 });
 
+export const getAll = query({
+  args: {},
+  handler: async (ctx) => {
+    return await ctx.db.query("articles").order("desc").collect();
+  },
+});
+
+export const create = mutation({
+  args: {
+    title: v.string(),
+    excerpt: v.string(),
+    content: v.string(),
+    category: categoryValidator,
+    imageUrl: v.optional(v.string()),
+    author: v.string(),
+    publishedAt: v.number(),
+    featured: v.optional(v.boolean()),
+    tags: v.optional(v.array(v.string())),
+  },
+  handler: async (ctx, args) => {
+    return await ctx.db.insert("articles", args);
+  },
+});
+
+export const update = mutation({
+  args: {
+    id: v.id("articles"),
+    title: v.optional(v.string()),
+    excerpt: v.optional(v.string()),
+    content: v.optional(v.string()),
+    category: v.optional(categoryValidator),
+    imageUrl: v.optional(v.string()),
+    author: v.optional(v.string()),
+    publishedAt: v.optional(v.number()),
+    featured: v.optional(v.boolean()),
+    tags: v.optional(v.array(v.string())),
+  },
+  handler: async (ctx, args) => {
+    const { id, ...updates } = args;
+    await ctx.db.patch(id, updates);
+  },
+});
+
+export const remove = mutation({
+  args: { id: v.id("articles") },
+  handler: async (ctx, args) => {
+    await ctx.db.delete(args.id);
+  },
+});
+
+export const generateUploadUrl = mutation({
+  args: {},
+  handler: async (ctx) => {
+    return await ctx.storage.generateUploadUrl();
+  },
+});
+
+export const getFileUrl = mutation({
+  args: { storageId: v.id("_storage") },
+  handler: async (ctx, args) => {
+    return await ctx.storage.getUrl(args.storageId);
+  },
+});
+
 export const seed = mutation({
   args: {},
   handler: async (ctx) => {
