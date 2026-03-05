@@ -66,30 +66,30 @@ export default function EventCard({ event, index = 0 }: EventCardProps) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: index * 0.1 }}
-      className="group relative overflow-hidden rounded-[2rem] bg-card border border-border shadow-sm hover:shadow-2xl transition-all duration-500 cursor-pointer flex flex-col h-full"
+      className="group relative overflow-hidden rounded-[1.5rem] bg-card border border-border shadow-sm hover:shadow-xl transition-all duration-500 cursor-pointer flex flex-col h-full"
     >
       {event.imageUrl && (
-        <div className="relative h-56 overflow-hidden shrink-0 p-3">
-          <div className="w-full h-full rounded-[1.5rem] overflow-hidden relative">
+        <div className="relative h-48 overflow-hidden shrink-0 p-2.5">
+          <div className="w-full h-full rounded-[1rem] overflow-hidden relative">
             <img
               src={event.imageUrl}
               alt={event.title}
-              className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
             
             {/* Category */}
-            <div className="absolute top-3 left-3">
-              <span className={`text-[10px] font-bold px-3 py-1.5 rounded-full text-white ${categoryColors[event.category]} shadow-lg uppercase tracking-wider`}>
+            <div className="absolute top-2.5 left-2.5">
+              <span className={`text-[9px] font-bold px-2.5 py-1 rounded-full text-white ${categoryColors[event.category]} shadow-md uppercase tracking-wider`}>
                 {categoryLabels[event.category]}
               </span>
             </div>
 
             {/* Price */}
             {event.price && (
-              <div className="absolute top-3 right-3">
-                <span className="text-[10px] font-bold px-3 py-1.5 rounded-full bg-white/95 text-foreground shadow-lg flex items-center gap-1.5">
-                  <Ticket className="w-3 h-3 text-primary" />
+              <div className="absolute top-2.5 right-2.5">
+                <span className="text-[9px] font-bold px-2.5 py-1 rounded-full bg-white/95 text-foreground shadow-md flex items-center gap-1">
+                  <Ticket className="w-2.5 h-2.5 text-primary" />
                   {event.price}
                 </span>
               </div>
@@ -97,9 +97,9 @@ export default function EventCard({ event, index = 0 }: EventCardProps) {
 
             {/* Days until badge */}
             {daysUntil && (
-              <div className="absolute bottom-3 left-3">
-                <span className="text-[10px] font-bold px-3 py-1.5 rounded-full bg-primary text-white shadow-lg flex items-center gap-1.5">
-                  <Clock className="w-3 h-3" />
+              <div className="absolute bottom-2.5 left-2.5">
+                <span className="text-[9px] font-bold px-2.5 py-1 rounded-full bg-primary text-white shadow-md flex items-center gap-1">
+                  <Clock className="w-2.5 h-2.5" />
                   {daysUntil}
                 </span>
               </div>
@@ -107,32 +107,32 @@ export default function EventCard({ event, index = 0 }: EventCardProps) {
 
             {/* Favorite */}
             <button
-              className={`absolute bottom-3 right-3 w-9 h-9 flex items-center justify-center rounded-full backdrop-blur-md transition-all duration-300 ${
-                isFavorite ? "bg-primary text-white shadow-lg shadow-primary/30" : "bg-white/20 text-white hover:bg-white/40"
+              className={`absolute bottom-2.5 right-2.5 w-7 h-7 flex items-center justify-center rounded-full backdrop-blur-md transition-all duration-300 ${
+                isFavorite ? "bg-primary text-white shadow-md shadow-primary/30" : "bg-white/20 text-white hover:bg-white/40"
               }`}
               onClick={(e) => { e.stopPropagation(); setIsFavorite(!isFavorite); }}
             >
-              <Heart className={`w-4 h-4 ${isFavorite ? "fill-white" : ""}`} />
+              <Heart className={`w-3 h-3 ${isFavorite ? "fill-white" : ""}`} />
             </button>
           </div>
         </div>
       )}
-      <div className="px-5 pb-5 pt-2 flex flex-col flex-1">
-        <h3 className="font-bold text-lg leading-tight mb-2 group-hover:text-primary transition-colors line-clamp-2">
+      <div className="px-4 pb-4 pt-1 flex flex-col flex-1">
+        <h3 className="font-bold text-base leading-tight mb-1.5 group-hover:text-primary transition-colors line-clamp-2">
           {event.title}
         </h3>
-        <p className="text-sm text-muted-foreground line-clamp-2 mb-5 flex-1 leading-relaxed">{event.description}</p>
+        <p className="text-xs text-muted-foreground line-clamp-2 mb-4 flex-1 leading-relaxed">{event.description}</p>
         
-        <div className="space-y-2.5 text-sm font-medium text-foreground mt-auto bg-muted/50 p-3 rounded-2xl">
-          <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-full bg-background flex items-center justify-center shadow-sm">
-              <Calendar className="w-3.5 h-3.5 text-primary" />
+        <div className="space-y-2 text-xs font-medium text-foreground mt-auto bg-muted/50 p-2.5 rounded-xl">
+          <div className="flex items-center gap-2">
+            <div className="w-6 h-6 rounded-full bg-background flex items-center justify-center shadow-sm">
+              <Calendar className="w-3 h-3 text-primary" />
             </div>
             <span>{dateStr}</span>
           </div>
-          <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-full bg-background flex items-center justify-center shadow-sm">
-              <MapPin className="w-3.5 h-3.5 text-primary" />
+          <div className="flex items-center gap-2">
+            <div className="w-6 h-6 rounded-full bg-background flex items-center justify-center shadow-sm">
+              <MapPin className="w-3 h-3 text-primary" />
             </div>
             <span className="line-clamp-1">{event.location}</span>
           </div>
