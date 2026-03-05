@@ -17,15 +17,15 @@ export default function ReelsPage() {
     if (!container) return;
 
     const handleScroll = () => {
-      const index = Math.round(container.scrollTop / window.innerHeight);
-      if (index !== activeIndex) {
+      const index = Math.round(container.scrollTop / container.clientHeight);
+      if (index !== activeIndex && index >= 0 && index < (articles?.length || 0)) {
         setActiveIndex(index);
       }
     };
 
     container.addEventListener("scroll", handleScroll, { passive: true });
     return () => container.removeEventListener("scroll", handleScroll);
-  }, [activeIndex]);
+  }, [activeIndex, articles]);
 
   // Auto-advance every 8 seconds
   useEffect(() => {
@@ -34,10 +34,13 @@ export default function ReelsPage() {
     const timer = setInterval(() => {
       if (containerRef.current) {
         const nextIndex = (activeIndex + 1) % articles.length;
-        containerRef.current.scrollTo({
-          top: nextIndex * window.innerHeight,
-          behavior: "smooth"
-        });
+        const child = containerRef.current.children[nextIndex] as HTMLElement;
+        if (child) {
+          containerRef.current.scrollTo({
+            top: child.offsetTop,
+            behavior: "smooth"
+          });
+        }
       }
     }, 8000);
 
@@ -50,14 +53,19 @@ export default function ReelsPage() {
 
   if (articles === undefined) {
     return (
-      <div className="h-screen w-full bg-black flex items-center justify-center">
+      <div className="h-[100dvh] w-full bg-black flex items-center justify-center">
         <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
       </div>
     );
   }
 
   return (
-    <div className="h-screen w-full bg-black overflow-hidden relative">
+    <div className="h-[100dvh] w-full bg-black overflow-hidden relative">
+      <style>{`
+        .hide-scrollbar::-webkit-scrollbar {
+          display: none;
+        }
+      `}</style>
       {/* Header */}
       <div className="absolute top-0 left-0 right-0 z-50 p-4 flex items-center justify-between bg-gradient-to-b from-black/60 to-transparent">
         <button 
@@ -73,13 +81,13 @@ export default function ReelsPage() {
       {/* Reels Container */}
       <div 
         ref={containerRef}
-        className="h-full w-full overflow-y-scroll snap-y snap-mandatory scrollbar-hide"
+        className="h-full w-full overflow-y-scroll snap-y snap-mandatory hide-scrollbar"
         style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
       >
         {articles.map((article, index) => (
           <div 
             key={article._id} 
-            className="h-screen w-full snap-start relative flex justify-center bg-zinc-900"
+            className="h-[100dvh] w-full snap-start relative flex justify-center bg-zinc-900"
           >
             {/* Desktop constraint container */}
             <div className="w-full max-w-md h-full relative bg-black shadow-2xl">
