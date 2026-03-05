@@ -152,7 +152,10 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
           </div>
 
           {/* Gradient Overlay for Title - extended to prevent line */}
-          <div className="absolute -bottom-[2px] left-0 right-0 h-[200px] sm:h-[250px] bg-gradient-to-t from-white via-white/95 to-white/0 z-10 pointer-events-none" />
+          <div 
+            className="absolute -bottom-[2px] left-0 right-0 h-[200px] sm:h-[250px] z-10 pointer-events-none"
+            style={{ background: 'linear-gradient(to top, rgba(255,255,255,1) 0%, rgba(255,255,255,0.9) 40%, rgba(255,255,255,0) 100%)' }}
+          />
 
           {/* Title on Gradient */}
           <div className="absolute bottom-0 left-0 right-0 px-5 sm:px-6 pb-2 z-20">
@@ -220,7 +223,10 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
             alt={article.title}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/0 opacity-80 group-hover:opacity-100 transition-opacity duration-500" />
+          <div 
+            className="absolute inset-0 opacity-80 group-hover:opacity-100 transition-opacity duration-500"
+            style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0) 100%)' }}
+          />
           
           {/* Category badge */}
           <div className="absolute top-3 left-3">
