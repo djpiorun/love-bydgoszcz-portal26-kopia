@@ -68,6 +68,13 @@ export const getUpcoming = query({
   },
 });
 
+export const getAll = query({
+  args: {},
+  handler: async (ctx) => {
+    return await ctx.db.query("events").order("desc").take(100);
+  },
+});
+
 export const seed = mutation({
   args: {},
   handler: async (ctx) => {

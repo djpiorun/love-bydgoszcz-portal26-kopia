@@ -21,6 +21,12 @@ import AuthorPage from "./pages/AuthorPage.tsx";
 import AdminStories from "./pages/AdminStories.tsx";
 import AdminArticles from "./pages/AdminArticles.tsx";
 import ReelsPage from "./pages/ReelsPage.tsx";
+import AdminLayout from "./pages/admin/AdminLayout.tsx";
+import AdminDashboard from "./pages/admin/AdminDashboard.tsx";
+import AdminEvents from "./pages/admin/AdminEvents.tsx";
+import AdminComments from "./pages/admin/AdminComments.tsx";
+import AdminUsers from "./pages/admin/AdminUsers.tsx";
+import AdminSettings from "./pages/admin/AdminSettings.tsx";
 
 // Simple loading fallback for route transitions
 function RouteLoading() {
@@ -75,8 +81,15 @@ createRoot(document.getElementById("root")!).render(
               <Route path="/szukaj" element={<SearchPage />} />
               <Route path="/autor/:name" element={<AuthorPage />} />
               <Route path="/rolka" element={<ReelsPage />} />
-              <Route path="/admin/stories" element={<AdminStories />} />
-              <Route path="/admin/artykuly" element={<AdminArticles />} />
+              <Route path="/admin" element={<AdminLayout />}>
+                <Route index element={<AdminDashboard />} />
+                <Route path="artykuly" element={<AdminArticles />} />
+                <Route path="stories" element={<AdminStories />} />
+                <Route path="wydarzenia" element={<AdminEvents />} />
+                <Route path="komentarze" element={<AdminComments />} />
+                <Route path="uzytkownicy" element={<AdminUsers />} />
+                <Route path="ustawienia" element={<AdminSettings />} />
+              </Route>
               <Route path="/auth" element={<AuthPage redirectAfterAuth="/" />} /> {/* TODO: change redirect after auth to correct page */}
               <Route path="*" element={<NotFound />} />
             </Routes>
