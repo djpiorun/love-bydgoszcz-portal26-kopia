@@ -5,15 +5,18 @@ import PatronageSlider from "@/components/PatronageSlider";
 import NewsletterSection from "@/components/NewsletterSection";
 import SocialWidget from "@/components/SocialWidget";
 import ArticleCard from "@/components/ArticleCard";
-import { Sparkles, Activity, Music, UtensilsCrossed, ChevronRight, Clock, ArrowRight } from "lucide-react";
+import { Sparkles, Activity, Music, UtensilsCrossed, ChevronRight, Star } from "lucide-react";
+import { useNavigate } from "react-router";
 
 export default function SidebarWidgets() {
-  const latest = useQuery(api.articles.getLatest, { limit: 6 });
+  const featured = useQuery(api.articles.getFeatured);
+  const navigate = useNavigate();
 
   return (
     <aside className="space-y-4 flex flex-col">
       <WeatherWidget />
-      <PatronageSlider />
+      
+      <SocialWidget />
       
       {/* Polecane działy */}
       <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden p-3 space-y-2">
@@ -22,7 +25,7 @@ export default function SidebarWidgets() {
           Polecane działy
         </h3>
         
-        <button className="w-full group relative overflow-hidden rounded-lg p-3 flex items-center gap-3 bg-gradient-to-br from-blue-50 to-cyan-50 border border-blue-100 hover:shadow-md transition-all">
+        <button onClick={() => navigate('/kategoria/miasto')} className="w-full group relative overflow-hidden rounded-lg p-3 flex items-center gap-3 bg-gradient-to-br from-blue-50 to-cyan-50 border border-blue-100 hover:shadow-md transition-all">
           <div className="w-8 h-8 rounded-full bg-blue-500 text-white flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
             <Activity className="w-4 h-4" />
           </div>
@@ -33,7 +36,7 @@ export default function SidebarWidgets() {
           <ChevronRight className="w-3 h-3 text-blue-300 absolute right-3 group-hover:translate-x-1 transition-transform" />
         </button>
 
-        <button className="w-full group relative overflow-hidden rounded-lg p-3 flex items-center gap-3 bg-gradient-to-br from-purple-50 to-fuchsia-50 border border-purple-100 hover:shadow-md transition-all">
+        <button onClick={() => navigate('/kategoria/rozrywka')} className="w-full group relative overflow-hidden rounded-lg p-3 flex items-center gap-3 bg-gradient-to-br from-purple-50 to-fuchsia-50 border border-purple-100 hover:shadow-md transition-all">
           <div className="w-8 h-8 rounded-full bg-purple-500 text-white flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
             <Music className="w-4 h-4" />
           </div>
@@ -44,7 +47,7 @@ export default function SidebarWidgets() {
           <ChevronRight className="w-3 h-3 text-purple-300 absolute right-3 group-hover:translate-x-1 transition-transform" />
         </button>
 
-        <button className="w-full group relative overflow-hidden rounded-lg p-3 flex items-center gap-3 bg-gradient-to-br from-orange-50 to-amber-50 border border-orange-100 hover:shadow-md transition-all">
+        <button onClick={() => navigate('/kategoria/gastronomia')} className="w-full group relative overflow-hidden rounded-lg p-3 flex items-center gap-3 bg-gradient-to-br from-orange-50 to-amber-50 border border-orange-100 hover:shadow-md transition-all">
           <div className="w-8 h-8 rounded-full bg-orange-500 text-white flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
             <UtensilsCrossed className="w-4 h-4" />
           </div>
@@ -56,31 +59,28 @@ export default function SidebarWidgets() {
         </button>
       </div>
 
+      <PatronageSlider />
+
       <NewsletterSection />
 
-      {/* Latest Articles */}
+      {/* Polecane publikacje */}
       <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
         <div className="px-3 py-2.5 border-b border-border flex items-center justify-between">
           <h3 className="font-bold text-xs flex items-center gap-1.5">
-            <Clock className="w-3.5 h-3.5 text-primary" />
-            Najnowsze
+            <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
+            Polecane publikacje
           </h3>
-          <button className="text-[10px] text-primary font-semibold hover:underline flex items-center gap-1">
-            Więcej <ArrowRight className="w-2.5 h-2.5" />
-          </button>
         </div>
         <div className="p-1.5">
-          {!latest
+          {!featured
             ? [...Array(5)].map((_, i) => (
                 <div key={i} className="h-12 rounded-lg bg-muted animate-pulse mb-1.5" />
               ))
-            : latest.map((article, i) => (
+            : featured.slice(0, 6).map((article, i) => (
                 <ArticleCard key={article._id} article={article} index={i} compact />
               ))}
         </div>
       </div>
-
-      <SocialWidget />
     </aside>
   );
 }

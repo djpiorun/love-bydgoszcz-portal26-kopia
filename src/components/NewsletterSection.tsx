@@ -2,7 +2,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { Mail, CheckCircle, Sparkles } from "lucide-react";
+import { Mail, CheckCircle, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 
 export default function NewsletterSection() {
@@ -36,56 +36,40 @@ export default function NewsletterSection() {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.4 }}
-      className="rounded-2xl overflow-hidden border border-border shadow-sm"
+      className="bg-primary/5 rounded-2xl border border-primary/10 p-4 text-center"
     >
-      <div className="bg-gradient-to-br from-primary to-primary/80 p-5 text-white">
-        <div className="flex items-center gap-2 mb-2">
-          <div className="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center">
-            <Mail className="w-4 h-4" />
-          </div>
-          <div>
-            <h3 className="font-bold text-sm">Newsletter</h3>
-            <p className="text-[10px] text-white/70">Bądź na bieżąco</p>
-          </div>
-        </div>
-        <p className="text-xs text-white/80 mb-4">
-          Najważniejsze wydarzenia i aktualności z Bydgoszczy prosto na Twój email.
-        </p>
+      <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-2 text-primary">
+        <Mail className="w-5 h-5" />
+      </div>
+      <h3 className="font-bold text-sm text-foreground mb-1">Bądź na bieżąco z nami</h3>
+      <p className="text-xs text-muted-foreground mb-4">
+        Podaj swój mail, a będziesz na bieżąco z aktualnościami.
+      </p>
 
-        {subscribed ? (
-          <div className="flex items-center gap-2 bg-white/20 rounded-xl p-3">
-            <CheckCircle className="w-5 h-5 text-green-300" />
-            <span className="text-sm font-medium">Dziękujemy za subskrypcję!</span>
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="space-y-2">
-            <input
-              type="email"
-              placeholder="Twój adres email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-3 py-2.5 bg-white/20 border border-white/30 rounded-xl text-sm text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-white/40"
-              required
-            />
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-2.5 bg-white text-primary font-bold text-sm rounded-xl hover:bg-white/90 transition-colors flex items-center justify-center gap-2"
-            >
-              {loading ? "Zapisuję..." : (
-                <>
-                  <Sparkles className="w-3.5 h-3.5" />
-                  Zapisz się bezpłatnie
-                </>
-              )}
-            </button>
-          </form>
-        )}
-      </div>
-      <div className="bg-card px-5 py-3 flex items-center gap-2 text-xs text-muted-foreground">
-        <CheckCircle className="w-3.5 h-3.5 text-emerald-500" />
-        <span>Bez spamu. Możesz wypisać się w każdej chwili.</span>
-      </div>
+      {subscribed ? (
+        <div className="flex items-center justify-center gap-2 text-green-600 bg-green-50 py-2 rounded-xl text-xs font-bold">
+          <CheckCircle className="w-4 h-4" />
+          Zapisano pomyślnie!
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit} className="flex gap-2">
+          <input
+            type="email"
+            placeholder="Twój adres email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="flex-1 min-w-0 px-3 py-2 bg-background border border-border rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-primary/20"
+            required
+          />
+          <button
+            type="submit"
+            disabled={loading}
+            className="px-3 py-2 bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 transition-colors flex items-center justify-center shrink-0"
+          >
+            {loading ? "..." : <ArrowRight className="w-4 h-4" />}
+          </button>
+        </form>
+      )}
     </motion.div>
   );
 }

@@ -49,8 +49,8 @@ export default function AktualnosciSection() {
               onClick={() => setActiveCategory(cat.id)}
               className={`px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-all ${
                 activeCategory === cat.id
-                  ? "bg-slate-900 text-white shadow-lg shadow-slate-900/20 scale-105"
-                  : "bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 hover:text-slate-900"
+                  ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20 scale-105"
+                  : "bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 hover:text-primary"
               }`}
             >
               {cat.label}

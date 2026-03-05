@@ -25,7 +25,7 @@ function WeatherIcon({ icon, size = "md" }: { icon: string; size?: "sm" | "md" |
   const cls = size === "lg" ? "w-12 h-12" : size === "sm" ? "w-4 h-4" : "w-6 h-6";
   if (icon === "sunny") return <Sun className={`${cls} text-yellow-500`} />;
   if (icon === "rainy") return <CloudRain className={`${cls} text-blue-500`} />;
-  return <Cloud className={`${cls} text-slate-400`} />;
+  return <Cloud className={`${cls} text-slate-200`} />;
 }
 
 export default function WeatherWidget() {
@@ -83,7 +83,7 @@ export default function WeatherWidget() {
 
   if (!weatherData) {
     return (
-      <div className="rounded-2xl overflow-hidden border border-border shadow-sm h-[300px] bg-muted animate-pulse flex items-center justify-center">
+      <div className="rounded-2xl overflow-hidden border border-border shadow-sm h-[100px] bg-muted animate-pulse flex items-center justify-center">
         <Cloud className="w-8 h-8 text-muted-foreground opacity-50" />
       </div>
     );
@@ -96,65 +96,36 @@ export default function WeatherWidget() {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
-      className="rounded-2xl overflow-hidden border border-border shadow-sm"
+      className="rounded-2xl overflow-hidden border border-border shadow-sm bg-gradient-to-br from-sky-500 to-blue-600 text-white p-4"
     >
-      {/* Main weather */}
-      <div className="bg-gradient-to-br from-sky-500 to-blue-600 p-5 text-white">
-        <div className="flex items-start justify-between mb-3">
-          <div>
-            <p className="text-xs font-semibold text-white/70 uppercase tracking-wider">Pogoda</p>
-            <p className="text-sm font-bold">{w.city}</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <p className="text-[10px] font-semibold text-white/70 uppercase tracking-wider mb-0.5">{w.city}</p>
+          <div className="flex items-center gap-2">
+            <span className="text-3xl font-black leading-none">{w.temp}°</span>
+            <WeatherIcon icon={w.icon} size="md" />
           </div>
-          <WeatherIcon icon={w.icon} size="lg" />
+          <p className="text-xs text-white/90 mt-1 font-medium">{w.condition}</p>
         </div>
-        <div className="flex items-end gap-2 mb-1">
-          <span className="text-5xl font-black">{w.temp}°</span>
-          <span className="text-lg text-white/70 mb-1">C</span>
-        </div>
-        <p className="text-sm text-white/80">{w.condition}</p>
         
-        <div className="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-white/20">
-          <div className="text-center">
-            <Thermometer className="w-3.5 h-3.5 mx-auto mb-1 text-white/70" />
-            <p className="text-[10px] text-white/70">Odczuwalnie</p>
-            <p className="text-xs font-bold">{w.feelsLike}°C</p>
+        <div className="flex flex-col gap-2 text-right">
+          <div className="flex items-center justify-end gap-1.5 text-xs">
+            <span className="text-white/80">Wiatr:</span>
+            <span className="font-bold">{w.wind} km/h</span>
+            <Wind className="w-3 h-3 text-white/70" />
           </div>
-          <div className="text-center">
-            <Droplets className="w-3.5 h-3.5 mx-auto mb-1 text-white/70" />
-            <p className="text-[10px] text-white/70">Wilgotność</p>
-            <p className="text-xs font-bold">{w.humidity}%</p>
+          <div className="flex items-center justify-end gap-1.5 text-xs">
+            <span className="text-white/80">Wilg:</span>
+            <span className="font-bold">{w.humidity}%</span>
+            <Droplets className="w-3 h-3 text-white/70" />
           </div>
-          <div className="text-center">
-            <Wind className="w-3.5 h-3.5 mx-auto mb-1 text-white/70" />
-            <p className="text-[10px] text-white/70">Wiatr</p>
-            <p className="text-xs font-bold">{w.wind} km/h</p>
-          </div>
-          
           {w.aqi > 0 && (
-            <div className="col-span-3 mt-2 pt-2 border-t border-white/10 flex justify-between items-center">
-              <div className="flex items-center gap-1.5">
-                <Leaf className="w-3.5 h-3.5 text-white/80" />
-                <span className="text-[10px] text-white/80 uppercase tracking-wider font-semibold">Jakość powietrza (AQI)</span>
-              </div>
-              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${w.aqi < 50 ? 'bg-green-500/80' : w.aqi < 100 ? 'bg-yellow-500/80' : 'bg-red-500/80'}`}>
-                {w.aqi} {w.aqi < 50 ? '(Dobra)' : w.aqi < 100 ? '(Umiarkowana)' : '(Zła)'}
+            <div className="flex items-center justify-end gap-1.5 text-xs mt-1">
+              <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md ${w.aqi < 50 ? 'bg-green-500/80' : w.aqi < 100 ? 'bg-yellow-500/80' : 'bg-red-500/80'}`}>
+                AQI: {w.aqi}
               </span>
             </div>
           )}
-        </div>
-      </div>
-
-      {/* Forecast */}
-      <div className="bg-card p-3">
-        <div className="grid grid-cols-4 gap-1">
-          {w.forecast.map((day: any) => (
-            <div key={day.day} className="text-center py-2 px-1 rounded-xl hover:bg-muted transition-colors">
-              <p className="text-[10px] font-semibold text-muted-foreground mb-1">{day.day}</p>
-              <WeatherIcon icon={day.icon} size="sm" />
-              <p className="text-xs font-bold mt-1">{day.high}°</p>
-              <p className="text-[10px] text-muted-foreground">{day.low}°</p>
-            </div>
-          ))}
         </div>
       </div>
     </motion.div>

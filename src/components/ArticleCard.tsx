@@ -207,10 +207,10 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
             </div>
             
             <div className={`flex items-center gap-2 text-slate-900 transition-all duration-300 bg-slate-50 px-4 py-2 rounded-full border border-slate-100 ${categoryHoverBg[article.category] || "group-hover:bg-primary group-hover:text-white group-hover:border-primary"}`}>
-              <span className="text-xs font-bold uppercase tracking-wider">
+              <span className="text-xs font-bold uppercase tracking-wider group-hover:text-white transition-colors">
                 Czytaj
               </span>
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform group-hover:text-white" />
             </div>
           </div>
         </div>
