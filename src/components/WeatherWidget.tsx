@@ -34,43 +34,47 @@ export default function WeatherWidget() {
 
   useEffect(() => {
     async function fetchWeather() {
-      const data = await getWeather({});
-      if (data && data.current) {
-        const code = data.current.weather_code;
-        let icon = "cloudy";
-        let condition = "Pochmurno";
-        if (code <= 1) { icon = "sunny"; condition = "Słonecznie"; }
-        else if (code <= 3) { icon = "partly-cloudy"; condition = "Częściowe zachmurzenie"; }
-        else if (code >= 51 && code <= 67) { icon = "rainy"; condition = "Deszczowo"; }
-        else if (code >= 71) { icon = "rainy"; condition = "Śnieg"; }
+      try {
+        const data = await getWeather({});
+        if (data && data.current) {
+          const code = data.current.weather_code;
+          let icon = "cloudy";
+          let condition = "Pochmurno";
+          if (code <= 1) { icon = "sunny"; condition = "Słonecznie"; }
+          else if (code <= 3) { icon = "partly-cloudy"; condition = "Częściowe zachmurzenie"; }
+          else if (code >= 51 && code <= 67) { icon = "rainy"; condition = "Deszczowo"; }
+          else if (code >= 71) { icon = "rainy"; condition = "Śnieg"; }
 
-        const forecast = data.daily.time.slice(1, 5).map((time: string, i: number) => {
-          const dCode = data.daily.weather_code[i + 1];
-          let dIcon = "cloudy";
-          if (dCode <= 1) dIcon = "sunny";
-          else if (dCode >= 51) dIcon = "rainy";
-          
-          const date = new Date(time);
-          const days = ["Ndz", "Pon", "Wt", "Śr", "Cz", "Pt", "Sob"];
-          
-          return {
-            day: days[date.getDay()],
-            icon: dIcon,
-            high: Math.round(data.daily.temperature_2m_max[i + 1]),
-            low: Math.round(data.daily.temperature_2m_min[i + 1])
-          };
-        });
+          const forecast = data.daily.time.slice(1, 5).map((time: string, i: number) => {
+            const dCode = data.daily.weather_code[i + 1];
+            let dIcon = "cloudy";
+            if (dCode <= 1) dIcon = "sunny";
+            else if (dCode >= 51) dIcon = "rainy";
+            
+            const date = new Date(time);
+            const days = ["Ndz", "Pon", "Wt", "Śr", "Cz", "Pt", "Sob"];
+            
+            return {
+              day: days[date.getDay()],
+              icon: dIcon,
+              high: Math.round(data.daily.temperature_2m_max[i + 1]),
+              low: Math.round(data.daily.temperature_2m_min[i + 1])
+            };
+          });
 
-        setWeatherData({
-          city: "Bydgoszcz",
-          temp: Math.round(data.current.temperature_2m),
-          feelsLike: Math.round(data.current.apparent_temperature),
-          condition,
-          humidity: data.current.relative_humidity_2m,
-          wind: Math.round(data.current.wind_speed_10m),
-          icon,
-          forecast
-        });
+          setWeatherData({
+            city: "Bydgoszcz",
+            temp: Math.round(data.current.temperature_2m),
+            feelsLike: Math.round(data.current.apparent_temperature),
+            condition,
+            humidity: data.current.relative_humidity_2m,
+            wind: Math.round(data.current.wind_speed_10m),
+            icon,
+            forecast
+          });
+        }
+      } catch (error) {
+        console.error("Weather fetch error:", error);
       }
     }
     fetchWeather();

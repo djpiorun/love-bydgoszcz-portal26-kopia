@@ -34,17 +34,21 @@ export default function Navbar() {
 
   useEffect(() => {
     async function fetchWeather() {
-      const data = await getWeather({});
-      if (data && data.current) {
-        const temp = Math.round(data.current.temperature_2m);
-        const code = data.current.weather_code;
-        let icon = <Cloud className="w-4 h-4 text-slate-400" />;
-        if (code <= 1) icon = <Sun className="w-4 h-4 text-amber-500" />;
-        else if (code <= 3) icon = <Cloud className="w-4 h-4 text-slate-400" />;
-        else if (code >= 51 && code <= 67) icon = <CloudRain className="w-4 h-4 text-blue-500" />;
-        else if (code >= 71) icon = <CloudRain className="w-4 h-4 text-blue-600" />;
-        
-        setWeather({ temp, icon });
+      try {
+        const data = await getWeather({});
+        if (data && data.current) {
+          const temp = Math.round(data.current.temperature_2m);
+          const code = data.current.weather_code;
+          let icon = <Cloud className="w-4 h-4 text-slate-400" />;
+          if (code <= 1) icon = <Sun className="w-4 h-4 text-amber-500" />;
+          else if (code <= 3) icon = <Cloud className="w-4 h-4 text-slate-400" />;
+          else if (code >= 51 && code <= 67) icon = <CloudRain className="w-4 h-4 text-blue-500" />;
+          else if (code >= 71) icon = <CloudRain className="w-4 h-4 text-blue-600" />;
+          
+          setWeather({ temp, icon });
+        }
+      } catch (error) {
+        console.error("Weather fetch error:", error);
       }
     }
     fetchWeather();
