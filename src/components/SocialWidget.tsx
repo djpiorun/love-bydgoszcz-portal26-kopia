@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Instagram, Facebook, ExternalLink, Heart, MessageCircle } from "lucide-react";
+import { Instagram, Facebook, Youtube, ExternalLink, Heart, MessageCircle } from "lucide-react";
 
 const instagramPosts = [
   {
@@ -39,38 +39,75 @@ export default function SocialWidget() {
     >
       {/* Header */}
       <div className="p-4 border-b border-border">
-        <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center justify-between mb-4">
           <h3 className="font-bold text-sm">Obserwuj nas</h3>
         </div>
-        <div className="grid grid-cols-2 gap-2">
-          <a
-            href="https://instagram.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-2 p-2.5 rounded-xl bg-gradient-to-br from-pink-50 to-purple-50 hover:from-pink-100 hover:to-purple-100 transition-colors group border border-pink-100"
-          >
-            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-pink-500 to-purple-600 flex items-center justify-center flex-shrink-0">
-              <Instagram className="w-4 h-4 text-white" />
-            </div>
-            <div className="min-w-0">
-              <p className="text-[10px] font-bold text-foreground truncate">Instagram</p>
-              <p className="text-[9px] text-muted-foreground">4.2K obserwujących</p>
-            </div>
-          </a>
-          <a
+        <div className="flex flex-col gap-3">
+          <motion.a
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
             href="https://facebook.com"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-2 p-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 transition-colors group border border-blue-100"
+            className="flex items-center justify-between p-3 rounded-xl bg-blue-50 hover:bg-blue-100 transition-colors group border border-blue-100"
           >
-            <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center flex-shrink-0">
-              <Facebook className="w-4 h-4 text-white" />
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center flex-shrink-0 shadow-md shadow-blue-600/20">
+                <Facebook className="w-5 h-5 text-white" />
+              </div>
+              <div>
+                <p className="text-sm font-bold text-foreground">Facebook</p>
+                <p className="text-xs text-muted-foreground">45 500 polubień</p>
+              </div>
             </div>
-            <div className="min-w-0">
-              <p className="text-[10px] font-bold text-foreground truncate">Facebook</p>
-              <p className="text-[9px] text-muted-foreground">8.7K polubień</p>
+            <div className="w-8 h-8 rounded-full bg-background flex items-center justify-center shadow-sm group-hover:bg-blue-600 group-hover:text-white transition-colors">
+              <ExternalLink className="w-4 h-4" />
             </div>
-          </a>
+          </motion.a>
+
+          <motion.a
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            href="https://instagram.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-between p-3 rounded-xl bg-gradient-to-br from-pink-50 to-purple-50 hover:from-pink-100 hover:to-purple-100 transition-colors group border border-pink-100"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-pink-500 to-purple-600 flex items-center justify-center flex-shrink-0 shadow-md shadow-pink-500/20">
+                <Instagram className="w-5 h-5 text-white" />
+              </div>
+              <div>
+                <p className="text-sm font-bold text-foreground">Instagram</p>
+                <p className="text-xs text-muted-foreground">7 540 obserwujących</p>
+              </div>
+            </div>
+            <div className="w-8 h-8 rounded-full bg-background flex items-center justify-center shadow-sm group-hover:bg-pink-500 group-hover:text-white transition-colors">
+              <ExternalLink className="w-4 h-4" />
+            </div>
+          </motion.a>
+
+          <motion.a
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            href="https://youtube.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-between p-3 rounded-xl bg-red-50 hover:bg-red-100 transition-colors group border border-red-100"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-red-600 flex items-center justify-center flex-shrink-0 shadow-md shadow-red-600/20">
+                <Youtube className="w-5 h-5 text-white" />
+              </div>
+              <div>
+                <p className="text-sm font-bold text-foreground">YouTube</p>
+                <p className="text-xs text-muted-foreground">Subskrybuj kanał</p>
+              </div>
+            </div>
+            <div className="w-8 h-8 rounded-full bg-background flex items-center justify-center shadow-sm group-hover:bg-red-600 group-hover:text-white transition-colors">
+              <ExternalLink className="w-4 h-4" />
+            </div>
+          </motion.a>
         </div>
       </div>
 
