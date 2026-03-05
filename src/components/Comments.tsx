@@ -97,7 +97,7 @@ export default function Comments({ targetId, targetType }: CommentsProps) {
             placeholder="Twój podpis (opcjonalnie)" 
             value={authorName}
             onChange={(e) => setAuthorName(e.target.value)}
-            className="bg-slate-50 text-xs px-4 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/30 w-full md:w-1/2 transition-all font-medium text-slate-700 placeholder:text-slate-400"
+            className="bg-slate-50 text-base md:text-sm px-4 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/30 w-full md:w-1/2 transition-all font-medium text-slate-700 placeholder:text-slate-400"
           />
           <div className="flex items-center gap-2 bg-slate-50 rounded-full border border-slate-200 p-1.5 pl-5 shadow-inner focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary/30 focus-within:bg-white transition-all">
             <input 
@@ -105,7 +105,7 @@ export default function Comments({ targetId, targetType }: CommentsProps) {
               placeholder="Dodaj komentarz..." 
               value={content}
               onChange={(e) => setContent(e.target.value)}
-              className="flex-1 bg-transparent text-sm focus:outline-none text-slate-800 placeholder:text-slate-400 font-medium"
+              className="flex-1 bg-transparent text-base md:text-sm focus:outline-none text-slate-800 placeholder:text-slate-400 font-medium"
             />
             <button 
               type="submit"

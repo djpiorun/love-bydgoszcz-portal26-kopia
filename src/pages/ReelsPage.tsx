@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { Heart, MessageCircle, Share2, ArrowLeft, ArrowUp, ArrowDown, X } from "lucide-react";
+import { Heart, MessageCircle, Share2, ArrowLeft, ArrowRight, ArrowUp, ArrowDown, X } from "lucide-react";
 import { useNavigate } from "react-router";
 import { motion, AnimatePresence } from "framer-motion";
 import Comments from "@/components/Comments";
@@ -241,7 +241,7 @@ export default function ReelsPage() {
       </div>
 
       {/* Main Mobile/Desktop Container */}
-      <div className="w-full h-full md:h-[95vh] relative bg-black z-10 overflow-hidden md:w-[460px] md:max-h-[950px] md:rounded-[48px] md:shadow-[0_20px_60px_-15px_rgba(0,0,0,0.5)] md:my-auto isolation-isolate ring-1 ring-white/10">
+      <div className="w-full h-full md:h-[850px] md:max-h-[90vh] relative bg-black z-10 overflow-hidden md:w-[420px] lg:w-[460px] md:rounded-[40px] md:shadow-[0_20px_60px_-15px_rgba(0,0,0,0.5)] md:my-auto isolation-isolate ring-1 ring-white/10">
         
         {/* Header */}
         <div className="absolute top-0 left-0 right-0 z-50 p-4 pt-8 md:pt-8 flex items-center justify-between bg-gradient-to-b from-black/80 via-black/40 to-transparent">
@@ -346,13 +346,8 @@ export default function ReelsPage() {
                     transition={{ duration: 0.5, delay: 0.4 }}
                     className="flex items-center gap-2 md:gap-3 mb-4 md:mb-5"
                   >
-                    <div className="relative">
-                      <div className="w-6 h-6 md:w-8 md:h-8 rounded-full bg-gradient-to-tr from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold text-[10px] md:text-xs border border-white shadow-[0_0_10px_rgba(236,72,153,0.5)]">
-                        {article.author.charAt(0)}
-                      </div>
-                      <div className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 md:w-3 md:h-3 bg-blue-500 rounded-full border border-black flex items-center justify-center">
-                        <svg className="w-1.5 h-1.5 md:w-2 md:h-2 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="3"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7"></path></svg>
-                      </div>
+                    <div className="w-6 h-6 md:w-8 md:h-8 rounded-full bg-gradient-to-tr from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold text-[10px] md:text-xs border border-white shadow-[0_0_10px_rgba(236,72,153,0.5)] shrink-0">
+                      {article.author.charAt(0)}
                     </div>
                     <span className="text-white font-bold text-xs md:text-sm drop-shadow-md">{article.author}</span>
                   </motion.div>
@@ -366,9 +361,9 @@ export default function ReelsPage() {
                   >
                     <button 
                       onClick={() => navigate(`/artykul/${article._id}`)}
-                      className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white px-6 py-2.5 rounded-full text-xs md:text-sm font-bold transition-all shadow-[0_0_20px_rgba(236,72,153,0.4)] hover:shadow-[0_0_25px_rgba(236,72,153,0.6)] hover:scale-105 active:scale-95 cursor-pointer"
+                      className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white px-6 py-2.5 rounded-full text-xs md:text-sm font-bold transition-all shadow-[0_0_20px_rgba(236,72,153,0.4)] hover:shadow-[0_0_25px_rgba(236,72,153,0.6)] hover:scale-105 active:scale-95 cursor-pointer flex items-center gap-2"
                     >
-                      Przeczytaj
+                      Przeczytaj <ArrowRight className="w-4 h-4" />
                     </button>
                   </motion.div>
                 </div>
