@@ -7,11 +7,11 @@ import { useAction } from "convex/react";
 import { api } from "@/convex/_generated/api";
 
 const navLinks = [
-  { label: "Miasto", href: "/kategoria/miasto" },
-  { label: "Rozrywka", href: "/kategoria/rozrywka" },
-  { label: "Kultura", href: "/kategoria/kultura" },
-  { label: "Biznes", href: "/kategoria/biznes" },
-  { label: "Gastronomia", href: "/kategoria/gastronomia" },
+  { label: "Miasto", href: "/miasto" },
+  { label: "Rozrywka", href: "/rozrywka" },
+  { label: "Kultura", href: "/kultura" },
+  { label: "Biznes", href: "/biznes" },
+  { label: "Gastronomia", href: "/gastronomia" },
   { label: "Wydarzenia", href: "/#wydarzenia" },
 ];
 

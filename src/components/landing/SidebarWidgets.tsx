@@ -28,7 +28,7 @@ export default function SidebarWidgets() {
         </div>
         
         <div className="flex flex-col gap-3">
-          <button onClick={() => navigate('/kategoria/miasto')} className="w-full group flex items-center gap-4 p-3.5 rounded-2xl bg-white border border-slate-100 shadow-sm hover:shadow-md hover:border-blue-200 transition-all duration-300">
+          <button onClick={() => navigate('/miasto')} className="w-full group flex items-center gap-4 p-3.5 rounded-2xl bg-white border border-slate-100 shadow-sm hover:shadow-md hover:border-blue-200 transition-all duration-300">
             <div className="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center text-blue-500 group-hover:scale-110 group-hover:bg-blue-500 group-hover:text-white transition-all duration-300">
               <Activity className="w-6 h-6" />
             </div>
@@ -41,7 +41,7 @@ export default function SidebarWidgets() {
             </div>
           </button>
 
-          <button onClick={() => navigate('/kategoria/rozrywka')} className="w-full group flex items-center gap-4 p-3.5 rounded-2xl bg-white border border-slate-100 shadow-sm hover:shadow-md hover:border-purple-200 transition-all duration-300">
+          <button onClick={() => navigate('/rozrywka')} className="w-full group flex items-center gap-4 p-3.5 rounded-2xl bg-white border border-slate-100 shadow-sm hover:shadow-md hover:border-purple-200 transition-all duration-300">
             <div className="w-12 h-12 rounded-xl bg-purple-50 flex items-center justify-center text-purple-500 group-hover:scale-110 group-hover:bg-purple-500 group-hover:text-white transition-all duration-300">
               <Music className="w-6 h-6" />
             </div>
@@ -54,7 +54,7 @@ export default function SidebarWidgets() {
             </div>
           </button>
 
-          <button onClick={() => navigate('/kategoria/gastronomia')} className="w-full group flex items-center gap-4 p-3.5 rounded-2xl bg-white border border-slate-100 shadow-sm hover:shadow-md hover:border-orange-200 transition-all duration-300">
+          <button onClick={() => navigate('/gastronomia')} className="w-full group flex items-center gap-4 p-3.5 rounded-2xl bg-white border border-slate-100 shadow-sm hover:shadow-md hover:border-orange-200 transition-all duration-300">
             <div className="w-12 h-12 rounded-xl bg-orange-50 flex items-center justify-center text-orange-500 group-hover:scale-110 group-hover:bg-orange-500 group-hover:text-white transition-all duration-300">
               <UtensilsCrossed className="w-6 h-6" />
             </div>

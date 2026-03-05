@@ -8,7 +8,8 @@ import { motion } from "framer-motion";
 import { User, FileText } from "lucide-react";
 
 export default function AuthorPage() {
-  const { name } = useParams<{ name: string }>();
+  const params = useParams<{ name?: string, slug?: string }>();
+  const name = params.name || params.slug;
   const decodedName = name ? decodeURIComponent(name) : "";
 
   const { results, status, loadMore } = usePaginatedQuery(

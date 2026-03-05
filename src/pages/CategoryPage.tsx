@@ -86,7 +86,8 @@ const categoryConfig = {
 };
 
 export default function CategoryPage() {
-  const { slug } = useParams<{ slug: string }>();
+  const params = useParams<{ slug?: string }>();
+  const slug = params.slug;
   
   if (!slug || !(slug in categoryConfig)) {
     return <Navigate to="/404" />;

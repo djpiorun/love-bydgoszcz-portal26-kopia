@@ -37,10 +37,10 @@ export default function Footer() {
           <div>
             <h4 className="text-white font-bold mb-4 uppercase tracking-wider text-sm">Odkrywaj</h4>
             <ul className="space-y-2.5 text-sm">
-              <li><Link to="/kategoria/miasto" className="hover:text-primary transition-colors">Miasto</Link></li>
-              <li><Link to="/kategoria/rozrywka" className="hover:text-primary transition-colors">Rozrywka i Kultura</Link></li>
-              <li><Link to="/kategoria/gastronomia" className="hover:text-primary transition-colors">Gdzie zjeść?</Link></li>
-              <li><Link to="/kategoria/biznes" className="hover:text-primary transition-colors">Biznes</Link></li>
+              <li><Link to="/miasto" className="hover:text-primary transition-colors">Miasto</Link></li>
+              <li><Link to="/rozrywka" className="hover:text-primary transition-colors">Rozrywka i Kultura</Link></li>
+              <li><Link to="/gastronomia" className="hover:text-primary transition-colors">Gdzie zjeść?</Link></li>
+              <li><Link to="/biznes" className="hover:text-primary transition-colors">Biznes</Link></li>
               <li><Link to="/wydarzenia" className="hover:text-primary transition-colors">Kalendarz wydarzeń</Link></li>
             </ul>
           </div>

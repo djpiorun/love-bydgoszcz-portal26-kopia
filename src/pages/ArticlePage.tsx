@@ -1,4 +1,4 @@
-import { useParams, Link, useNavigate } from "react-router";
+import { useParams, Link, useNavigate, Navigate } from "react-router";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
@@ -33,9 +33,16 @@ function formatDate(ts: number) {
 }
 
 export default function ArticlePage() {
-  const { id } = useParams<{ id: string }>();
+  const params = useParams<{ id?: string, slug?: string }>();
+  const id = params.id || params.slug;
   const navigate = useNavigate();
-  const article = useQuery(api.articles.get, { id: id as Id<"articles"> });
+  
+  const isValidId = id && id.length >= 32;
+  const article = useQuery(api.articles.get, isValidId ? { id: id as Id<"articles"> } : "skip");
+
+  if (!isValidId) {
+    return <Navigate to="/404" />;
+  }
 
   if (!article) {
     return (

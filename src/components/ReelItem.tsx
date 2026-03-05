@@ -13,6 +13,7 @@ const categoryLabels: Record<string, string> = {
 interface ReelItemProps {
   article: {
     _id: string;
+    slug?: string;
     title: string;
     excerpt: string;
     category: string;
@@ -147,7 +148,7 @@ export default function ReelItem({
             className="flex items-center gap-2 md:gap-3"
           >
             <button
-              onClick={() => navigate(`/artykul/${article._id}`)}
+              onClick={() => navigate(`/artykul/${article.slug || article._id}`)}
               className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white px-6 py-2.5 rounded-full text-xs md:text-sm font-bold transition-all shadow-[0_0_20px_rgba(236,72,153,0.4)] hover:shadow-[0_0_25px_rgba(236,72,153,0.6)] hover:scale-105 active:scale-95 cursor-pointer flex items-center gap-2"
             >
               Przeczytaj <ArrowRight className="w-4 h-4" />
@@ -186,7 +187,7 @@ export default function ReelItem({
 
           <button
             onClick={() => {
-              const url = `${window.location.origin}/artykul/${article._id}`;
+              const url = `${window.location.origin}/artykul/${article.slug || article._id}`;
               if (navigator.share) {
                 navigator.share({
                   title: article.title,

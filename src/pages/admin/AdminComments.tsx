@@ -127,7 +127,7 @@ export default function AdminComments() {
                       </td>
                       <td className="p-4">
                         <Link 
-                          to={comment.targetType === 'article' ? `/artykul/${comment.targetId}` : `/wydarzenie/${comment.targetId}`}
+                          to={comment.targetType === 'article' ? `/${comment.targetId}` : `/wydarzenie/${comment.targetId}`}
                           className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline bg-primary/10 px-2 py-1 rounded-lg whitespace-nowrap"
                           target="_blank"
                         >

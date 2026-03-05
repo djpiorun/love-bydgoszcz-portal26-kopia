@@ -18,6 +18,7 @@ import ArticlePage from "./pages/ArticlePage.tsx";
 import EventPage from "./pages/EventPage.tsx";
 import SearchPage from "./pages/SearchPage.tsx";
 import AuthorPage from "./pages/AuthorPage.tsx";
+import DynamicRoute from "./pages/DynamicRoute.tsx";
 import AdminStories from "./pages/AdminStories.tsx";
 import AdminArticles from "./pages/AdminArticles.tsx";
 import ReelsPage from "./pages/ReelsPage.tsx";
@@ -75,12 +76,10 @@ createRoot(document.getElementById("root")!).render(
           <Suspense fallback={<RouteLoading />}>
             <Routes>
               <Route path="/" element={<Landing />} />
-              <Route path="/kategoria/:slug" element={<CategoryPage />} />
-              <Route path="/artykul/:id" element={<ArticlePage />} />
               <Route path="/wydarzenie/:id" element={<EventPage />} />
               <Route path="/szukaj" element={<SearchPage />} />
-              <Route path="/autor/:name" element={<AuthorPage />} />
               <Route path="/rolka" element={<ReelsPage />} />
+              <Route path="/:slug" element={<DynamicRoute />} />
               <Route path="/panel" element={<AdminLayout />}>
                 <Route index element={<AdminDashboard />} />
                 <Route path="artykuly" element={<AdminArticles />} />

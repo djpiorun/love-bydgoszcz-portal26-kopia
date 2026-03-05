@@ -48,7 +48,7 @@ export default function PatronageSlider() {
             transition={{ duration: 0.4 }}
             className="absolute inset-0"
           >
-            <Link to={`/artykul/${patronages[currentIndex]._id}`} className="block w-full h-full group">
+            <Link to={`/artykul/${patronages[currentIndex].slug || patronages[currentIndex]._id}`} className="block w-full h-full group">
               {patronages[currentIndex].imageUrl ? (
                 <img 
                   src={patronages[currentIndex].imageUrl} 

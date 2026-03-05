@@ -86,7 +86,7 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
   if (compact) {
     return (
       <motion.article
-        onClick={() => navigate(`/artykul/${article._id}`)}
+        onClick={() => navigate(`/${article._id}`)}
         initial={{ opacity: 0, x: -10 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.3, delay: index * 0.06 }}
@@ -128,7 +128,7 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
   if (list) {
     return (
       <motion.article
-        onClick={() => navigate(`/artykul/${article._id}`)}
+        onClick={() => navigate(`/${article._id}`)}
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: index * 0.1 }}
@@ -161,7 +161,7 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
             <span 
               onClick={(e) => {
                 e.stopPropagation();
-                navigate(`/kategoria/${article.category}`);
+                navigate(`/${article.category}`);
               }}
               className={`inline-block text-[11px] font-bold px-4 py-1.5 rounded-full text-white ${categoryColors[article.category]} shadow-md uppercase tracking-wider hover:scale-105 transition-transform cursor-pointer`}
             >
@@ -196,7 +196,7 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
                   className="text-sm font-bold text-slate-900 hover:text-primary transition-colors cursor-pointer"
                   onClick={(e) => {
                     e.stopPropagation();
-                    navigate(`/autor/${encodeURIComponent(article.author)}`);
+                    navigate(`/${encodeURIComponent(article.author)}`);
                   }}
                 >
                   {article.author}
@@ -223,7 +223,7 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
   // Featured card (Magazine Style)
   return (
     <motion.article
-      onClick={() => navigate(`/artykul/${article._id}`)}
+      onClick={() => navigate(`/${article._id}`)}
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: index * 0.1 }}
@@ -269,7 +269,7 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
                   className="flex items-center gap-1 hover:text-primary transition-colors cursor-pointer"
                   onClick={(e) => {
                     e.stopPropagation();
-                    navigate(`/autor/${encodeURIComponent(article.author)}`);
+                    navigate(`/${encodeURIComponent(article.author)}`);
                   }}
                 >
                   <User className="w-3 h-3" />
@@ -294,7 +294,7 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
               className="hover:text-primary transition-colors cursor-pointer"
               onClick={(e) => {
                 e.stopPropagation();
-                navigate(`/autor/${encodeURIComponent(article.author)}`);
+                navigate(`/${encodeURIComponent(article.author)}`);
               }}
             >
               {article.author}

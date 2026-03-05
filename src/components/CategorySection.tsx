@@ -39,7 +39,7 @@ export default function CategorySection({ id, title, category, description, icon
             </div>
           </div>
           <button 
-            onClick={() => navigate(`/kategoria/${category}`)}
+            onClick={() => navigate(`/${category}`)}
             className="hidden sm:flex items-center gap-1.5 text-sm text-primary font-semibold hover:underline bg-primary/5 px-4 py-2 rounded-xl hover:bg-primary/10 transition-colors"
           >
             Więcej <ChevronRight className="w-4 h-4" />
