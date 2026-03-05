@@ -160,3 +160,59 @@ export const seed = mutation({
     }
   },
 });
+
+export const create = mutation({
+  args: {
+    title: v.string(),
+    description: v.string(),
+    category: categoryValidator,
+    imageUrl: v.optional(v.string()),
+    location: v.string(),
+    startDate: v.number(),
+    endDate: v.optional(v.number()),
+    price: v.optional(v.string()),
+    organizer: v.optional(v.string()),
+    featured: v.optional(v.boolean()),
+  },
+  handler: async (ctx, args) => {
+    return await ctx.db.insert("events", args);
+  },
+});
+
+export const update = mutation({
+  args: {
+    id: v.id("events"),
+    title: v.optional(v.string()),
+    description: v.optional(v.string()),
+    category: v.optional(categoryValidator),
+    imageUrl: v.optional(v.string()),
+    location: v.optional(v.string()),
+    startDate: v.optional(v.number()),
+    endDate: v.optional(v.number()),
+    price: v.optional(v.string()),
+    organizer: v.optional(v.string()),
+    featured: v.optional(v.boolean()),
+  },
+  handler: async (ctx, args) => {
+    const { id, ...rest } = args;
+    await ctx.db.patch(id, rest);
+  },
+});
+
+export const remove = mutation({
+  args: { id: v.id("events") },
+  handler: async (ctx, args) => {
+    await ctx.db.delete(args.id);
+  },
+});
+
+export const generateUploadUrl = mutation(async (ctx) => {
+  return await ctx.storage.generateUploadUrl();
+});
+
+export const getFileUrl = mutation({
+  args: { storageId: v.id("_storage") },
+  handler: async (ctx, args) => {
+    return await ctx.storage.getUrl(args.storageId);
+  },
+});

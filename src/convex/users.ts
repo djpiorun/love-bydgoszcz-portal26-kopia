@@ -1,5 +1,6 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
-import { query, QueryCtx } from "./_generated/server";
+import { query, mutation, QueryCtx } from "./_generated/server";
+import { v } from "convex/values";
 
 /**
  * Get the current signed in user. Returns null if the user is not signed in.
@@ -31,3 +32,20 @@ export const getCurrentUser = async (ctx: QueryCtx) => {
   }
   return await ctx.db.get(userId);
 };
+
+export const getAll = query({
+  args: {},
+  handler: async (ctx) => {
+    return await ctx.db.query("users").order("desc").take(100);
+  },
+});
+
+export const updateRole = mutation({
+  args: {
+    id: v.id("users"),
+    role: v.union(v.literal("admin"), v.literal("user"), v.literal("member")),
+  },
+  handler: async (ctx, args) => {
+    await ctx.db.patch(args.id, { role: args.role });
+  },
+});

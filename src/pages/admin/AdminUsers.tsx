@@ -1,12 +1,95 @@
+import { useQuery, useMutation } from "convex/react";
+import { api } from "@/convex/_generated/api";
+import { User, Mail } from "lucide-react";
+import { toast } from "sonner";
+
 export default function AdminUsers() {
+  const users = useQuery(api.users.getAll);
+  const updateRole = useMutation(api.users.updateRole);
+
+  const handleRoleChange = async (id: any, newRole: any) => {
+    try {
+      await updateRole({ id, role: newRole });
+      toast.success("Rola użytkownika zaktualizowana");
+    } catch (error) {
+      toast.error("Błąd podczas aktualizacji roli");
+    }
+  };
+
   return (
     <div className="p-8">
       <div className="mb-8">
         <h1 className="text-3xl font-black text-slate-900">Użytkownicy</h1>
         <p className="text-slate-500 mt-1">Zarządzanie kontami i uprawnieniami.</p>
       </div>
-      <div className="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm text-center">
-        <p className="text-slate-500">Moduł w przygotowaniu. Tutaj będzie lista zarejestrowanych użytkowników i subskrybentów newslettera.</p>
+
+      <div className="bg-white border border-slate-200 rounded-3xl shadow-sm overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="bg-slate-50 text-slate-500 text-sm border-b border-slate-200">
+                <th className="p-4 font-semibold">Użytkownik</th>
+                <th className="p-4 font-semibold">Email</th>
+                <th className="p-4 font-semibold">Rola</th>
+              </tr>
+            </thead>
+            <tbody>
+              {!users ? (
+                [...Array(5)].map((_, i) => (
+                  <tr key={i} className="border-b border-slate-100">
+                    <td className="p-4"><div className="h-10 bg-slate-100 rounded-full w-10 animate-pulse inline-block"></div><div className="h-5 bg-slate-100 rounded w-32 animate-pulse inline-block ml-3"></div></td>
+                    <td className="p-4"><div className="h-5 bg-slate-100 rounded w-48 animate-pulse"></div></td>
+                    <td className="p-4"><div className="h-8 bg-slate-100 rounded w-24 animate-pulse"></div></td>
+                  </tr>
+                ))
+              ) : users.length === 0 ? (
+                <tr>
+                  <td colSpan={3} className="p-8 text-center text-slate-500">
+                    Brak użytkowników.
+                  </td>
+                </tr>
+              ) : (
+                users.map((user) => (
+                  <tr key={user._id} className="border-b border-slate-100 hover:bg-slate-50 transition-colors">
+                    <td className="p-4">
+                      <div className="flex items-center gap-3">
+                        {user.image ? (
+                          <img src={user.image} alt="" className="w-10 h-10 rounded-full object-cover" />
+                        ) : (
+                          <div className="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center">
+                            <User className="w-5 h-5 text-slate-500" />
+                          </div>
+                        )}
+                        <span className="font-bold text-slate-900">{user.name || "Anonim"}</span>
+                      </div>
+                    </td>
+                    <td className="p-4">
+                      <div className="flex items-center gap-2 text-slate-600">
+                        <Mail className="w-4 h-4" />
+                        {user.email || "Brak emaila"}
+                      </div>
+                    </td>
+                    <td className="p-4">
+                      <select
+                        value={user.role || "user"}
+                        onChange={(e) => handleRoleChange(user._id, e.target.value)}
+                        className={`px-3 py-1.5 rounded-lg text-sm font-semibold border outline-none ${
+                          user.role === 'admin' 
+                            ? 'bg-purple-50 text-purple-700 border-purple-200' 
+                            : 'bg-slate-50 text-slate-700 border-slate-200'
+                        }`}
+                      >
+                        <option value="user">Użytkownik</option>
+                        <option value="member">Członek</option>
+                        <option value="admin">Administrator</option>
+                      </select>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );

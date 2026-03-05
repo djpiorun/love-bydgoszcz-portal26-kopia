@@ -44,3 +44,17 @@ export const like = mutation({
     }
   },
 });
+
+export const getAll = query({
+  args: {},
+  handler: async (ctx) => {
+    return await ctx.db.query("comments").order("desc").take(100);
+  },
+});
+
+export const remove = mutation({
+  args: { id: v.id("comments") },
+  handler: async (ctx, args) => {
+    await ctx.db.delete(args.id);
+  },
+});
