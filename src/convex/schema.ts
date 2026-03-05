@@ -82,6 +82,23 @@ const schema = defineSchema(
       email: v.string(),
       subscribedAt: v.number(),
     }).index("by_email", ["email"]),
+
+    stories: defineTable({
+      title: v.string(),
+      coverImage: v.string(),
+      author: v.string(),
+      items: v.array(
+        v.object({
+          type: v.union(v.literal("image"), v.literal("video")),
+          url: v.string(),
+          duration: v.optional(v.number()),
+          text: v.optional(v.string()),
+          link: v.optional(v.string()),
+        })
+      ),
+      isActive: v.boolean(),
+      createdAt: v.number(),
+    }).index("by_isActive", ["isActive"]),
   },
   {
     schemaValidation: false,

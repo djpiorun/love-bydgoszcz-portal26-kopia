@@ -10,6 +10,7 @@ import CategorySection from "@/components/CategorySection";
 import NewsletterSection from "@/components/NewsletterSection";
 import SocialWidget from "@/components/SocialWidget";
 import Footer from "@/components/Footer";
+import StoriesSection from "@/components/StoriesSection";
 import {
   Building2,
   Music,
@@ -550,6 +551,7 @@ export default function Landing() {
     <div className="min-h-screen bg-background">
       <Navbar />
       <HeroSection />
+      <StoriesSection />
 
       {/* Main content with sidebar */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
