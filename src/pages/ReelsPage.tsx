@@ -1,10 +1,18 @@
 import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { Heart, MessageCircle, Share2, ArrowLeft, ChevronUp, ChevronDown, X } from "lucide-react";
+import { Heart, MessageCircle, Share2, ArrowLeft, ArrowUp, ArrowDown, X } from "lucide-react";
 import { useNavigate } from "react-router";
 import { motion, AnimatePresence } from "framer-motion";
 import Comments from "@/components/Comments";
+
+const categoryLabels: Record<string, string> = {
+  miasto: "Miasto",
+  rozrywka: "Rozrywka",
+  kultura: "Kultura",
+  biznes: "Biznes",
+  gastronomia: "Gastronomia",
+};
 
 export default function ReelsPage() {
   const articles = useQuery(api.articles.getReels, { limit: 20 });
@@ -151,9 +159,9 @@ export default function ReelsPage() {
           <div className="bg-white/60 backdrop-blur-xl px-6 py-4 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-white/80">
             <div className="flex flex-col gap-2">
               <span className="inline-block px-4 py-1.5 rounded-full bg-gradient-to-r from-orange-400 to-pink-500 text-white font-bold text-sm shadow-md w-fit">
-                Kategorie
+                {articles[activeIndex]?.category ? categoryLabels[articles[activeIndex].category] || articles[activeIndex].category : 'Kategorie'}
               </span>
-              <p className="text-slate-600 font-medium">Przeglądaj tematycznie</p>
+              <p className="text-slate-600 font-medium">Aktualny temat</p>
             </div>
           </div>
         </motion.div>
@@ -167,7 +175,7 @@ export default function ReelsPage() {
           <div className="bg-white/60 backdrop-blur-xl px-6 py-4 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-white/80">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
-                <ChevronDown className="w-6 h-6 text-blue-600" />
+                <ArrowDown className="w-5 h-5 text-blue-600" strokeWidth={2.5} />
               </div>
               <p className="text-md font-bold text-slate-700">
                 Przewiń w dół
@@ -219,16 +227,16 @@ export default function ReelsPage() {
         <button 
           onClick={scrollPrev}
           disabled={activeIndex === 0}
-          className="w-16 h-16 rounded-full bg-white/80 backdrop-blur-md shadow-[0_8px_30px_rgb(0,0,0,0.1)] border border-white flex items-center justify-center text-purple-600 hover:bg-white hover:scale-110 hover:shadow-[0_8px_30px_rgb(147,51,234,0.2)] transition-all duration-300 disabled:opacity-40 disabled:hover:scale-100 disabled:hover:bg-white/80 disabled:hover:shadow-[0_8px_30px_rgb(0,0,0,0.1)]"
+          className="w-14 h-14 rounded-full bg-white/80 backdrop-blur-md shadow-[0_8px_30px_rgb(0,0,0,0.1)] border border-white flex items-center justify-center text-purple-600 hover:bg-white hover:scale-110 hover:shadow-[0_8px_30px_rgb(147,51,234,0.2)] transition-all duration-300 disabled:opacity-40 disabled:hover:scale-100 disabled:hover:bg-white/80 disabled:hover:shadow-[0_8px_30px_rgb(0,0,0,0.1)]"
         >
-          <ChevronUp className="w-8 h-8" />
+          <ArrowUp className="w-6 h-6" strokeWidth={2.5} />
         </button>
         <button 
           onClick={scrollNext}
           disabled={activeIndex === (articles?.length || 1) - 1}
-          className="w-16 h-16 rounded-full bg-white/80 backdrop-blur-md shadow-[0_8px_30px_rgb(0,0,0,0.1)] border border-white flex items-center justify-center text-pink-600 hover:bg-white hover:scale-110 hover:shadow-[0_8px_30px_rgb(236,72,153,0.2)] transition-all duration-300 disabled:opacity-40 disabled:hover:scale-100 disabled:hover:bg-white/80 disabled:hover:shadow-[0_8px_30px_rgb(0,0,0,0.1)]"
+          className="w-14 h-14 rounded-full bg-white/80 backdrop-blur-md shadow-[0_8px_30px_rgb(0,0,0,0.1)] border border-white flex items-center justify-center text-pink-600 hover:bg-white hover:scale-110 hover:shadow-[0_8px_30px_rgb(236,72,153,0.2)] transition-all duration-300 disabled:opacity-40 disabled:hover:scale-100 disabled:hover:bg-white/80 disabled:hover:shadow-[0_8px_30px_rgb(0,0,0,0.1)]"
         >
-          <ChevronDown className="w-8 h-8" />
+          <ArrowDown className="w-6 h-6" strokeWidth={2.5} />
         </button>
       </div>
 
@@ -289,8 +297,20 @@ export default function ReelsPage() {
               )}
 
               {/* Content Overlay */}
-              <div className="absolute bottom-0 left-0 right-0 p-4 pb-10 md:p-5 md:pb-10 flex items-end justify-between z-20 bg-gradient-to-t from-black via-black/80 to-transparent pt-40">
+              <div className="absolute bottom-0 left-0 right-0 p-4 pb-6 md:p-5 md:pb-6 flex items-end justify-between z-20 bg-gradient-to-t from-black via-black/80 to-transparent pt-40">
                 <div className="flex-1 pr-4">
+                  {/* Category Badge */}
+                  <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: index === activeIndex ? 1 : 0, y: index === activeIndex ? 0 : 20 }}
+                    transition={{ duration: 0.5, delay: 0.1 }}
+                    className="mb-3"
+                  >
+                    <span className="px-3 py-1 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white text-[10px] md:text-xs font-bold uppercase tracking-wider shadow-lg">
+                      {categoryLabels[article.category] || article.category}
+                    </span>
+                  </motion.div>
+
                   {/* Title */}
                   <motion.h2 
                     initial={{ opacity: 0, y: 20 }}
@@ -348,7 +368,7 @@ export default function ReelsPage() {
                       onClick={() => navigate(`/artykul/${article._id}`)}
                       className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white px-6 py-2.5 rounded-full text-xs md:text-sm font-bold transition-all shadow-[0_0_20px_rgba(236,72,153,0.4)] hover:shadow-[0_0_25px_rgba(236,72,153,0.6)] hover:scale-105 active:scale-95 cursor-pointer"
                     >
-                      Zobacz więcej...
+                      Przeczytaj
                     </button>
                   </motion.div>
                 </div>
@@ -358,28 +378,28 @@ export default function ReelsPage() {
                   initial={{ opacity: 0, x: 20 }}
                   animate={{ opacity: index === activeIndex ? 1 : 0, x: index === activeIndex ? 0 : 20 }}
                   transition={{ duration: 0.5, delay: 0.6 }}
-                  className="flex flex-col items-center gap-4 md:gap-5 pb-2 md:pb-4"
+                  className="flex flex-col items-center gap-3 md:gap-4 pb-1 md:pb-2"
                 >
                   <button 
                     onClick={() => toggleLike(article._id)}
-                    className="flex flex-col items-center gap-1 md:gap-1.5 group cursor-pointer"
+                    className="flex flex-col items-center gap-1 group cursor-pointer"
                   >
-                    <div className="p-3 md:p-2.5 rounded-full bg-black/20 backdrop-blur-sm border border-white/10 flex items-center justify-center group-active:scale-90 transition-all duration-300 group-hover:bg-black/40">
-                      <Heart className={`w-6 h-6 transition-colors duration-300 ${liked[article._id] ? 'fill-red-500 text-red-500 scale-110' : 'text-white group-hover:text-red-400'}`} />
+                    <div className="p-2 md:p-2.5 rounded-full bg-black/20 backdrop-blur-sm border border-white/10 flex items-center justify-center group-active:scale-90 transition-all duration-300 group-hover:bg-black/40">
+                      <Heart className={`w-5 h-5 md:w-5 md:h-5 transition-colors duration-300 ${liked[article._id] ? 'fill-red-500 text-red-500 scale-110' : 'text-white group-hover:text-red-400'}`} />
                     </div>
-                    <span className="text-white text-[10px] md:text-xs font-bold drop-shadow-md">
+                    <span className="text-white text-[10px] font-bold drop-shadow-md">
                       {article.likes || 0}
                     </span>
                   </button>
 
                   <button 
                     onClick={() => setShowComments(article._id)}
-                    className="flex flex-col items-center gap-1 md:gap-1.5 group cursor-pointer"
+                    className="flex flex-col items-center gap-1 group cursor-pointer"
                   >
-                    <div className="p-3 md:p-2.5 rounded-full bg-black/20 backdrop-blur-sm border border-white/10 flex items-center justify-center group-active:scale-90 transition-all duration-300 group-hover:bg-black/40">
-                      <MessageCircle className="w-6 h-6 text-white group-hover:text-blue-400 transition-colors" />
+                    <div className="p-2 md:p-2.5 rounded-full bg-black/20 backdrop-blur-sm border border-white/10 flex items-center justify-center group-active:scale-90 transition-all duration-300 group-hover:bg-black/40">
+                      <MessageCircle className="w-5 h-5 md:w-5 md:h-5 text-white group-hover:text-blue-400 transition-colors" />
                     </div>
-                    <span className="text-white text-[10px] md:text-xs font-bold drop-shadow-md">45</span>
+                    <span className="text-white text-[10px] font-bold drop-shadow-md">45</span>
                   </button>
 
                   <button 
@@ -396,12 +416,12 @@ export default function ReelsPage() {
                         alert("Link skopiowany do schowka!");
                       }
                     }}
-                    className="flex flex-col items-center gap-1 md:gap-1.5 group cursor-pointer"
+                    className="flex flex-col items-center gap-1 group cursor-pointer"
                   >
-                    <div className="p-3 md:p-2.5 rounded-full bg-black/20 backdrop-blur-sm border border-white/10 flex items-center justify-center group-active:scale-90 transition-all duration-300 group-hover:bg-black/40">
-                      <Share2 className="w-6 h-6 text-white group-hover:text-green-400 transition-colors" />
+                    <div className="p-2 md:p-2.5 rounded-full bg-black/20 backdrop-blur-sm border border-white/10 flex items-center justify-center group-active:scale-90 transition-all duration-300 group-hover:bg-black/40">
+                      <Share2 className="w-5 h-5 md:w-5 md:h-5 text-white group-hover:text-green-400 transition-colors" />
                     </div>
-                    <span className="text-white text-[10px] md:text-xs font-bold drop-shadow-md">Udostępnij</span>
+                    <span className="text-white text-[10px] font-bold drop-shadow-md">Udostępnij</span>
                   </button>
                 </motion.div>
               </div>
