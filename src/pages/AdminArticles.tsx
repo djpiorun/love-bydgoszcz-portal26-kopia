@@ -38,6 +38,7 @@ export default function AdminArticles() {
     featured: false,
     isPatronage: false,
     tags: "",
+    hideInReels: false,
   });
 
   const filteredArticles = useMemo(() => {
@@ -62,6 +63,7 @@ export default function AdminArticles() {
       featured: article.featured || false,
       isPatronage: article.isPatronage || false,
       tags: article.tags ? article.tags.join(", ") : "",
+      hideInReels: article.hideInReels || false,
     });
     setEditingId(article._id);
   };
@@ -78,6 +80,7 @@ export default function AdminArticles() {
       featured: false,
       isPatronage: false,
       tags: "",
+      hideInReels: false,
     });
     setEditingId("new");
   };
@@ -130,6 +133,7 @@ export default function AdminArticles() {
       featured: formData.featured,
       isPatronage: formData.isPatronage,
       tags: formData.tags.split(",").map(t => t.trim()).filter(t => t),
+      hideInReels: formData.hideInReels,
     };
 
     try {
@@ -297,8 +301,8 @@ export default function AdminArticles() {
                 />
               </div>
 
-              <div className="md:col-span-2 flex flex-col sm:flex-row gap-4">
-                <div className="flex-1 flex items-center gap-3 p-4 bg-muted/30 rounded-xl border border-border">
+              <div className="md:col-span-2 flex flex-col sm:flex-row gap-4 flex-wrap">
+                <div className="flex-1 min-w-[200px] flex items-center gap-3 p-4 bg-muted/30 rounded-xl border border-border">
                   <input
                     type="checkbox"
                     id="featured"
@@ -312,7 +316,7 @@ export default function AdminArticles() {
                   </div>
                 </div>
 
-                <div className="flex-1 flex items-center gap-3 p-4 bg-amber-500/10 rounded-xl border border-amber-500/20">
+                <div className="flex-1 min-w-[200px] flex items-center gap-3 p-4 bg-amber-500/10 rounded-xl border border-amber-500/20">
                   <input
                     type="checkbox"
                     id="isPatronage"
@@ -323,6 +327,20 @@ export default function AdminArticles() {
                   <div>
                     <label htmlFor="isPatronage" className="text-sm font-bold cursor-pointer block text-amber-900 dark:text-amber-500">Patronat Redakcji</label>
                     <p className="text-xs text-amber-700/70 dark:text-amber-500/70">Artykuł zostanie oznaczony jako patronat i pojawi się w specjalnym sliderze.</p>
+                  </div>
+                </div>
+
+                <div className="flex-1 min-w-[200px] flex items-center gap-3 p-4 bg-red-500/10 rounded-xl border border-red-500/20">
+                  <input
+                    type="checkbox"
+                    id="hideInReels"
+                    checked={formData.hideInReels}
+                    onChange={e => setFormData({...formData, hideInReels: e.target.checked})}
+                    className="w-5 h-5 rounded border-red-500 text-red-600 focus:ring-red-500"
+                  />
+                  <div>
+                    <label htmlFor="hideInReels" className="text-sm font-bold cursor-pointer block text-red-900 dark:text-red-500">Ukryj w Rolkach</label>
+                    <p className="text-xs text-red-700/70 dark:text-red-500/70">Artykuł nie będzie wyświetlany w zakładce Rolki (Reels).</p>
                   </div>
                 </div>
               </div>

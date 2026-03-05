@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, Bell, User, Menu, X, Heart, ChevronDown, Sun, Cloud, CloudRain, Flame } from "lucide-react";
+import { Search, Bell, User, Menu, X, Heart, ChevronDown, Sun, Cloud, CloudRain, Flame, PlaySquare } from "lucide-react";
 import { useNavigate, useLocation } from "react-router";
 import { useAuth } from "@/hooks/use-auth";
 import { useAction } from "convex/react";
@@ -131,6 +131,15 @@ export default function Navbar() {
                 </div>
               )}
 
+              {/* Reels */}
+              <button
+                onClick={() => navigate("/rolka")}
+                className="hidden sm:flex items-center gap-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white text-sm font-bold px-4 py-2 rounded-full hover:opacity-90 transition-transform hover:scale-105 active:scale-95 shadow-sm"
+              >
+                <PlaySquare className="w-4 h-4" />
+                Rolki
+              </button>
+
               {/* Search */}
               <button
                 onClick={() => setSearchOpen(!searchOpen)}
@@ -205,6 +214,13 @@ export default function Navbar() {
                     {link.label}
                   </button>
                 ))}
+                <button
+                  onClick={() => { navigate("/rolka"); setMobileOpen(false); }}
+                  className="w-full flex items-center gap-2 px-4 py-3 text-sm font-bold text-purple-600 hover:bg-purple-50 rounded-xl transition-colors"
+                >
+                  <PlaySquare className="w-4 h-4" />
+                  Rolki
+                </button>
                 <div className="pt-2 border-t border-border mt-2">
                   <button
                     onClick={() => { navigate(isAuthenticated ? "/" : "/auth"); setMobileOpen(false); }}

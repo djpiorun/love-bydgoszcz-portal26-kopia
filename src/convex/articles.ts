@@ -75,6 +75,18 @@ export const getPatronages = query({
   },
 });
 
+export const getReels = query({
+  args: { limit: v.optional(v.number()) },
+  handler: async (ctx, args) => {
+    const articles = await ctx.db
+      .query("articles")
+      .withIndex("by_publishedAt")
+      .order("desc")
+      .take(args.limit ?? 50);
+    return articles.filter(a => !a.hideInReels);
+  },
+});
+
 export const listPaginated = query({
   args: {
     category: v.optional(categoryValidator),
@@ -129,6 +141,7 @@ export const create = mutation({
     featured: v.optional(v.boolean()),
     isPatronage: v.optional(v.boolean()),
     tags: v.optional(v.array(v.string())),
+    hideInReels: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
     return await ctx.db.insert("articles", args);
@@ -148,6 +161,7 @@ export const update = mutation({
     featured: v.optional(v.boolean()),
     isPatronage: v.optional(v.boolean()),
     tags: v.optional(v.array(v.string())),
+    hideInReels: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
     const { id, ...updates } = args;
