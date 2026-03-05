@@ -61,6 +61,26 @@ function timeAgo(ts: number) {
   return `${days}d temu`;
 }
 
+function formatDateTime(ts: number) {
+  const date = new Date(ts);
+  const diff = Date.now() - ts;
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+  
+  const timeString = date.toLocaleTimeString("pl-PL", { hour: '2-digit', minute: '2-digit' });
+  
+  if (days === 0) {
+    const hours = Math.floor(diff / 3600000);
+    if (hours < 1) return `przed chwilą`;
+    return `${hours}h temu o ${timeString}`;
+  }
+  if (days < 7) {
+    if (days === 1) return `wczoraj o ${timeString}`;
+    return `${days} dni temu o ${timeString}`;
+  }
+  
+  return `${date.toLocaleDateString("pl-PL", { day: "numeric", month: "short" })} o ${timeString}`;
+}
+
 export default function ArticleCard({ article, featured = false, index = 0, large = false, compact = false, list = false }: ArticleCardProps) {
   const [isFavorite, setIsFavorite] = useState(false);
   const navigate = useNavigate();
@@ -106,42 +126,31 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: index * 0.1 }}
-        className="group relative overflow-hidden rounded-[1.5rem] bg-card border border-border shadow-sm hover:shadow-xl transition-all duration-500 cursor-pointer flex flex-col sm:flex-row"
+        className="group relative overflow-hidden rounded-[1.5rem] bg-card border border-border shadow-sm hover:shadow-xl transition-all duration-500 cursor-pointer flex flex-col"
       >
         {article.imageUrl && (
-          <div className="relative w-full sm:w-2/5 h-[200px] sm:h-auto shrink-0 overflow-hidden">
+          <div className="relative w-full h-[200px] sm:h-[250px] shrink-0 overflow-hidden">
             <img
               src={article.imageUrl}
               alt={article.title}
               className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent opacity-60 group-hover:opacity-80 transition-opacity duration-500" />
-            <div className="absolute top-4 left-4">
-              <span className={`text-[10px] font-bold px-3 py-1.5 rounded-full text-white ${categoryColors[article.category]} shadow-md backdrop-blur-md bg-opacity-90 uppercase tracking-wider`}>
-                {categoryLabels[article.category]}
-              </span>
-            </div>
           </div>
         )}
         <div className="p-4 sm:p-6 flex flex-col flex-1 bg-gradient-to-br from-background via-background to-muted/30 relative z-10">
           {/* Decorative element */}
           <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-bl-full -z-10 transition-transform duration-700 group-hover:scale-125" />
           
-          <div className="flex items-center gap-3 text-[10px] text-muted-foreground font-bold uppercase tracking-wider mb-3">
-            <span className="flex items-center gap-1">
-              <Clock className="w-3 h-3 text-primary/70" />
-              {timeAgo(article.publishedAt)}
-            </span>
-            <span className="w-1 h-1 rounded-full bg-primary/30" />
-            <span className="flex items-center gap-1">
-              <Calendar className="w-3 h-3 text-primary/70" />
-              {formatDate(article.publishedAt)}
-            </span>
-          </div>
-          
-          <h3 className={`font-bold text-lg sm:text-xl text-foreground leading-tight mb-3 transition-colors line-clamp-2 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
+          <h3 className={`font-bold text-xl sm:text-2xl text-foreground leading-tight mb-3 transition-colors line-clamp-2 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
             {article.title}
           </h3>
+          
+          <div className="mb-3">
+            <span className={`inline-block text-[10px] font-bold px-3 py-1.5 rounded-full text-white ${categoryColors[article.category]} shadow-sm uppercase tracking-wider`}>
+              {categoryLabels[article.category]}
+            </span>
+          </div>
           
           <p className="text-muted-foreground text-sm line-clamp-2 mb-4 leading-relaxed">
             {article.excerpt}
@@ -157,26 +166,32 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
             </div>
           )}
 
-          <div className="mt-auto pt-4 border-t border-border/50 flex items-center justify-between">
+          <div className="mt-auto pt-4 border-t border-border/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary/20 to-primary/5 border border-primary/20 overflow-hidden flex items-center justify-center shadow-inner">
-                <User className="w-4 h-4 text-primary/80" />
+              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary/20 to-primary/5 border border-primary/20 overflow-hidden flex items-center justify-center shadow-inner shrink-0">
+                <User className="w-5 h-5 text-primary/80" />
               </div>
               <div className="flex flex-col">
-                <span 
-                  className="text-xs font-bold text-foreground tracking-wide hover:text-primary transition-colors cursor-pointer"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    navigate(`/autor/${encodeURIComponent(article.author)}`);
-                  }}
-                >
-                  {article.author}
-                </span>
-                <span className="text-[9px] font-semibold text-muted-foreground mt-0.5 uppercase tracking-wider">Redakcja</span>
+                <div className="flex items-center gap-1.5">
+                  <span 
+                    className="text-sm font-bold text-foreground tracking-wide hover:text-primary transition-colors cursor-pointer"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      navigate(`/autor/${encodeURIComponent(article.author)}`);
+                    }}
+                  >
+                    {article.author}
+                  </span>
+                  <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">(Redaktor)</span>
+                </div>
+                <div className="flex items-center gap-1 text-[11px] text-muted-foreground font-medium mt-0.5">
+                  <Clock className="w-3 h-3" />
+                  {formatDateTime(article.publishedAt)}
+                </div>
               </div>
             </div>
-            <div className="flex items-center gap-2">
-              <span className="hidden sm:block text-xs font-bold text-muted-foreground group-hover:text-primary transition-colors">
+            <div className="flex items-center gap-2 self-end sm:self-auto">
+              <span className="text-xs font-bold text-muted-foreground group-hover:text-primary transition-colors">
                 Czytaj
               </span>
               <div className="flex items-center justify-center w-8 h-8 rounded-full bg-muted group-hover:bg-primary group-hover:text-white transition-all duration-300 shadow-sm group-hover:shadow-md group-hover:-translate-y-0.5">
