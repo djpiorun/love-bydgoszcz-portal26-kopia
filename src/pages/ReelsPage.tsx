@@ -87,46 +87,75 @@ export default function ReelsPage() {
   }
 
   return (
-    <div className="fixed inset-0 w-full bg-slate-50 overflow-hidden z-50 flex justify-center">
+    <div className="fixed inset-0 w-full bg-[#f8fafc] overflow-hidden z-50 flex justify-center items-center">
       {/* Desktop Background Visualizations */}
-      <div className="hidden md:block absolute inset-0 overflow-hidden pointer-events-none bg-gradient-to-br from-indigo-50 via-white to-pink-50">
-        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-purple-400/20 blur-3xl mix-blend-multiply animate-blob" />
-        <div className="absolute top-[20%] right-[-10%] w-[50%] h-[50%] rounded-full bg-pink-400/20 blur-3xl mix-blend-multiply animate-blob animation-delay-2000" />
-        <div className="absolute bottom-[-20%] left-[20%] w-[60%] h-[60%] rounded-full bg-blue-400/20 blur-3xl mix-blend-multiply animate-blob animation-delay-4000" />
+      <div className="hidden md:block absolute inset-0 overflow-hidden pointer-events-none">
+        {/* Animated gradient orbs */}
+        <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-gradient-to-br from-violet-400/40 to-fuchsia-400/40 blur-[120px] mix-blend-multiply animate-blob" />
+        <div className="absolute top-[20%] right-[-10%] w-[60%] h-[60%] rounded-full bg-gradient-to-br from-cyan-400/40 to-blue-400/40 blur-[120px] mix-blend-multiply animate-blob animation-delay-2000" />
+        <div className="absolute bottom-[-20%] left-[20%] w-[70%] h-[70%] rounded-full bg-gradient-to-br from-pink-400/40 to-rose-400/40 blur-[120px] mix-blend-multiply animate-blob animation-delay-4000" />
         
         {/* Decorative Elements */}
-        <div className="absolute left-[10%] top-[20%] flex items-center gap-4 animate-bounce-slow">
-          <div className="bg-white/80 backdrop-blur-sm px-6 py-3 rounded-2xl shadow-xl border border-white/50">
-            <p className="text-lg font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
-              Warto być na bieżąco!
-            </p>
+        <motion.div 
+          initial={{ opacity: 0, x: -50 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.8, delay: 0.2 }}
+          className="absolute left-[8%] top-[25%] flex items-center gap-4 animate-bounce-slow"
+        >
+          <div className="bg-white/60 backdrop-blur-xl px-6 py-4 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-white/80">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center shadow-inner">
+                <Heart className="w-5 h-5 text-white fill-white" />
+              </div>
+              <div>
+                <p className="text-sm font-medium text-slate-500">Bądź na bieżąco</p>
+                <p className="text-lg font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+                  Odkrywaj nowości!
+                </p>
+              </div>
+            </div>
           </div>
-          <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-purple-500 rotate-12">
+          <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-purple-400/60 rotate-12">
             <path d="M5 12h14M12 5l7 7-7 7"/>
           </svg>
-        </div>
+        </motion.div>
 
-        <div className="absolute right-[10%] top-[40%] flex items-center gap-4 animate-bounce-slow animation-delay-2000">
-          <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-pink-500 rotate-[160deg]">
+        <motion.div 
+          initial={{ opacity: 0, x: 50 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.8, delay: 0.4 }}
+          className="absolute right-[8%] top-[45%] flex items-center gap-4 animate-bounce-slow animation-delay-2000"
+        >
+          <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-pink-400/60 rotate-[160deg]">
             <path d="M5 12h14M12 5l7 7-7 7"/>
           </svg>
-          <div className="bg-white/80 backdrop-blur-sm px-6 py-3 rounded-2xl shadow-xl border border-white/50">
-            <span className="inline-block px-4 py-1.5 rounded-full bg-gradient-to-r from-orange-400 to-pink-500 text-white font-bold text-sm shadow-md">
-              Kategorie
-            </span>
+          <div className="bg-white/60 backdrop-blur-xl px-6 py-4 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-white/80">
+            <div className="flex flex-col gap-2">
+              <span className="inline-block px-4 py-1.5 rounded-full bg-gradient-to-r from-orange-400 to-pink-500 text-white font-bold text-sm shadow-md w-fit">
+                Kategorie
+              </span>
+              <p className="text-slate-600 font-medium">Przeglądaj tematycznie</p>
+            </div>
           </div>
-        </div>
+        </motion.div>
 
-        <div className="absolute left-[15%] bottom-[20%] flex flex-col items-center gap-4 animate-bounce-slow animation-delay-4000">
-          <div className="bg-white/80 backdrop-blur-sm px-6 py-3 rounded-2xl shadow-xl border border-white/50">
-            <p className="text-md font-bold text-slate-700">
-              Przejdź w dół, zobacz więcej
-            </p>
+        <motion.div 
+          initial={{ opacity: 0, y: 50 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.6 }}
+          className="absolute left-[15%] bottom-[15%] flex flex-col items-center gap-4 animate-bounce-slow animation-delay-4000"
+        >
+          <div className="bg-white/60 backdrop-blur-xl px-6 py-4 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-white/80">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
+                <ChevronDown className="w-6 h-6 text-blue-600" />
+              </div>
+              <p className="text-md font-bold text-slate-700">
+                Przewiń w dół
+              </p>
+            </div>
           </div>
-          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-blue-500 rotate-90">
-            <path d="M5 12h14M12 5l7 7-7 7"/>
-          </svg>
-        </div>
+        </motion.div>
       </div>
 
       <style>{`
@@ -158,35 +187,40 @@ export default function ReelsPage() {
       `}</style>
 
       {/* Desktop Navigation Arrows */}
-      <div className="hidden md:flex absolute left-1/2 -translate-x-[320px] top-1/2 -translate-y-1/2 flex-col gap-4 z-40">
+      <div className="hidden md:flex absolute left-1/2 -translate-x-[340px] top-1/2 -translate-y-1/2 flex-col gap-6 z-40">
         <button 
           onClick={scrollPrev}
           disabled={activeIndex === 0}
-          className="w-14 h-14 rounded-full bg-white shadow-xl flex items-center justify-center text-purple-600 hover:bg-purple-50 hover:scale-110 transition-all disabled:opacity-50 disabled:hover:scale-100 disabled:hover:bg-white"
+          className="w-16 h-16 rounded-full bg-white/80 backdrop-blur-md shadow-[0_8px_30px_rgb(0,0,0,0.1)] border border-white flex items-center justify-center text-purple-600 hover:bg-white hover:scale-110 hover:shadow-[0_8px_30px_rgb(147,51,234,0.2)] transition-all duration-300 disabled:opacity-40 disabled:hover:scale-100 disabled:hover:bg-white/80 disabled:hover:shadow-[0_8px_30px_rgb(0,0,0,0.1)]"
         >
           <ChevronUp className="w-8 h-8" />
         </button>
         <button 
           onClick={scrollNext}
           disabled={activeIndex === (articles?.length || 1) - 1}
-          className="w-14 h-14 rounded-full bg-white shadow-xl flex items-center justify-center text-pink-600 hover:bg-pink-50 hover:scale-110 transition-all disabled:opacity-50 disabled:hover:scale-100 disabled:hover:bg-white"
+          className="w-16 h-16 rounded-full bg-white/80 backdrop-blur-md shadow-[0_8px_30px_rgb(0,0,0,0.1)] border border-white flex items-center justify-center text-pink-600 hover:bg-white hover:scale-110 hover:shadow-[0_8px_30px_rgb(236,72,153,0.2)] transition-all duration-300 disabled:opacity-40 disabled:hover:scale-100 disabled:hover:bg-white/80 disabled:hover:shadow-[0_8px_30px_rgb(0,0,0,0.1)]"
         >
           <ChevronDown className="w-8 h-8" />
         </button>
       </div>
 
       {/* Main Mobile/Desktop Container */}
-      <div className="w-full max-w-md h-full relative bg-black shadow-2xl z-10 overflow-hidden sm:rounded-none md:rounded-2xl md:h-[90vh] md:my-auto md:border-4 md:border-white/20">
+      <div className="w-full h-full relative bg-black z-10 overflow-hidden sm:rounded-none md:w-[400px] md:h-[85vh] md:rounded-[3rem] md:border-[12px] md:border-slate-900 md:shadow-[0_20px_60px_-15px_rgba(0,0,0,0.5)] md:my-auto">
         
+        {/* Desktop Phone Notch */}
+        <div className="hidden md:block absolute top-0 left-1/2 -translate-x-1/2 w-32 h-7 bg-slate-900 rounded-b-3xl z-[60]">
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-1.5 bg-slate-800 rounded-full"></div>
+        </div>
+
         {/* Header */}
-        <div className="absolute top-0 left-0 right-0 z-50 p-4 flex items-center justify-between bg-gradient-to-b from-black/60 to-transparent">
+        <div className="absolute top-0 left-0 right-0 z-50 p-4 pt-6 md:pt-8 flex items-center justify-between bg-gradient-to-b from-black/80 via-black/40 to-transparent">
           <button 
             onClick={() => navigate(-1)}
-            className="w-10 h-10 flex items-center justify-center rounded-full bg-black/20 backdrop-blur-md text-white hover:bg-black/40 transition-colors"
+            className="w-10 h-10 flex items-center justify-center rounded-full bg-white/10 backdrop-blur-md text-white hover:bg-white/20 transition-colors border border-white/10"
           >
             <ArrowLeft className="w-6 h-6" />
           </button>
-          <h1 className="text-white font-bold text-lg tracking-wider drop-shadow-md">Rolki</h1>
+          <h1 className="text-white font-bold text-lg tracking-widest drop-shadow-md uppercase">ROLKI</h1>
           <div className="w-10" /> {/* Spacer */}
         </div>
 
@@ -199,95 +233,132 @@ export default function ReelsPage() {
           {articles.map((article, index) => (
             <div 
               key={article._id} 
-              className="h-full w-full snap-start relative flex justify-center bg-zinc-900 shrink-0"
+              className="h-full w-full snap-start relative flex justify-center bg-zinc-900 shrink-0 overflow-hidden"
             >
-              {/* Background Image */}
+              {/* Background Image with subtle zoom animation */}
               <div className="absolute inset-0">
                 {article.imageUrl ? (
-                  <img 
+                  <motion.img 
+                    initial={{ scale: 1 }}
+                    animate={{ scale: index === activeIndex ? 1.05 : 1 }}
+                    transition={{ duration: 10, ease: "linear" }}
                     src={article.imageUrl} 
                     alt={article.title}
-                    className="w-full h-full object-cover opacity-80"
+                    className="w-full h-full object-cover opacity-90"
                   />
                 ) : (
                   <div className="w-full h-full bg-gradient-to-br from-primary/40 to-purple-900/40" />
                 )}
-                <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/90" />
+                <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/95" />
               </div>
 
               {/* Progress Bar */}
               {index === activeIndex && (
-                <div className="absolute top-0 left-0 right-0 h-1 bg-white/20 z-50">
+                <div className="absolute top-0 left-0 right-0 h-1 bg-white/10 z-50">
                   <motion.div 
                     initial={{ width: "0%" }}
                     animate={{ width: "100%" }}
                     transition={{ duration: 8, ease: "linear" }}
-                    className="h-full bg-white"
+                    className="h-full bg-gradient-to-r from-purple-500 to-pink-500"
                   />
                 </div>
               )}
 
               {/* Content Overlay */}
-              <div className="absolute bottom-0 left-0 right-0 p-4 pb-8 flex items-end justify-between z-10 bg-gradient-to-t from-black via-black/60 to-transparent pt-32">
+              <div className="absolute bottom-0 left-0 right-0 p-5 pb-8 md:pb-10 flex items-end justify-between z-10 bg-gradient-to-t from-black via-black/80 to-transparent pt-40">
                 <div className="flex-1 pr-4">
-                  <div className="flex items-center gap-2 mb-3">
-                    <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold text-sm border-2 border-white/20 shadow-lg">
-                      {article.author.charAt(0)}
+                  {/* Author Info */}
+                  <motion.div 
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: index === activeIndex ? 1 : 0, y: index === activeIndex ? 0 : 20 }}
+                    transition={{ duration: 0.5, delay: 0.2 }}
+                    className="flex items-center gap-3 mb-4"
+                  >
+                    <div className="relative">
+                      <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold text-sm border-2 border-white shadow-[0_0_15px_rgba(236,72,153,0.5)]">
+                        {article.author.charAt(0)}
+                      </div>
+                      <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-blue-500 rounded-full border-2 border-black flex items-center justify-center">
+                        <svg className="w-2.5 h-2.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="3"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7"></path></svg>
+                      </div>
                     </div>
                     <span className="text-white font-bold text-sm drop-shadow-md">{article.author}</span>
-                    <button className="text-white/90 text-xs font-semibold border border-white/40 rounded-full px-2 py-0.5 hover:bg-white/20 transition-colors">
+                    <button className="text-white text-xs font-bold bg-white/20 backdrop-blur-md border border-white/30 rounded-full px-3 py-1 hover:bg-white/30 transition-colors">
                       Obserwuj
                     </button>
-                  </div>
+                  </motion.div>
                   
-                  <h2 className="text-white font-bold text-lg mb-1 leading-tight drop-shadow-lg">
+                  {/* Title */}
+                  <motion.h2 
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: index === activeIndex ? 1 : 0, y: index === activeIndex ? 0 : 20 }}
+                    transition={{ duration: 0.5, delay: 0.3 }}
+                    className="text-white font-extrabold text-xl md:text-2xl mb-2 leading-tight drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]"
+                  >
                     {article.title}
-                  </h2>
+                  </motion.h2>
                   
-                  <div className="mb-4">
-                    <p className={`text-white/90 text-sm drop-shadow-md transition-all duration-300 ${expandedText[article._id] ? '' : 'line-clamp-2'}`}>
+                  {/* Excerpt */}
+                  <motion.div 
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: index === activeIndex ? 1 : 0, y: index === activeIndex ? 0 : 20 }}
+                    transition={{ duration: 0.5, delay: 0.4 }}
+                    className="mb-5"
+                  >
+                    <p className={`text-white/90 text-sm md:text-base drop-shadow-md transition-all duration-300 ${expandedText[article._id] ? '' : 'line-clamp-2'}`}>
                       {article.excerpt}
                     </p>
                     <button 
                       onClick={() => toggleExpand(article._id)}
-                      className="text-white/60 text-xs font-semibold mt-1 hover:text-white transition-colors"
+                      className="text-white/70 text-xs font-bold mt-1 hover:text-white transition-colors uppercase tracking-wider"
                     >
                       {expandedText[article._id] ? 'Zwiń' : 'Czytaj więcej'}
                     </button>
-                  </div>
+                  </motion.div>
 
-                  <div className="flex items-center gap-3">
+                  {/* Action Buttons Row */}
+                  <motion.div 
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: index === activeIndex ? 1 : 0, y: index === activeIndex ? 0 : 20 }}
+                    transition={{ duration: 0.5, delay: 0.5 }}
+                    className="flex items-center gap-3"
+                  >
                     <button 
                       onClick={() => navigate(`/artykul/${article._id}`)}
-                      className="bg-white/20 hover:bg-white/30 backdrop-blur-md text-white px-5 py-2 rounded-full text-sm font-semibold transition-colors shadow-lg border border-white/10"
+                      className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white px-6 py-2.5 rounded-full text-sm font-bold transition-all shadow-[0_0_20px_rgba(236,72,153,0.4)] hover:shadow-[0_0_25px_rgba(236,72,153,0.6)] hover:scale-105 active:scale-95"
                     >
                       Pełny artykuł
                     </button>
-                    <div className="flex items-center gap-1.5 text-white/70 text-xs font-medium bg-black/30 px-3 py-1.5 rounded-full backdrop-blur-sm">
-                      <Eye className="w-3.5 h-3.5" />
+                    <div className="flex items-center gap-1.5 text-white/90 text-xs font-bold bg-white/10 border border-white/20 px-4 py-2.5 rounded-full backdrop-blur-md">
+                      <Eye className="w-4 h-4" />
                       <span>{Math.floor(Math.random() * 5000) + 1000}</span>
                     </div>
-                  </div>
+                  </motion.div>
                 </div>
 
                 {/* Right Actions Sidebar */}
-                <div className="flex flex-col items-center gap-5 pb-2">
+                <motion.div 
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: index === activeIndex ? 1 : 0, x: index === activeIndex ? 0 : 20 }}
+                  transition={{ duration: 0.5, delay: 0.6 }}
+                  className="flex flex-col items-center gap-6 pb-4"
+                >
                   <button 
                     onClick={() => toggleLike(article._id)}
-                    className="flex flex-col items-center gap-1 group"
+                    className="flex flex-col items-center gap-1.5 group"
                   >
-                    <div className="p-1 flex items-center justify-center group-active:scale-90 transition-transform drop-shadow-lg">
-                      <Heart className={`w-6 h-6 transition-colors ${liked[article._id] ? 'fill-red-500 text-red-500' : 'text-white group-hover:text-red-400'}`} />
+                    <div className="p-3 rounded-full bg-black/20 backdrop-blur-sm border border-white/10 flex items-center justify-center group-active:scale-90 transition-all duration-300 group-hover:bg-black/40">
+                      <Heart className={`w-7 h-7 transition-colors duration-300 ${liked[article._id] ? 'fill-red-500 text-red-500 scale-110' : 'text-white group-hover:text-red-400'}`} />
                     </div>
                     <span className="text-white text-xs font-bold drop-shadow-md">{liked[article._id] ? '1,235' : '1,234'}</span>
                   </button>
 
                   <button 
                     onClick={() => setShowComments(article._id)}
-                    className="flex flex-col items-center gap-1 group"
+                    className="flex flex-col items-center gap-1.5 group"
                   >
-                    <div className="p-1 flex items-center justify-center group-active:scale-90 transition-transform drop-shadow-lg">
-                      <MessageCircle className="w-6 h-6 text-white group-hover:text-blue-400 transition-colors" />
+                    <div className="p-3 rounded-full bg-black/20 backdrop-blur-sm border border-white/10 flex items-center justify-center group-active:scale-90 transition-all duration-300 group-hover:bg-black/40">
+                      <MessageCircle className="w-7 h-7 text-white group-hover:text-blue-400 transition-colors" />
                     </div>
                     <span className="text-white text-xs font-bold drop-shadow-md">45</span>
                   </button>
@@ -302,20 +373,20 @@ export default function ReelsPage() {
                         }).catch(console.error);
                       }
                     }}
-                    className="flex flex-col items-center gap-1 group"
+                    className="flex flex-col items-center gap-1.5 group"
                   >
-                    <div className="p-1 flex items-center justify-center group-active:scale-90 transition-transform drop-shadow-lg">
-                      <Share2 className="w-6 h-6 text-white group-hover:text-green-400 transition-colors" />
+                    <div className="p-3 rounded-full bg-black/20 backdrop-blur-sm border border-white/10 flex items-center justify-center group-active:scale-90 transition-all duration-300 group-hover:bg-black/40">
+                      <Share2 className="w-7 h-7 text-white group-hover:text-green-400 transition-colors" />
                     </div>
                     <span className="text-white text-xs font-bold drop-shadow-md">Udostępnij</span>
                   </button>
 
-                  <button className="flex flex-col items-center gap-1 group mt-2">
-                    <div className="p-1 flex items-center justify-center group-active:scale-90 transition-transform drop-shadow-lg">
+                  <button className="flex flex-col items-center gap-1.5 group mt-2">
+                    <div className="p-2 rounded-full bg-black/20 backdrop-blur-sm border border-white/10 flex items-center justify-center group-active:scale-90 transition-all duration-300 group-hover:bg-black/40">
                       <MoreVertical className="w-5 h-5 text-white/90 group-hover:text-white transition-colors" />
                     </div>
                   </button>
-                </div>
+                </motion.div>
               </div>
             </div>
           ))}
@@ -343,9 +414,9 @@ export default function ReelsPage() {
                 animate={{ y: 0 }}
                 exit={{ y: "100%" }}
                 transition={{ type: "spring", damping: 25, stiffness: 200 }}
-                className="absolute bottom-0 left-0 right-0 h-[60%] bg-white rounded-t-3xl z-50 flex flex-col shadow-2xl"
+                className="absolute bottom-0 left-0 right-0 h-[65%] bg-white rounded-t-3xl z-50 flex flex-col shadow-[0_-10px_40px_rgba(0,0,0,0.3)]"
               >
-                <div className="flex items-center justify-between p-4 border-b border-slate-100">
+                <div className="flex items-center justify-between p-5 border-b border-slate-100">
                   <h3 className="font-bold text-lg text-slate-800">Komentarze (45)</h3>
                   <button 
                     onClick={() => setShowComments(null)}
@@ -355,7 +426,7 @@ export default function ReelsPage() {
                   </button>
                 </div>
                 
-                <div className="flex-1 overflow-hidden">
+                <div className="flex-1 overflow-hidden bg-slate-50/50">
                   <Comments targetId={showComments} targetType="reel" />
                 </div>
               </motion.div>
