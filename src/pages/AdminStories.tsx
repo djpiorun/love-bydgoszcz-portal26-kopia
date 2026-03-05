@@ -2,9 +2,10 @@ import { useState } from "react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import Navbar from "@/components/Navbar";
-import { Plus, Trash2, Edit, Save, Image as ImageIcon, ArrowLeft } from "lucide-react";
+import { Plus, Trash2, Edit, Save, Image as ImageIcon, ArrowLeft, Upload, Eye } from "lucide-react";
 import { toast } from "sonner";
 import { Id } from "@/convex/_generated/dataModel";
+import StoryViewer from "@/components/StoryViewer";
 
 type StoryItem = {
   type: "image" | "video";
@@ -19,8 +20,12 @@ export default function AdminStories() {
   const createStory = useMutation(api.stories.create);
   const updateStory = useMutation(api.stories.update);
   const removeStory = useMutation(api.stories.remove);
+  const generateUploadUrl = useMutation(api.stories.generateUploadUrl);
+  const getFileUrl = useMutation(api.stories.getFileUrl);
 
   const [editingId, setEditingId] = useState<Id<"stories"> | "new" | null>(null);
+  const [previewStory, setPreviewStory] = useState<boolean>(false);
+  const [isUploading, setIsUploading] = useState<boolean>(false);
   const [formData, setFormData] = useState<{
     title: string;
     coverImage: string;
@@ -57,7 +62,46 @@ export default function AdminStories() {
     setEditingId("new");
   };
 
+  const validateForm = () => {
+    if (!formData.title.trim()) return "Tytuł jest wymagany";
+    if (!formData.author.trim()) return "Autor jest wymagany";
+    if (!formData.coverImage.trim()) return "Okładka jest wymagana";
+    if (formData.items.length === 0) return "Relacja musi mieć co najmniej jeden slajd";
+    for (let i = 0; i < formData.items.length; i++) {
+      if (!formData.items[i].url.trim()) return `Slajd ${i + 1} musi mieć plik (URL)`;
+    }
+    return null;
+  };
+
+  const handleFileUpload = async (file: File) => {
+    setIsUploading(true);
+    const toastId = toast.loading("Wgrywanie pliku...");
+    try {
+      const postUrl = await generateUploadUrl();
+      const result = await fetch(postUrl, {
+        method: "POST",
+        headers: { "Content-Type": file.type },
+        body: file,
+      });
+      const { storageId } = await result.json();
+      const url = await getFileUrl({ storageId });
+      toast.success("Plik wgrany pomyślnie", { id: toastId });
+      return url;
+    } catch (error) {
+      toast.error("Wystąpił błąd podczas wgrywania pliku", { id: toastId });
+      return null;
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
   const handleSave = async () => {
+    const error = validateForm();
+    if (error) {
+      toast.error(error);
+      return;
+    }
+
     try {
       if (editingId === "new") {
         await createStory(formData);
@@ -154,13 +198,35 @@ export default function AdminStories() {
               </div>
               <div className="md:col-span-2">
                 <label className="block text-sm font-semibold mb-2">URL okładki (Miniaturka)</label>
-                <input
-                  type="text"
-                  value={formData.coverImage}
-                  onChange={e => setFormData({...formData, coverImage: e.target.value})}
-                  className="w-full px-4 py-2 rounded-xl border border-border bg-background focus:ring-2 focus:ring-primary/20 outline-none"
-                  placeholder="https://..."
-                />
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={formData.coverImage}
+                    onChange={e => setFormData({...formData, coverImage: e.target.value})}
+                    className="flex-1 px-4 py-2 rounded-xl border border-border bg-background focus:ring-2 focus:ring-primary/20 outline-none"
+                    placeholder="https://... lub wgraj plik"
+                  />
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    id="cover-upload"
+                    disabled={isUploading}
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (file) {
+                        const url = await handleFileUpload(file);
+                        if (url) setFormData({...formData, coverImage: url});
+                      }
+                    }}
+                  />
+                  <label
+                    htmlFor="cover-upload"
+                    className={`bg-muted hover:bg-muted/80 text-foreground px-4 py-2 rounded-xl font-semibold cursor-pointer flex items-center gap-2 transition-colors ${isUploading ? 'opacity-50 pointer-events-none' : ''}`}
+                  >
+                    <Upload className="w-4 h-4" /> Wgraj
+                  </label>
+                </div>
               </div>
               <div className="md:col-span-2 flex items-center gap-3">
                 <input
@@ -216,13 +282,35 @@ export default function AdminStories() {
                       </div>
                       <div className="sm:col-span-2">
                         <label className="block text-xs font-semibold mb-1 text-muted-foreground">URL pliku (Media)</label>
-                        <input
-                          type="text"
-                          value={item.url}
-                          onChange={e => updateItem(index, "url", e.target.value)}
-                          className="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm outline-none"
-                          placeholder="https://..."
-                        />
+                        <div className="flex gap-2">
+                          <input
+                            type="text"
+                            value={item.url}
+                            onChange={e => updateItem(index, "url", e.target.value)}
+                            className="flex-1 px-3 py-2 rounded-lg border border-border bg-background text-sm outline-none"
+                            placeholder="https://... lub wgraj plik"
+                          />
+                          <input
+                            type="file"
+                            accept={item.type === "image" ? "image/*" : "video/*"}
+                            className="hidden"
+                            id={`slide-upload-${index}`}
+                            disabled={isUploading}
+                            onChange={async (e) => {
+                              const file = e.target.files?.[0];
+                              if (file) {
+                                const url = await handleFileUpload(file);
+                                if (url) updateItem(index, "url", url);
+                              }
+                            }}
+                          />
+                          <label
+                            htmlFor={`slide-upload-${index}`}
+                            className={`bg-muted hover:bg-muted/80 text-foreground px-3 py-2 rounded-lg text-sm font-semibold cursor-pointer flex items-center gap-2 transition-colors ${isUploading ? 'opacity-50 pointer-events-none' : ''}`}
+                          >
+                            <Upload className="w-4 h-4" /> Wgraj
+                          </label>
+                        </div>
                       </div>
                       <div className="sm:col-span-2">
                         <label className="block text-xs font-semibold mb-1 text-muted-foreground">Tekst na slajdzie (Opcjonalnie)</label>
@@ -257,6 +345,20 @@ export default function AdminStories() {
 
             <div className="flex justify-end gap-3 pt-6 border-t border-border">
               <button
+                onClick={() => {
+                  const error = validateForm();
+                  if (error) {
+                    toast.error("Uzupełnij formularz, aby zobaczyć podgląd: " + error);
+                    return;
+                  }
+                  setPreviewStory(true);
+                }}
+                className="px-6 py-2.5 rounded-xl font-bold text-primary bg-primary/10 hover:bg-primary/20 transition-colors flex items-center gap-2 mr-auto"
+              >
+                <Eye className="w-5 h-5" />
+                Podgląd
+              </button>
+              <button
                 onClick={() => setEditingId(null)}
                 className="px-6 py-2.5 rounded-xl font-bold text-muted-foreground hover:bg-muted transition-colors"
               >
@@ -264,7 +366,8 @@ export default function AdminStories() {
               </button>
               <button
                 onClick={handleSave}
-                className="bg-primary text-primary-foreground px-8 py-2.5 rounded-xl font-bold flex items-center gap-2 hover:bg-primary/90 transition-colors shadow-lg shadow-primary/20"
+                disabled={isUploading}
+                className={`bg-primary text-primary-foreground px-8 py-2.5 rounded-xl font-bold flex items-center gap-2 hover:bg-primary/90 transition-colors shadow-lg shadow-primary/20 ${isUploading ? 'opacity-50 cursor-not-allowed' : ''}`}
               >
                 <Save className="w-5 h-5" />
                 Zapisz relację
@@ -326,6 +429,14 @@ export default function AdminStories() {
           </div>
         )}
       </div>
+
+      {previewStory && (
+        <StoryViewer
+          stories={[{ _id: "preview", ...formData } as any]}
+          initialStoryIndex={0}
+          onClose={() => setPreviewStory(false)}
+        />
+      )}
     </div>
   );
 }
