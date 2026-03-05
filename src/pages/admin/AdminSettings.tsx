@@ -37,6 +37,32 @@ export default function AdminSettings() {
   }, [settings]);
 
   const handleSave = async () => {
+    // Validation
+    const errors: string[] = [];
+    if (!formData.portalName.trim()) errors.push("Nazwa portalu jest wymagana");
+    if (formData.contactEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.contactEmail)) {
+      errors.push("Niepoprawny format adresu email");
+    }
+    
+    const urlFields = [
+      { key: 'facebookUrl', label: 'Facebook' },
+      { key: 'instagramUrl', label: 'Instagram' },
+      { key: 'youtubeUrl', label: 'YouTube' },
+      { key: 'twitterUrl', label: 'Twitter' }
+    ];
+    
+    urlFields.forEach(field => {
+      const url = formData[field.key as keyof typeof formData];
+      if (url && !/^https?:\/\/.*/.test(url)) {
+        errors.push(`Niepoprawny format URL dla ${field.label} (musi zaczynać się od http:// lub https://)`);
+      }
+    });
+
+    if (errors.length > 0) {
+      errors.forEach(err => toast.error(err));
+      return;
+    }
+
     try {
       await saveSettings(formData);
       toast.success("Ustawienia zostały zapisane");

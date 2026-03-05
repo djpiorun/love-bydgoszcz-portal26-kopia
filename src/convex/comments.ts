@@ -29,7 +29,18 @@ export const create = mutation({
       ...args,
       createdAt: Date.now(),
       likes: 0,
+      status: "approved",
     });
+  },
+});
+
+export const updateStatus = mutation({
+  args: {
+    id: v.id("comments"),
+    status: v.union(v.literal("pending"), v.literal("approved"), v.literal("rejected")),
+  },
+  handler: async (ctx, args) => {
+    await ctx.db.patch(args.id, { status: args.status });
   },
 });
 

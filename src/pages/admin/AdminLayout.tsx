@@ -66,20 +66,20 @@ export default function AdminLayout() {
                 key={item.path}
                 to={item.path}
                 onClick={() => setIsMobileMenuOpen(false)}
-                className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-colors ${
+                className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${
                   isActive 
-                    ? "bg-primary text-white font-semibold shadow-lg shadow-primary/20" 
-                    : "hover:bg-slate-800 hover:text-white"
+                    ? "bg-primary text-white font-semibold shadow-lg shadow-primary/20 translate-x-1" 
+                    : "hover:bg-slate-800 hover:text-white hover:translate-x-1 text-slate-400"
                 }`}
               >
-                <item.icon className="w-5 h-5" />
+                <item.icon className={`w-5 h-5 ${isActive ? "text-white" : "text-slate-400 group-hover:text-white"}`} />
                 {item.label}
               </Link>
             );
           })}
         </nav>
         <div className="p-4 border-t border-slate-800">
-          <Link to="/" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 hover:text-white transition-colors">
+          <Link to="/" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 hover:text-white transition-colors text-slate-400">
             <LogOut className="w-5 h-5" />
             Wróć do portalu
           </Link>
@@ -87,8 +87,8 @@ export default function AdminLayout() {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 lg:ml-64 w-full">
-        <div className="p-4 lg:p-8 mt-16 lg:mt-0">
+      <main className="flex-1 lg:ml-64 w-full bg-slate-50/50">
+        <div className="p-4 lg:p-8 mt-16 lg:mt-0 max-w-7xl mx-auto">
           <Outlet />
         </div>
       </main>
