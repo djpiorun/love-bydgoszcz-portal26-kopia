@@ -53,14 +53,14 @@ export default function ReelsPage() {
 
   if (articles === undefined) {
     return (
-      <div className="h-[100dvh] w-full bg-black flex items-center justify-center">
+      <div className="fixed inset-0 w-full bg-black flex items-center justify-center z-50">
         <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
       </div>
     );
   }
 
   return (
-    <div className="h-[100dvh] w-full bg-black overflow-hidden relative">
+    <div className="fixed inset-0 w-full bg-black overflow-hidden z-50">
       <style>{`
         .hide-scrollbar::-webkit-scrollbar {
           display: none;
@@ -87,7 +87,7 @@ export default function ReelsPage() {
         {articles.map((article, index) => (
           <div 
             key={article._id} 
-            className="h-[100dvh] w-full snap-start relative flex justify-center bg-zinc-900"
+            className="h-full w-full snap-start relative flex justify-center bg-zinc-900 shrink-0"
           >
             {/* Desktop constraint container */}
             <div className="w-full max-w-md h-full relative bg-black shadow-2xl">
@@ -163,7 +163,18 @@ export default function ReelsPage() {
                     <span className="text-white text-xs font-medium">45</span>
                   </button>
 
-                  <button className="flex flex-col items-center gap-1 group">
+                  <button 
+                    onClick={() => {
+                      if (navigator.share) {
+                        navigator.share({
+                          title: article.title,
+                          text: article.excerpt,
+                          url: `${window.location.origin}/artykul/${article._id}`,
+                        }).catch(console.error);
+                      }
+                    }}
+                    className="flex flex-col items-center gap-1 group"
+                  >
                     <div className="w-12 h-12 rounded-full bg-black/20 backdrop-blur-sm flex items-center justify-center group-hover:bg-black/40 transition-colors">
                       <Share2 className="w-6 h-6 text-white" />
                     </div>
