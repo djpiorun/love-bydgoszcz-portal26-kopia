@@ -31,6 +31,7 @@ import {
   Clock,
   Eye,
   Heart,
+  Activity,
 } from "lucide-react";
 
 // ─── Hero Card Stack ─────────────────────────────────────────────────────────
@@ -466,9 +467,51 @@ function SidebarWidgets() {
   const latest = useQuery(api.articles.getLatest, { limit: 6 });
 
   return (
-    <aside className="space-y-5 sticky top-24">
+    <aside className="space-y-5 flex flex-col">
       <WeatherWidget />
       <PatronageSlider />
+      
+      {/* Polecane działy */}
+      <div className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden p-4 space-y-3">
+        <h3 className="font-bold text-sm flex items-center gap-2 mb-2">
+          <Sparkles className="w-4 h-4 text-primary" />
+          Polecane działy
+        </h3>
+        
+        <button className="w-full group relative overflow-hidden rounded-xl p-4 flex items-center gap-4 bg-gradient-to-br from-blue-50 to-cyan-50 border border-blue-100 hover:shadow-md transition-all">
+          <div className="w-10 h-10 rounded-full bg-blue-500 text-white flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+            <Activity className="w-5 h-5" />
+          </div>
+          <div className="text-left">
+            <h4 className="font-bold text-blue-900">Medyczna Bydgoszcz</h4>
+            <p className="text-[10px] text-blue-700/70 font-medium uppercase tracking-wider">Zdrowie i medycyna</p>
+          </div>
+          <ChevronRight className="w-4 h-4 text-blue-300 absolute right-4 group-hover:translate-x-1 transition-transform" />
+        </button>
+
+        <button className="w-full group relative overflow-hidden rounded-xl p-4 flex items-center gap-4 bg-gradient-to-br from-purple-50 to-fuchsia-50 border border-purple-100 hover:shadow-md transition-all">
+          <div className="w-10 h-10 rounded-full bg-purple-500 text-white flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+            <Music className="w-5 h-5" />
+          </div>
+          <div className="text-left">
+            <h4 className="font-bold text-purple-900">Klubowa Bydgoszcz</h4>
+            <p className="text-[10px] text-purple-700/70 font-medium uppercase tracking-wider">Życie nocne i imprezy</p>
+          </div>
+          <ChevronRight className="w-4 h-4 text-purple-300 absolute right-4 group-hover:translate-x-1 transition-transform" />
+        </button>
+
+        <button className="w-full group relative overflow-hidden rounded-xl p-4 flex items-center gap-4 bg-gradient-to-br from-orange-50 to-amber-50 border border-orange-100 hover:shadow-md transition-all">
+          <div className="w-10 h-10 rounded-full bg-orange-500 text-white flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+            <UtensilsCrossed className="w-5 h-5" />
+          </div>
+          <div className="text-left">
+            <h4 className="font-bold text-orange-900">Kuchnia Bydgoska</h4>
+            <p className="text-[10px] text-orange-700/70 font-medium uppercase tracking-wider">Lokalne smaki</p>
+          </div>
+          <ChevronRight className="w-4 h-4 text-orange-300 absolute right-4 group-hover:translate-x-1 transition-transform" />
+        </button>
+      </div>
+
       <NewsletterSection />
 
       {/* Latest Articles */}
