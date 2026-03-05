@@ -210,27 +210,27 @@ function AktualnosciSection() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ duration: 0.5 }}
-        className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6"
+        className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8"
       >
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shadow-inner">
-            <TrendingUp className="w-5 h-5 text-primary" />
+        <div className="flex items-center gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center shadow-inner border border-primary/20">
+            <TrendingUp className="w-6 h-6 text-primary" />
           </div>
           <div>
-            <h2 className="text-2xl font-black tracking-tight">Aktualności</h2>
-            <p className="text-xs text-muted-foreground mt-0.5 font-medium">Najnowsze artykuły, wywiady i relacje z życia miasta</p>
+            <h2 className="text-3xl font-black tracking-tight text-slate-900">Aktualności</h2>
+            <p className="text-sm text-slate-500 mt-1 font-medium">Najnowsze artykuły, wywiady i relacje z życia miasta</p>
           </div>
         </div>
         
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 [&::-webkit-scrollbar]:hidden">
+        <div className="flex items-center gap-2 overflow-x-auto pb-2 [&::-webkit-scrollbar]:hidden">
           {categories.map((cat) => (
             <button
               key={cat.id}
               onClick={() => setActiveCategory(cat.id)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
+              className={`px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-all ${
                 activeCategory === cat.id
-                  ? "bg-primary text-primary-foreground shadow-md shadow-primary/20"
-                  : "bg-background border border-border hover:bg-muted text-foreground"
+                  ? "bg-slate-900 text-white shadow-lg shadow-slate-900/20 scale-105"
+                  : "bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 hover:text-slate-900"
               }`}
             >
               {cat.label}
@@ -240,34 +240,34 @@ function AktualnosciSection() {
       </motion.div>
 
       {status === "LoadingFirstPage" ? (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-6">
           {[...Array(7)].map((_, i) => (
-            <div key={i} className="h-48 rounded-[1.5rem] bg-muted animate-pulse" />
+            <div key={i} className="h-64 rounded-[2rem] bg-slate-100 animate-pulse" />
           ))}
         </div>
       ) : results.length === 0 ? (
-        <div className="text-center py-10 bg-muted/30 rounded-[1.5rem] border border-border">
-          <p className="text-sm text-muted-foreground font-medium">Brak artykułów w tej kategorii.</p>
+        <div className="text-center py-16 bg-slate-50 rounded-[2rem] border border-slate-100">
+          <p className="text-lg text-slate-500 font-medium">Brak artykułów w tej kategorii.</p>
         </div>
       ) : (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-6">
           {results.map((article, i) => (
             <ArticleCard key={article._id} article={article} index={i} list />
           ))}
           
           {status === "CanLoadMore" && (
-            <div className="flex justify-center mt-6">
+            <div className="flex justify-center mt-8">
               <button
                 onClick={() => loadMore(7)}
-                className="bg-background text-foreground font-bold px-6 py-2.5 rounded-full transition-all border-2 border-border hover:border-foreground flex items-center gap-2 text-sm"
+                className="bg-white text-slate-900 font-bold px-8 py-3.5 rounded-full transition-all border-2 border-slate-200 hover:border-slate-900 hover:bg-slate-50 flex items-center gap-2 text-sm shadow-sm"
               >
                 Załaduj więcej
               </button>
             </div>
           )}
           {status === "LoadingMore" && (
-            <div className="flex justify-center mt-6">
-              <div className="w-6 h-6 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+            <div className="flex justify-center mt-8">
+              <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
             </div>
           )}
         </div>
