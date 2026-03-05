@@ -78,14 +78,14 @@ export default function AktualnosciSection() {
           </div>
         </div>
         
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 [&::-webkit-scrollbar]:hidden">
+        <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
           {categories.map((cat) => (
             <button
               key={cat.id}
               onClick={() => setActiveCategory(cat.id)}
-              className={`px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-all ${
+              className={`px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition-all ${
                 activeCategory === cat.id
-                  ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20 scale-105"
+                  ? "bg-primary text-primary-foreground shadow-md scale-105"
                   : "bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 hover:text-primary"
               }`}
             >

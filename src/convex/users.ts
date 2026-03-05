@@ -55,6 +55,24 @@ export const updateRole = mutation({
   },
 });
 
+export const update = mutation({
+  args: {
+    id: v.id("users"),
+    name: v.optional(v.string()),
+    email: v.optional(v.string()),
+    role: v.union(v.literal("admin"), v.literal("user"), v.literal("member")),
+  },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Unauthorized");
+    const user = await ctx.db.get(userId);
+    if (!user || user.role !== "admin") throw new Error("Unauthorized");
+    
+    const { id, ...updates } = args;
+    await ctx.db.patch(id, updates);
+  },
+});
+
 export const remove = mutation({
   args: { id: v.id("users") },
   handler: async (ctx, args) => {

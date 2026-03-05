@@ -27,11 +27,11 @@ const categoryTextColors: Record<string, string> = {
 };
 
 const categoryHoverBg: Record<string, string> = {
-  miasto: "group-hover:bg-blue-500 group-hover:text-white group-hover:border-blue-500",
-  rozrywka: "group-hover:bg-purple-500 group-hover:text-white group-hover:border-purple-500",
-  kultura: "group-hover:bg-amber-500 group-hover:text-white group-hover:border-amber-500",
-  biznes: "group-hover:bg-emerald-500 group-hover:text-white group-hover:border-emerald-500",
-  gastronomia: "group-hover:bg-orange-500 group-hover:text-white group-hover:border-orange-500",
+  miasto: "group-hover:border-blue-500 group-hover:text-blue-600",
+  rozrywka: "group-hover:border-purple-500 group-hover:text-purple-600",
+  kultura: "group-hover:border-amber-500 group-hover:text-amber-600",
+  biznes: "group-hover:border-emerald-500 group-hover:text-emerald-600",
+  gastronomia: "group-hover:border-orange-500 group-hover:text-orange-600",
 };
 
 interface ArticleCardProps {
@@ -102,14 +102,17 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
           </div>
         )}
         <div className="flex flex-col justify-center py-0.5 flex-1 min-w-0">
-          {article.isPatronage && (
-            <div className="mb-1.5">
-              <span className="text-[9px] font-bold text-amber-500 uppercase tracking-wider flex items-center gap-1 w-fit">
+          <div className="flex items-center gap-2 mb-1.5">
+            <span className={`text-[9px] font-bold px-2 py-0.5 rounded-md text-white ${categoryColors[article.category]} uppercase tracking-wider`}>
+              {categoryLabels[article.category] || article.category}
+            </span>
+            {article.isPatronage && (
+              <span className="text-[9px] font-bold text-amber-500 uppercase tracking-wider flex items-center gap-1">
                 <Star className="w-3 h-3 fill-current" />
                 Patronat
               </span>
-            </div>
-          )}
+            )}
+          </div>
           <h4 className={`font-bold text-sm text-slate-900 leading-snug line-clamp-2 transition-colors ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
             {article.title}
           </h4>
@@ -206,11 +209,11 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
               </div>
             </div>
             
-            <div className={`flex items-center gap-2 text-slate-900 transition-all duration-300 bg-slate-50 px-4 py-2 rounded-full border border-slate-100 ${categoryHoverBg[article.category] || "group-hover:bg-primary group-hover:text-white group-hover:border-primary"}`}>
-              <span className="text-xs font-bold uppercase tracking-wider group-hover:text-white transition-colors">
+            <div className={`flex items-center gap-2 text-slate-600 transition-all duration-300 bg-white px-4 py-2 rounded-full border border-slate-200 ${categoryHoverBg[article.category] || "group-hover:border-primary group-hover:text-primary"}`}>
+              <span className="text-xs font-bold uppercase tracking-wider transition-colors">
                 Czytaj
               </span>
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform group-hover:text-white" />
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </div>
           </div>
         </div>
