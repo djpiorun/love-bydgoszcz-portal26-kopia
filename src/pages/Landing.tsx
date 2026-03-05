@@ -8,6 +8,7 @@ import EventsSection from "@/components/landing/EventsSection";
 import MapSection from "@/components/landing/MapSection";
 import StatsBanner from "@/components/landing/StatsBanner";
 import SidebarWidgets from "@/components/landing/SidebarWidgets";
+import SEO from "@/components/SEO";
 import { Building2, Music, Palette, Briefcase, UtensilsCrossed } from "lucide-react";
 
 const categorySections = [
@@ -61,6 +62,10 @@ const categorySections = [
 export default function Landing() {
   return (
     <div className="min-h-screen bg-background">
+      <SEO 
+        title="Strona Główna" 
+        description="Love Bydgoszcz - Najlepszy portal informacyjny o Bydgoszczy. Wiadomości, wydarzenia, kultura i biznes."
+      />
       <Navbar />
       <HeroSection />
       <StoriesSection />

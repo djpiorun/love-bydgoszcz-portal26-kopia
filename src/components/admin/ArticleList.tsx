@@ -1,5 +1,6 @@
-import { Search, Filter, Edit, Trash2, Image as ImageIcon } from "lucide-react";
+import { Search, Filter, Edit, Trash2, Image as ImageIcon, ChevronLeft, ChevronRight } from "lucide-react";
 import { CATEGORIES } from "./ArticleForm";
+import { useState } from "react";
 
 export default function ArticleList({
   articles,
@@ -11,6 +12,12 @@ export default function ArticleList({
   handleEdit,
   handleDelete
 }: any) {
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
+  
+  const totalPages = Math.ceil((filteredArticles?.length || 0) / itemsPerPage);
+  const paginatedArticles = filteredArticles?.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+
   return (
     <>
       <div className="bg-card border border-border rounded-2xl p-4 mb-6 flex flex-col sm:flex-row gap-4">
@@ -64,14 +71,14 @@ export default function ArticleList({
                     <td className="p-4"><div className="h-8 bg-muted rounded animate-pulse w-20 ml-auto"></div></td>
                   </tr>
                 ))
-              ) : filteredArticles.length === 0 ? (
+              ) : paginatedArticles?.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="p-8 text-center text-muted-foreground">
                     Nie znaleziono artykułów spełniających kryteria.
                   </td>
                 </tr>
               ) : (
-                filteredArticles.map((article: any) => (
+                paginatedArticles?.map((article: any) => (
                   <tr key={article._id} className="border-b border-border hover:bg-muted/20 transition-colors group">
                     <td className="p-4">
                       <div className="flex items-center gap-3">
@@ -137,6 +144,30 @@ export default function ArticleList({
             </tbody>
           </table>
         </div>
+        
+        {totalPages > 1 && (
+          <div className="p-4 border-t border-border flex items-center justify-between bg-muted/20">
+            <span className="text-sm text-muted-foreground">
+              Strona {currentPage} z {totalPages}
+            </span>
+            <div className="flex gap-2">
+              <button
+                onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                disabled={currentPage === 1}
+                className="p-2 rounded-lg border border-border bg-background text-muted-foreground hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                disabled={currentPage === totalPages}
+                className="p-2 rounded-lg border border-border bg-background text-muted-foreground hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </>
   );

@@ -1,11 +1,12 @@
-import { useParams, useNavigate } from "react-router";
-import { useQuery } from "convex/react";
+import { useParams, Link, useNavigate } from "react-router";
+import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import SEO from "@/components/SEO";
 import { motion } from "framer-motion";
-import { Calendar, User, ArrowLeft, Tag, Star } from "lucide-react";
+import { Calendar, Clock, User, ArrowLeft, Share2, Heart, MessageSquare, BookmarkPlus, Star, Tag } from "lucide-react";
 
 const categoryColors: Record<string, string> = {
   miasto: "bg-blue-500",
@@ -36,14 +37,14 @@ export default function ArticlePage() {
   const navigate = useNavigate();
   const article = useQuery(api.articles.get, { id: id as Id<"articles"> });
 
-  if (article === undefined) {
+  if (!article) {
     return (
-      <div className="min-h-screen flex flex-col bg-background">
+      <div className="min-h-screen bg-background flex flex-col">
         <Navbar />
         <div className="flex-1 flex items-center justify-center">
-          <div className="animate-pulse flex flex-col items-center">
-            <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin mb-4"></div>
-            <p className="text-muted-foreground">Ładowanie artykułu...</p>
+          <div className="animate-pulse flex flex-col items-center gap-4">
+            <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+            <p className="text-muted-foreground font-medium">Ładowanie artykułu...</p>
           </div>
         </div>
         <Footer />
@@ -51,26 +52,16 @@ export default function ArticlePage() {
     );
   }
 
-  if (article === null) {
-    return (
-      <div className="min-h-screen flex flex-col bg-background">
-        <Navbar />
-        <div className="flex-1 flex items-center justify-center flex-col text-center px-4">
-          <h1 className="text-4xl font-black mb-4">Nie znaleziono artykułu</h1>
-          <p className="text-muted-foreground mb-8">Przepraszamy, ale artykuł, którego szukasz, nie istnieje lub został usunięty.</p>
-          <button onClick={() => navigate("/")} className="bg-primary text-primary-foreground px-6 py-3 rounded-full font-bold hover:bg-primary/90 transition-colors">
-            Wróć na stronę główną
-          </button>
-        </div>
-        <Footer />
-      </div>
-    );
-  }
-
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="min-h-screen bg-background flex flex-col">
+      <SEO 
+        title={article.title} 
+        description={article.excerpt} 
+        image={article.imageUrl}
+      />
       <Navbar />
       
+      {/* Patronage Top Banner */}
       {article.isPatronage && (
         <div className="w-full bg-gradient-to-r from-amber-500 to-orange-500 text-white py-2 mt-16 z-40 relative shadow-md">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-center gap-2 text-xs sm:text-sm font-black uppercase tracking-widest">

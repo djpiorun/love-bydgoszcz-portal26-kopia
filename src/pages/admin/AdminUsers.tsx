@@ -1,11 +1,14 @@
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { User, Mail } from "lucide-react";
+import { User, Mail, ChevronLeft, ChevronRight } from "lucide-react";
 import { toast } from "sonner";
+import { useState } from "react";
 
 export default function AdminUsers() {
   const users = useQuery(api.users.getAll);
   const updateRole = useMutation(api.users.updateRole);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
 
   const handleRoleChange = async (id: any, newRole: any) => {
     try {
@@ -15,6 +18,9 @@ export default function AdminUsers() {
       toast.error("Błąd podczas aktualizacji roli");
     }
   };
+
+  const totalPages = Math.ceil((users?.length || 0) / itemsPerPage);
+  const paginatedUsers = users?.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
   return (
     <div className="p-8">
@@ -42,14 +48,14 @@ export default function AdminUsers() {
                     <td className="p-4"><div className="h-8 bg-slate-100 rounded w-24 animate-pulse"></div></td>
                   </tr>
                 ))
-              ) : users.length === 0 ? (
+              ) : paginatedUsers?.length === 0 ? (
                 <tr>
                   <td colSpan={3} className="p-8 text-center text-slate-500">
                     Brak użytkowników.
                   </td>
                 </tr>
               ) : (
-                users.map((user) => (
+                paginatedUsers?.map((user) => (
                   <tr key={user._id} className="border-b border-slate-100 hover:bg-slate-50 transition-colors">
                     <td className="p-4">
                       <div className="flex items-center gap-3">
@@ -90,6 +96,30 @@ export default function AdminUsers() {
             </tbody>
           </table>
         </div>
+        
+        {totalPages > 1 && (
+          <div className="p-4 border-t border-slate-200 flex items-center justify-between bg-slate-50">
+            <span className="text-sm text-slate-500">
+              Strona {currentPage} z {totalPages}
+            </span>
+            <div className="flex gap-2">
+              <button
+                onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                disabled={currentPage === 1}
+                className="p-2 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                disabled={currentPage === totalPages}
+                className="p-2 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

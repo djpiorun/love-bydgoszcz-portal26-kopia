@@ -2,6 +2,7 @@ import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
 import { categoryValidator } from "./schema";
 import { paginationOptsValidator } from "convex/server";
+import { getAuthUserId } from "@convex-dev/auth/server";
 
 export const get = query({
   args: { id: v.id("articles") },
@@ -144,6 +145,10 @@ export const create = mutation({
     hideInReels: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Unauthorized");
+    const user = await ctx.db.get(userId);
+    if (!user || (user.role !== "admin" && user.role !== "member")) throw new Error("Unauthorized");
     return await ctx.db.insert("articles", args);
   },
 });
@@ -165,6 +170,10 @@ export const update = mutation({
     likes: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Unauthorized");
+    const user = await ctx.db.get(userId);
+    if (!user || (user.role !== "admin" && user.role !== "member")) throw new Error("Unauthorized");
     const { id, ...updates } = args;
     await ctx.db.patch(id, updates);
   },
@@ -173,6 +182,10 @@ export const update = mutation({
 export const remove = mutation({
   args: { id: v.id("articles") },
   handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Unauthorized");
+    const user = await ctx.db.get(userId);
+    if (!user || (user.role !== "admin" && user.role !== "member")) throw new Error("Unauthorized");
     await ctx.db.delete(args.id);
   },
 });

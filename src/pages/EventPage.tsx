@@ -1,11 +1,12 @@
-import { useParams, useNavigate } from "react-router";
+import { useParams, Link, useNavigate } from "react-router";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import SEO from "@/components/SEO";
 import { motion } from "framer-motion";
-import { Calendar, MapPin, ArrowLeft, Ticket, User } from "lucide-react";
+import { Calendar, MapPin, Clock, User, ArrowLeft, Share2, Heart, Ticket, Info } from "lucide-react";
 
 const categoryColors: Record<string, string> = {
   miasto: "bg-blue-500",
@@ -39,14 +40,14 @@ export default function EventPage() {
   const navigate = useNavigate();
   const event = useQuery(api.events.get, { id: id as Id<"events"> });
 
-  if (event === undefined) {
+  if (!event) {
     return (
-      <div className="min-h-screen flex flex-col bg-background">
+      <div className="min-h-screen bg-background flex flex-col">
         <Navbar />
         <div className="flex-1 flex items-center justify-center">
-          <div className="animate-pulse flex flex-col items-center">
-            <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin mb-4"></div>
-            <p className="text-muted-foreground">Ładowanie wydarzenia...</p>
+          <div className="animate-pulse flex flex-col items-center gap-4">
+            <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+            <p className="text-muted-foreground font-medium">Ładowanie wydarzenia...</p>
           </div>
         </div>
         <Footer />
@@ -54,28 +55,17 @@ export default function EventPage() {
     );
   }
 
-  if (event === null) {
-    return (
-      <div className="min-h-screen flex flex-col bg-background">
-        <Navbar />
-        <div className="flex-1 flex items-center justify-center flex-col text-center px-4">
-          <h1 className="text-4xl font-black mb-4">Nie znaleziono wydarzenia</h1>
-          <p className="text-muted-foreground mb-8">Przepraszamy, ale wydarzenie, którego szukasz, nie istnieje lub zostało usunięte.</p>
-          <button onClick={() => navigate("/")} className="bg-primary text-primary-foreground px-6 py-3 rounded-full font-bold hover:bg-primary/90 transition-colors">
-            Wróć na stronę główną
-          </button>
-        </div>
-        <Footer />
-      </div>
-    );
-  }
-
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="min-h-screen bg-background flex flex-col">
+      <SEO 
+        title={event.title} 
+        description={event.description} 
+        image={event.imageUrl}
+      />
       <Navbar />
-      
-      <main className="flex-1 pt-24 pb-16">
-        <article className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+
+      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+        <article className="max-w-5xl mx-auto">
           <button 
             onClick={() => navigate(-1)}
             className="flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground mb-8 transition-colors"

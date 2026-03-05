@@ -1,8 +1,11 @@
-import { Outlet, Link, useLocation } from "react-router";
+import { Outlet, Link, useLocation, Navigate } from "react-router";
 import { LayoutDashboard, FileText, Image as ImageIcon, Calendar, Settings, Users, MessageSquare, LogOut } from "lucide-react";
+import { useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api";
 
 export default function AdminLayout() {
   const location = useLocation();
+  const currentUser = useQuery(api.users.currentUser);
   
   const navItems = [
     { path: "/admin", icon: LayoutDashboard, label: "Pulpit", exact: true },
@@ -13,6 +16,14 @@ export default function AdminLayout() {
     { path: "/admin/uzytkownicy", icon: Users, label: "Użytkownicy", exact: false },
     { path: "/admin/ustawienia", icon: Settings, label: "Ustawienia", exact: false },
   ];
+
+  if (currentUser === undefined) {
+    return <div className="min-h-screen flex items-center justify-center bg-slate-50"><div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div></div>;
+  }
+
+  if (currentUser === null || (currentUser.role !== "admin" && currentUser.role !== "member")) {
+    return <Navigate to="/" replace />;
+  }
 
   return (
     <div className="min-h-screen bg-slate-50 flex">
