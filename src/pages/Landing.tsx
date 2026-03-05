@@ -9,6 +9,7 @@ import EventCard from "@/components/EventCard";
 import CategorySection from "@/components/CategorySection";
 import NewsletterSection from "@/components/NewsletterSection";
 import SocialWidget from "@/components/SocialWidget";
+import PatronageSlider from "@/components/PatronageSlider";
 import Footer from "@/components/Footer";
 import StoriesSection from "@/components/StoriesSection";
 import {
@@ -467,6 +468,7 @@ function SidebarWidgets() {
   return (
     <aside className="space-y-5 sticky top-24">
       <WeatherWidget />
+      <PatronageSlider />
       <NewsletterSection />
 
       {/* Latest Articles */}

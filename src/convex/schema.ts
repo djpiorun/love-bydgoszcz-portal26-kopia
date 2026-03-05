@@ -53,12 +53,14 @@ const schema = defineSchema(
       author: v.string(),
       publishedAt: v.number(),
       featured: v.optional(v.boolean()),
+      isPatronage: v.optional(v.boolean()),
       tags: v.optional(v.array(v.string())),
     })
       .index("by_category", ["category"])
       .index("by_featured", ["featured"])
       .index("by_publishedAt", ["publishedAt"])
       .index("by_author", ["author"])
+      .index("by_isPatronage", ["isPatronage"])
       .searchIndex("search_title", { searchField: "title" }),
 
     events: defineTable({

@@ -36,6 +36,7 @@ export default function AdminArticles() {
     author: "",
     publishedAt: new Date().toISOString().slice(0, 16),
     featured: false,
+    isPatronage: false,
     tags: "",
   });
 
@@ -59,6 +60,7 @@ export default function AdminArticles() {
       author: article.author,
       publishedAt: new Date(article.publishedAt).toISOString().slice(0, 16),
       featured: article.featured || false,
+      isPatronage: article.isPatronage || false,
       tags: article.tags ? article.tags.join(", ") : "",
     });
     setEditingId(article._id);
@@ -74,6 +76,7 @@ export default function AdminArticles() {
       author: "",
       publishedAt: new Date().toISOString().slice(0, 16),
       featured: false,
+      isPatronage: false,
       tags: "",
     });
     setEditingId("new");
@@ -125,6 +128,7 @@ export default function AdminArticles() {
       author: formData.author,
       publishedAt: new Date(formData.publishedAt).getTime(),
       featured: formData.featured,
+      isPatronage: formData.isPatronage,
       tags: formData.tags.split(",").map(t => t.trim()).filter(t => t),
     };
 
@@ -293,17 +297,33 @@ export default function AdminArticles() {
                 />
               </div>
 
-              <div className="md:col-span-2 flex items-center gap-3 p-4 bg-muted/30 rounded-xl border border-border">
-                <input
-                  type="checkbox"
-                  id="featured"
-                  checked={formData.featured}
-                  onChange={e => setFormData({...formData, featured: e.target.checked})}
-                  className="w-5 h-5 rounded border-border text-primary focus:ring-primary"
-                />
-                <div>
-                  <label htmlFor="featured" className="text-sm font-bold cursor-pointer block">Wyróżniony artykuł</label>
-                  <p className="text-xs text-muted-foreground">Wyróżnione artykuły pojawiają się w sekcji Hero na stronie głównej.</p>
+              <div className="md:col-span-2 flex flex-col sm:flex-row gap-4">
+                <div className="flex-1 flex items-center gap-3 p-4 bg-muted/30 rounded-xl border border-border">
+                  <input
+                    type="checkbox"
+                    id="featured"
+                    checked={formData.featured}
+                    onChange={e => setFormData({...formData, featured: e.target.checked})}
+                    className="w-5 h-5 rounded border-border text-primary focus:ring-primary"
+                  />
+                  <div>
+                    <label htmlFor="featured" className="text-sm font-bold cursor-pointer block">Wyróżniony artykuł</label>
+                    <p className="text-xs text-muted-foreground">Wyróżnione artykuły pojawiają się w sekcji Hero na stronie głównej.</p>
+                  </div>
+                </div>
+
+                <div className="flex-1 flex items-center gap-3 p-4 bg-amber-500/10 rounded-xl border border-amber-500/20">
+                  <input
+                    type="checkbox"
+                    id="isPatronage"
+                    checked={formData.isPatronage}
+                    onChange={e => setFormData({...formData, isPatronage: e.target.checked})}
+                    className="w-5 h-5 rounded border-amber-500 text-amber-600 focus:ring-amber-500"
+                  />
+                  <div>
+                    <label htmlFor="isPatronage" className="text-sm font-bold cursor-pointer block text-amber-900 dark:text-amber-500">Patronat Redakcji</label>
+                    <p className="text-xs text-amber-700/70 dark:text-amber-500/70">Artykuł zostanie oznaczony jako patronat i pojawi się w specjalnym sliderze.</p>
+                  </div>
                 </div>
               </div>
             </div>
@@ -414,11 +434,18 @@ export default function AdminArticles() {
                             {new Date(article.publishedAt).toLocaleDateString('pl-PL')}
                           </td>
                           <td className="p-4">
-                            {article.featured && (
-                              <span className="inline-flex items-center px-2 py-1 rounded-md text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
-                                WYRÓŻNIONY
-                              </span>
-                            )}
+                            <div className="flex flex-col gap-1">
+                              {article.featured && (
+                                <span className="inline-flex items-center px-2 py-1 rounded-md text-[10px] font-bold bg-blue-100 text-blue-800 border border-blue-200 w-fit">
+                                  WYRÓŻNIONY
+                                </span>
+                              )}
+                              {article.isPatronage && (
+                                <span className="inline-flex items-center px-2 py-1 rounded-md text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200 w-fit">
+                                  PATRONAT
+                                </span>
+                              )}
+                            </div>
                           </td>
                           <td className="p-4 text-right">
                             <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">

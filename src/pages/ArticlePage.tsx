@@ -5,7 +5,7 @@ import { Id } from "@/convex/_generated/dataModel";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { motion } from "framer-motion";
-import { Calendar, User, ArrowLeft, Tag } from "lucide-react";
+import { Calendar, User, ArrowLeft, Tag, Star } from "lucide-react";
 
 const categoryColors: Record<string, string> = {
   miasto: "bg-blue-500",
@@ -85,7 +85,13 @@ export default function ArticlePage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
           >
-            <div className="flex items-center gap-3 mb-6">
+            <div className="flex flex-wrap items-center gap-3 mb-6">
+              {article.isPatronage && (
+                <span className="flex items-center gap-1.5 text-xs font-black px-3 py-1 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-white uppercase tracking-wider shadow-md shadow-amber-500/20">
+                  <Star className="w-3.5 h-3.5 fill-current" />
+                  Patronat Redakcji
+                </span>
+              )}
               <span className={`text-xs font-bold px-3 py-1 rounded-full text-white ${categoryColors[article.category]} uppercase tracking-wider`}>
                 {categoryLabels[article.category]}
               </span>

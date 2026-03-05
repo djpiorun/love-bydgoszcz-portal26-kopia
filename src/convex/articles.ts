@@ -64,6 +64,17 @@ export const getLatest = query({
   },
 });
 
+export const getPatronages = query({
+  args: { limit: v.optional(v.number()) },
+  handler: async (ctx, args) => {
+    return await ctx.db
+      .query("articles")
+      .withIndex("by_isPatronage", (q) => q.eq("isPatronage", true))
+      .order("desc")
+      .take(args.limit ?? 5);
+  },
+});
+
 export const listPaginated = query({
   args: {
     category: v.optional(categoryValidator),
@@ -116,6 +127,7 @@ export const create = mutation({
     author: v.string(),
     publishedAt: v.number(),
     featured: v.optional(v.boolean()),
+    isPatronage: v.optional(v.boolean()),
     tags: v.optional(v.array(v.string())),
   },
   handler: async (ctx, args) => {
@@ -134,6 +146,7 @@ export const update = mutation({
     author: v.optional(v.string()),
     publishedAt: v.optional(v.number()),
     featured: v.optional(v.boolean()),
+    isPatronage: v.optional(v.boolean()),
     tags: v.optional(v.array(v.string())),
   },
   handler: async (ctx, args) => {
@@ -182,6 +195,7 @@ export const seed = mutation({
         author: "Redakcja Love Bydgoszcz",
         publishedAt: now - day,
         featured: true,
+        isPatronage: true,
         tags: ["smart city", "technologia", "inwestycje"],
       },
       {
@@ -193,6 +207,7 @@ export const seed = mutation({
         author: "Kultura Bydgoszcz",
         publishedAt: now - 2 * day,
         featured: true,
+        isPatronage: true,
         tags: ["festiwal", "muzyka", "lato"],
       },
       {
