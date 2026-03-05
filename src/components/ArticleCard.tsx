@@ -147,8 +147,8 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
             style={{ background: 'linear-gradient(to top, rgba(255,255,255,1) 0%, rgba(255,255,255,0.98) 22%, rgba(255,255,255,0.6) 45%, rgba(255,255,255,0) 65%)' }}
           />
 
-          {/* Title positioned higher, right where gradient ends */}
-          <div className="absolute bottom-16 left-0 right-0 px-5 z-20">
+          {/* Title positioned at gradient end - bottom of image */}
+          <div className="absolute bottom-4 left-0 right-0 px-5 z-20">
             <h3 className={`font-extrabold text-xl sm:text-2xl text-slate-900 leading-tight transition-colors line-clamp-3 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
               {article.title}
             </h3>
@@ -157,8 +157,8 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
 
         {/* Content Section - negative margin to pull content up, overlapping with image bottom */}
         <div className="px-5 pb-4 pt-0 flex flex-col flex-1 bg-white" style={{ marginTop: '-4px' }}>
-          {/* Excerpt - 450 chars, more lines */}
-          <p className="text-slate-600 text-sm mb-4 leading-relaxed" style={{ display: '-webkit-box', WebkitLineClamp: 12, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+          {/* Excerpt - 450 chars */}
+          <p className="text-slate-600 text-sm mb-4 leading-relaxed">
             {article.excerpt.length > 450 ? article.excerpt.substring(0, 450) + '...' : article.excerpt}
           </p>
           
