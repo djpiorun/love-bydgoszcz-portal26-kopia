@@ -184,6 +184,11 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
         {/* Content Section */}
         <div className="px-5 pb-4 pt-4 flex flex-col flex-1 bg-white relative">
           {/* Title moved to content section for solid white background */}
+          {article.personName && (
+            <span className="text-xs font-black text-rose-500 uppercase tracking-wider mb-1 block">
+              {article.personName}
+            </span>
+          )}
           <h3 className={`font-extrabold text-xl sm:text-2xl text-slate-900 leading-tight mb-2 transition-colors line-clamp-2 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
             {article.title}
           </h3>
@@ -234,7 +239,7 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
   // Featured card (Magazine Style)
   return (
     <motion.article
-      onClick={() => navigate(`/${article._id}`)}
+      onClick={() => navigate(`/${article.slug || article._id}`)}
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: index * 0.1 }}
@@ -311,6 +316,11 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
               {article.author}
             </span>
           </div>
+          {article.personName && (
+            <span className="text-[10px] font-black text-rose-500 uppercase tracking-wider mb-1 block">
+              {article.personName}
+            </span>
+          )}
           <h3 className={`font-bold text-base leading-tight mb-2 transition-colors line-clamp-2 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
             {article.title}
           </h3>
