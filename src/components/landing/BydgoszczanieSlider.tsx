@@ -1,7 +1,7 @@
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { motion, AnimatePresence } from "framer-motion";
-import { Users, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { Users, ArrowRight, ChevronLeft, ChevronRight, User } from "lucide-react";
 import { useNavigate } from "react-router";
 import { useState, useEffect } from "react";
 
@@ -71,10 +71,10 @@ export default function BydgoszczanieSlider() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
               transition={{ duration: 0.5, ease: "easeOut" }}
-              className="bg-white rounded-[2.5rem] border border-rose-100 shadow-xl shadow-rose-900/5 overflow-hidden flex flex-col md:flex-row cursor-pointer group"
+              className="bg-white rounded-[2.5rem] border border-rose-100 shadow-xl shadow-rose-900/5 overflow-hidden flex flex-col md:flex-row cursor-pointer group p-3 sm:p-4"
               onClick={() => navigate(`/${currentArticle._id}`)}
             >
-              <div className="md:w-2/5 relative h-72 md:h-auto overflow-hidden shrink-0">
+              <div className="md:w-2/5 relative h-72 md:h-auto overflow-hidden shrink-0 rounded-3xl">
                 {currentArticle.imageUrl ? (
                   <img src={currentArticle.imageUrl} alt={currentArticle.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
                 ) : (
@@ -85,9 +85,12 @@ export default function BydgoszczanieSlider() {
                 {/* Mobile overlay text */}
                 <div className="absolute bottom-0 left-0 right-0 p-6 md:hidden">
                   {currentArticle.personName && (
-                    <span className="inline-block text-rose-400 font-black text-lg mb-1 tracking-tight drop-shadow-md">
-                      {currentArticle.personName}
-                    </span>
+                    <div className="mb-3 transform -rotate-2 origin-left inline-block">
+                      <span className="inline-flex items-center gap-1.5 bg-gradient-to-r from-rose-500 to-pink-600 text-white px-3 py-1 rounded-lg font-black text-sm tracking-tight shadow-lg">
+                        <User className="w-3.5 h-3.5" />
+                        <span className="italic">{currentArticle.personName}</span>
+                      </span>
+                    </div>
                   )}
                   <h3 className="text-2xl font-extrabold text-white leading-tight drop-shadow-md">
                     {currentArticle.title}
@@ -95,26 +98,27 @@ export default function BydgoszczanieSlider() {
                 </div>
               </div>
               
-              <div className="p-8 md:p-12 flex flex-col justify-center flex-1 relative hidden md:flex bg-white rounded-r-[2.5rem]">
+              <div className="p-6 md:p-10 flex flex-col justify-center flex-1 relative hidden md:flex bg-white rounded-3xl">
                 <div className="absolute top-0 right-0 w-64 h-64 bg-rose-50 rounded-full blur-3xl -mr-32 -mt-32 opacity-50 pointer-events-none" />
                 
                 {currentArticle.personName && (
-                  <div className="mb-4">
-                    <span className="inline-block bg-gradient-to-r from-rose-100 to-pink-100 text-rose-700 px-4 py-1.5 rounded-xl font-black text-xl tracking-tight border border-rose-200 shadow-sm">
-                      {currentArticle.personName}
+                  <div className="mb-6 transform -rotate-2 origin-left inline-block">
+                    <span className="inline-flex items-center gap-2 bg-gradient-to-r from-rose-500 to-pink-600 text-white px-5 py-2 rounded-xl font-black text-xl tracking-tight shadow-lg shadow-rose-500/30">
+                      <User className="w-5 h-5" />
+                      <span className="italic">{currentArticle.personName}</span>
                     </span>
                   </div>
                 )}
                 <h3 className="text-3xl lg:text-4xl font-extrabold text-slate-900 mb-4 leading-tight group-hover:text-rose-600 transition-colors">
                   {currentArticle.title}
                 </h3>
-                <p className="text-slate-600 text-lg mb-8 line-clamp-5 leading-relaxed">
+                <p className="text-slate-600 text-lg mb-8 line-clamp-6 leading-relaxed">
                   {currentArticle.excerpt}
                 </p>
                 
-                <div className="mt-auto flex items-center gap-3 text-rose-600 font-bold uppercase tracking-wider text-sm">
-                  Czytaj historię <ArrowRight className="w-5 h-5 group-hover:translate-x-2 transition-transform" />
-                </div>
+                <button className="mt-auto inline-flex items-center justify-center gap-3 bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white px-6 py-3 rounded-2xl font-bold uppercase tracking-wider text-sm transition-all duration-300 group/btn shadow-sm hover:shadow-xl hover:-translate-y-1 w-fit">
+                  Poznaj historię <ArrowRight className="w-5 h-5 group-hover/btn:translate-x-2 transition-transform" />
+                </button>
               </div>
             </motion.div>
           </AnimatePresence>

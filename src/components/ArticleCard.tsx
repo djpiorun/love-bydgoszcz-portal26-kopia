@@ -47,6 +47,15 @@ const categoryGroupHoverBg: Record<string, string> = {
   bydgoszczanie: "group-hover:bg-rose-500 group-hover:text-white",
 };
 
+const categoryBorderColors: Record<string, string> = {
+  miasto: "border-blue-500 text-blue-600",
+  rozrywka: "border-purple-500 text-purple-600",
+  kultura: "border-amber-500 text-amber-600",
+  biznes: "border-emerald-500 text-emerald-600",
+  gastronomia: "border-orange-500 text-orange-600",
+  bydgoszczanie: "border-rose-500 text-rose-600",
+};
+
 interface ArticleCardProps {
   article: {
     _id: string;
@@ -126,7 +135,7 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
             {article.title}
           </h4>
           <div className="flex items-center gap-2 flex-wrap mt-auto">
-            <span className={`text-[9px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider shadow-sm transition-colors duration-300 bg-slate-200 text-slate-600 ${categoryGroupHoverBg[article.category] || "group-hover:bg-primary group-hover:text-white"}`}>
+            <span className={`text-[9px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider transition-colors duration-300 border bg-transparent ${categoryBorderColors[article.category] || "border-slate-400 text-slate-600"} ${categoryGroupHoverBg[article.category] || "group-hover:bg-slate-600 group-hover:text-white"}`}>
               {categoryLabels[article.category] || article.category}
             </span>
             <span className="text-[10px] text-slate-500 font-medium flex items-center gap-1">

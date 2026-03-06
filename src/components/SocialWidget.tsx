@@ -17,7 +17,7 @@ export default function SocialWidget() {
           </div>
           <span className="font-bold text-xs">Facebook</span>
         </div>
-        <span className="text-[10px] font-bold bg-white/20 px-2 py-0.5 rounded-md">45.5k</span>
+        <span className="text-[10px] font-bold bg-white/20 px-2 py-0.5 rounded-md">45.5k polubień</span>
       </a>
       
       <a href="#" className="w-full flex items-center justify-between bg-gradient-to-r from-[#833AB4] via-[#FD1D1D] to-[#F56040] text-white p-1.5 px-3 rounded-xl hover:opacity-90 transition-all hover:-translate-y-0.5 shadow-sm hover:shadow-md group">
@@ -27,7 +27,7 @@ export default function SocialWidget() {
           </div>
           <span className="font-bold text-xs">Instagram</span>
         </div>
-        <span className="text-[10px] font-bold bg-white/20 px-2 py-0.5 rounded-md">7.5k</span>
+        <span className="text-[10px] font-bold bg-white/20 px-2 py-0.5 rounded-md">7.5k obserwujących</span>
       </a>
       
       <div className="flex items-center justify-center gap-2 mt-1">

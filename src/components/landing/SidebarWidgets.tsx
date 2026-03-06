@@ -20,12 +20,12 @@ export default function SidebarWidgets() {
       
       {/* Polecane działy */}
       <div>
-        <div className="relative mb-5 ml-2">
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-slate-800 text-white rounded-xl shadow-md relative z-10">
-            <Sparkles className="w-4 h-4 text-amber-400" />
-            <h3 className="text-xs font-black uppercase tracking-wider">Polecane działy</h3>
+        <div className="relative mb-6 ml-4">
+          <div className="inline-flex items-center gap-3 px-5 py-2.5 bg-gradient-to-r from-slate-900 to-slate-800 text-white rounded-2xl rounded-bl-none shadow-xl shadow-slate-900/20">
+            <Sparkles className="w-4 h-4 text-amber-400 animate-pulse" />
+            <h3 className="text-xs font-black uppercase tracking-widest">Polecane działy</h3>
           </div>
-          <div className="absolute -bottom-1.5 left-6 w-4 h-4 bg-slate-800 transform rotate-45 rounded-sm z-0"></div>
+          <div className="absolute -bottom-3 left-0 w-5 h-5 bg-slate-900" style={{ clipPath: 'polygon(0 0, 100% 0, 0 100%)' }}></div>
         </div>
         
         <div className="flex flex-col gap-3">
@@ -76,12 +76,12 @@ export default function SidebarWidgets() {
 
       {/* Polecane publikacje */}
       <div>
-        <div className="relative mb-5 ml-2">
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-slate-800 text-white rounded-xl shadow-md relative z-10">
-            <Star className="w-4 h-4 text-amber-400 fill-current" />
-            <h3 className="text-xs font-black uppercase tracking-wider">Polecane publikacje</h3>
+        <div className="relative mb-6 ml-4">
+          <div className="inline-flex items-center gap-3 px-5 py-2.5 bg-gradient-to-r from-slate-900 to-slate-800 text-white rounded-2xl rounded-bl-none shadow-xl shadow-slate-900/20">
+            <Star className="w-4 h-4 text-amber-400 fill-current animate-pulse" />
+            <h3 className="text-xs font-black uppercase tracking-widest">Polecane publikacje</h3>
           </div>
-          <div className="absolute -bottom-1.5 left-6 w-4 h-4 bg-slate-800 transform rotate-45 rounded-sm z-0"></div>
+          <div className="absolute -bottom-3 left-0 w-5 h-5 bg-slate-900" style={{ clipPath: 'polygon(0 0, 100% 0, 0 100%)' }}></div>
         </div>
         <div className="flex flex-col gap-3">
           {!featured
