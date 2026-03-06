@@ -8,7 +8,7 @@ import { useNavigate } from "react-router";
 interface CategorySectionProps {
   id: string;
   title: string;
-  category: "miasto" | "rozrywka" | "kultura" | "biznes" | "gastronomia";
+  category: "miasto" | "rozrywka" | "kultura" | "biznes" | "gastronomia" | "bydgoszczanie";
   description: string;
   icon: React.ReactNode;
   accentColor: string;

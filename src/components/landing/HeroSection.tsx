@@ -86,7 +86,7 @@ function HeroCardStack() {
             className="absolute w-[85%] h-[360px] rounded-[2rem] overflow-hidden shadow-[0_20px_50px_-12px_rgba(0,0,0,0.5)] bg-card cursor-pointer origin-bottom"
             onClick={(e) => {
               if (isFront) {
-                window.location.href = `/artykul/${article.slug || article._id}`;
+                window.location.href = `/${(article as any).slug || article._id}`;
               } else {
                 setOrder((prev) => {
                   const newOrder = [...prev];

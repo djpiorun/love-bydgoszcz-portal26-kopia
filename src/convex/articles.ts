@@ -143,6 +143,7 @@ export const create = mutation({
     isPatronage: v.optional(v.boolean()),
     tags: v.optional(v.array(v.string())),
     hideInReels: v.optional(v.boolean()),
+    personName: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
@@ -168,6 +169,7 @@ export const update = mutation({
     tags: v.optional(v.array(v.string())),
     hideInReels: v.optional(v.boolean()),
     likes: v.optional(v.number()),
+    personName: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
@@ -225,6 +227,18 @@ export const seed = mutation({
     const day = 86400000;
 
     const articles = [
+      {
+        title: "Kompozytor, który uratował Filharmonię",
+        excerpt: "Poznaj historię bydgoskiego kompozytora, którego twórczość przyciągnęła tłumy do lokalnej filharmonii i odmieniła jej losy.",
+        content: "Pawbeats, a właściwie Marcin Pawłowski, to bydgoski kompozytor i producent muzyczny, który swoimi innowacyjnymi projektami łączącymi muzykę klasyczną z rozrywkową, przyciągnął nową publiczność do Filharmonii Pomorskiej.",
+        category: "bydgoszczanie" as const,
+        imageUrl: "https://images.unsplash.com/photo-1516280440502-65f536af1200?w=800&q=80",
+        author: "Redakcja Love Bydgoszcz",
+        publishedAt: now - 12 * 3600000,
+        featured: true,
+        tags: ["muzyka", "wywiad", "sylwetki"],
+        personName: "Pawbeats",
+      },
       {
         title: "Bydgoszcz w czołówce polskich miast smart city",
         excerpt: "Miasto inwestuje w nowoczesne technologie zarządzania ruchem i infrastrukturą miejską.",

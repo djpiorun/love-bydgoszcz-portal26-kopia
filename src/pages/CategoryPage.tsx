@@ -5,7 +5,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ArticleCard from "@/components/ArticleCard";
 import { motion } from "framer-motion";
-import { Building2, Music, Palette, Briefcase, UtensilsCrossed, Sparkles } from "lucide-react";
+import { Building2, Music, Palette, Briefcase, UtensilsCrossed, Sparkles, Users } from "lucide-react";
 
 const categoryConfig = {
   miasto: {
@@ -81,6 +81,21 @@ const categoryConfig = {
       border: "border-orange-100",
       badge: "bg-orange-100 text-orange-700 border-orange-200",
       pattern: "radial-gradient(#f97316 1px, transparent 1px)"
+    }
+  },
+  bydgoszczanie: {
+    title: "Bydgoszczanie",
+    description: "Poznaj niezwykłych ludzi z naszego miasta. Sylwetki, wywiady i historie mieszkańców Bydgoszczy.",
+    icon: Users,
+    theme: {
+      primary: "text-rose-600",
+      bg: "bg-rose-50/50",
+      accent: "bg-rose-600",
+      gradient: "from-rose-600 to-pink-500",
+      lightBg: "bg-slate-50",
+      border: "border-rose-100",
+      badge: "bg-rose-100 text-rose-700 border-rose-200",
+      pattern: "radial-gradient(#e11d48 1px, transparent 1px)"
     }
   }
 };

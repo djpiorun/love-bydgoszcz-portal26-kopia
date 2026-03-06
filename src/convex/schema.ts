@@ -21,6 +21,7 @@ export const CATEGORIES = {
   KULTURA: "kultura",
   BIZNES: "biznes",
   GASTRONOMIA: "gastronomia",
+  BYDGOSZCZANIE: "bydgoszczanie",
 } as const;
 
 export const categoryValidator = v.union(
@@ -29,6 +30,7 @@ export const categoryValidator = v.union(
   v.literal(CATEGORIES.KULTURA),
   v.literal(CATEGORIES.BIZNES),
   v.literal(CATEGORIES.GASTRONOMIA),
+  v.literal(CATEGORIES.BYDGOSZCZANIE),
 );
 
 const schema = defineSchema(
@@ -57,6 +59,7 @@ const schema = defineSchema(
       tags: v.optional(v.array(v.string())),
       hideInReels: v.optional(v.boolean()),
       likes: v.optional(v.number()),
+      personName: v.optional(v.string()),
     })
       .index("by_category", ["category"])
       .index("by_featured", ["featured"])

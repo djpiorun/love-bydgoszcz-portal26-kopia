@@ -8,8 +8,9 @@ import EventsSection from "@/components/landing/EventsSection";
 import MapSection from "@/components/landing/MapSection";
 import StatsBanner from "@/components/landing/StatsBanner";
 import SidebarWidgets from "@/components/landing/SidebarWidgets";
+import BydgoszczanieSlider from "@/components/landing/BydgoszczanieSlider";
 import SEO from "@/components/SEO";
-import { Building2, Music, Palette, Briefcase, UtensilsCrossed } from "lucide-react";
+import { Building2, Music, Palette, Briefcase, UtensilsCrossed, Users } from "lucide-react";
 
 const categorySections = [
   {
@@ -57,6 +58,15 @@ const categorySections = [
     accentColor: "bg-orange-100",
     bgColor: "",
   },
+  {
+    id: "bydgoszczanie",
+    title: "Bydgoszczanie",
+    category: "bydgoszczanie" as const,
+    description: "Poznaj niezwykłych ludzi z naszego miasta",
+    icon: <Users className="w-5 h-5 text-rose-600" />,
+    accentColor: "bg-rose-100",
+    bgColor: "bg-muted/30",
+  },
 ];
 
 export default function Landing() {
@@ -83,6 +93,9 @@ export default function Landing() {
       </div>
 
       <StatsBanner />
+      
+      <BydgoszczanieSlider />
+
       <EventsSection />
       <MapSection />
 

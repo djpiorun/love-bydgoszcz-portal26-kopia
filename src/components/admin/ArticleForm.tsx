@@ -7,6 +7,7 @@ export const CATEGORIES = [
   { value: "kultura", label: "Kultura" },
   { value: "biznes", label: "Biznes" },
   { value: "gastronomia", label: "Gastronomia" },
+  { value: "bydgoszczanie", label: "Bydgoszczanie" },
 ];
 
 export default function ArticleForm({
@@ -90,6 +91,19 @@ export default function ArticleForm({
             ))}
           </select>
         </div>
+
+        {formData.category === "bydgoszczanie" && (
+          <div className="md:col-span-2">
+            <label className="block text-sm font-semibold mb-2">Imię i nazwisko / Pseudonim osoby (tylko dla Bydgoszczanie)</label>
+            <input
+              type="text"
+              value={formData.personName || ""}
+              onChange={e => setFormData({...formData, personName: e.target.value})}
+              className="w-full px-4 py-2 rounded-xl border border-border bg-background focus:ring-2 focus:ring-primary/20 outline-none"
+              placeholder="np. Pawbeats"
+            />
+          </div>
+        )}
 
         <div>
           <label className="block text-sm font-semibold mb-2">Autor</label>

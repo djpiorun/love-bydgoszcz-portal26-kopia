@@ -8,6 +8,7 @@ const categoryLabels: Record<string, string> = {
   kultura: "Kultura",
   biznes: "Biznes",
   gastronomia: "Gastronomia",
+  bydgoszczanie: "Bydgoszczanie",
 };
 
 const categoryColors: Record<string, string> = {
@@ -16,6 +17,7 @@ const categoryColors: Record<string, string> = {
   kultura: "bg-amber-500",
   biznes: "bg-emerald-500",
   gastronomia: "bg-orange-500",
+  bydgoszczanie: "bg-rose-500",
 };
 
 const categoryTextColors: Record<string, string> = {
@@ -24,6 +26,7 @@ const categoryTextColors: Record<string, string> = {
   kultura: "group-hover:text-amber-500",
   biznes: "group-hover:text-emerald-500",
   gastronomia: "group-hover:text-orange-500",
+  bydgoszczanie: "group-hover:text-rose-500",
 };
 
 const categoryHoverBg: Record<string, string> = {
@@ -32,6 +35,7 @@ const categoryHoverBg: Record<string, string> = {
   kultura: "group-hover:border-amber-500 group-hover:text-amber-600",
   biznes: "group-hover:border-emerald-500 group-hover:text-emerald-600",
   gastronomia: "group-hover:border-orange-500 group-hover:text-orange-600",
+  bydgoszczanie: "group-hover:border-rose-500 group-hover:text-rose-600",
 };
 
 interface ArticleCardProps {
@@ -45,6 +49,8 @@ interface ArticleCardProps {
     publishedAt: number;
     tags?: string[];
     isPatronage?: boolean;
+    slug?: string;
+    personName?: string;
   };
   featured?: boolean;
   index?: number;
@@ -86,11 +92,11 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
   if (compact) {
     return (
       <motion.article
-        onClick={() => navigate(`/${article._id}`)}
+        onClick={() => navigate(`/${article.slug || article._id}`)}
         initial={{ opacity: 0, x: -10 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.3, delay: index * 0.06 }}
-        className="group flex gap-4 p-3 rounded-2xl hover:bg-white hover:shadow-md border border-transparent hover:border-slate-100 transition-all cursor-pointer bg-slate-50/50"
+        className="group flex gap-4 p-3 rounded-2xl hover:bg-white hover:shadow-md border border-transparent hover:border-slate-200 transition-all cursor-pointer bg-slate-50/50"
       >
         {article.imageUrl && (
           <div className="w-20 h-20 rounded-xl overflow-hidden shrink-0 shadow-sm">
@@ -102,11 +108,16 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
           </div>
         )}
         <div className="flex flex-col justify-center py-0.5 flex-1 min-w-0">
+          {article.personName && (
+            <span className="text-[10px] font-black text-rose-500 uppercase tracking-wider mb-0.5">
+              {article.personName}
+            </span>
+          )}
           <h4 className={`font-bold text-sm text-slate-900 leading-snug line-clamp-2 mb-2 transition-colors ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
             {article.title}
           </h4>
           <div className="flex items-center gap-2 flex-wrap mt-auto">
-            <span className={`text-[9px] font-bold px-2 py-0.5 rounded-md text-white ${categoryColors[article.category]} uppercase tracking-wider`}>
+            <span className={`text-[9px] font-bold px-2 py-0.5 rounded-md text-white ${categoryColors[article.category]} uppercase tracking-wider shadow-sm hover:opacity-90 transition-opacity`}>
               {categoryLabels[article.category] || article.category}
             </span>
             <span className="text-[10px] text-slate-500 font-medium flex items-center gap-1">
@@ -128,7 +139,7 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
   if (list) {
     return (
       <motion.article
-        onClick={() => navigate(`/${article._id}`)}
+        onClick={() => navigate(`/${article.slug || article._id}`)}
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: index * 0.1 }}
