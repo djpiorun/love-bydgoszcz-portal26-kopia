@@ -184,6 +184,20 @@ export default function CategoryPage() {
             <h3 className="text-2xl font-bold mb-2">Brak artykułów</h3>
             <p className="text-muted-foreground">W tej kategorii nie ma jeszcze żadnych wpisów.</p>
           </motion.div>
+        ) : slug === 'bydgoszczanie' ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {articles.map((article, i) => (
+              <motion.div
+                key={article._id}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: i * 0.1 }}
+                className={`h-full ${i % 5 === 0 ? 'md:col-span-2 lg:col-span-2' : ''}`}
+              >
+                <ArticleCard article={article} index={i} large={i % 5 === 0} />
+              </motion.div>
+            ))}
+          </div>
         ) : (
           <div className="flex flex-col gap-8">
             {articles.map((article, i) => (

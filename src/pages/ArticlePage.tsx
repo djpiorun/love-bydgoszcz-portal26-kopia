@@ -14,6 +14,7 @@ const categoryColors: Record<string, string> = {
   kultura: "bg-amber-500",
   biznes: "bg-emerald-500",
   gastronomia: "bg-orange-500",
+  bydgoszczanie: "bg-rose-500",
 };
 
 const categoryLabels: Record<string, string> = {
@@ -22,6 +23,7 @@ const categoryLabels: Record<string, string> = {
   kultura: "Kultura",
   biznes: "Biznes",
   gastronomia: "Gastronomia",
+  bydgoszczanie: "Bydgoszczanie",
 };
 
 function formatDate(ts: number) {
@@ -104,6 +106,9 @@ export default function ArticlePage() {
             </div>
 
             <h1 className="text-4xl sm:text-5xl md:text-6xl font-black leading-tight mb-6 text-foreground">
+              {article.category === 'bydgoszczanie' && article.personName && (
+                <span className="block text-rose-600 text-2xl sm:text-3xl mb-2 uppercase tracking-widest">{article.personName}</span>
+              )}
               {article.title}
             </h1>
 
