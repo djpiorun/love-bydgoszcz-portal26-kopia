@@ -20,13 +20,16 @@ export default function SidebarWidgets() {
       
       {/* Polecane działy */}
       <div>
-        <div className="inline-flex items-center gap-2 px-4 py-2 bg-slate-100 rounded-full mb-4 shadow-sm border border-slate-200/60">
-          <Sparkles className="w-4 h-4 text-primary" />
-          <h3 className="text-xs font-black text-slate-800 uppercase tracking-wider">Polecane działy</h3>
+        <div className="relative mb-5 ml-2">
+          <div className="inline-flex items-center gap-2 px-4 py-2 bg-slate-800 text-white rounded-xl shadow-md relative z-10">
+            <Sparkles className="w-4 h-4 text-amber-400" />
+            <h3 className="text-xs font-black uppercase tracking-wider">Polecane działy</h3>
+          </div>
+          <div className="absolute -bottom-1.5 left-6 w-4 h-4 bg-slate-800 transform rotate-45 rounded-sm z-0"></div>
         </div>
         
         <div className="flex flex-col gap-3">
-          <button onClick={() => navigate('/miasto')} className="w-full group flex items-center gap-4 p-3 rounded-2xl bg-white border border-slate-100 shadow-sm hover:shadow-md hover:border-blue-400 hover:bg-blue-50/30 transition-all duration-300">
+          <button onClick={() => navigate('/miasto')} className="w-full group flex items-center gap-4 p-3 rounded-2xl bg-white border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-blue-400 hover:bg-blue-50/30 transition-all duration-300">
             <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center text-blue-500 group-hover:scale-110 group-hover:bg-blue-500 group-hover:text-white transition-all duration-300">
               <Activity className="w-5 h-5" />
             </div>
@@ -39,7 +42,7 @@ export default function SidebarWidgets() {
             </div>
           </button>
 
-          <button onClick={() => navigate('/rozrywka')} className="w-full group flex items-center gap-4 p-3 rounded-2xl bg-white border border-slate-100 shadow-sm hover:shadow-md hover:border-purple-400 hover:bg-purple-50/30 transition-all duration-300">
+          <button onClick={() => navigate('/rozrywka')} className="w-full group flex items-center gap-4 p-3 rounded-2xl bg-white border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-purple-400 hover:bg-purple-50/30 transition-all duration-300">
             <div className="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center text-purple-500 group-hover:scale-110 group-hover:bg-purple-500 group-hover:text-white transition-all duration-300">
               <Music className="w-5 h-5" />
             </div>
@@ -52,7 +55,7 @@ export default function SidebarWidgets() {
             </div>
           </button>
 
-          <button onClick={() => navigate('/gastronomia')} className="w-full group flex items-center gap-4 p-3 rounded-2xl bg-white border border-slate-100 shadow-sm hover:shadow-md hover:border-orange-400 hover:bg-orange-50/30 transition-all duration-300">
+          <button onClick={() => navigate('/gastronomia')} className="w-full group flex items-center gap-4 p-3 rounded-2xl bg-white border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-orange-400 hover:bg-orange-50/30 transition-all duration-300">
             <div className="w-10 h-10 rounded-xl bg-orange-50 flex items-center justify-center text-orange-500 group-hover:scale-110 group-hover:bg-orange-500 group-hover:text-white transition-all duration-300">
               <UtensilsCrossed className="w-5 h-5" />
             </div>
@@ -73,9 +76,12 @@ export default function SidebarWidgets() {
 
       {/* Polecane publikacje */}
       <div>
-        <div className="inline-flex items-center gap-2 px-4 py-2 bg-amber-50 rounded-full mb-4 shadow-sm border border-amber-200/60">
-          <Star className="w-4 h-4 text-amber-500 fill-current" />
-          <h3 className="text-xs font-black text-amber-900 uppercase tracking-wider">Polecane publikacje</h3>
+        <div className="relative mb-5 ml-2">
+          <div className="inline-flex items-center gap-2 px-4 py-2 bg-slate-800 text-white rounded-xl shadow-md relative z-10">
+            <Star className="w-4 h-4 text-amber-400 fill-current" />
+            <h3 className="text-xs font-black uppercase tracking-wider">Polecane publikacje</h3>
+          </div>
+          <div className="absolute -bottom-1.5 left-6 w-4 h-4 bg-slate-800 transform rotate-45 rounded-sm z-0"></div>
         </div>
         <div className="flex flex-col gap-3">
           {!featured

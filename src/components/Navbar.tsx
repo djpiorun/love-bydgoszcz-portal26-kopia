@@ -3,8 +3,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Search, Bell, User, Menu, X, Heart, ChevronDown, Sun, Cloud, CloudRain, Flame, PlaySquare } from "lucide-react";
 import { useNavigate, useLocation } from "react-router";
 import { useAuth } from "@/hooks/use-auth";
-import { useAction } from "convex/react";
-import { api } from "@/convex/_generated/api";
 
 const navLinks = [
   { label: "Miasto", href: "/miasto" },
@@ -20,39 +18,15 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [weather, setWeather] = useState<{ temp: number; icon: React.ReactNode } | null>(null);
   const navigate = useNavigate();
   const location = useLocation();
   const { isAuthenticated } = useAuth();
-  const getWeather = useAction(api.weather.get);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
-
-  useEffect(() => {
-    async function fetchWeather() {
-      try {
-        const data = await getWeather({});
-        if (data && data.weather && data.weather.current) {
-          const temp = Math.round(data.weather.current.temperature_2m);
-          const code = data.weather.current.weather_code;
-          let icon = <Cloud className="w-4 h-4 text-slate-400" />;
-          if (code <= 1) icon = <Sun className="w-4 h-4 text-amber-500" />;
-          else if (code <= 3) icon = <Cloud className="w-4 h-4 text-slate-400" />;
-          else if (code >= 51 && code <= 67) icon = <CloudRain className="w-4 h-4 text-blue-500" />;
-          else if (code >= 71) icon = <CloudRain className="w-4 h-4 text-blue-600" />;
-          
-          setWeather({ temp, icon });
-        }
-      } catch (error) {
-        console.error("Weather fetch error:", error);
-      }
-    }
-    fetchWeather();
-  }, [getWeather]);
 
   const scrollTo = (href: string) => {
     setMobileOpen(false);
@@ -127,14 +101,6 @@ export default function Navbar() {
 
             {/* Right actions */}
             <div className="flex items-center gap-2">
-              {/* Weather mini */}
-              {weather && (
-                <div className="hidden md:flex items-center gap-2 bg-background/50 backdrop-blur-md border border-border text-foreground text-xs font-bold px-4 py-2 rounded-full shadow-sm">
-                  {weather.icon}
-                  <span>{weather.temp}°C</span>
-                </div>
-              )}
-
               {/* Reels */}
               <button
                 onClick={() => navigate("/rolka")}

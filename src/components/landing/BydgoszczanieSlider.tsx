@@ -95,18 +95,20 @@ export default function BydgoszczanieSlider() {
                 </div>
               </div>
               
-              <div className="p-8 md:p-12 flex flex-col justify-center flex-1 relative hidden md:flex">
+              <div className="p-8 md:p-12 flex flex-col justify-center flex-1 relative hidden md:flex bg-white rounded-r-[2.5rem]">
                 <div className="absolute top-0 right-0 w-64 h-64 bg-rose-50 rounded-full blur-3xl -mr-32 -mt-32 opacity-50 pointer-events-none" />
                 
                 {currentArticle.personName && (
-                  <span className="inline-block text-rose-600 font-black text-2xl mb-3 tracking-tight">
-                    {currentArticle.personName}
-                  </span>
+                  <div className="mb-4">
+                    <span className="inline-block bg-gradient-to-r from-rose-100 to-pink-100 text-rose-700 px-4 py-1.5 rounded-xl font-black text-xl tracking-tight border border-rose-200 shadow-sm">
+                      {currentArticle.personName}
+                    </span>
+                  </div>
                 )}
                 <h3 className="text-3xl lg:text-4xl font-extrabold text-slate-900 mb-4 leading-tight group-hover:text-rose-600 transition-colors">
                   {currentArticle.title}
                 </h3>
-                <p className="text-slate-600 text-lg mb-8 line-clamp-3 leading-relaxed">
+                <p className="text-slate-600 text-lg mb-8 line-clamp-5 leading-relaxed">
                   {currentArticle.excerpt}
                 </p>
                 

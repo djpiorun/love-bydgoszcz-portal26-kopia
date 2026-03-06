@@ -28,6 +28,7 @@ import AdminEvents from "./pages/admin/AdminEvents.tsx";
 import AdminComments from "./pages/admin/AdminComments.tsx";
 import AdminUsers from "./pages/admin/AdminUsers.tsx";
 import AdminSettings from "./pages/admin/AdminSettings.tsx";
+import WeatherPage from "./pages/WeatherPage.tsx";
 
 // Simple loading fallback for route transitions
 function RouteLoading() {
@@ -79,6 +80,7 @@ createRoot(document.getElementById("root")!).render(
               <Route path="/wydarzenie/:id" element={<EventPage />} />
               <Route path="/szukaj" element={<SearchPage />} />
               <Route path="/rolka" element={<ReelsPage />} />
+              <Route path="/pogoda" element={<WeatherPage />} />
               <Route path="/:slug" element={<DynamicRoute />} />
               <Route path="/panel" element={<AdminLayout />}>
                 <Route index element={<AdminDashboard />} />
