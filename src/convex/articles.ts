@@ -349,3 +349,138 @@ export const fixPatronageData = mutation({
     }
   }
 });
+
+export const seedBydgoszczanie = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const now = Date.now();
+    const day = 86400000;
+
+    const articles = [
+      {
+        title: "Mistrzyni olimpijska wraca do rodzinnego miasta",
+        excerpt: "Po latach sukcesów na arenach międzynarodowych, wybitna wioślarka postanowiła założyć fundację wspierającą młode talenty w Bydgoszczy.",
+        content: "Magdalena Fularczyk-Kozłowska, złota medalistka z Rio de Janeiro, ogłosiła start nowego projektu. Jej fundacja będzie pomagać młodym sportowcom z regionu w rozwijaniu ich pasji i kariery.",
+        category: "bydgoszczanie" as const,
+        imageUrl: "https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?w=800&q=80",
+        author: "Redakcja Love Bydgoszcz",
+        publishedAt: now - 1 * day,
+        featured: true,
+        tags: ["sport", "wioślarstwo", "fundacja"],
+        personName: "Magdalena Fularczyk-Kozłowska",
+      },
+      {
+        title: "Twórca globalnego hitu gamingowego",
+        excerpt: "Poznaj historię programisty z Bydgoszczy, którego gra niezależna podbiła serca graczy na całym świecie.",
+        content: "Michał Staniszewski, założyciel małego studia deweloperskiego w Bydgoszczy, stworzył grę, która w zaledwie miesiąc sprzedała się w milionie egzemplarzy. W wywiadzie opowiada o trudnych początkach i drodze na szczyt.",
+        category: "bydgoszczanie" as const,
+        imageUrl: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=800&q=80",
+        author: "Redakcja Love Bydgoszcz",
+        publishedAt: now - 2 * day,
+        featured: false,
+        tags: ["gamedev", "technologie", "sukces"],
+        personName: "Michał Staniszewski",
+      },
+      {
+        title: "Kulinarna rewolucja na bydgoskim Śródmieściu",
+        excerpt: "Młody szef kuchni po powrocie z Francji otwiera restaurację, która redefiniuje lokalne smaki.",
+        content: "Jan Kowalski, po latach pracy w paryskich restauracjach z gwiazdkami Michelin, postanowił wrócić do Bydgoszczy. Jego nowe bistro łączy francuskie techniki z kujawskimi produktami.",
+        category: "bydgoszczanie" as const,
+        imageUrl: "https://images.unsplash.com/photo-1583394838336-acd977736f90?w=800&q=80",
+        author: "Smaki Bydgoszczy",
+        publishedAt: now - 3 * day,
+        featured: true,
+        tags: ["gastronomia", "kuchnia", "biznes"],
+        personName: "Jan Kowalski",
+      },
+      {
+        title: "Innowatorka w dziedzinie medycyny",
+        excerpt: "Bydgoska badaczka opracowała nowatorską metodę wczesnego wykrywania chorób neurodegeneracyjnych.",
+        content: "Dr Anna Nowak z Uniwersytetu Mikołaja Kopernika w Bydgoszczy opublikowała przełomowe badania. Jej zespół stworzył algorytm AI, który analizuje skany mózgu z niespotykaną dotąd precyzją.",
+        category: "bydgoszczanie" as const,
+        imageUrl: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=800&q=80",
+        author: "Medyczna Bydgoszcz",
+        publishedAt: now - 4 * day,
+        featured: false,
+        tags: ["medycyna", "nauka", "innowacje"],
+        personName: "Dr Anna Nowak",
+      },
+      {
+        title: "Artysta, który ożywia miejskie mury",
+        excerpt: "Jego murale stały się nieodłącznym elementem krajobrazu Bydgoszczy. Kim jest tajemniczy twórca?",
+        content: "Piotr 'Mural' Wiśniewski od lat tworzy wielkoformatowe obrazy na bydgoskich budynkach. Jego najnowsze dzieło na ulicy Gdańskiej przyciąga tłumy turystów i mieszkańców.",
+        category: "bydgoszczanie" as const,
+        imageUrl: "https://images.unsplash.com/photo-1499781350541-7783f6c6a0c8?w=800&q=80",
+        author: "Kultura Bydgoszcz",
+        publishedAt: now - 5 * day,
+        featured: true,
+        tags: ["sztuka", "street art", "kultura"],
+        personName: "Piotr Wiśniewski",
+      },
+      {
+        title: "Od lokalnego warsztatu do międzynarodowej marki",
+        excerpt: "Historia bydgoskiego rzemieślnika, którego meble zdobią wnętrza w całej Europie.",
+        content: "Tomasz Lewandowski zaczynał w małym garażu na Fordonie. Dziś jego firma zatrudnia ponad 100 osób i eksportuje unikalne, ręcznie robione meble do 20 krajów.",
+        category: "bydgoszczanie" as const,
+        imageUrl: "https://images.unsplash.com/photo-1538688525198-9b88f6f53126?w=800&q=80",
+        author: "Biznes Bydgoszcz",
+        publishedAt: now - 6 * day,
+        featured: false,
+        tags: ["biznes", "rzemiosło", "sukces"],
+        personName: "Tomasz Lewandowski",
+      },
+      {
+        title: "Głos młodego pokolenia aktywistów",
+        excerpt: "Licealistka z Bydgoszczy organizuje największe w regionie akcje ekologiczne.",
+        content: "Zuzanna Kamińska, 18-letnia uczennica jednego z bydgoskich liceów, udowadnia, że wiek nie ma znaczenia, gdy chce się zmieniać świat. Jej inicjatywa 'Czysta Brda' zgromadziła tysiące wolontariuszy.",
+        category: "bydgoszczanie" as const,
+        imageUrl: "https://images.unsplash.com/photo-1532629345422-7515f3d16bb6?w=800&q=80",
+        author: "Redakcja Love Bydgoszcz",
+        publishedAt: now - 7 * day,
+        featured: false,
+        tags: ["ekologia", "aktywizm", "młodzież"],
+        personName: "Zuzanna Kamińska",
+      },
+      {
+        title: "Wizjoner bydgoskiej architektury",
+        excerpt: "Architekt, którego projekty zmieniają oblicze nowoczesnej Bydgoszczy.",
+        content: "Marek Dąbrowski jest głównym projektantem kilku najbardziej rozpoznawalnych nowych budynków w mieście. W wywiadzie opowiada o swojej wizji zrównoważonego rozwoju urbanistycznego.",
+        category: "bydgoszczanie" as const,
+        imageUrl: "https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=800&q=80",
+        author: "Miasto Bydgoszcz",
+        publishedAt: now - 8 * day,
+        featured: true,
+        tags: ["architektura", "urbanistyka", "rozwój"],
+        personName: "Marek Dąbrowski",
+      },
+      {
+        title: "Mistrzyni fotografii portretowej",
+        excerpt: "Jej zdjęcia bydgoszczan zdobywają nagrody na prestiżowych konkursach międzynarodowych.",
+        content: "Katarzyna Wójcik potrafi uchwycić duszę człowieka na jednym zdjęciu. Jej najnowsza wystawa 'Twarze Bydgoszczy' w Młynach Rothera bije rekordy popularności.",
+        category: "bydgoszczanie" as const,
+        imageUrl: "https://images.unsplash.com/photo-1554046920-90dc20695352?w=800&q=80",
+        author: "Kultura Bydgoszcz",
+        publishedAt: now - 9 * day,
+        featured: false,
+        tags: ["fotografia", "sztuka", "wystawa"],
+        personName: "Katarzyna Wójcik",
+      },
+      {
+        title: "Pionier edukacji technologicznej",
+        excerpt: "Nauczyciel z Bydgoszczy stworzył darmową platformę do nauki programowania dla dzieci.",
+        content: "Adam Zieliński wierzy, że każde dziecko powinno mieć szansę na naukę kodowania. Jego platforma 'Koduj z Bydgoszczą' jest używana w szkołach w całej Polsce.",
+        category: "bydgoszczanie" as const,
+        imageUrl: "https://images.unsplash.com/photo-1509062522246-3755977927d7?w=800&q=80",
+        author: "Redakcja Love Bydgoszcz",
+        publishedAt: now - 10 * day,
+        featured: false,
+        tags: ["edukacja", "technologie", "IT"],
+        personName: "Adam Zieliński",
+      }
+    ];
+
+    for (const article of articles) {
+      await ctx.db.insert("articles", article);
+    }
+  }
+});
