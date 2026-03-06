@@ -30,21 +30,21 @@ const categoryTextColors: Record<string, string> = {
 };
 
 const categoryHoverBg: Record<string, string> = {
-  miasto: "group-hover:border-blue-500 group-hover:text-blue-600",
-  rozrywka: "group-hover:border-purple-500 group-hover:text-purple-600",
-  kultura: "group-hover:border-amber-500 group-hover:text-amber-600",
-  biznes: "group-hover:border-emerald-500 group-hover:text-emerald-600",
-  gastronomia: "group-hover:border-orange-500 group-hover:text-orange-600",
-  bydgoszczanie: "group-hover:border-rose-500 group-hover:text-rose-600",
+  miasto: "group-hover:bg-blue-500 group-hover:border-blue-500 group-hover:text-white",
+  rozrywka: "group-hover:bg-purple-500 group-hover:border-purple-500 group-hover:text-white",
+  kultura: "group-hover:bg-amber-500 group-hover:border-amber-500 group-hover:text-white",
+  biznes: "group-hover:bg-emerald-500 group-hover:border-emerald-500 group-hover:text-white",
+  gastronomia: "group-hover:bg-orange-500 group-hover:border-orange-500 group-hover:text-white",
+  bydgoszczanie: "group-hover:bg-rose-500 group-hover:border-rose-500 group-hover:text-white",
 };
 
 const categoryGroupHoverBg: Record<string, string> = {
-  miasto: "group-hover:bg-blue-500 group-hover:text-white",
-  rozrywka: "group-hover:bg-purple-500 group-hover:text-white",
-  kultura: "group-hover:bg-amber-500 group-hover:text-white",
-  biznes: "group-hover:bg-emerald-500 group-hover:text-white",
-  gastronomia: "group-hover:bg-orange-500 group-hover:text-white",
-  bydgoszczanie: "group-hover:bg-rose-500 group-hover:text-white",
+  miasto: "group-hover:bg-blue-500 group-hover:text-white group-hover:border-blue-500",
+  rozrywka: "group-hover:bg-purple-500 group-hover:text-white group-hover:border-purple-500",
+  kultura: "group-hover:bg-amber-500 group-hover:text-white group-hover:border-amber-500",
+  biznes: "group-hover:bg-emerald-500 group-hover:text-white group-hover:border-emerald-500",
+  gastronomia: "group-hover:bg-orange-500 group-hover:text-white group-hover:border-orange-500",
+  bydgoszczanie: "group-hover:bg-rose-500 group-hover:text-white group-hover:border-rose-500",
 };
 
 const categoryBorderColors: Record<string, string> = {

@@ -97,7 +97,6 @@ export default function Landing() {
       <BydgoszczanieSlider />
 
       <EventsSection />
-      <MapSection />
 
       {categorySections.map((section) => (
         <CategorySection key={section.id} {...section} />

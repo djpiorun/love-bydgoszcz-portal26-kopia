@@ -56,7 +56,6 @@ export default function AktualnosciSection() {
     { id: "rozrywka", label: "Rozrywka" },
     { id: "kultura", label: "Kultura" },
     { id: "biznes", label: "Biznes" },
-    { id: "gastronomia", label: "Gastronomia" },
   ];
 
   return (
@@ -78,14 +77,14 @@ export default function AktualnosciSection() {
           </div>
         </div>
         
-        <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+        <div className="flex items-center gap-1.5 flex-wrap sm:flex-nowrap">
           {categories.map((cat) => (
             <button
               key={cat.id}
               onClick={() => setActiveCategory(cat.id)}
-              className={`px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition-all ${
+              className={`px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-bold whitespace-nowrap transition-all ${
                 activeCategory === cat.id
-                  ? "bg-primary text-primary-foreground shadow-md scale-105"
+                  ? "bg-primary text-primary-foreground shadow-sm scale-105"
                   : "bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 hover:text-primary"
               }`}
             >

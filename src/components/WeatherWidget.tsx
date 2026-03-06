@@ -65,7 +65,7 @@ export default function WeatherWidget() {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
-      className={`rounded-3xl overflow-hidden shadow-md p-5 relative group hover:shadow-xl transition-all cursor-pointer ${w.isDay ? 'bg-gradient-to-br from-sky-400 to-blue-500 text-white' : 'bg-gradient-to-br from-slate-800 to-indigo-900 text-white'}`}
+      className={`rounded-3xl overflow-hidden shadow-lg p-5 relative group hover:shadow-xl transition-all cursor-pointer ${w.isDay ? 'bg-blue-500 bg-gradient-to-br from-blue-400 to-blue-600 text-white' : 'bg-slate-800 bg-gradient-to-br from-slate-800 to-indigo-950 text-white'}`}
     >
       <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-2xl -mr-10 -mt-10 pointer-events-none group-hover:scale-110 transition-transform duration-700" />
       
@@ -75,19 +75,21 @@ export default function WeatherWidget() {
             <WeatherIcon icon={w.icon} isDay={w.isDay} size="md" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <span className="text-3xl font-black tracking-tighter">{w.temp}°</span>
-              {w.aqi > 0 && (
-                <span className={`text-[9px] font-bold px-2 py-0.5 rounded-md text-white shadow-sm ${w.aqi < 50 ? 'bg-emerald-500' : w.aqi < 100 ? 'bg-amber-500' : 'bg-rose-500'}`}>
-                  AQI {w.aqi}
-                </span>
-              )}
+            <div className="flex flex-col">
+              <span className="text-3xl font-black tracking-tighter leading-none">{w.temp}°</span>
+              <span className="text-sm text-white/90 font-medium leading-tight mt-1">{w.condition}</span>
             </div>
-            <p className="text-sm text-white/90 font-medium leading-tight">{w.condition}</p>
+            {w.aqi > 0 && (
+              <div className="mt-2">
+                <span className={`inline-block text-[10px] font-bold px-2 py-1 rounded-md text-white shadow-sm ${w.aqi < 50 ? 'bg-emerald-500' : w.aqi < 100 ? 'bg-amber-500' : 'bg-rose-500'}`}>
+                  Jakość powietrza: {w.aqi < 50 ? 'Dobra' : w.aqi < 100 ? 'Średnia' : 'Krytyczna'}
+                </span>
+              </div>
+            )}
           </div>
         </div>
         
-        <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center group-hover:bg-white/20 transition-colors">
+        <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center group-hover:bg-white/20 transition-colors shrink-0">
           <ChevronRight className="w-4 h-4 text-white group-hover:translate-x-0.5 transition-transform" />
         </div>
       </div>

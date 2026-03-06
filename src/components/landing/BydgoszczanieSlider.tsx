@@ -102,23 +102,24 @@ export default function BydgoszczanieSlider() {
                 <div className="absolute top-0 right-0 w-64 h-64 bg-rose-50 rounded-full blur-3xl -mr-32 -mt-32 opacity-50 pointer-events-none" />
                 
                 {currentArticle.personName && (
-                  <div className="mb-6 transform -rotate-2 origin-left inline-block">
-                    <span className="inline-flex items-center gap-2 bg-gradient-to-r from-rose-500 to-pink-600 text-white px-5 py-2 rounded-xl font-black text-xl tracking-tight shadow-lg shadow-rose-500/30">
-                      <User className="w-5 h-5" />
-                      <span className="italic">{currentArticle.personName}</span>
+                  <div className="mb-6 inline-block">
+                    <span className="inline-flex items-center gap-2 bg-slate-900 text-white px-5 py-2 rounded-none border-l-4 border-rose-500 font-black text-xl tracking-widest uppercase shadow-md">
+                      {currentArticle.personName}
                     </span>
                   </div>
                 )}
                 <h3 className="text-3xl lg:text-4xl font-extrabold text-slate-900 mb-4 leading-tight group-hover:text-rose-600 transition-colors">
                   {currentArticle.title}
                 </h3>
-                <p className="text-slate-600 text-lg mb-8 line-clamp-6 leading-relaxed">
+                <p className="text-slate-600 text-lg mb-8 line-clamp-[8] leading-relaxed">
                   {currentArticle.excerpt}
                 </p>
                 
-                <button className="mt-auto inline-flex items-center justify-center gap-3 bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white px-6 py-3 rounded-2xl font-bold uppercase tracking-wider text-sm transition-all duration-300 group/btn shadow-sm hover:shadow-xl hover:-translate-y-1 w-fit">
-                  Poznaj historię <ArrowRight className="w-5 h-5 group-hover/btn:translate-x-2 transition-transform" />
-                </button>
+                <div className="mt-auto flex justify-end pt-4">
+                  <button className="inline-flex items-center justify-center gap-3 bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white px-6 py-3 rounded-2xl font-bold uppercase tracking-wider text-sm transition-all duration-300 group/btn shadow-sm hover:shadow-xl hover:-translate-y-1">
+                    Poznaj historię <ArrowRight className="w-5 h-5 group-hover/btn:translate-x-2 transition-transform" />
+                  </button>
+                </div>
               </div>
             </motion.div>
           </AnimatePresence>
