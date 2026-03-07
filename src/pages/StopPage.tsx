@@ -105,26 +105,26 @@ export default function StopPage() {
     <div className="min-h-screen bg-slate-50 flex flex-col">
       <Navbar />
       
-      <main className="flex-1 pt-28 pb-16">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <main className="flex-1 pt-24 pb-12">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <button 
             onClick={() => navigate('/rozklad-jazdy')}
-            className="flex items-center gap-2 text-slate-500 hover:text-slate-900 transition-colors mb-6 font-medium"
+            className="flex items-center gap-2 text-slate-500 hover:text-slate-900 transition-colors mb-4 font-medium text-sm"
           >
             <ArrowLeft className="w-4 h-4" />
             Wróć do spisu linii
           </button>
 
-          <div className="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden mb-8">
-            <div className="bg-slate-900 p-6 sm:p-8 text-white flex items-center gap-6">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/10 flex items-center justify-center shrink-0">
-                <MapPin className="w-8 h-8 sm:w-10 sm:h-10 text-white" />
+          <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mb-8">
+            <div className="bg-slate-900 p-5 sm:p-6 text-white flex items-center gap-4">
+              <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
+                <MapPin className="w-6 h-6 sm:w-8 sm:h-8 text-white" />
               </div>
               <div>
-                <h1 className="text-sm sm:text-base font-bold text-slate-400 uppercase tracking-wider mb-1">
+                <h1 className="text-xs sm:text-sm font-bold text-slate-400 uppercase tracking-wider mb-0.5">
                   Przystanek
                 </h1>
-                <h2 className="text-2xl sm:text-3xl font-black">{stop.stop_name}</h2>
+                <h2 className="text-xl sm:text-2xl font-black">{stop.stop_name}</h2>
               </div>
             </div>
 
@@ -151,9 +151,9 @@ export default function StopPage() {
               </button>
             </div>
 
-            <div className="p-4 sm:p-6">
+            <div className="p-4 sm:p-5">
               {activeTab === "nearest" ? (
-                <div className="space-y-3">
+                <div className="space-y-2.5">
                   {nearestDepartures.length > 0 ? (
                     nearestDepartures.map((dep: any, idx: number) => {
                       const isTram = dep.route_type === "0";
@@ -165,24 +165,24 @@ export default function StopPage() {
                       else if (isNight) colorClass = "bg-slate-800";
 
                       return (
-                        <div key={idx} className={`flex items-center justify-between p-4 rounded-2xl border transition-all group ${isSelected ? 'border-blue-300 bg-blue-50/30 shadow-md' : 'border-slate-100 bg-white hover:shadow-md'}`}>
-                          <div className="flex items-center gap-4">
-                            <div className={`w-12 h-12 rounded-xl ${colorClass} text-white flex items-center justify-center font-black text-xl shadow-sm relative`}>
+                        <div key={idx} className={`flex items-center justify-between p-3 sm:p-4 rounded-xl border transition-all group ${isSelected ? 'border-blue-400 bg-blue-50/50 shadow-md ring-1 ring-blue-400/20' : 'border-slate-100 bg-white hover:shadow-sm opacity-80 hover:opacity-100'}`}>
+                          <div className="flex items-center gap-3 sm:gap-4">
+                            <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full ${colorClass} text-white flex items-center justify-center font-black text-lg sm:text-xl shadow-sm relative`}>
                               {dep.route_short_name}
                               {isSelected && (
-                                <div className="absolute -top-2 -right-2 w-5 h-5 bg-amber-400 rounded-full flex items-center justify-center shadow-sm border-2 border-white">
-                                  <Star className="w-3 h-3 text-white fill-current" />
+                                <div className="absolute -top-1 -right-1 w-4 h-4 bg-amber-400 rounded-full flex items-center justify-center shadow-sm border-2 border-white">
+                                  <Star className="w-2.5 h-2.5 text-white fill-current" />
                                 </div>
                               )}
                             </div>
                             <div>
-                              <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-0.5">Kierunek</div>
-                              <div className={`font-bold text-lg ${isSelected ? 'text-blue-900' : 'text-slate-900'}`}>{dep.trip_headsign}</div>
+                              <div className="text-[10px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider mb-0.5">Kierunek</div>
+                              <div className={`font-bold text-base sm:text-lg ${isSelected ? 'text-blue-900' : 'text-slate-900'}`}>{dep.trip_headsign}</div>
                             </div>
                           </div>
                           <div className="text-right">
-                            <div className={`text-2xl font-black ${isSelected ? 'text-blue-900' : 'text-slate-900'}`}>{dep.formattedTime}</div>
-                            <div className={`text-sm font-bold ${dep.diff <= 5 ? 'text-red-500 animate-pulse' : 'text-blue-600'}`}>
+                            <div className={`text-xl sm:text-2xl font-black ${isSelected ? 'text-blue-900' : 'text-slate-900'}`}>{dep.formattedTime}</div>
+                            <div className={`text-xs sm:text-sm font-bold ${dep.diff <= 5 ? 'text-red-500 animate-pulse' : 'text-blue-600'}`}>
                               za {dep.diff} min
                             </div>
                           </div>
@@ -223,30 +223,30 @@ export default function StopPage() {
                     });
 
                     return (
-                      <div key={key} className={`border rounded-3xl overflow-hidden ${isSelected ? 'border-blue-300 shadow-md' : 'border-slate-200'}`}>
-                        <div className={`${lightColorClass} p-4 flex items-center gap-4 border-b ${isSelected ? 'border-blue-200 bg-blue-100/50' : 'border-slate-200'}`}>
-                          <div className={`w-10 h-10 rounded-xl ${colorClass} text-white flex items-center justify-center font-black text-lg shadow-sm relative`}>
+                      <div key={key} className={`border rounded-2xl overflow-hidden ${isSelected ? 'border-blue-400 shadow-md ring-1 ring-blue-400/20' : 'border-slate-200 opacity-90'}`}>
+                        <div className={`${lightColorClass} p-3 sm:p-4 flex items-center gap-3 sm:gap-4 border-b ${isSelected ? 'border-blue-200 bg-blue-50' : 'border-slate-200'}`}>
+                          <div className={`w-10 h-10 rounded-full ${colorClass} text-white flex items-center justify-center font-black text-lg shadow-sm relative`}>
                             {routeShortName}
                             {isSelected && (
-                                <div className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-amber-400 rounded-full flex items-center justify-center shadow-sm border-2 border-white">
-                                  <Star className="w-2.5 h-2.5 text-white fill-current" />
+                                <div className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-amber-400 rounded-full flex items-center justify-center shadow-sm border-2 border-white">
+                                  <Star className="w-2 h-2 text-white fill-current" />
                                 </div>
                               )}
                           </div>
                           <div>
-                            <div className="text-xs font-bold opacity-70 uppercase tracking-wider">Kierunek</div>
-                            <div className="font-bold text-lg">{headsign}</div>
+                            <div className="text-[10px] sm:text-xs font-bold opacity-70 uppercase tracking-wider">Kierunek</div>
+                            <div className="font-bold text-base sm:text-lg">{headsign}</div>
                           </div>
                         </div>
-                        <div className="p-4 sm:p-6">
-                          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
+                        <div className="p-3 sm:p-5">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-3">
                             {Object.entries(byHour).sort(([a], [b]) => Number(a) - Number(b)).map(([hour, minutes]) => (
-                              <div key={hour} className="flex gap-4 items-start p-3 rounded-2xl hover:bg-slate-50 transition-colors border border-transparent hover:border-slate-100">
-                                <div className="w-10 text-right font-black text-slate-400 text-2xl pt-0.5">{hour}</div>
-                                <div className="flex-1 flex flex-wrap gap-2">
+                              <div key={hour} className="flex gap-3 items-start p-2 rounded-xl hover:bg-slate-50 transition-colors border border-transparent hover:border-slate-100">
+                                <div className="w-8 text-right font-black text-slate-400 text-xl pt-0.5">{hour}</div>
+                                <div className="flex-1 flex flex-wrap gap-1.5">
                                   {minutes.map((m, i) => (
-                                    <span key={i} className="font-bold text-slate-700 text-base bg-slate-100 px-2.5 py-1 rounded-lg shadow-sm border border-slate-200/60">
-                                      {m}
+                                    <span key={i} className="font-bold text-slate-700 text-sm bg-slate-100 px-2 py-1 rounded-md shadow-sm border border-slate-200/60">
+                                      {hour.toString().padStart(2, '0')}:{m}
                                     </span>
                                   ))}
                                 </div>
