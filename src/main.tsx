@@ -28,6 +28,7 @@ import AdminEvents from "./pages/admin/AdminEvents.tsx";
 import AdminComments from "./pages/admin/AdminComments.tsx";
 import AdminUsers from "./pages/admin/AdminUsers.tsx";
 import AdminSettings from "./pages/admin/AdminSettings.tsx";
+import AdminAds from "./pages/admin/AdminAds.tsx";
 import WeatherPage from "./pages/WeatherPage";
 import TimetablePage from "./pages/TimetablePage";
 import RoutePage from "./pages/RoutePage";
@@ -95,6 +96,7 @@ createRoot(document.getElementById("root")!).render(
                 <Route path="wydarzenia" element={<AdminEvents />} />
                 <Route path="komentarze" element={<AdminComments />} />
                 <Route path="uzytkownicy" element={<AdminUsers />} />
+                <Route path="reklama" element={<AdminAds />} />
                 <Route path="ustawienia" element={<AdminSettings />} />
               </Route>
               <Route path="/auth" element={<AuthPage redirectAfterAuth="/panel" />} />

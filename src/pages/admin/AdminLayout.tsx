@@ -1,5 +1,5 @@
 import { Outlet, Link, useLocation, Navigate } from "react-router";
-import { LayoutDashboard, FileText, Image as ImageIcon, Calendar, Settings, Users, MessageSquare, LogOut, Menu, X } from "lucide-react";
+import { LayoutDashboard, FileText, Image as ImageIcon, Calendar, Settings, Users, MessageSquare, LogOut, Menu, X, Megaphone } from "lucide-react";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { useState } from "react";
@@ -16,6 +16,7 @@ export default function AdminLayout() {
     { path: "/panel/wydarzenia", icon: Calendar, label: "Wydarzenia", exact: false },
     { path: "/panel/komentarze", icon: MessageSquare, label: "Komentarze", exact: false },
     { path: "/panel/uzytkownicy", icon: Users, label: "Użytkownicy", exact: false },
+    { path: "/panel/reklama", icon: Megaphone, label: "Reklama", exact: false },
     { path: "/panel/ustawienia", icon: Settings, label: "Ustawienia", exact: false },
   ];
 

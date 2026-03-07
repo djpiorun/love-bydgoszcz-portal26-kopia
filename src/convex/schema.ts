@@ -176,6 +176,54 @@ const schema = defineSchema(
     gtfs_metadata: defineTable({
       last_update: v.string(),
     }),
+
+    ad_campaigns: defineTable({
+      name: v.string(),
+      partnerId: v.optional(v.string()),
+      startDate: v.number(),
+      endDate: v.number(),
+      budget: v.optional(v.number()),
+      status: v.union(v.literal("active"), v.literal("planned"), v.literal("finished"), v.literal("paused")),
+    }),
+
+    ad_creatives: defineTable({
+      name: v.string(),
+      type: v.string(),
+      content: v.optional(v.string()),
+      targetUrl: v.optional(v.string()),
+      campaignId: v.optional(v.string()),
+      placements: v.optional(v.array(v.string())),
+      views: v.optional(v.number()),
+      clicks: v.optional(v.number()),
+      isActive: v.boolean(),
+    }),
+
+    ad_placements: defineTable({
+      name: v.string(),
+      description: v.optional(v.string()),
+      dimensions: v.optional(v.string()),
+      maxAds: v.optional(v.number()),
+    }),
+
+    ad_partners: defineTable({
+      name: v.string(),
+      logoUrl: v.optional(v.string()),
+      website: v.optional(v.string()),
+      contactEmail: v.optional(v.string()),
+      contactPhone: v.optional(v.string()),
+      description: v.optional(v.string()),
+    }),
+
+    ad_inquiries: defineTable({
+      companyName: v.string(),
+      email: v.string(),
+      phone: v.optional(v.string()),
+      adType: v.optional(v.string()),
+      budget: v.optional(v.string()),
+      message: v.string(),
+      status: v.union(v.literal("new"), v.literal("in_progress"), v.literal("finished")),
+      createdAt: v.number(),
+    }),
   },
   {
     schemaValidation: false,
