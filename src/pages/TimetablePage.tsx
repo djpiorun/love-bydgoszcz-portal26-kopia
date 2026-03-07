@@ -58,7 +58,7 @@ export default function TimetablePage() {
               <p className="text-blue-100 text-base sm:text-lg font-medium max-w-2xl drop-shadow-md">Bydgoska Komunikacja - sprawdź odjazdy na żywo.</p>
               
               {metadata && (
-                <div className="mt-8 inline-flex items-center gap-2 bg-black/30 backdrop-blur-md px-5 py-2.5 rounded-full border border-white/10 text-white text-sm shadow-inner">
+                <div className="mt-4 mb-2 inline-flex items-center gap-2 bg-black/30 backdrop-blur-md px-4 py-2 rounded-full border border-white/10 text-white text-xs sm:text-sm shadow-inner">
                   <span className="opacity-70">Stan danych:</span>
                   <span className="font-bold text-blue-200">
                     {new Date(metadata.last_update).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}
@@ -69,7 +69,7 @@ export default function TimetablePage() {
           </div>
 
           {/* Search */}
-          <div className="relative mb-12 max-w-3xl mx-auto -mt-14 z-30 px-4 sm:px-0">
+          <div className="relative mb-12 max-w-3xl mx-auto -mt-8 z-30 px-4 sm:px-0">
             <div className="relative group">
               <div className="absolute inset-y-0 left-0 pl-6 flex items-center pointer-events-none">
                 <Search className="h-6 w-6 text-blue-500 group-focus-within:text-blue-600 transition-colors" />
@@ -146,22 +146,22 @@ export default function TimetablePage() {
             <div className="space-y-8">
               {/* Trams */}
               {trams.length > 0 && (
-                <section className="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
-                  <div className="flex items-center gap-3 mb-4 pb-4 border-b border-slate-100">
-                    <div className="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center">
-                      <TrainFront className="w-5 h-5 text-red-500" />
+                <section className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200">
+                  <div className="flex items-center gap-2.5 mb-3 pb-3 border-b border-slate-100">
+                    <div className="w-8 h-8 rounded-lg bg-red-50 flex items-center justify-center">
+                      <TrainFront className="w-4 h-4 text-red-500" />
                     </div>
                     <div>
-                      <h2 className="text-xl font-black text-slate-900">Tramwaje</h2>
-                      <p className="text-sm text-slate-500 font-medium">Linie dzienne</p>
+                      <h2 className="text-lg font-black text-slate-900">Tramwaje</h2>
+                      <p className="text-xs text-slate-500 font-medium">Linie dzienne</p>
                     </div>
                   </div>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap gap-1.5 sm:gap-2">
                     {trams.map(route => (
                       <button
                         key={route.route_short_name}
                         onClick={() => navigate(`/rozklad-jazdy/linia/${route.route_short_name}`)}
-                        className="w-10 h-10 sm:w-12 sm:h-12 rounded-md bg-slate-50 border border-slate-200 text-slate-700 font-black text-base sm:text-lg flex items-center justify-center hover:bg-red-500 hover:text-white hover:border-red-500 transition-all shadow-sm hover:shadow-md hover:-translate-y-1"
+                        className="w-9 h-9 sm:w-10 sm:h-10 rounded-md bg-slate-50 border border-slate-200 text-slate-700 font-black text-sm sm:text-base flex items-center justify-center hover:bg-red-500 hover:text-white hover:border-red-500 transition-all shadow-sm hover:shadow-md hover:-translate-y-1"
                       >
                         {route.route_short_name}
                       </button>
@@ -172,22 +172,22 @@ export default function TimetablePage() {
 
               {/* Day Buses */}
               {dayBuses.length > 0 && (
-                <section className="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
-                  <div className="flex items-center gap-3 mb-4 pb-4 border-b border-slate-100">
-                    <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center">
-                      <Bus className="w-5 h-5 text-blue-500" />
+                <section className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200">
+                  <div className="flex items-center gap-2.5 mb-3 pb-3 border-b border-slate-100">
+                    <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center">
+                      <Bus className="w-4 h-4 text-blue-500" />
                     </div>
                     <div>
-                      <h2 className="text-xl font-black text-slate-900">Autobusy miejskie</h2>
-                      <p className="text-sm text-slate-500 font-medium">Linie dzienne</p>
+                      <h2 className="text-lg font-black text-slate-900">Autobusy miejskie</h2>
+                      <p className="text-xs text-slate-500 font-medium">Linie dzienne</p>
                     </div>
                   </div>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap gap-1.5 sm:gap-2">
                     {dayBuses.map(route => (
                       <button
                         key={route.route_short_name}
                         onClick={() => navigate(`/rozklad-jazdy/linia/${route.route_short_name}`)}
-                        className="w-10 h-10 sm:w-12 sm:h-12 rounded-md bg-slate-50 border border-slate-200 text-slate-700 font-black text-base sm:text-lg flex items-center justify-center hover:bg-blue-500 hover:text-white hover:border-blue-500 transition-all shadow-sm hover:shadow-md hover:-translate-y-1"
+                        className="w-9 h-9 sm:w-10 sm:h-10 rounded-md bg-slate-50 border border-slate-200 text-slate-700 font-black text-sm sm:text-base flex items-center justify-center hover:bg-blue-500 hover:text-white hover:border-blue-500 transition-all shadow-sm hover:shadow-md hover:-translate-y-1"
                       >
                         {route.route_short_name}
                       </button>
@@ -198,22 +198,22 @@ export default function TimetablePage() {
 
               {/* Intercity Buses */}
               {intercityBuses.length > 0 && (
-                <section className="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
-                  <div className="flex items-center gap-3 mb-4 pb-4 border-b border-slate-100">
-                    <div className="w-10 h-10 rounded-xl bg-green-50 flex items-center justify-center">
-                      <MapIcon className="w-5 h-5 text-green-500" />
+                <section className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200">
+                  <div className="flex items-center gap-2.5 mb-3 pb-3 border-b border-slate-100">
+                    <div className="w-8 h-8 rounded-lg bg-green-50 flex items-center justify-center">
+                      <MapIcon className="w-4 h-4 text-green-500" />
                     </div>
                     <div>
-                      <h2 className="text-xl font-black text-slate-900">Autobusy międzygminne</h2>
-                      <p className="text-sm text-slate-500 font-medium">Linie podmiejskie</p>
+                      <h2 className="text-lg font-black text-slate-900">Autobusy międzygminne</h2>
+                      <p className="text-xs text-slate-500 font-medium">Linie podmiejskie</p>
                     </div>
                   </div>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap gap-1.5 sm:gap-2">
                     {intercityBuses.map(route => (
                       <button
                         key={route.route_short_name}
                         onClick={() => navigate(`/rozklad-jazdy/linia/${route.route_short_name}`)}
-                        className="w-10 h-10 sm:w-12 sm:h-12 rounded-md bg-slate-50 border border-slate-200 text-slate-700 font-black text-base sm:text-lg flex items-center justify-center hover:bg-green-500 hover:text-white hover:border-green-500 transition-all shadow-sm hover:shadow-md hover:-translate-y-1"
+                        className="w-9 h-9 sm:w-10 sm:h-10 rounded-md bg-slate-50 border border-slate-200 text-slate-700 font-black text-sm sm:text-base flex items-center justify-center hover:bg-green-500 hover:text-white hover:border-green-500 transition-all shadow-sm hover:shadow-md hover:-translate-y-1"
                       >
                         {route.route_short_name}
                       </button>
@@ -224,22 +224,22 @@ export default function TimetablePage() {
 
               {/* Night Buses */}
               {nightBuses.length > 0 && (
-                <section className="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
-                  <div className="flex items-center gap-3 mb-4 pb-4 border-b border-slate-100">
-                    <div className="w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center">
-                      <Moon className="w-5 h-5 text-white" />
+                <section className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200">
+                  <div className="flex items-center gap-2.5 mb-3 pb-3 border-b border-slate-100">
+                    <div className="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center">
+                      <Moon className="w-4 h-4 text-white" />
                     </div>
                     <div>
-                      <h2 className="text-xl font-black text-slate-900">Autobusy nocne</h2>
-                      <p className="text-sm text-slate-500 font-medium">Linie nocne</p>
+                      <h2 className="text-lg font-black text-slate-900">Autobusy nocne</h2>
+                      <p className="text-xs text-slate-500 font-medium">Linie nocne</p>
                     </div>
                   </div>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap gap-1.5 sm:gap-2">
                     {nightBuses.map(route => (
                       <button
                         key={route.route_short_name}
                         onClick={() => navigate(`/rozklad-jazdy/linia/${route.route_short_name}`)}
-                        className="w-10 h-10 sm:w-12 sm:h-12 rounded-md bg-slate-50 border border-slate-200 text-slate-700 font-black text-base sm:text-lg flex items-center justify-center hover:bg-slate-800 hover:text-white hover:border-slate-800 transition-all shadow-sm hover:shadow-md hover:-translate-y-1"
+                        className="w-9 h-9 sm:w-10 sm:h-10 rounded-md bg-slate-50 border border-slate-200 text-slate-700 font-black text-sm sm:text-base flex items-center justify-center hover:bg-slate-800 hover:text-white hover:border-slate-800 transition-all shadow-sm hover:shadow-md hover:-translate-y-1"
                       >
                         {route.route_short_name}
                       </button>

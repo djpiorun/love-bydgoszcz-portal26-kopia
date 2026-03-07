@@ -129,10 +129,10 @@ export default function RoutePage() {
             </div>
 
             <div className="p-2 sm:p-3 animate-in fade-in slide-in-from-bottom-4 duration-300">
-              <div className="relative pl-2 sm:pl-4">
-                <div className={`absolute top-3 bottom-3 left-[15px] sm:left-[23px] w-0.5 ${colorClass} opacity-20 rounded-full`} />
+              <div className="relative">
+                <div className={`absolute top-4 bottom-4 left-[13px] sm:left-[15px] w-0.5 ${colorClass} opacity-30 rounded-full`} />
                 
-                <div className="space-y-0">
+                <div className="space-y-0 relative z-10">
                   {stops.map((st: any, idx: number) => {
                     const isFirst = idx === 0;
                     const isLast = idx === stops.length - 1;
