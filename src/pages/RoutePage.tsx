@@ -4,7 +4,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { ArrowLeft, MapPin, Clock, ArrowRight, ArrowDownUp } from "lucide-react";
+import { ArrowLeft, MapPin, Clock, ArrowRight, ArrowDownUp, Bus, TrainFront } from "lucide-react";
 
 export default function RoutePage() {
   const { routeId } = useParams();
@@ -61,30 +61,38 @@ export default function RoutePage() {
     <div className="min-h-screen bg-slate-50 flex flex-col">
       <Navbar />
       
-      <main className="flex-1 pt-20 pb-8">
+      {/* Background pattern */}
+      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden opacity-[0.02] text-slate-900">
+        <Bus className="absolute top-32 left-10 w-32 h-32 transform -rotate-12" />
+        <TrainFront className="absolute top-64 right-10 w-40 h-40 transform rotate-12" />
+        <MapPin className="absolute bottom-32 left-1/4 w-24 h-24 transform -rotate-6" />
+        <Bus className="absolute top-1/3 right-1/4 w-20 h-20 transform rotate-6" />
+      </div>
+
+      <main className="flex-1 pt-28 pb-8 relative z-10">
         <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
           <button 
             onClick={() => navigate('/rozklad-jazdy')}
-            className="flex items-center gap-2 text-slate-500 hover:text-slate-900 transition-colors mb-3 font-medium text-sm"
+            className="flex items-center gap-1.5 text-slate-500 hover:text-slate-900 transition-colors mb-3 font-medium text-xs sm:text-sm"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="w-3.5 h-3.5" />
             Wróć do spisu linii
           </button>
 
           <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden mb-6">
-            <div className={`${colorClass} p-4 sm:p-5 text-white flex flex-col sm:flex-row sm:items-center gap-3`}>
-              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-white text-slate-900 flex items-center justify-center font-black text-2xl sm:text-3xl shadow-sm shrink-0">
+            <div className={`${colorClass} p-3 sm:p-4 text-white flex items-center gap-3`}>
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg bg-white text-slate-900 flex items-center justify-center font-black text-xl sm:text-2xl shadow-sm shrink-0">
                 {route.route_short_name}
               </div>
               <div>
-                <h1 className="text-[10px] sm:text-xs font-bold opacity-90 uppercase tracking-wider mb-0.5">
+                <h1 className="text-[9px] sm:text-[10px] font-bold opacity-90 uppercase tracking-wider mb-0.5">
                   Linia {isTram ? 'Tramwajowa' : isNight ? 'Autobusowa Nocna' : 'Autobusowa'}
                 </h1>
-                <div className="flex items-center gap-2 text-base sm:text-lg font-bold">
+                <div className="flex items-center gap-1.5 text-sm sm:text-base font-bold">
                   <span>{directions[0]?.headsign || route.route_long_name}</span>
                   {directions.length > 1 && (
                     <>
-                      <ArrowDownUp className="w-3.5 h-3.5 opacity-70" />
+                      <ArrowDownUp className="w-3 h-3 opacity-70" />
                       <span>{directions[1]?.headsign}</span>
                     </>
                   )}
@@ -92,29 +100,25 @@ export default function RoutePage() {
               </div>
             </div>
             
-            <div className="p-3 bg-slate-50 border-b border-slate-200">
+            <div className="p-2 bg-slate-50 border-b border-slate-200">
               <div className="flex flex-col sm:flex-row gap-2">
                 {directions.map((dir: any, idx: number) => (
                   <button
                     key={idx}
                     onClick={() => setActiveDirection(idx)}
-                    className={`flex-1 flex items-center justify-between p-2.5 sm:p-3 rounded-lg border-2 transition-all ${
+                    className={`flex-1 flex items-center justify-center p-2 rounded-lg border transition-all ${
                       activeDirection === idx 
-                        ? `${borderColorClass} ${lightColorClass} shadow-sm` 
-                        : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                        ? `${borderColorClass} ${lightColorClass} shadow-sm font-bold` 
+                        : 'border-slate-200 hover:border-slate-300 bg-white text-slate-600 hover:bg-slate-50'
                     }`}
                   >
-                    <div className="flex flex-col items-start text-left">
-                      <span className="text-[9px] font-bold uppercase tracking-wider opacity-60 mb-0.5">Kierunek</span>
-                      <span className="font-bold text-sm sm:text-base">{dir.headsign}</span>
-                    </div>
-                    <ArrowRight className={`w-4 h-4 ${activeDirection === idx ? '' : 'opacity-40'}`} />
+                    <span className="text-xs sm:text-sm text-center">{dir.headsign}</span>
                   </button>
                 ))}
               </div>
             </div>
 
-            <div className="p-3 sm:p-4 animate-in fade-in slide-in-from-bottom-4 duration-300">
+            <div className="p-2 sm:p-3 animate-in fade-in slide-in-from-bottom-4 duration-300">
               <div className="relative pl-2 sm:pl-4">
                 <div className={`absolute top-3 bottom-3 left-[15px] sm:left-[23px] w-0.5 ${colorClass} opacity-20 rounded-full`} />
                 
@@ -127,8 +131,8 @@ export default function RoutePage() {
                     return (
                       <button
                         key={idx}
-                        onClick={() => navigate(`/rozklad-jazdy/przystanek/${st.stop_id}`, { state: { selectedRoute: route.route_short_name } })}
-                        className={`w-full flex items-center gap-2.5 sm:gap-3 p-1.5 sm:p-2 hover:bg-slate-50 rounded-lg transition-all group text-left relative z-10 ${isEndpoint ? 'bg-slate-50/50' : ''}`}
+                        onClick={() => navigate(`/rozklad-jazdy/przystanek/${st.stop_id}`, { state: { selectedRoute: route.route_short_name, headsign: directions[activeDirection]?.headsign } })}
+                        className={`w-full flex items-center gap-2.5 sm:gap-3 p-1.5 hover:bg-slate-50 rounded-lg transition-all group text-left relative z-10 ${isEndpoint ? 'bg-slate-50/50' : ''}`}
                       >
                         <div className={`w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-white border-2 ${isEndpoint ? borderColorClass : 'border-slate-300'} flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform shadow-sm`}>
                           {isEndpoint && <div className={`w-1.5 h-1.5 rounded-full ${colorClass}`} />}
