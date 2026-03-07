@@ -86,20 +86,19 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
       {/* Auth Content */}
       <div className="flex-1 flex items-center justify-center">
         <div className="flex items-center justify-center h-full flex-col">
-        <Card className="min-w-[350px] pb-0 border shadow-md">
           {step === "signIn" ? (
-            <div key="signIn">
+            <Card className="min-w-[350px] pb-0 border shadow-md">
               <CardHeader className="text-center">
-              <div className="flex justify-center">
-                    <img
-                      src="./logo.svg"
-                      alt="Lock Icon"
-                      width={64}
-                      height={64}
-                      className="rounded-lg mb-4 mt-4 cursor-pointer"
-                      onClick={() => navigate("/")}
-                    />
-                  </div>
+                <div className="flex justify-center">
+                  <img
+                    src="./logo.svg"
+                    alt="Lock Icon"
+                    width={64}
+                    height={64}
+                    className="rounded-lg mb-4 mt-4 cursor-pointer"
+                    onClick={() => navigate("/")}
+                  />
+                </div>
                 <CardTitle className="text-xl">Get Started</CardTitle>
                 <CardDescription>
                   Enter your email to log in or sign up
@@ -126,21 +125,29 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
                       size="icon"
                       disabled={isLoading}
                     >
-                      {isLoading ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : (
-                        <ArrowRight className="h-4 w-4" />
-                      )}
+                      <Loader2 className={`h-4 w-4 animate-spin ${isLoading ? 'block' : 'hidden'}`} />
+                      <ArrowRight className={`h-4 w-4 ${!isLoading ? 'block' : 'hidden'}`} />
                     </Button>
                   </div>
-                  {error && (
-                    <p className="mt-2 text-sm text-red-500">{error}</p>
-                  )}
+                  <p className={`mt-2 text-sm text-red-500 ${error ? 'block' : 'hidden'}`}>
+                    {error || " "}
+                  </p>
                 </CardContent>
               </form>
-            </div>
+              <div className="py-4 px-6 text-xs text-center text-muted-foreground bg-muted border-t rounded-b-lg">
+                Secured by{" "}
+                <a
+                  href="https://vly.ai"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline hover:text-primary transition-colors"
+                >
+                  vly.ai
+                </a>
+              </div>
+            </Card>
           ) : (
-            <div key="otp">
+            <Card className="min-w-[350px] pb-0 border shadow-md">
               <CardHeader className="text-center mt-4">
                 <CardTitle>Check your email</CardTitle>
                 <CardDescription>
@@ -175,11 +182,9 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
                       </InputOTPGroup>
                     </InputOTP>
                   </div>
-                  {error && (
-                    <p className="mt-2 text-sm text-red-500 text-center">
-                      {error}
-                    </p>
-                  )}
+                  <p className={`mt-2 text-sm text-red-500 text-center ${error ? 'block' : 'hidden'}`}>
+                    {error || " "}
+                  </p>
                   <p className="text-sm text-muted-foreground text-center mt-4">
                     Didn't receive a code?{" "}
                     <Button
@@ -197,17 +202,10 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
                     className="w-full"
                     disabled={isLoading || otp.length !== 6}
                   >
-                    {isLoading ? (
-                      <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Verifying...
-                      </>
-                    ) : (
-                      <>
-                        Verify code
-                        <ArrowRight className="ml-2 h-4 w-4" />
-                      </>
-                    )}
+                    <Loader2 className={`mr-2 h-4 w-4 animate-spin ${isLoading ? 'inline-block' : 'hidden'}`} />
+                    <span className={isLoading ? 'hidden' : 'inline-block'}>Verify code</span>
+                    <span className={isLoading ? 'inline-block' : 'hidden'}>Verifying...</span>
+                    <ArrowRight className={`ml-2 h-4 w-4 ${!isLoading ? 'inline-block' : 'hidden'}`} />
                   </Button>
                   <Button
                     type="button"
@@ -220,21 +218,19 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
                   </Button>
                 </CardFooter>
               </form>
-            </div>
+              <div className="py-4 px-6 text-xs text-center text-muted-foreground bg-muted border-t rounded-b-lg">
+                Secured by{" "}
+                <a
+                  href="https://vly.ai"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline hover:text-primary transition-colors"
+                >
+                  vly.ai
+                </a>
+              </div>
+            </Card>
           )}
-
-          <div className="py-4 px-6 text-xs text-center text-muted-foreground bg-muted border-t rounded-b-lg">
-            Secured by{" "}
-            <a
-              href="https://vly.ai"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline hover:text-primary transition-colors"
-            >
-              vly.ai
-            </a>
-          </div>
-        </Card>
         </div>
       </div>
     </div>
