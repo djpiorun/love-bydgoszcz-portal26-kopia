@@ -114,14 +114,6 @@ export default function TimetablePage() {
                   {lastUpdate ? new Date(lastUpdate).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : "Brak danych"}
                 </span>
               </div>
-              <button 
-                onClick={handleUpdate}
-                disabled={isUpdating}
-                className="flex items-center gap-2 bg-blue-50 text-blue-600 hover:bg-blue-100 px-4 py-2 rounded-xl font-bold text-sm transition-colors disabled:opacity-50"
-              >
-                <RefreshCw className={`w-4 h-4 ${isUpdating ? 'animate-spin' : ''}`} />
-                {isUpdating ? "Aktualizowanie..." : "Aktualizuj"}
-              </button>
             </div>
           </div>
 
