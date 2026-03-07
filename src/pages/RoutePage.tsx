@@ -85,7 +85,7 @@ export default function RoutePage() {
 
           <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden mb-6">
             <div className={`${colorClass} p-3 sm:p-4 text-white flex items-center gap-3`}>
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg bg-white text-slate-900 flex items-center justify-center font-black text-xl sm:text-2xl shadow-sm shrink-0">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-md bg-white text-slate-900 flex items-center justify-center font-black text-xl sm:text-2xl shadow-sm shrink-0">
                 {route.route_short_name}
               </div>
               <div>

@@ -160,7 +160,7 @@ export default function StopPage() {
                   {firstSelectedDeparture && (
                     <div className="p-3 sm:p-4 rounded-xl border-2 border-orange-400 bg-orange-50 shadow-sm flex items-center justify-between">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-lg bg-orange-500 text-white flex items-center justify-center font-black text-lg shadow-sm">
+                        <div className="w-10 h-10 rounded-md bg-orange-500 text-white flex items-center justify-center font-black text-lg shadow-sm">
                           {firstSelectedDeparture.route_short_name}
                         </div>
                         <div>
@@ -189,7 +189,7 @@ export default function StopPage() {
                         return (
                           <div key={idx} className="flex items-center justify-between p-2 sm:p-2.5 rounded-lg border border-slate-100 bg-white hover:bg-slate-50 transition-colors">
                             <div className="flex items-center gap-2.5">
-                              <div className={`w-8 h-8 rounded-lg ${colorClass} text-white flex items-center justify-center font-bold text-sm shadow-sm`}>
+                              <div className={`w-8 h-8 rounded-md ${colorClass} text-white flex items-center justify-center font-bold text-sm shadow-sm`}>
                                 {dep.route_short_name}
                               </div>
                               <div>
@@ -242,7 +242,7 @@ export default function StopPage() {
                     return (
                       <div key={key} className={`border rounded-xl overflow-hidden ${isSelected ? 'border-blue-400 shadow-sm ring-1 ring-blue-400/20' : 'border-slate-200'}`}>
                         <div className={`${lightColorClass} p-2 sm:p-3 flex items-center gap-2.5 border-b ${isSelected ? 'border-blue-200 bg-blue-50' : 'border-slate-200'}`}>
-                          <div className={`w-7 h-7 rounded-lg ${colorClass} text-white flex items-center justify-center font-bold text-xs shadow-sm`}>
+                          <div className={`w-7 h-7 rounded-md ${colorClass} text-white flex items-center justify-center font-bold text-xs shadow-sm`}>
                             {routeShortName}
                           </div>
                           <div>
