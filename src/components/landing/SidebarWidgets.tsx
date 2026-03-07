@@ -5,7 +5,7 @@ import PatronageSlider from "@/components/PatronageSlider";
 import NewsletterSection from "@/components/NewsletterSection";
 import SocialWidget from "@/components/SocialWidget";
 import ArticleCard from "@/components/ArticleCard";
-import { Sparkles, Activity, Music, UtensilsCrossed, ChevronRight, Star } from "lucide-react";
+import { Sparkles, Activity, Music, UtensilsCrossed, ChevronRight, Star, Bus } from "lucide-react";
 import { useNavigate } from "react-router";
 
 export default function SidebarWidgets() {
@@ -18,6 +18,26 @@ export default function SidebarWidgets() {
       
       <SocialWidget />
       
+      {/* Rozkład Jazdy MZK Button */}
+      <button 
+        onClick={() => navigate('/rozklad-jazdy')} 
+        className="w-full group relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 to-blue-800 p-1 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
+      >
+        <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10 mix-blend-overlay"></div>
+        <div className="relative bg-white/10 backdrop-blur-sm rounded-[22px] p-4 flex items-center gap-4 border border-white/20">
+          <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-white shadow-inner group-hover:scale-110 group-hover:bg-white group-hover:text-blue-600 transition-all duration-300">
+            <Bus className="w-6 h-6" />
+          </div>
+          <div className="text-left flex-1">
+            <h3 className="font-black text-white text-lg tracking-wide">Rozkład Jazdy</h3>
+            <p className="text-blue-100 text-xs font-medium mt-0.5">MZK Bydgoszcz</p>
+          </div>
+          <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center group-hover:bg-white transition-colors">
+            <ChevronRight className="w-4 h-4 text-white group-hover:text-blue-600 group-hover:translate-x-0.5 transition-all" />
+          </div>
+        </div>
+      </button>
+
       {/* Polecane działy */}
       <div>
         <div className="relative mb-6 ml-2">
