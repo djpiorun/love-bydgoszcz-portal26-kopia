@@ -31,16 +31,32 @@ export default function TimetablePage() {
   const loadData = async () => {
     const update = await getGTFSMetadata();
     setLastUpdate(update || null);
+    
+    // Auto update if older than 24h or no data
+    if (!update || (new Date().getTime() - new Date(update).getTime() > 24 * 60 * 60 * 1000)) {
+      handleUpdate();
+      return;
+    }
+    
     if (update) {
       const r = await getRoutes();
+      // Group by short name to avoid duplicates
+      const uniqueRoutesMap = new Map();
+      for (const route of r) {
+        if (!uniqueRoutesMap.has(route.route_short_name)) {
+          uniqueRoutesMap.set(route.route_short_name, route);
+        }
+      }
+      const uniqueRoutes = Array.from(uniqueRoutesMap.values());
+      
       // Sort routes naturally (e.g. 1, 2, 10, 52, 110)
-      r.sort((a, b) => {
+      uniqueRoutes.sort((a, b) => {
         const numA = parseInt(a.route_short_name);
         const numB = parseInt(b.route_short_name);
         if (!isNaN(numA) && !isNaN(numB)) return numA - numB;
         return a.route_short_name.localeCompare(b.route_short_name);
       });
-      setRoutes(r);
+      setRoutes(uniqueRoutes);
     }
   };
 
@@ -158,8 +174,8 @@ export default function TimetablePage() {
                 <div className="flex flex-wrap gap-3">
                   {trams.map(route => (
                     <button
-                      key={route.route_id}
-                      onClick={() => navigate(`/rozklad-jazdy/linia/${route.route_id}`)}
+                      key={route.route_short_name}
+                      onClick={() => navigate(`/rozklad-jazdy/linia/${route.route_short_name}`)}
                       className="w-14 h-14 rounded-2xl bg-white border-2 border-red-100 text-red-600 font-black text-xl flex items-center justify-center hover:bg-red-500 hover:text-white hover:border-red-500 transition-all shadow-sm hover:shadow-md hover:-translate-y-1"
                     >
                       {route.route_short_name}
@@ -179,8 +195,8 @@ export default function TimetablePage() {
                 <div className="flex flex-wrap gap-3">
                   {buses.map(route => (
                     <button
-                      key={route.route_id}
-                      onClick={() => navigate(`/rozklad-jazdy/linia/${route.route_id}`)}
+                      key={route.route_short_name}
+                      onClick={() => navigate(`/rozklad-jazdy/linia/${route.route_short_name}`)}
                       className="w-14 h-14 rounded-2xl bg-white border-2 border-blue-100 text-blue-600 font-black text-xl flex items-center justify-center hover:bg-blue-500 hover:text-white hover:border-blue-500 transition-all shadow-sm hover:shadow-md hover:-translate-y-1"
                     >
                       {route.route_short_name}

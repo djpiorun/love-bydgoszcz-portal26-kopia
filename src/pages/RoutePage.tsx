@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { getRoute, getTripsForRoute, getStopTimesForTrip, getStop } from "@/lib/gtfs";
+import { getRoutesByShortName, getTripsForRoute, getStopTimesForTrip, getStop } from "@/lib/gtfs";
 import { ArrowLeft, MapPin, Clock, ArrowRight } from "lucide-react";
 
 export default function RoutePage() {
@@ -18,17 +18,25 @@ export default function RoutePage() {
     if (routeId) loadRoute(routeId);
   }, [routeId]);
 
-  const loadRoute = async (id: string) => {
+  const loadRoute = async (shortName: string) => {
     setLoading(true);
     try {
-      const r = await getRoute(id);
-      setRoute(r);
+      const lineRoutes = await getRoutesByShortName(shortName);
+      if (lineRoutes.length === 0) {
+        setRoute(null);
+        return;
+      }
+      setRoute(lineRoutes[0]); // Use first route for display info
       
-      const trips = await getTripsForRoute(id);
+      const allTrips = [];
+      for (const r of lineRoutes) {
+        const trips = await getTripsForRoute(r.route_id);
+        allTrips.push(...trips);
+      }
       
       // Group trips by direction and headsign
       const dirsMap = new Map();
-      for (const t of trips) {
+      for (const t of allTrips) {
         const key = `${t.direction_id}_${t.trip_headsign}`;
         if (!dirsMap.has(key)) {
           dirsMap.set(key, {

@@ -229,3 +229,64 @@ export async function getDeparturesForStop(stopId: string) {
   // Sort by departure time
   return departures.sort((a, b) => a.departure_time.localeCompare(b.departure_time));
 }
+
+export async function getActiveServicesForDate(date: Date) {
+  const db = await getDB();
+  const dateStr = `${date.getFullYear()}${(date.getMonth() + 1).toString().padStart(2, '0')}${date.getDate().toString().padStart(2, '0')}`;
+  
+  const dates = await db.getAllFromIndex('calendar_dates', 'by-date', dateStr);
+  const activeServices = new Set<string>();
+  
+  for (const d of dates) {
+    if (d.exception_type === '1') {
+      activeServices.add(d.service_id);
+    } else if (d.exception_type === '2') {
+      activeServices.delete(d.service_id);
+    }
+  }
+  
+  return activeServices;
+}
+
+export async function getServiceClassifications() {
+  const db = await getDB();
+  const dates = await db.getAll('calendar_dates');
+  
+  const serviceDays = new Map<string, Set<number>>();
+  
+  for (const d of dates) {
+    if (d.exception_type === '1') {
+      const year = parseInt(d.date.substring(0, 4));
+      const month = parseInt(d.date.substring(4, 6)) - 1;
+      const day = parseInt(d.date.substring(6, 8));
+      const dateObj = new Date(year, month, day);
+      const dayOfWeek = dateObj.getDay();
+      
+      if (!serviceDays.has(d.service_id)) {
+        serviceDays.set(d.service_id, new Set());
+      }
+      serviceDays.get(d.service_id)!.add(dayOfWeek);
+    }
+  }
+  
+  const classifications: Record<string, 'WEEKDAY' | 'SATURDAY' | 'SUNDAY'> = {};
+  
+  for (const [serviceId, days] of serviceDays.entries()) {
+    const hasWeekday = days.has(1) || days.has(2) || days.has(3) || days.has(4) || days.has(5);
+    const hasSaturday = days.has(6);
+    const hasSunday = days.has(0);
+    
+    if (hasWeekday) classifications[serviceId] = 'WEEKDAY';
+    else if (hasSaturday) classifications[serviceId] = 'SATURDAY';
+    else if (hasSunday) classifications[serviceId] = 'SUNDAY';
+    else classifications[serviceId] = 'WEEKDAY';
+  }
+  
+  return classifications;
+}
+
+export async function getRoutesByShortName(shortName: string) {
+  const db = await getDB();
+  const allRoutes = await db.getAll('routes');
+  return allRoutes.filter(r => r.route_short_name === shortName);
+}
