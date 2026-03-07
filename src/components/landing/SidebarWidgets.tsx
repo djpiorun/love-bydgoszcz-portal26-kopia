@@ -18,26 +18,6 @@ export default function SidebarWidgets() {
       
       <SocialWidget />
       
-      {/* Rozkład Jazdy MZK Button */}
-      <button 
-        onClick={() => navigate('/rozklad-jazdy')} 
-        className="w-full group relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 to-blue-800 p-1 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
-      >
-        <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10 mix-blend-overlay"></div>
-        <div className="relative bg-white/10 backdrop-blur-sm rounded-[22px] p-4 flex items-center gap-4 border border-white/20">
-          <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-white shadow-inner group-hover:scale-110 group-hover:bg-white group-hover:text-blue-600 transition-all duration-300">
-            <Bus className="w-6 h-6" />
-          </div>
-          <div className="text-left flex-1">
-            <h3 className="font-black text-white text-lg tracking-wide">Rozkład Jazdy</h3>
-            <p className="text-blue-100 text-xs font-medium mt-0.5">MZK Bydgoszcz</p>
-          </div>
-          <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center group-hover:bg-white transition-colors">
-            <ChevronRight className="w-4 h-4 text-white group-hover:text-blue-600 group-hover:translate-x-0.5 transition-all" />
-          </div>
-        </div>
-      </button>
-
       {/* Polecane działy */}
       <div>
         <div className="relative mb-6 ml-2">
@@ -90,6 +70,24 @@ export default function SidebarWidgets() {
       </div>
 
       <PatronageSlider />
+
+      {/* Rozkład Jazdy MZK Button */}
+      <button 
+        onClick={() => navigate('/rozklad-jazdy')} 
+        className="w-full group relative overflow-hidden rounded-2xl bg-white border border-slate-200 p-4 shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1 hover:border-blue-300 flex items-center gap-4"
+      >
+        <div className="absolute top-0 right-0 w-32 h-32 bg-blue-50 rounded-full blur-3xl -mr-10 -mt-10 transition-all group-hover:bg-blue-100"></div>
+        <div className="relative w-12 h-12 rounded-xl bg-blue-500 text-white flex items-center justify-center shadow-sm group-hover:scale-105 group-hover:bg-blue-600 transition-all duration-300 shrink-0">
+          <Bus className="w-6 h-6" />
+        </div>
+        <div className="relative text-left flex-1">
+          <h3 className="font-bold text-slate-900 text-base">Rozkład Jazdy MZK</h3>
+          <p className="text-slate-500 text-xs font-medium mt-0.5">Sprawdź odjazdy na żywo</p>
+        </div>
+        <div className="relative w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center group-hover:bg-blue-50 transition-colors shrink-0">
+          <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600 group-hover:translate-x-0.5 transition-all" />
+        </div>
+      </button>
 
       <NewsletterSection />
 
