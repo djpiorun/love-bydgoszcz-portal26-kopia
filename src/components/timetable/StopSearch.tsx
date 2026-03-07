@@ -11,7 +11,7 @@ export default function StopSearch({ searchQuery, setSearchQuery, stopResults }:
   const navigate = useNavigate();
 
   return (
-    <div className="relative mb-8 sm:mb-12 max-w-3xl mx-auto -mt-8 sm:-mt-10 z-30 px-4 sm:px-0">
+    <div className="relative mb-8 sm:mb-12 max-w-3xl mx-auto -mt-10 sm:-mt-12 z-30 px-4 sm:px-0">
       <div className="relative group">
         <div className="absolute inset-y-0 left-0 pl-5 sm:pl-6 flex items-center pointer-events-none">
           <Search className="h-5 w-5 sm:h-6 sm:w-6 text-blue-500 group-focus-within:text-blue-600 transition-colors" />

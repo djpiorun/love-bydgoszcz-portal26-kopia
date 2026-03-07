@@ -49,13 +49,13 @@ export default function TimetablePage() {
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           
           {/* Hero Section */}
-          <div className="relative bg-slate-900 overflow-hidden rounded-3xl mb-8 sm:mb-12 shadow-2xl">
+          <div className="relative bg-slate-900 overflow-hidden rounded-3xl shadow-2xl">
             <div className="absolute inset-0 bg-slate-900">
-              <img src="https://harmless-tapir-303.convex.cloud/api/storage/279b9aed-06a2-4f90-8ec6-6631b64751e7" alt="Tramwaj" className="absolute right-0 bottom-0 h-[120%] object-contain opacity-20 translate-x-1/4 translate-y-10 z-0" />
-              <img src="https://harmless-tapir-303.convex.cloud/api/storage/3fa75e41-1cde-48ef-88ad-cd2da549887a" alt="Autobus" className="absolute left-0 bottom-0 h-[100%] object-contain opacity-20 -translate-x-1/4 translate-y-10 z-0" />
-              <div className="absolute inset-0 bg-gradient-to-br from-slate-900/80 via-blue-900/80 to-slate-900/90 z-10" />
+              <img src="https://harmless-tapir-303.convex.cloud/api/storage/279b9aed-06a2-4f90-8ec6-6631b64751e7" alt="Tramwaj" className="absolute right-0 top-1/2 -translate-y-1/2 w-full md:w-1/2 h-auto object-cover opacity-10 blur-2xl scale-150 z-0 pointer-events-none" />
+              <img src="https://harmless-tapir-303.convex.cloud/api/storage/3fa75e41-1cde-48ef-88ad-cd2da549887a" alt="Autobus" className="absolute left-0 top-1/2 -translate-y-1/2 w-full md:w-1/2 h-auto object-cover opacity-10 blur-2xl scale-150 z-0 pointer-events-none" />
+              <div className="absolute inset-0 bg-gradient-to-br from-slate-900/80 via-blue-900/50 to-slate-900/90 z-10" />
             </div>
-            <div className="relative px-4 pt-8 pb-16 sm:px-10 sm:pt-12 sm:pb-20 flex flex-col items-center text-center z-20">
+            <div className="relative px-4 pt-8 pb-20 sm:px-10 sm:pt-12 sm:pb-24 flex flex-col items-center text-center z-20">
               <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-white tracking-tight mb-2 sm:mb-3 drop-shadow-lg">Rozkład Jazdy MZK</h1>
               <p className="text-blue-100 text-sm sm:text-lg font-medium max-w-2xl drop-shadow-md">Bydgoska Komunikacja - sprawdź odjazdy na żywo.</p>
             </div>
