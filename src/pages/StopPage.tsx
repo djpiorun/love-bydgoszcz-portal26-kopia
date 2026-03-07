@@ -120,6 +120,7 @@ export default function StopPage() {
         <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <button 
             onClick={() => navigate('/rozklad-jazdy')}
+            aria-label="Wróć do spisu linii"
             className="flex items-center gap-1.5 text-slate-500 hover:text-slate-900 transition-colors mb-3 font-medium text-xs sm:text-sm"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
@@ -142,7 +143,8 @@ export default function StopPage() {
             <div className="flex border-b border-slate-200">
               <button
                 onClick={() => setActiveTab("nearest")}
-                className={`flex-1 py-2.5 text-center font-bold text-sm transition-colors ${
+                aria-label="Pokaż najbliższe odjazdy"
+                className={`flex-1 py-3 sm:py-2.5 text-center font-bold text-sm transition-colors ${
                   activeTab === "nearest" 
                     ? "text-blue-600 border-b-2 border-blue-600 bg-blue-50/50" 
                     : "text-slate-500 hover:text-slate-700 hover:bg-slate-50"
@@ -152,7 +154,8 @@ export default function StopPage() {
               </button>
               <button
                 onClick={() => setActiveTab("full")}
-                className={`flex-1 py-2.5 text-center font-bold text-sm transition-colors ${
+                aria-label="Pokaż pełny rozkład"
+                className={`flex-1 py-3 sm:py-2.5 text-center font-bold text-sm transition-colors ${
                   activeTab === "full" 
                     ? "text-blue-600 border-b-2 border-blue-600 bg-blue-50/50" 
                     : "text-slate-500 hover:text-slate-700 hover:bg-slate-50"

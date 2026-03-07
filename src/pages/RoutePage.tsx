@@ -90,6 +90,7 @@ export default function RoutePage() {
         <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <button 
             onClick={() => navigate('/rozklad-jazdy')}
+            aria-label="Wróć do spisu linii"
             className="flex items-center gap-1.5 text-slate-500 hover:text-slate-900 transition-colors mb-3 font-medium text-xs sm:text-sm"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
@@ -123,7 +124,8 @@ export default function RoutePage() {
                   <button
                     key={idx}
                     onClick={() => setActiveDirection(idx)}
-                    className={`flex-1 flex items-center justify-center p-2 rounded-lg border transition-all ${
+                    aria-label={`Kierunek: ${dir.headsign}`}
+                    className={`flex-1 flex items-center justify-center p-3 sm:p-2 rounded-lg border transition-all ${
                       activeDirection === idx 
                         ? `${borderColorClass} ${lightColorClass} shadow-sm font-bold` 
                         : 'border-slate-200 hover:border-slate-300 bg-white text-slate-600 hover:bg-slate-50'
@@ -137,7 +139,7 @@ export default function RoutePage() {
 
             <div className="p-2 sm:p-3 animate-in fade-in slide-in-from-bottom-4 duration-300">
               <div className="relative">
-                <div className={`absolute top-4 bottom-4 left-[13px] sm:left-[15px] w-0.5 ${colorClass} opacity-30 rounded-full`} />
+                <div className={`absolute top-4 bottom-4 left-[21px] sm:left-[17px] w-0.5 ${colorClass} opacity-30 rounded-full`} />
                 
                 <div className="space-y-0 relative z-10">
                   {stops.map((st: any, idx: number) => {
@@ -149,9 +151,10 @@ export default function RoutePage() {
                       <button
                         key={idx}
                         onClick={() => navigate(`/rozklad-jazdy/przystanek/${st.stop_id}`, { state: { selectedRoute: route.route_short_name, headsign: displayDirections[activeDirection]?.headsign } })}
-                        className={`w-full flex items-center gap-2.5 sm:gap-3 p-2 sm:p-1.5 hover:bg-slate-50 rounded-lg transition-all group text-left relative z-10 ${isEndpoint ? 'bg-slate-50/50' : ''}`}
+                        aria-label={`Przystanek ${st.stop_name}`}
+                        className={`w-full flex items-center gap-3 sm:gap-3 p-3 sm:p-2 hover:bg-slate-50 rounded-lg transition-all group text-left relative z-10 ${isEndpoint ? 'bg-slate-50/50' : ''}`}
                       >
-                        <div className={`w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-white border-2 ${isEndpoint ? borderColorClass : 'border-slate-300'} flex items-center justify-center shrink-0 group-hover:scale-110 transition-all shadow-sm ${hoverBgClass} ${hoverBorderClass}`}>
+                        <div className={`w-5 h-5 sm:w-5 sm:h-5 rounded-full bg-white border-2 ${isEndpoint ? borderColorClass : 'border-slate-300'} flex items-center justify-center shrink-0 group-hover:scale-110 transition-all shadow-sm ${hoverBgClass} ${hoverBorderClass}`}>
                           {isEndpoint ? (
                             <div className={`w-1.5 h-1.5 rounded-full ${colorClass} group-hover:bg-white transition-colors`} />
                           ) : (
