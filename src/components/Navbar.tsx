@@ -5,12 +5,11 @@ import { useNavigate, useLocation } from "react-router";
 import { useAuth } from "@/hooks/use-auth";
 
 const navLinks = [
-  { label: "Miasto", href: "/miasto" },
-  { label: "Rozrywka", href: "/rozrywka" },
-  { label: "Kultura", href: "/kultura" },
-  { label: "Biznes", href: "/biznes" },
-  { label: "Gastronomia", href: "/gastronomia" },
-  { label: "Wydarzenia", href: "/#wydarzenia" },
+  { name: "Wiadomości", path: "/kategoria/wiadomosci" },
+  { name: "Wydarzenia", path: "/wydarzenia" },
+  { name: "Bydgoszczanie", path: "/bydgoszczanie" },
+  { name: "Rozkład Jazdy", path: "/rozklad-jazdy" },
+  { name: "Pogoda", path: "/pogoda" },
 ];
 
 export default function Navbar() {
@@ -90,11 +89,11 @@ export default function Navbar() {
             <nav className="hidden lg:flex items-center gap-2">
               {navLinks.map((link) => (
                 <button
-                  key={link.label}
-                  onClick={() => scrollTo(link.href)}
+                  key={link.name}
+                  onClick={() => scrollTo(link.path)}
                   className="px-4 py-2 text-sm font-semibold text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-full transition-all"
                 >
-                  {link.label}
+                  {link.name}
                 </button>
               ))}
             </nav>
@@ -177,11 +176,11 @@ export default function Navbar() {
               <div className="px-4 py-4 space-y-1">
                 {navLinks.map((link) => (
                   <button
-                    key={link.label}
-                    onClick={() => scrollTo(link.href)}
+                    key={link.name}
+                    onClick={() => scrollTo(link.path)}
                     className="w-full text-left px-4 py-3 text-sm font-medium text-foreground hover:bg-muted rounded-xl transition-colors"
                   >
-                    {link.label}
+                    {link.name}
                   </button>
                 ))}
                 <button
