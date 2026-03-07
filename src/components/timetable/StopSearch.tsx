@@ -21,7 +21,7 @@ export default function StopSearch({ searchQuery, setSearchQuery, stopResults }:
           placeholder="Wpisz nazwę przystanku... (np. Rondo Jagiellonów)"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full pl-14 sm:pl-16 pr-4 sm:pr-6 py-4 sm:py-5 bg-white border border-slate-100 shadow-xl rounded-2xl focus:ring-4 focus:ring-blue-500/20 focus:border-blue-400 outline-none transition-all text-sm sm:text-lg font-medium placeholder:text-slate-400"
+          className="w-full pl-16 sm:pl-20 pr-4 sm:pr-6 py-4 sm:py-5 bg-white border border-slate-100 shadow-xl rounded-2xl focus:ring-4 focus:ring-blue-500/20 focus:border-blue-400 outline-none transition-all text-sm sm:text-lg font-medium placeholder:text-slate-400"
         />
         
         {stopResults && stopResults.length > 0 && (

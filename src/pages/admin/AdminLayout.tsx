@@ -23,7 +23,11 @@ export default function AdminLayout() {
     return <div className="min-h-screen flex items-center justify-center bg-slate-50"><div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div></div>;
   }
 
-  if (currentUser === null || (currentUser.role !== "admin" && currentUser.role !== "member")) {
+  if (currentUser === null) {
+    return <Navigate to="/auth" replace />;
+  }
+
+  if (currentUser.role !== "admin" && currentUser.role !== "member") {
     return <Navigate to="/" replace />;
   }
 

@@ -97,7 +97,7 @@ createRoot(document.getElementById("root")!).render(
                 <Route path="uzytkownicy" element={<AdminUsers />} />
                 <Route path="ustawienia" element={<AdminSettings />} />
               </Route>
-              <Route path="/auth" element={<AuthPage redirectAfterAuth="/" />} /> {/* TODO: change redirect after auth to correct page */}
+              <Route path="/auth" element={<AuthPage redirectAfterAuth="/panel" />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
