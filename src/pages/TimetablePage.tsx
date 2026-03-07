@@ -8,6 +8,7 @@ import { Bus, TrainFront, Moon, Map as MapIcon } from "lucide-react";
 import RouteCategory from "@/components/timetable/RouteCategory";
 import StopSearch from "@/components/timetable/StopSearch";
 import TimetableHero from "@/components/timetable/TimetableHero";
+import TimetableEmptyState from "@/components/timetable/TimetableEmptyState";
 
 export default function TimetablePage() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -62,19 +63,7 @@ export default function TimetablePage() {
           )}
 
           {routes && routes.length === 0 && (
-            <div className="bg-white rounded-3xl shadow-sm border border-slate-200 p-12 text-center">
-              <div className="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                <Bus className="w-10 h-10 text-slate-400" />
-              </div>
-              <h2 className="text-2xl font-bold text-slate-900 mb-2">Brak danych rozkładu jazdy</h2>
-              <p className="text-slate-500 max-w-md mx-auto mb-6">
-                Baza danych rozkładu jazdy jest obecnie pusta. Dane są aktualizowane automatycznie każdego dnia rano.
-              </p>
-              <div className="inline-flex flex-col sm:flex-row items-center gap-2 text-sm font-medium text-amber-600 bg-amber-50 px-4 py-3 rounded-xl border border-amber-200/50">
-                <span>Informacja dla administratora: Uruchom pierwszą synchronizację komendą:</span>
-                <code className="bg-amber-100/80 px-2 py-1 rounded-md text-amber-800 font-mono">npx convex run gtfsActions:updateGtfsData</code>
-              </div>
-            </div>
+            <TimetableEmptyState />
           )}
 
           {routes && routes.length > 0 && (
@@ -127,13 +116,13 @@ export default function TimetablePage() {
           )}
 
           <div className="mt-12 text-center pb-4 flex flex-col items-center gap-2">
-            <p className="text-[10px] text-slate-400/60 font-medium uppercase tracking-wider">
+            <p className="text-xs text-slate-500 font-medium uppercase tracking-wider">
               Rozkład Jazdy dostępny dzięki ZDMiKP w Bydgoszczy.
             </p>
             {metadata && (
-              <div className="inline-flex items-center gap-1.5 text-[10px] text-slate-400/80 font-medium">
+              <div className="inline-flex items-center gap-1.5 text-xs text-slate-600 font-medium">
                 <span>Stan danych:</span>
-                <span className="font-bold text-slate-500">
+                <span className="font-bold text-slate-700">
                   {new Date(metadata.last_update).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}
                 </span>
               </div>

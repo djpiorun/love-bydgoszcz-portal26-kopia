@@ -36,7 +36,7 @@ export default function RouteCategory({
         </div>
         <div>
           <h2 className="text-base sm:text-lg font-black text-slate-900 leading-tight">{title}</h2>
-          <p className="text-[10px] sm:text-xs text-slate-500 font-medium">{subtitle}</p>
+          <p className="text-xs text-slate-600 font-medium">{subtitle}</p>
         </div>
       </div>
       <div className="flex flex-wrap gap-1.5 sm:gap-2">
@@ -44,6 +44,7 @@ export default function RouteCategory({
           <button
             key={route.route_short_name}
             onClick={() => navigate(`/rozklad-jazdy/linia/${route.route_short_name}`)}
+            aria-label={`Linia ${route.route_short_name}`}
             className={`w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 font-black text-sm sm:text-base flex items-center justify-center transition-all shadow-sm hover:shadow-md hover:-translate-y-1 ${hoverBgClass} ${hoverTextClass} ${hoverBorderClass}`}
           >
             {route.route_short_name}
