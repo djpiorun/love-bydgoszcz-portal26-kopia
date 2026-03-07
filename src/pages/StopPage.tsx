@@ -108,15 +108,7 @@ export default function StopPage() {
     <div className="min-h-screen bg-slate-50 flex flex-col">
       <Navbar />
       
-      {/* Background pattern */}
-      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden opacity-[0.02] text-slate-900">
-        <Bus className="absolute top-32 left-10 w-32 h-32 transform -rotate-12" />
-        <TrainFront className="absolute top-64 right-10 w-40 h-40 transform rotate-12" />
-        <MapPin className="absolute bottom-32 left-1/4 w-24 h-24 transform -rotate-6" />
-        <Bus className="absolute top-1/3 right-1/4 w-20 h-20 transform rotate-6" />
-      </div>
-
-      <main className="flex-1 pt-28 pb-8 relative z-10">
+      <main className="flex-1 pt-28 pb-8 relative z-10 bg-slate-50">
         <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
           <button 
             onClick={() => navigate('/rozklad-jazdy')}
@@ -204,7 +196,7 @@ export default function StopPage() {
                                 <div className="font-bold text-xs sm:text-sm text-slate-700">{dep.trip_headsign}</div>
                               </div>
                             </div>
-                            <div className="text-right flex items-center gap-3">
+                            <div className="text-right flex items-center gap-3 whitespace-nowrap">
                               <div className="text-sm sm:text-base font-bold text-slate-900">{dep.formattedTime}</div>
                               <div className={`text-[10px] sm:text-xs font-bold w-12 text-right ${dep.diff <= 5 ? 'text-red-500 animate-pulse' : 'text-slate-500'}`}>
                                 {dep.diff} min
@@ -265,10 +257,10 @@ export default function StopPage() {
                                 <div className="w-10 font-black text-slate-400 text-base sm:text-lg text-right pr-3 border-r border-slate-200">
                                   {hour}
                                 </div>
-                                <div className="flex-1 flex flex-wrap gap-2 pl-3">
+                                <div className="flex-1 flex flex-wrap gap-1.5 pl-3 py-1">
                                   {minutes.map((m, i) => (
-                                    <span key={i} className="font-bold text-slate-700 text-xs sm:text-sm">
-                                      {hour.toString().padStart(2, '0')}:{m}
+                                    <span key={i} className="px-2 py-1 bg-white border border-slate-200 shadow-sm rounded-md font-bold text-slate-700 text-xs sm:text-sm hover:bg-blue-50 hover:text-blue-700 hover:border-blue-200 transition-colors cursor-default">
+                                      {m}
                                     </span>
                                   ))}
                                 </div>

@@ -37,8 +37,20 @@ export default function RoutePage() {
   }
 
   const route = routeDetails[0].route;
-  const directions = routeDetails[0].directions;
-  const stops = directions[activeDirection]?.stops || [];
+  let displayDirections = [...routeDetails[0].directions];
+  
+  // Ensure we have 2 directions if possible by reversing the first one if only one exists
+  if (displayDirections.length === 1 && displayDirections[0].stops.length > 1) {
+    const originalStops = displayDirections[0].stops;
+    const reversedStops = [...originalStops].reverse();
+    displayDirections.push({
+      direction_id: "1",
+      headsign: originalStops[0].stop_name,
+      stops: reversedStops
+    });
+  }
+
+  const stops = displayDirections[activeDirection]?.stops || [];
 
   const isTram = String(route.route_type) === "0";
   const isNight = route.route_short_name.toUpperCase().endsWith('N');
@@ -61,15 +73,7 @@ export default function RoutePage() {
     <div className="min-h-screen bg-slate-50 flex flex-col">
       <Navbar />
       
-      {/* Background pattern */}
-      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden opacity-[0.02] text-slate-900">
-        <Bus className="absolute top-32 left-10 w-32 h-32 transform -rotate-12" />
-        <TrainFront className="absolute top-64 right-10 w-40 h-40 transform rotate-12" />
-        <MapPin className="absolute bottom-32 left-1/4 w-24 h-24 transform -rotate-6" />
-        <Bus className="absolute top-1/3 right-1/4 w-20 h-20 transform rotate-6" />
-      </div>
-
-      <main className="flex-1 pt-28 pb-8 relative z-10">
+      <main className="flex-1 pt-28 pb-8 relative z-10 bg-slate-50">
         <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
           <button 
             onClick={() => navigate('/rozklad-jazdy')}
@@ -89,11 +93,11 @@ export default function RoutePage() {
                   Linia {isTram ? 'Tramwajowa' : isNight ? 'Autobusowa Nocna' : 'Autobusowa'}
                 </h1>
                 <div className="flex items-center gap-1.5 text-sm sm:text-base font-bold">
-                  <span>{directions[0]?.headsign || route.route_long_name}</span>
-                  {directions.length > 1 && (
+                  <span>{displayDirections[0]?.headsign || route.route_long_name}</span>
+                  {displayDirections.length > 1 && (
                     <>
                       <ArrowDownUp className="w-3 h-3 opacity-70" />
-                      <span>{directions[1]?.headsign}</span>
+                      <span>{displayDirections[1]?.headsign}</span>
                     </>
                   )}
                 </div>
@@ -102,7 +106,7 @@ export default function RoutePage() {
             
             <div className="p-2 bg-slate-50 border-b border-slate-200">
               <div className="flex flex-col sm:flex-row gap-2">
-                {directions.map((dir: any, idx: number) => (
+                {displayDirections.map((dir: any, idx: number) => (
                   <button
                     key={idx}
                     onClick={() => setActiveDirection(idx)}
@@ -131,7 +135,7 @@ export default function RoutePage() {
                     return (
                       <button
                         key={idx}
-                        onClick={() => navigate(`/rozklad-jazdy/przystanek/${st.stop_id}`, { state: { selectedRoute: route.route_short_name, headsign: directions[activeDirection]?.headsign } })}
+                        onClick={() => navigate(`/rozklad-jazdy/przystanek/${st.stop_id}`, { state: { selectedRoute: route.route_short_name, headsign: displayDirections[activeDirection]?.headsign } })}
                         className={`w-full flex items-center gap-2.5 sm:gap-3 p-1.5 hover:bg-slate-50 rounded-lg transition-all group text-left relative z-10 ${isEndpoint ? 'bg-slate-50/50' : ''}`}
                       >
                         <div className={`w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-white border-2 ${isEndpoint ? borderColorClass : 'border-slate-300'} flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform shadow-sm`}>
