@@ -59,14 +59,21 @@ export default function RoutePage() {
   let lightColorClass = "bg-blue-50 text-blue-600";
   let borderColorClass = "border-blue-500";
   
+  let hoverBgClass = "group-hover:bg-blue-500";
+  let hoverBorderClass = "group-hover:border-blue-500";
+  
   if (isTram) {
     colorClass = "bg-red-500";
     lightColorClass = "bg-red-50 text-red-600";
     borderColorClass = "border-red-500";
+    hoverBgClass = "group-hover:bg-red-500";
+    hoverBorderClass = "group-hover:border-red-500";
   } else if (isNight) {
     colorClass = "bg-slate-800";
     lightColorClass = "bg-slate-100 text-slate-800";
     borderColorClass = "border-slate-800";
+    hoverBgClass = "group-hover:bg-slate-800";
+    hoverBorderClass = "group-hover:border-slate-800";
   }
 
   return (
@@ -142,10 +149,14 @@ export default function RoutePage() {
                       <button
                         key={idx}
                         onClick={() => navigate(`/rozklad-jazdy/przystanek/${st.stop_id}`, { state: { selectedRoute: route.route_short_name, headsign: displayDirections[activeDirection]?.headsign } })}
-                        className={`w-full flex items-center gap-2.5 sm:gap-3 p-1.5 hover:bg-slate-50 rounded-lg transition-all group text-left relative z-10 ${isEndpoint ? 'bg-slate-50/50' : ''}`}
+                        className={`w-full flex items-center gap-2.5 sm:gap-3 p-2 sm:p-1.5 hover:bg-slate-50 rounded-lg transition-all group text-left relative z-10 ${isEndpoint ? 'bg-slate-50/50' : ''}`}
                       >
-                        <div className={`w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-white border-2 ${isEndpoint ? borderColorClass : 'border-slate-300'} flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform shadow-sm`}>
-                          {isEndpoint && <div className={`w-1.5 h-1.5 rounded-full ${colorClass}`} />}
+                        <div className={`w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-white border-2 ${isEndpoint ? borderColorClass : 'border-slate-300'} flex items-center justify-center shrink-0 group-hover:scale-110 transition-all shadow-sm ${hoverBgClass} ${hoverBorderClass}`}>
+                          {isEndpoint ? (
+                            <div className={`w-1.5 h-1.5 rounded-full ${colorClass} group-hover:bg-white transition-colors`} />
+                          ) : (
+                            <div className={`w-1.5 h-1.5 rounded-full bg-transparent group-hover:bg-white transition-colors`} />
+                          )}
                         </div>
                         <div className="flex-1">
                           <span className={`font-bold transition-colors text-xs sm:text-sm ${isEndpoint ? 'text-slate-900' : 'text-slate-700'} group-hover:text-blue-600`}>
