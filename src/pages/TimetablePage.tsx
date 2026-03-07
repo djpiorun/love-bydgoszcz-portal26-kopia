@@ -53,23 +53,14 @@ export default function TimetablePage() {
               <img src="https://harmless-tapir-303.convex.cloud/api/storage/279b9aed-06a2-4f90-8ec6-6631b64751e7" alt="Tramwaj" className="absolute right-0 bottom-0 h-[120%] object-contain opacity-40 mix-blend-screen translate-x-1/4 translate-y-10 z-0" />
               <img src="https://harmless-tapir-303.convex.cloud/api/storage/3fa75e41-1cde-48ef-88ad-cd2da549887a" alt="Autobus" className="absolute left-0 bottom-0 h-[100%] object-contain opacity-40 mix-blend-screen -translate-x-1/4 translate-y-10 z-0" />
             </div>
-            <div className="relative px-4 pt-8 pb-12 sm:px-10 sm:pt-12 sm:pb-16 flex flex-col items-center text-center z-20">
+            <div className="relative px-4 pt-8 pb-16 sm:px-10 sm:pt-12 sm:pb-20 flex flex-col items-center text-center z-20">
               <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-white tracking-tight mb-2 sm:mb-3 drop-shadow-lg">Rozkład Jazdy MZK</h1>
               <p className="text-blue-100 text-sm sm:text-lg font-medium max-w-2xl drop-shadow-md">Bydgoska Komunikacja - sprawdź odjazdy na żywo.</p>
-              
-              {metadata && (
-                <div className="mt-4 mb-2 sm:mb-4 inline-flex items-center gap-2 bg-black/30 backdrop-blur-md px-4 py-2 rounded-full border border-white/10 text-white text-[10px] sm:text-sm shadow-inner">
-                  <span className="opacity-70">Stan danych:</span>
-                  <span className="font-bold text-blue-200">
-                    {new Date(metadata.last_update).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}
-                  </span>
-                </div>
-              )}
             </div>
           </div>
 
           {/* Search */}
-          <div className="relative mb-8 sm:mb-12 max-w-3xl mx-auto -mt-6 sm:-mt-8 z-30 px-4 sm:px-0">
+          <div className="relative mb-8 sm:mb-12 max-w-3xl mx-auto -mt-12 sm:-mt-16 z-30 px-4 sm:px-0">
             <div className="relative group">
               <div className="absolute inset-y-0 left-0 pl-4 sm:pl-6 flex items-center pointer-events-none">
                 <Search className="h-5 w-5 sm:h-6 sm:w-6 text-blue-500 group-focus-within:text-blue-600 transition-colors" />
@@ -146,7 +137,7 @@ export default function TimetablePage() {
             <div className="space-y-4 sm:space-y-6">
               {/* Trams */}
               {trams.length > 0 && (
-                <section className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200">
+                <section className="bg-white p-3 sm:p-4 rounded-2xl shadow-sm border border-slate-200">
                   <div className="flex items-center gap-3 mb-3 pb-3 border-b border-slate-100">
                     <div className="w-10 h-10 sm:w-8 sm:h-8 rounded-xl sm:rounded-lg bg-red-50 flex items-center justify-center shrink-0">
                       <TrainFront className="w-5 h-5 sm:w-4 sm:h-4 text-red-500" />
@@ -161,7 +152,7 @@ export default function TimetablePage() {
                       <button
                         key={route.route_short_name}
                         onClick={() => navigate(`/rozklad-jazdy/linia/${route.route_short_name}`)}
-                        className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 font-black text-sm sm:text-base flex items-center justify-center hover:bg-red-500 hover:text-white hover:border-red-500 transition-all shadow-sm hover:shadow-md hover:-translate-y-1"
+                        className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 font-black text-sm sm:text-base flex items-center justify-center hover:bg-red-500 hover:text-white hover:border-red-500 transition-all shadow-sm hover:shadow-md hover:-translate-y-1"
                       >
                         {route.route_short_name}
                       </button>
@@ -172,7 +163,7 @@ export default function TimetablePage() {
 
               {/* Day Buses */}
               {dayBuses.length > 0 && (
-                <section className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200">
+                <section className="bg-white p-3 sm:p-4 rounded-2xl shadow-sm border border-slate-200">
                   <div className="flex items-center gap-3 mb-3 pb-3 border-b border-slate-100">
                     <div className="w-10 h-10 sm:w-8 sm:h-8 rounded-xl sm:rounded-lg bg-blue-50 flex items-center justify-center shrink-0">
                       <Bus className="w-5 h-5 sm:w-4 sm:h-4 text-blue-500" />
@@ -187,7 +178,7 @@ export default function TimetablePage() {
                       <button
                         key={route.route_short_name}
                         onClick={() => navigate(`/rozklad-jazdy/linia/${route.route_short_name}`)}
-                        className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 font-black text-sm sm:text-base flex items-center justify-center hover:bg-blue-500 hover:text-white hover:border-blue-500 transition-all shadow-sm hover:shadow-md hover:-translate-y-1"
+                        className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 font-black text-sm sm:text-base flex items-center justify-center hover:bg-blue-500 hover:text-white hover:border-blue-500 transition-all shadow-sm hover:shadow-md hover:-translate-y-1"
                       >
                         {route.route_short_name}
                       </button>
@@ -198,7 +189,7 @@ export default function TimetablePage() {
 
               {/* Intercity Buses */}
               {intercityBuses.length > 0 && (
-                <section className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200">
+                <section className="bg-white p-3 sm:p-4 rounded-2xl shadow-sm border border-slate-200">
                   <div className="flex items-center gap-3 mb-3 pb-3 border-b border-slate-100">
                     <div className="w-10 h-10 sm:w-8 sm:h-8 rounded-xl sm:rounded-lg bg-green-50 flex items-center justify-center shrink-0">
                       <MapIcon className="w-5 h-5 sm:w-4 sm:h-4 text-green-500" />
@@ -213,7 +204,7 @@ export default function TimetablePage() {
                       <button
                         key={route.route_short_name}
                         onClick={() => navigate(`/rozklad-jazdy/linia/${route.route_short_name}`)}
-                        className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 font-black text-sm sm:text-base flex items-center justify-center hover:bg-green-500 hover:text-white hover:border-green-500 transition-all shadow-sm hover:shadow-md hover:-translate-y-1"
+                        className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 font-black text-sm sm:text-base flex items-center justify-center hover:bg-green-500 hover:text-white hover:border-green-500 transition-all shadow-sm hover:shadow-md hover:-translate-y-1"
                       >
                         {route.route_short_name}
                       </button>
@@ -224,7 +215,7 @@ export default function TimetablePage() {
 
               {/* Night Buses */}
               {nightBuses.length > 0 && (
-                <section className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200">
+                <section className="bg-white p-3 sm:p-4 rounded-2xl shadow-sm border border-slate-200">
                   <div className="flex items-center gap-3 mb-3 pb-3 border-b border-slate-100">
                     <div className="w-10 h-10 sm:w-8 sm:h-8 rounded-xl sm:rounded-lg bg-slate-800 flex items-center justify-center shrink-0">
                       <Moon className="w-5 h-5 sm:w-4 sm:h-4 text-white" />
@@ -239,7 +230,7 @@ export default function TimetablePage() {
                       <button
                         key={route.route_short_name}
                         onClick={() => navigate(`/rozklad-jazdy/linia/${route.route_short_name}`)}
-                        className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 font-black text-sm sm:text-base flex items-center justify-center hover:bg-slate-800 hover:text-white hover:border-slate-800 transition-all shadow-sm hover:shadow-md hover:-translate-y-1"
+                        className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 font-black text-sm sm:text-base flex items-center justify-center hover:bg-slate-800 hover:text-white hover:border-slate-800 transition-all shadow-sm hover:shadow-md hover:-translate-y-1"
                       >
                         {route.route_short_name}
                       </button>
@@ -250,10 +241,18 @@ export default function TimetablePage() {
             </div>
           )}
 
-          <div className="mt-12 text-center pb-4">
+          <div className="mt-12 text-center pb-4 flex flex-col items-center gap-2">
             <p className="text-[10px] text-slate-400/60 font-medium uppercase tracking-wider">
               Rozkład Jazdy dostępny dzięki ZDMiKP w Bydgoszczy.
             </p>
+            {metadata && (
+              <div className="inline-flex items-center gap-1.5 text-[10px] text-slate-400/80 font-medium">
+                <span>Stan danych:</span>
+                <span className="font-bold text-slate-500">
+                  {new Date(metadata.last_update).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}
+                </span>
+              </div>
+            )}
           </div>
         </div>
       </main>
