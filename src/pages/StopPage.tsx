@@ -1,14 +1,16 @@
 import { useState, useMemo } from "react";
-import { useParams, useNavigate } from "react-router";
+import { useParams, useNavigate, useLocation } from "react-router";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { ArrowLeft, Clock, MapPin } from "lucide-react";
+import { ArrowLeft, Clock, MapPin, Star } from "lucide-react";
 
 export default function StopPage() {
   const { stopId } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const selectedRoute = location.state?.selectedRoute;
   const [activeTab, setActiveTab] = useState<"nearest" | "full">("nearest");
 
   const stop = useQuery(api.gtfs.getStop, stopId ? { stop_id: stopId } : "skip");
@@ -45,8 +47,14 @@ export default function StopPage() {
   }, [stopDepartures, activeServices]);
 
   const nearestDepartures = useMemo(() => {
-    return departures.filter((d: any) => !d.isPast).slice(0, 15);
-  }, [departures]);
+    const valid = departures.filter((d: any) => !d.isPast).slice(0, 30);
+    if (selectedRoute) {
+      const selected = valid.filter((d: any) => d.route_short_name === selectedRoute);
+      const others = valid.filter((d: any) => d.route_short_name !== selectedRoute);
+      return [...selected, ...others].slice(0, 15);
+    }
+    return valid.slice(0, 15);
+  }, [departures, selectedRoute]);
 
   const fullSchedule = useMemo(() => {
     if (!stopDepartures) return {};
@@ -150,23 +158,30 @@ export default function StopPage() {
                     nearestDepartures.map((dep: any, idx: number) => {
                       const isTram = dep.route_type === "0";
                       const isNight = dep.route_short_name.toUpperCase().endsWith('N');
+                      const isSelected = dep.route_short_name === selectedRoute;
+                      
                       let colorClass = "bg-blue-500";
                       if (isTram) colorClass = "bg-red-500";
                       else if (isNight) colorClass = "bg-slate-800";
 
                       return (
-                        <div key={idx} className="flex items-center justify-between p-4 rounded-2xl border border-slate-100 bg-white hover:shadow-md transition-all group">
+                        <div key={idx} className={`flex items-center justify-between p-4 rounded-2xl border transition-all group ${isSelected ? 'border-blue-300 bg-blue-50/30 shadow-md' : 'border-slate-100 bg-white hover:shadow-md'}`}>
                           <div className="flex items-center gap-4">
-                            <div className={`w-12 h-12 rounded-xl ${colorClass} text-white flex items-center justify-center font-black text-xl shadow-sm`}>
+                            <div className={`w-12 h-12 rounded-xl ${colorClass} text-white flex items-center justify-center font-black text-xl shadow-sm relative`}>
                               {dep.route_short_name}
+                              {isSelected && (
+                                <div className="absolute -top-2 -right-2 w-5 h-5 bg-amber-400 rounded-full flex items-center justify-center shadow-sm border-2 border-white">
+                                  <Star className="w-3 h-3 text-white fill-current" />
+                                </div>
+                              )}
                             </div>
                             <div>
                               <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-0.5">Kierunek</div>
-                              <div className="font-bold text-slate-900 text-lg">{dep.trip_headsign}</div>
+                              <div className={`font-bold text-lg ${isSelected ? 'text-blue-900' : 'text-slate-900'}`}>{dep.trip_headsign}</div>
                             </div>
                           </div>
                           <div className="text-right">
-                            <div className="text-2xl font-black text-slate-900">{dep.formattedTime}</div>
+                            <div className={`text-2xl font-black ${isSelected ? 'text-blue-900' : 'text-slate-900'}`}>{dep.formattedTime}</div>
                             <div className={`text-sm font-bold ${dep.diff <= 5 ? 'text-red-500 animate-pulse' : 'text-blue-600'}`}>
                               za {dep.diff} min
                             </div>
@@ -187,6 +202,8 @@ export default function StopPage() {
                     const [routeShortName, headsign] = key.split('_');
                     const isTram = deps[0].route_type === "0";
                     const isNight = routeShortName.toUpperCase().endsWith('N');
+                    const isSelected = routeShortName === selectedRoute;
+                    
                     let colorClass = "bg-blue-500";
                     let lightColorClass = "bg-blue-50 text-blue-600";
                     if (isTram) {
@@ -206,24 +223,31 @@ export default function StopPage() {
                     });
 
                     return (
-                      <div key={key} className="border border-slate-200 rounded-3xl overflow-hidden">
-                        <div className={`${lightColorClass} p-4 flex items-center gap-4 border-b border-slate-200`}>
-                          <div className={`w-10 h-10 rounded-xl ${colorClass} text-white flex items-center justify-center font-black text-lg shadow-sm`}>
+                      <div key={key} className={`border rounded-3xl overflow-hidden ${isSelected ? 'border-blue-300 shadow-md' : 'border-slate-200'}`}>
+                        <div className={`${lightColorClass} p-4 flex items-center gap-4 border-b ${isSelected ? 'border-blue-200 bg-blue-100/50' : 'border-slate-200'}`}>
+                          <div className={`w-10 h-10 rounded-xl ${colorClass} text-white flex items-center justify-center font-black text-lg shadow-sm relative`}>
                             {routeShortName}
+                            {isSelected && (
+                                <div className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-amber-400 rounded-full flex items-center justify-center shadow-sm border-2 border-white">
+                                  <Star className="w-2.5 h-2.5 text-white fill-current" />
+                                </div>
+                              )}
                           </div>
                           <div>
                             <div className="text-xs font-bold opacity-70 uppercase tracking-wider">Kierunek</div>
                             <div className="font-bold text-lg">{headsign}</div>
                           </div>
                         </div>
-                        <div className="p-4">
-                          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                        <div className="p-4 sm:p-6">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
                             {Object.entries(byHour).sort(([a], [b]) => Number(a) - Number(b)).map(([hour, minutes]) => (
-                              <div key={hour} className="flex gap-3 p-2 rounded-xl hover:bg-slate-50 transition-colors">
-                                <div className="w-8 text-right font-black text-slate-400 text-lg">{hour}</div>
+                              <div key={hour} className="flex gap-4 items-start p-3 rounded-2xl hover:bg-slate-50 transition-colors border border-transparent hover:border-slate-100">
+                                <div className="w-10 text-right font-black text-slate-400 text-2xl pt-0.5">{hour}</div>
                                 <div className="flex-1 flex flex-wrap gap-2">
                                   {minutes.map((m, i) => (
-                                    <span key={i} className="font-bold text-slate-900 text-lg">{m}</span>
+                                    <span key={i} className="font-bold text-slate-700 text-base bg-slate-100 px-2.5 py-1 rounded-lg shadow-sm border border-slate-200/60">
+                                      {m}
+                                    </span>
                                   ))}
                                 </div>
                               </div>

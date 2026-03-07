@@ -132,6 +132,20 @@ export const searchStops = query({
   handler: async (ctx, args) => {
     const q = args.searchQuery.toLowerCase();
     const allStops = await ctx.db.query("gtfs_stops").collect();
-    return allStops.filter(s => s.stop_name.toLowerCase().includes(q)).slice(0, 20);
+    const matchedStops = allStops.filter(s => s.stop_name.toLowerCase().includes(q)).slice(0, 15);
+    
+    const results = [];
+    for (const stop of matchedStops) {
+      const deps = await ctx.db.query("gtfs_stop_departures")
+        .withIndex("by_stop_id", q => q.eq("stop_id", stop.stop_id))
+        .first();
+      
+      const routes = deps ? Array.from(new Set(deps.departures.map((d: any) => d.route_short_name))) : [];
+      results.push({
+        ...stop,
+        routes
+      });
+    }
+    return results;
   }
 });
