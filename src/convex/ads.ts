@@ -230,3 +230,105 @@ export const getDashboardStats = query({
     };
   }
 });
+
+export const seedAds = mutation({
+  handler: async (ctx) => {
+    const partner1 = await ctx.db.insert("ad_partners", {
+      name: "Kino Helios",
+      website: "https://helios.pl",
+      contactEmail: "reklama@helios.pl",
+      contactPhone: "123 456 789",
+      description: "Sieć kin",
+    });
+
+    const partner2 = await ctx.db.insert("ad_partners", {
+      name: "Restauracja Sowa",
+      website: "https://sowa.pl",
+      contactEmail: "kontakt@sowa.pl",
+      contactPhone: "987 654 321",
+    });
+
+    const placement1 = await ctx.db.insert("ad_placements", {
+      name: "Strona Główna - Top Banner",
+      dimensions: "1140x200",
+      maxAds: 3,
+      description: "Główny baner na górze strony",
+    });
+
+    const placement2 = await ctx.db.insert("ad_placements", {
+      name: "Pasek Boczny - Kwadrat",
+      dimensions: "300x250",
+      maxAds: 5,
+    });
+
+    const campaign1 = await ctx.db.insert("ad_campaigns", {
+      name: "Wiosenna Promocja Kina",
+      partnerId: partner1,
+      startDate: Date.now() - 1000 * 60 * 60 * 24 * 5,
+      endDate: Date.now() + 1000 * 60 * 60 * 24 * 10,
+      budget: 1500,
+      status: "active",
+    });
+
+    const campaign2 = await ctx.db.insert("ad_campaigns", {
+      name: "Nowe Menu Sowa",
+      partnerId: partner2,
+      startDate: Date.now() + 1000 * 60 * 60 * 24 * 2,
+      endDate: Date.now() + 1000 * 60 * 60 * 24 * 30,
+      budget: 800,
+      status: "planned",
+    });
+
+    await ctx.db.insert("ad_creatives", {
+      name: "Baner Helios Wiosna",
+      type: "banner",
+      targetUrl: "https://helios.pl/wiosna",
+      campaignId: campaign1,
+      placements: [placement1],
+      views: 12500,
+      clicks: 340,
+      isActive: true,
+    });
+
+    await ctx.db.insert("ad_creatives", {
+      name: "Artykuł Sponsorowany - Premiery",
+      type: "sponsored_article",
+      targetUrl: "/artykul/premiery-wiosna",
+      campaignId: campaign1,
+      views: 5000,
+      clicks: 120,
+      isActive: true,
+    });
+
+    await ctx.db.insert("ad_creatives", {
+      name: "Kwadrat Sowa",
+      type: "banner",
+      targetUrl: "https://sowa.pl/menu",
+      campaignId: campaign2,
+      placements: [placement2],
+      views: 0,
+      clicks: 0,
+      isActive: false,
+    });
+
+    await ctx.db.insert("ad_inquiries", {
+      companyName: "Lokalny Browar",
+      email: "kontakt@browar.bydgoszcz.pl",
+      phone: "555 444 333",
+      adType: "banner",
+      budget: "2000 PLN",
+      message: "Dzień dobry, jesteśmy zainteresowani reklamą na stronie głównej przez miesiąc.",
+      status: "new",
+      createdAt: Date.now() - 1000 * 60 * 60 * 2,
+    });
+
+    await ctx.db.insert("ad_inquiries", {
+      companyName: "Sklep Sportowy",
+      email: "sklep@sport.pl",
+      adType: "sponsored_article",
+      message: "Proszę o wycenę artykułu sponsorowanego o nowej kolekcji rowerów.",
+      status: "in_progress",
+      createdAt: Date.now() - 1000 * 60 * 60 * 24 * 2,
+    });
+  }
+});
