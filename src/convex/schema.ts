@@ -245,6 +245,13 @@ const schema = defineSchema(
       autoRotation: v.boolean(),
       notificationEmail: v.string(),
     }),
+
+    ad_pricing: defineTable({
+      name: v.string(),
+      price: v.string(),
+      unit: v.string(),
+      description: v.optional(v.string()),
+    }),
   },
   {
     schemaValidation: false,

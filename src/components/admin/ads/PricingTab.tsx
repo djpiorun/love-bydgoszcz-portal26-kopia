@@ -1,14 +1,71 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Plus, Edit, Trash2 } from "lucide-react";
+import { useQuery, useMutation } from "convex/react";
+import { api } from "@/convex/_generated/api";
+import { useState } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { toast } from "sonner";
 
 export function PricingTab() {
-  const pricing = [
-    { id: 1, name: "Artykuł sponsorowany", price: "500 zł", unit: "za publikację", description: "Publikacja na stronie głównej przez 7 dni" },
-    { id: 2, name: "Baner Główny (Top)", price: "1200 zł", unit: "za miesiąc", description: "Rotacja max 3 reklamy, wymiary 1140x200" },
-    { id: 3, name: "Baner Boczny (Kwadrat)", price: "800 zł", unit: "za miesiąc", description: "Rotacja max 5 reklam, wymiary 300x250" },
-    { id: 4, name: "Pakiet Premium", price: "2500 zł", unit: "za miesiąc", description: "Artykuł + Baner Główny + Post FB" },
-  ];
+  const pricing = useQuery(api.ads.getPricing) || [];
+  const createPricing = useMutation(api.ads.createPricing);
+  const updatePricing = useMutation(api.ads.updatePricing);
+  const deletePricing = useMutation(api.ads.deletePricing);
+
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [editingId, setEditingId] = useState<any>(null);
+  const [formData, setFormData] = useState({
+    name: "",
+    price: "",
+    unit: "",
+    description: "",
+  });
+
+  const handleOpenDialog = (item?: any) => {
+    if (item) {
+      setEditingId(item._id);
+      setFormData({
+        name: item.name,
+        price: item.price,
+        unit: item.unit,
+        description: item.description || "",
+      });
+    } else {
+      setEditingId(null);
+      setFormData({ name: "", price: "", unit: "", description: "" });
+    }
+    setIsDialogOpen(true);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      if (editingId) {
+        await updatePricing({ id: editingId, ...formData });
+        toast.success("Zaktualizowano pozycję cennika");
+      } else {
+        await createPricing(formData);
+        toast.success("Dodano nową pozycję cennika");
+      }
+      setIsDialogOpen(false);
+    } catch (error) {
+      toast.error("Wystąpił błąd");
+    }
+  };
+
+  const handleDelete = async (id: any) => {
+    if (confirm("Czy na pewno chcesz usunąć tę pozycję?")) {
+      try {
+        await deletePricing({ id });
+        toast.success("Usunięto pozycję cennika");
+      } catch (error) {
+        toast.error("Wystąpił błąd podczas usuwania");
+      }
+    }
+  };
 
   return (
     <Card>
@@ -17,7 +74,37 @@ export function PricingTab() {
           <CardTitle>Cennik reklam</CardTitle>
           <CardDescription>Zarządzanie ofertą reklamową i pakietami.</CardDescription>
         </div>
-        <Button className="gap-2"><Plus className="w-4 h-4" /> Dodaj pozycję</Button>
+        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+          <DialogTrigger asChild>
+            <Button className="gap-2" onClick={() => handleOpenDialog()}><Plus className="w-4 h-4" /> Dodaj pozycję</Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>{editingId ? "Edytuj pozycję" : "Dodaj nową pozycję"}</DialogTitle>
+            </DialogHeader>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="space-y-2">
+                <Label>Nazwa usługi / pakietu</Label>
+                <Input required value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Cena netto</Label>
+                  <Input required value={formData.price} onChange={e => setFormData({...formData, price: e.target.value})} placeholder="np. 500 zł" />
+                </div>
+                <div className="space-y-2">
+                  <Label>Jednostka</Label>
+                  <Input required value={formData.unit} onChange={e => setFormData({...formData, unit: e.target.value})} placeholder="np. za miesiąc" />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label>Opis</Label>
+                <Input value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})} />
+              </div>
+              <Button type="submit" className="w-full">{editingId ? "Zapisz zmiany" : "Dodaj"}</Button>
+            </form>
+          </DialogContent>
+        </Dialog>
       </CardHeader>
       <CardContent>
         <div className="rounded-md border">
@@ -32,20 +119,24 @@ export function PricingTab() {
               </tr>
             </thead>
             <tbody className="divide-y">
-              {pricing.map((p) => (
-                <tr key={p.id} className="hover:bg-slate-50">
+              {pricing.length > 0 ? pricing.map((p: any) => (
+                <tr key={p._id} className="hover:bg-slate-50">
                   <td className="px-4 py-3 font-medium">{p.name}</td>
                   <td className="px-4 py-3 font-bold text-blue-600">{p.price}</td>
                   <td className="px-4 py-3 text-muted-foreground">{p.unit}</td>
                   <td className="px-4 py-3 text-muted-foreground">{p.description}</td>
                   <td className="px-4 py-3 text-right">
                     <div className="flex justify-end gap-1">
-                      <Button variant="ghost" size="icon"><Edit className="w-4 h-4" /></Button>
-                      <Button variant="ghost" size="icon"><Trash2 className="w-4 h-4 text-red-500" /></Button>
+                      <Button variant="ghost" size="icon" onClick={() => handleOpenDialog(p)}><Edit className="w-4 h-4" /></Button>
+                      <Button variant="ghost" size="icon" onClick={() => handleDelete(p._id)}><Trash2 className="w-4 h-4 text-red-500" /></Button>
                     </div>
                   </td>
                 </tr>
-              ))}
+              )) : (
+                <tr>
+                  <td colSpan={5} className="px-4 py-8 text-center text-muted-foreground">Brak pozycji w cenniku.</td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>

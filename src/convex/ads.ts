@@ -342,6 +342,34 @@ export const seedAds = mutation({
       status: "in_progress",
       createdAt: Date.now() - 1000 * 60 * 60 * 24 * 2,
     });
+
+    await ctx.db.insert("ad_pricing", {
+      name: "Artykuł sponsorowany",
+      price: "500 zł",
+      unit: "za publikację",
+      description: "Publikacja na stronie głównej przez 7 dni",
+    });
+
+    await ctx.db.insert("ad_pricing", {
+      name: "Baner Główny (Top)",
+      price: "1200 zł",
+      unit: "za miesiąc",
+      description: "Rotacja max 3 reklamy, wymiary 1140x200",
+    });
+
+    await ctx.db.insert("ad_pricing", {
+      name: "Baner Boczny (Kwadrat)",
+      price: "800 zł",
+      unit: "za miesiąc",
+      description: "Rotacja max 5 reklam, wymiary 300x250",
+    });
+
+    await ctx.db.insert("ad_pricing", {
+      name: "Pakiet Premium",
+      price: "2500 zł",
+      unit: "za miesiąc",
+      description: "Artykuł + Baner Główny + Post FB",
+    });
   }
 });
 
@@ -412,5 +440,44 @@ export const updateSettings = mutation({
     } else {
       return await ctx.db.insert("ad_settings", args);
     }
+  },
+});
+
+export const getPricing = query({
+  handler: async (ctx) => {
+    return await ctx.db.query("ad_pricing").order("desc").collect();
+  },
+});
+
+export const createPricing = mutation({
+  args: {
+    name: v.string(),
+    price: v.string(),
+    unit: v.string(),
+    description: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    return await ctx.db.insert("ad_pricing", args);
+  },
+});
+
+export const updatePricing = mutation({
+  args: {
+    id: v.id("ad_pricing"),
+    name: v.optional(v.string()),
+    price: v.optional(v.string()),
+    unit: v.optional(v.string()),
+    description: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const { id, ...rest } = args;
+    return await ctx.db.patch(id, rest);
+  },
+});
+
+export const deletePricing = mutation({
+  args: { id: v.id("ad_pricing") },
+  handler: async (ctx, args) => {
+    return await ctx.db.delete(args.id);
   },
 });
