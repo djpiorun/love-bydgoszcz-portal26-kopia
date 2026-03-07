@@ -105,7 +105,7 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
         <div className="flex items-center justify-center h-full flex-col">
         <Card className="min-w-[350px] pb-0 border shadow-md">
           {step === "signIn" ? (
-            <>
+            <div key="signIn">
               <CardHeader className="text-center">
               <div className="flex justify-center">
                     <img
@@ -179,9 +179,9 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
                   </div>
                 </CardContent>
               </form>
-            </>
+            </div>
           ) : (
-            <>
+            <div key="otp">
               <CardHeader className="text-center mt-4">
                 <CardTitle>Check your email</CardTitle>
                 <CardDescription>
@@ -261,7 +261,7 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
                   </Button>
                 </CardFooter>
               </form>
-            </>
+            </div>
           )}
 
           <div className="py-4 px-6 text-xs text-center text-muted-foreground bg-muted border-t rounded-b-lg">
