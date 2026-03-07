@@ -108,8 +108,14 @@ export default function StopPage() {
     <div className="min-h-screen bg-slate-50 flex flex-col">
       <Navbar />
       
-      <main className="flex-1 pt-28 pb-8 relative z-10 bg-slate-50">
-        <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
+      <main className="flex-1 pt-28 pb-8 relative z-10 bg-slate-50/80">
+        {/* Background graphics */}
+        <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+          <img src="https://harmless-tapir-303.convex.cloud/api/storage/279b9aed-06a2-4f90-8ec6-6631b64751e7" alt="" className="absolute right-0 top-1/4 h-[60vh] object-contain opacity-[0.03] translate-x-1/4" />
+          <img src="https://harmless-tapir-303.convex.cloud/api/storage/3fa75e41-1cde-48ef-88ad-cd2da549887a" alt="" className="absolute left-0 bottom-0 h-[50vh] object-contain opacity-[0.03] -translate-x-1/4" />
+        </div>
+
+        <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <button 
             onClick={() => navigate('/rozklad-jazdy')}
             className="flex items-center gap-1.5 text-slate-500 hover:text-slate-900 transition-colors mb-3 font-medium text-xs sm:text-sm"
@@ -198,7 +204,7 @@ export default function StopPage() {
                             </div>
                             <div className="text-right flex items-center gap-3 whitespace-nowrap">
                               <div className="text-sm sm:text-base font-bold text-slate-900">{dep.formattedTime}</div>
-                              <div className={`text-[10px] sm:text-xs font-bold w-12 text-right ${dep.diff <= 5 ? 'text-red-500 animate-pulse' : 'text-slate-500'}`}>
+                              <div className={`text-[10px] sm:text-xs font-bold min-w-[3.5rem] text-right ${dep.diff <= 5 ? 'text-red-500 animate-pulse' : 'text-slate-500'}`}>
                                 {dep.diff} min
                               </div>
                             </div>
