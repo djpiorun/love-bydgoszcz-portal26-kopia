@@ -37,11 +37,13 @@ export default function StopPage() {
       
       if (diff < -12 * 60) diff += 24 * 60;
       
+      const displayHours = hours % 24;
+      
       return {
         ...d,
         diff,
         isPast: diff < 0,
-        formattedTime: `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`
+        formattedTime: `${displayHours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`
       };
     }).sort((a: any, b: any) => a.diff - b.diff);
   }, [stopDepartures, activeServices]);
@@ -238,11 +240,11 @@ export default function StopPage() {
                     }
 
                     // Group by hour
-                    const byHour: Record<number, string[]> = {};
+                    const byHour: Record<number, { displayHour: string, minutes: string[] }> = {};
                     deps.forEach(d => {
                       const [h, m] = d.departure_time.split(':').map(Number);
-                      if (!byHour[h]) byHour[h] = [];
-                      byHour[h].push(m.toString().padStart(2, '0'));
+                      if (!byHour[h]) byHour[h] = { displayHour: (h % 24).toString().padStart(2, '0'), minutes: [] };
+                      byHour[h].minutes.push(m.toString().padStart(2, '0'));
                     });
 
                     return (
@@ -258,13 +260,13 @@ export default function StopPage() {
                         </div>
                         <div className="p-0">
                           <div className="flex flex-col divide-y divide-slate-100">
-                            {Object.entries(byHour).sort(([a], [b]) => Number(a) - Number(b)).map(([hour, minutes]) => (
+                            {Object.entries(byHour).sort(([a], [b]) => Number(a) - Number(b)).map(([hour, data]) => (
                               <div key={hour} className="flex items-center px-3 py-2 hover:bg-slate-50 transition-colors">
                                 <div className="w-10 font-black text-slate-400 text-base sm:text-lg text-right pr-3 border-r border-slate-200">
-                                  {hour}
+                                  {data.displayHour}
                                 </div>
                                 <div className="flex-1 flex flex-wrap gap-1.5 pl-3 py-1">
-                                  {minutes.map((m, i) => (
+                                  {data.minutes.map((m, i) => (
                                     <span key={i} className="px-2 py-1 bg-white border border-slate-200 shadow-sm rounded-md font-bold text-slate-700 text-xs sm:text-sm hover:bg-blue-50 hover:text-blue-700 hover:border-blue-200 transition-colors cursor-default">
                                       {m}
                                     </span>
