@@ -3,12 +3,11 @@ import { useNavigate } from "react-router";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { getGTFSMetadata, updateGTFSData, getRoutes, searchStops } from "@/lib/gtfs";
-import { Bus, TrainFront, RefreshCw, Search, MapPin, AlertCircle } from "lucide-react";
+import { Bus, TrainFront, Search, MapPin, Moon } from "lucide-react";
 
 export default function TimetablePage() {
   const [lastUpdate, setLastUpdate] = useState<string | null>(null);
   const [isUpdating, setIsUpdating] = useState(false);
-  const [progressMsg, setProgressMsg] = useState("");
   const [routes, setRoutes] = useState<any[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [stopResults, setStopResults] = useState<any[]>([]);
@@ -32,6 +31,24 @@ export default function TimetablePage() {
     const update = await getGTFSMetadata();
     setLastUpdate(update || null);
     
+    if (update) {
+      const r = await getRoutes();
+      const uniqueRoutesMap = new Map();
+      for (const route of r) {
+        if (!uniqueRoutesMap.has(route.route_short_name)) {
+          uniqueRoutesMap.set(route.route_short_name, route);
+        }
+      }
+      const uniqueRoutes = Array.from(uniqueRoutesMap.values());
+      uniqueRoutes.sort((a, b) => {
+        const numA = parseInt(a.route_short_name);
+        const numB = parseInt(b.route_short_name);
+        if (!isNaN(numA) && !isNaN(numB)) return numA - numB;
+        return a.route_short_name.localeCompare(b.route_short_name);
+      });
+      setRoutes(uniqueRoutes);
+    }
+
     const now = new Date();
     const today530 = new Date(now);
     today530.setHours(5, 30, 0, 0);
@@ -51,14 +68,18 @@ export default function TimetablePage() {
       }
     }
     
-    if (needsUpdate) {
+    if (needsUpdate && !isUpdating) {
       handleUpdate();
-      return;
     }
-    
-    if (update) {
+  };
+
+  const handleUpdate = async () => {
+    setIsUpdating(true);
+    try {
+      await updateGTFSData(convexSiteUrl);
+      const update = await getGTFSMetadata();
+      setLastUpdate(update || null);
       const r = await getRoutes();
-      // Group by short name to avoid duplicates
       const uniqueRoutesMap = new Map();
       for (const route of r) {
         if (!uniqueRoutesMap.has(route.route_short_name)) {
@@ -66,8 +87,6 @@ export default function TimetablePage() {
         }
       }
       const uniqueRoutes = Array.from(uniqueRoutesMap.values());
-      
-      // Sort routes naturally (e.g. 1, 2, 10, 52, 110)
       uniqueRoutes.sort((a, b) => {
         const numA = parseInt(a.route_short_name);
         const numB = parseInt(b.route_short_name);
@@ -75,25 +94,16 @@ export default function TimetablePage() {
         return a.route_short_name.localeCompare(b.route_short_name);
       });
       setRoutes(uniqueRoutes);
-    }
-  };
-
-  const handleUpdate = async () => {
-    setIsUpdating(true);
-    try {
-      await updateGTFSData(convexSiteUrl, setProgressMsg);
-      await loadData();
     } catch (error) {
       console.error(error);
-      alert("Błąd podczas aktualizacji danych. Spróbuj ponownie później.");
     } finally {
       setIsUpdating(false);
-      setProgressMsg("");
     }
   };
 
   const trams = routes.filter(r => r.route_type === "0");
-  const buses = routes.filter(r => r.route_type === "3");
+  const dayBuses = routes.filter(r => r.route_type === "3" && !r.route_short_name.toUpperCase().endsWith('N'));
+  const nightBuses = routes.filter(r => r.route_type === "3" && r.route_short_name.toUpperCase().endsWith('N'));
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
@@ -101,119 +111,135 @@ export default function TimetablePage() {
       
       <main className="flex-1 pt-28 pb-16">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-10">
             <div>
-              <h1 className="text-3xl font-black text-slate-900 tracking-tight">Rozkład Jazdy MZK</h1>
-              <p className="text-slate-500 mt-1 font-medium">Bydgoszcz - oficjalne dane ZDMiKP</p>
+              <h1 className="text-4xl font-black text-slate-900 tracking-tight">Rozkład Jazdy MZK</h1>
+              <p className="text-slate-500 mt-2 text-lg font-medium">Bydgoszcz - oficjalne dane ZDMiKP</p>
             </div>
             
-            <div className="flex items-center gap-3 bg-white p-3 rounded-2xl shadow-sm border border-slate-200">
-              <div className="text-sm">
-                <span className="text-slate-500">Ostatnia aktualizacja: </span>
-                <span className="font-bold text-slate-900">
-                  {lastUpdate ? new Date(lastUpdate).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : "Brak danych"}
-                </span>
+            {lastUpdate && (
+              <div className="flex items-center gap-3 bg-white px-4 py-3 rounded-2xl shadow-sm border border-slate-200">
+                <div className="text-sm">
+                  <span className="text-slate-500">Stan danych na: </span>
+                  <span className="font-bold text-slate-900">
+                    {new Date(lastUpdate).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}
+                  </span>
+                </div>
               </div>
-            </div>
+            )}
           </div>
 
-          {isUpdating && (
-            <div className="bg-blue-50 border border-blue-100 text-blue-700 p-4 rounded-2xl mb-8 flex items-center gap-3">
-              <RefreshCw className="w-5 h-5 animate-spin" />
-              <span className="font-medium">{progressMsg}</span>
+          {/* Search */}
+          <div className="relative mb-12">
+            <div className="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none">
+              <Search className="h-6 w-6 text-blue-500" />
             </div>
-          )}
+            <input
+              type="text"
+              placeholder="Wpisz nazwę przystanku (np. Rondo Jagiellonów)..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-14 pr-6 py-5 bg-white border-2 border-slate-200 rounded-3xl shadow-sm focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all text-xl font-medium placeholder:text-slate-400"
+            />
+            
+            {stopResults.length > 0 && (
+              <div className="absolute z-20 w-full mt-3 bg-white border border-slate-200 rounded-3xl shadow-xl overflow-hidden max-h-80 overflow-y-auto">
+                {stopResults.map(stop => (
+                  <button
+                    key={stop.stop_id}
+                    onClick={() => navigate(`/rozklad-jazdy/przystanek/${stop.stop_id}`)}
+                    className="w-full text-left px-6 py-4 hover:bg-slate-50 flex items-center gap-4 border-b border-slate-100 last:border-0 transition-colors group"
+                  >
+                    <div className="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center shrink-0 group-hover:bg-blue-100 transition-colors">
+                      <MapPin className="w-5 h-5 text-blue-600" />
+                    </div>
+                    <span className="font-bold text-slate-900 text-lg group-hover:text-blue-600 transition-colors">{stop.stop_name}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
 
-          {!lastUpdate && !isUpdating && (
-            <div className="bg-amber-50 border border-amber-200 text-amber-800 p-6 rounded-3xl mb-8 flex flex-col items-center text-center gap-3">
-              <AlertCircle className="w-10 h-10 text-amber-500" />
+          {!lastUpdate && isUpdating && (
+            <div className="bg-white border border-slate-200 p-12 rounded-3xl mb-8 flex flex-col items-center text-center gap-4 shadow-sm">
+              <div className="w-16 h-16 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
               <div>
-                <h3 className="font-bold text-lg">Brak danych rozkładu jazdy</h3>
-                <p className="text-sm mt-1">Trwa automatyczne pobieranie najnowszych danych z ZDMiKP...</p>
+                <h3 className="font-bold text-2xl text-slate-900">Pobieranie rozkładu jazdy</h3>
+                <p className="text-slate-500 mt-2 text-lg">Trwa pierwsze pobieranie danych z ZDMiKP. To może potrwać kilkanaście sekund...</p>
               </div>
             </div>
           )}
 
-          {lastUpdate && (
-            <div className="space-y-10">
-              {/* Search */}
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <Search className="h-5 w-5 text-slate-400" />
-                </div>
-                <input
-                  type="text"
-                  placeholder="Szukaj przystanku (np. Rondo Jagiellonów)..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-11 pr-4 py-4 bg-white border border-slate-200 rounded-2xl shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all text-lg font-medium"
-                />
-                
-                {stopResults.length > 0 && (
-                  <div className="absolute z-10 w-full mt-2 bg-white border border-slate-200 rounded-2xl shadow-xl overflow-hidden max-h-64 overflow-y-auto">
-                    {stopResults.map(stop => (
+          {routes.length > 0 && (
+            <div className="space-y-12">
+              {/* Trams */}
+              {trams.length > 0 && (
+                <section>
+                  <div className="flex items-center gap-4 mb-6">
+                    <div className="w-14 h-14 rounded-2xl bg-red-500 flex items-center justify-center shadow-sm">
+                      <TrainFront className="w-7 h-7 text-white" />
+                    </div>
+                    <h2 className="text-3xl font-black text-slate-900">Tramwaje</h2>
+                  </div>
+                  <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-3">
+                    {trams.map(route => (
                       <button
-                        key={stop.stop_id}
-                        onClick={() => navigate(`/rozklad-jazdy/przystanek/${stop.stop_id}`)}
-                        className="w-full text-left px-4 py-3 hover:bg-slate-50 flex items-center gap-3 border-b border-slate-100 last:border-0 transition-colors"
+                        key={route.route_short_name}
+                        onClick={() => navigate(`/rozklad-jazdy/linia/${route.route_short_name}`)}
+                        className="aspect-square rounded-2xl bg-white border-2 border-slate-100 text-slate-900 font-black text-2xl flex items-center justify-center hover:bg-red-500 hover:text-white hover:border-red-500 transition-all shadow-sm hover:shadow-md hover:-translate-y-1"
                       >
-                        <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center shrink-0">
-                          <MapPin className="w-4 h-4 text-slate-500" />
-                        </div>
-                        <span className="font-medium text-slate-900">{stop.stop_name}</span>
+                        {route.route_short_name}
                       </button>
                     ))}
                   </div>
-                )}
-              </div>
+                </section>
+              )}
 
-              {/* Trams */}
-              <section className="bg-white p-8 rounded-3xl shadow-sm border border-slate-100">
-                <div className="flex items-center gap-4 mb-6">
-                  <div className="w-12 h-12 rounded-2xl bg-red-50 flex items-center justify-center">
-                    <TrainFront className="w-6 h-6 text-red-500" />
+              {/* Day Buses */}
+              {dayBuses.length > 0 && (
+                <section>
+                  <div className="flex items-center gap-4 mb-6">
+                    <div className="w-14 h-14 rounded-2xl bg-blue-500 flex items-center justify-center shadow-sm">
+                      <Bus className="w-7 h-7 text-white" />
+                    </div>
+                    <h2 className="text-3xl font-black text-slate-900">Autobusy dzienne</h2>
                   </div>
-                  <h2 className="text-3xl font-bold text-slate-900">Tramwaje</h2>
-                </div>
-                <div className="flex flex-wrap gap-3">
-                  {trams.map(route => (
-                    <button
-                      key={route.route_short_name}
-                      onClick={() => navigate(`/rozklad-jazdy/linia/${route.route_short_name}`)}
-                      className="w-16 h-16 rounded-2xl bg-white border-2 border-red-100 text-red-600 font-black text-2xl flex items-center justify-center hover:bg-red-500 hover:text-white hover:border-red-500 transition-all shadow-sm hover:shadow-md hover:-translate-y-1"
-                    >
-                      {route.route_short_name}
-                    </button>
-                  ))}
-                </div>
-              </section>
-
-              {/* Buses */}
-              <section className="bg-white p-8 rounded-3xl shadow-sm border border-slate-100">
-                <div className="flex items-center gap-4 mb-6">
-                  <div className="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center">
-                    <Bus className="w-6 h-6 text-blue-500" />
+                  <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-3">
+                    {dayBuses.map(route => (
+                      <button
+                        key={route.route_short_name}
+                        onClick={() => navigate(`/rozklad-jazdy/linia/${route.route_short_name}`)}
+                        className="aspect-square rounded-2xl bg-white border-2 border-slate-100 text-slate-900 font-black text-2xl flex items-center justify-center hover:bg-blue-500 hover:text-white hover:border-blue-500 transition-all shadow-sm hover:shadow-md hover:-translate-y-1"
+                      >
+                        {route.route_short_name}
+                      </button>
+                    ))}
                   </div>
-                  <h2 className="text-3xl font-bold text-slate-900">Autobusy</h2>
-                </div>
-                <div className="flex flex-wrap gap-3">
-                  {buses.map(route => (
-                    <button
-                      key={route.route_short_name}
-                      onClick={() => navigate(`/rozklad-jazdy/linia/${route.route_short_name}`)}
-                      className="w-16 h-16 rounded-2xl bg-white border-2 border-blue-100 text-blue-600 font-black text-2xl flex items-center justify-center hover:bg-blue-500 hover:text-white hover:border-blue-500 transition-all shadow-sm hover:shadow-md hover:-translate-y-1"
-                    >
-                      {route.route_short_name}
-                    </button>
-                  ))}
-                </div>
-              </section>
-            </div>
-          )}
+                </section>
+              )}
 
-          {lastUpdate && (
-            <div className="mt-16 text-center text-sm text-slate-400">
-              Ostatnia aktualizacja danych: {new Date(lastUpdate).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+              {/* Night Buses */}
+              {nightBuses.length > 0 && (
+                <section>
+                  <div className="flex items-center gap-4 mb-6">
+                    <div className="w-14 h-14 rounded-2xl bg-slate-800 flex items-center justify-center shadow-sm">
+                      <Moon className="w-7 h-7 text-white" />
+                    </div>
+                    <h2 className="text-3xl font-black text-slate-900">Autobusy nocne</h2>
+                  </div>
+                  <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-3">
+                    {nightBuses.map(route => (
+                      <button
+                        key={route.route_short_name}
+                        onClick={() => navigate(`/rozklad-jazdy/linia/${route.route_short_name}`)}
+                        className="aspect-square rounded-2xl bg-white border-2 border-slate-100 text-slate-900 font-black text-xl sm:text-2xl flex items-center justify-center hover:bg-slate-800 hover:text-white hover:border-slate-800 transition-all shadow-sm hover:shadow-md hover:-translate-y-1"
+                      >
+                        {route.route_short_name}
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              )}
             </div>
           )}
         </div>
