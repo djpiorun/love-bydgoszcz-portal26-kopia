@@ -166,39 +166,39 @@ export default function StopPage() {
             Powrót
           </button>
 
-          <div className="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden mb-8">
-            <div className="bg-slate-900 p-8 text-white flex items-center gap-5">
-              <div className="w-16 h-16 rounded-full bg-white/10 flex items-center justify-center shrink-0">
-                <MapPin className="w-8 h-8 text-white" />
+          <div className="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden mb-8">
+            <div className="bg-slate-900 p-10 text-white flex items-center gap-6">
+              <div className="w-20 h-20 rounded-full bg-white/10 flex items-center justify-center shrink-0">
+                <MapPin className="w-10 h-10 text-white" />
               </div>
               <div>
-                <h1 className="text-3xl font-black tracking-tight">{stop.stop_name}</h1>
-                <p className="text-slate-400 mt-1 font-medium">Odjazdy ze stanowiska</p>
+                <h1 className="text-4xl font-black tracking-tight">{stop.stop_name}</h1>
+                <p className="text-slate-400 mt-2 text-lg font-medium">Odjazdy ze stanowiska</p>
               </div>
             </div>
             
-            <div className="flex border-b border-slate-200">
+            <div className="flex border-b border-slate-100">
               <button
                 onClick={() => setActiveTab('nearest')}
-                className={`flex-1 py-4 font-bold text-center flex items-center justify-center gap-2 transition-colors ${activeTab === 'nearest' ? 'text-blue-600 border-b-2 border-blue-600 bg-blue-50/50' : 'text-slate-500 hover:bg-slate-50'}`}
+                className={`flex-1 py-5 font-bold text-lg text-center flex items-center justify-center gap-3 transition-colors ${activeTab === 'nearest' ? 'text-blue-600 border-b-4 border-blue-600 bg-blue-50/30' : 'text-slate-500 hover:bg-slate-50'}`}
               >
-                <Timer className="w-5 h-5" />
+                <Timer className="w-6 h-6" />
                 Najbliższe odjazdy
               </button>
               <button
                 onClick={() => setActiveTab('full')}
-                className={`flex-1 py-4 font-bold text-center flex items-center justify-center gap-2 transition-colors ${activeTab === 'full' ? 'text-blue-600 border-b-2 border-blue-600 bg-blue-50/50' : 'text-slate-500 hover:bg-slate-50'}`}
+                className={`flex-1 py-5 font-bold text-lg text-center flex items-center justify-center gap-3 transition-colors ${activeTab === 'full' ? 'text-blue-600 border-b-4 border-blue-600 bg-blue-50/30' : 'text-slate-500 hover:bg-slate-50'}`}
               >
-                <Calendar className="w-5 h-5" />
+                <Calendar className="w-6 h-6" />
                 Pełny rozkład
               </button>
             </div>
 
-            <div className="p-6">
+            <div className="p-8">
               {activeTab === 'nearest' && (
-                <div className="space-y-3">
+                <div className="space-y-4">
                   {nearestDepartures.length === 0 ? (
-                    <p className="text-center text-slate-500 py-8">Brak odjazdów w najbliższym czasie.</p>
+                    <p className="text-center text-slate-500 py-12 text-lg">Brak odjazdów w najbliższym czasie.</p>
                   ) : (
                     nearestDepartures.map((dep, idx) => {
                       const isTram = dep.route.route_type === "0";
@@ -212,22 +212,22 @@ export default function StopPage() {
                       const minsLeft = depMins - currentMinutes;
                       
                       return (
-                        <div key={idx} className="flex items-center justify-between p-4 bg-white border border-slate-200 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
-                          <div className="flex items-center gap-4">
+                        <div key={idx} className="flex items-center justify-between p-5 bg-white border border-slate-100 rounded-2xl shadow-sm hover:shadow-md transition-all hover:-translate-y-0.5">
+                          <div className="flex items-center gap-5">
                             <button 
                               onClick={() => navigate(`/rozklad-jazdy/linia/${dep.route.route_short_name}`)}
-                              className={`w-12 h-12 rounded-xl ${colorClass} text-white font-black text-xl flex items-center justify-center shadow-sm hover:scale-105 transition-transform`}
+                              className={`w-14 h-14 rounded-2xl ${colorClass} text-white font-black text-2xl flex items-center justify-center shadow-sm hover:scale-105 transition-transform`}
                             >
                               {dep.route.route_short_name}
                             </button>
                             <div>
-                              <div className="text-sm text-slate-500 font-medium mb-0.5">Kierunek</div>
-                              <div className="font-bold text-slate-900 text-lg">{dep.trip.trip_headsign}</div>
+                              <div className="text-xs text-slate-400 font-bold uppercase tracking-wider mb-1">Kierunek</div>
+                              <div className="font-bold text-slate-900 text-xl">{dep.trip.trip_headsign}</div>
                             </div>
                           </div>
                           <div className="text-right">
-                            <div className="text-2xl font-black text-slate-900">{formatTime(dep.departure_time)}</div>
-                            <div className={`text-sm font-bold ${minsLeft <= 5 ? 'text-red-500 animate-pulse' : 'text-blue-600'}`}>
+                            <div className="text-3xl font-black text-slate-900">{formatTime(dep.departure_time)}</div>
+                            <div className={`text-base font-bold mt-1 ${minsLeft <= 5 ? 'text-red-500 animate-pulse' : 'text-blue-600'}`}>
                               {minsLeft === 0 ? 'Teraz' : `za ${minsLeft} min`}
                             </div>
                           </div>
@@ -239,72 +239,73 @@ export default function StopPage() {
               )}
 
               {activeTab === 'full' && (
-                <div className="space-y-8">
+                <div className="space-y-10">
                   {fullScheduleList.length === 0 ? (
-                    <p className="text-center text-slate-500 py-8">Brak odjazdów dla tego przystanku.</p>
+                    <p className="text-center text-slate-500 py-12 text-lg">Brak odjazdów dla tego przystanku.</p>
                   ) : (
                     fullScheduleList.map((group: any) => {
                       const isTram = group.route.route_type === "0";
                       const colorClass = isTram ? "bg-red-500" : "bg-blue-500";
                       const borderClass = isTram ? "border-red-100" : "border-blue-100";
+                      const lightBgClass = isTram ? "bg-red-50/50" : "bg-blue-50/50";
 
                       return (
-                        <div key={group.route.route_short_name} className={`border-2 ${borderClass} rounded-2xl overflow-hidden`}>
-                          <div className="flex items-center gap-4 p-4 bg-slate-50 border-b border-slate-100">
+                        <div key={group.route.route_short_name} className={`border-2 ${borderClass} rounded-3xl overflow-hidden shadow-sm`}>
+                          <div className={`flex items-center gap-5 p-5 ${lightBgClass} border-b ${borderClass}`}>
                             <button 
                               onClick={() => navigate(`/rozklad-jazdy/linia/${group.route.route_short_name}`)}
-                              className={`w-14 h-14 rounded-xl ${colorClass} text-white font-black text-2xl flex items-center justify-center shadow-sm hover:scale-105 transition-transform`}
+                              className={`w-16 h-16 rounded-2xl ${colorClass} text-white font-black text-3xl flex items-center justify-center shadow-sm hover:scale-105 transition-transform`}
                             >
                               {group.route.route_short_name}
                             </button>
                             <h3 className="text-xl font-bold text-slate-900">Kierunki odjazdów</h3>
                           </div>
                           
-                          <div className="divide-y divide-slate-100">
+                          <div className="divide-y divide-slate-100 bg-white">
                             {Object.entries(group.directions).map(([headsign, days]: [string, any]) => (
-                              <div key={headsign} className="p-4">
-                                <div className="font-bold text-slate-700 mb-4 flex items-center gap-2 text-lg">
-                                  <ArrowRight className="w-5 h-5 text-slate-400" />
+                              <div key={headsign} className="p-6">
+                                <div className="font-bold text-slate-800 mb-5 flex items-center gap-3 text-xl">
+                                  <ArrowRight className="w-6 h-6 text-slate-400" />
                                   {headsign}
                                 </div>
                                 
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                                   {/* Dni robocze */}
-                                  <div className="bg-slate-50 rounded-xl p-3 border border-slate-100">
-                                    <div className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 text-center">Dni robocze</div>
-                                    <div className="flex flex-wrap gap-1.5 justify-center">
+                                  <div className="bg-slate-50/80 rounded-2xl p-4 border border-slate-100">
+                                    <div className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-3 text-center">Dni robocze</div>
+                                    <div className="flex flex-wrap gap-2 justify-center">
                                       {days.WEEKDAY.sort((a:any, b:any) => timeToMinutes(a.departure_time) - timeToMinutes(b.departure_time)).map((dep: any, idx: number) => (
-                                        <div key={idx} className="px-2 py-1 bg-white border border-slate-200 rounded text-slate-900 font-medium text-sm">
+                                        <div key={idx} className="px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-slate-900 font-bold text-sm shadow-sm">
                                           {formatTime(dep.departure_time)}
                                         </div>
                                       ))}
-                                      {days.WEEKDAY.length === 0 && <span className="text-slate-400 text-sm">-</span>}
+                                      {days.WEEKDAY.length === 0 && <span className="text-slate-400 text-sm py-2">-</span>}
                                     </div>
                                   </div>
                                   
                                   {/* Soboty */}
-                                  <div className="bg-slate-50 rounded-xl p-3 border border-slate-100">
-                                    <div className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 text-center">Soboty</div>
-                                    <div className="flex flex-wrap gap-1.5 justify-center">
+                                  <div className="bg-slate-50/80 rounded-2xl p-4 border border-slate-100">
+                                    <div className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-3 text-center">Soboty</div>
+                                    <div className="flex flex-wrap gap-2 justify-center">
                                       {days.SATURDAY.sort((a:any, b:any) => timeToMinutes(a.departure_time) - timeToMinutes(b.departure_time)).map((dep: any, idx: number) => (
-                                        <div key={idx} className="px-2 py-1 bg-white border border-slate-200 rounded text-slate-900 font-medium text-sm">
+                                        <div key={idx} className="px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-slate-900 font-bold text-sm shadow-sm">
                                           {formatTime(dep.departure_time)}
                                         </div>
                                       ))}
-                                      {days.SATURDAY.length === 0 && <span className="text-slate-400 text-sm">-</span>}
+                                      {days.SATURDAY.length === 0 && <span className="text-slate-400 text-sm py-2">-</span>}
                                     </div>
                                   </div>
                                   
                                   {/* Niedziele i święta */}
-                                  <div className="bg-slate-50 rounded-xl p-3 border border-slate-100">
-                                    <div className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 text-center">Niedziele i święta</div>
-                                    <div className="flex flex-wrap gap-1.5 justify-center">
+                                  <div className="bg-slate-50/80 rounded-2xl p-4 border border-slate-100">
+                                    <div className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-3 text-center">Niedziele i święta</div>
+                                    <div className="flex flex-wrap gap-2 justify-center">
                                       {days.SUNDAY.sort((a:any, b:any) => timeToMinutes(a.departure_time) - timeToMinutes(b.departure_time)).map((dep: any, idx: number) => (
-                                        <div key={idx} className="px-2 py-1 bg-white border border-slate-200 rounded text-slate-900 font-medium text-sm">
+                                        <div key={idx} className="px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-slate-900 font-bold text-sm shadow-sm">
                                           {formatTime(dep.departure_time)}
                                         </div>
                                       ))}
-                                      {days.SUNDAY.length === 0 && <span className="text-slate-400 text-sm">-</span>}
+                                      {days.SUNDAY.length === 0 && <span className="text-slate-400 text-sm py-2">-</span>}
                                     </div>
                                   </div>
                                 </div>

@@ -117,63 +117,63 @@ export default function RoutePage() {
             Powrót do spisu linii
           </button>
 
-          <div className="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden mb-8">
-            <div className={`${colorClass} p-6 text-white flex items-center gap-6`}>
-              <div className="w-20 h-20 rounded-2xl bg-white text-slate-900 flex items-center justify-center font-black text-4xl shadow-inner">
+          <div className="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden mb-8">
+            <div className={`${colorClass} p-8 text-white flex items-center gap-6`}>
+              <div className="w-24 h-24 rounded-2xl bg-white text-slate-900 flex items-center justify-center font-black text-5xl shadow-sm">
                 {route.route_short_name}
               </div>
               <div>
-                <h1 className="text-2xl font-bold opacity-90">Linia {isTram ? 'Tramwajowa' : 'Autobusowa'}</h1>
-                <p className="text-lg font-medium mt-1">{route.route_long_name}</p>
+                <h1 className="text-xl font-bold opacity-90 uppercase tracking-wider">Linia {isTram ? 'Tramwajowa' : 'Autobusowa'}</h1>
+                <p className="text-2xl font-bold mt-1">{route.route_long_name}</p>
               </div>
             </div>
             
-            <div className="p-6">
-              <h3 className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-4">Wybierz kierunek</h3>
-              <div className="flex flex-col sm:flex-row gap-3">
+            <div className="p-8 bg-slate-50/50">
+              <h3 className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-5">Wybierz kierunek</h3>
+              <div className="flex flex-col sm:flex-row gap-4">
                 {directions.map((dir, idx) => (
                   <button
                     key={idx}
                     onClick={() => handleDirectionChange(idx)}
-                    className={`flex-1 flex items-center justify-between p-4 rounded-2xl border-2 transition-all ${
+                    className={`flex-1 flex items-center justify-between p-5 rounded-2xl border-2 transition-all ${
                       activeDirection === idx 
-                        ? `border-${isTram ? 'red' : 'blue'}-500 ${lightColorClass}` 
-                        : 'border-slate-100 hover:border-slate-300 bg-slate-50 text-slate-700'
+                        ? `border-${isTram ? 'red' : 'blue'}-500 ${lightColorClass} shadow-sm` 
+                        : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700 hover:shadow-sm'
                     }`}
                   >
-                    <span className="font-bold text-lg">{dir.headsign}</span>
-                    <ArrowRight className={`w-5 h-5 ${activeDirection === idx ? '' : 'opacity-50'}`} />
+                    <span className="font-bold text-xl">{dir.headsign}</span>
+                    <ArrowRight className={`w-6 h-6 ${activeDirection === idx ? '' : 'opacity-50'}`} />
                   </button>
                 ))}
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-3xl shadow-sm border border-slate-200 p-6">
-            <h3 className="text-xl font-bold text-slate-900 mb-6 flex items-center gap-2">
-              <MapPin className="w-5 h-5 text-slate-400" />
+          <div className="bg-white rounded-3xl shadow-sm border border-slate-100 p-8">
+            <h3 className="text-2xl font-bold text-slate-900 mb-8 flex items-center gap-3">
+              <MapPin className="w-6 h-6 text-slate-400" />
               Trasa przejazdu
             </h3>
             
             <div className="relative">
               <div className={`absolute top-4 bottom-4 left-[19px] w-1 ${colorClass} opacity-20 rounded-full`} />
               
-              <div className="space-y-0">
+              <div className="space-y-1">
                 {stops.map((st, idx) => (
                   <button
                     key={idx}
                     onClick={() => navigate(`/rozklad-jazdy/przystanek/${st.stop_id}`)}
-                    className="w-full flex items-center gap-4 p-3 hover:bg-slate-50 rounded-xl transition-colors group text-left relative z-10"
+                    className="w-full flex items-center gap-5 p-4 hover:bg-slate-50 rounded-2xl transition-all group text-left relative z-10 hover:shadow-sm"
                   >
                     <div className={`w-10 h-10 rounded-full bg-white border-4 ${idx === 0 || idx === stops.length - 1 ? `border-${isTram ? 'red' : 'blue'}-500` : 'border-slate-300'} flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform shadow-sm`}>
                       <div className={`w-2.5 h-2.5 rounded-full ${idx === 0 || idx === stops.length - 1 ? colorClass : 'bg-slate-300'}`} />
                     </div>
                     <div className="flex-1">
-                      <span className="font-bold text-slate-900 group-hover:text-blue-600 transition-colors text-lg">
+                      <span className="font-bold text-slate-900 group-hover:text-blue-600 transition-colors text-xl">
                         {st.stop?.stop_name || st.stop_id}
                       </span>
                     </div>
-                    <div className="text-slate-400 group-hover:text-blue-500 transition-colors">
+                    <div className="text-slate-400 group-hover:text-blue-500 transition-colors bg-white p-2 rounded-full shadow-sm border border-slate-100">
                       <Clock className="w-5 h-5" />
                     </div>
                   </button>

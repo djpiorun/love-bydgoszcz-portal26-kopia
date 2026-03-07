@@ -32,8 +32,26 @@ export default function TimetablePage() {
     const update = await getGTFSMetadata();
     setLastUpdate(update || null);
     
-    // Auto update if older than 24h or no data
-    if (!update || (new Date().getTime() - new Date(update).getTime() > 24 * 60 * 60 * 1000)) {
+    const now = new Date();
+    const today530 = new Date(now);
+    today530.setHours(5, 30, 0, 0);
+    
+    let needsUpdate = false;
+    if (!update) {
+      needsUpdate = true;
+    } else {
+      const lastUpdateDate = new Date(update);
+      if (now >= today530 && lastUpdateDate < today530) {
+        needsUpdate = true;
+      }
+      const yesterday530 = new Date(today530);
+      yesterday530.setDate(yesterday530.getDate() - 1);
+      if (now < today530 && lastUpdateDate < yesterday530) {
+        needsUpdate = true;
+      }
+    }
+    
+    if (needsUpdate) {
       handleUpdate();
       return;
     }
@@ -119,14 +137,8 @@ export default function TimetablePage() {
               <AlertCircle className="w-10 h-10 text-amber-500" />
               <div>
                 <h3 className="font-bold text-lg">Brak danych rozkładu jazdy</h3>
-                <p className="text-sm mt-1">Kliknij przycisk "Pobierz dane", aby pobrać najnowsze dane z ZDMiKP (ok. 3MB).</p>
+                <p className="text-sm mt-1">Trwa automatyczne pobieranie najnowszych danych z ZDMiKP...</p>
               </div>
-              <button 
-                onClick={handleUpdate}
-                className="mt-2 bg-amber-500 text-white px-6 py-2.5 rounded-xl font-bold hover:bg-amber-600 transition-colors"
-              >
-                Pobierz dane
-              </button>
             </div>
           )}
 
@@ -164,19 +176,19 @@ export default function TimetablePage() {
               </div>
 
               {/* Trams */}
-              <section>
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-10 h-10 rounded-xl bg-red-100 flex items-center justify-center">
-                    <TrainFront className="w-5 h-5 text-red-600" />
+              <section className="bg-white p-8 rounded-3xl shadow-sm border border-slate-100">
+                <div className="flex items-center gap-4 mb-6">
+                  <div className="w-12 h-12 rounded-2xl bg-red-50 flex items-center justify-center">
+                    <TrainFront className="w-6 h-6 text-red-500" />
                   </div>
-                  <h2 className="text-2xl font-bold text-slate-900">Tramwaje</h2>
+                  <h2 className="text-3xl font-bold text-slate-900">Tramwaje</h2>
                 </div>
                 <div className="flex flex-wrap gap-3">
                   {trams.map(route => (
                     <button
                       key={route.route_short_name}
                       onClick={() => navigate(`/rozklad-jazdy/linia/${route.route_short_name}`)}
-                      className="w-14 h-14 rounded-2xl bg-white border-2 border-red-100 text-red-600 font-black text-xl flex items-center justify-center hover:bg-red-500 hover:text-white hover:border-red-500 transition-all shadow-sm hover:shadow-md hover:-translate-y-1"
+                      className="w-16 h-16 rounded-2xl bg-white border-2 border-red-100 text-red-600 font-black text-2xl flex items-center justify-center hover:bg-red-500 hover:text-white hover:border-red-500 transition-all shadow-sm hover:shadow-md hover:-translate-y-1"
                     >
                       {route.route_short_name}
                     </button>
@@ -185,25 +197,31 @@ export default function TimetablePage() {
               </section>
 
               {/* Buses */}
-              <section>
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center">
-                    <Bus className="w-5 h-5 text-blue-600" />
+              <section className="bg-white p-8 rounded-3xl shadow-sm border border-slate-100">
+                <div className="flex items-center gap-4 mb-6">
+                  <div className="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center">
+                    <Bus className="w-6 h-6 text-blue-500" />
                   </div>
-                  <h2 className="text-2xl font-bold text-slate-900">Autobusy</h2>
+                  <h2 className="text-3xl font-bold text-slate-900">Autobusy</h2>
                 </div>
                 <div className="flex flex-wrap gap-3">
                   {buses.map(route => (
                     <button
                       key={route.route_short_name}
                       onClick={() => navigate(`/rozklad-jazdy/linia/${route.route_short_name}`)}
-                      className="w-14 h-14 rounded-2xl bg-white border-2 border-blue-100 text-blue-600 font-black text-xl flex items-center justify-center hover:bg-blue-500 hover:text-white hover:border-blue-500 transition-all shadow-sm hover:shadow-md hover:-translate-y-1"
+                      className="w-16 h-16 rounded-2xl bg-white border-2 border-blue-100 text-blue-600 font-black text-2xl flex items-center justify-center hover:bg-blue-500 hover:text-white hover:border-blue-500 transition-all shadow-sm hover:shadow-md hover:-translate-y-1"
                     >
                       {route.route_short_name}
                     </button>
                   ))}
                 </div>
               </section>
+            </div>
+          )}
+
+          {lastUpdate && (
+            <div className="mt-16 text-center text-sm text-slate-400">
+              Ostatnia aktualizacja danych: {new Date(lastUpdate).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
             </div>
           )}
         </div>
