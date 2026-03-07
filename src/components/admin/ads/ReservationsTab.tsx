@@ -1,16 +1,40 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api";
+import { Badge } from "@/components/ui/badge";
 
 export function ReservationsTab() {
+  const campaigns = useQuery(api.ads.getCampaigns) || [];
+  
+  const upcoming = campaigns
+    .filter(c => c.status === "planned" || c.status === "active")
+    .sort((a, b) => a.startDate - b.startDate);
+
   return (
     <Card>
       <CardHeader>
         <CardTitle>Rezerwacje miejsc reklamowych</CardTitle>
-        <CardDescription>Kalendarz zajętości przestrzeni reklamowej.</CardDescription>
+        <CardDescription>Harmonogram zaplanowanych i aktywnych kampanii.</CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="text-center py-12 text-muted-foreground border-2 border-dashed rounded-lg">
-          <p className="font-medium text-lg mb-2">Moduł w przygotowaniu</p>
-          <p>Tutaj będzie widok kalendarza z zaplanowanymi kampaniami i wolnymi terminami.</p>
+        <div className="space-y-4">
+          {upcoming.length > 0 ? upcoming.map((c: any) => (
+            <div key={c._id} className="flex items-center justify-between p-4 border rounded-lg bg-slate-50">
+              <div>
+                <h4 className="font-medium">{c.name}</h4>
+                <p className="text-sm text-muted-foreground">
+                  {new Date(c.startDate).toLocaleDateString()} - {new Date(c.endDate).toLocaleDateString()}
+                </p>
+              </div>
+              <Badge variant={c.status === 'active' ? 'default' : 'secondary'}>
+                {c.status === 'active' ? 'W trakcie' : 'Zaplanowana'}
+              </Badge>
+            </div>
+          )) : (
+            <div className="text-center py-8 text-muted-foreground">
+              Brak zaplanowanych kampanii.
+            </div>
+          )}
         </div>
       </CardContent>
     </Card>
