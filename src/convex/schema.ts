@@ -128,6 +128,54 @@ const schema = defineSchema(
       youtubeUrl: v.string(),
       twitterUrl: v.string(),
     }),
+
+    gtfs_routes: defineTable({
+      route_id: v.string(),
+      route_short_name: v.string(),
+      route_long_name: v.string(),
+      route_type: v.string(),
+    }).index("by_route_id", ["route_id"]),
+
+    gtfs_stops: defineTable({
+      stop_id: v.string(),
+      stop_name: v.string(),
+      stop_lat: v.string(),
+      stop_lon: v.string(),
+    }).index("by_stop_id", ["stop_id"]),
+
+    gtfs_route_details: defineTable({
+      route_id: v.string(),
+      directions: v.array(v.object({
+        direction_id: v.string(),
+        headsign: v.string(),
+        stops: v.array(v.object({
+          stop_id: v.string(),
+          stop_name: v.string(),
+        }))
+      }))
+    }).index("by_route_id", ["route_id"]),
+
+    gtfs_stop_departures: defineTable({
+      stop_id: v.string(),
+      departures: v.array(v.object({
+        route_id: v.string(),
+        route_short_name: v.string(),
+        route_type: v.string(),
+        service_id: v.string(),
+        departure_time: v.string(),
+        trip_headsign: v.string(),
+        direction_id: v.string(),
+      }))
+    }).index("by_stop_id", ["stop_id"]),
+
+    gtfs_calendar: defineTable({
+      date: v.string(),
+      active_services: v.array(v.string()),
+    }).index("by_date", ["date"]),
+
+    gtfs_metadata: defineTable({
+      last_update: v.string(),
+    }),
   },
   {
     schemaValidation: false,

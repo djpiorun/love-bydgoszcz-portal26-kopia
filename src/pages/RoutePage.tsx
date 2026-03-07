@@ -1,81 +1,19 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useParams, useNavigate } from "react-router";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { getRoutesByShortName, getTripsForRoute, getStopTimesForTrip, getStop } from "@/lib/gtfs";
+import { useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api";
 import { ArrowLeft, MapPin, Clock, ArrowRight, ArrowDownUp } from "lucide-react";
 
 export default function RoutePage() {
   const { routeId } = useParams();
   const navigate = useNavigate();
-  const [route, setRoute] = useState<any>(null);
-  const [directions, setDirections] = useState<any[]>([]);
   const [activeDirection, setActiveDirection] = useState<number>(0);
-  const [stops, setStops] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    if (routeId) loadRoute(routeId);
-  }, [routeId]);
+  const routeDetails = useQuery(api.gtfs.getRouteDetails, routeId ? { route_short_name: routeId } : "skip");
 
-  const loadRoute = async (shortName: string) => {
-    setLoading(true);
-    try {
-      const lineRoutes = await getRoutesByShortName(shortName);
-      if (lineRoutes.length === 0) {
-        setRoute(null);
-        return;
-      }
-      setRoute(lineRoutes[0]);
-      
-      const allTrips = [];
-      for (const r of lineRoutes) {
-        const trips = await getTripsForRoute(r.route_id);
-        allTrips.push(...trips);
-      }
-      
-      const dirsMap = new Map();
-      for (const t of allTrips) {
-        const key = `${t.direction_id}_${t.trip_headsign}`;
-        if (!dirsMap.has(key)) {
-          dirsMap.set(key, {
-            direction_id: t.direction_id,
-            headsign: t.trip_headsign,
-            sample_trip_id: t.trip_id
-          });
-        }
-      }
-      
-      const dirs = Array.from(dirsMap.values());
-      setDirections(dirs);
-      
-      if (dirs.length > 0) {
-        await loadStopsForDirection(dirs[0].sample_trip_id);
-      }
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const loadStopsForDirection = async (tripId: string) => {
-    const stopTimes = await getStopTimesForTrip(tripId);
-    const stopsData = await Promise.all(
-      stopTimes.map(async (st) => {
-        const stop = await getStop(st.stop_id);
-        return { ...st, stop };
-      })
-    );
-    setStops(stopsData);
-  };
-
-  const handleDirectionChange = async (index: number) => {
-    setActiveDirection(index);
-    await loadStopsForDirection(directions[index].sample_trip_id);
-  };
-
-  if (loading) {
+  if (routeDetails === undefined) {
     return (
       <div className="min-h-screen bg-slate-50 flex flex-col">
         <Navbar />
@@ -86,7 +24,7 @@ export default function RoutePage() {
     );
   }
 
-  if (!route) {
+  if (!routeDetails || routeDetails.length === 0) {
     return (
       <div className="min-h-screen bg-slate-50 flex flex-col">
         <Navbar />
@@ -97,6 +35,10 @@ export default function RoutePage() {
       </div>
     );
   }
+
+  const route = routeDetails[0].route;
+  const directions = routeDetails[0].directions;
+  const stops = directions[activeDirection]?.stops || [];
 
   const isTram = route.route_type === "0";
   const isNight = route.route_short_name.toUpperCase().endsWith('N');
@@ -153,10 +95,10 @@ export default function RoutePage() {
             <div className="p-4 sm:p-6 bg-slate-50 border-b border-slate-200">
               <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 px-2">Kierunek trasy</h3>
               <div className="flex flex-col sm:flex-row gap-3">
-                {directions.map((dir, idx) => (
+                {directions.map((dir: any, idx: number) => (
                   <button
                     key={idx}
-                    onClick={() => handleDirectionChange(idx)}
+                    onClick={() => setActiveDirection(idx)}
                     className={`flex-1 flex items-center justify-between p-4 rounded-2xl border-2 transition-all ${
                       activeDirection === idx 
                         ? `${borderColorClass} ${lightColorClass} shadow-sm` 
@@ -180,7 +122,7 @@ export default function RoutePage() {
                 <div className={`absolute top-6 bottom-6 left-[27px] sm:left-[43px] w-1 ${colorClass} opacity-20 rounded-full`} />
                 
                 <div className="space-y-0">
-                  {stops.map((st, idx) => {
+                  {stops.map((st: any, idx: number) => {
                     const isFirst = idx === 0;
                     const isLast = idx === stops.length - 1;
                     const isEndpoint = isFirst || isLast;
@@ -196,7 +138,7 @@ export default function RoutePage() {
                         </div>
                         <div className="flex-1">
                           <span className={`font-bold transition-colors text-base sm:text-lg ${isEndpoint ? 'text-slate-900' : 'text-slate-700'} group-hover:text-blue-600`}>
-                            {st.stop?.stop_name || st.stop_id}
+                            {st.stop_name}
                           </span>
                           {isFirst && <span className="ml-3 text-xs font-bold px-2 py-1 bg-slate-200 text-slate-600 rounded-md uppercase">Początkowy</span>}
                           {isLast && <span className="ml-3 text-xs font-bold px-2 py-1 bg-slate-200 text-slate-600 rounded-md uppercase">Końcowy</span>}

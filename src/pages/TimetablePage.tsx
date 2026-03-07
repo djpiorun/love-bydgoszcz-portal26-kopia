@@ -1,109 +1,30 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { getGTFSMetadata, updateGTFSData, getRoutes, searchStops } from "@/lib/gtfs";
-import { Bus, TrainFront, Search, MapPin, Moon } from "lucide-react";
+import { useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api";
+import { Bus, TrainFront, Search, MapPin, Moon, Map as MapIcon } from "lucide-react";
 
 export default function TimetablePage() {
-  const [lastUpdate, setLastUpdate] = useState<string | null>(null);
-  const [isUpdating, setIsUpdating] = useState(false);
-  const [routes, setRoutes] = useState<any[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
-  const [stopResults, setStopResults] = useState<any[]>([]);
   const navigate = useNavigate();
 
-  const convexSiteUrl = (import.meta.env.VITE_CONVEX_URL || "").replace(/\.cloud$/, ".site");
+  const metadata = useQuery(api.gtfs.getMetadata);
+  const routes = useQuery(api.gtfs.getRoutes);
+  const stopResults = useQuery(api.gtfs.searchStops, searchQuery.length > 2 ? { searchQuery } : "skip");
 
-  useEffect(() => {
-    loadData();
-  }, []);
+  const uniqueRoutes = routes ? Array.from(new Map(routes.map(r => [r.route_short_name, r])).values()).sort((a, b) => {
+    const numA = parseInt(a.route_short_name);
+    const numB = parseInt(b.route_short_name);
+    if (!isNaN(numA) && !isNaN(numB)) return numA - numB;
+    return a.route_short_name.localeCompare(b.route_short_name);
+  }) : [];
 
-  useEffect(() => {
-    if (searchQuery.length > 2) {
-      searchStops(searchQuery).then(setStopResults);
-    } else {
-      setStopResults([]);
-    }
-  }, [searchQuery]);
-
-  const loadData = async () => {
-    const update = await getGTFSMetadata();
-    setLastUpdate(update || null);
-    
-    if (update) {
-      const r = await getRoutes();
-      const uniqueRoutesMap = new Map();
-      for (const route of r) {
-        if (!uniqueRoutesMap.has(route.route_short_name)) {
-          uniqueRoutesMap.set(route.route_short_name, route);
-        }
-      }
-      const uniqueRoutes = Array.from(uniqueRoutesMap.values());
-      uniqueRoutes.sort((a, b) => {
-        const numA = parseInt(a.route_short_name);
-        const numB = parseInt(b.route_short_name);
-        if (!isNaN(numA) && !isNaN(numB)) return numA - numB;
-        return a.route_short_name.localeCompare(b.route_short_name);
-      });
-      setRoutes(uniqueRoutes);
-    }
-
-    const now = new Date();
-    const today530 = new Date(now);
-    today530.setHours(5, 30, 0, 0);
-    
-    let needsUpdate = false;
-    if (!update) {
-      needsUpdate = true;
-    } else {
-      const lastUpdateDate = new Date(update);
-      if (now >= today530 && lastUpdateDate < today530) {
-        needsUpdate = true;
-      }
-      const yesterday530 = new Date(today530);
-      yesterday530.setDate(yesterday530.getDate() - 1);
-      if (now < today530 && lastUpdateDate < yesterday530) {
-        needsUpdate = true;
-      }
-    }
-    
-    if (needsUpdate && !isUpdating) {
-      handleUpdate();
-    }
-  };
-
-  const handleUpdate = async () => {
-    setIsUpdating(true);
-    try {
-      await updateGTFSData(convexSiteUrl);
-      const update = await getGTFSMetadata();
-      setLastUpdate(update || null);
-      const r = await getRoutes();
-      const uniqueRoutesMap = new Map();
-      for (const route of r) {
-        if (!uniqueRoutesMap.has(route.route_short_name)) {
-          uniqueRoutesMap.set(route.route_short_name, route);
-        }
-      }
-      const uniqueRoutes = Array.from(uniqueRoutesMap.values());
-      uniqueRoutes.sort((a, b) => {
-        const numA = parseInt(a.route_short_name);
-        const numB = parseInt(b.route_short_name);
-        if (!isNaN(numA) && !isNaN(numB)) return numA - numB;
-        return a.route_short_name.localeCompare(b.route_short_name);
-      });
-      setRoutes(uniqueRoutes);
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setIsUpdating(false);
-    }
-  };
-
-  const trams = routes.filter(r => r.route_type === "0");
-  const dayBuses = routes.filter(r => r.route_type === "3" && !r.route_short_name.toUpperCase().endsWith('N'));
-  const nightBuses = routes.filter(r => r.route_type === "3" && r.route_short_name.toUpperCase().endsWith('N'));
+  const trams = uniqueRoutes.filter(r => r.route_type === "0");
+  const nightBuses = uniqueRoutes.filter(r => r.route_type === "3" && r.route_short_name.toUpperCase().endsWith('N'));
+  const intercityBuses = uniqueRoutes.filter(r => r.route_type === "3" && !r.route_short_name.toUpperCase().endsWith('N') && parseInt(r.route_short_name) >= 90 && parseInt(r.route_short_name) <= 99);
+  const dayBuses = uniqueRoutes.filter(r => r.route_type === "3" && !r.route_short_name.toUpperCase().endsWith('N') && (parseInt(r.route_short_name) < 90 || parseInt(r.route_short_name) > 99 || isNaN(parseInt(r.route_short_name))));
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
@@ -117,12 +38,12 @@ export default function TimetablePage() {
               <p className="text-slate-500 mt-2 text-lg font-medium">Bydgoszcz - oficjalne dane ZDMiKP</p>
             </div>
             
-            {lastUpdate && (
+            {metadata && (
               <div className="flex items-center gap-3 bg-white px-4 py-3 rounded-2xl shadow-sm border border-slate-200">
                 <div className="text-sm">
                   <span className="text-slate-500">Stan danych na: </span>
                   <span className="font-bold text-slate-900">
-                    {new Date(lastUpdate).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}
+                    {new Date(metadata.last_update).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}
                   </span>
                 </div>
               </div>
@@ -142,7 +63,7 @@ export default function TimetablePage() {
               className="w-full pl-14 pr-6 py-5 bg-white border-2 border-slate-200 rounded-3xl shadow-sm focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all text-xl font-medium placeholder:text-slate-400"
             />
             
-            {stopResults.length > 0 && (
+            {stopResults && stopResults.length > 0 && (
               <div className="absolute z-20 w-full mt-3 bg-white border border-slate-200 rounded-3xl shadow-xl overflow-hidden max-h-80 overflow-y-auto">
                 {stopResults.map(stop => (
                   <button
@@ -160,17 +81,13 @@ export default function TimetablePage() {
             )}
           </div>
 
-          {!lastUpdate && isUpdating && (
-            <div className="bg-white border border-slate-200 p-12 rounded-3xl mb-8 flex flex-col items-center text-center gap-4 shadow-sm">
-              <div className="w-16 h-16 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
-              <div>
-                <h3 className="font-bold text-2xl text-slate-900">Pobieranie rozkładu jazdy</h3>
-                <p className="text-slate-500 mt-2 text-lg">Trwa pierwsze pobieranie danych z ZDMiKP. To może potrwać kilkanaście sekund...</p>
-              </div>
+          {!routes && (
+            <div className="flex justify-center py-12">
+              <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
             </div>
           )}
 
-          {routes.length > 0 && (
+          {routes && routes.length > 0 && (
             <div className="space-y-12">
               {/* Trams */}
               {trams.length > 0 && (
@@ -202,7 +119,7 @@ export default function TimetablePage() {
                     <div className="w-14 h-14 rounded-2xl bg-blue-500 flex items-center justify-center shadow-sm">
                       <Bus className="w-7 h-7 text-white" />
                     </div>
-                    <h2 className="text-3xl font-black text-slate-900">Autobusy dzienne</h2>
+                    <h2 className="text-3xl font-black text-slate-900">Autobusy miejskie</h2>
                   </div>
                   <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-3">
                     {dayBuses.map(route => (
@@ -210,6 +127,29 @@ export default function TimetablePage() {
                         key={route.route_short_name}
                         onClick={() => navigate(`/rozklad-jazdy/linia/${route.route_short_name}`)}
                         className="aspect-square rounded-2xl bg-white border-2 border-slate-100 text-slate-900 font-black text-2xl flex items-center justify-center hover:bg-blue-500 hover:text-white hover:border-blue-500 transition-all shadow-sm hover:shadow-md hover:-translate-y-1"
+                      >
+                        {route.route_short_name}
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {/* Intercity Buses */}
+              {intercityBuses.length > 0 && (
+                <section>
+                  <div className="flex items-center gap-4 mb-6">
+                    <div className="w-14 h-14 rounded-2xl bg-green-500 flex items-center justify-center shadow-sm">
+                      <MapIcon className="w-7 h-7 text-white" />
+                    </div>
+                    <h2 className="text-3xl font-black text-slate-900">Autobusy międzygminne</h2>
+                  </div>
+                  <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-3">
+                    {intercityBuses.map(route => (
+                      <button
+                        key={route.route_short_name}
+                        onClick={() => navigate(`/rozklad-jazdy/linia/${route.route_short_name}`)}
+                        className="aspect-square rounded-2xl bg-white border-2 border-slate-100 text-slate-900 font-black text-2xl flex items-center justify-center hover:bg-green-500 hover:text-white hover:border-green-500 transition-all shadow-sm hover:shadow-md hover:-translate-y-1"
                       >
                         {route.route_short_name}
                       </button>
