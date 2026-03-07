@@ -84,3 +84,13 @@ export const remove = mutation({
     await ctx.db.delete(args.id);
   },
 });
+
+export const makeBartekAdmin = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const user = await ctx.db.query("users").withIndex("email", q => q.eq("email", "bartek@cooltura.pl")).first();
+    if (user) {
+      await ctx.db.patch(user._id, { role: "admin" });
+    }
+  }
+});

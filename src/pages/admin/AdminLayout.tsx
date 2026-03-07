@@ -24,7 +24,7 @@ export default function AdminLayout() {
   }
 
   if (currentUser === null) {
-    return <Navigate to="/auth" replace />;
+    return <Navigate to="/" replace />;
   }
 
   if (currentUser.role !== "admin" && currentUser.role !== "member") {
