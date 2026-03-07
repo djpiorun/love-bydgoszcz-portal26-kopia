@@ -44,7 +44,13 @@ export function SettingsTab() {
   };
 
   if (settings === undefined) {
-    return <div className="flex justify-center p-8"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div>;
+    return (
+      <Card>
+        <CardContent className="flex justify-center p-8">
+          <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+        </CardContent>
+      </Card>
+    );
   }
 
   return (
