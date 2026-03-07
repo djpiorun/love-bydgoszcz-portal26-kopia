@@ -230,6 +230,21 @@ const schema = defineSchema(
       status: v.union(v.literal("new"), v.literal("in_progress"), v.literal("finished")),
       createdAt: v.number(),
     }),
+
+    ad_graphics: defineTable({
+      name: v.string(),
+      size: v.number(),
+      type: v.string(),
+      storageId: v.id("_storage"),
+      url: v.string(),
+      createdAt: v.number(),
+    }),
+
+    ad_settings: defineTable({
+      isModuleEnabled: v.boolean(),
+      autoRotation: v.boolean(),
+      notificationEmail: v.string(),
+    }),
   },
   {
     schemaValidation: false,

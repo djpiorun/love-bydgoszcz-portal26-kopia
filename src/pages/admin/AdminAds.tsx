@@ -37,18 +37,18 @@ export default function AdminAds() {
           <TabsTrigger value="ustawienia" className="gap-2 data-[state=active]:bg-blue-50 data-[state=active]:text-blue-700"><Settings className="w-4 h-4" /> Ustawienia</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="dashboard"><DashboardTab /></TabsContent>
-        <TabsContent value="kampanie"><CampaignsTab /></TabsContent>
-        <TabsContent value="reklamy"><CreativesTab /></TabsContent>
-        <TabsContent value="miejsca"><PlacementsTab /></TabsContent>
-        <TabsContent value="partnerzy"><PartnersTab /></TabsContent>
-        <TabsContent value="logotypy"><PartnerLogosTab /></TabsContent>
-        <TabsContent value="statystyki"><StatisticsTab /></TabsContent>
-        <TabsContent value="rezerwacje"><ReservationsTab /></TabsContent>
-        <TabsContent value="zapytania"><InquiriesTab /></TabsContent>
-        <TabsContent value="cennik"><PricingTab /></TabsContent>
-        <TabsContent value="biblioteka"><GraphicsLibraryTab /></TabsContent>
-        <TabsContent value="ustawienia"><SettingsTab /></TabsContent>
+        <TabsContent value="dashboard"><div><DashboardTab /></div></TabsContent>
+        <TabsContent value="kampanie"><div><CampaignsTab /></div></TabsContent>
+        <TabsContent value="reklamy"><div><CreativesTab /></div></TabsContent>
+        <TabsContent value="miejsca"><div><PlacementsTab /></div></TabsContent>
+        <TabsContent value="partnerzy"><div><PartnersTab /></div></TabsContent>
+        <TabsContent value="logotypy"><div><PartnerLogosTab /></div></TabsContent>
+        <TabsContent value="statystyki"><div><StatisticsTab /></div></TabsContent>
+        <TabsContent value="rezerwacje"><div><ReservationsTab /></div></TabsContent>
+        <TabsContent value="zapytania"><div><InquiriesTab /></div></TabsContent>
+        <TabsContent value="cennik"><div><PricingTab /></div></TabsContent>
+        <TabsContent value="biblioteka"><div><GraphicsLibraryTab /></div></TabsContent>
+        <TabsContent value="ustawienia"><div><SettingsTab /></div></TabsContent>
       </Tabs>
     </div>
   );

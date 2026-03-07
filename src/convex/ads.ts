@@ -344,3 +344,73 @@ export const seedAds = mutation({
     });
   }
 });
+
+export const generateUploadUrl = mutation(async (ctx) => {
+  return await ctx.storage.generateUploadUrl();
+});
+
+export const saveGraphic = mutation({
+  args: {
+    name: v.string(),
+    size: v.number(),
+    type: v.string(),
+    storageId: v.id("_storage"),
+  },
+  handler: async (ctx, args) => {
+    const url = await ctx.storage.getUrl(args.storageId);
+    if (!url) throw new Error("File not found");
+    
+    return await ctx.db.insert("ad_graphics", {
+      name: args.name,
+      size: args.size,
+      type: args.type,
+      storageId: args.storageId,
+      url,
+      createdAt: Date.now(),
+    });
+  },
+});
+
+export const getGraphics = query({
+  handler: async (ctx) => {
+    return await ctx.db.query("ad_graphics").order("desc").collect();
+  },
+});
+
+export const deleteGraphic = mutation({
+  args: { id: v.id("ad_graphics"), storageId: v.id("_storage") },
+  handler: async (ctx, args) => {
+    await ctx.storage.delete(args.storageId);
+    await ctx.db.delete(args.id);
+  },
+});
+
+export const getSettings = query({
+  handler: async (ctx) => {
+    const settings = await ctx.db.query("ad_settings").first();
+    if (!settings) {
+      return {
+        isModuleEnabled: true,
+        autoRotation: true,
+        notificationEmail: "reklama@lovebydgoszcz.pl",
+      };
+    }
+    return settings;
+  },
+});
+
+export const updateSettings = mutation({
+  args: {
+    isModuleEnabled: v.boolean(),
+    autoRotation: v.boolean(),
+    notificationEmail: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const settings = await ctx.db.query("ad_settings").first();
+    if (settings) {
+      return await ctx.db.patch(settings._id, args);
+    } else {
+      return await ctx.db.insert("ad_settings", args);
+    }
+  },
+});
