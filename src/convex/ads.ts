@@ -103,6 +103,10 @@ export const createPartner = mutation({
     contactEmail: v.optional(v.string()),
     contactPhone: v.optional(v.string()),
     description: v.optional(v.string()),
+    cooperationScope: v.optional(v.string()),
+    status: v.optional(v.union(v.literal("active"), v.literal("inactive"), v.literal("prospect"))),
+    type: v.optional(v.union(v.literal("strategic"), v.literal("local"), v.literal("media"), v.literal("sponsor"), v.literal("advertiser"))),
+    notes: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     return await ctx.db.insert("ad_partners", args);
@@ -118,6 +122,10 @@ export const updatePartner = mutation({
     contactEmail: v.optional(v.string()),
     contactPhone: v.optional(v.string()),
     description: v.optional(v.string()),
+    cooperationScope: v.optional(v.string()),
+    status: v.optional(v.union(v.literal("active"), v.literal("inactive"), v.literal("prospect"))),
+    type: v.optional(v.union(v.literal("strategic"), v.literal("local"), v.literal("media"), v.literal("sponsor"), v.literal("advertiser"))),
+    notes: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const { id, ...rest } = args;

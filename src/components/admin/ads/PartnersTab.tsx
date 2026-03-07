@@ -2,11 +2,14 @@ import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, Edit, Eye } from "lucide-react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 
 export function PartnersTab() {
@@ -19,7 +22,12 @@ export function PartnersTab() {
     name: "",
     contactEmail: "",
     website: "",
-    contactPhone: ""
+    contactPhone: "",
+    description: "",
+    cooperationScope: "",
+    status: "active" as any,
+    type: "advertiser" as any,
+    notes: ""
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -28,7 +36,10 @@ export function PartnersTab() {
       await createPartner(formData);
       toast.success("Partner dodany");
       setIsOpen(false);
-      setFormData({ name: "", contactEmail: "", website: "", contactPhone: "" });
+      setFormData({ 
+        name: "", contactEmail: "", website: "", contactPhone: "", 
+        description: "", cooperationScope: "", status: "active", type: "advertiser", notes: "" 
+      });
     } catch (error) {
       toast.error("Błąd podczas dodawania partnera");
     }
@@ -41,39 +52,104 @@ export function PartnersTab() {
     }
   };
 
+  const getTypeLabel = (type: string) => {
+    const types: Record<string, string> = {
+      strategic: "Strategiczny",
+      local: "Lokalny",
+      media: "Patron medialny",
+      sponsor: "Sponsor",
+      advertiser: "Reklamodawca"
+    };
+    return types[type] || type;
+  };
+
+  const getStatusBadge = (status: string) => {
+    switch(status) {
+      case 'active': return <Badge className="bg-green-500">Aktywny</Badge>;
+      case 'inactive': return <Badge variant="secondary">Nieaktywny</Badge>;
+      case 'prospect': return <Badge variant="outline">Potencjalny</Badge>;
+      default: return <Badge>{status}</Badge>;
+    }
+  };
+
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
         <div>
           <CardTitle>Partnerzy i Reklamodawcy</CardTitle>
-          <CardDescription>Baza firm współpracujących i ich logotypy.</CardDescription>
+          <CardDescription>Zarządzanie partnerami, reklamodawcami i współpracującymi firmami (CRM).</CardDescription>
         </div>
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
           <DialogTrigger asChild>
             <Button className="gap-2"><Plus className="w-4 h-4" /> Dodaj partnera</Button>
           </DialogTrigger>
-          <DialogContent>
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Dodaj nowego partnera</DialogTitle>
             </DialogHeader>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-2">
-                <Label>Nazwa firmy / partnera</Label>
+            <form onSubmit={handleSubmit} className="space-y-4 grid grid-cols-2 gap-4">
+              <div className="space-y-2 col-span-2">
+                <Label>Nazwa firmy / partnera *</Label>
                 <Input required value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} />
               </div>
+              
+              <div className="space-y-2">
+                <Label>Typ partnera</Label>
+                <Select value={formData.type} onValueChange={v => setFormData({...formData, type: v})}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="strategic">Partner strategiczny</SelectItem>
+                    <SelectItem value="local">Partner lokalny</SelectItem>
+                    <SelectItem value="media">Patron medialny</SelectItem>
+                    <SelectItem value="sponsor">Sponsor wydarzenia</SelectItem>
+                    <SelectItem value="advertiser">Reklamodawca</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label>Status współpracy</Label>
+                <Select value={formData.status} onValueChange={v => setFormData({...formData, status: v})}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="active">Aktywny</SelectItem>
+                    <SelectItem value="inactive">Nieaktywny</SelectItem>
+                    <SelectItem value="prospect">Potencjalny (Lead)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
               <div className="space-y-2">
                 <Label>Email kontaktowy</Label>
                 <Input type="email" value={formData.contactEmail} onChange={e => setFormData({...formData, contactEmail: e.target.value})} />
               </div>
+              
               <div className="space-y-2">
                 <Label>Telefon kontaktowy</Label>
                 <Input value={formData.contactPhone} onChange={e => setFormData({...formData, contactPhone: e.target.value})} />
               </div>
-              <div className="space-y-2">
+              
+              <div className="space-y-2 col-span-2">
                 <Label>Strona WWW</Label>
                 <Input type="url" value={formData.website} onChange={e => setFormData({...formData, website: e.target.value})} />
               </div>
-              <Button type="submit" className="w-full">Zapisz partnera</Button>
+
+              <div className="space-y-2 col-span-2">
+                <Label>Opis firmy</Label>
+                <Textarea value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})} />
+              </div>
+
+              <div className="space-y-2 col-span-2">
+                <Label>Zakres współpracy</Label>
+                <Textarea value={formData.cooperationScope} onChange={e => setFormData({...formData, cooperationScope: e.target.value})} />
+              </div>
+
+              <div className="space-y-2 col-span-2">
+                <Label>Notatki wewnętrzne</Label>
+                <Textarea value={formData.notes} onChange={e => setFormData({...formData, notes: e.target.value})} />
+              </div>
+
+              <Button type="submit" className="col-span-2 w-full">Zapisz partnera</Button>
             </form>
           </DialogContent>
         </Dialog>
@@ -84,34 +160,51 @@ export function PartnersTab() {
             <thead className="bg-slate-50 text-slate-500 font-medium border-b">
               <tr>
                 <th className="px-4 py-3">Partner</th>
+                <th className="px-4 py-3">Typ / Status</th>
                 <th className="px-4 py-3">Kontakt</th>
-                <th className="px-4 py-3">Strona WWW</th>
+                <th className="px-4 py-3">Zakres współpracy</th>
                 <th className="px-4 py-3 text-right">Akcje</th>
               </tr>
             </thead>
             <tbody className="divide-y">
               {partners.length > 0 ? partners.map((p: any) => (
                 <tr key={p._id} className="hover:bg-slate-50">
-                  <td className="px-4 py-3 font-medium flex items-center gap-3">
-                    <div className="w-8 h-8 bg-slate-200 rounded-full flex items-center justify-center text-xs">
-                      {p.name.charAt(0)}
+                  <td className="px-4 py-3 font-medium">
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 bg-slate-200 rounded-full flex items-center justify-center text-xs shrink-0">
+                        {p.name.charAt(0)}
+                      </div>
+                      <div>
+                        <div>{p.name}</div>
+                        {p.website && <a href={p.website} target="_blank" rel="noreferrer" className="text-xs text-blue-600 hover:underline font-normal">{p.website}</a>}
+                      </div>
                     </div>
-                    {p.name}
                   </td>
-                  <td className="px-4 py-3 text-muted-foreground">
-                    {p.contactEmail || '-'}
-                    {p.contactPhone && <span className="block text-xs">{p.contactPhone}</span>}
+                  <td className="px-4 py-3">
+                    <div className="flex flex-col gap-1 items-start">
+                      <span className="text-xs text-muted-foreground">{getTypeLabel(p.type || 'advertiser')}</span>
+                      {getStatusBadge(p.status || 'active')}
+                    </div>
                   </td>
-                  <td className="px-4 py-3 text-blue-600 hover:underline">
-                    {p.website ? <a href={p.website} target="_blank" rel="noreferrer">{p.website}</a> : '-'}
+                  <td className="px-4 py-3 text-muted-foreground text-xs">
+                    {p.contactEmail && <div>{p.contactEmail}</div>}
+                    {p.contactPhone && <div>{p.contactPhone}</div>}
+                    {!p.contactEmail && !p.contactPhone && '-'}
+                  </td>
+                  <td className="px-4 py-3 text-muted-foreground text-xs max-w-[200px] truncate" title={p.cooperationScope}>
+                    {p.cooperationScope || '-'}
                   </td>
                   <td className="px-4 py-3 text-right">
-                    <Button variant="ghost" size="icon" onClick={() => handleDelete(p._id)}><Trash2 className="w-4 h-4 text-red-500" /></Button>
+                    <div className="flex justify-end gap-1">
+                      <Button variant="ghost" size="icon" title="Szczegóły"><Eye className="w-4 h-4" /></Button>
+                      <Button variant="ghost" size="icon" title="Edytuj"><Edit className="w-4 h-4" /></Button>
+                      <Button variant="ghost" size="icon" onClick={() => handleDelete(p._id)} title="Usuń"><Trash2 className="w-4 h-4 text-red-500" /></Button>
+                    </div>
                   </td>
                 </tr>
               )) : (
                 <tr>
-                  <td colSpan={4} className="px-4 py-8 text-center text-muted-foreground">Brak partnerów w bazie.</td>
+                  <td colSpan={5} className="px-4 py-8 text-center text-muted-foreground">Brak partnerów w bazie.</td>
                 </tr>
               )}
             </tbody>
