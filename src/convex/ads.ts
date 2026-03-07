@@ -107,6 +107,8 @@ export const createPartner = mutation({
     status: v.optional(v.union(v.literal("active"), v.literal("inactive"), v.literal("prospect"))),
     type: v.optional(v.union(v.literal("strategic"), v.literal("local"), v.literal("media"), v.literal("sponsor"), v.literal("advertiser"))),
     notes: v.optional(v.string()),
+    showInSlider: v.optional(v.boolean()),
+    sliderOrder: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
     return await ctx.db.insert("ad_partners", args);
@@ -126,6 +128,8 @@ export const updatePartner = mutation({
     status: v.optional(v.union(v.literal("active"), v.literal("inactive"), v.literal("prospect"))),
     type: v.optional(v.union(v.literal("strategic"), v.literal("local"), v.literal("media"), v.literal("sponsor"), v.literal("advertiser"))),
     notes: v.optional(v.string()),
+    showInSlider: v.optional(v.boolean()),
+    sliderOrder: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
     const { id, ...rest } = args;

@@ -216,6 +216,8 @@ const schema = defineSchema(
       status: v.optional(v.union(v.literal("active"), v.literal("inactive"), v.literal("prospect"))),
       type: v.optional(v.union(v.literal("strategic"), v.literal("local"), v.literal("media"), v.literal("sponsor"), v.literal("advertiser"))),
       notes: v.optional(v.string()),
+      showInSlider: v.optional(v.boolean()),
+      sliderOrder: v.optional(v.number()),
     }),
 
     ad_inquiries: defineTable({
