@@ -72,7 +72,6 @@ export function DashboardTab() {
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
                     <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: "#64748b", fontSize: 11 }} />
                     <YAxis axisLine={false} tickLine={false} tick={{ fill: "#64748b", fontSize: 11 }} />
-                    <Tooltip contentStyle={{ borderRadius: "8px", border: "none", boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)" }} isAnimationActive={false} />
                     <Bar dataKey="views" name="Wyświetlenia" fill="#3b82f6" radius={[4, 4, 0, 0]} isAnimationActive={false} />
                     <Bar dataKey="clicks" name="Kliknięcia" fill="#10b981" radius={[4, 4, 0, 0]} isAnimationActive={false} />
                   </BarChart>
