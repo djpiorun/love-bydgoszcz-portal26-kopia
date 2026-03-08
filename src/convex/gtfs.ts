@@ -2,22 +2,23 @@ import { internalMutation, query } from "./_generated/server";
 import { v } from "convex/values";
 
 export const deleteStale = internalMutation({
-  args: { table: v.string(), syncTime: v.number() },
+  args: { table: v.string(), syncTime: v.number(), batchSize: v.optional(v.number()) },
   handler: async (ctx, args) => {
+    const limit = args.batchSize ?? 50;
     let staleDocs = await ctx.db.query(args.table as any)
       .withIndex("by_last_seen", q => q.lt("last_seen", args.syncTime))
-      .take(50);
+      .take(limit);
     
     if (staleDocs.length === 0) {
       staleDocs = await ctx.db.query(args.table as any)
         .filter(q => q.eq(q.field("last_seen"), undefined))
-        .take(50);
+        .take(limit);
     }
     
     for (const doc of staleDocs) {
       await ctx.db.delete(doc._id);
     }
-    return staleDocs.length === 50;
+    return staleDocs.length === limit;
   }
 });
 

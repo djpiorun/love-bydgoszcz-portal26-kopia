@@ -139,7 +139,8 @@ export const updateGtfsData = action({
       newData: any[], 
       upsertMutation: any,
       argName: string,
-      chunkSize: number
+      chunkSize: number,
+      deleteBatchSize: number = 50
     ) => {
       console.log(`Upserting ${newData.length} records to ${tableName}...`);
       for (const chunk of chunkArray(newData, chunkSize)) {
@@ -149,14 +150,18 @@ export const updateGtfsData = action({
       console.log(`Deleting stale records from ${tableName}...`);
       let hasMore = true;
       while (hasMore) {
-        hasMore = await ctx.runMutation(internal.gtfs.deleteStale, { table: tableName, syncTime });
+        hasMore = await ctx.runMutation(internal.gtfs.deleteStale, { 
+          table: tableName, 
+          syncTime,
+          batchSize: deleteBatchSize
+        });
       }
     };
 
     await syncTable("gtfs_routes", routes, internal.gtfs.upsertRoutes, "routes", 100);
     await syncTable("gtfs_stops", stops, internal.gtfs.upsertStops, "stops", 100);
-    await syncTable("gtfs_route_details", routeDetails, internal.gtfs.upsertRouteDetails, "routeDetails", 20);
-    await syncTable("gtfs_stop_departures", stopDepartures, internal.gtfs.upsertStopDepartures, "stopDepartures", 10);
+    await syncTable("gtfs_route_details", routeDetails, internal.gtfs.upsertRouteDetails, "routeDetails", 20, 20);
+    await syncTable("gtfs_stop_departures", stopDepartures, internal.gtfs.upsertStopDepartures, "stopDepartures", 5, 5);
     await syncTable("gtfs_calendar", calendar, internal.gtfs.upsertCalendar, "calendar", 100);
 
     await ctx.runMutation(internal.gtfs.updateMetadata, { last_update: new Date().toISOString() });
