@@ -29,10 +29,13 @@ import AdminComments from "./pages/admin/AdminComments.tsx";
 import AdminUsers from "./pages/admin/AdminUsers.tsx";
 import AdminSettings from "./pages/admin/AdminSettings.tsx";
 import AdminAds from "./pages/admin/AdminAds.tsx";
+import AdminObituaries from "./pages/admin/AdminObituaries.tsx";
 import WeatherPage from "./pages/WeatherPage";
 import TimetablePage from "./pages/TimetablePage";
 import RoutePage from "./pages/RoutePage";
 import StopPage from "./pages/StopPage";
+import ObituariesPage from "./pages/ObituariesPage.tsx";
+import ObituaryPage from "./pages/ObituaryPage.tsx";
 
 // Simple loading fallback for route transitions
 function RouteLoading() {
@@ -88,6 +91,8 @@ createRoot(document.getElementById("root")!).render(
               <Route path="/rozklad-jazdy" element={<TimetablePage />} />
               <Route path="/rozklad-jazdy/linia/:routeId" element={<RoutePage />} />
               <Route path="/rozklad-jazdy/przystanek/:stopId" element={<StopPage />} />
+              <Route path="/nekrologi" element={<ObituariesPage />} />
+              <Route path="/nekrologi/:slug" element={<ObituaryPage />} />
               <Route path="/:slug" element={<DynamicRoute />} />
               <Route path="/panel" element={<AdminLayout />}>
                 <Route index element={<AdminDashboard />} />
@@ -97,6 +102,7 @@ createRoot(document.getElementById("root")!).render(
                 <Route path="komentarze" element={<AdminComments />} />
                 <Route path="uzytkownicy" element={<AdminUsers />} />
                 <Route path="reklama" element={<AdminAds />} />
+                <Route path="nekrologi" element={<AdminObituaries />} />
                 <Route path="ustawienia" element={<AdminSettings />} />
               </Route>
               <Route path="/auth" element={<AuthPage redirectAfterAuth="/panel" />} />

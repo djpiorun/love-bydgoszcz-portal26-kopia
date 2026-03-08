@@ -1,0 +1,95 @@
+import { v } from "convex/values";
+import { mutation, query } from "./_generated/server";
+import { paginationOptsValidator } from "convex/server";
+
+export const getObituaries = query({
+  args: {
+    paginationOpts: paginationOptsValidator,
+    type: v.optional(v.union(v.literal("nekrolog"), v.literal("wspomnienie"), v.literal("pozegnanie"))),
+    city: v.optional(v.string()),
+    searchQuery: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    let q = ctx.db.query("obituaries").withIndex("by_status", (q) => q.eq("status", "approved"));
+    
+    if (args.searchQuery) {
+      return await ctx.db
+        .query("obituaries")
+        .withSearchIndex("search_name", (q) => q.search("lastName", args.searchQuery as string).eq("status", "approved"))
+        .paginate(args.paginationOpts);
+    }
+
+    return await q.order("desc").paginate(args.paginationOpts);
+  },
+});
+
+export const getObituaryBySlug = query({
+  args: { slug: v.string() },
+  handler: async (ctx, args) => {
+    return await ctx.db
+      .query("obituaries")
+      .withIndex("by_slug", (q) => q.eq("slug", args.slug))
+      .first();
+  },
+});
+
+export const submitObituary = mutation({
+  args: {
+    type: v.union(v.literal("nekrolog"), v.literal("wspomnienie"), v.literal("pozegnanie")),
+    firstName: v.string(),
+    lastName: v.string(),
+    image: v.optional(v.string()),
+    birthDate: v.optional(v.string()),
+    deathDate: v.optional(v.string()),
+    city: v.optional(v.string()),
+    profession: v.optional(v.string()),
+    shortDescription: v.optional(v.string()),
+    title: v.optional(v.string()),
+    content: v.string(),
+    funeralDate: v.optional(v.string()),
+    funeralTime: v.optional(v.string()),
+    funeralPlace: v.optional(v.string()),
+    cemeteryPlace: v.optional(v.string()),
+    submitterName: v.string(),
+    submitterEmail: v.string(),
+    submitterPhone: v.optional(v.string()),
+    submitterRelation: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const slug = `${args.firstName.toLowerCase()}-${args.lastName.toLowerCase()}-${Date.now()}`.replace(/[^a-z0-9-]/g, '-');
+    
+    return await ctx.db.insert("obituaries", {
+      ...args,
+      status: "pending",
+      createdAt: Date.now(),
+      slug,
+    });
+  },
+});
+
+export const getAdminObituaries = query({
+  handler: async (ctx) => {
+    return await ctx.db.query("obituaries").order("desc").take(100);
+  },
+});
+
+export const updateObituaryStatus = mutation({
+  args: {
+    id: v.id("obituaries"),
+    status: v.union(v.literal("pending"), v.literal("approved"), v.literal("rejected")),
+  },
+  handler: async (ctx, args) => {
+    const update: any = { status: args.status };
+    if (args.status === "approved") {
+      update.publishedAt = Date.now();
+    }
+    return await ctx.db.patch(args.id, update);
+  },
+});
+
+export const deleteObituary = mutation({
+  args: { id: v.id("obituaries") },
+  handler: async (ctx, args) => {
+    return await ctx.db.delete(args.id);
+  },
+});

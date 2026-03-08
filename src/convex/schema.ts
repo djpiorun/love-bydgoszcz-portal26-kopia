@@ -300,6 +300,37 @@ const schema = defineSchema(
       isPromotion: v.optional(v.boolean()),
       validUntil: v.optional(v.number()),
     }),
+
+    obituaries: defineTable({
+      type: v.union(v.literal("nekrolog"), v.literal("wspomnienie"), v.literal("pozegnanie")),
+      firstName: v.string(),
+      lastName: v.string(),
+      image: v.optional(v.string()),
+      birthDate: v.optional(v.string()),
+      deathDate: v.optional(v.string()),
+      city: v.optional(v.string()),
+      profession: v.optional(v.string()),
+      shortDescription: v.optional(v.string()),
+      title: v.optional(v.string()),
+      content: v.string(),
+      funeralDate: v.optional(v.string()),
+      funeralTime: v.optional(v.string()),
+      funeralPlace: v.optional(v.string()),
+      cemeteryPlace: v.optional(v.string()),
+      submitterName: v.string(),
+      submitterEmail: v.string(),
+      submitterPhone: v.optional(v.string()),
+      submitterRelation: v.optional(v.string()),
+      status: v.union(v.literal("pending"), v.literal("approved"), v.literal("rejected")),
+      featured: v.optional(v.boolean()),
+      createdAt: v.number(),
+      publishedAt: v.optional(v.number()),
+      slug: v.string(),
+    })
+      .index("by_status", ["status"])
+      .index("by_slug", ["slug"])
+      .index("by_type", ["type"])
+      .searchIndex("search_name", { searchField: "lastName", filterFields: ["status"] }),
   },
   {
     schemaValidation: false,

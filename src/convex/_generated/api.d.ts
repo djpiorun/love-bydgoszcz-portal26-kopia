@@ -19,6 +19,7 @@ import type * as gtfs from "../gtfs.js";
 import type * as gtfsActions from "../gtfsActions.js";
 import type * as http from "../http.js";
 import type * as newsletter from "../newsletter.js";
+import type * as obituaries from "../obituaries.js";
 import type * as seed from "../seed.js";
 import type * as settings from "../settings.js";
 import type * as stories from "../stories.js";
@@ -43,6 +44,7 @@ declare const fullApi: ApiFromModules<{
   gtfsActions: typeof gtfsActions;
   http: typeof http;
   newsletter: typeof newsletter;
+  obituaries: typeof obituaries;
   seed: typeof seed;
   settings: typeof settings;
   stories: typeof stories;
