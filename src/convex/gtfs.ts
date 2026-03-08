@@ -2,21 +2,13 @@ import { internalMutation, query } from "./_generated/server";
 import { v } from "convex/values";
 
 export const clearGtfsData = internalMutation({
-  handler: async (ctx) => {
-    const tables = ["gtfs_routes", "gtfs_stops", "gtfs_route_details", "gtfs_stop_departures", "gtfs_calendar"] as const;
-    for (const table of tables) {
-      let hasMore = true;
-      while (hasMore) {
-        const docs = await ctx.db.query(table).take(1000);
-        if (docs.length === 0) {
-          hasMore = false;
-        } else {
-          for (const doc of docs) {
-            await ctx.db.delete(doc._id);
-          }
-        }
-      }
+  args: { table: v.string() },
+  handler: async (ctx, args) => {
+    const docs = await ctx.db.query(args.table as any).take(250);
+    for (const doc of docs) {
+      await ctx.db.delete(doc._id);
     }
+    return docs.length === 250;
   }
 });
 

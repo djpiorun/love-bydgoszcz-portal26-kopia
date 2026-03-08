@@ -132,21 +132,27 @@ export const updateGtfsData = action({
       return chunks;
     };
 
-    await ctx.runMutation(internal.gtfs.clearGtfsData, {});
+    const tables = ["gtfs_routes", "gtfs_stops", "gtfs_route_details", "gtfs_stop_departures", "gtfs_calendar"];
+    for (const table of tables) {
+      let hasMore = true;
+      while (hasMore) {
+        hasMore = await ctx.runMutation(internal.gtfs.clearGtfsData, { table });
+      }
+    }
 
-    for (const chunk of chunkArray(routes, 500)) {
+    for (const chunk of chunkArray(routes, 200)) {
       await ctx.runMutation(internal.gtfs.insertRoutes, { routes: chunk });
     }
-    for (const chunk of chunkArray(stops, 500)) {
+    for (const chunk of chunkArray(stops, 200)) {
       await ctx.runMutation(internal.gtfs.insertStops, { stops: chunk });
     }
-    for (const chunk of chunkArray(routeDetails, 100)) {
+    for (const chunk of chunkArray(routeDetails, 50)) {
       await ctx.runMutation(internal.gtfs.insertRouteDetails, { routeDetails: chunk });
     }
-    for (const chunk of chunkArray(stopDepartures, 50)) {
+    for (const chunk of chunkArray(stopDepartures, 20)) {
       await ctx.runMutation(internal.gtfs.insertStopDepartures, { stopDepartures: chunk });
     }
-    for (const chunk of chunkArray(calendar, 500)) {
+    for (const chunk of chunkArray(calendar, 200)) {
       await ctx.runMutation(internal.gtfs.insertCalendar, { calendar: chunk });
     }
 
