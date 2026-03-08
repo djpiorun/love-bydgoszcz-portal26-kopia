@@ -21,90 +21,16 @@ const emptyForm = {
   status: "planned" as "planned" | "active" | "paused" | "finished",
 };
 
-export function CampaignsTab() {
-  const campaigns = useQuery(api.ads.getCampaigns) || [];
-  const partners = useQuery(api.ads.getPartners) || [];
-  const createCampaign = useMutation(api.ads.createCampaign);
-  const updateCampaign = useMutation(api.ads.updateCampaign);
-  const deleteCampaign = useMutation(api.ads.deleteCampaign);
+type CampaignForm = typeof emptyForm;
 
-  const [isAddOpen, setIsAddOpen] = useState(false);
-  const [isEditOpen, setIsEditOpen] = useState(false);
-  const [editingId, setEditingId] = useState<Id<"ad_campaigns"> | null>(null);
+interface CampaignFormFieldsProps {
+  form: CampaignForm;
+  setForm: React.Dispatch<React.SetStateAction<CampaignForm>>;
+  partners: Array<{ _id: string; name: string }>;
+}
 
-  const [addForm, setAddForm] = useState({ ...emptyForm });
-  const [editForm, setEditForm] = useState({ ...emptyForm });
-
-  const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
-
-  const handleEditClick = (campaign: any) => {
-    setEditingId(campaign._id as Id<"ad_campaigns">);
-    setEditForm({
-      name: campaign.name,
-      partnerId: campaign.partnerId || "none",
-      startDate: new Date(campaign.startDate).toISOString().split("T")[0],
-      endDate: new Date(campaign.endDate).toISOString().split("T")[0],
-      budget: campaign.budget ? campaign.budget.toString() : "",
-      status: campaign.status,
-    });
-    setIsEditOpen(true);
-  };
-
-  const buildPayload = (form: typeof emptyForm) => ({
-    name: form.name,
-    partnerId: form.partnerId === "none" || !form.partnerId ? undefined : form.partnerId,
-    startDate: new Date(form.startDate).getTime(),
-    endDate: new Date(form.endDate).getTime(),
-    budget: form.budget ? parseFloat(form.budget) : undefined,
-    status: form.status,
-  });
-
-  const handleAddSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      await createCampaign(buildPayload(addForm));
-      toast.success("Kampania dodana pomyślnie");
-      setIsAddOpen(false);
-      setAddForm({ ...emptyForm });
-    } catch {
-      toast.error("Błąd podczas zapisywania kampanii");
-    }
-  };
-
-  const handleEditSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!editingId) return;
-    try {
-      await updateCampaign({ id: editingId, ...buildPayload(editForm) });
-      toast.success("Kampania zaktualizowana");
-      setIsEditOpen(false);
-      setEditingId(null);
-    } catch {
-      toast.error("Błąd podczas zapisywania kampanii");
-    }
-  };
-
-  const handleDelete = async (id: Id<"ad_campaigns">) => {
-    if (confirm("Czy na pewno chcesz usunąć tę kampanię?")) {
-      await deleteCampaign({ id });
-      toast.success("Kampania usunięta");
-    }
-  };
-
-  const filteredCampaigns = campaigns.filter((c) => {
-    const matchesSearch = c.name.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesStatus = statusFilter === "all" || c.status === statusFilter;
-    return matchesSearch && matchesStatus;
-  });
-
-  const CampaignFormFields = ({
-    form,
-    setForm,
-  }: {
-    form: typeof emptyForm;
-    setForm: React.Dispatch<React.SetStateAction<typeof emptyForm>>;
-  }) => (
+function CampaignFormFields({ form, setForm, partners }: CampaignFormFieldsProps) {
+  return (
     <>
       <div className="space-y-2">
         <Label>Nazwa kampanii</Label>
@@ -152,6 +78,84 @@ export function CampaignsTab() {
       </div>
     </>
   );
+}
+
+export function CampaignsTab() {
+  const campaigns = useQuery(api.ads.getCampaigns) || [];
+  const partners = useQuery(api.ads.getPartners) || [];
+  const createCampaign = useMutation(api.ads.createCampaign);
+  const updateCampaign = useMutation(api.ads.updateCampaign);
+  const deleteCampaign = useMutation(api.ads.deleteCampaign);
+
+  const [isAddOpen, setIsAddOpen] = useState(false);
+  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [editingId, setEditingId] = useState<Id<"ad_campaigns"> | null>(null);
+
+  const [addForm, setAddForm] = useState({ ...emptyForm });
+  const [editForm, setEditForm] = useState({ ...emptyForm });
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+
+  const handleEditClick = (campaign: any) => {
+    setEditingId(campaign._id as Id<"ad_campaigns">);
+    setEditForm({
+      name: campaign.name,
+      partnerId: campaign.partnerId || "none",
+      startDate: new Date(campaign.startDate).toISOString().split("T")[0],
+      endDate: new Date(campaign.endDate).toISOString().split("T")[0],
+      budget: campaign.budget ? campaign.budget.toString() : "",
+      status: campaign.status,
+    });
+    setIsEditOpen(true);
+  };
+
+  const buildPayload = (form: CampaignForm) => ({
+    name: form.name,
+    partnerId: form.partnerId === "none" || !form.partnerId ? undefined : form.partnerId,
+    startDate: new Date(form.startDate).getTime(),
+    endDate: new Date(form.endDate).getTime(),
+    budget: form.budget ? parseFloat(form.budget) : undefined,
+    status: form.status,
+  });
+
+  const handleAddSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await createCampaign(buildPayload(addForm));
+      toast.success("Kampania dodana pomyślnie");
+      setIsAddOpen(false);
+      setAddForm({ ...emptyForm });
+    } catch {
+      toast.error("Błąd podczas zapisywania kampanii");
+    }
+  };
+
+  const handleEditSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingId) return;
+    try {
+      await updateCampaign({ id: editingId, ...buildPayload(editForm) });
+      toast.success("Kampania zaktualizowana");
+      setIsEditOpen(false);
+      setEditingId(null);
+    } catch {
+      toast.error("Błąd podczas zapisywania kampanii");
+    }
+  };
+
+  const handleDelete = async (id: Id<"ad_campaigns">) => {
+    if (confirm("Czy na pewno chcesz usunąć tę kampanię?")) {
+      await deleteCampaign({ id });
+      toast.success("Kampania usunięta");
+    }
+  };
+
+  const filteredCampaigns = campaigns.filter((c) => {
+    const matchesSearch = c.name.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesStatus = statusFilter === "all" || c.status === statusFilter;
+    return matchesSearch && matchesStatus;
+  });
 
   return (
     <Card>
@@ -172,7 +176,7 @@ export function CampaignsTab() {
             <DialogTitle>Dodaj nową kampanię</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleAddSubmit} className="space-y-4">
-            <CampaignFormFields form={addForm} setForm={setAddForm} />
+            <CampaignFormFields form={addForm} setForm={setAddForm} partners={partners} />
             <Button type="submit" className="w-full">Zapisz kampanię</Button>
           </form>
         </DialogContent>
@@ -185,7 +189,7 @@ export function CampaignsTab() {
             <DialogTitle>Edytuj kampanię</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleEditSubmit} className="space-y-4">
-            <CampaignFormFields form={editForm} setForm={setEditForm} />
+            <CampaignFormFields form={editForm} setForm={setEditForm} partners={partners} />
             <Button type="submit" className="w-full">Zapisz zmiany</Button>
           </form>
         </DialogContent>

@@ -2,22 +2,123 @@ import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Plus, Trash2, Edit, Eye, Search, Filter } from "lucide-react";
+import { Plus, Trash2, Edit, Search, Filter } from "lucide-react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 
+type PartnerForm = {
+  name: string;
+  contactEmail: string;
+  website: string;
+  contactPhone: string;
+  description: string;
+  cooperationScope: string;
+  status: "active" | "inactive" | "prospect";
+  type: "strategic" | "local" | "media" | "sponsor" | "advertiser";
+  notes: string;
+};
+
+const emptyPartnerForm: PartnerForm = {
+  name: "",
+  contactEmail: "",
+  website: "",
+  contactPhone: "",
+  description: "",
+  cooperationScope: "",
+  status: "active",
+  type: "advertiser",
+  notes: "",
+};
+
+interface PartnerFormFieldsProps {
+  formData: PartnerForm;
+  setFormData: React.Dispatch<React.SetStateAction<PartnerForm>>;
+  onSubmit: (e: React.FormEvent) => void;
+  isEditing: boolean;
+}
+
+function PartnerFormFields({ formData, setFormData, onSubmit, isEditing }: PartnerFormFieldsProps) {
+  return (
+    <form onSubmit={onSubmit} className="space-y-4">
+      <div className="grid grid-cols-2 gap-4">
+        <div className="space-y-2 col-span-2">
+          <Label>Nazwa firmy / partnera *</Label>
+          <Input required value={formData.name} onChange={e => setFormData(f => ({ ...f, name: e.target.value }))} />
+        </div>
+
+        <div className="space-y-2">
+          <Label>Typ partnera</Label>
+          <Select value={formData.type} onValueChange={v => setFormData(f => ({ ...f, type: v as PartnerForm["type"] }))}>
+            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="strategic">Partner strategiczny</SelectItem>
+              <SelectItem value="local">Partner lokalny</SelectItem>
+              <SelectItem value="media">Patron medialny</SelectItem>
+              <SelectItem value="sponsor">Sponsor wydarzenia</SelectItem>
+              <SelectItem value="advertiser">Reklamodawca</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className="space-y-2">
+          <Label>Status współpracy</Label>
+          <Select value={formData.status} onValueChange={v => setFormData(f => ({ ...f, status: v as PartnerForm["status"] }))}>
+            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="active">Aktywny</SelectItem>
+              <SelectItem value="inactive">Nieaktywny</SelectItem>
+              <SelectItem value="prospect">Potencjalny (Lead)</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className="space-y-2">
+          <Label>Email kontaktowy</Label>
+          <Input type="email" value={formData.contactEmail} onChange={e => setFormData(f => ({ ...f, contactEmail: e.target.value }))} />
+        </div>
+
+        <div className="space-y-2">
+          <Label>Telefon kontaktowy</Label>
+          <Input value={formData.contactPhone} onChange={e => setFormData(f => ({ ...f, contactPhone: e.target.value }))} />
+        </div>
+
+        <div className="space-y-2 col-span-2">
+          <Label>Strona WWW</Label>
+          <Input type="url" value={formData.website} onChange={e => setFormData(f => ({ ...f, website: e.target.value }))} />
+        </div>
+
+        <div className="space-y-2 col-span-2">
+          <Label>Opis firmy</Label>
+          <Textarea value={formData.description} onChange={e => setFormData(f => ({ ...f, description: e.target.value }))} />
+        </div>
+
+        <div className="space-y-2 col-span-2">
+          <Label>Zakres współpracy</Label>
+          <Textarea value={formData.cooperationScope} onChange={e => setFormData(f => ({ ...f, cooperationScope: e.target.value }))} />
+        </div>
+
+        <div className="space-y-2 col-span-2">
+          <Label>Notatki wewnętrzne</Label>
+          <Textarea value={formData.notes} onChange={e => setFormData(f => ({ ...f, notes: e.target.value }))} />
+        </div>
+      </div>
+      <Button type="submit" className="w-full">{isEditing ? "Zapisz zmiany" : "Zapisz partnera"}</Button>
+    </form>
+  );
+}
+
 export function PartnersTab() {
   const partners = useQuery(api.ads.getPartners) || [];
   const createPartner = useMutation(api.ads.createPartner);
   const updatePartner = useMutation(api.ads.updatePartner);
   const deletePartner = useMutation(api.ads.deletePartner);
-  
+
   const [isOpen, setIsOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [editingId, setEditingId] = useState<any>(null);
@@ -26,29 +127,12 @@ export function PartnersTab() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [typeFilter, setTypeFilter] = useState("all");
 
-  const [formData, setFormData] = useState({
-    name: "",
-    contactEmail: "",
-    website: "",
-    contactPhone: "",
-    description: "",
-    cooperationScope: "",
-    status: "active" as any,
-    type: "advertiser" as any,
-    notes: ""
-  });
-
-  const resetForm = () => {
-    setFormData({ 
-      name: "", contactEmail: "", website: "", contactPhone: "", 
-      description: "", cooperationScope: "", status: "active", type: "advertiser", notes: "" 
-    });
-    setEditingId(null);
-  };
+  const [addFormData, setAddFormData] = useState<PartnerForm>({ ...emptyPartnerForm });
+  const [editFormData, setEditFormData] = useState<PartnerForm>({ ...emptyPartnerForm });
 
   const handleEditClick = (partner: any) => {
     setEditingId(partner._id);
-    setFormData({
+    setEditFormData({
       name: partner.name || "",
       contactEmail: partner.contactEmail || "",
       website: partner.website || "",
@@ -57,24 +141,30 @@ export function PartnersTab() {
       cooperationScope: partner.cooperationScope || "",
       status: partner.status || "active",
       type: partner.type || "advertiser",
-      notes: partner.notes || ""
+      notes: partner.notes || "",
     });
     setIsEditOpen(true);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleAddSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      if (editingId) {
-        await updatePartner({ id: editingId, ...formData });
-        toast.success("Partner zaktualizowany");
-        setIsEditOpen(false);
-      } else {
-        await createPartner(formData);
-        toast.success("Partner dodany");
-        setIsOpen(false);
-      }
-      resetForm();
+      await createPartner(addFormData);
+      toast.success("Partner dodany");
+      setIsOpen(false);
+      setAddFormData({ ...emptyPartnerForm });
+    } catch (error) {
+      toast.error("Błąd podczas zapisywania partnera");
+    }
+  };
+
+  const handleEditSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await updatePartner({ id: editingId, ...editFormData });
+      toast.success("Partner zaktualizowany");
+      setIsEditOpen(false);
+      setEditingId(null);
     } catch (error) {
       toast.error("Błąd podczas zapisywania partnera");
     }
@@ -93,94 +183,27 @@ export function PartnersTab() {
       local: "Lokalny",
       media: "Patron medialny",
       sponsor: "Sponsor",
-      advertiser: "Reklamodawca"
+      advertiser: "Reklamodawca",
     };
     return types[type] || type;
   };
 
   const getStatusBadge = (status: string) => {
-    switch(status) {
-      case 'active': return <Badge className="bg-green-500">Aktywny</Badge>;
-      case 'inactive': return <Badge variant="secondary">Nieaktywny</Badge>;
-      case 'prospect': return <Badge variant="outline">Potencjalny</Badge>;
+    switch (status) {
+      case "active": return <Badge className="bg-green-500">Aktywny</Badge>;
+      case "inactive": return <Badge variant="secondary">Nieaktywny</Badge>;
+      case "prospect": return <Badge variant="outline">Potencjalny</Badge>;
       default: return <Badge>{status}</Badge>;
     }
   };
 
   const filteredPartners = partners.filter((p: any) => {
-    const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                          (p.contactEmail && p.contactEmail.toLowerCase().includes(searchQuery.toLowerCase()));
+    const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (p.contactEmail && p.contactEmail.toLowerCase().includes(searchQuery.toLowerCase()));
     const matchesStatus = statusFilter === "all" || p.status === statusFilter;
     const matchesType = typeFilter === "all" || p.type === typeFilter;
     return matchesSearch && matchesStatus && matchesType;
   });
-
-  const FormContent = () => (
-    <form onSubmit={handleSubmit} className="space-y-4 grid grid-cols-2 gap-4">
-      <div className="space-y-2 col-span-2">
-        <Label>Nazwa firmy / partnera *</Label>
-        <Input required value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} />
-      </div>
-      
-      <div className="space-y-2">
-        <Label>Typ partnera</Label>
-        <Select value={formData.type} onValueChange={v => setFormData({...formData, type: v})}>
-          <SelectTrigger><SelectValue /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="strategic">Partner strategiczny</SelectItem>
-            <SelectItem value="local">Partner lokalny</SelectItem>
-            <SelectItem value="media">Patron medialny</SelectItem>
-            <SelectItem value="sponsor">Sponsor wydarzenia</SelectItem>
-            <SelectItem value="advertiser">Reklamodawca</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-
-      <div className="space-y-2">
-        <Label>Status współpracy</Label>
-        <Select value={formData.status} onValueChange={v => setFormData({...formData, status: v})}>
-          <SelectTrigger><SelectValue /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="active">Aktywny</SelectItem>
-            <SelectItem value="inactive">Nieaktywny</SelectItem>
-            <SelectItem value="prospect">Potencjalny (Lead)</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-
-      <div className="space-y-2">
-        <Label>Email kontaktowy</Label>
-        <Input type="email" value={formData.contactEmail} onChange={e => setFormData({...formData, contactEmail: e.target.value})} />
-      </div>
-      
-      <div className="space-y-2">
-        <Label>Telefon kontaktowy</Label>
-        <Input value={formData.contactPhone} onChange={e => setFormData({...formData, contactPhone: e.target.value})} />
-      </div>
-      
-      <div className="space-y-2 col-span-2">
-        <Label>Strona WWW</Label>
-        <Input type="url" value={formData.website} onChange={e => setFormData({...formData, website: e.target.value})} />
-      </div>
-
-      <div className="space-y-2 col-span-2">
-        <Label>Opis firmy</Label>
-        <Textarea value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})} />
-      </div>
-
-      <div className="space-y-2 col-span-2">
-        <Label>Zakres współpracy</Label>
-        <Textarea value={formData.cooperationScope} onChange={e => setFormData({...formData, cooperationScope: e.target.value})} />
-      </div>
-
-      <div className="space-y-2 col-span-2">
-        <Label>Notatki wewnętrzne</Label>
-        <Textarea value={formData.notes} onChange={e => setFormData({...formData, notes: e.target.value})} />
-      </div>
-
-      <Button type="submit" className="col-span-2 w-full">{editingId ? "Zapisz zmiany" : "Zapisz partnera"}</Button>
-    </form>
-  );
 
   return (
     <Card>
@@ -189,34 +212,38 @@ export function PartnersTab() {
           <CardTitle>Partnerzy i Reklamodawcy</CardTitle>
           <CardDescription>Zarządzanie partnerami, reklamodawcami i współpracującymi firmami (CRM).</CardDescription>
         </div>
-        <Dialog open={isOpen} onOpenChange={(open) => { setIsOpen(open); if(!open) resetForm(); }}>
-          <DialogTrigger asChild>
-            <Button className="gap-2"><Plus className="w-4 h-4" /> Dodaj partnera</Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle>Dodaj nowego partnera</DialogTitle>
-            </DialogHeader>
-            <FormContent />
-          </DialogContent>
-        </Dialog>
-
-        <Dialog open={isEditOpen} onOpenChange={(open) => { setIsEditOpen(open); if(!open) resetForm(); }}>
-          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle>Edytuj partnera</DialogTitle>
-            </DialogHeader>
-            <FormContent />
-          </DialogContent>
-        </Dialog>
+        <Button className="gap-2" onClick={() => { setAddFormData({ ...emptyPartnerForm }); setIsOpen(true); }}>
+          <Plus className="w-4 h-4" /> Dodaj partnera
+        </Button>
       </CardHeader>
+
+      {/* Add Dialog */}
+      <Dialog open={isOpen} onOpenChange={(open) => { setIsOpen(open); if (!open) setAddFormData({ ...emptyPartnerForm }); }}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Dodaj nowego partnera</DialogTitle>
+          </DialogHeader>
+          <PartnerFormFields formData={addFormData} setFormData={setAddFormData} onSubmit={handleAddSubmit} isEditing={false} />
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Dialog */}
+      <Dialog open={isEditOpen} onOpenChange={(open) => { setIsEditOpen(open); if (!open) setEditingId(null); }}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Edytuj partnera</DialogTitle>
+          </DialogHeader>
+          <PartnerFormFields formData={editFormData} setFormData={setEditFormData} onSubmit={handleEditSubmit} isEditing={true} />
+        </DialogContent>
+      </Dialog>
+
       <CardContent>
         <div className="flex flex-col md:flex-row gap-4 mb-6">
           <div className="relative flex-1">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input 
-              placeholder="Szukaj po nazwie lub emailu..." 
-              className="pl-8" 
+            <Input
+              placeholder="Szukaj po nazwie lub emailu..."
+              className="pl-8"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -277,17 +304,17 @@ export function PartnersTab() {
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex flex-col gap-1 items-start">
-                      <span className="text-xs text-muted-foreground">{getTypeLabel(p.type || 'advertiser')}</span>
-                      {getStatusBadge(p.status || 'active')}
+                      <span className="text-xs text-muted-foreground">{getTypeLabel(p.type || "advertiser")}</span>
+                      {getStatusBadge(p.status || "active")}
                     </div>
                   </td>
                   <td className="px-4 py-3 text-muted-foreground text-xs">
                     {p.contactEmail && <div>{p.contactEmail}</div>}
                     {p.contactPhone && <div>{p.contactPhone}</div>}
-                    {!p.contactEmail && !p.contactPhone && '-'}
+                    {!p.contactEmail && !p.contactPhone && "-"}
                   </td>
                   <td className="px-4 py-3 text-muted-foreground text-xs max-w-[200px] truncate" title={p.cooperationScope}>
-                    {p.cooperationScope || '-'}
+                    {p.cooperationScope || "-"}
                   </td>
                   <td className="px-4 py-3 text-right">
                     <div className="flex justify-end gap-1">
