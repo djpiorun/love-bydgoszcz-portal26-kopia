@@ -724,3 +724,68 @@ export const seedAds = mutation({
     });
   }
 });
+
+// ─── AD SERVING ───────────────────────────────────────────────────────────────
+
+export const getAdsByPlacement = query({
+  args: { placementSystemName: v.string() },
+  handler: async (ctx, args) => {
+    // Find the placement by systemName
+    const placements = await ctx.db.query("ad_placements").take(100);
+    const placement = placements.find(p => p.systemName === args.placementSystemName);
+    if (!placement || !placement.isActive) return [];
+
+    const now = Date.now();
+
+    // Get all active creatives assigned to this placement
+    const allCreatives = await ctx.db.query("ad_creatives").take(200);
+    const eligible = allCreatives.filter(c => {
+      if (!c.isActive) return false;
+      if (!c.placements?.includes(placement._id)) return false;
+      if (c.startDate && c.startDate > now) return false;
+      if (c.endDate && c.endDate < now) return false;
+      return true;
+    });
+
+    // Check campaign status for each creative
+    const result = [];
+    for (const creative of eligible) {
+      if (creative.campaignId) {
+        const campaign = await ctx.db.get(creative.campaignId);
+        if (!campaign || campaign.status !== "active") continue;
+        if (campaign.endDate < now) continue;
+        if (campaign.startDate > now) continue;
+      }
+      result.push(creative);
+    }
+
+    return result.slice(0, placement.maxAds || 5);
+  },
+});
+
+export const trackImpression = mutation({
+  args: { creativeId: v.id("ad_creatives") },
+  handler: async (ctx, args) => {
+    const creative = await ctx.db.get(args.creativeId);
+    if (!creative) return;
+    await ctx.db.patch(args.creativeId, { views: (creative.views || 0) + 1 });
+  },
+});
+
+export const trackClick = mutation({
+  args: { creativeId: v.id("ad_creatives") },
+  handler: async (ctx, args) => {
+    const creative = await ctx.db.get(args.creativeId);
+    if (!creative) return;
+    await ctx.db.patch(args.creativeId, { clicks: (creative.clicks || 0) + 1 });
+  },
+});
+
+export const getPartnerLogos = query({
+  args: { limit: v.optional(v.number()) },
+  handler: async (ctx, args) => {
+    const partners = await ctx.db.query("ad_partners").take(args.limit || 20);
+    return partners.filter(p => p.showInSlider && p.status === "active")
+      .sort((a, b) => (a.sliderOrder || 99) - (b.sliderOrder || 99));
+  },
+});
