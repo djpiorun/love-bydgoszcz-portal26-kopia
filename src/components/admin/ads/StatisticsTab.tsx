@@ -50,7 +50,7 @@ export function StatisticsTab() {
             <CardTitle className="text-sm font-medium text-muted-foreground">Średni CTR</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats?.avgCtr || "0.0"}%</div>
+            <div className="text-2xl font-bold">{stats?.avgCtr ?? "0.0"}%</div>
           </CardContent>
         </Card>
         <Card>
@@ -58,7 +58,7 @@ export function StatisticsTab() {
             <CardTitle className="text-sm font-medium text-muted-foreground">Łączne wyświetlenia</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats?.totalViews.toLocaleString() || "0"}</div>
+            <div className="text-2xl font-bold">{(stats?.totalViews ?? 0).toLocaleString()}</div>
           </CardContent>
         </Card>
         <Card>
@@ -66,7 +66,7 @@ export function StatisticsTab() {
             <CardTitle className="text-sm font-medium text-muted-foreground">Szacowany przychód</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats?.estimatedRevenue.toLocaleString() || "0"} zł</div>
+            <div className="text-2xl font-bold">{(stats?.estimatedRevenue ?? 0).toLocaleString()} zł</div>
           </CardContent>
         </Card>
       </div>
