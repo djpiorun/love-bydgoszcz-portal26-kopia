@@ -44,8 +44,8 @@ export default function TimetablePage() {
       <main className="flex-1 pt-24 pb-12 relative z-10 bg-slate-50/80">
         {/* Background graphics */}
         <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-          <img src="https://harmless-tapir-303.convex.cloud/api/storage/279b9aed-06a2-4f90-8ec6-6631b64751e7" alt="" className="absolute right-0 top-1/4 h-[60vh] object-contain opacity-[0.03] translate-x-1/4" />
-          <img src="https://harmless-tapir-303.convex.cloud/api/storage/3fa75e41-1cde-48ef-88ad-cd2da549887a" alt="" className="absolute left-0 bottom-0 h-[50vh] object-contain opacity-[0.03] -translate-x-1/4" />
+          <img src="https://harmless-tapir-303.convex.cloud/api/storage/279b9aed-06a2-4f90-8ec6-6631b64751e7" alt="" className="absolute left-0 top-1/4 h-[60vh] object-contain opacity-[0.03] -translate-x-1/4" />
+          <img src="https://harmless-tapir-303.convex.cloud/api/storage/3fa75e41-1cde-48ef-88ad-cd2da549887a" alt="" className="absolute right-0 bottom-0 h-[50vh] object-contain opacity-[0.03] translate-x-1/4" />
         </div>
 
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">

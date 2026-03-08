@@ -149,12 +149,16 @@ export const updateGtfsData = action({
 
       console.log(`Deleting stale records from ${tableName}...`);
       let hasMore = true;
+      let cursor = null;
       while (hasMore) {
-        hasMore = await ctx.runMutation(internal.gtfs.deleteStale, { 
+        const result: any = await ctx.runMutation(internal.gtfs.deleteStale, { 
           table: tableName, 
           syncTime,
-          batchSize: deleteBatchSize
+          batchSize: deleteBatchSize,
+          cursor
         });
+        hasMore = result.hasMore;
+        cursor = result.cursor;
       }
     };
 

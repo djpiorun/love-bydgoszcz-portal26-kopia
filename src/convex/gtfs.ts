@@ -2,23 +2,37 @@ import { internalMutation, query } from "./_generated/server";
 import { v } from "convex/values";
 
 export const deleteStale = internalMutation({
-  args: { table: v.string(), syncTime: v.number(), batchSize: v.optional(v.number()) },
+  args: { table: v.string(), syncTime: v.number(), batchSize: v.optional(v.number()), cursor: v.optional(v.union(v.string(), v.null())) },
   handler: async (ctx, args) => {
     const limit = args.batchSize ?? 50;
-    let staleDocs = await ctx.db.query(args.table as any)
+    
+    const staleDocs = await ctx.db.query(args.table as any)
       .withIndex("by_last_seen", q => q.lt("last_seen", args.syncTime))
       .take(limit);
-    
-    if (staleDocs.length === 0) {
-      staleDocs = await ctx.db.query(args.table as any)
-        .filter(q => q.eq(q.field("last_seen"), undefined))
-        .take(limit);
+      
+    if (staleDocs.length > 0) {
+      for (const doc of staleDocs) {
+        await ctx.db.delete(doc._id);
+      }
+      return { hasMore: true, cursor: args.cursor };
+    }
+
+    const paginated = await ctx.db.query(args.table as any)
+      .paginate({ cursor: args.cursor ?? null, numItems: limit });
+      
+    let deletedCount = 0;
+    for (const doc of paginated.page) {
+      if (doc.last_seen === undefined || doc.last_seen < args.syncTime) {
+        await ctx.db.delete(doc._id);
+        deletedCount++;
+      }
     }
     
-    for (const doc of staleDocs) {
-      await ctx.db.delete(doc._id);
+    if (paginated.isDone && deletedCount === 0) {
+      return { hasMore: false, cursor: null };
     }
-    return staleDocs.length === limit;
+    
+    return { hasMore: true, cursor: paginated.continueCursor };
   }
 });
 
