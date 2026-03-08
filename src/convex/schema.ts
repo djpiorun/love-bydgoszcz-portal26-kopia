@@ -185,11 +185,24 @@ const schema = defineSchema(
     ad_campaigns: defineTable({
       name: v.string(),
       partnerId: v.optional(v.string()),
+      description: v.optional(v.string()),
       startDate: v.number(),
       endDate: v.number(),
       budget: v.optional(v.number()),
-      status: v.union(v.literal("active"), v.literal("planned"), v.literal("finished"), v.literal("paused")),
-    }),
+      status: v.union(
+        v.literal("draft"),
+        v.literal("active"),
+        v.literal("planned"),
+        v.literal("finished"),
+        v.literal("paused"),
+        v.literal("archived")
+      ),
+      priority: v.optional(v.number()),
+      viewLimit: v.optional(v.number()),
+      clickLimit: v.optional(v.number()),
+      placementIds: v.optional(v.array(v.string())),
+      notes: v.optional(v.string()),
+    }).index("by_status", ["status"]),
 
     ad_creatives: defineTable({
       name: v.string(),
@@ -201,13 +214,23 @@ const schema = defineSchema(
       views: v.optional(v.number()),
       clicks: v.optional(v.number()),
       isActive: v.boolean(),
+      desktopImageUrl: v.optional(v.string()),
+      mobileImageUrl: v.optional(v.string()),
+      startDate: v.optional(v.number()),
+      endDate: v.optional(v.number()),
+      tags: v.optional(v.array(v.string())),
     }),
 
     ad_placements: defineTable({
       name: v.string(),
+      systemName: v.optional(v.string()),
       description: v.optional(v.string()),
       dimensions: v.optional(v.string()),
       maxAds: v.optional(v.number()),
+      type: v.optional(v.string()),
+      location: v.optional(v.string()),
+      isActive: v.optional(v.boolean()),
+      rotationEnabled: v.optional(v.boolean()),
     }),
 
     ad_partners: defineTable({
@@ -216,6 +239,7 @@ const schema = defineSchema(
       website: v.optional(v.string()),
       contactEmail: v.optional(v.string()),
       contactPhone: v.optional(v.string()),
+      contactPerson: v.optional(v.string()),
       description: v.optional(v.string()),
       cooperationScope: v.optional(v.string()),
       status: v.optional(v.union(v.literal("active"), v.literal("inactive"), v.literal("prospect"))),
@@ -223,18 +247,28 @@ const schema = defineSchema(
       notes: v.optional(v.string()),
       showInSlider: v.optional(v.boolean()),
       sliderOrder: v.optional(v.number()),
+      category: v.optional(v.string()),
     }),
 
     ad_inquiries: defineTable({
       companyName: v.string(),
+      contactPerson: v.optional(v.string()),
       email: v.string(),
       phone: v.optional(v.string()),
       adType: v.optional(v.string()),
       budget: v.optional(v.string()),
       message: v.string(),
-      status: v.union(v.literal("new"), v.literal("in_progress"), v.literal("finished")),
+      status: v.union(
+        v.literal("new"),
+        v.literal("in_progress"),
+        v.literal("offer_sent"),
+        v.literal("finished"),
+        v.literal("rejected")
+      ),
       createdAt: v.number(),
-    }),
+      partnerId: v.optional(v.string()),
+      notes: v.optional(v.string()),
+    }).index("by_status", ["status"]),
 
     ad_graphics: defineTable({
       name: v.string(),
@@ -243,12 +277,18 @@ const schema = defineSchema(
       storageId: v.id("_storage"),
       url: v.string(),
       createdAt: v.number(),
+      campaignId: v.optional(v.string()),
+      partnerId: v.optional(v.string()),
+      tags: v.optional(v.array(v.string())),
     }),
 
     ad_settings: defineTable({
       isModuleEnabled: v.boolean(),
       autoRotation: v.boolean(),
       notificationEmail: v.string(),
+      defaultAdSizes: v.optional(v.array(v.string())),
+      adTypes: v.optional(v.array(v.string())),
+      maxEmissionsPerDay: v.optional(v.number()),
     }),
 
     ad_pricing: defineTable({
@@ -256,6 +296,9 @@ const schema = defineSchema(
       price: v.string(),
       unit: v.string(),
       description: v.optional(v.string()),
+      category: v.optional(v.string()),
+      isPromotion: v.optional(v.boolean()),
+      validUntil: v.optional(v.number()),
     }),
   },
   {

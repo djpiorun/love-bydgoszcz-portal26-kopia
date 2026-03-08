@@ -1,6 +1,8 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
 
+// ─── CAMPAIGNS ───────────────────────────────────────────────────────────────
+
 export const getCampaigns = query({
   handler: async (ctx) => {
     return await ctx.db.query("ad_campaigns").order("desc").take(100);
@@ -11,10 +13,23 @@ export const createCampaign = mutation({
   args: {
     name: v.string(),
     partnerId: v.optional(v.string()),
+    description: v.optional(v.string()),
     startDate: v.number(),
     endDate: v.number(),
     budget: v.optional(v.number()),
-    status: v.union(v.literal("active"), v.literal("planned"), v.literal("finished"), v.literal("paused")),
+    status: v.union(
+      v.literal("draft"),
+      v.literal("active"),
+      v.literal("planned"),
+      v.literal("finished"),
+      v.literal("paused"),
+      v.literal("archived")
+    ),
+    priority: v.optional(v.number()),
+    viewLimit: v.optional(v.number()),
+    clickLimit: v.optional(v.number()),
+    placementIds: v.optional(v.array(v.string())),
+    notes: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     return await ctx.db.insert("ad_campaigns", args);
@@ -26,10 +41,23 @@ export const updateCampaign = mutation({
     id: v.id("ad_campaigns"),
     name: v.optional(v.string()),
     partnerId: v.optional(v.string()),
+    description: v.optional(v.string()),
     startDate: v.optional(v.number()),
     endDate: v.optional(v.number()),
     budget: v.optional(v.number()),
-    status: v.optional(v.union(v.literal("active"), v.literal("planned"), v.literal("finished"), v.literal("paused"))),
+    status: v.optional(v.union(
+      v.literal("draft"),
+      v.literal("active"),
+      v.literal("planned"),
+      v.literal("finished"),
+      v.literal("paused"),
+      v.literal("archived")
+    )),
+    priority: v.optional(v.number()),
+    viewLimit: v.optional(v.number()),
+    clickLimit: v.optional(v.number()),
+    placementIds: v.optional(v.array(v.string())),
+    notes: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const { id, ...rest } = args;
@@ -43,6 +71,8 @@ export const deleteCampaign = mutation({
     return await ctx.db.delete(args.id);
   },
 });
+
+// ─── CREATIVES ────────────────────────────────────────────────────────────────
 
 export const getCreatives = query({
   handler: async (ctx) => {
@@ -59,6 +89,11 @@ export const createCreative = mutation({
     campaignId: v.optional(v.id("ad_campaigns")),
     placements: v.optional(v.array(v.string())),
     isActive: v.boolean(),
+    desktopImageUrl: v.optional(v.string()),
+    mobileImageUrl: v.optional(v.string()),
+    startDate: v.optional(v.number()),
+    endDate: v.optional(v.number()),
+    tags: v.optional(v.array(v.string())),
   },
   handler: async (ctx, args) => {
     return await ctx.db.insert("ad_creatives", { ...args, views: 0, clicks: 0 });
@@ -75,6 +110,11 @@ export const updateCreative = mutation({
     campaignId: v.optional(v.id("ad_campaigns")),
     placements: v.optional(v.array(v.string())),
     isActive: v.optional(v.boolean()),
+    desktopImageUrl: v.optional(v.string()),
+    mobileImageUrl: v.optional(v.string()),
+    startDate: v.optional(v.number()),
+    endDate: v.optional(v.number()),
+    tags: v.optional(v.array(v.string())),
   },
   handler: async (ctx, args) => {
     const { id, ...rest } = args;
@@ -89,6 +129,8 @@ export const deleteCreative = mutation({
   },
 });
 
+// ─── PARTNERS ─────────────────────────────────────────────────────────────────
+
 export const getPartners = query({
   handler: async (ctx) => {
     return await ctx.db.query("ad_partners").order("desc").take(100);
@@ -102,6 +144,7 @@ export const createPartner = mutation({
     website: v.optional(v.string()),
     contactEmail: v.optional(v.string()),
     contactPhone: v.optional(v.string()),
+    contactPerson: v.optional(v.string()),
     description: v.optional(v.string()),
     cooperationScope: v.optional(v.string()),
     status: v.optional(v.union(v.literal("active"), v.literal("inactive"), v.literal("prospect"))),
@@ -109,6 +152,7 @@ export const createPartner = mutation({
     notes: v.optional(v.string()),
     showInSlider: v.optional(v.boolean()),
     sliderOrder: v.optional(v.number()),
+    category: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     return await ctx.db.insert("ad_partners", args);
@@ -123,6 +167,7 @@ export const updatePartner = mutation({
     website: v.optional(v.string()),
     contactEmail: v.optional(v.string()),
     contactPhone: v.optional(v.string()),
+    contactPerson: v.optional(v.string()),
     description: v.optional(v.string()),
     cooperationScope: v.optional(v.string()),
     status: v.optional(v.union(v.literal("active"), v.literal("inactive"), v.literal("prospect"))),
@@ -130,6 +175,7 @@ export const updatePartner = mutation({
     notes: v.optional(v.string()),
     showInSlider: v.optional(v.boolean()),
     sliderOrder: v.optional(v.number()),
+    category: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const { id, ...rest } = args;
@@ -144,21 +190,80 @@ export const deletePartner = mutation({
   },
 });
 
+// ─── INQUIRIES ────────────────────────────────────────────────────────────────
+
 export const getInquiries = query({
   handler: async (ctx) => {
     return await ctx.db.query("ad_inquiries").order("desc").take(100);
   },
 });
 
+export const createInquiry = mutation({
+  args: {
+    companyName: v.string(),
+    contactPerson: v.optional(v.string()),
+    email: v.string(),
+    phone: v.optional(v.string()),
+    adType: v.optional(v.string()),
+    budget: v.optional(v.string()),
+    message: v.string(),
+    status: v.union(
+      v.literal("new"),
+      v.literal("in_progress"),
+      v.literal("offer_sent"),
+      v.literal("finished"),
+      v.literal("rejected")
+    ),
+    notes: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    return await ctx.db.insert("ad_inquiries", { ...args, createdAt: Date.now() });
+  },
+});
+
+export const updateInquiry = mutation({
+  args: {
+    id: v.id("ad_inquiries"),
+    status: v.optional(v.union(
+      v.literal("new"),
+      v.literal("in_progress"),
+      v.literal("offer_sent"),
+      v.literal("finished"),
+      v.literal("rejected")
+    )),
+    notes: v.optional(v.string()),
+    partnerId: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const { id, ...rest } = args;
+    return await ctx.db.patch(id, rest);
+  },
+});
+
 export const updateInquiryStatus = mutation({
   args: {
     id: v.id("ad_inquiries"),
-    status: v.union(v.literal("new"), v.literal("in_progress"), v.literal("finished")),
+    status: v.union(
+      v.literal("new"),
+      v.literal("in_progress"),
+      v.literal("offer_sent"),
+      v.literal("finished"),
+      v.literal("rejected")
+    ),
   },
   handler: async (ctx, args) => {
     return await ctx.db.patch(args.id, { status: args.status });
   },
 });
+
+export const deleteInquiry = mutation({
+  args: { id: v.id("ad_inquiries") },
+  handler: async (ctx, args) => {
+    return await ctx.db.delete(args.id);
+  },
+});
+
+// ─── PLACEMENTS ───────────────────────────────────────────────────────────────
 
 export const getPlacements = query({
   handler: async (ctx) => {
@@ -169,9 +274,14 @@ export const getPlacements = query({
 export const createPlacement = mutation({
   args: {
     name: v.string(),
+    systemName: v.optional(v.string()),
     description: v.optional(v.string()),
     dimensions: v.optional(v.string()),
     maxAds: v.optional(v.number()),
+    type: v.optional(v.string()),
+    location: v.optional(v.string()),
+    isActive: v.optional(v.boolean()),
+    rotationEnabled: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
     return await ctx.db.insert("ad_placements", args);
@@ -182,9 +292,14 @@ export const updatePlacement = mutation({
   args: {
     id: v.id("ad_placements"),
     name: v.optional(v.string()),
+    systemName: v.optional(v.string()),
     description: v.optional(v.string()),
     dimensions: v.optional(v.string()),
     maxAds: v.optional(v.number()),
+    type: v.optional(v.string()),
+    location: v.optional(v.string()),
+    isActive: v.optional(v.boolean()),
+    rotationEnabled: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
     const { id, ...rest } = args;
@@ -199,13 +314,19 @@ export const deletePlacement = mutation({
   },
 });
 
+// ─── DASHBOARD STATS ──────────────────────────────────────────────────────────
+
 export const getDashboardStats = query({
   handler: async (ctx) => {
     const campaigns = await ctx.db.query("ad_campaigns").take(100);
     const creatives = await ctx.db.query("ad_creatives").take(100);
     const partners = await ctx.db.query("ad_partners").take(100);
-    
+    const placements = await ctx.db.query("ad_placements").take(100);
+
     const activeCampaigns = campaigns.filter(c => c.status === "active").length;
+    const plannedCampaigns = campaigns.filter(c => c.status === "planned").length;
+    const activeCreatives = creatives.filter(c => c.isActive).length;
+    const activePartners = partners.filter(p => p.status === "active").length;
     const totalViews = creatives.reduce((sum, c) => sum + (c.views || 0), 0);
     const totalClicks = creatives.reduce((sum, c) => sum + (c.clicks || 0), 0);
     const avgCtr = totalViews > 0 ? ((totalClicks / totalViews) * 100).toFixed(2) : "0.0";
@@ -232,16 +353,165 @@ export const getDashboardStats = query({
         daysLeft: Math.ceil((c.endDate - Date.now()) / (1000 * 60 * 60 * 24))
       }));
 
+    const placementOccupancy = placements.map(p => {
+      const assignedCreatives = creatives.filter(c => c.placements?.includes(p._id));
+      return {
+        ...p,
+        used: assignedCreatives.length,
+        available: Math.max(0, (p.maxAds || 1) - assignedCreatives.length),
+      };
+    });
+
     return {
       activeCampaigns,
+      plannedCampaigns,
+      activeCreatives,
+      activePartners,
       totalViews,
+      totalClicks,
       avgCtr,
       estimatedRevenue,
       topCampaigns,
-      endingSoon
+      endingSoon,
+      placementOccupancy,
     };
   }
 });
+
+// ─── GRAPHICS ─────────────────────────────────────────────────────────────────
+
+export const generateUploadUrl = mutation(async (ctx) => {
+  return await ctx.storage.generateUploadUrl();
+});
+
+export const saveGraphic = mutation({
+  args: {
+    name: v.string(),
+    size: v.number(),
+    type: v.string(),
+    storageId: v.id("_storage"),
+    campaignId: v.optional(v.string()),
+    partnerId: v.optional(v.string()),
+    tags: v.optional(v.array(v.string())),
+  },
+  handler: async (ctx, args) => {
+    const url = await ctx.storage.getUrl(args.storageId);
+    if (!url) throw new Error("File not found");
+
+    return await ctx.db.insert("ad_graphics", {
+      name: args.name,
+      size: args.size,
+      type: args.type,
+      storageId: args.storageId,
+      url,
+      createdAt: Date.now(),
+      campaignId: args.campaignId,
+      partnerId: args.partnerId,
+      tags: args.tags,
+    });
+  },
+});
+
+export const getGraphics = query({
+  handler: async (ctx) => {
+    return await ctx.db.query("ad_graphics").order("desc").take(100);
+  },
+});
+
+export const deleteGraphic = mutation({
+  args: { id: v.id("ad_graphics"), storageId: v.id("_storage") },
+  handler: async (ctx, args) => {
+    await ctx.storage.delete(args.storageId);
+    await ctx.db.delete(args.id);
+  },
+});
+
+// ─── SETTINGS ─────────────────────────────────────────────────────────────────
+
+export const getSettings = query({
+  handler: async (ctx) => {
+    const settings = await ctx.db.query("ad_settings").first();
+    if (!settings) {
+      return {
+        isModuleEnabled: true,
+        autoRotation: true,
+        notificationEmail: "reklama@lovebydgoszcz.pl",
+        defaultAdSizes: ["1140x200", "300x250", "728x90", "320x50"],
+        adTypes: ["banner", "sponsored_article", "popup", "slider", "text", "html"],
+        maxEmissionsPerDay: 0,
+      };
+    }
+    return settings;
+  },
+});
+
+export const updateSettings = mutation({
+  args: {
+    isModuleEnabled: v.boolean(),
+    autoRotation: v.boolean(),
+    notificationEmail: v.string(),
+    defaultAdSizes: v.optional(v.array(v.string())),
+    adTypes: v.optional(v.array(v.string())),
+    maxEmissionsPerDay: v.optional(v.number()),
+  },
+  handler: async (ctx, args) => {
+    const settings = await ctx.db.query("ad_settings").first();
+    if (settings) {
+      return await ctx.db.patch(settings._id, args);
+    } else {
+      return await ctx.db.insert("ad_settings", args);
+    }
+  },
+});
+
+// ─── PRICING ──────────────────────────────────────────────────────────────────
+
+export const getPricing = query({
+  handler: async (ctx) => {
+    return await ctx.db.query("ad_pricing").order("desc").take(100);
+  },
+});
+
+export const createPricing = mutation({
+  args: {
+    name: v.string(),
+    price: v.string(),
+    unit: v.string(),
+    description: v.optional(v.string()),
+    category: v.optional(v.string()),
+    isPromotion: v.optional(v.boolean()),
+    validUntil: v.optional(v.number()),
+  },
+  handler: async (ctx, args) => {
+    return await ctx.db.insert("ad_pricing", args);
+  },
+});
+
+export const updatePricing = mutation({
+  args: {
+    id: v.id("ad_pricing"),
+    name: v.optional(v.string()),
+    price: v.optional(v.string()),
+    unit: v.optional(v.string()),
+    description: v.optional(v.string()),
+    category: v.optional(v.string()),
+    isPromotion: v.optional(v.boolean()),
+    validUntil: v.optional(v.number()),
+  },
+  handler: async (ctx, args) => {
+    const { id, ...rest } = args;
+    return await ctx.db.patch(id, rest);
+  },
+});
+
+export const deletePricing = mutation({
+  args: { id: v.id("ad_pricing") },
+  handler: async (ctx, args) => {
+    return await ctx.db.delete(args.id);
+  },
+});
+
+// ─── SEED ─────────────────────────────────────────────────────────────────────
 
 export const seedAds = mutation({
   handler: async (ctx) => {
@@ -250,7 +520,12 @@ export const seedAds = mutation({
       website: "https://helios.pl",
       contactEmail: "reklama@helios.pl",
       contactPhone: "123 456 789",
-      description: "Sieć kin",
+      contactPerson: "Anna Kowalska",
+      description: "Sieć kin w Polsce",
+      status: "active",
+      type: "advertiser",
+      showInSlider: true,
+      sliderOrder: 1,
     });
 
     const partner2 = await ctx.db.insert("ad_partners", {
@@ -258,37 +533,88 @@ export const seedAds = mutation({
       website: "https://sowa.pl",
       contactEmail: "kontakt@sowa.pl",
       contactPhone: "987 654 321",
+      contactPerson: "Jan Nowak",
+      status: "active",
+      type: "local",
+      showInSlider: true,
+      sliderOrder: 2,
+    });
+
+    const partner3 = await ctx.db.insert("ad_partners", {
+      name: "Urząd Miasta Bydgoszcz",
+      website: "https://bydgoszcz.pl",
+      contactEmail: "media@bydgoszcz.pl",
+      status: "active",
+      type: "strategic",
+      showInSlider: true,
+      sliderOrder: 0,
     });
 
     const placement1 = await ctx.db.insert("ad_placements", {
       name: "Strona Główna - Top Banner",
+      systemName: "home_top_banner",
       dimensions: "1140x200",
       maxAds: 3,
       description: "Główny baner na górze strony",
+      type: "banner",
+      location: "Strona główna",
+      isActive: true,
+      rotationEnabled: true,
     });
 
     const placement2 = await ctx.db.insert("ad_placements", {
       name: "Pasek Boczny - Kwadrat",
+      systemName: "sidebar_square",
       dimensions: "300x250",
       maxAds: 5,
+      type: "banner",
+      location: "Sidebar",
+      isActive: true,
+      rotationEnabled: true,
+    });
+
+    await ctx.db.insert("ad_placements", {
+      name: "Pod artykułem",
+      systemName: "below_article",
+      dimensions: "728x90",
+      maxAds: 2,
+      type: "banner",
+      location: "Strona artykułu",
+      isActive: true,
+      rotationEnabled: false,
     });
 
     const campaign1 = await ctx.db.insert("ad_campaigns", {
       name: "Wiosenna Promocja Kina",
       partnerId: partner1,
+      description: "Kampania promująca wiosenne premiery filmowe",
       startDate: Date.now() - 1000 * 60 * 60 * 24 * 5,
       endDate: Date.now() + 1000 * 60 * 60 * 24 * 10,
       budget: 1500,
       status: "active",
+      priority: 1,
     });
 
     const campaign2 = await ctx.db.insert("ad_campaigns", {
       name: "Nowe Menu Sowa",
       partnerId: partner2,
+      description: "Promocja nowego menu wiosennego",
       startDate: Date.now() + 1000 * 60 * 60 * 24 * 2,
       endDate: Date.now() + 1000 * 60 * 60 * 24 * 30,
       budget: 800,
       status: "planned",
+      priority: 2,
+    });
+
+    await ctx.db.insert("ad_campaigns", {
+      name: "Bydgoszcz - Miasto Możliwości",
+      partnerId: partner3,
+      description: "Kampania promocyjna miasta",
+      startDate: Date.now() - 1000 * 60 * 60 * 24 * 30,
+      endDate: Date.now() + 1000 * 60 * 60 * 24 * 60,
+      budget: 5000,
+      status: "active",
+      priority: 0,
     });
 
     await ctx.db.insert("ad_creatives", {
@@ -325,6 +651,7 @@ export const seedAds = mutation({
 
     await ctx.db.insert("ad_inquiries", {
       companyName: "Lokalny Browar",
+      contactPerson: "Marek Piwny",
       email: "kontakt@browar.bydgoszcz.pl",
       phone: "555 444 333",
       adType: "banner",
@@ -336,6 +663,7 @@ export const seedAds = mutation({
 
     await ctx.db.insert("ad_inquiries", {
       companyName: "Sklep Sportowy",
+      contactPerson: "Tomasz Biegacz",
       email: "sklep@sport.pl",
       adType: "sponsored_article",
       message: "Proszę o wycenę artykułu sponsorowanego o nowej kolekcji rowerów.",
@@ -343,11 +671,24 @@ export const seedAds = mutation({
       createdAt: Date.now() - 1000 * 60 * 60 * 24 * 2,
     });
 
+    await ctx.db.insert("ad_inquiries", {
+      companyName: "Hotel Brda",
+      contactPerson: "Katarzyna Hotelowa",
+      email: "marketing@hotelbrda.pl",
+      phone: "52 123 456",
+      adType: "banner",
+      budget: "3000 PLN",
+      message: "Interesuje nas długoterminowa współpraca reklamowa.",
+      status: "offer_sent",
+      createdAt: Date.now() - 1000 * 60 * 60 * 24 * 5,
+    });
+
     await ctx.db.insert("ad_pricing", {
       name: "Artykuł sponsorowany",
       price: "500 zł",
       unit: "za publikację",
       description: "Publikacja na stronie głównej przez 7 dni",
+      category: "content",
     });
 
     await ctx.db.insert("ad_pricing", {
@@ -355,6 +696,7 @@ export const seedAds = mutation({
       price: "1200 zł",
       unit: "za miesiąc",
       description: "Rotacja max 3 reklamy, wymiary 1140x200",
+      category: "banner",
     });
 
     await ctx.db.insert("ad_pricing", {
@@ -362,6 +704,7 @@ export const seedAds = mutation({
       price: "800 zł",
       unit: "za miesiąc",
       description: "Rotacja max 5 reklam, wymiary 300x250",
+      category: "banner",
     });
 
     await ctx.db.insert("ad_pricing", {
@@ -369,115 +712,15 @@ export const seedAds = mutation({
       price: "2500 zł",
       unit: "za miesiąc",
       description: "Artykuł + Baner Główny + Post FB",
+      category: "package",
+    });
+
+    await ctx.db.insert("ad_pricing", {
+      name: "Logotyp w stopce",
+      price: "300 zł",
+      unit: "za miesiąc",
+      description: "Logotyp partnera w stopce portalu",
+      category: "logo",
     });
   }
-});
-
-export const generateUploadUrl = mutation(async (ctx) => {
-  return await ctx.storage.generateUploadUrl();
-});
-
-export const saveGraphic = mutation({
-  args: {
-    name: v.string(),
-    size: v.number(),
-    type: v.string(),
-    storageId: v.id("_storage"),
-  },
-  handler: async (ctx, args) => {
-    const url = await ctx.storage.getUrl(args.storageId);
-    if (!url) throw new Error("File not found");
-    
-    return await ctx.db.insert("ad_graphics", {
-      name: args.name,
-      size: args.size,
-      type: args.type,
-      storageId: args.storageId,
-      url,
-      createdAt: Date.now(),
-    });
-  },
-});
-
-export const getGraphics = query({
-  handler: async (ctx) => {
-    return await ctx.db.query("ad_graphics").order("desc").take(100);
-  },
-});
-
-export const deleteGraphic = mutation({
-  args: { id: v.id("ad_graphics"), storageId: v.id("_storage") },
-  handler: async (ctx, args) => {
-    await ctx.storage.delete(args.storageId);
-    await ctx.db.delete(args.id);
-  },
-});
-
-export const getSettings = query({
-  handler: async (ctx) => {
-    const settings = await ctx.db.query("ad_settings").first();
-    if (!settings) {
-      return {
-        isModuleEnabled: true,
-        autoRotation: true,
-        notificationEmail: "reklama@lovebydgoszcz.pl",
-      };
-    }
-    return settings;
-  },
-});
-
-export const updateSettings = mutation({
-  args: {
-    isModuleEnabled: v.boolean(),
-    autoRotation: v.boolean(),
-    notificationEmail: v.string(),
-  },
-  handler: async (ctx, args) => {
-    const settings = await ctx.db.query("ad_settings").first();
-    if (settings) {
-      return await ctx.db.patch(settings._id, args);
-    } else {
-      return await ctx.db.insert("ad_settings", args);
-    }
-  },
-});
-
-export const getPricing = query({
-  handler: async (ctx) => {
-    return await ctx.db.query("ad_pricing").order("desc").take(100);
-  },
-});
-
-export const createPricing = mutation({
-  args: {
-    name: v.string(),
-    price: v.string(),
-    unit: v.string(),
-    description: v.optional(v.string()),
-  },
-  handler: async (ctx, args) => {
-    return await ctx.db.insert("ad_pricing", args);
-  },
-});
-
-export const updatePricing = mutation({
-  args: {
-    id: v.id("ad_pricing"),
-    name: v.optional(v.string()),
-    price: v.optional(v.string()),
-    unit: v.optional(v.string()),
-    description: v.optional(v.string()),
-  },
-  handler: async (ctx, args) => {
-    const { id, ...rest } = args;
-    return await ctx.db.patch(id, rest);
-  },
-});
-
-export const deletePricing = mutation({
-  args: { id: v.id("ad_pricing") },
-  handler: async (ctx, args) => {
-    return await ctx.db.delete(args.id);
-  },
 });
