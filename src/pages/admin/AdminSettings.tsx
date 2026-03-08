@@ -1,12 +1,16 @@
-import { Save, Globe, Mail, Phone, MapPin, Facebook, Instagram, Youtube, Twitter } from "lucide-react";
+import { Save, Globe, Mail, Phone, MapPin, Facebook, Instagram, Youtube, Twitter, RefreshCw, Database, CheckCircle, AlertCircle, Clock } from "lucide-react";
 import { toast } from "sonner";
-import { useQuery, useMutation } from "convex/react";
+import { useQuery, useMutation, useAction } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { useState, useEffect } from "react";
 
 export default function AdminSettings() {
   const settings = useQuery(api.settings.get);
   const saveSettings = useMutation(api.settings.save);
+  const gtfsMetadata = useQuery(api.gtfs.getMetadata);
+  const updateGtfs = useAction(api.gtfsActions.updateGtfsData);
+
+  const [isUpdatingGtfs, setIsUpdatingGtfs] = useState(false);
 
   const [formData, setFormData] = useState({
     portalName: "Love Bydgoszcz",
@@ -35,6 +39,19 @@ export default function AdminSettings() {
       });
     }
   }, [settings]);
+
+  const handleGtfsUpdate = async () => {
+    setIsUpdatingGtfs(true);
+    toast.info("Rozpoczęto aktualizację danych GTFS. Może to potrwać kilka minut...");
+    try {
+      await updateGtfs({});
+      toast.success("Dane GTFS zostały zaktualizowane pomyślnie!");
+    } catch (error: any) {
+      toast.error(`Błąd aktualizacji GTFS: ${error?.message || "Nieznany błąd"}`);
+    } finally {
+      setIsUpdatingGtfs(false);
+    }
+  };
 
   const handleSave = async () => {
     // Validation
@@ -146,6 +163,55 @@ export default function AdminSettings() {
             <div>
               <label className="block text-sm font-semibold mb-2 flex items-center gap-2"><Twitter className="w-4 h-4 text-sky-500"/> Twitter (X) URL</label>
               <input type="text" name="twitterUrl" value={formData.twitterUrl} onChange={handleChange} className="w-full px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none" />
+            </div>
+          </div>
+        </div>
+
+        {/* GTFS Management */}
+        <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm">
+          <h2 className="text-xl font-bold mb-6 flex items-center gap-2">
+            <Database className="w-5 h-5 text-primary" />
+            Rozkład Jazdy MZK – Zarządzanie GTFS
+          </h2>
+          <div className="space-y-4">
+            <div className="flex items-center gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div className="flex-shrink-0">
+                {gtfsMetadata?.last_update ? (
+                  <CheckCircle className="w-6 h-6 text-green-500" />
+                ) : (
+                  <AlertCircle className="w-6 h-6 text-amber-500" />
+                )}
+              </div>
+              <div className="flex-1">
+                <p className="font-semibold text-slate-800">Status danych GTFS</p>
+                {gtfsMetadata?.last_update ? (
+                  <p className="text-sm text-slate-500 flex items-center gap-1">
+                    <Clock className="w-3 h-3" />
+                    Ostatnia aktualizacja: {new Date(gtfsMetadata.last_update).toLocaleString("pl-PL")}
+                  </p>
+                ) : (
+                  <p className="text-sm text-amber-600">Brak danych – wymagana aktualizacja</p>
+                )}
+              </div>
+            </div>
+
+            <div className="p-4 rounded-xl bg-blue-50 border border-blue-200">
+              <p className="text-sm text-blue-700 font-medium mb-1">Automatyczna aktualizacja</p>
+              <p className="text-sm text-blue-600">Dane GTFS są automatycznie aktualizowane codziennie o godzinie 05:30. Możesz też uruchomić aktualizację ręcznie poniżej.</p>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
+              <button
+                onClick={handleGtfsUpdate}
+                disabled={isUpdatingGtfs}
+                className="flex items-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-blue-700 transition-colors disabled:opacity-60 disabled:cursor-not-allowed shadow-md shadow-blue-200"
+              >
+                <RefreshCw className={`w-5 h-5 ${isUpdatingGtfs ? "animate-spin" : ""}`} />
+                {isUpdatingGtfs ? "Aktualizowanie..." : "Aktualizuj dane GTFS teraz"}
+              </button>
+              {isUpdatingGtfs && (
+                <p className="text-sm text-slate-500 italic">Pobieranie i przetwarzanie danych może potrwać kilka minut...</p>
+              )}
             </div>
           </div>
         </div>
