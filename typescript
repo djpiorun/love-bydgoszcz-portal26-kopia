@@ -1,143 +1,69 @@
-// src/components/admin/ads/StatisticsTab.tsx
 REPLACE FILE
-import React from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ResponsiveContainer, BarChart, LineChart, CartesianGrid, XAxis, YAxis, Tooltip, Bar, Line, ResponsiveContainer } from 'recharts';
-
-const StatisticsTab = () => {
-  const campaignData = [
-    {
-      name: 'Kampania A',
-      views: 1000,
-      clicks: 50,
-      ctr: 5.0,
-    },
-    {
-      name: 'Kampania B',
-      views: 1500,
-      clicks: 75,
-      ctr: 5.0,
-    },
-    {
-      name: 'Kampania C',
-      views: 2000,
-      clicks: 100,
-      ctr: 5.0,
-    },
-  ];
-
-  const placementData = [
-    {
-      name: 'Miejsce 1',
-      used: 10,
-      available: 20,
-    },
-    {
-      name: 'Miejsce 2',
-      used: 15,
-      available: 15,
-    },
-    {
-      name: 'Miejsce 3',
-      used: 5,
-      available: 25,
-    },
-  ];
-
-  return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Wyświetlenia i kliknięcia</CardTitle>
-            <CardDescription>Analiza wydajności kampanii</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="h-[280px] w-full">
-              {campaignData.length > 0 ? (
-                <ResponsiveContainer key="stats-views-clicks-chart" width="100%" height="100%">
-                  <BarChart data={campaignData} margin={{ top: 10, right: 10, left: -10, bottom: 5 }} isAnimationActive={false}>
+src/components/admin/ads/StatisticsTab.tsx
+<<<<<<< SEARCH
+                <ResponsiveContainer key="stats-campaign-chart" width="100%" height="100%">
+                  <BarChart data={campaignData} margin={{ top: 10, right: 10, left: -10, bottom: 5 }}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
                     <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 11 }} />
                     <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 11 }} />
-                    <Tooltip
-                      cursor={{ fill: '#f1f5f9' }}
-                      contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
-                      isAnimationActive={false}
-                    />
                     <Bar dataKey="views" name="Wyświetlenia" fill="#3b82f6" radius={[4, 4, 0, 0]} isAnimationActive={false} />
                     <Bar dataKey="clicks" name="Kliknięcia" fill="#10b981" radius={[4, 4, 0, 0]} isAnimationActive={false} />
                   </BarChart>
                 </ResponsiveContainer>
-              ) : (
-                <div className="h-full flex items-center justify-center text-muted-foreground text-sm">
-                  Brak danych do wyświetlenia
-                </div>
-              )}
-            </div>
-          </CardContent>
-        </Card>
+=======
+                <ResponsiveContainer key="stats-campaign-chart" width="100%" height="100%">
+                  <BarChart data={campaignData} margin={{ top: 10, right: 10, left: -10, bottom: 5 }} isAnimationActive={false}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                    <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 11 }} />
+                    <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 11 }} />
+                    <Bar dataKey="views" name="Wyświetlenia" fill="#3b82f6" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+                    <Bar dataKey="clicks" name="Kliknięcia" fill="#10b981" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+                  </BarChart>
+                </ResponsiveContainer>
+>>>>>>> REPLACE
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Zajętość miejsc reklamowych</CardTitle>
-            <CardDescription>Liczba przypisanych reklam do miejsc</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="h-[280px] w-full">
-              {placementData.length > 0 ? (
+REPLACE FILE
+src/components/admin/ads/StatisticsTab.tsx
+<<<<<<< SEARCH
+                <ResponsiveContainer key="stats-placement-chart" width="100%" height="100%">
+                  <BarChart data={placementData} layout="vertical" margin={{ top: 5, right: 20, left: 10, bottom: 5 }}>
+                    <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#e2e8f0" />
+                    <XAxis type="number" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 11 }} />
+                    <YAxis dataKey="name" type="category" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 11 }} width={100} />
+                    <Bar dataKey="used" name="Zajęte" fill="#3b82f6" radius={[0, 4, 4, 0]} stackId="a" isAnimationActive={false} />
+                    <Bar dataKey="available" name="Wolne" fill="#e2e8f0" radius={[0, 4, 4, 0]} stackId="a" isAnimationActive={false} />
+                  </BarChart>
+                </ResponsiveContainer>
+=======
                 <ResponsiveContainer key="stats-placement-chart" width="100%" height="100%">
                   <BarChart data={placementData} layout="vertical" margin={{ top: 5, right: 20, left: 10, bottom: 5 }} isAnimationActive={false}>
                     <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#e2e8f0" />
                     <XAxis type="number" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 11 }} />
                     <YAxis dataKey="name" type="category" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 11 }} width={100} />
-                    <Tooltip
-                      cursor={{ fill: '#f1f5f9' }}
-                      contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
-                      isAnimationActive={false}
-                    />
                     <Bar dataKey="used" name="Zajęte" fill="#3b82f6" radius={[0, 4, 4, 0]} stackId="a" isAnimationActive={false} />
                     <Bar dataKey="available" name="Wolne" fill="#e2e8f0" radius={[0, 4, 4, 0]} stackId="a" isAnimationActive={false} />
                   </BarChart>
                 </ResponsiveContainer>
-              ) : (
-                <div className="h-full flex items-center justify-center text-muted-foreground text-sm">
-                  Brak danych do wyświetlenia
-                </div>
-              )}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+>>>>>>> REPLACE
 
-      {campaignData.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">CTR wg kampanii (%)</CardTitle>
-            <CardDescription>Współczynnik klikalności dla każdej kampanii</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="h-[200px] w-full">
+REPLACE FILE
+src/components/admin/ads/StatisticsTab.tsx
+<<<<<<< SEARCH
+              <ResponsiveContainer key="stats-ctr-chart" width="100%" height="100%">
+                <LineChart data={campaignData} margin={{ top: 10, right: 20, left: -10, bottom: 5 }}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 11 }} />
+                  <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 11 }} />
+                  <Line type="monotone" dataKey="ctr" name="CTR %" stroke="#8b5cf6" strokeWidth={2} dot={{ fill: '#8b5cf6', r: 4 }} isAnimationActive={false} />
+                </LineChart>
+              </ResponsiveContainer>
+=======
               <ResponsiveContainer key="stats-ctr-chart" width="100%" height="100%">
                 <LineChart data={campaignData} margin={{ top: 10, right: 20, left: -10, bottom: 5 }} isAnimationActive={false}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
                   <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 11 }} />
                   <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 11 }} />
-                  <Tooltip
-                    cursor={{ stroke: '#3b82f6', strokeWidth: 1 }}
-                    contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
-                    formatter={(value: any) => [`${value}%`, 'CTR']}
-                    isAnimationActive={false}
-                  />
                   <Line type="monotone" dataKey="ctr" name="CTR %" stroke="#8b5cf6" strokeWidth={2} dot={{ fill: '#8b5cf6', r: 4 }} isAnimationActive={false} />
                 </LineChart>
               </ResponsiveContainer>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-    </div>
-  );
-};
-
-export default StatisticsTab;
+>>>>>>> REPLACE
