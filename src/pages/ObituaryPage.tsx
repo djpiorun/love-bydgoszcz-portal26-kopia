@@ -13,14 +13,30 @@ const CrossIcon = ({ className }: { className?: string }) => (
 );
 
 const CandleIcon = ({ className }: { className?: string }) => (
-  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
-    <path d="M12 22C12 22 16 18 16 13C16 8 12 3 12 3C12 3 8 8 8 13C8 18 12 22 12 22Z" fill="url(#flame-gradient-page)" className="animate-pulse" />
-    <path d="M12 22V13" stroke="#8B4513" strokeWidth="2" strokeLinecap="round" />
+  <svg viewBox="0 0 24 32" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
+    {/* Glow */}
+    <circle cx="12" cy="10" r="10" fill="url(#glow-gradient-page)" className="animate-pulse opacity-50" />
+    {/* Candle Body */}
+    <rect x="8" y="16" width="8" height="16" rx="1" fill="#e2e8f0" />
+    <rect x="8" y="16" width="8" height="16" rx="1" fill="url(#candle-shading-page)" />
+    {/* Wick */}
+    <path d="M12 16V13" stroke="#333" strokeWidth="1" strokeLinecap="round" />
+    {/* Flame */}
+    <path d="M12 13C12 13 15 10 15 6C15 3 12 1 12 1C12 1 9 3 9 6C9 10 12 13 12 13Z" fill="url(#flame-gradient-page)" className="animate-flicker" />
     <defs>
-      <linearGradient id="flame-gradient-page" x1="12" y1="3" x2="12" y2="22" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" stopColor="#FCD34D" />
-        <stop offset="50%" stopColor="#F59E0B" />
-        <stop offset="100%" stopColor="#B45309" />
+      <radialGradient id="glow-gradient-page" cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0%" stopColor="#FCD34D" stopOpacity="1" />
+        <stop offset="100%" stopColor="#FCD34D" stopOpacity="0" />
+      </radialGradient>
+      <linearGradient id="flame-gradient-page" x1="12" y1="1" x2="12" y2="13" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#FEF08A" />
+        <stop offset="40%" stopColor="#F59E0B" />
+        <stop offset="100%" stopColor="#9A3412" />
+      </linearGradient>
+      <linearGradient id="candle-shading-page" x1="8" y1="16" x2="16" y2="16" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="black" stopOpacity="0.1" />
+        <stop offset="50%" stopColor="white" stopOpacity="0.4" />
+        <stop offset="100%" stopColor="black" stopOpacity="0.2" />
       </linearGradient>
     </defs>
   </svg>
@@ -103,12 +119,13 @@ export default function ObituaryPage() {
       <div className="border border-amber-500/10 p-6 sm:p-12 flex flex-col md:flex-row gap-12 bg-gradient-to-b from-transparent to-slate-950/80">
         <div className="md:w-1/3 flex flex-col items-center">
           {obituary.image ? (
-            <div className="w-full aspect-[3/4] border border-amber-500/30 p-1 mb-8 bg-slate-950">
-              <img src={obituary.image} alt="" className="w-full h-full object-cover grayscale opacity-80" />
+            <div className="w-full aspect-[3/4] border border-amber-500/30 p-1 mb-8 bg-slate-950 relative group overflow-hidden">
+              <img src={obituary.image} alt="" className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700" />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent opacity-80"></div>
             </div>
           ) : (
             <div className="w-full aspect-[3/4] border border-amber-500/30 p-1 mb-8 flex items-center justify-center bg-slate-950/50">
-              <CandleIcon className="w-16 h-16 opacity-50" />
+              <CandleIcon className="w-16 h-24 opacity-50" />
             </div>
           )}
           <div className="text-center font-serif">
@@ -147,6 +164,13 @@ export default function ObituaryPage() {
           </span>
         </div>
         
+        {obituary.image && (
+          <div className="w-32 h-32 mx-auto mb-8 rounded-full border-2 border-amber-500/30 p-1 relative group overflow-hidden">
+            <img src={obituary.image} alt="" className="w-full h-full object-cover rounded-full grayscale group-hover:grayscale-0 transition-all duration-700" />
+            <div className="absolute inset-0 rounded-full bg-gradient-to-t from-slate-950/80 to-transparent opacity-60"></div>
+          </div>
+        )}
+
         <h1 className="text-4xl sm:text-5xl font-serif font-bold mb-10 uppercase tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-400 to-amber-200">
           Śp. {obituary.firstName} {obituary.lastName}
         </h1>
@@ -176,14 +200,17 @@ export default function ObituaryPage() {
   );
 
   return (
-    <div className={`min-h-screen flex flex-col relative font-serif ${isDarkTheme ? 'bg-[#080c17] text-slate-200' : 'bg-[#f4f4f5] text-black'}`}>
+    <div className={`min-h-screen flex flex-col relative font-serif ${isDarkTheme ? 'text-slate-200' : 'text-black'}`}>
+      {/* Fixed background to prevent white flash/scroll issues */}
+      <div className={`fixed inset-0 z-[-2] ${isDarkTheme ? 'bg-[#080c17]' : 'bg-[#f4f4f5]'}`}></div>
+      
       {isDarkTheme ? (
         <>
-          <div className="fixed inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-20 pointer-events-none z-0"></div>
-          <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-amber-900/10 rounded-full blur-[120px] pointer-events-none z-0"></div>
+          <div className="fixed inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-20 pointer-events-none z-[-1]"></div>
+          <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-amber-900/10 rounded-full blur-[120px] pointer-events-none z-[-1]"></div>
         </>
       ) : (
-        <div className="fixed inset-0 bg-[url('https://www.transparenttextures.com/patterns/wall-4-light.png')] opacity-50 pointer-events-none z-0"></div>
+        <div className="fixed inset-0 bg-[url('https://www.transparenttextures.com/patterns/wall-4-light.png')] opacity-50 pointer-events-none z-[-1]"></div>
       )}
       
       <SEO 

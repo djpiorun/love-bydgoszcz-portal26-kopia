@@ -170,3 +170,14 @@ html {
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
+
+@keyframes flicker {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  25% { opacity: 0.8; transform: scale(0.95) skewX(-2deg); }
+  50% { opacity: 0.9; transform: scale(1.05) skewX(2deg); }
+  75% { opacity: 0.85; transform: scale(0.98) skewX(-1deg); }
+}
+.animate-flicker {
+  animation: flicker 3s infinite alternate ease-in-out;
+  transform-origin: bottom center;
+}

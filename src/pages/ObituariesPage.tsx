@@ -11,15 +11,37 @@ import SEO from "@/components/SEO";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
+const CrossIcon = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 24 36" fill="currentColor" className={className} xmlns="http://www.w3.org/2000/svg">
+    <path d="M10 0V10H4V14H10V36H14V14H20V10H14V0H10Z" />
+  </svg>
+);
+
 const CandleIcon = ({ className }: { className?: string }) => (
-  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
-    <path d="M12 22C12 22 16 18 16 13C16 8 12 3 12 3C12 3 8 8 8 13C8 18 12 22 12 22Z" fill="url(#flame-gradient)" className="animate-pulse" />
-    <path d="M12 22V13" stroke="#8B4513" strokeWidth="2" strokeLinecap="round" />
+  <svg viewBox="0 0 24 32" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
+    {/* Glow */}
+    <circle cx="12" cy="10" r="10" fill="url(#glow-gradient)" className="animate-pulse opacity-50" />
+    {/* Candle Body */}
+    <rect x="8" y="16" width="8" height="16" rx="1" fill="#e2e8f0" />
+    <rect x="8" y="16" width="8" height="16" rx="1" fill="url(#candle-shading)" />
+    {/* Wick */}
+    <path d="M12 16V13" stroke="#333" strokeWidth="1" strokeLinecap="round" />
+    {/* Flame */}
+    <path d="M12 13C12 13 15 10 15 6C15 3 12 1 12 1C12 1 9 3 9 6C9 10 12 13 12 13Z" fill="url(#flame-gradient)" className="animate-flicker" />
     <defs>
-      <linearGradient id="flame-gradient" x1="12" y1="3" x2="12" y2="22" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" stopColor="#FCD34D" />
-        <stop offset="50%" stopColor="#F59E0B" />
-        <stop offset="100%" stopColor="#B45309" />
+      <radialGradient id="glow-gradient" cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0%" stopColor="#FCD34D" stopOpacity="1" />
+        <stop offset="100%" stopColor="#FCD34D" stopOpacity="0" />
+      </radialGradient>
+      <linearGradient id="flame-gradient" x1="12" y1="1" x2="12" y2="13" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#FEF08A" />
+        <stop offset="40%" stopColor="#F59E0B" />
+        <stop offset="100%" stopColor="#9A3412" />
+      </linearGradient>
+      <linearGradient id="candle-shading" x1="8" y1="16" x2="16" y2="16" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="black" stopOpacity="0.1" />
+        <stop offset="50%" stopColor="white" stopOpacity="0.4" />
+        <stop offset="100%" stopColor="black" stopOpacity="0.2" />
       </linearGradient>
     </defs>
   </svg>
@@ -37,10 +59,12 @@ export default function ObituariesPage() {
   );
 
   return (
-    <div className="min-h-screen bg-[#080c17] flex flex-col font-serif text-slate-200 relative selection:bg-amber-500/30">
+    <div className="min-h-screen flex flex-col font-serif text-slate-200 relative selection:bg-amber-500/30">
+      {/* Fixed background to prevent white flash/scroll issues */}
+      <div className="fixed inset-0 z-[-2] bg-[#080c17]"></div>
       {/* Background effects */}
-      <div className="fixed inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-20 pointer-events-none z-0"></div>
-      <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-amber-900/10 rounded-full blur-[120px] pointer-events-none z-0"></div>
+      <div className="fixed inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-20 pointer-events-none z-[-1]"></div>
+      <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-amber-900/10 rounded-full blur-[120px] pointer-events-none z-[-1]"></div>
       
       <SEO 
         title="Strefa Pamięci - Nekrologi i Wspomnienia | Love Bydgoszcz"
@@ -50,22 +74,22 @@ export default function ObituariesPage() {
       
       <main className="flex-1 pt-24 pb-16 relative z-10">
         {/* Hero Section */}
-        <div className="max-w-5xl mx-auto px-4 mb-16 text-center">
-          <div className="inline-flex items-center justify-center p-4 rounded-full bg-slate-900/50 border border-amber-500/20 mb-8 shadow-[0_0_30px_rgba(245,158,11,0.1)]">
-            <CandleIcon className="w-10 h-10" />
+        <div className="max-w-5xl mx-auto px-4 mb-10 text-center">
+          <div className="inline-flex items-center justify-center p-3 rounded-full bg-slate-900/50 border border-amber-500/20 mb-6 shadow-[0_0_30px_rgba(245,158,11,0.1)]">
+            <CandleIcon className="w-8 h-12" />
           </div>
           
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-400 to-amber-200 uppercase">
+          <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4 tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-400 to-amber-200 uppercase">
             Strefa Pamięci
           </h1>
           
-          <div className="flex items-center justify-center gap-4 mb-8 opacity-60">
-            <div className="w-24 h-px bg-gradient-to-r from-transparent to-amber-500"></div>
-            <div className="w-2 h-2 rotate-45 bg-amber-500"></div>
-            <div className="w-24 h-px bg-gradient-to-l from-transparent to-amber-500"></div>
+          <div className="flex items-center justify-center gap-4 mb-6 opacity-60">
+            <div className="w-16 h-px bg-gradient-to-r from-transparent to-amber-500"></div>
+            <div className="w-1.5 h-1.5 rotate-45 bg-amber-500"></div>
+            <div className="w-16 h-px bg-gradient-to-l from-transparent to-amber-500"></div>
           </div>
 
-          <p className="text-xl md:text-2xl text-slate-400 italic mb-12 font-light max-w-2xl mx-auto leading-relaxed">
+          <p className="text-lg md:text-xl text-slate-400 italic mb-8 font-light max-w-2xl mx-auto leading-relaxed">
             „Nie umiera ten, kto trwa w pamięci żywych.”
           </p>
           
@@ -119,59 +143,115 @@ export default function ObituariesPage() {
 
           {/* List */}
           <div className={viewMode === 'grid' ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" : "flex flex-col gap-6 max-w-4xl mx-auto"}>
-            {results.map((obituary) => (
-              <Link key={obituary._id} to={`/nekrolog/${obituary.slug}`} className="group block h-full">
-                <div className={`bg-slate-900/80 border border-amber-500/20 p-1.5 relative flex ${viewMode === 'grid' ? 'flex-col h-full' : 'flex-col sm:flex-row'} hover:border-amber-500/50 transition-all duration-500 hover:shadow-[0_0_30px_rgba(245,158,11,0.1)] backdrop-blur-sm`}>
-                  <div className={`border border-amber-500/10 p-6 flex ${viewMode === 'grid' ? 'flex-col items-center text-center h-full' : 'flex-row items-center text-left w-full gap-8'} bg-gradient-to-b from-transparent to-slate-950/50`}>
-                    
-                    {viewMode === 'grid' && (
-                      <CandleIcon className="w-8 h-8 mb-6 opacity-70 group-hover:opacity-100 transition-opacity" />
-                    )}
+            {results.map((obituary) => {
+              const isNekrolog = obituary.type === 'nekrolog';
+              
+              return (
+                <Link key={obituary._id} to={`/nekrolog/${obituary.slug}`} className="group block h-full">
+                  {isNekrolog ? (
+                    <div className={`bg-[#f4f4f5] border-2 border-black p-1 relative flex ${viewMode === 'grid' ? 'flex-col h-full' : 'flex-col sm:flex-row'} hover:shadow-xl transition-all duration-500`}>
+                      <div className={`border border-black p-4 flex ${viewMode === 'grid' ? 'flex-col items-center text-center h-full' : 'flex-row items-center text-left w-full gap-6'} bg-white`}>
+                        
+                        <div className="absolute top-2 left-2 w-3 h-3 border-t border-l border-black"></div>
+                        <div className="absolute top-2 right-2 w-3 h-3 border-t border-r border-black"></div>
+                        <div className="absolute bottom-2 left-2 w-3 h-3 border-b border-l border-black"></div>
+                        <div className="absolute bottom-2 right-2 w-3 h-3 border-b border-r border-black"></div>
 
-                    {viewMode === 'list' && obituary.type === 'wspomnienie' && obituary.image && (
-                      <div className="w-32 h-32 shrink-0 border border-amber-500/30 p-1">
-                        <img src={obituary.image} alt="" className="w-full h-full object-cover grayscale opacity-80 group-hover:opacity-100 transition-opacity" />
-                      </div>
-                    )}
-                    
-                    {viewMode === 'list' && (obituary.type !== 'wspomnienie' || !obituary.image) && (
-                      <div className="w-24 shrink-0 flex justify-center">
-                        <CandleIcon className="w-10 h-10 opacity-70 group-hover:opacity-100 transition-opacity" />
-                      </div>
-                    )}
+                        {viewMode === 'grid' && (
+                          <CrossIcon className="w-6 h-10 mb-4 text-black opacity-80 group-hover:opacity-100 transition-opacity" />
+                        )}
 
-                    <div className={`flex-1 flex flex-col ${viewMode === 'grid' ? 'items-center' : 'items-start'}`}>
-                      <div className="text-[10px] font-bold uppercase tracking-widest border border-amber-500/30 text-amber-500/80 px-3 py-1 mb-5 inline-block bg-amber-500/5">
-                        {obituary.type}
-                      </div>
-                      
-                      <h3 className="text-2xl font-bold text-slate-200 mb-3 uppercase tracking-wider leading-tight group-hover:text-amber-400 transition-colors">
-                        Śp. {obituary.firstName} {obituary.lastName}
-                      </h3>
-                      
-                      {(obituary.birthDate || obituary.deathDate) && (
-                        <div className="text-sm text-slate-400 mb-5 font-bold tracking-widest">
-                          {obituary.birthDate ? new Date(obituary.birthDate).getFullYear() : '*'} 
-                          <span className="mx-3 text-amber-500/50">-</span> 
-                          {obituary.deathDate ? new Date(obituary.deathDate).getFullYear() : '†'}
+                        {viewMode === 'list' && (
+                          <div className="w-16 shrink-0 flex justify-center">
+                            <CrossIcon className="w-6 h-10 text-black opacity-80 group-hover:opacity-100 transition-opacity" />
+                          </div>
+                        )}
+
+                        <div className={`flex-1 flex flex-col ${viewMode === 'grid' ? 'items-center' : 'items-start'}`}>
+                          <div className="text-[10px] font-bold uppercase tracking-widest border border-black text-black px-2 py-0.5 mb-3 inline-block">
+                            Nekrolog
+                          </div>
+                          
+                          <h3 className="text-xl font-bold text-black mb-2 uppercase tracking-wider leading-tight group-hover:text-gray-700 transition-colors">
+                            Śp. {obituary.firstName} {obituary.lastName}
+                          </h3>
+                          
+                          {(obituary.birthDate || obituary.deathDate) && (
+                            <div className="text-xs text-gray-800 mb-3 font-bold tracking-widest">
+                              {obituary.birthDate ? new Date(obituary.birthDate).getFullYear() : '*'} 
+                              <span className="mx-2">-</span> 
+                              {obituary.deathDate ? new Date(obituary.deathDate).getFullYear() : '†'}
+                            </div>
+                          )}
+                          
+                          <p className={`text-gray-700 text-xs italic leading-relaxed font-light ${viewMode === 'grid' ? 'line-clamp-3 mb-6' : 'line-clamp-2 mb-4'}`}>
+                            {obituary.shortDescription || obituary.content}
+                          </p>
+                          
+                          <div className={`mt-auto pt-3 border-t border-black/20 w-full ${viewMode === 'grid' ? 'text-center' : 'text-left'}`}>
+                            <span className="text-[10px] font-bold text-black uppercase tracking-widest group-hover:text-gray-600 transition-colors flex items-center justify-center gap-2">
+                              Informacje
+                              <span className="w-3 h-px bg-black group-hover:w-6 transition-all duration-300"></span>
+                            </span>
+                          </div>
                         </div>
-                      )}
-                      
-                      <p className={`text-slate-400 text-sm italic leading-relaxed font-light ${viewMode === 'grid' ? 'line-clamp-3 mb-8' : 'line-clamp-2 mb-6'}`}>
-                        {obituary.shortDescription || obituary.content}
-                      </p>
-                      
-                      <div className={`mt-auto pt-5 border-t border-amber-500/10 w-full ${viewMode === 'grid' ? 'text-center' : 'text-left'}`}>
-                        <span className="text-xs font-bold text-amber-500/70 uppercase tracking-widest group-hover:text-amber-400 transition-colors flex items-center justify-center gap-2">
-                          Informacje
-                          <span className="w-4 h-px bg-amber-500/50 group-hover:w-8 transition-all duration-300"></span>
-                        </span>
                       </div>
                     </div>
-                  </div>
-                </div>
-              </Link>
-            ))}
+                  ) : (
+                    <div className={`bg-slate-900/80 border border-amber-500/20 p-1.5 relative flex ${viewMode === 'grid' ? 'flex-col h-full' : 'flex-col sm:flex-row'} hover:border-amber-500/50 transition-all duration-500 hover:shadow-[0_0_30px_rgba(245,158,11,0.1)] backdrop-blur-sm`}>
+                      <div className={`border border-amber-500/10 p-6 flex ${viewMode === 'grid' ? 'flex-col items-center text-center h-full' : 'flex-row items-center text-left w-full gap-8'} bg-gradient-to-b from-transparent to-slate-950/50`}>
+                        
+                        {viewMode === 'grid' && (
+                          <CandleIcon className="w-8 h-12 mb-6 opacity-70 group-hover:opacity-100 transition-opacity" />
+                        )}
+
+                        {viewMode === 'list' && obituary.type === 'wspomnienie' && obituary.image && (
+                          <div className="w-32 h-32 shrink-0 border border-amber-500/30 p-1 relative overflow-hidden">
+                            <img src={obituary.image} alt="" className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 to-transparent opacity-60"></div>
+                          </div>
+                        )}
+                        
+                        {viewMode === 'list' && (obituary.type !== 'wspomnienie' || !obituary.image) && (
+                          <div className="w-24 shrink-0 flex justify-center">
+                            <CandleIcon className="w-8 h-12 opacity-70 group-hover:opacity-100 transition-opacity" />
+                          </div>
+                        )}
+
+                        <div className={`flex-1 flex flex-col ${viewMode === 'grid' ? 'items-center' : 'items-start'}`}>
+                          <div className="text-[10px] font-bold uppercase tracking-widest border border-amber-500/30 text-amber-500/80 px-3 py-1 mb-5 inline-block bg-amber-500/5">
+                            {obituary.type}
+                          </div>
+                          
+                          <h3 className="text-2xl font-bold text-slate-200 mb-3 uppercase tracking-wider leading-tight group-hover:text-amber-400 transition-colors">
+                            Śp. {obituary.firstName} {obituary.lastName}
+                          </h3>
+                          
+                          {(obituary.birthDate || obituary.deathDate) && (
+                            <div className="text-sm text-slate-400 mb-5 font-bold tracking-widest">
+                              {obituary.birthDate ? new Date(obituary.birthDate).getFullYear() : '*'} 
+                              <span className="mx-3 text-amber-500/50">-</span> 
+                              {obituary.deathDate ? new Date(obituary.deathDate).getFullYear() : '†'}
+                            </div>
+                          )}
+                          
+                          <p className={`text-slate-400 text-sm italic leading-relaxed font-light ${viewMode === 'grid' ? 'line-clamp-3 mb-8' : 'line-clamp-2 mb-6'}`}>
+                            {obituary.shortDescription || obituary.content}
+                          </p>
+                          
+                          <div className={`mt-auto pt-5 border-t border-amber-500/10 w-full ${viewMode === 'grid' ? 'text-center' : 'text-left'}`}>
+                            <span className="text-xs font-bold text-amber-500/70 uppercase tracking-widest group-hover:text-amber-400 transition-colors flex items-center justify-center gap-2">
+                              Informacje
+                              <span className="w-4 h-px bg-amber-500/50 group-hover:w-8 transition-all duration-300"></span>
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </Link>
+              );
+            })}
           </div>
 
           {status === "CanLoadMore" && (
