@@ -5,8 +5,9 @@ import PatronageSlider from "@/components/PatronageSlider";
 import NewsletterSection from "@/components/NewsletterSection";
 import SocialWidget from "@/components/SocialWidget";
 import ArticleCard from "@/components/ArticleCard";
-import { Sparkles, Activity, Music, UtensilsCrossed, ChevronRight, Star, Bus } from "lucide-react";
+import { Sparkles, Activity, Music, UtensilsCrossed, ChevronRight, Star, Bus, Flame } from "lucide-react";
 import { useNavigate } from "react-router";
+import { Link } from "react-router";
 
 export default function SidebarWidgets() {
   const featured = useQuery(api.articles.getFeatured);
@@ -110,27 +111,21 @@ export default function SidebarWidgets() {
         </div>
       </div>
 
-      {/* Strefa Pamięci - Nekrologi */}
-      <button 
-        onClick={() => navigate('/nekrologi')} 
-        className="w-full group relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-800 to-slate-950 border border-slate-700 p-5 shadow-xl hover:shadow-2xl transition-all duration-500 hover:-translate-y-1 flex items-center gap-5 mt-4"
-      >
-        <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-20 mix-blend-overlay"></div>
-        <div className="absolute top-0 right-0 w-40 h-40 bg-slate-600 rounded-full blur-[50px] -mr-10 -mt-10 transition-all duration-700 group-hover:bg-slate-500 opacity-30"></div>
-        
-        <div className="relative w-14 h-14 rounded-full bg-slate-800/80 border border-slate-600/50 text-slate-300 flex items-center justify-center shadow-inner group-hover:scale-110 group-hover:text-white group-hover:border-slate-400/50 transition-all duration-500 shrink-0 backdrop-blur-sm">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-7 h-7"><path d="M12 2v20"/><path d="M8 6h8"/><path d="M8 14h8"/></svg>
+      {/* Strefa Pamięci Button */}
+      <Link to="/nekrolog" className="block group">
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 p-4 shadow-lg transition-all duration-500 hover:shadow-xl hover:scale-[1.02] border border-slate-700/50">
+          <div className="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-white/5 rounded-full blur-2xl group-hover:bg-white/10 transition-all duration-500"></div>
+          <div className="relative z-10 flex items-center gap-4">
+            <div className="flex-shrink-0 w-10 h-10 rounded-full bg-slate-800/80 border border-slate-600/50 flex items-center justify-center shadow-inner group-hover:border-slate-500 transition-colors">
+              <Flame className="w-5 h-5 text-amber-500/80 group-hover:text-amber-400 group-hover:animate-pulse" />
+            </div>
+            <div>
+              <h3 className="text-slate-200 font-serif text-lg font-medium group-hover:text-white transition-colors">Strefa Pamięci</h3>
+              <p className="text-slate-400 text-xs mt-0.5">Nekrologi i pożegnania</p>
+            </div>
+          </div>
         </div>
-        
-        <div className="relative text-left flex-1">
-          <h3 className="font-serif text-xl text-white tracking-wide group-hover:text-slate-100 transition-colors">Strefa Pamięci</h3>
-          <p className="text-slate-400 text-xs font-medium mt-1 uppercase tracking-wider">Nekrologi i wspomnienia</p>
-        </div>
-        
-        <div className="relative w-8 h-8 rounded-full bg-slate-800/50 border border-slate-700 flex items-center justify-center group-hover:bg-slate-700 transition-colors shrink-0">
-          <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-white group-hover:translate-x-1 transition-all duration-300" />
-        </div>
-      </button>
+      </Link>
     </aside>
   );
 }

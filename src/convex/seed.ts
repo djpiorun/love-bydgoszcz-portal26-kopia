@@ -181,77 +181,84 @@ export const seedLifestyleNews = mutation({
 export const seedObituaries = mutation({
   args: {},
   handler: async (ctx) => {
-    const obituaries = [
-      {
-        firstName: "Jan",
-        lastName: "Kowalski",
-        slug: "jan-kowalski-1",
+    const firstNames = ["Jan", "Anna", "Piotr", "Maria", "Krzysztof", "Katarzyna", "Andrzej", "Małgorzata", "Tomasz", "Agnieszka", "Michał", "Barbara", "Marcin", "Ewa", "Jakub", "Krystyna", "Adam", "Elżbieta", "Stanisław", "Zofia"];
+    const lastNames = ["Kowalski", "Nowak", "Wiśniewski", "Wójcik", "Kowalczyk", "Kamiński", "Lewandowski", "Zieliński", "Szymański", "Woźniak", "Dąbrowski", "Kozłowski", "Jankowski", "Mazur", "Wojciechowski", "Kwiatkowski", "Krawczyk", "Kaczmarek", "Piotrowski", "Grabowski"];
+    
+    const obituaries = [];
+    
+    // Generate 20 Nekrologi
+    for (let i = 0; i < 20; i++) {
+      const isFemale = i % 2 !== 0;
+      const firstName = firstNames[i];
+      const lastName = lastNames[i] + (isFemale && lastNames[i].endsWith('i') ? 'a' : '');
+      
+      obituaries.push({
+        firstName,
+        lastName,
+        slug: `nekrolog-${firstName.toLowerCase()}-${lastName.toLowerCase()}-${i}`,
         type: "nekrolog",
-        content: "Z głębokim żalem zawiadamiamy, że w dniu 15 maja 2024 roku odszedł od nas w wieku 78 lat nasz ukochany Mąż, Ojciec, Dziadek i Pradziadek.\n\nBył człowiekiem o wielkim sercu, zawsze gotowym nieść pomoc innym. Jego uśmiech i mądrość życiowa na zawsze pozostaną w naszej pamięci.\n\nMsza Święta żałobna odprawiona zostanie w Kościele pw. Świętej Trójcy w Bydgoszczy w dniu 20 maja 2024 r. o godzinie 11:00, po czym nastąpi odprowadzenie Zmarłego na Cmentarz Nowofarany.",
-        birthDate: new Date("1946-03-12").getTime(),
-        deathDate: new Date("2024-05-15").getTime(),
+        content: `Z głębokim żalem zawiadamiamy, że w dniu ${new Date(Date.now() - Math.random() * 10000000000).toLocaleDateString('pl-PL')} zmarł${isFemale ? 'a' : ''} opatrzon${isFemale ? 'a' : 'y'} Świętymi Sakramentami, nasza najukochańsza Mama, Babcia, Prababcia.\n\nMsza Święta żałobna odprawiona zostanie w Kościele Parafialnym. Po mszy nastąpi odprowadzenie Zmarł${isFemale ? 'ej' : 'ego'} na miejsce wiecznego spoczynku.\n\nProsimy o nieskładanie kondolencji.`,
+        birthDate: new Date(Date.now() - (60 + Math.random() * 30) * 31556952000).getTime(),
+        deathDate: new Date(Date.now() - Math.random() * 10000000000).getTime(),
         city: "Bydgoszcz",
-        funeralDate: new Date("2024-05-20").getTime(),
-        funeralTime: "11:00",
-        funeralPlace: "Kościół pw. Świętej Trójcy, Bydgoszcz",
-        cemeteryPlace: "Cmentarz Nowofarany, Bydgoszcz",
-        submitterName: "Rodzina",
-        submitterEmail: "rodzina@example.com",
-        submitterRelation: "Najbliżsi",
+        funeralDate: new Date(Date.now() + Math.random() * 500000000).getTime(),
+        funeralTime: "12:00",
+        funeralPlace: "Kościół pw. Świętych Polskich Braci Męczenników, Bydgoszcz",
+        cemeteryPlace: "Cmentarz Komunalny przy ul. Wiślanej, Bydgoszcz",
+        submitterName: "Pogrążona w smutku Rodzina",
+        submitterEmail: `rodzina${i}@example.com`,
+        submitterRelation: "Rodzina",
         status: "approved",
-        publishedAt: Date.now() - 86400000 * 2,
-        image: "https://images.unsplash.com/photo-1518002171953-a080ee817e1f?q=80&w=1000&auto=format&fit=crop"
-      },
-      {
-        firstName: "Anna",
-        lastName: "Nowak",
-        slug: "anna-nowak-1",
+        publishedAt: Date.now() - Math.random() * 1000000000,
+      });
+    }
+
+    // Generate 20 Wspomnienia
+    for (let i = 0; i < 20; i++) {
+      const isFemale = i % 2 === 0;
+      const firstName = firstNames[19 - i];
+      const lastName = lastNames[19 - i] + (isFemale && lastNames[19 - i].endsWith('i') ? 'a' : '');
+      
+      obituaries.push({
+        firstName,
+        lastName,
+        slug: `wspomnienie-${firstName.toLowerCase()}-${lastName.toLowerCase()}-${i}`,
         type: "wspomnienie",
-        title: "W pierwszą rocznicę śmierci",
-        content: "Minął już rok, odkąd odeszłaś, a ból w naszych sercach wciąż jest tak samo silny. Brakuje nam Twojego ciepła, Twoich rad i wspólnych wieczorów przy herbacie.\n\nZawsze byłaś dla nas opoką. Twoja miłość do rodziny i pasja do ogrodnictwa inspirowały nas każdego dnia. Choć nie ma Cię już z nami fizycznie, Twoja obecność jest wciąż wyczuwalna w każdym zakątku naszego domu.\n\nKochamy Cię i nigdy nie zapomnimy.",
-        birthDate: new Date("1952-08-24").getTime(),
-        deathDate: new Date("2023-05-10").getTime(),
+        title: "Na zawsze w naszych sercach",
+        content: `Mija kolejna rocznica Twojej śmierci, a ból w naszych sercach wciąż jest tak samo silny. Brakuje nam Twojego uśmiechu, Twoich rad i wspólnych chwil.\n\nZawsze był${isFemale ? 'aś' : 'eś'} dla nas opoką. Twoja miłość do rodziny inspirowała nas każdego dnia. Choć nie ma Cię już z nami fizycznie, Twoja obecność jest wciąż wyczuwalna w każdym zakątku naszego domu.\n\nKochamy Cię i nigdy nie zapomnimy.`,
+        birthDate: new Date(Date.now() - (50 + Math.random() * 40) * 31556952000).getTime(),
+        deathDate: new Date(Date.now() - (1 + Math.random() * 5) * 31556952000).getTime(),
         city: "Bydgoszcz",
-        submitterName: "Córka z rodziną",
-        submitterEmail: "corka@example.com",
-        submitterRelation: "Córka",
+        submitterName: "Dzieci z rodzinami",
+        submitterEmail: `dzieci${i}@example.com`,
+        submitterRelation: "Dzieci",
         status: "approved",
-        publishedAt: Date.now() - 86400000 * 5,
-        image: "https://images.unsplash.com/photo-1494548162494-384bba4ab999?q=80&w=1000&auto=format&fit=crop"
-      },
-      {
-        firstName: "Piotr",
-        lastName: "Wiśniewski",
-        slug: "piotr-wisniewski-1",
+        publishedAt: Date.now() - Math.random() * 1000000000,
+        image: isFemale ? "https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=1000&auto=format&fit=crop" : "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=80&w=1000&auto=format&fit=crop"
+      });
+    }
+
+    // Generate 20 Pożegnania
+    for (let i = 0; i < 20; i++) {
+      const isFemale = i % 3 === 0;
+      const firstName = firstNames[Math.floor(Math.random() * 20)];
+      const lastName = lastNames[Math.floor(Math.random() * 20)] + (isFemale && lastNames[Math.floor(Math.random() * 20)].endsWith('i') ? 'a' : '');
+      
+      obituaries.push({
+        firstName,
+        lastName,
+        slug: `pozegnanie-${firstName.toLowerCase()}-${lastName.toLowerCase()}-${i}`,
         type: "pozegnanie",
-        content: "Z ogromnym smutkiem przyjęliśmy wiadomość o śmierci naszego wieloletniego współpracownika i przyjaciela, Piotra Wiśniewskiego.\n\nPiotr był nie tylko wybitnym specjalistą w swojej dziedzinie, ale przede wszystkim wspaniałym człowiekiem. Jego poczucie humoru i optymizm potrafiły rozjaśnić najtrudniejsze dni w biurze. Będzie nam brakowało jego profesjonalizmu i koleżeńskiej postawy.\n\nRodzinie i Bliskim składamy wyrazy najgłębszego współczucia.",
-        deathDate: new Date("2024-05-18").getTime(),
+        content: `Z ogromnym smutkiem przyjęliśmy wiadomość o śmierci naszego wieloletniego współpracownika i przyjaciela.\n\nBył${isFemale ? 'a' : ''} nie tylko wybitnym specjalistą w swojej dziedzinie, ale przede wszystkim wspaniałym człowiekiem. Będzie nam brakowało profesjonalizmu i koleżeńskiej postawy.\n\nRodzinie i Bliskim składamy wyrazy najgłębszego współczucia.`,
+        deathDate: new Date(Date.now() - Math.random() * 1000000000).getTime(),
         city: "Bydgoszcz",
-        submitterName: "Zarząd i Pracownicy Firmy XYZ",
-        submitterEmail: "firma@example.com",
+        submitterName: "Zarząd i Pracownicy Firmy",
+        submitterEmail: `firma${i}@example.com`,
         submitterRelation: "Współpracownicy",
         status: "approved",
-        publishedAt: Date.now() - 86400000 * 1,
-      },
-      {
-        firstName: "Maria",
-        lastName: "Dąbrowska",
-        slug: "maria-dabrowska-1",
-        type: "nekrolog",
-        content: "Z głębokim żalem zawiadamiamy, że w dniu 19 maja 2024 roku zmarła nasza ukochana Mama i Babcia.\n\nUroczystości pogrzebowe odbędą się 23 maja 2024 r. o godz. 12:00 na Cmentarzu Komunalnym przy ul. Wiślanej w Bydgoszczy.",
-        birthDate: new Date("1938-11-05").getTime(),
-        deathDate: new Date("2024-05-19").getTime(),
-        city: "Bydgoszcz",
-        funeralDate: new Date("2024-05-23").getTime(),
-        funeralTime: "12:00",
-        cemeteryPlace: "Cmentarz Komunalny przy ul. Wiślanej, Bydgoszcz",
-        submitterName: "Syn Tomasz",
-        submitterEmail: "tomasz@example.com",
-        submitterRelation: "Syn",
-        status: "pending",
-        publishedAt: Date.now(),
-      }
-    ];
+        publishedAt: Date.now() - Math.random() * 1000000000,
+      });
+    }
 
     for (const obituary of obituaries) {
       await ctx.db.insert("obituaries", obituary as any);

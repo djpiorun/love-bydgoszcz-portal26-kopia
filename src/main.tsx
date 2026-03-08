@@ -91,8 +91,8 @@ createRoot(document.getElementById("root")!).render(
               <Route path="/rozklad-jazdy" element={<TimetablePage />} />
               <Route path="/rozklad-jazdy/linia/:routeId" element={<RoutePage />} />
               <Route path="/rozklad-jazdy/przystanek/:stopId" element={<StopPage />} />
-              <Route path="/nekrologi" element={<ObituariesPage />} />
-              <Route path="/nekrologi/:slug" element={<ObituaryPage />} />
+        <Route path="/nekrolog" element={<ObituariesPage />} />
+        <Route path="/nekrolog/:slug" element={<ObituaryPage />} />
               <Route path="/:slug" element={<DynamicRoute />} />
               <Route path="/panel" element={<AdminLayout />}>
                 <Route index element={<AdminDashboard />} />
