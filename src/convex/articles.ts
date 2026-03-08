@@ -5,9 +5,11 @@ import { paginationOptsValidator } from "convex/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
 
 export const get = query({
-  args: { id: v.id("articles") },
+  args: { id: v.string() },
   handler: async (ctx, args) => {
-    return await ctx.db.get(args.id);
+    const normalizedId = ctx.db.normalizeId("articles", args.id);
+    if (!normalizedId) return null;
+    return await ctx.db.get(normalizedId);
   },
 });
 

@@ -40,13 +40,13 @@ export default function ArticlePage() {
   const navigate = useNavigate();
   
   const isValidId = id && id.length >= 32;
-  const article = useQuery(api.articles.get, isValidId ? { id: id as Id<"articles"> } : "skip");
+  const article = useQuery(api.articles.get, isValidId ? { id: id! } : "skip");
 
   if (!isValidId) {
     return <Navigate to="/404" />;
   }
 
-  if (!article) {
+  if (article === undefined) {
     return (
       <div className="min-h-screen bg-background flex flex-col">
         <Navbar />
@@ -59,6 +59,10 @@ export default function ArticlePage() {
         <Footer />
       </div>
     );
+  }
+
+  if (article === null) {
+    return <Navigate to="/404" />;
   }
 
   return (
