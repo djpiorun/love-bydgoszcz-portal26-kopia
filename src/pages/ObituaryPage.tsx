@@ -12,17 +12,33 @@ const CrossIcon = ({ className }: { className?: string }) => (
   </svg>
 );
 
+const CandleIcon = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
+    <path d="M12 22C12 22 16 18 16 13C16 8 12 3 12 3C12 3 8 8 8 13C8 18 12 22 12 22Z" fill="url(#flame-gradient-page)" className="animate-pulse" />
+    <path d="M12 22V13" stroke="#8B4513" strokeWidth="2" strokeLinecap="round" />
+    <defs>
+      <linearGradient id="flame-gradient-page" x1="12" y1="3" x2="12" y2="22" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#FCD34D" />
+        <stop offset="50%" stopColor="#F59E0B" />
+        <stop offset="100%" stopColor="#B45309" />
+      </linearGradient>
+    </defs>
+  </svg>
+);
+
 export default function ObituaryPage() {
   const { slug } = useParams();
   const obituary = useQuery(api.obituaries.getObituaryBySlug, { slug: slug || "" });
 
   if (obituary === undefined) {
-    return <div className="min-h-screen bg-[#f4f4f5] flex items-center justify-center"><div className="animate-spin w-8 h-8 border-4 border-black border-t-transparent rounded-full"></div></div>;
+    return <div className="min-h-screen bg-[#080c17] flex items-center justify-center"><div className="animate-spin w-8 h-8 border-4 border-amber-500 border-t-transparent rounded-full"></div></div>;
   }
 
   if (obituary === null) {
-    return <div className="min-h-screen bg-[#f4f4f5] flex items-center justify-center text-black font-serif text-xl">Nie znaleziono wpisu.</div>;
+    return <div className="min-h-screen bg-[#080c17] flex items-center justify-center text-slate-200 font-serif text-xl">Nie znaleziono wpisu.</div>;
   }
+
+  const isDarkTheme = obituary.type !== 'nekrolog';
 
   const renderNekrolog = () => (
     <div className="max-w-2xl mx-auto bg-white text-black p-2 relative shadow-2xl">
@@ -83,41 +99,39 @@ export default function ObituaryPage() {
   );
 
   const renderWspomnienie = () => (
-    <div className="max-w-4xl mx-auto bg-white text-black p-2 relative shadow-2xl">
-      <div className="border-[4px] border-black p-1">
-        <div className="border border-black p-6 sm:p-10 flex flex-col md:flex-row gap-10">
-          <div className="md:w-1/3 flex flex-col items-center">
-            {obituary.image ? (
-              <div className="w-full aspect-[3/4] border-4 border-black p-1 mb-6">
-                <img src={obituary.image} alt="" className="w-full h-full object-cover grayscale" />
-              </div>
-            ) : (
-              <div className="w-full aspect-[3/4] border-4 border-black p-1 mb-6 flex items-center justify-center bg-gray-100">
-                <CrossIcon className="w-12 h-20 text-gray-400" />
-              </div>
-            )}
-            <div className="text-center font-serif">
-              <h2 className="text-2xl font-bold uppercase mb-2">{obituary.firstName}<br/>{obituary.lastName}</h2>
-              <p className="text-gray-600 font-bold tracking-widest">
-                {obituary.birthDate ? new Date(obituary.birthDate).getFullYear() : '*'} - {obituary.deathDate ? new Date(obituary.deathDate).getFullYear() : '†'}
-              </p>
+    <div className="max-w-4xl mx-auto bg-slate-900/80 text-slate-200 p-1.5 relative shadow-[0_0_50px_rgba(0,0,0,0.5)] border border-amber-500/20 backdrop-blur-sm">
+      <div className="border border-amber-500/10 p-6 sm:p-12 flex flex-col md:flex-row gap-12 bg-gradient-to-b from-transparent to-slate-950/80">
+        <div className="md:w-1/3 flex flex-col items-center">
+          {obituary.image ? (
+            <div className="w-full aspect-[3/4] border border-amber-500/30 p-1 mb-8 bg-slate-950">
+              <img src={obituary.image} alt="" className="w-full h-full object-cover grayscale opacity-80" />
             </div>
+          ) : (
+            <div className="w-full aspect-[3/4] border border-amber-500/30 p-1 mb-8 flex items-center justify-center bg-slate-950/50">
+              <CandleIcon className="w-16 h-16 opacity-50" />
+            </div>
+          )}
+          <div className="text-center font-serif">
+            <h2 className="text-2xl font-bold uppercase mb-3 text-amber-400 tracking-wider">{obituary.firstName}<br/>{obituary.lastName}</h2>
+            <p className="text-slate-400 font-bold tracking-widest text-sm">
+              {obituary.birthDate ? new Date(obituary.birthDate).getFullYear() : '*'} <span className="mx-2 text-amber-500/50">-</span> {obituary.deathDate ? new Date(obituary.deathDate).getFullYear() : '†'}
+            </p>
+          </div>
+        </div>
+        
+        <div className="md:w-2/3 flex flex-col">
+          <div className="border-b border-amber-500/20 pb-6 mb-8">
+            <span className="text-xs font-bold uppercase tracking-widest text-amber-500/70 bg-amber-500/5 px-3 py-1 border border-amber-500/20 inline-block mb-4">Wspomnienie</span>
+            {obituary.title && <h1 className="text-3xl sm:text-4xl font-serif font-bold mt-2 text-slate-100 leading-tight">{obituary.title}</h1>}
           </div>
           
-          <div className="md:w-2/3 flex flex-col">
-            <div className="border-b-2 border-black pb-4 mb-6">
-              <span className="text-sm font-bold uppercase tracking-widest text-gray-500">Wspomnienie</span>
-              {obituary.title && <h1 className="text-3xl font-serif font-bold mt-2">{obituary.title}</h1>}
-            </div>
-            
-            <div className="whitespace-pre-wrap font-serif text-lg leading-relaxed text-gray-800 flex-1 italic">
-              {obituary.content}
-            </div>
+          <div className="whitespace-pre-wrap font-serif text-lg leading-relaxed text-slate-300 flex-1 italic font-light">
+            {obituary.content}
+          </div>
 
-            <div className="mt-10 pt-6 border-t border-gray-300 text-right font-serif">
-              <p className="text-gray-500 text-sm uppercase tracking-widest mb-1">Wspomina</p>
-              <p className="text-xl font-bold">{obituary.submitterName}</p>
-            </div>
+          <div className="mt-12 pt-8 border-t border-amber-500/20 text-right font-serif">
+            <p className="text-amber-500/60 text-xs uppercase tracking-widest mb-2">Wspomina</p>
+            <p className="text-xl font-bold text-amber-400">{obituary.submitterName}</p>
           </div>
         </div>
       </div>
@@ -125,39 +139,53 @@ export default function ObituaryPage() {
   );
 
   const renderPozegnanie = () => (
-    <div className="max-w-3xl mx-auto bg-white text-black p-2 relative shadow-2xl">
-      <div className="border-[4px] border-black p-1">
-        <div className="border-2 border-black p-8 sm:p-16 text-center relative">
-          <div className="mb-8">
-            <span className="inline-block px-4 py-1 border border-black text-xs font-bold uppercase tracking-widest text-black">
-              Pożegnanie
-            </span>
-          </div>
-          
-          <h1 className="text-4xl sm:text-5xl font-serif font-bold mb-8 uppercase tracking-wider">
-            Śp. {obituary.firstName} {obituary.lastName}
-          </h1>
-          
-          <div className="w-16 h-px bg-black mx-auto mb-10"></div>
-          
-          <div className="whitespace-pre-wrap font-serif text-xl sm:text-2xl leading-relaxed text-gray-800 max-w-2xl mx-auto mb-12 italic">
-            "{obituary.content}"
-          </div>
+    <div className="max-w-3xl mx-auto bg-slate-900/80 text-slate-200 p-1.5 relative shadow-[0_0_50px_rgba(0,0,0,0.5)] border border-amber-500/20 backdrop-blur-sm">
+      <div className="border border-amber-500/10 p-8 sm:p-16 text-center relative bg-gradient-to-b from-transparent to-slate-950/80">
+        <div className="mb-10">
+          <span className="inline-block px-4 py-1.5 border border-amber-500/30 text-xs font-bold uppercase tracking-widest text-amber-500/80 bg-amber-500/5">
+            Pożegnanie
+          </span>
+        </div>
+        
+        <h1 className="text-4xl sm:text-5xl font-serif font-bold mb-10 uppercase tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-400 to-amber-200">
+          Śp. {obituary.firstName} {obituary.lastName}
+        </h1>
+        
+        <div className="flex items-center justify-center gap-4 mb-12 opacity-60">
+          <div className="w-16 h-px bg-gradient-to-r from-transparent to-amber-500"></div>
+          <div className="w-1.5 h-1.5 rotate-45 bg-amber-500"></div>
+          <div className="w-16 h-px bg-gradient-to-l from-transparent to-amber-500"></div>
+        </div>
+        
+        <div className="whitespace-pre-wrap font-serif text-xl sm:text-2xl leading-relaxed text-slate-300 max-w-2xl mx-auto mb-16 italic font-light">
+          "{obituary.content}"
+        </div>
 
-          <div className="w-16 h-px bg-black mx-auto mb-10"></div>
+        <div className="flex items-center justify-center gap-4 mb-12 opacity-60">
+          <div className="w-16 h-px bg-gradient-to-r from-transparent to-amber-500"></div>
+          <div className="w-1.5 h-1.5 rotate-45 bg-amber-500"></div>
+          <div className="w-16 h-px bg-gradient-to-l from-transparent to-amber-500"></div>
+        </div>
 
-          <div className="font-serif">
-            <p className="mb-3 text-gray-600 italic">Z wyrazami głębokiego współczucia</p>
-            <p className="text-2xl font-bold">{obituary.submitterName}</p>
-          </div>
+        <div className="font-serif">
+          <p className="mb-4 text-slate-400 italic font-light">Z wyrazami głębokiego współczucia</p>
+          <p className="text-2xl font-bold text-amber-400">{obituary.submitterName}</p>
         </div>
       </div>
     </div>
   );
 
   return (
-    <div className="min-h-screen bg-[#f4f4f5] flex flex-col relative font-serif">
-      <div className="fixed inset-0 bg-[url('https://www.transparenttextures.com/patterns/wall-4-light.png')] opacity-50 pointer-events-none z-0"></div>
+    <div className={`min-h-screen flex flex-col relative font-serif ${isDarkTheme ? 'bg-[#080c17] text-slate-200' : 'bg-[#f4f4f5] text-black'}`}>
+      {isDarkTheme ? (
+        <>
+          <div className="fixed inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-20 pointer-events-none z-0"></div>
+          <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-amber-900/10 rounded-full blur-[120px] pointer-events-none z-0"></div>
+        </>
+      ) : (
+        <div className="fixed inset-0 bg-[url('https://www.transparenttextures.com/patterns/wall-4-light.png')] opacity-50 pointer-events-none z-0"></div>
+      )}
+      
       <SEO 
         title={`${obituary.firstName} ${obituary.lastName} - ${obituary.type === 'nekrolog' ? 'Nekrolog' : obituary.type === 'wspomnienie' ? 'Wspomnienie' : 'Pożegnanie'} | Love Bydgoszcz`}
         description={obituary.shortDescription || obituary.content.substring(0, 150) + '...'}
@@ -167,7 +195,7 @@ export default function ObituaryPage() {
       
       <main className="flex-1 pt-32 pb-24 px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="max-w-7xl mx-auto relative z-10">
-          <Link to="/nekrolog" className="inline-flex items-center text-sm font-bold uppercase tracking-widest text-black hover:text-gray-600 mb-12 transition-colors border-b-2 border-transparent hover:border-black pb-1">
+          <Link to="/nekrolog" className={`inline-flex items-center text-sm font-bold uppercase tracking-widest mb-12 transition-colors border-b border-transparent pb-1 ${isDarkTheme ? 'text-amber-500 hover:text-amber-400 hover:border-amber-400' : 'text-black hover:text-gray-600 hover:border-black'}`}>
             <ArrowLeft className="w-4 h-4 mr-2" />
             Powrót do tablicy
           </Link>
