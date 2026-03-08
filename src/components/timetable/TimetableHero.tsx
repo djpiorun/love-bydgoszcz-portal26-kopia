@@ -7,22 +7,19 @@ export default function TimetableHero() {
         <img 
           src="https://harmless-tapir-303.convex.cloud/api/storage/279b9aed-06a2-4f90-8ec6-6631b64751e7" 
           alt="Tramwaj" 
-          className="absolute right-0 top-1/2 -translate-y-1/2 w-full md:w-1/2 h-auto object-cover opacity-40 blur-md scale-110 z-0 pointer-events-none mix-blend-overlay" 
+          className="absolute right-0 top-1/2 -translate-y-1/2 h-[120%] w-auto object-contain opacity-25 z-0 pointer-events-none translate-x-1/4" 
         />
         <img 
           src="https://harmless-tapir-303.convex.cloud/api/storage/3fa75e41-1cde-48ef-88ad-cd2da549887a" 
           alt="Autobus" 
-          className="absolute left-0 top-1/2 -translate-y-1/2 w-full md:w-1/2 h-auto object-cover opacity-40 blur-md scale-110 z-0 pointer-events-none mix-blend-overlay" 
+          className="absolute left-0 top-1/2 -translate-y-1/2 h-[120%] w-auto object-contain opacity-25 z-0 pointer-events-none -translate-x-1/4" 
         />
-        <div className="absolute inset-0 bg-gradient-to-br from-blue-500/60 via-blue-600/70 to-blue-900/90 z-10" />
+        <div className="absolute inset-0 bg-gradient-to-br from-blue-500/40 via-blue-600/50 to-blue-900/80 z-10" />
       </div>
-      <div className="relative px-4 pt-10 pb-24 sm:px-10 sm:pt-14 sm:pb-28 flex flex-col items-center text-center z-20">
-        <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-white tracking-tight mb-3 sm:mb-4 drop-shadow-lg">
+      <div className="relative px-4 pt-12 pb-24 sm:px-10 sm:pt-16 sm:pb-28 flex flex-col items-center text-center z-20">
+        <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-white tracking-tight drop-shadow-lg">
           Rozkład Jazdy MZK
         </h1>
-        <p className="text-blue-50 text-sm sm:text-lg font-medium max-w-2xl drop-shadow-md">
-          Bydgoska Komunikacja - sprawdź odjazdy na żywo.
-        </p>
       </div>
     </div>
   );
