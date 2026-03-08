@@ -80,9 +80,9 @@ export function StatisticsTab() {
             <CardDescription>Top 5 kampanii według wyświetleń</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="h-[280px]">
+            <div className="h-[280px] w-full">
               {campaignData.length > 0 ? (
-                <ResponsiveContainer width="100%" height="100%">
+                <ResponsiveContainer key="stats-campaign-chart" width="100%" height="100%">
                   <BarChart data={campaignData} margin={{ top: 10, right: 10, left: -10, bottom: 5 }}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
                     <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 11 }} />
@@ -110,9 +110,9 @@ export function StatisticsTab() {
             <CardDescription>Liczba przypisanych reklam do miejsc</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="h-[280px]">
+            <div className="h-[280px] w-full">
               {placementData.length > 0 ? (
-                <ResponsiveContainer width="100%" height="100%">
+                <ResponsiveContainer key="stats-placement-chart" width="100%" height="100%">
                   <BarChart data={placementData} layout="vertical" margin={{ top: 5, right: 20, left: 10, bottom: 5 }}>
                     <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#e2e8f0" />
                     <XAxis type="number" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 11 }} />
@@ -142,8 +142,8 @@ export function StatisticsTab() {
             <CardDescription>Współczynnik klikalności dla każdej kampanii</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="h-[200px]">
-              <ResponsiveContainer width="100%" height="100%">
+            <div className="h-[200px] w-full">
+              <ResponsiveContainer key="stats-ctr-chart" width="100%" height="100%">
                 <LineChart data={campaignData} margin={{ top: 10, right: 20, left: -10, bottom: 5 }}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
                   <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 11 }} />
