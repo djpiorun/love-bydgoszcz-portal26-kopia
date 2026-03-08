@@ -7,10 +7,19 @@ import { Search, Plus, Trash2, Edit, Filter } from "lucide-react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
+
+const emptyForm = {
+  name: "",
+  partnerId: "",
+  startDate: "",
+  endDate: "",
+  budget: "",
+  status: "planned" as "planned" | "active" | "paused" | "finished",
+};
 
 export function CampaignsTab() {
   const campaigns = useQuery(api.ads.getCampaigns) || [];
@@ -18,64 +27,60 @@ export function CampaignsTab() {
   const createCampaign = useMutation(api.ads.createCampaign);
   const updateCampaign = useMutation(api.ads.updateCampaign);
   const deleteCampaign = useMutation(api.ads.deleteCampaign);
-  
-  const [isOpen, setIsOpen] = useState(false);
+
+  const [isAddOpen, setIsAddOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [editingId, setEditingId] = useState<Id<"ad_campaigns"> | null>(null);
+
+  const [addForm, setAddForm] = useState({ ...emptyForm });
+  const [editForm, setEditForm] = useState({ ...emptyForm });
 
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
 
-  const [formData, setFormData] = useState({
-    name: "",
-    partnerId: "",
-    startDate: "",
-    endDate: "",
-    budget: "",
-    status: "planned" as "planned" | "active" | "paused" | "finished"
-  });
-
-  const resetForm = () => {
-    setFormData({ name: "", partnerId: "", startDate: "", endDate: "", budget: "", status: "planned" });
-    setEditingId(null);
-  };
-
   const handleEditClick = (campaign: any) => {
     setEditingId(campaign._id as Id<"ad_campaigns">);
-    setFormData({
+    setEditForm({
       name: campaign.name,
       partnerId: campaign.partnerId || "none",
-      startDate: new Date(campaign.startDate).toISOString().split('T')[0],
-      endDate: new Date(campaign.endDate).toISOString().split('T')[0],
+      startDate: new Date(campaign.startDate).toISOString().split("T")[0],
+      endDate: new Date(campaign.endDate).toISOString().split("T")[0],
       budget: campaign.budget ? campaign.budget.toString() : "",
-      status: campaign.status
+      status: campaign.status,
     });
     setIsEditOpen(true);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const buildPayload = (form: typeof emptyForm) => ({
+    name: form.name,
+    partnerId: form.partnerId === "none" || !form.partnerId ? undefined : form.partnerId,
+    startDate: new Date(form.startDate).getTime(),
+    endDate: new Date(form.endDate).getTime(),
+    budget: form.budget ? parseFloat(form.budget) : undefined,
+    status: form.status,
+  });
+
+  const handleAddSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const payload = {
-        name: formData.name,
-        partnerId: formData.partnerId === "none" ? undefined : formData.partnerId,
-        startDate: new Date(formData.startDate).getTime(),
-        endDate: new Date(formData.endDate).getTime(),
-        budget: formData.budget ? parseFloat(formData.budget) : undefined,
-        status: formData.status
-      };
+      await createCampaign(buildPayload(addForm));
+      toast.success("Kampania dodana pomyślnie");
+      setIsAddOpen(false);
+      setAddForm({ ...emptyForm });
+    } catch {
+      toast.error("Błąd podczas zapisywania kampanii");
+    }
+  };
 
-      if (editingId) {
-        await updateCampaign({ id: editingId, ...payload });
-        toast.success("Kampania zaktualizowana");
-        setIsEditOpen(false);
-      } else {
-        await createCampaign(payload);
-        toast.success("Kampania dodana pomyślnie");
-        setIsOpen(false);
-      }
-      resetForm();
-    } catch (error) {
+  const handleEditSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingId) return;
+    try {
+      await updateCampaign({ id: editingId, ...buildPayload(editForm) });
+      toast.success("Kampania zaktualizowana");
+      setIsEditOpen(false);
+      setEditingId(null);
+    } catch {
       toast.error("Błąd podczas zapisywania kampanii");
     }
   };
@@ -93,19 +98,25 @@ export function CampaignsTab() {
     return matchesSearch && matchesStatus;
   });
 
-  const renderFormContent = () => (
-    <form onSubmit={handleSubmit} className="space-y-4">
+  const CampaignFormFields = ({
+    form,
+    setForm,
+  }: {
+    form: typeof emptyForm;
+    setForm: React.Dispatch<React.SetStateAction<typeof emptyForm>>;
+  }) => (
+    <>
       <div className="space-y-2">
         <Label>Nazwa kampanii</Label>
-        <Input required value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} />
+        <Input required value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} />
       </div>
       <div className="space-y-2">
         <Label>Partner</Label>
-        <Select value={formData.partnerId} onValueChange={v => setFormData({...formData, partnerId: v})}>
+        <Select value={form.partnerId} onValueChange={(v) => setForm((f) => ({ ...f, partnerId: v }))}>
           <SelectTrigger><SelectValue placeholder="Wybierz partnera" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="none">Brak partnera</SelectItem>
-            {partners.map(p => (
+            {partners.map((p) => (
               <SelectItem key={p._id} value={p._id}>{p.name}</SelectItem>
             ))}
           </SelectContent>
@@ -114,21 +125,21 @@ export function CampaignsTab() {
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
           <Label>Data rozpoczęcia</Label>
-          <Input type="date" required value={formData.startDate} onChange={e => setFormData({...formData, startDate: e.target.value})} />
+          <Input type="date" required value={form.startDate} onChange={(e) => setForm((f) => ({ ...f, startDate: e.target.value }))} />
         </div>
         <div className="space-y-2">
           <Label>Data zakończenia</Label>
-          <Input type="date" required value={formData.endDate} onChange={e => setFormData({...formData, endDate: e.target.value})} />
+          <Input type="date" required value={form.endDate} onChange={(e) => setForm((f) => ({ ...f, endDate: e.target.value }))} />
         </div>
       </div>
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
           <Label>Budżet (zł)</Label>
-          <Input type="number" value={formData.budget} onChange={e => setFormData({...formData, budget: e.target.value})} />
+          <Input type="number" value={form.budget} onChange={(e) => setForm((f) => ({ ...f, budget: e.target.value }))} />
         </div>
         <div className="space-y-2">
           <Label>Status</Label>
-          <Select value={formData.status} onValueChange={v => setFormData({...formData, status: v as any})}>
+          <Select value={form.status} onValueChange={(v) => setForm((f) => ({ ...f, status: v as any }))}>
             <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="planned">Zaplanowana</SelectItem>
@@ -139,8 +150,7 @@ export function CampaignsTab() {
           </Select>
         </div>
       </div>
-      <Button type="submit" className="w-full">{editingId ? "Zapisz zmiany" : "Zapisz kampanię"}</Button>
-    </form>
+    </>
   );
 
   return (
@@ -150,34 +160,44 @@ export function CampaignsTab() {
           <CardTitle>Kampanie reklamowe</CardTitle>
           <CardDescription>Zarządzaj aktywnymi i zaplanowanymi kampaniami.</CardDescription>
         </div>
-        <Dialog open={isOpen} onOpenChange={(open) => { setIsOpen(open); if(!open) resetForm(); }}>
-          <DialogTrigger asChild>
-            <Button className="gap-2"><Plus className="w-4 h-4" /> Nowa kampania</Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Dodaj nową kampanię</DialogTitle>
-            </DialogHeader>
-            {renderFormContent()}
-          </DialogContent>
-        </Dialog>
-
-        <Dialog open={isEditOpen} onOpenChange={(open) => { setIsEditOpen(open); if(!open) resetForm(); }}>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Edytuj kampanię</DialogTitle>
-            </DialogHeader>
-            {renderFormContent()}
-          </DialogContent>
-        </Dialog>
+        <Button className="gap-2" onClick={() => setIsAddOpen(true)}>
+          <Plus className="w-4 h-4" /> Nowa kampania
+        </Button>
       </CardHeader>
+
+      {/* Add Dialog */}
+      <Dialog open={isAddOpen} onOpenChange={(open) => { setIsAddOpen(open); if (!open) setAddForm({ ...emptyForm }); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Dodaj nową kampanię</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleAddSubmit} className="space-y-4">
+            <CampaignFormFields form={addForm} setForm={setAddForm} />
+            <Button type="submit" className="w-full">Zapisz kampanię</Button>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Dialog */}
+      <Dialog open={isEditOpen} onOpenChange={(open) => { setIsEditOpen(open); if (!open) setEditingId(null); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edytuj kampanię</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleEditSubmit} className="space-y-4">
+            <CampaignFormFields form={editForm} setForm={setEditForm} />
+            <Button type="submit" className="w-full">Zapisz zmiany</Button>
+          </form>
+        </DialogContent>
+      </Dialog>
+
       <CardContent>
         <div className="flex flex-col md:flex-row gap-4 mb-6">
           <div className="relative flex-1 max-w-sm">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input 
-              placeholder="Szukaj kampanii..." 
-              className="pl-8" 
+            <Input
+              placeholder="Szukaj kampanii..."
+              className="pl-8"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -212,12 +232,12 @@ export function CampaignsTab() {
                 <tr key={c._id} className="hover:bg-slate-50">
                   <td className="px-4 py-3 font-medium">{c.name}</td>
                   <td className="px-4 py-3">
-                    <Badge variant={c.status === 'active' ? 'default' : 'secondary'}>{c.status}</Badge>
+                    <Badge variant={c.status === "active" ? "default" : "secondary"}>{c.status}</Badge>
                   </td>
                   <td className="px-4 py-3 text-muted-foreground">
                     {new Date(c.startDate).toLocaleDateString()} - {new Date(c.endDate).toLocaleDateString()}
                   </td>
-                  <td className="px-4 py-3">{c.budget ? `${c.budget} zł` : '-'}</td>
+                  <td className="px-4 py-3">{c.budget ? `${c.budget} zł` : "-"}</td>
                   <td className="px-4 py-3 text-right">
                     <div className="flex justify-end gap-1">
                       <Button variant="ghost" size="icon" onClick={() => handleEditClick(c)} title="Edytuj"><Edit className="w-4 h-4" /></Button>
