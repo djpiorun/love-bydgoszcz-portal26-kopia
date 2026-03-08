@@ -4,15 +4,21 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Check, X, Trash2, Eye } from "lucide-react";
+import { Check, X, Trash2, Eye, Edit } from "lucide-react";
 import { toast } from "sonner";
 import { useState } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 
 export default function AdminObituaries() {
   const obituaries = useQuery(api.obituaries.getAdminObituaries);
   const updateStatus = useMutation(api.obituaries.updateObituaryStatus);
   const deleteObituary = useMutation(api.obituaries.deleteObituary);
+  const updateObituary = useMutation(api.obituaries.updateObituary);
   const [activeTab, setActiveTab] = useState("all");
+  const [editingObituary, setEditingObituary] = useState<any>(null);
 
   if (obituaries === undefined) {
     return <div>Ładowanie...</div>;
@@ -40,6 +46,39 @@ export default function AdminObituaries() {
       } catch (error) {
         toast.error("Wystąpił błąd");
       }
+    }
+  };
+
+  const handleEditSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingObituary) return;
+    try {
+      await updateObituary({
+        id: editingObituary._id,
+        type: editingObituary.type,
+        firstName: editingObituary.firstName,
+        lastName: editingObituary.lastName,
+        image: editingObituary.image,
+        birthDate: editingObituary.birthDate,
+        deathDate: editingObituary.deathDate,
+        city: editingObituary.city,
+        profession: editingObituary.profession,
+        shortDescription: editingObituary.shortDescription,
+        title: editingObituary.title,
+        content: editingObituary.content,
+        funeralDate: editingObituary.funeralDate,
+        funeralTime: editingObituary.funeralTime,
+        funeralPlace: editingObituary.funeralPlace,
+        cemeteryPlace: editingObituary.cemeteryPlace,
+        submitterName: editingObituary.submitterName,
+        submitterEmail: editingObituary.submitterEmail,
+        submitterPhone: editingObituary.submitterPhone,
+        submitterRelation: editingObituary.submitterRelation,
+      });
+      toast.success("Wpis zaktualizowany");
+      setEditingObituary(null);
+    } catch (error) {
+      toast.error("Wystąpił błąd podczas aktualizacji");
     }
   };
 
@@ -105,8 +144,11 @@ export default function AdminObituaries() {
                           </Button>
                         </>
                       )}
-                      <Button size="icon" variant="outline" className="text-slate-600 hover:text-slate-900" onClick={() => window.open(`/nekrologi/${obituary.slug}`, '_blank')}>
+                      <Button size="icon" variant="outline" className="text-slate-600 hover:text-slate-900" onClick={() => window.open(`/nekrolog/${obituary.slug}`, '_blank')}>
                         <Eye className="w-4 h-4" />
+                      </Button>
+                      <Button size="icon" variant="outline" className="text-blue-600 hover:text-blue-700 hover:bg-blue-50" onClick={() => setEditingObituary(obituary)}>
+                        <Edit className="w-4 h-4" />
                       </Button>
                       <Button size="icon" variant="outline" className="text-red-600 hover:text-red-700 hover:bg-red-50" onClick={() => handleDelete(obituary._id)}>
                         <Trash2 className="w-4 h-4" />
@@ -126,6 +168,44 @@ export default function AdminObituaries() {
           </Table>
         </div>
       </Tabs>
+
+      <Dialog open={!!editingObituary} onOpenChange={(open) => !open && setEditingObituary(null)}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto bg-white">
+          <DialogHeader>
+            <DialogTitle>Edytuj wpis</DialogTitle>
+          </DialogHeader>
+          {editingObituary && (
+            <form onSubmit={handleEditSubmit} className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Imię</Label>
+                  <Input value={editingObituary.firstName} onChange={e => setEditingObituary({...editingObituary, firstName: e.target.value})} required />
+                </div>
+                <div className="space-y-2">
+                  <Label>Nazwisko</Label>
+                  <Input value={editingObituary.lastName} onChange={e => setEditingObituary({...editingObituary, lastName: e.target.value})} required />
+                </div>
+                <div className="space-y-2">
+                  <Label>Data urodzenia</Label>
+                  <Input type="date" value={editingObituary.birthDate || ''} onChange={e => setEditingObituary({...editingObituary, birthDate: e.target.value})} />
+                </div>
+                <div className="space-y-2">
+                  <Label>Data śmierci</Label>
+                  <Input type="date" value={editingObituary.deathDate || ''} onChange={e => setEditingObituary({...editingObituary, deathDate: e.target.value})} />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label>Treść</Label>
+                <Textarea value={editingObituary.content} onChange={e => setEditingObituary({...editingObituary, content: e.target.value})} rows={6} required />
+              </div>
+              <div className="flex justify-end gap-2 pt-4">
+                <Button type="button" variant="outline" onClick={() => setEditingObituary(null)}>Anuluj</Button>
+                <Button type="submit">Zapisz zmiany</Button>
+              </div>
+            </form>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

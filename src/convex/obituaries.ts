@@ -87,6 +87,35 @@ export const updateObituaryStatus = mutation({
   },
 });
 
+export const updateObituary = mutation({
+  args: {
+    id: v.id("obituaries"),
+    type: v.union(v.literal("nekrolog"), v.literal("wspomnienie"), v.literal("pozegnanie")),
+    firstName: v.string(),
+    lastName: v.string(),
+    image: v.optional(v.string()),
+    birthDate: v.optional(v.string()),
+    deathDate: v.optional(v.string()),
+    city: v.optional(v.string()),
+    profession: v.optional(v.string()),
+    shortDescription: v.optional(v.string()),
+    title: v.optional(v.string()),
+    content: v.string(),
+    funeralDate: v.optional(v.string()),
+    funeralTime: v.optional(v.string()),
+    funeralPlace: v.optional(v.string()),
+    cemeteryPlace: v.optional(v.string()),
+    submitterName: v.string(),
+    submitterEmail: v.string(),
+    submitterPhone: v.optional(v.string()),
+    submitterRelation: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const { id, ...rest } = args;
+    return await ctx.db.patch(id, rest);
+  },
+});
+
 export const deleteObituary = mutation({
   args: { id: v.id("obituaries") },
   handler: async (ctx, args) => {
