@@ -92,7 +92,7 @@ export function CampaignsTab() {
     return matchesSearch && matchesStatus;
   });
 
-  const FormContent = () => (
+  const renderFormContent = () => (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="space-y-2">
         <Label>Nazwa kampanii</Label>
@@ -157,7 +157,7 @@ export function CampaignsTab() {
             <DialogHeader>
               <DialogTitle>Dodaj nową kampanię</DialogTitle>
             </DialogHeader>
-            <FormContent />
+            {renderFormContent()}
           </DialogContent>
         </Dialog>
 
@@ -166,7 +166,7 @@ export function CampaignsTab() {
             <DialogHeader>
               <DialogTitle>Edytuj kampanię</DialogTitle>
             </DialogHeader>
-            <FormContent />
+            {renderFormContent()}
           </DialogContent>
         </Dialog>
       </CardHeader>
