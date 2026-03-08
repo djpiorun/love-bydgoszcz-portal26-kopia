@@ -109,6 +109,24 @@ export default function SidebarWidgets() {
               ))}
         </div>
       </div>
+
+      {/* Strefa Pamięci - Nekrologi */}
+      <button 
+        onClick={() => navigate('/nekrologi')} 
+        className="w-full group relative overflow-hidden rounded-2xl bg-slate-900 border border-slate-800 p-4 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1 flex items-center gap-4 mt-2"
+      >
+        <div className="absolute top-0 right-0 w-32 h-32 bg-slate-800 rounded-full blur-3xl -mr-10 -mt-10 transition-all group-hover:bg-slate-700"></div>
+        <div className="relative w-12 h-12 rounded-xl bg-slate-800 text-slate-300 flex items-center justify-center shadow-sm group-hover:scale-105 group-hover:text-white transition-all duration-300 shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6"><path d="M12 2v20"/><path d="M8 6h8"/><path d="M8 14h8"/></svg>
+        </div>
+        <div className="relative text-left flex-1">
+          <h3 className="font-bold text-white text-base">Strefa Pamięci</h3>
+          <p className="text-slate-400 text-xs font-medium mt-0.5">Nekrologi i wspomnienia</p>
+        </div>
+        <div className="relative w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center group-hover:bg-slate-700 transition-colors shrink-0">
+          <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-white group-hover:translate-x-0.5 transition-all" />
+        </div>
+      </button>
     </aside>
   );
 }

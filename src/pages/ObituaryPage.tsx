@@ -2,6 +2,7 @@ import { useParams, Link } from "react-router";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Calendar, MapPin, ArrowLeft } from "lucide-react";
+import SEO from "@/components/SEO";
 
 export default function ObituaryPage() {
   const { slug } = useParams();
@@ -17,6 +18,11 @@ export default function ObituaryPage() {
 
   return (
     <div className="min-h-screen bg-slate-50 pt-24 pb-12">
+      <SEO 
+        title={`${obituary.firstName} ${obituary.lastName} - ${obituary.type === 'nekrolog' ? 'Nekrolog' : obituary.type === 'wspomnienie' ? 'Wspomnienie' : 'Pożegnanie'} | Love Bydgoszcz`}
+        description={obituary.shortDescription || obituary.content.substring(0, 150) + '...'}
+        image={obituary.image}
+      />
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <Link to="/nekrologi" className="inline-flex items-center text-sm text-slate-500 hover:text-slate-900 mb-8 transition-colors">
           <ArrowLeft className="w-4 h-4 mr-2" />

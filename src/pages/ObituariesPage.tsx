@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import ObituaryForm from "@/components/obituaries/ObituaryForm";
+import SEO from "@/components/SEO";
 
 export default function ObituariesPage() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -20,12 +21,16 @@ export default function ObituariesPage() {
 
   return (
     <div className="min-h-screen bg-slate-50 pt-24 pb-12">
+      <SEO 
+        title="Strefa Pamięci - Nekrologi i Wspomnienia | Love Bydgoszcz"
+        description="Miejsce poświęcone osobom, których nie ma już z nami. Publikujemy nekrologi, wspomnienia oraz pożegnania mieszkańców Bydgoszczy."
+      />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-12">
           <h1 className="text-4xl font-serif text-slate-900 mb-4">Strefa Pamięci</h1>
           <p className="text-lg text-slate-600 leading-relaxed">
-            „Strefa Pamięci to miejsce poświęcone osobom, których nie ma już z nami. Publikujemy nekrologi, wspomnienia oraz pożegnania, aby zachować pamięć o ich życiu i historii bydgoszczan.”
+            „Strefa Pamięci to miejsce poświęcone osobom, których nie ma już z nami. Publikujemy nekrologi, wspomnienia oraz pożegnania, aby zachować pamięć o ich życiu i historii bydgoszczan."
           </p>
           <div className="mt-8">
             <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
