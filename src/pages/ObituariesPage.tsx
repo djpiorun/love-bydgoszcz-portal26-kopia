@@ -8,6 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import ObituaryForm from "@/components/obituaries/ObituaryForm";
 import SEO from "@/components/SEO";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 
 export default function ObituariesPage() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -20,38 +22,53 @@ export default function ObituariesPage() {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 pt-24 pb-12">
+    <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
       <SEO 
         title="Strefa Pamięci - Nekrologi i Wspomnienia | Love Bydgoszcz"
         description="Miejsce poświęcone osobom, których nie ma już z nami. Publikujemy nekrologi, wspomnienia oraz pożegnania mieszkańców Bydgoszczy."
       />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="text-center max-w-3xl mx-auto mb-12">
-          <h1 className="text-4xl font-serif text-slate-900 mb-4">Strefa Pamięci</h1>
-          <p className="text-lg text-slate-600 leading-relaxed">
-            „Strefa Pamięci to miejsce poświęcone osobom, których nie ma już z nami. Publikujemy nekrologi, wspomnienia oraz pożegnania, aby zachować pamięć o ich życiu i historii bydgoszczan."
-          </p>
-          <div className="mt-8">
-            <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
-              <DialogTrigger asChild>
-                <Button className="bg-slate-900 hover:bg-slate-800 text-white rounded-full px-8">
-                  <Plus className="w-4 h-4 mr-2" />
-                  Dodaj wpis
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-                <DialogHeader>
-                  <DialogTitle>Dodaj wpis do Strefy Pamięci</DialogTitle>
-                </DialogHeader>
-                <ObituaryForm onSuccess={() => setIsFormOpen(false)} />
-              </DialogContent>
-            </Dialog>
+      <Navbar />
+      
+      <main className="flex-1 pt-24 pb-16">
+        {/* Hero Section */}
+        <div className="relative bg-slate-900 text-white py-20 mb-12 overflow-hidden">
+          <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1501159599894-15598227fe06?q=80&w=2000&auto=format&fit=crop')] opacity-20 bg-cover bg-center mix-blend-luminosity"></div>
+          <div className="absolute inset-0 bg-gradient-to-b from-slate-900/50 via-slate-900/80 to-slate-900"></div>
+          
+          <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 mb-6">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-8 h-8 text-slate-300"><path d="M12 2v20"/><path d="M8 6h8"/><path d="M8 14h8"/></svg>
+            </div>
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-serif mb-6 tracking-wide">Strefa Pamięci</h1>
+            <p className="text-lg md:text-xl text-slate-300 leading-relaxed max-w-2xl mx-auto font-light italic">
+              „Nie umiera ten, kto trwa w pamięci żywych.”
+            </p>
+            <p className="text-slate-400 mt-4 max-w-2xl mx-auto">
+              Miejsce poświęcone osobom, których nie ma już z nami. Publikujemy nekrologi, wspomnienia oraz pożegnania, aby zachować pamięć o ich życiu i historii bydgoszczan.
+            </p>
+            
+            <div className="mt-10">
+              <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
+                <DialogTrigger asChild>
+                  <Button className="bg-white text-slate-900 hover:bg-slate-100 rounded-full px-8 py-6 text-base font-medium shadow-xl transition-all hover:scale-105">
+                    <Plus className="w-5 h-5 mr-2" />
+                    Dodaj wpis do Strefy Pamięci
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+                  <DialogHeader>
+                    <DialogTitle className="font-serif text-2xl">Dodaj wpis do Strefy Pamięci</DialogTitle>
+                  </DialogHeader>
+                  <ObituaryForm onSuccess={() => setIsFormOpen(false)} />
+                </DialogContent>
+              </Dialog>
+            </div>
           </div>
         </div>
 
-        {/* Filters & Search */}
-        <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 mb-8 flex flex-col sm:flex-row gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          {/* Filters & Search */}
+          <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 mb-10 flex flex-col sm:flex-row gap-4 max-w-3xl mx-auto relative -mt-20 z-10">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
             <Input
@@ -109,14 +126,17 @@ export default function ObituariesPage() {
           ))}
         </div>
 
-        {status === "CanLoadMore" && (
-          <div className="mt-12 text-center">
-            <Button onClick={() => loadMore(12)} variant="outline" className="rounded-full px-8">
-              Załaduj więcej
-            </Button>
-          </div>
-        )}
-      </div>
+          {status === "CanLoadMore" && (
+            <div className="mt-16 text-center">
+              <Button onClick={() => loadMore(12)} variant="outline" className="rounded-full px-10 py-6 font-medium border-slate-300 text-slate-700 hover:bg-slate-50">
+                Załaduj więcej wpisów
+              </Button>
+            </div>
+          )}
+        </div>
+      </main>
+      
+      <Footer />
     </div>
   );
 }

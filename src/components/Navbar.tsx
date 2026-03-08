@@ -8,7 +8,6 @@ const navLinks = [
   { name: "Wiadomości", path: "/kategoria/wiadomosci" },
   { name: "Wydarzenia", path: "/wydarzenia" },
   { name: "Bydgoszczanie", path: "/bydgoszczanie" },
-  { name: "Nekrologi", path: "/nekrologi" },
   { name: "Pogoda", path: "/pogoda" },
 ];
 

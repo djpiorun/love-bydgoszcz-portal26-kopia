@@ -3,6 +3,8 @@ import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Calendar, MapPin, ArrowLeft } from "lucide-react";
 import SEO from "@/components/SEO";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 
 export default function ObituaryPage() {
   const { slug } = useParams();
@@ -17,19 +19,22 @@ export default function ObituaryPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 pt-24 pb-12">
+    <div className="min-h-screen bg-slate-50 flex flex-col">
       <SEO 
         title={`${obituary.firstName} ${obituary.lastName} - ${obituary.type === 'nekrolog' ? 'Nekrolog' : obituary.type === 'wspomnienie' ? 'Wspomnienie' : 'Pożegnanie'} | Love Bydgoszcz`}
         description={obituary.shortDescription || obituary.content.substring(0, 150) + '...'}
         image={obituary.image}
       />
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <Link to="/nekrologi" className="inline-flex items-center text-sm text-slate-500 hover:text-slate-900 mb-8 transition-colors">
-          <ArrowLeft className="w-4 h-4 mr-2" />
-          Powrót do Strefy Pamięci
-        </Link>
+      <Navbar />
+      
+      <main className="flex-1 pt-24 pb-16">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <Link to="/nekrologi" className="inline-flex items-center text-sm font-medium text-slate-500 hover:text-slate-900 mb-8 transition-colors bg-white px-4 py-2 rounded-full shadow-sm border border-slate-200">
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Powrót do Strefy Pamięci
+          </Link>
 
-        <div className="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+          <div className="bg-white rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-200 overflow-hidden">
           {/* Header */}
           <div className="relative h-64 sm:h-80 bg-slate-900 flex items-center justify-center overflow-hidden">
             {obituary.image ? (
@@ -104,6 +109,9 @@ export default function ObituaryPage() {
           </div>
         </div>
       </div>
+      </main>
+      
+      <Footer />
     </div>
   );
 }
