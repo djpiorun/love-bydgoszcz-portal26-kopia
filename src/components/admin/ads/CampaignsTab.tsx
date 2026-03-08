@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Search, Plus, Trash2, Edit, Filter } from "lucide-react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
+import { Id } from "@/convex/_generated/dataModel";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -20,7 +21,7 @@ export function CampaignsTab() {
   
   const [isOpen, setIsOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
-  const [editingId, setEditingId] = useState<any>(null);
+  const [editingId, setEditingId] = useState<Id<"ad_campaigns"> | null>(null);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -31,7 +32,7 @@ export function CampaignsTab() {
     startDate: "",
     endDate: "",
     budget: "",
-    status: "planned" as any
+    status: "planned" as "planned" | "active" | "paused" | "finished"
   });
 
   const resetForm = () => {
@@ -40,7 +41,7 @@ export function CampaignsTab() {
   };
 
   const handleEditClick = (campaign: any) => {
-    setEditingId(campaign._id);
+    setEditingId(campaign._id as Id<"ad_campaigns">);
     setFormData({
       name: campaign.name,
       partnerId: campaign.partnerId || "none",
@@ -79,14 +80,14 @@ export function CampaignsTab() {
     }
   };
 
-  const handleDelete = async (id: any) => {
+  const handleDelete = async (id: Id<"ad_campaigns">) => {
     if (confirm("Czy na pewno chcesz usunąć tę kampanię?")) {
       await deleteCampaign({ id });
       toast.success("Kampania usunięta");
     }
   };
 
-  const filteredCampaigns = campaigns.filter((c: any) => {
+  const filteredCampaigns = campaigns.filter((c) => {
     const matchesSearch = c.name.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = statusFilter === "all" || c.status === statusFilter;
     return matchesSearch && matchesStatus;
@@ -127,7 +128,7 @@ export function CampaignsTab() {
         </div>
         <div className="space-y-2">
           <Label>Status</Label>
-          <Select value={formData.status} onValueChange={v => setFormData({...formData, status: v})}>
+          <Select value={formData.status} onValueChange={v => setFormData({...formData, status: v as any})}>
             <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="planned">Zaplanowana</SelectItem>
@@ -207,7 +208,7 @@ export function CampaignsTab() {
               </tr>
             </thead>
             <tbody className="divide-y">
-              {filteredCampaigns.length > 0 ? filteredCampaigns.map((c: any) => (
+              {filteredCampaigns.length > 0 ? filteredCampaigns.map((c) => (
                 <tr key={c._id} className="hover:bg-slate-50">
                   <td className="px-4 py-3 font-medium">{c.name}</td>
                   <td className="px-4 py-3">
@@ -220,7 +221,7 @@ export function CampaignsTab() {
                   <td className="px-4 py-3 text-right">
                     <div className="flex justify-end gap-1">
                       <Button variant="ghost" size="icon" onClick={() => handleEditClick(c)} title="Edytuj"><Edit className="w-4 h-4" /></Button>
-                      <Button variant="ghost" size="icon" onClick={() => handleDelete(c._id)} title="Usuń"><Trash2 className="w-4 h-4 text-red-500" /></Button>
+                      <Button variant="ghost" size="icon" onClick={() => handleDelete(c._id as Id<"ad_campaigns">)} title="Usuń"><Trash2 className="w-4 h-4 text-red-500" /></Button>
                     </div>
                   </td>
                 </tr>

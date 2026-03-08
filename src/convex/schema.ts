@@ -196,7 +196,7 @@ const schema = defineSchema(
       type: v.string(),
       content: v.optional(v.string()),
       targetUrl: v.optional(v.string()),
-      campaignId: v.optional(v.string()),
+      campaignId: v.optional(v.id("ad_campaigns")),
       placements: v.optional(v.array(v.string())),
       views: v.optional(v.number()),
       clicks: v.optional(v.number()),

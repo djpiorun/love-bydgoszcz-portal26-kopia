@@ -8,7 +8,7 @@ export function ReservationsTab() {
   
   const upcoming = campaigns
     .filter(c => c.status === "planned" || c.status === "active")
-    .sort((a, b) => a.startDate - b.startDate);
+    .sort((a, b) => (a.startDate ?? 0) - (b.startDate ?? 0));
 
   return (
     <Card>
@@ -18,12 +18,12 @@ export function ReservationsTab() {
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
-          {upcoming.length > 0 ? upcoming.map((c: any) => (
+          {upcoming.length > 0 ? upcoming.map((c) => (
             <div key={c._id} className="flex items-center justify-between p-4 border rounded-lg bg-slate-50">
               <div>
                 <h4 className="font-medium">{c.name}</h4>
                 <p className="text-sm text-muted-foreground">
-                  {new Date(c.startDate).toLocaleDateString()} - {new Date(c.endDate).toLocaleDateString()}
+                  {c.startDate ? new Date(c.startDate).toLocaleDateString() : "—"} - {c.endDate ? new Date(c.endDate).toLocaleDateString() : "—"}
                 </p>
               </div>
               <Badge variant={c.status === 'active' ? 'default' : 'secondary'}>

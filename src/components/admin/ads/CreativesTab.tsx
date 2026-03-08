@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
+import { Id } from "@/convex/_generated/dataModel";
 
 export function CreativesTab() {
   const creatives = useQuery(api.ads.getCreatives) || [];
@@ -33,7 +34,9 @@ export function CreativesTab() {
         name: formData.name,
         type: formData.type,
         targetUrl: formData.targetUrl,
-        campaignId: formData.campaignId || undefined,
+        campaignId: (formData.campaignId && formData.campaignId !== "none")
+          ? formData.campaignId as Id<"ad_campaigns">
+          : undefined,
         isActive: formData.isActive
       });
       toast.success("Reklama dodana pomyślnie");

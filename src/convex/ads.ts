@@ -3,7 +3,7 @@ import { v } from "convex/values";
 
 export const getCampaigns = query({
   handler: async (ctx) => {
-    return await ctx.db.query("ad_campaigns").order("desc").collect();
+    return await ctx.db.query("ad_campaigns").order("desc").take(100);
   },
 });
 
@@ -46,7 +46,7 @@ export const deleteCampaign = mutation({
 
 export const getCreatives = query({
   handler: async (ctx) => {
-    return await ctx.db.query("ad_creatives").order("desc").collect();
+    return await ctx.db.query("ad_creatives").order("desc").take(100);
   },
 });
 
@@ -56,7 +56,7 @@ export const createCreative = mutation({
     type: v.string(),
     content: v.optional(v.string()),
     targetUrl: v.optional(v.string()),
-    campaignId: v.optional(v.string()),
+    campaignId: v.optional(v.id("ad_campaigns")),
     placements: v.optional(v.array(v.string())),
     isActive: v.boolean(),
   },
@@ -72,7 +72,7 @@ export const updateCreative = mutation({
     type: v.optional(v.string()),
     content: v.optional(v.string()),
     targetUrl: v.optional(v.string()),
-    campaignId: v.optional(v.string()),
+    campaignId: v.optional(v.id("ad_campaigns")),
     placements: v.optional(v.array(v.string())),
     isActive: v.optional(v.boolean()),
   },
@@ -91,7 +91,7 @@ export const deleteCreative = mutation({
 
 export const getPartners = query({
   handler: async (ctx) => {
-    return await ctx.db.query("ad_partners").order("desc").collect();
+    return await ctx.db.query("ad_partners").order("desc").take(100);
   },
 });
 
@@ -146,7 +146,7 @@ export const deletePartner = mutation({
 
 export const getInquiries = query({
   handler: async (ctx) => {
-    return await ctx.db.query("ad_inquiries").order("desc").collect();
+    return await ctx.db.query("ad_inquiries").order("desc").take(100);
   },
 });
 
@@ -162,7 +162,7 @@ export const updateInquiryStatus = mutation({
 
 export const getPlacements = query({
   handler: async (ctx) => {
-    return await ctx.db.query("ad_placements").order("desc").collect();
+    return await ctx.db.query("ad_placements").order("desc").take(100);
   },
 });
 
@@ -201,9 +201,9 @@ export const deletePlacement = mutation({
 
 export const getDashboardStats = query({
   handler: async (ctx) => {
-    const campaigns = await ctx.db.query("ad_campaigns").collect();
-    const creatives = await ctx.db.query("ad_creatives").collect();
-    const partners = await ctx.db.query("ad_partners").collect();
+    const campaigns = await ctx.db.query("ad_campaigns").take(100);
+    const creatives = await ctx.db.query("ad_creatives").take(100);
+    const partners = await ctx.db.query("ad_partners").take(100);
     
     const activeCampaigns = campaigns.filter(c => c.status === "active").length;
     const totalViews = creatives.reduce((sum, c) => sum + (c.views || 0), 0);
@@ -401,7 +401,7 @@ export const saveGraphic = mutation({
 
 export const getGraphics = query({
   handler: async (ctx) => {
-    return await ctx.db.query("ad_graphics").order("desc").collect();
+    return await ctx.db.query("ad_graphics").order("desc").take(100);
   },
 });
 
@@ -445,7 +445,7 @@ export const updateSettings = mutation({
 
 export const getPricing = query({
   handler: async (ctx) => {
-    return await ctx.db.query("ad_pricing").order("desc").collect();
+    return await ctx.db.query("ad_pricing").order("desc").take(100);
   },
 });
 
