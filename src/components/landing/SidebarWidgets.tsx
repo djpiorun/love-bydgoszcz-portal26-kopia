@@ -112,17 +112,23 @@ export default function SidebarWidgets() {
       </div>
 
       {/* Strefa Pamięci Button */}
-      <Link to="/nekrolog" className="block group">
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 p-4 shadow-lg transition-all duration-500 hover:shadow-xl hover:scale-[1.02] border border-slate-700/50">
-          <div className="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-white/5 rounded-full blur-2xl group-hover:bg-white/10 transition-all duration-500"></div>
-          <div className="relative z-10 flex items-center gap-4">
-            <div className="flex-shrink-0 w-10 h-10 rounded-full bg-slate-800/80 border border-slate-600/50 flex items-center justify-center shadow-inner group-hover:border-slate-500 transition-colors">
-              <Flame className="w-5 h-5 text-amber-500/80 group-hover:text-amber-400 group-hover:animate-pulse" />
+      <Link to="/nekrolog" className="block group mt-2">
+        <div className="relative overflow-hidden rounded-xl bg-gradient-to-r from-zinc-900 to-black p-3 shadow-md transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5 border border-zinc-800/80 flex items-center justify-between">
+          <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1501159599894-15598227fe06?q=80&w=500&auto=format&fit=crop')] opacity-10 bg-cover bg-center mix-blend-luminosity pointer-events-none group-hover:opacity-20 transition-opacity duration-500"></div>
+          
+          <div className="relative z-10 flex items-center gap-3">
+            <div className="relative flex-shrink-0 w-8 h-8 rounded-full bg-zinc-800/80 border border-zinc-700/50 flex items-center justify-center shadow-inner">
+              <div className="absolute -top-1 w-1 h-2 bg-amber-500/20 rounded-full blur-sm animate-pulse"></div>
+              <Flame className="w-4 h-4 text-amber-500/90 group-hover:text-amber-400 group-hover:animate-pulse drop-shadow-[0_0_8px_rgba(245,158,11,0.5)]" />
             </div>
-            <div>
-              <h3 className="text-slate-200 font-serif text-lg font-medium group-hover:text-white transition-colors">Strefa Pamięci</h3>
-              <p className="text-slate-400 text-xs mt-0.5">Nekrologi i pożegnania</p>
+            <div className="flex flex-col">
+              <h3 className="text-zinc-200 font-serif text-sm font-medium tracking-wide group-hover:text-white transition-colors">Strefa Pamięci</h3>
+              <p className="text-zinc-500 text-[10px] uppercase tracking-wider mt-0.5">Nekrologi i pożegnania</p>
             </div>
+          </div>
+          
+          <div className="relative z-10 w-6 h-6 rounded-full bg-zinc-800/50 flex items-center justify-center group-hover:bg-zinc-700 transition-colors">
+            <ChevronRight className="w-3 h-3 text-zinc-400 group-hover:text-zinc-200 group-hover:translate-x-0.5 transition-all" />
           </div>
         </div>
       </Link>
