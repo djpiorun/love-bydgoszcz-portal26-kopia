@@ -134,14 +134,16 @@ const schema = defineSchema(
       route_short_name: v.string(),
       route_long_name: v.string(),
       route_type: v.string(),
-    }).index("by_route_id", ["route_id"]),
+      last_seen: v.optional(v.number()),
+    }).index("by_route_id", ["route_id"]).index("by_last_seen", ["last_seen"]),
 
     gtfs_stops: defineTable({
       stop_id: v.string(),
       stop_name: v.string(),
       stop_lat: v.string(),
       stop_lon: v.string(),
-    }).index("by_stop_id", ["stop_id"]),
+      last_seen: v.optional(v.number()),
+    }).index("by_stop_id", ["stop_id"]).index("by_last_seen", ["last_seen"]),
 
     gtfs_route_details: defineTable({
       route_id: v.string(),
@@ -152,8 +154,9 @@ const schema = defineSchema(
           stop_id: v.string(),
           stop_name: v.string(),
         }))
-      }))
-    }).index("by_route_id", ["route_id"]),
+      })),
+      last_seen: v.optional(v.number()),
+    }).index("by_route_id", ["route_id"]).index("by_last_seen", ["last_seen"]),
 
     gtfs_stop_departures: defineTable({
       stop_id: v.string(),
@@ -165,13 +168,15 @@ const schema = defineSchema(
         departure_time: v.string(),
         trip_headsign: v.string(),
         direction_id: v.string(),
-      }))
-    }).index("by_stop_id", ["stop_id"]),
+      })),
+      last_seen: v.optional(v.number()),
+    }).index("by_stop_id", ["stop_id"]).index("by_last_seen", ["last_seen"]),
 
     gtfs_calendar: defineTable({
       date: v.string(),
       active_services: v.array(v.string()),
-    }).index("by_date", ["date"]),
+      last_seen: v.optional(v.number()),
+    }).index("by_date", ["date"]).index("by_last_seen", ["last_seen"]),
 
     gtfs_metadata: defineTable({
       last_update: v.string(),

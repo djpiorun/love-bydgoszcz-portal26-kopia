@@ -122,7 +122,7 @@ export const updateGtfsData = action({
       active_services: Array.from(services),
     }));
 
-    console.log("Clearing old data and inserting new data...");
+    console.log("Syncing data with diff approach...");
     
     const chunkArray = (arr: any[], size: number) => {
       const chunks = [];
@@ -132,29 +132,32 @@ export const updateGtfsData = action({
       return chunks;
     };
 
-    const tables = ["gtfs_routes", "gtfs_stops", "gtfs_route_details", "gtfs_stop_departures", "gtfs_calendar"];
-    for (const table of tables) {
+    const syncTime = Date.now();
+
+    const syncTable = async (
+      tableName: string, 
+      newData: any[], 
+      upsertMutation: any,
+      argName: string,
+      chunkSize: number
+    ) => {
+      console.log(`Upserting ${newData.length} records to ${tableName}...`);
+      for (const chunk of chunkArray(newData, chunkSize)) {
+        await ctx.runMutation(upsertMutation, { [argName]: chunk, syncTime });
+      }
+
+      console.log(`Deleting stale records from ${tableName}...`);
       let hasMore = true;
       while (hasMore) {
-        hasMore = await ctx.runMutation(internal.gtfs.clearGtfsData, { table });
+        hasMore = await ctx.runMutation(internal.gtfs.deleteStale, { table: tableName, syncTime });
       }
-    }
+    };
 
-    for (const chunk of chunkArray(routes, 200)) {
-      await ctx.runMutation(internal.gtfs.insertRoutes, { routes: chunk });
-    }
-    for (const chunk of chunkArray(stops, 200)) {
-      await ctx.runMutation(internal.gtfs.insertStops, { stops: chunk });
-    }
-    for (const chunk of chunkArray(routeDetails, 50)) {
-      await ctx.runMutation(internal.gtfs.insertRouteDetails, { routeDetails: chunk });
-    }
-    for (const chunk of chunkArray(stopDepartures, 20)) {
-      await ctx.runMutation(internal.gtfs.insertStopDepartures, { stopDepartures: chunk });
-    }
-    for (const chunk of chunkArray(calendar, 200)) {
-      await ctx.runMutation(internal.gtfs.insertCalendar, { calendar: chunk });
-    }
+    await syncTable("gtfs_routes", routes, internal.gtfs.upsertRoutes, "routes", 100);
+    await syncTable("gtfs_stops", stops, internal.gtfs.upsertStops, "stops", 100);
+    await syncTable("gtfs_route_details", routeDetails, internal.gtfs.upsertRouteDetails, "routeDetails", 20);
+    await syncTable("gtfs_stop_departures", stopDepartures, internal.gtfs.upsertStopDepartures, "stopDepartures", 10);
+    await syncTable("gtfs_calendar", calendar, internal.gtfs.upsertCalendar, "calendar", 100);
 
     await ctx.runMutation(internal.gtfs.updateMetadata, { last_update: new Date().toISOString() });
     console.log("GTFS update complete!");

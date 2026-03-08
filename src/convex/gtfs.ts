@@ -1,49 +1,93 @@
 import { internalMutation, query } from "./_generated/server";
 import { v } from "convex/values";
 
-export const clearGtfsData = internalMutation({
-  args: { table: v.string() },
+export const deleteStale = internalMutation({
+  args: { table: v.string(), syncTime: v.number() },
   handler: async (ctx, args) => {
-    const docs = await ctx.db.query(args.table as any).take(250);
-    for (const doc of docs) {
+    let staleDocs = await ctx.db.query(args.table as any)
+      .withIndex("by_last_seen", q => q.lt("last_seen", args.syncTime))
+      .take(50);
+    
+    if (staleDocs.length === 0) {
+      staleDocs = await ctx.db.query(args.table as any)
+        .filter(q => q.eq(q.field("last_seen"), undefined))
+        .take(50);
+    }
+    
+    for (const doc of staleDocs) {
       await ctx.db.delete(doc._id);
     }
-    return docs.length === 250;
+    return staleDocs.length === 50;
   }
 });
 
-export const insertRoutes = internalMutation({
-  args: { routes: v.array(v.any()) },
+export const upsertRoutes = internalMutation({
+  args: { routes: v.array(v.any()), syncTime: v.number() },
   handler: async (ctx, args) => {
-    for (const r of args.routes) await ctx.db.insert("gtfs_routes", r);
+    for (const r of args.routes) {
+      const existing = await ctx.db.query("gtfs_routes").withIndex("by_route_id", q => q.eq("route_id", r.route_id)).first();
+      if (existing) {
+        await ctx.db.replace(existing._id, { ...r, last_seen: args.syncTime });
+      } else {
+        await ctx.db.insert("gtfs_routes", { ...r, last_seen: args.syncTime });
+      }
+    }
   }
 });
 
-export const insertStops = internalMutation({
-  args: { stops: v.array(v.any()) },
+export const upsertStops = internalMutation({
+  args: { stops: v.array(v.any()), syncTime: v.number() },
   handler: async (ctx, args) => {
-    for (const s of args.stops) await ctx.db.insert("gtfs_stops", s);
+    for (const s of args.stops) {
+      const existing = await ctx.db.query("gtfs_stops").withIndex("by_stop_id", q => q.eq("stop_id", s.stop_id)).first();
+      if (existing) {
+        await ctx.db.replace(existing._id, { ...s, last_seen: args.syncTime });
+      } else {
+        await ctx.db.insert("gtfs_stops", { ...s, last_seen: args.syncTime });
+      }
+    }
   }
 });
 
-export const insertRouteDetails = internalMutation({
-  args: { routeDetails: v.array(v.any()) },
+export const upsertRouteDetails = internalMutation({
+  args: { routeDetails: v.array(v.any()), syncTime: v.number() },
   handler: async (ctx, args) => {
-    for (const rd of args.routeDetails) await ctx.db.insert("gtfs_route_details", rd);
+    for (const rd of args.routeDetails) {
+      const existing = await ctx.db.query("gtfs_route_details").withIndex("by_route_id", q => q.eq("route_id", rd.route_id)).first();
+      if (existing) {
+        await ctx.db.replace(existing._id, { ...rd, last_seen: args.syncTime });
+      } else {
+        await ctx.db.insert("gtfs_route_details", { ...rd, last_seen: args.syncTime });
+      }
+    }
   }
 });
 
-export const insertStopDepartures = internalMutation({
-  args: { stopDepartures: v.array(v.any()) },
+export const upsertStopDepartures = internalMutation({
+  args: { stopDepartures: v.array(v.any()), syncTime: v.number() },
   handler: async (ctx, args) => {
-    for (const sd of args.stopDepartures) await ctx.db.insert("gtfs_stop_departures", sd);
+    for (const sd of args.stopDepartures) {
+      const existing = await ctx.db.query("gtfs_stop_departures").withIndex("by_stop_id", q => q.eq("stop_id", sd.stop_id)).first();
+      if (existing) {
+        await ctx.db.replace(existing._id, { ...sd, last_seen: args.syncTime });
+      } else {
+        await ctx.db.insert("gtfs_stop_departures", { ...sd, last_seen: args.syncTime });
+      }
+    }
   }
 });
 
-export const insertCalendar = internalMutation({
-  args: { calendar: v.array(v.any()) },
+export const upsertCalendar = internalMutation({
+  args: { calendar: v.array(v.any()), syncTime: v.number() },
   handler: async (ctx, args) => {
-    for (const c of args.calendar) await ctx.db.insert("gtfs_calendar", c);
+    for (const c of args.calendar) {
+      const existing = await ctx.db.query("gtfs_calendar").withIndex("by_date", q => q.eq("date", c.date)).first();
+      if (existing) {
+        await ctx.db.replace(existing._id, { ...c, last_seen: args.syncTime });
+      } else {
+        await ctx.db.insert("gtfs_calendar", { ...c, last_seen: args.syncTime });
+      }
+    }
   }
 });
 
