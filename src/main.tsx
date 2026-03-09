@@ -36,6 +36,7 @@ import RoutePage from "./pages/RoutePage";
 import StopPage from "./pages/StopPage";
 import ObituariesPage from "./pages/ObituariesPage.tsx";
 import ObituaryPage from "./pages/ObituaryPage.tsx";
+import AuthorsListPage from "./pages/AuthorsListPage.tsx";
 
 // Simple loading fallback for route transitions
 function RouteLoading() {
@@ -91,8 +92,10 @@ createRoot(document.getElementById("root")!).render(
               <Route path="/rozklad-jazdy" element={<TimetablePage />} />
               <Route path="/rozklad-jazdy/linia/:routeId" element={<RoutePage />} />
               <Route path="/rozklad-jazdy/przystanek/:stopId" element={<StopPage />} />
-        <Route path="/nekrolog" element={<ObituariesPage />} />
-        <Route path="/nekrolog/:slug" element={<ObituaryPage />} />
+              <Route path="/nekrolog" element={<ObituariesPage />} />
+              <Route path="/nekrolog/:slug" element={<ObituaryPage />} />
+              <Route path="/autor" element={<AuthorsListPage />} />
+              <Route path="/autor/:name" element={<AuthorPage />} />
               <Route path="/:slug" element={<DynamicRoute />} />
               <Route path="/panel" element={<AdminLayout />}>
                 <Route index element={<AdminDashboard />} />

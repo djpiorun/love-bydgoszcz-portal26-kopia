@@ -23,6 +23,5 @@ export default function DynamicRoute() {
     return <ArticlePage />;
   }
 
-  // W przeciwnym razie zakładamy, że to strona autora
-  return <AuthorPage />;
+  return null;
 }

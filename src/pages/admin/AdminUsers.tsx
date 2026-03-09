@@ -43,6 +43,18 @@ export default function AdminUsers() {
         name: editingUser.name,
         email: editingUser.email,
         role: editingUser.role,
+        image: editingUser.image,
+        subtitle: editingUser.subtitle,
+        status: editingUser.status,
+        description: editingUser.description,
+        contactEmail: editingUser.contactEmail,
+        contactPhone: editingUser.contactPhone,
+        facebookUrl: editingUser.facebookUrl,
+        instagramUrl: editingUser.instagramUrl,
+        twitterUrl: editingUser.twitterUrl,
+        websiteUrl: editingUser.websiteUrl,
+        coverImage: editingUser.coverImage,
+        isLoveBydgoszczTeam: editingUser.isLoveBydgoszczTeam,
       });
       toast.success("Dane użytkownika zaktualizowane");
       setEditingUser(null);
@@ -177,63 +189,116 @@ export default function AdminUsers() {
       {/* Edit User Modal */}
       {editingUser && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl shadow-xl w-full max-w-md overflow-hidden">
-            <div className="p-6 border-b border-slate-100 flex items-center justify-between">
+          <div className="bg-white rounded-3xl shadow-xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+            <div className="p-6 border-b border-slate-100 flex items-center justify-between shrink-0">
               <h3 className="text-xl font-bold text-slate-900">Edytuj użytkownika</h3>
               <button onClick={() => setEditingUser(null)} className="p-2 hover:bg-slate-100 rounded-full transition-colors">
                 <X className="w-5 h-5 text-slate-500" />
               </button>
             </div>
-            <form onSubmit={handleSaveEdit} className="p-6 space-y-4">
-              <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-1">Nazwa użytkownika</label>
-                <input
-                  type="text"
-                  value={editingUser.name || ""}
-                  onChange={(e) => setEditingUser({...editingUser, name: e.target.value})}
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
-                  placeholder="Wpisz nazwę"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-1">Adres email</label>
-                <input
-                  type="email"
-                  value={editingUser.email || ""}
-                  onChange={(e) => setEditingUser({...editingUser, email: e.target.value})}
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
-                  placeholder="Wpisz email"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-1">Rola</label>
-                <select
-                  value={editingUser.role || "user"}
-                  onChange={(e) => setEditingUser({...editingUser, role: e.target.value})}
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all bg-white"
-                >
-                  <option value="user">Użytkownik</option>
-                  <option value="member">Członek</option>
-                  <option value="admin">Administrator</option>
-                </select>
-              </div>
-              <div className="pt-4 flex gap-3">
-                <button
-                  type="button"
-                  onClick={() => setEditingUser(null)}
-                  className="flex-1 px-4 py-2.5 rounded-xl font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors"
-                >
-                  Anuluj
-                </button>
-                <button
-                  type="submit"
-                  className="flex-1 px-4 py-2.5 rounded-xl font-bold text-white bg-primary hover:bg-primary/90 transition-colors flex items-center justify-center gap-2"
-                >
-                  <Save className="w-4 h-4" />
-                  Zapisz
-                </button>
-              </div>
-            </form>
+            <div className="overflow-y-auto p-6">
+              <form id="edit-user-form" onSubmit={handleSaveEdit} className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {/* Podstawowe dane */}
+                  <div className="space-y-4">
+                    <h4 className="font-bold text-slate-900 border-b pb-2">Podstawowe dane</h4>
+                    <div>
+                      <label className="block text-sm font-semibold text-slate-700 mb-1">Nazwa użytkownika</label>
+                      <input type="text" value={editingUser.name || ""} onChange={(e) => setEditingUser({...editingUser, name: e.target.value})} className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all" placeholder="Wpisz nazwę" />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-slate-700 mb-1">Adres email</label>
+                      <input type="email" value={editingUser.email || ""} onChange={(e) => setEditingUser({...editingUser, email: e.target.value})} className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all" placeholder="Wpisz email" />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-slate-700 mb-1">Rola</label>
+                      <select value={editingUser.role || "user"} onChange={(e) => setEditingUser({...editingUser, role: e.target.value})} className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all bg-white">
+                        <option value="user">Użytkownik</option>
+                        <option value="member">Członek</option>
+                        <option value="admin">Administrator</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-slate-700 mb-1">URL Avatara</label>
+                      <input type="text" value={editingUser.image || ""} onChange={(e) => setEditingUser({...editingUser, image: e.target.value})} className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all" placeholder="https://..." />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-slate-700 mb-1">URL Zdjęcia w tle (Cover)</label>
+                      <input type="text" value={editingUser.coverImage || ""} onChange={(e) => setEditingUser({...editingUser, coverImage: e.target.value})} className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all" placeholder="https://..." />
+                    </div>
+                  </div>
+
+                  {/* Profil Autora */}
+                  <div className="space-y-4">
+                    <h4 className="font-bold text-slate-900 border-b pb-2">Profil Autora</h4>
+                    <div>
+                      <label className="block text-sm font-semibold text-slate-700 mb-1">Podtytuł</label>
+                      <input type="text" value={editingUser.subtitle || ""} onChange={(e) => setEditingUser({...editingUser, subtitle: e.target.value})} className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all" placeholder="np. Dziennikarz śledczy" />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-slate-700 mb-1">Status</label>
+                      <select value={editingUser.status || ""} onChange={(e) => setEditingUser({...editingUser, status: e.target.value})} className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all bg-white">
+                        <option value="">Brak</option>
+                        <option value="Współpraca">Współpraca</option>
+                        <option value="Bloger">Bloger</option>
+                        <option value="Redakcja Love Bydgoszcz">Redakcja Love Bydgoszcz</option>
+                        <option value="Osoba Publiczna">Osoba Publiczna</option>
+                        <option value="UGC">UGC</option>
+                        <option value="Autor">Autor</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-slate-700 mb-1">Opis (Bio)</label>
+                      <textarea value={editingUser.description || ""} onChange={(e) => setEditingUser({...editingUser, description: e.target.value})} className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all min-h-[100px]" placeholder="Krótkie bio..." />
+                    </div>
+                    <label className="flex items-center gap-3 p-3 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50 transition-colors">
+                      <input type="checkbox" checked={editingUser.isLoveBydgoszczTeam || false} onChange={(e) => setEditingUser({...editingUser, isLoveBydgoszczTeam: e.target.checked})} className="w-5 h-5 rounded border-slate-300 text-primary focus:ring-primary" />
+                      <span className="text-sm font-semibold text-slate-700">Plakietka "Zespół Love Bydgoszcz"</span>
+                    </label>
+                  </div>
+
+                  {/* Kontakt i Social Media */}
+                  <div className="space-y-4 md:col-span-2">
+                    <h4 className="font-bold text-slate-900 border-b pb-2">Kontakt i Social Media</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-sm font-semibold text-slate-700 mb-1">Email kontaktowy</label>
+                        <input type="email" value={editingUser.contactEmail || ""} onChange={(e) => setEditingUser({...editingUser, contactEmail: e.target.value})} className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all" placeholder="kontakt@..." />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-semibold text-slate-700 mb-1">Telefon</label>
+                        <input type="text" value={editingUser.contactPhone || ""} onChange={(e) => setEditingUser({...editingUser, contactPhone: e.target.value})} className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all" placeholder="+48..." />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-semibold text-slate-700 mb-1">Facebook URL</label>
+                        <input type="text" value={editingUser.facebookUrl || ""} onChange={(e) => setEditingUser({...editingUser, facebookUrl: e.target.value})} className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all" placeholder="https://facebook.com/..." />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-semibold text-slate-700 mb-1">Instagram URL</label>
+                        <input type="text" value={editingUser.instagramUrl || ""} onChange={(e) => setEditingUser({...editingUser, instagramUrl: e.target.value})} className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all" placeholder="https://instagram.com/..." />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-semibold text-slate-700 mb-1">Twitter / X URL</label>
+                        <input type="text" value={editingUser.twitterUrl || ""} onChange={(e) => setEditingUser({...editingUser, twitterUrl: e.target.value})} className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all" placeholder="https://twitter.com/..." />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-semibold text-slate-700 mb-1">Strona WWW</label>
+                        <input type="text" value={editingUser.websiteUrl || ""} onChange={(e) => setEditingUser({...editingUser, websiteUrl: e.target.value})} className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all" placeholder="https://..." />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </form>
+            </div>
+            <div className="p-6 border-t border-slate-100 flex gap-3 shrink-0 bg-slate-50">
+              <button type="button" onClick={() => setEditingUser(null)} className="flex-1 px-4 py-2.5 rounded-xl font-bold text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 transition-colors">
+                Anuluj
+              </button>
+              <button type="submit" form="edit-user-form" className="flex-1 px-4 py-2.5 rounded-xl font-bold text-white bg-primary hover:bg-primary/90 transition-colors flex items-center justify-center gap-2">
+                <Save className="w-4 h-4" />
+                Zapisz
+              </button>
+            </div>
           </div>
         </div>
       )}

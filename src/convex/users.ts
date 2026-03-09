@@ -61,6 +61,18 @@ export const update = mutation({
     name: v.optional(v.string()),
     email: v.optional(v.string()),
     role: v.union(v.literal("admin"), v.literal("user"), v.literal("member")),
+    image: v.optional(v.string()),
+    subtitle: v.optional(v.string()),
+    status: v.optional(v.string()),
+    description: v.optional(v.string()),
+    contactEmail: v.optional(v.string()),
+    contactPhone: v.optional(v.string()),
+    facebookUrl: v.optional(v.string()),
+    instagramUrl: v.optional(v.string()),
+    twitterUrl: v.optional(v.string()),
+    websiteUrl: v.optional(v.string()),
+    coverImage: v.optional(v.string()),
+    isLoveBydgoszczTeam: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
@@ -71,6 +83,24 @@ export const update = mutation({
     const { id, ...updates } = args;
     await ctx.db.patch(id, updates);
   },
+});
+
+export const getByName = query({
+  args: { name: v.string() },
+  handler: async (ctx, args) => {
+    return await ctx.db
+      .query("users")
+      .withIndex("name", (q) => q.eq("name", args.name))
+      .first();
+  },
+});
+
+export const getAuthors = query({
+  args: {},
+  handler: async (ctx) => {
+    const users = await ctx.db.query("users").collect();
+    return users.filter(u => u.name);
+  }
 });
 
 export const remove = mutation({
