@@ -28,14 +28,11 @@ export default function AuthorPage() {
       <Navbar />
       
       {/* Author Hero */}
-      <div className="relative pt-32 pb-20 overflow-hidden border-b border-border">
+      <div className="relative pt-32 pb-20 overflow-hidden border-b border-border bg-slate-50/50 dark:bg-slate-900/50">
         {/* Decorative Background */}
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-background to-blue-50/50 dark:to-blue-950/20 z-0" />
-        <div className="absolute top-0 left-0 w-full h-full overflow-hidden z-0 pointer-events-none">
-          <div className="absolute -top-[20%] -left-[10%] w-[60%] h-[60%] rounded-full bg-primary/10 blur-[100px]" />
-          <div className="absolute top-[20%] -right-[10%] w-[50%] h-[70%] rounded-full bg-blue-400/10 blur-[100px]" />
-          <div className="absolute -bottom-[20%] left-[20%] w-[40%] h-[50%] rounded-full bg-purple-400/10 blur-[100px]" />
-        </div>
+        <div className="absolute inset-0 bg-gradient-to-b from-slate-100 to-white dark:from-slate-900 dark:to-background z-0" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] z-0" />
+        <div className="absolute left-0 right-0 top-0 -z-10 m-auto h-[310px] w-[310px] rounded-full bg-primary opacity-20 blur-[100px]" />
 
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <motion.div 
