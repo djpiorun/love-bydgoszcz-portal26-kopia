@@ -106,10 +106,17 @@ export const getBySlugOrName = query({
     if (bySlug) return bySlug;
 
     const decoded = decodeURIComponent(args.identifier);
-    return await ctx.db
+    const byName = await ctx.db
       .query("users")
       .withIndex("name", (q) => q.eq("name", decoded))
       .first();
+      
+    if (byName) return byName;
+    
+    // Fallback: search all users and match name case-insensitively with spaces
+    const allUsers = await ctx.db.query("users").collect();
+    const targetName = decoded.toLowerCase().replace(/-/g, ' ');
+    return allUsers.find(u => u.name?.toLowerCase() === targetName) || null;
   },
 });
 

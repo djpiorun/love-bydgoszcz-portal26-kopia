@@ -42,17 +42,17 @@ export default function AuthorsListPage() {
               Poznaj zespół redakcyjny oraz twórców współpracujących z Love Bydgoszcz.
             </p>
             
-            <div className="max-w-md mx-auto relative group">
-              <div className="relative flex items-center">
-                <div className="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none">
-                  <Search className="h-5 w-5 text-slate-400 group-focus-within:text-primary transition-colors" />
+            <div className="max-w-xl mx-auto relative group mt-8">
+              <div className="relative flex items-center w-full">
+                <div className="absolute left-6 flex items-center pointer-events-none">
+                  <Search className="h-6 w-6 text-slate-400 group-focus-within:text-primary transition-colors" />
                 </div>
                 <input
                   type="text"
                   placeholder="Szukaj autora..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="block w-full pl-12 pr-6 py-3.5 rounded-full border-2 border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-800/90 backdrop-blur-md focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all text-base shadow-sm placeholder:text-slate-400 text-foreground"
+                  className="block w-full pl-16 pr-8 py-4 rounded-full border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:border-primary focus:ring-4 focus:ring-primary/20 outline-none transition-all text-lg shadow-lg placeholder:text-slate-400 text-foreground"
                 />
               </div>
             </div>
@@ -82,20 +82,20 @@ export default function AuthorsListPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, delay: i * 0.1 }}
               >
-                <Link to={`/autor/${author.slug || encodeURIComponent(author.name || "")}`} className="block group h-full">
+                <Link to={`/autor/${author.slug || (author.name ? author.name.toLowerCase().replace(/\s+/g, '-') : "nieznany")}`} className="block group h-full">
                   <div className="bg-card rounded-3xl border border-border overflow-hidden hover:shadow-xl transition-all duration-300 h-full flex flex-col">
-                    <div className="px-6 pt-8 pb-6 flex-1 flex flex-col relative items-center text-center justify-center">
-                      <div className="w-28 h-28 rounded-full border-4 border-background bg-muted overflow-hidden flex items-center justify-center shadow-lg mb-5 relative z-10 group-hover:scale-105 transition-transform duration-500">
+                    <div className="px-6 pt-8 pb-6 flex-1 flex flex-col relative items-center text-center justify-start">
+                      <div className="w-28 h-28 rounded-full border-4 border-background bg-slate-100 dark:bg-slate-800 overflow-hidden flex items-center justify-center shadow-lg mb-6 relative z-10 shrink-0">
                         {author.image ? (
-                          <img src={author.image} alt={author.name} className="w-full h-full object-cover" />
+                          <img src={author.image} alt={author.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
                         ) : (
-                          <User className="w-12 h-12 text-muted-foreground" />
+                          <User className="w-12 h-12 text-slate-400 group-hover:scale-110 transition-transform duration-500" />
                         )}
                       </div>
                       
-                      <div className="flex-1 w-full flex flex-col items-center justify-center">
-                        <div className="flex flex-col items-center gap-2 mb-2">
-                          <h3 className="text-xl font-bold text-foreground group-hover:text-primary transition-colors line-clamp-1">
+                      <div className="flex-1 w-full flex flex-col items-center justify-start">
+                        <div className="flex flex-col items-center gap-2 mb-3">
+                          <h3 className="text-xl font-bold text-foreground group-hover:text-primary group-hover:scale-105 transition-all duration-300 line-clamp-1">
                             {author.name}
                           </h3>
                           {author.isLoveBydgoszczTeam && (
@@ -106,8 +106,10 @@ export default function AuthorsListPage() {
                           )}
                         </div>
                         
-                        {author.subtitle && (
+                        {author.subtitle ? (
                           <p className="text-sm font-medium text-primary mb-3">{author.subtitle}</p>
+                        ) : (
+                          <p className="text-sm font-medium text-muted-foreground mb-3">Autor</p>
                         )}
                         
                         {author.status && (
@@ -116,9 +118,13 @@ export default function AuthorsListPage() {
                           </span>
                         )}
                         
-                        {author.description && (
+                        {author.description ? (
                           <p className="text-sm text-muted-foreground line-clamp-3 mb-4 px-2">
                             {author.description}
+                          </p>
+                        ) : (
+                          <p className="text-sm text-muted-foreground/50 italic line-clamp-3 mb-4 px-2">
+                            Brak opisu profilu.
                           </p>
                         )}
                       </div>

@@ -16,7 +16,7 @@ export default function AuthorPage() {
 
   const { results, status, loadMore } = usePaginatedQuery(
     api.articles.getByAuthor,
-    { author: author?.name || decodedName },
+    { author: author?.name || (author === null ? decodedName.replace(/-/g, ' ') : "") },
     { initialNumItems: 13 } // 3 featured + 10 list
   );
 
