@@ -28,7 +28,15 @@ export default function AuthorPage() {
       <Navbar />
       
       {/* Author Hero */}
-      <div className="relative pt-32 pb-16 overflow-hidden bg-muted/10 border-b border-border">
+      <div className="relative pt-32 pb-20 overflow-hidden border-b border-border">
+        {/* Decorative Background */}
+        <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-background to-background z-0" />
+        <div className="absolute top-0 left-0 w-full h-full overflow-hidden z-0 pointer-events-none">
+          <div className="absolute top-[-10%] right-[-5%] w-[40%] h-[50%] rounded-full bg-primary/10 blur-[100px]" />
+          <div className="absolute bottom-[-10%] left-[-5%] w-[40%] h-[50%] rounded-full bg-blue-500/10 blur-[100px]" />
+          <div className="absolute inset-0 opacity-[0.02]" style={{ backgroundImage: 'radial-gradient(circle, #000 2px, transparent 2px)', backgroundSize: '32px 32px' }} />
+        </div>
+
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <motion.div 
             initial={{ opacity: 0, y: 30 }}
@@ -37,83 +45,89 @@ export default function AuthorPage() {
             className="flex flex-col items-center text-center"
           >
             {/* Avatar */}
-            <div className="w-32 h-32 sm:w-40 sm:h-40 rounded-full bg-card border-4 border-muted shadow-xl flex items-center justify-center overflow-hidden shrink-0 mb-6">
-              {author?.image ? (
-                <img src={author.image} alt={author?.name || decodedName} className="w-full h-full object-cover" />
-              ) : (
-                <User className="w-16 h-16 text-muted-foreground" />
+            <div className="relative mb-8 group">
+              <div className="absolute inset-0 bg-primary/20 rounded-full blur-xl group-hover:bg-primary/30 transition-colors duration-500" />
+              <div className="w-40 h-40 sm:w-56 sm:h-56 rounded-full bg-card border-4 border-background shadow-2xl flex items-center justify-center overflow-hidden shrink-0 relative z-10">
+                {author?.image ? (
+                  <img src={author.image} alt={author?.name || decodedName} className="w-full h-full object-cover hover:scale-105 transition-transform duration-700" />
+                ) : (
+                  <User className="w-20 h-20 text-muted-foreground" />
+                )}
+              </div>
+              {author?.isLoveBydgoszczTeam && (
+                <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider shadow-lg flex items-center gap-1.5 z-20 whitespace-nowrap border-2 border-background">
+                  <ShieldCheck className="w-4 h-4" />
+                  Zespół Love Bydgoszcz
+                </div>
               )}
             </div>
             
             {/* Info */}
-            <div className="flex flex-col items-center">
-              <div className="flex flex-col sm:flex-row items-center gap-3 mb-3">
-                <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-foreground">
-                  {author?.name || decodedName}
-                </h1>
-                {author?.isLoveBydgoszczTeam && (
-                  <div className="inline-flex items-center gap-1.5 bg-primary/10 text-primary px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider">
-                    <ShieldCheck className="w-4 h-4" />
-                    Zespół Love Bydgoszcz
-                  </div>
-                )}
-              </div>
+            <div className="flex flex-col items-center w-full">
+              <h1 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight text-foreground mb-3">
+                {author?.name || decodedName}
+              </h1>
               
               {author?.subtitle && (
-                <p className="text-xl text-primary font-medium mb-4">
+                <p className="text-xl sm:text-2xl text-primary font-bold mb-6">
                   {author.subtitle}
                 </p>
               )}
 
-              <div className="flex flex-wrap items-center justify-center gap-3 mb-6">
+              <div className="flex flex-wrap items-center justify-center gap-4 mb-8">
                 {author?.status && (
-                  <span className="px-3 py-1 bg-muted text-muted-foreground text-sm font-semibold rounded-lg">
+                  <span className="px-4 py-1.5 bg-background border border-border shadow-sm text-foreground text-sm font-bold rounded-full flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
                     {author.status}
                   </span>
                 )}
-                <span className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
-                  <FileText className="w-4 h-4" />
+                <span className="flex items-center gap-2 px-4 py-1.5 bg-background border border-border shadow-sm text-foreground text-sm font-bold rounded-full">
+                  <FileText className="w-4 h-4 text-primary" />
                   {results.length} publikacji
                 </span>
               </div>
 
               {author?.description && (
-                <p className="text-muted-foreground max-w-2xl text-base leading-relaxed mb-8">
-                  {author.description}
-                </p>
+                <div className="relative max-w-3xl mb-10">
+                  <div className="absolute -top-4 -left-4 text-6xl text-primary/20 font-serif">"</div>
+                  <div className="absolute -bottom-8 -right-4 text-6xl text-primary/20 font-serif">"</div>
+                  <p className="text-muted-foreground text-lg sm:text-xl leading-relaxed relative z-10 font-medium italic">
+                    {author.description}
+                  </p>
+                </div>
               )}
 
               {/* Social & Contact Links */}
               <div className="flex flex-wrap items-center justify-center gap-4">
                 {author?.facebookUrl && (
-                  <a href={author.facebookUrl} target="_blank" rel="noreferrer" className="p-3 bg-card border border-border rounded-full text-foreground hover:text-primary hover:border-primary hover:shadow-md transition-all">
-                    <Facebook className="w-5 h-5" />
+                  <a href={author.facebookUrl} target="_blank" rel="noreferrer" className="p-3.5 bg-background border border-border rounded-full text-muted-foreground hover:text-blue-600 hover:border-blue-600 hover:bg-blue-50 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group">
+                    <Facebook className="w-5 h-5 group-hover:scale-110 transition-transform" />
                   </a>
                 )}
                 {author?.instagramUrl && (
-                  <a href={author.instagramUrl} target="_blank" rel="noreferrer" className="p-3 bg-card border border-border rounded-full text-foreground hover:text-primary hover:border-primary hover:shadow-md transition-all">
-                    <Instagram className="w-5 h-5" />
+                  <a href={author.instagramUrl} target="_blank" rel="noreferrer" className="p-3.5 bg-background border border-border rounded-full text-muted-foreground hover:text-pink-600 hover:border-pink-600 hover:bg-pink-50 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group">
+                    <Instagram className="w-5 h-5 group-hover:scale-110 transition-transform" />
                   </a>
                 )}
                 {author?.twitterUrl && (
-                  <a href={author.twitterUrl} target="_blank" rel="noreferrer" className="p-3 bg-card border border-border rounded-full text-foreground hover:text-primary hover:border-primary hover:shadow-md transition-all">
-                    <Twitter className="w-5 h-5" />
+                  <a href={author.twitterUrl} target="_blank" rel="noreferrer" className="p-3.5 bg-background border border-border rounded-full text-muted-foreground hover:text-sky-500 hover:border-sky-500 hover:bg-sky-50 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group">
+                    <Twitter className="w-5 h-5 group-hover:scale-110 transition-transform" />
                   </a>
                 )}
                 {author?.websiteUrl && (
-                  <a href={author.websiteUrl} target="_blank" rel="noreferrer" className="p-3 bg-card border border-border rounded-full text-foreground hover:text-primary hover:border-primary hover:shadow-md transition-all">
-                    <Globe className="w-5 h-5" />
+                  <a href={author.websiteUrl} target="_blank" rel="noreferrer" className="p-3.5 bg-background border border-border rounded-full text-muted-foreground hover:text-primary hover:border-primary hover:bg-primary/5 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group">
+                    <Globe className="w-5 h-5 group-hover:scale-110 transition-transform" />
                   </a>
                 )}
                 {author?.contactEmail && (
-                  <a href={`mailto:${author.contactEmail}`} className="flex items-center gap-2 px-5 py-3 bg-card border border-border rounded-full text-sm font-semibold text-foreground hover:text-primary hover:border-primary hover:shadow-md transition-all">
-                    <Mail className="w-4 h-4" />
+                  <a href={`mailto:${author.contactEmail}`} className="flex items-center gap-2.5 px-6 py-3.5 bg-background border border-border rounded-full text-sm font-bold text-muted-foreground hover:text-red-500 hover:border-red-500 hover:bg-red-50 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group">
+                    <Mail className="w-4 h-4 group-hover:scale-110 transition-transform" />
                     {author.contactEmail}
                   </a>
                 )}
                 {author?.contactPhone && (
-                  <a href={`tel:${author.contactPhone}`} className="flex items-center gap-2 px-5 py-3 bg-card border border-border rounded-full text-sm font-semibold text-foreground hover:text-primary hover:border-primary hover:shadow-md transition-all">
-                    <Phone className="w-4 h-4" />
+                  <a href={`tel:${author.contactPhone}`} className="flex items-center gap-2.5 px-6 py-3.5 bg-background border border-border rounded-full text-sm font-bold text-muted-foreground hover:text-green-600 hover:border-green-600 hover:bg-green-50 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group">
+                    <Phone className="w-4 h-4 group-hover:scale-110 transition-transform" />
                     {author.contactPhone}
                   </a>
                 )}
