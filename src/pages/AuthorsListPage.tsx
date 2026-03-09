@@ -25,11 +25,11 @@ export default function AuthorsListPage() {
       
       <div className="relative pt-32 pb-20 overflow-hidden border-b border-border">
         {/* Decorative Background */}
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-background to-muted/30 z-0" />
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-background to-blue-50/50 dark:to-blue-950/20 z-0" />
         <div className="absolute top-0 left-0 w-full h-full overflow-hidden z-0 pointer-events-none">
-          <div className="absolute -top-[20%] -left-[10%] w-[50%] h-[50%] rounded-full bg-primary/5 blur-3xl" />
-          <div className="absolute top-[60%] -right-[10%] w-[40%] h-[60%] rounded-full bg-blue-500/5 blur-3xl" />
-          <div className="absolute inset-0" style={{ backgroundImage: 'radial-gradient(circle, rgba(0,0,0,0.03) 1px, transparent 1px)', backgroundSize: '24px 24px' }} />
+          <div className="absolute -top-[20%] -left-[10%] w-[60%] h-[60%] rounded-full bg-primary/10 blur-[100px]" />
+          <div className="absolute top-[20%] -right-[10%] w-[50%] h-[70%] rounded-full bg-blue-400/10 blur-[100px]" />
+          <div className="absolute -bottom-[20%] left-[20%] w-[40%] h-[50%] rounded-full bg-purple-400/10 blur-[100px]" />
         </div>
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">

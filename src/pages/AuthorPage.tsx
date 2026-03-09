@@ -30,11 +30,11 @@ export default function AuthorPage() {
       {/* Author Hero */}
       <div className="relative pt-32 pb-20 overflow-hidden border-b border-border">
         {/* Decorative Background */}
-        <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-background to-background z-0" />
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-background to-blue-50/50 dark:to-blue-950/20 z-0" />
         <div className="absolute top-0 left-0 w-full h-full overflow-hidden z-0 pointer-events-none">
-          <div className="absolute top-[-10%] right-[-5%] w-[40%] h-[50%] rounded-full bg-primary/10 blur-[100px]" />
-          <div className="absolute bottom-[-10%] left-[-5%] w-[40%] h-[50%] rounded-full bg-blue-500/10 blur-[100px]" />
-          <div className="absolute inset-0 opacity-[0.02]" style={{ backgroundImage: 'radial-gradient(circle, #000 2px, transparent 2px)', backgroundSize: '32px 32px' }} />
+          <div className="absolute -top-[20%] -left-[10%] w-[60%] h-[60%] rounded-full bg-primary/10 blur-[100px]" />
+          <div className="absolute top-[20%] -right-[10%] w-[50%] h-[70%] rounded-full bg-blue-400/10 blur-[100px]" />
+          <div className="absolute -bottom-[20%] left-[20%] w-[40%] h-[50%] rounded-full bg-purple-400/10 blur-[100px]" />
         </div>
 
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
