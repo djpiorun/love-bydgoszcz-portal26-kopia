@@ -12,35 +12,155 @@ const CrossIcon = ({ className }: { className?: string }) => (
   </svg>
 );
 
-const CandleIcon = ({ className }: { className?: string }) => (
-  <svg viewBox="0 0 24 32" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
+const RealisticCandle = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 60 140" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
     {/* Glow */}
-    <circle cx="12" cy="10" r="10" fill="url(#glow-gradient-page)" className="animate-pulse opacity-50" />
-    {/* Candle Body */}
-    <rect x="8" y="16" width="8" height="16" rx="1" fill="#e2e8f0" />
-    <rect x="8" y="16" width="8" height="16" rx="1" fill="url(#candle-shading-page)" />
+    <circle cx="30" cy="35" r="30" fill="url(#glow-realistic-page)" className="animate-pulse opacity-50" />
+    
+    {/* Flame Outer */}
+    <path d="M30 10 C30 10 40 30 40 45 C40 55 30 55 30 55 C30 55 20 55 20 45 C20 30 30 10 30 10Z" fill="url(#flame-outer-page)" className="animate-flicker" />
+    
+    {/* Flame Inner */}
+    <path d="M30 25 C30 25 35 38 35 48 C35 52 30 52 30 52 C30 52 25 52 25 48 C25 38 30 25 30 25Z" fill="url(#flame-inner-page)" className="animate-flicker" style={{ animationDelay: '0.1s' }} />
+    
     {/* Wick */}
-    <path d="M12 16V13" stroke="#333" strokeWidth="1" strokeLinecap="round" />
-    {/* Flame */}
-    <path d="M12 13C12 13 15 10 15 6C15 3 12 1 12 1C12 1 9 3 9 6C9 10 12 13 12 13Z" fill="url(#flame-gradient-page)" className="animate-flicker" />
+    <path d="M30 50 V58" stroke="#1a1a1a" strokeWidth="2" strokeLinecap="round" />
+    
+    {/* Candle Body */}
+    <path d="M20 56 C20 56 30 52 40 56 V135 C40 138 30 140 20 135 V56Z" fill="url(#candle-body-page)" />
+    
+    {/* Melted wax top */}
+    <ellipse cx="30" cy="56" rx="10" ry="3" fill="#fdfbf7" />
+    <path d="M22 56 Q25 65 28 57" stroke="#fdfbf7" strokeWidth="1.5" fill="none" />
+    
     <defs>
-      <radialGradient id="glow-gradient-page" cx="0.5" cy="0.5" r="0.5">
-        <stop offset="0%" stopColor="#FCD34D" stopOpacity="1" />
-        <stop offset="100%" stopColor="#FCD34D" stopOpacity="0" />
+      <radialGradient id="glow-realistic-page" cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0%" stopColor="#ffaa00" stopOpacity="0.8" />
+        <stop offset="50%" stopColor="#ff5500" stopOpacity="0.3" />
+        <stop offset="100%" stopColor="#ff0000" stopOpacity="0" />
       </radialGradient>
-      <linearGradient id="flame-gradient-page" x1="12" y1="1" x2="12" y2="13" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" stopColor="#FEF08A" />
-        <stop offset="40%" stopColor="#F59E0B" />
-        <stop offset="100%" stopColor="#9A3412" />
+      <linearGradient id="flame-outer-page" x1="30" y1="10" x2="30" y2="55" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#ffcc00" stopOpacity="0.9"/>
+        <stop offset="50%" stopColor="#ff6600" stopOpacity="0.9"/>
+        <stop offset="100%" stopColor="#cc0000" stopOpacity="0.8"/>
       </linearGradient>
-      <linearGradient id="candle-shading-page" x1="8" y1="16" x2="16" y2="16" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" stopColor="black" stopOpacity="0.1" />
-        <stop offset="50%" stopColor="white" stopOpacity="0.4" />
-        <stop offset="100%" stopColor="black" stopOpacity="0.2" />
+      <linearGradient id="flame-inner-page" x1="30" y1="25" x2="30" y2="52" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#ffffff" />
+        <stop offset="40%" stopColor="#ffff00" />
+        <stop offset="100%" stopColor="#ff9900" />
+      </linearGradient>
+      <linearGradient id="candle-body-page" x1="20" y1="56" x2="40" y2="56" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#e6e4e0" />
+        <stop offset="20%" stopColor="#fdfbf7" />
+        <stop offset="50%" stopColor="#ffffff" />
+        <stop offset="80%" stopColor="#f0eee9" />
+        <stop offset="100%" stopColor="#dcdad5" />
       </linearGradient>
     </defs>
   </svg>
 );
+  const renderWspomnienie = () => (
+    <div className="max-w-4xl mx-auto bg-slate-900/80 text-slate-200 relative shadow-[0_0_50px_rgba(0,0,0,0.5)] border border-amber-500/20 backdrop-blur-sm overflow-hidden">
+      {obituary.image && (
+        <div className="absolute top-0 left-0 w-full h-[400px] z-0">
+          <img src={obituary.image} alt="" className="w-full h-full object-cover object-top grayscale hover:grayscale-0 transition-all duration-700" />
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/60 to-transparent"></div>
+        </div>
+      )}
+      
+      <div className={`relative z-10 p-8 sm:p-12 flex flex-col md:flex-row gap-12 ${obituary.image ? 'pt-[250px]' : ''}`}>
+        <div className="md:w-1/3 flex flex-col items-center">
+          {!obituary.image && (
+            <div className="mb-8 flex items-center justify-center">
+              <RealisticCandle className="w-20 h-40 opacity-80" />
+            </div>
+          )}
+          <div className="text-center font-serif">
+            <h2 className="text-3xl font-bold uppercase mb-3 text-amber-400 tracking-wider drop-shadow-md">{obituary.firstName}<br/>{obituary.lastName}</h2>
+            <p className="text-slate-300 font-bold tracking-widest text-sm drop-shadow-md">
+              {obituary.birthDate ? new Date(obituary.birthDate).getFullYear() : '*'} <span className="mx-2 text-amber-500/50">-</span> {obituary.deathDate ? new Date(obituary.deathDate).getFullYear() : '†'}
+            </p>
+          </div>
+        </div>
+        
+        <div className="md:w-2/3 flex flex-col">
+          <div className="border-b border-amber-500/20 pb-6 mb-8">
+            <span className="text-xs font-bold uppercase tracking-widest text-amber-500/70 bg-slate-900/80 backdrop-blur-sm px-4 py-1.5 rounded-full border border-amber-500/20 inline-block mb-4">Wspomnienie</span>
+            {obituary.title && <h1 className="text-3xl sm:text-4xl font-serif font-bold mt-2 text-slate-100 leading-tight drop-shadow-md">{obituary.title}</h1>}
+          </div>
+          
+          <div className="whitespace-pre-wrap font-serif text-lg leading-relaxed text-slate-300 flex-1 italic font-light drop-shadow-sm">
+            {obituary.content}
+          </div>
+
+          <div className="mt-12 pt-8 border-t border-amber-500/20 flex justify-between items-end font-serif">
+            <div className="text-left">
+              <p className="text-slate-500 text-xs font-sans">Dodano: {new Date(obituary._creationTime).toLocaleDateString('pl-PL')}</p>
+            </div>
+            <div className="text-right">
+              <p className="text-amber-500/60 text-xs uppercase tracking-widest mb-2">Wspomina</p>
+              <p className="text-xl font-bold text-amber-400">{obituary.submitterName}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  const renderPozegnanie = () => (
+    <div className="max-w-3xl mx-auto bg-slate-900/80 text-slate-200 relative shadow-[0_0_50px_rgba(0,0,0,0.5)] border border-amber-500/20 backdrop-blur-sm overflow-hidden">
+      {obituary.image && (
+        <div className="absolute top-0 left-0 w-full h-[400px] z-0">
+          <img src={obituary.image} alt="" className="w-full h-full object-cover object-top grayscale hover:grayscale-0 transition-all duration-700" />
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/60 to-transparent"></div>
+        </div>
+      )}
+
+      <div className={`relative z-10 p-8 sm:p-16 text-center ${obituary.image ? 'pt-[250px]' : ''}`}>
+        <div className="mb-10">
+          <span className="inline-block px-5 py-2 rounded-full border border-amber-500/30 text-xs font-bold uppercase tracking-widest text-amber-500/80 bg-slate-900/80 backdrop-blur-sm">
+            Pożegnanie
+          </span>
+        </div>
+        
+        {!obituary.image && (
+          <div className="mb-10 flex items-center justify-center">
+            <RealisticCandle className="w-16 h-32 opacity-80" />
+          </div>
+        )}
+
+        <h1 className="text-4xl sm:text-5xl font-serif font-bold mb-10 uppercase tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-400 to-amber-200 drop-shadow-md">
+          Śp. {obituary.firstName} {obituary.lastName}
+        </h1>
+        
+        <div className="flex items-center justify-center gap-4 mb-12 opacity-60">
+          <div className="w-16 h-px bg-gradient-to-r from-transparent to-amber-500"></div>
+          <div className="w-1.5 h-1.5 rotate-45 bg-amber-500"></div>
+          <div className="w-16 h-px bg-gradient-to-l from-transparent to-amber-500"></div>
+        </div>
+        
+        <div className="whitespace-pre-wrap font-serif text-xl sm:text-2xl leading-relaxed text-slate-300 max-w-2xl mx-auto mb-16 italic font-light drop-shadow-sm">
+          "{obituary.content}"
+        </div>
+
+        <div className="flex items-center justify-center gap-4 mb-12 opacity-60">
+          <div className="w-16 h-px bg-gradient-to-r from-transparent to-amber-500"></div>
+          <div className="w-1.5 h-1.5 rotate-45 bg-amber-500"></div>
+          <div className="w-16 h-px bg-gradient-to-l from-transparent to-amber-500"></div>
+        </div>
+
+        <div className="font-serif flex justify-between items-end">
+          <div className="text-left">
+            <p className="text-slate-500 text-xs font-sans">Dodano: {new Date(obituary._creationTime).toLocaleDateString('pl-PL')}</p>
+          </div>
+          <div className="text-right">
+            <p className="mb-2 text-slate-400 italic font-light text-sm">Z wyrazami głębokiego współczucia</p>
+            <p className="text-2xl font-bold text-amber-400">{obituary.submitterName}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 
 export default function ObituaryPage() {
   const { slug } = useParams();
@@ -126,7 +246,7 @@ export default function ObituaryPage() {
           ) : (
             <div className="w-full aspect-[3/4] border border-amber-500/30 p-1 mb-8 flex items-center justify-center bg-slate-950/50 shadow-[0_0_30px_rgba(0,0,0,0.8)] relative overflow-hidden">
               <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-20"></div>
-              <CandleIcon className="w-16 h-24 opacity-60" />
+              <RealisticCandle className="w-16 h-24 opacity-60" />
             </div>
           )}
           <div className="text-center font-serif">
@@ -173,7 +293,7 @@ export default function ObituaryPage() {
         ) : (
           <div className="w-32 h-32 mx-auto mb-10 rounded-full border-2 border-amber-500/30 p-1 flex items-center justify-center bg-slate-950/50 shadow-[0_0_30px_rgba(0,0,0,0.8)] relative overflow-hidden">
             <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-20"></div>
-            <CandleIcon className="w-12 h-16 opacity-60" />
+            <RealisticCandle className="w-12 h-16 opacity-60" />
           </div>
         )}
 
