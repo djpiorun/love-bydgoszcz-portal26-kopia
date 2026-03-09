@@ -67,26 +67,19 @@ export default function AuthorsListPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, delay: i * 0.1 }}
               >
-                <Link to={`/autor/${encodeURIComponent(author.name || "")}`} className="block group h-full">
+                <Link to={`/autor/${author.slug || encodeURIComponent(author.name || "")}`} className="block group h-full">
                   <div className="bg-card rounded-3xl border border-border overflow-hidden hover:shadow-xl transition-all duration-300 h-full flex flex-col">
-                    <div className="h-32 bg-muted relative overflow-hidden">
-                      {author.coverImage ? (
-                        <img src={author.coverImage} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                      ) : (
-                        <div className="w-full h-full bg-gradient-to-br from-primary/20 to-primary/5" />
-                      )}
-                    </div>
-                    <div className="px-6 pb-6 flex-1 flex flex-col relative">
-                      <div className="w-20 h-20 rounded-full border-4 border-card bg-muted absolute -top-10 left-6 overflow-hidden flex items-center justify-center shadow-sm">
+                    <div className="px-6 pt-8 pb-6 flex-1 flex flex-col relative items-center text-center">
+                      <div className="w-24 h-24 rounded-full border-4 border-muted bg-muted overflow-hidden flex items-center justify-center shadow-sm mb-4">
                         {author.image ? (
                           <img src={author.image} alt={author.name} className="w-full h-full object-cover" />
                         ) : (
-                          <User className="w-8 h-8 text-muted-foreground" />
+                          <User className="w-10 h-10 text-muted-foreground" />
                         )}
                       </div>
                       
-                      <div className="mt-12 flex-1">
-                        <div className="flex items-start justify-between gap-2 mb-1">
+                      <div className="flex-1 w-full">
+                        <div className="flex flex-col items-center gap-2 mb-2">
                           <h3 className="text-xl font-bold text-foreground group-hover:text-primary transition-colors line-clamp-1">
                             {author.name}
                           </h3>
@@ -115,9 +108,9 @@ export default function AuthorsListPage() {
                         )}
                       </div>
                       
-                      <div className="pt-4 border-t border-border mt-auto flex items-center justify-between text-sm font-semibold text-muted-foreground group-hover:text-foreground transition-colors">
+                      <div className="pt-4 border-t border-border mt-auto w-full flex items-center justify-center text-sm font-semibold text-muted-foreground group-hover:text-foreground transition-colors">
                         <span>Zobacz profil</span>
-                        <span>&rarr;</span>
+                        <span className="ml-2">&rarr;</span>
                       </div>
                     </div>
                   </div>

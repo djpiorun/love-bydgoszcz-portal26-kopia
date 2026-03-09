@@ -59,6 +59,7 @@ export const update = mutation({
   args: {
     id: v.id("users"),
     name: v.optional(v.string()),
+    slug: v.optional(v.string()),
     email: v.optional(v.string()),
     role: v.union(v.literal("admin"), v.literal("user"), v.literal("member")),
     image: v.optional(v.string()),
@@ -91,6 +92,23 @@ export const getByName = query({
     return await ctx.db
       .query("users")
       .withIndex("name", (q) => q.eq("name", args.name))
+      .first();
+  },
+});
+
+export const getBySlugOrName = query({
+  args: { identifier: v.string() },
+  handler: async (ctx, args) => {
+    const bySlug = await ctx.db
+      .query("users")
+      .withIndex("slug", (q) => q.eq("slug", args.identifier))
+      .first();
+    if (bySlug) return bySlug;
+
+    const decoded = decodeURIComponent(args.identifier);
+    return await ctx.db
+      .query("users")
+      .withIndex("name", (q) => q.eq("name", decoded))
       .first();
   },
 });

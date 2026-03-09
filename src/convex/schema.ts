@@ -39,6 +39,7 @@ const schema = defineSchema(
 
     users: defineTable({
       name: v.optional(v.string()),
+      slug: v.optional(v.string()),
       image: v.optional(v.string()),
       email: v.optional(v.string()),
       emailVerificationTime: v.optional(v.number()),
@@ -55,7 +56,7 @@ const schema = defineSchema(
       websiteUrl: v.optional(v.string()),
       coverImage: v.optional(v.string()),
       isLoveBydgoszczTeam: v.optional(v.boolean()),
-    }).index("email", ["email"]).index("name", ["name"]),
+    }).index("email", ["email"]).index("name", ["name"]).index("slug", ["slug"]),
 
     articles: defineTable({
       title: v.string(),

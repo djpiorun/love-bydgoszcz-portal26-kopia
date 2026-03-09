@@ -12,11 +12,11 @@ export default function AuthorPage() {
   const name = params.name || params.slug;
   const decodedName = name ? decodeURIComponent(name) : "";
 
-  const author = useQuery(api.users.getByName, { name: decodedName });
+  const author = useQuery(api.users.getBySlugOrName, { identifier: decodedName });
 
   const { results, status, loadMore } = usePaginatedQuery(
     api.articles.getByAuthor,
-    { author: decodedName },
+    { author: author?.name || decodedName },
     { initialNumItems: 13 } // 3 featured + 10 list
   );
 
@@ -28,38 +28,28 @@ export default function AuthorPage() {
       <Navbar />
       
       {/* Author Hero */}
-      <div className="relative pt-20 pb-0 overflow-hidden bg-muted/10 border-b border-border">
-        {/* Cover Image */}
-        <div className="h-48 sm:h-64 md:h-80 w-full bg-muted relative">
-          {author?.coverImage ? (
-            <img src={author.coverImage} alt="Cover" className="w-full h-full object-cover" />
-          ) : (
-            <div className="w-full h-full bg-gradient-to-br from-primary/20 to-primary/5" />
-          )}
-          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent" />
-        </div>
-
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 -mt-24 sm:-mt-32 pb-16">
+      <div className="relative pt-32 pb-16 overflow-hidden bg-muted/10 border-b border-border">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <motion.div 
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: "easeOut" }}
-            className="flex flex-col md:flex-row gap-8 items-center md:items-end"
+            className="flex flex-col items-center text-center"
           >
             {/* Avatar */}
-            <div className="w-32 h-32 sm:w-40 sm:h-40 rounded-full bg-card border-4 border-background shadow-xl flex items-center justify-center overflow-hidden shrink-0">
+            <div className="w-32 h-32 sm:w-40 sm:h-40 rounded-full bg-card border-4 border-muted shadow-xl flex items-center justify-center overflow-hidden shrink-0 mb-6">
               {author?.image ? (
-                <img src={author.image} alt={decodedName} className="w-full h-full object-cover" />
+                <img src={author.image} alt={author?.name || decodedName} className="w-full h-full object-cover" />
               ) : (
                 <User className="w-16 h-16 text-muted-foreground" />
               )}
             </div>
             
             {/* Info */}
-            <div className="flex-1 text-center md:text-left">
-              <div className="flex flex-col md:flex-row md:items-center gap-3 mb-2 justify-center md:justify-start">
+            <div className="flex flex-col items-center">
+              <div className="flex flex-col sm:flex-row items-center gap-3 mb-3">
                 <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-foreground">
-                  {decodedName}
+                  {author?.name || decodedName}
                 </h1>
                 {author?.isLoveBydgoszczTeam && (
                   <div className="inline-flex items-center gap-1.5 bg-primary/10 text-primary px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider">
@@ -70,12 +60,12 @@ export default function AuthorPage() {
               </div>
               
               {author?.subtitle && (
-                <p className="text-xl text-primary font-medium mb-3">
+                <p className="text-xl text-primary font-medium mb-4">
                   {author.subtitle}
                 </p>
               )}
 
-              <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 mb-4">
+              <div className="flex flex-wrap items-center justify-center gap-3 mb-6">
                 {author?.status && (
                   <span className="px-3 py-1 bg-muted text-muted-foreground text-sm font-semibold rounded-lg">
                     {author.status}
@@ -88,41 +78,41 @@ export default function AuthorPage() {
               </div>
 
               {author?.description && (
-                <p className="text-muted-foreground max-w-3xl text-base leading-relaxed mb-6">
+                <p className="text-muted-foreground max-w-2xl text-base leading-relaxed mb-8">
                   {author.description}
                 </p>
               )}
 
               {/* Social & Contact Links */}
-              <div className="flex flex-wrap items-center justify-center md:justify-start gap-4">
+              <div className="flex flex-wrap items-center justify-center gap-4">
                 {author?.facebookUrl && (
-                  <a href={author.facebookUrl} target="_blank" rel="noreferrer" className="p-2.5 bg-card border border-border rounded-full text-foreground hover:text-primary hover:border-primary transition-colors">
+                  <a href={author.facebookUrl} target="_blank" rel="noreferrer" className="p-3 bg-card border border-border rounded-full text-foreground hover:text-primary hover:border-primary hover:shadow-md transition-all">
                     <Facebook className="w-5 h-5" />
                   </a>
                 )}
                 {author?.instagramUrl && (
-                  <a href={author.instagramUrl} target="_blank" rel="noreferrer" className="p-2.5 bg-card border border-border rounded-full text-foreground hover:text-primary hover:border-primary transition-colors">
+                  <a href={author.instagramUrl} target="_blank" rel="noreferrer" className="p-3 bg-card border border-border rounded-full text-foreground hover:text-primary hover:border-primary hover:shadow-md transition-all">
                     <Instagram className="w-5 h-5" />
                   </a>
                 )}
                 {author?.twitterUrl && (
-                  <a href={author.twitterUrl} target="_blank" rel="noreferrer" className="p-2.5 bg-card border border-border rounded-full text-foreground hover:text-primary hover:border-primary transition-colors">
+                  <a href={author.twitterUrl} target="_blank" rel="noreferrer" className="p-3 bg-card border border-border rounded-full text-foreground hover:text-primary hover:border-primary hover:shadow-md transition-all">
                     <Twitter className="w-5 h-5" />
                   </a>
                 )}
                 {author?.websiteUrl && (
-                  <a href={author.websiteUrl} target="_blank" rel="noreferrer" className="p-2.5 bg-card border border-border rounded-full text-foreground hover:text-primary hover:border-primary transition-colors">
+                  <a href={author.websiteUrl} target="_blank" rel="noreferrer" className="p-3 bg-card border border-border rounded-full text-foreground hover:text-primary hover:border-primary hover:shadow-md transition-all">
                     <Globe className="w-5 h-5" />
                   </a>
                 )}
                 {author?.contactEmail && (
-                  <a href={`mailto:${author.contactEmail}`} className="flex items-center gap-2 px-4 py-2.5 bg-card border border-border rounded-full text-sm font-semibold text-foreground hover:text-primary hover:border-primary transition-colors">
+                  <a href={`mailto:${author.contactEmail}`} className="flex items-center gap-2 px-5 py-3 bg-card border border-border rounded-full text-sm font-semibold text-foreground hover:text-primary hover:border-primary hover:shadow-md transition-all">
                     <Mail className="w-4 h-4" />
                     {author.contactEmail}
                   </a>
                 )}
                 {author?.contactPhone && (
-                  <a href={`tel:${author.contactPhone}`} className="flex items-center gap-2 px-4 py-2.5 bg-card border border-border rounded-full text-sm font-semibold text-foreground hover:text-primary hover:border-primary transition-colors">
+                  <a href={`tel:${author.contactPhone}`} className="flex items-center gap-2 px-5 py-3 bg-card border border-border rounded-full text-sm font-semibold text-foreground hover:text-primary hover:border-primary hover:shadow-md transition-all">
                     <Phone className="w-4 h-4" />
                     {author.contactPhone}
                   </a>

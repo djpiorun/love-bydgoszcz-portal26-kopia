@@ -230,7 +230,8 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
                   className="text-sm font-bold text-slate-900 hover:text-primary transition-colors cursor-pointer"
                   onClick={(e) => {
                     e.stopPropagation();
-                    navigate(`/${encodeURIComponent(article.author)}`);
+                    const slug = article.author.toLowerCase().replace(/\s+/g, '-');
+                    navigate(`/autor/${slug}`);
                   }}
                 >
                   {article.author}
@@ -303,7 +304,8 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
                   className="flex items-center gap-1 hover:text-primary transition-colors cursor-pointer"
                   onClick={(e) => {
                     e.stopPropagation();
-                    navigate(`/${encodeURIComponent(article.author)}`);
+                    const slug = article.author.toLowerCase().replace(/\s+/g, '-');
+                    navigate(`/autor/${slug}`);
                   }}
                 >
                   <User className="w-3 h-3" />
@@ -328,7 +330,8 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
               className="hover:text-primary transition-colors cursor-pointer"
               onClick={(e) => {
                 e.stopPropagation();
-                navigate(`/${encodeURIComponent(article.author)}`);
+                const slug = article.author.toLowerCase().replace(/\s+/g, '-');
+                navigate(`/autor/${slug}`);
               }}
             >
               {article.author}
