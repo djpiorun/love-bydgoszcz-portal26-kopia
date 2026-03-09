@@ -330,7 +330,8 @@ const schema = defineSchema(
       .index("by_status", ["status"])
       .index("by_slug", ["slug"])
       .index("by_type", ["type"])
-      .searchIndex("search_name", { searchField: "lastName", filterFields: ["status"] }),
+      .index("by_status_and_type", ["status", "type"])
+      .searchIndex("search_name", { searchField: "lastName", filterFields: ["status", "type"] }),
   },
   {
     schemaValidation: false,

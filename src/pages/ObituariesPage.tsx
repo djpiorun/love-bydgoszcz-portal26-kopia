@@ -2,7 +2,7 @@ import { useState } from "react";
 import { usePaginatedQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Link } from "react-router";
-import { Search, Plus, LayoutGrid, List as ListIcon } from "lucide-react";
+import { Search, Plus, LayoutGrid, List as ListIcon, BookOpen, Feather } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -51,10 +51,14 @@ export default function ObituariesPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [typeFilter, setTypeFilter] = useState<"all" | "nekrolog" | "wspomnienie" | "pozegnanie">("all");
 
   const { results, status, loadMore } = usePaginatedQuery(
     api.obituaries.getObituaries,
-    { searchQuery: searchQuery || undefined },
+    { 
+      searchQuery: searchQuery || undefined,
+      type: typeFilter === "all" ? undefined : typeFilter
+    },
     { initialNumItems: 12 }
   );
 
@@ -111,6 +115,37 @@ export default function ObituariesPage() {
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Filters & Search */}
+          <div className="flex flex-wrap justify-center gap-3 mb-8">
+            <Button
+              variant="outline"
+              onClick={() => setTypeFilter("all")}
+              className={`rounded-none border px-6 py-5 font-bold tracking-widest uppercase text-xs transition-all duration-300 ${typeFilter === "all" ? "bg-amber-500/20 text-amber-400 border-amber-500/50 shadow-[0_0_15px_rgba(245,158,11,0.15)]" : "bg-[#080c17] border-amber-500/20 text-slate-400 hover:border-amber-500/40 hover:text-amber-400"}`}
+            >
+              Wszystkie
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => setTypeFilter("nekrolog")}
+              className={`rounded-none border px-6 py-5 font-bold tracking-widest uppercase text-xs transition-all duration-300 ${typeFilter === "nekrolog" ? "bg-amber-500/20 text-amber-400 border-amber-500/50 shadow-[0_0_15px_rgba(245,158,11,0.15)]" : "bg-[#080c17] border-amber-500/20 text-slate-400 hover:border-amber-500/40 hover:text-amber-400"}`}
+            >
+              <CrossIcon className="w-3 h-4 mr-2" /> Nekrologi
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => setTypeFilter("wspomnienie")}
+              className={`rounded-none border px-6 py-5 font-bold tracking-widest uppercase text-xs transition-all duration-300 ${typeFilter === "wspomnienie" ? "bg-amber-500/20 text-amber-400 border-amber-500/50 shadow-[0_0_15px_rgba(245,158,11,0.15)]" : "bg-[#080c17] border-amber-500/20 text-slate-400 hover:border-amber-500/40 hover:text-amber-400"}`}
+            >
+              <BookOpen className="w-4 h-4 mr-2" /> Wspomnienia
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => setTypeFilter("pozegnanie")}
+              className={`rounded-none border px-6 py-5 font-bold tracking-widest uppercase text-xs transition-all duration-300 ${typeFilter === "pozegnanie" ? "bg-amber-500/20 text-amber-400 border-amber-500/50 shadow-[0_0_15px_rgba(245,158,11,0.15)]" : "bg-[#080c17] border-amber-500/20 text-slate-400 hover:border-amber-500/40 hover:text-amber-400"}`}
+            >
+              <Feather className="w-4 h-4 mr-2" /> Pożegnania
+            </Button>
+          </div>
+
           <div className="bg-slate-900/60 p-4 border border-amber-500/20 mb-12 flex flex-col sm:flex-row gap-4 max-w-3xl mx-auto backdrop-blur-sm">
             <div className="relative flex-1 w-full">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500" />
@@ -201,20 +236,14 @@ export default function ObituariesPage() {
                     <div className={`bg-slate-900/80 border border-amber-500/20 p-1.5 relative flex ${viewMode === 'grid' ? 'flex-col h-full' : 'flex-col sm:flex-row'} hover:border-amber-500/50 transition-all duration-500 hover:shadow-[0_0_30px_rgba(245,158,11,0.1)] backdrop-blur-sm`}>
                       <div className={`border border-amber-500/10 p-6 flex ${viewMode === 'grid' ? 'flex-col items-center text-center h-full' : 'flex-row items-center text-left w-full gap-8'} bg-gradient-to-b from-transparent to-slate-950/50`}>
                         
-                        {viewMode === 'grid' && (
-                          <CandleIcon className="w-8 h-12 mb-6 opacity-70 group-hover:opacity-100 transition-opacity" />
-                        )}
-
-                        {viewMode === 'list' && obituary.type === 'wspomnienie' && obituary.image && (
-                          <div className="w-32 h-32 shrink-0 border border-amber-500/30 p-1 relative overflow-hidden">
-                            <img src={obituary.image} alt="" className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500" />
-                            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 to-transparent opacity-60"></div>
+                        {obituary.image ? (
+                          <div className={`shrink-0 border border-amber-500/30 p-1 relative overflow-hidden ${viewMode === 'grid' ? 'w-full aspect-[4/3] mb-6' : 'w-32 h-32'} ${obituary.type === 'pozegnanie' ? 'rounded-full' : ''}`}>
+                            <img src={obituary.image} alt="" className={`w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700 ${obituary.type === 'pozegnanie' ? 'rounded-full' : ''}`} />
+                            <div className={`absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent opacity-80 ${obituary.type === 'pozegnanie' ? 'rounded-full' : ''}`}></div>
                           </div>
-                        )}
-                        
-                        {viewMode === 'list' && (obituary.type !== 'wspomnienie' || !obituary.image) && (
-                          <div className="w-24 shrink-0 flex justify-center">
-                            <CandleIcon className="w-8 h-12 opacity-70 group-hover:opacity-100 transition-opacity" />
+                        ) : (
+                          <div className={`shrink-0 flex justify-center items-center ${viewMode === 'grid' ? 'w-full aspect-[4/3] mb-6 bg-slate-950/40 border border-amber-500/10' : 'w-24'}`}>
+                            <CandleIcon className="w-10 h-14 opacity-50 group-hover:opacity-80 transition-opacity" />
                           </div>
                         )}
 

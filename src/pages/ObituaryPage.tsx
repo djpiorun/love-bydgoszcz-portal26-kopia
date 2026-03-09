@@ -57,9 +57,9 @@ export default function ObituaryPage() {
   const isDarkTheme = obituary.type !== 'nekrolog';
 
   const renderNekrolog = () => (
-    <div className="max-w-2xl mx-auto bg-white text-black p-2 relative shadow-2xl">
+    <div className="max-w-2xl mx-auto bg-[#fcfbf9] text-black p-2 relative shadow-2xl bg-[url('https://www.transparenttextures.com/patterns/cream-paper.png')]">
       <div className="border-[8px] border-black p-1">
-        <div className="border-2 border-black p-8 sm:p-12 flex flex-col items-center text-center relative">
+        <div className="border-2 border-black p-8 sm:p-12 flex flex-col items-center text-center relative bg-white/80 backdrop-blur-sm">
           
           {/* Decorative corners */}
           <div className="absolute top-2 left-2 w-8 h-8 border-t-2 border-l-2 border-black"></div>
@@ -119,13 +119,14 @@ export default function ObituaryPage() {
       <div className="border border-amber-500/10 p-6 sm:p-12 flex flex-col md:flex-row gap-12 bg-gradient-to-b from-transparent to-slate-950/80">
         <div className="md:w-1/3 flex flex-col items-center">
           {obituary.image ? (
-            <div className="w-full aspect-[3/4] border border-amber-500/30 p-1 mb-8 bg-slate-950 relative group overflow-hidden">
+            <div className="w-full aspect-[3/4] border border-amber-500/30 p-1 mb-8 bg-slate-950 relative group overflow-hidden shadow-[0_0_30px_rgba(0,0,0,0.8)]">
               <img src={obituary.image} alt="" className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700" />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent opacity-80"></div>
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent opacity-90"></div>
             </div>
           ) : (
-            <div className="w-full aspect-[3/4] border border-amber-500/30 p-1 mb-8 flex items-center justify-center bg-slate-950/50">
-              <CandleIcon className="w-16 h-24 opacity-50" />
+            <div className="w-full aspect-[3/4] border border-amber-500/30 p-1 mb-8 flex items-center justify-center bg-slate-950/50 shadow-[0_0_30px_rgba(0,0,0,0.8)] relative overflow-hidden">
+              <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-20"></div>
+              <CandleIcon className="w-16 h-24 opacity-60" />
             </div>
           )}
           <div className="text-center font-serif">
@@ -164,10 +165,15 @@ export default function ObituaryPage() {
           </span>
         </div>
         
-        {obituary.image && (
-          <div className="w-32 h-32 mx-auto mb-8 rounded-full border-2 border-amber-500/30 p-1 relative group overflow-hidden">
+        {obituary.image ? (
+          <div className="w-40 h-40 mx-auto mb-10 rounded-full border-2 border-amber-500/30 p-1 relative group overflow-hidden shadow-[0_0_30px_rgba(0,0,0,0.8)]">
             <img src={obituary.image} alt="" className="w-full h-full object-cover rounded-full grayscale group-hover:grayscale-0 transition-all duration-700" />
-            <div className="absolute inset-0 rounded-full bg-gradient-to-t from-slate-950/80 to-transparent opacity-60"></div>
+            <div className="absolute inset-0 rounded-full bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent opacity-80"></div>
+          </div>
+        ) : (
+          <div className="w-32 h-32 mx-auto mb-10 rounded-full border-2 border-amber-500/30 p-1 flex items-center justify-center bg-slate-950/50 shadow-[0_0_30px_rgba(0,0,0,0.8)] relative overflow-hidden">
+            <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-20"></div>
+            <CandleIcon className="w-12 h-16 opacity-60" />
           </div>
         )}
 
@@ -202,7 +208,7 @@ export default function ObituaryPage() {
   return (
     <div className={`min-h-screen flex flex-col relative font-serif ${isDarkTheme ? 'text-slate-200' : 'text-black'}`}>
       {/* Fixed background to prevent white flash/scroll issues */}
-      <div className={`fixed inset-0 z-[-2] ${isDarkTheme ? 'bg-[#080c17]' : 'bg-[#f4f4f5]'}`}></div>
+      <div className={`fixed inset-0 z-[-2] ${isDarkTheme ? 'bg-[#080c17]' : 'bg-[#e5e5e5]'}`}></div>
       
       {isDarkTheme ? (
         <>
@@ -210,7 +216,10 @@ export default function ObituaryPage() {
           <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-amber-900/10 rounded-full blur-[120px] pointer-events-none z-[-1]"></div>
         </>
       ) : (
-        <div className="fixed inset-0 bg-[url('https://www.transparenttextures.com/patterns/wall-4-light.png')] opacity-50 pointer-events-none z-[-1]"></div>
+        <>
+          <div className="fixed inset-0 bg-[url('https://www.transparenttextures.com/patterns/white-wall.png')] opacity-40 pointer-events-none z-[-1]"></div>
+          <div className="fixed inset-0 bg-gradient-to-b from-transparent to-black/5 pointer-events-none z-[-1]"></div>
+        </>
       )}
       
       <SEO 

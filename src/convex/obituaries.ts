@@ -10,16 +10,33 @@ export const getObituaries = query({
     searchQuery: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    let q = ctx.db.query("obituaries").withIndex("by_status", (q) => q.eq("status", "approved"));
-    
     if (args.searchQuery) {
       return await ctx.db
         .query("obituaries")
-        .withSearchIndex("search_name", (q) => q.search("lastName", args.searchQuery as string).eq("status", "approved"))
+        .withSearchIndex("search_name", (q) => {
+          let sq = q.search("lastName", args.searchQuery as string).eq("status", "approved");
+          if (args.type) {
+            sq = sq.eq("type", args.type as "nekrolog" | "wspomnienie" | "pozegnanie");
+          }
+          return sq;
+        })
         .paginate(args.paginationOpts);
     }
 
-    return await q.order("desc").paginate(args.paginationOpts);
+    if (args.type) {
+      const type = args.type;
+      return await ctx.db
+        .query("obituaries")
+        .withIndex("by_status_and_type", (q) => q.eq("status", "approved").eq("type", type))
+        .order("desc")
+        .paginate(args.paginationOpts);
+    }
+
+    return await ctx.db
+      .query("obituaries")
+      .withIndex("by_status", (q) => q.eq("status", "approved"))
+      .order("desc")
+      .paginate(args.paginationOpts);
   },
 });
 
