@@ -9,6 +9,7 @@ const categoryLabels: Record<string, string> = {
   biznes: "Biznes",
   gastronomia: "Gastronomia",
   bydgoszczanie: "Bydgoszczanie",
+  medyczna: "Medyczna Bydgoszcz",
 };
 
 const categoryColors: Record<string, string> = {
@@ -18,6 +19,7 @@ const categoryColors: Record<string, string> = {
   biznes: "bg-emerald-500",
   gastronomia: "bg-orange-500",
   bydgoszczanie: "bg-rose-500",
+  medyczna: "bg-teal-500",
 };
 
 const categoryTextColors: Record<string, string> = {
@@ -27,6 +29,7 @@ const categoryTextColors: Record<string, string> = {
   biznes: "group-hover:text-emerald-500",
   gastronomia: "group-hover:text-orange-500",
   bydgoszczanie: "group-hover:text-rose-500",
+  medyczna: "group-hover:text-teal-500",
 };
 
 const categoryHoverBg: Record<string, string> = {
@@ -36,6 +39,7 @@ const categoryHoverBg: Record<string, string> = {
   biznes: "group-hover:bg-emerald-500 group-hover:border-emerald-500 group-hover:text-white",
   gastronomia: "group-hover:bg-orange-500 group-hover:border-orange-500 group-hover:text-white",
   bydgoszczanie: "group-hover:bg-rose-500 group-hover:border-rose-500 group-hover:text-white",
+  medyczna: "group-hover:bg-teal-500 group-hover:border-teal-500 group-hover:text-white",
 };
 
 const categoryGroupHoverBg: Record<string, string> = {
@@ -45,6 +49,7 @@ const categoryGroupHoverBg: Record<string, string> = {
   biznes: "group-hover:bg-emerald-500 group-hover:text-white group-hover:border-emerald-500",
   gastronomia: "group-hover:bg-orange-500 group-hover:text-white group-hover:border-orange-500",
   bydgoszczanie: "group-hover:bg-rose-500 group-hover:text-white group-hover:border-rose-500",
+  medyczna: "group-hover:bg-teal-500 group-hover:text-white group-hover:border-teal-500",
 };
 
 const categoryBorderColors: Record<string, string> = {
@@ -54,6 +59,7 @@ const categoryBorderColors: Record<string, string> = {
   biznes: "border-emerald-500 text-emerald-600",
   gastronomia: "border-orange-500 text-orange-600",
   bydgoszczanie: "border-rose-500 text-rose-600",
+  medyczna: "border-teal-500 text-teal-600",
 };
 
 interface ArticleCardProps {

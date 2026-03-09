@@ -22,6 +22,7 @@ export const CATEGORIES = {
   BIZNES: "biznes",
   GASTRONOMIA: "gastronomia",
   BYDGOSZCZANIE: "bydgoszczanie",
+  MEDYCZNA: "medyczna",
 } as const;
 
 export const categoryValidator = v.union(
@@ -31,6 +32,7 @@ export const categoryValidator = v.union(
   v.literal(CATEGORIES.BIZNES),
   v.literal(CATEGORIES.GASTRONOMIA),
   v.literal(CATEGORIES.BYDGOSZCZANIE),
+  v.literal(CATEGORIES.MEDYCZNA),
 );
 
 const schema = defineSchema(

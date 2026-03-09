@@ -5,7 +5,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ArticleCard from "@/components/ArticleCard";
 import { motion } from "framer-motion";
-import { Building2, Music, Palette, Briefcase, UtensilsCrossed, Sparkles, Users } from "lucide-react";
+import { Building2, Music, Palette, Briefcase, UtensilsCrossed, Sparkles, Users, HeartPulse } from "lucide-react";
 
 const categoryConfig = {
   miasto: {
@@ -96,6 +96,21 @@ const categoryConfig = {
       border: "border-rose-100",
       badge: "bg-rose-100 text-rose-700 border-rose-200",
       pattern: "radial-gradient(#e11d48 1px, transparent 1px)"
+    }
+  },
+  medyczna: {
+    title: "Medyczna Bydgoszcz",
+    description: "Zdrowie, medycyna, porady i informacje z bydgoskich placówek medycznych.",
+    icon: HeartPulse,
+    theme: {
+      primary: "text-teal-600",
+      bg: "bg-teal-50/50",
+      accent: "bg-teal-600",
+      gradient: "from-teal-600 to-cyan-500",
+      lightBg: "bg-slate-50",
+      border: "border-teal-100",
+      badge: "bg-teal-100 text-teal-700 border-teal-200",
+      pattern: "radial-gradient(#0d9488 1px, transparent 1px)"
     }
   }
 };
