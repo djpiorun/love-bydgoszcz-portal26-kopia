@@ -5,9 +5,10 @@ import { useNavigate, useLocation } from "react-router";
 import { useAuth } from "@/hooks/use-auth";
 
 const navLinks = [
-  { name: "Wiadomości", path: "/kategoria/wiadomosci" },
+  { name: "Wiadomości", path: "/miasto" },
   { name: "Wydarzenia", path: "/wydarzenia" },
   { name: "Bydgoszczanie", path: "/bydgoszczanie" },
+  { name: "Medycyna", path: "/medyczna" },
   { name: "Pogoda", path: "/pogoda" },
 ];
 

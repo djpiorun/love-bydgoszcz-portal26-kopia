@@ -22,6 +22,7 @@ import type * as newsletter from "../newsletter.js";
 import type * as obituaries from "../obituaries.js";
 import type * as seed from "../seed.js";
 import type * as seedAuthors from "../seedAuthors.js";
+import type * as seedMedical from "../seedMedical.js";
 import type * as settings from "../settings.js";
 import type * as stories from "../stories.js";
 import type * as users from "../users.js";
@@ -48,6 +49,7 @@ declare const fullApi: ApiFromModules<{
   obituaries: typeof obituaries;
   seed: typeof seed;
   seedAuthors: typeof seedAuthors;
+  seedMedical: typeof seedMedical;
   settings: typeof settings;
   stories: typeof stories;
   users: typeof users;
