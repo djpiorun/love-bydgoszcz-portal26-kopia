@@ -273,15 +273,16 @@ export default function ObituariesPage() {
 
           {/* Content Sections */}
           {searchQuery.trim() !== "" ? (
-            <SearchResults query={searchQuery} />
+            <SearchResults key="search" query={searchQuery} />
           ) : activeType === "all" ? (
-            <div className="space-y-8">
+            <div key="all" className="space-y-8">
               <ObituarySection type="nekrolog" title="Nekrologi" onViewMore={() => setActiveType("nekrolog")} />
               <ObituarySection type="wspomnienie" title="Wspomnienia" onViewMore={() => setActiveType("wspomnienie")} />
               <ObituarySection type="pozegnanie" title="Pożegnania" onViewMore={() => setActiveType("pozegnanie")} />
             </div>
           ) : (
             <FullList 
+              key={`list-${activeType}`}
               type={activeType} 
               title={getTitleForType(activeType)} 
               onBack={() => setActiveType("all")} 
