@@ -2,7 +2,8 @@ import { useState } from "react";
 import { usePaginatedQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Link } from "react-router";
-import { ArrowLeft, Flame } from "lucide-react";
+import { ArrowLeft, Flame, Search } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import ObituaryForm from "@/components/obituaries/ObituaryForm";
@@ -77,11 +78,11 @@ function ObituaryCard({ obituary }: { obituary: any }) {
             </div>
           )}
 
-          <div className="flex-1 flex flex-col p-5 z-10">
-            <div className="text-[9px] font-bold uppercase tracking-widest border border-amber-500/30 text-amber-500/80 px-2.5 py-1 mb-3 inline-block bg-amber-500/5 self-start">
+          <div className="flex-1 flex flex-col p-5 z-10 items-center text-center">
+            <div className="text-[9px] font-bold uppercase tracking-widest border border-amber-500/30 text-amber-500/80 px-2.5 py-1 mb-3 inline-block bg-amber-500/5">
               {obituary.type}
             </div>
-            <h3 className="text-xl font-bold text-slate-200 mb-2 uppercase tracking-wider leading-tight group-hover:text-amber-400 transition-colors">
+            <h3 className="text-xl font-bold text-slate-200 mb-2 uppercase tracking-wider leading-tight group-hover:text-amber-400 transition-colors w-full">
               Śp. {obituary.firstName} {obituary.lastName}
             </h3>
             {(obituary.birthDate || obituary.deathDate) && (
@@ -91,7 +92,7 @@ function ObituaryCard({ obituary }: { obituary: any }) {
                 {obituary.deathDate ? new Date(obituary.deathDate).getFullYear() : '†'}
               </div>
             )}
-            <p className="text-slate-400 text-sm italic leading-relaxed font-light line-clamp-3 mb-4">
+            <p className="text-slate-400 text-sm italic leading-relaxed font-light line-clamp-3 mb-4 w-full">
               {obituary.shortDescription || obituary.content}
             </p>
             <div className="mt-auto pt-3 border-t border-amber-500/10 w-full flex justify-between items-center">
@@ -134,6 +135,42 @@ function ObituarySection({ type, title, onViewMore }: { type: "nekrolog" | "wspo
   );
 }
 
+function SearchResults({ query }: { query: string }) {
+  const { results, status, loadMore } = usePaginatedQuery(
+    api.obituaries.getObituaries,
+    { searchQuery: query },
+    { initialNumItems: 12 }
+  );
+
+  if (status === "LoadingFirstPage") {
+    return <div className="text-center py-12"><div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full mx-auto"></div></div>;
+  }
+
+  if (results.length === 0) {
+    return <div className="text-center py-12 text-muted-foreground font-serif text-lg">Nie znaleziono wpisów dla "{query}".</div>;
+  }
+
+  return (
+    <div className="animate-in fade-in duration-500">
+      <h2 className="text-2xl font-serif font-bold uppercase tracking-wider mb-8 border-b border-border pb-4">
+        Wyniki wyszukiwania
+      </h2>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {results.map(obituary => (
+          <ObituaryCard key={obituary._id} obituary={obituary} />
+        ))}
+      </div>
+      {status === "CanLoadMore" && (
+        <div className="mt-12 text-center">
+          <Button onClick={() => loadMore(12)} variant="outline" className="font-serif tracking-widest uppercase">
+            Załaduj więcej
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function FullList({ type, title, onBack }: { type: "nekrolog" | "wspomnienie" | "pozegnanie", title: string, onBack: () => void }) {
   const { results, status, loadMore } = usePaginatedQuery(
     api.obituaries.getObituaries,
@@ -170,6 +207,7 @@ function FullList({ type, title, onBack }: { type: "nekrolog" | "wspomnienie" | 
 export default function ObituariesPage() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [activeType, setActiveType] = useState<"all" | "nekrolog" | "wspomnienie" | "pozegnanie">("all");
+  const [searchQuery, setSearchQuery] = useState("");
 
   const getTitleForType = (type: string) => {
     switch(type) {
@@ -197,7 +235,7 @@ export default function ObituariesPage() {
               <RealisticCandle className="w-12 h-36" />
             </div>
             
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 tracking-widest uppercase">
+            <h1 className="text-4xl md:text-5xl font-bold mb-2 tracking-widest uppercase">
               Strefa Pamięci
             </h1>
             
@@ -221,10 +259,22 @@ export default function ObituariesPage() {
                 <ObituaryForm onSuccess={() => setIsFormOpen(false)} />
               </DialogContent>
             </Dialog>
+
+            <div className="max-w-md mx-auto mt-8 relative">
+              <Search className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+              <Input 
+                placeholder="Wpisz Nazwisko..." 
+                className="pl-10 font-serif text-lg h-12 bg-white/50 backdrop-blur-sm border-primary/20 focus:border-primary"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+            </div>
           </div>
 
           {/* Content Sections */}
-          {activeType === "all" ? (
+          {searchQuery.trim() !== "" ? (
+            <SearchResults query={searchQuery} />
+          ) : activeType === "all" ? (
             <div className="space-y-8">
               <ObituarySection type="nekrolog" title="Nekrologi" onViewMore={() => setActiveType("nekrolog")} />
               <ObituarySection type="wspomnienie" title="Wspomnienia" onViewMore={() => setActiveType("wspomnienie")} />
