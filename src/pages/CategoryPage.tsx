@@ -140,23 +140,20 @@ const categoryConfig: Record<string, CategoryConfig> = {
 
 const MedicalBackground = () => (
   <div className="absolute inset-0 overflow-hidden pointer-events-none">
-    <motion.div animate={{ y: [0, -10, 0] }} transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }} className="absolute top-10 left-[10%] opacity-10 text-teal-600 transform -rotate-12">
-      <Stethoscope className="w-24 h-24" />
+    <motion.div animate={{ y: [0, -15, 0], rotate: [0, 5, 0] }} transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }} className="absolute top-[10%] left-[5%] opacity-[0.07] text-teal-600">
+      <Stethoscope className="w-32 h-32" />
     </motion.div>
-    <motion.div animate={{ y: [0, 15, 0] }} transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 1 }} className="absolute top-20 right-[15%] opacity-10 text-cyan-600 transform rotate-12">
-      <Syringe className="w-32 h-32" />
+    <motion.div animate={{ y: [0, 20, 0], rotate: [0, -5, 0] }} transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay: 1 }} className="absolute top-[20%] right-[10%] opacity-[0.07] text-cyan-600">
+      <Syringe className="w-40 h-40" />
     </motion.div>
-    <motion.div animate={{ y: [0, -15, 0] }} transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 2 }} className="absolute bottom-10 left-[20%] opacity-10 text-teal-500 transform rotate-45">
-      <Pill className="w-20 h-20" />
+    <motion.div animate={{ y: [0, -20, 0], rotate: [0, 10, 0] }} transition={{ duration: 8, repeat: Infinity, ease: "easeInOut", delay: 2 }} className="absolute bottom-[10%] left-[15%] opacity-[0.07] text-teal-500">
+      <Pill className="w-24 h-24" />
     </motion.div>
-    <motion.div animate={{ y: [0, 10, 0] }} transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut", delay: 0.5 }} className="absolute bottom-16 right-[25%] opacity-10 text-cyan-500 transform -rotate-12">
-      <ShieldPlus className="w-28 h-28" />
+    <motion.div animate={{ y: [0, 15, 0], rotate: [0, -10, 0] }} transition={{ duration: 6.5, repeat: Infinity, ease: "easeInOut", delay: 0.5 }} className="absolute bottom-[15%] right-[20%] opacity-[0.07] text-cyan-500">
+      <ShieldPlus className="w-36 h-36" />
     </motion.div>
-    <motion.div animate={{ scale: [1, 1.05, 1] }} transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }} className="absolute top-1/2 left-[5%] opacity-5 text-teal-700">
-      <Activity className="w-40 h-40" />
-    </motion.div>
-    <motion.div animate={{ scale: [1, 1.1, 1] }} transition={{ duration: 4, repeat: Infinity, ease: "easeInOut", delay: 1.5 }} className="absolute top-1/3 right-[5%] opacity-5 text-cyan-700">
-      <HeartPulse className="w-36 h-36" />
+    <motion.div animate={{ scale: [1, 1.05, 1], opacity: [0.03, 0.06, 0.03] }} transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }} className="absolute top-1/2 left-[40%] -translate-x-1/2 -translate-y-1/2 text-teal-700">
+      <Activity className="w-64 h-64" />
     </motion.div>
   </div>
 );
@@ -199,7 +196,7 @@ export default function CategoryPage() {
       <Navbar />
       
       {/* Category Hero */}
-      <div className={`relative pt-24 pb-8 overflow-hidden ${config.theme.bg} border-b ${config.theme.border}`}>
+      <div className={`relative pt-28 pb-16 overflow-hidden ${config.theme.bg} border-b ${config.theme.border}`}>
         {/* Decorative background pattern */}
         {slug === 'medyczna' ? (
           <MedicalBackground />
@@ -222,7 +219,7 @@ export default function CategoryPage() {
           <motion.div 
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
-            className="flex justify-start mb-2"
+            className="flex justify-start mb-4"
           >
             <div className={`inline-flex items-center gap-2 text-xs font-bold px-3 py-1.5 rounded-full border ${config.theme.badge} bg-white/80 backdrop-blur-sm shadow-sm`}>
               <Sparkles className="w-3.5 h-3.5" />
@@ -237,41 +234,43 @@ export default function CategoryPage() {
             className="flex flex-col items-center text-center mt-2"
           >
             {/* 2. Ikonka nad nazwą kategorii, wyśrodkowane */}
-            <div className="flex flex-col items-center gap-3 mb-3">
-              <div className={`w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white shadow-lg flex items-center justify-center ${config.theme.primary} transform -rotate-3 hover:rotate-0 transition-transform duration-300 shrink-0`}>
-                <Icon className="w-7 h-7 sm:w-8 sm:h-8" />
+            <div className="flex flex-col items-center gap-4 mb-4">
+              <div className={`w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white shadow-lg flex items-center justify-center ${config.theme.primary} transform -rotate-3 hover:rotate-0 transition-transform duration-300 shrink-0`}>
+                <Icon className="w-8 h-8 sm:w-10 sm:h-10" />
               </div>
-              <h1 className={`text-3xl sm:text-4xl md:text-5xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r ${config.theme.gradient}`}>
+              <h1 className={`text-4xl sm:text-5xl md:text-6xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r ${config.theme.gradient} pb-2`}>
                 {config.title}
               </h1>
             </div>
             
-            <p className="text-sm sm:text-base text-muted-foreground max-w-2xl mx-auto font-medium leading-relaxed mb-6">
+            <p className="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto font-medium leading-relaxed">
               {config.description}
             </p>
-
-            {/* 3. Menu kategorii bliżej opisu */}
-            <div className="flex flex-wrap justify-center items-center gap-2 sm:gap-3">
-              <button 
-                onClick={() => setSortBy("popular")}
-                className={`px-4 py-2 rounded-xl text-sm font-bold transition-all ${sortBy === "popular" ? `bg-white border ${config.theme.border} ${config.theme.primary} shadow-md scale-105` : "bg-white/60 border border-transparent text-slate-600 hover:bg-white/80 hover:shadow-sm"}`}
-              >
-                Najczęściej czytane
-              </button>
-              <button 
-                onClick={() => setSortBy("newest")}
-                className={`px-4 py-2 rounded-xl text-sm font-bold transition-all ${sortBy === "newest" ? `bg-white border ${config.theme.border} ${config.theme.primary} shadow-md scale-105` : "bg-white/60 border border-transparent text-slate-600 hover:bg-white/80 hover:shadow-sm"}`}
-              >
-                Najnowsze
-              </button>
-              <button 
-                onClick={() => setSortBy("recommended")}
-                className={`px-4 py-2 rounded-xl text-sm font-bold transition-all ${sortBy === "recommended" ? `bg-white border ${config.theme.border} ${config.theme.primary} shadow-md scale-105` : "bg-white/60 border border-transparent text-slate-600 hover:bg-white/80 hover:shadow-sm"}`}
-              >
-                Polecane
-              </button>
-            </div>
           </motion.div>
+        </div>
+      </div>
+
+      {/* 3. Menu kategorii w połowie na tle */}
+      <div className="relative z-20 -mt-7 flex justify-center px-4">
+        <div className="flex flex-wrap justify-center items-center gap-2 sm:gap-3 bg-white/90 backdrop-blur-md p-2 rounded-2xl shadow-md border border-slate-100">
+          <button 
+            onClick={() => setSortBy("popular")}
+            className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-all ${sortBy === "popular" ? `bg-white border ${config.theme.border} ${config.theme.primary} shadow-sm scale-105` : "bg-transparent border border-transparent text-slate-600 hover:bg-slate-50"}`}
+          >
+            Najczęściej czytane
+          </button>
+          <button 
+            onClick={() => setSortBy("newest")}
+            className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-all ${sortBy === "newest" ? `bg-white border ${config.theme.border} ${config.theme.primary} shadow-sm scale-105` : "bg-transparent border border-transparent text-slate-600 hover:bg-slate-50"}`}
+          >
+            Najnowsze
+          </button>
+          <button 
+            onClick={() => setSortBy("recommended")}
+            className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-all ${sortBy === "recommended" ? `bg-white border ${config.theme.border} ${config.theme.primary} shadow-sm scale-105` : "bg-transparent border border-transparent text-slate-600 hover:bg-slate-50"}`}
+          >
+            Polecane
+          </button>
         </div>
       </div>
 
