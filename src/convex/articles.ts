@@ -79,13 +79,25 @@ export const getPatronages = query({
 });
 
 export const getReels = query({
-  args: { limit: v.optional(v.number()) },
+  args: { 
+    limit: v.optional(v.number()),
+    category: v.optional(categoryValidator)
+  },
   handler: async (ctx, args) => {
-    const articles = await ctx.db
-      .query("articles")
-      .withIndex("by_publishedAt")
-      .order("desc")
-      .take(args.limit ?? 50);
+    let articles;
+    if (args.category) {
+      articles = await ctx.db
+        .query("articles")
+        .withIndex("by_category", (q) => q.eq("category", args.category!))
+        .order("desc")
+        .take(args.limit ?? 50);
+    } else {
+      articles = await ctx.db
+        .query("articles")
+        .withIndex("by_publishedAt")
+        .order("desc")
+        .take(args.limit ?? 50);
+    }
     return articles.filter(a => !a.hideInReels);
   },
 });

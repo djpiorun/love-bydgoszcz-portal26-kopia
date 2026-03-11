@@ -8,7 +8,8 @@ import ArticleCard from "@/components/ArticleCard";
 import SidebarWidgets from "@/components/landing/SidebarWidgets";
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
 import { motion } from "framer-motion";
-import { Building2, Music, Palette, Briefcase, UtensilsCrossed, Sparkles, Users, HeartPulse, Stethoscope, Activity, Syringe, ShieldPlus, Pill } from "lucide-react";
+import { Building2, Music, Palette, Briefcase, UtensilsCrossed, Sparkles, Users, HeartPulse, Stethoscope, Activity, Syringe, ShieldPlus, Pill, Play } from "lucide-react";
+import { Link } from "react-router";
 
 interface CategoryTheme {
   primary: string;
@@ -140,20 +141,23 @@ const categoryConfig: Record<string, CategoryConfig> = {
 
 const MedicalBackground = () => (
   <div className="absolute inset-0 overflow-hidden pointer-events-none">
-    <motion.div animate={{ y: [0, -15, 0], rotate: [0, 5, 0] }} transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }} className="absolute top-[10%] left-[5%] opacity-[0.07] text-teal-600">
-      <Stethoscope className="w-32 h-32" />
+    <motion.div animate={{ y: [0, -10, 0], rotate: [0, 5, 0] }} transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }} className="absolute top-[15%] left-[10%] opacity-[0.08] text-teal-600">
+      <Stethoscope className="w-16 h-16" />
     </motion.div>
-    <motion.div animate={{ y: [0, 20, 0], rotate: [0, -5, 0] }} transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay: 1 }} className="absolute top-[20%] right-[10%] opacity-[0.07] text-cyan-600">
-      <Syringe className="w-40 h-40" />
+    <motion.div animate={{ y: [0, 15, 0], rotate: [0, -5, 0] }} transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay: 1 }} className="absolute top-[25%] right-[15%] opacity-[0.08] text-cyan-600">
+      <Syringe className="w-20 h-20" />
     </motion.div>
-    <motion.div animate={{ y: [0, -20, 0], rotate: [0, 10, 0] }} transition={{ duration: 8, repeat: Infinity, ease: "easeInOut", delay: 2 }} className="absolute bottom-[10%] left-[15%] opacity-[0.07] text-teal-500">
-      <Pill className="w-24 h-24" />
+    <motion.div animate={{ y: [0, -15, 0], rotate: [0, 10, 0] }} transition={{ duration: 8, repeat: Infinity, ease: "easeInOut", delay: 2 }} className="absolute bottom-[20%] left-[25%] opacity-[0.08] text-teal-500">
+      <Pill className="w-12 h-12" />
     </motion.div>
-    <motion.div animate={{ y: [0, 15, 0], rotate: [0, -10, 0] }} transition={{ duration: 6.5, repeat: Infinity, ease: "easeInOut", delay: 0.5 }} className="absolute bottom-[15%] right-[20%] opacity-[0.07] text-cyan-500">
-      <ShieldPlus className="w-36 h-36" />
+    <motion.div animate={{ y: [0, 10, 0], rotate: [0, -10, 0] }} transition={{ duration: 6.5, repeat: Infinity, ease: "easeInOut", delay: 0.5 }} className="absolute bottom-[25%] right-[25%] opacity-[0.08] text-cyan-500">
+      <ShieldPlus className="w-16 h-16" />
     </motion.div>
-    <motion.div animate={{ scale: [1, 1.05, 1], opacity: [0.03, 0.06, 0.03] }} transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }} className="absolute top-1/2 left-[40%] -translate-x-1/2 -translate-y-1/2 text-teal-700">
-      <Activity className="w-64 h-64" />
+    <motion.div animate={{ scale: [1, 1.05, 1], opacity: [0.04, 0.08, 0.04] }} transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }} className="absolute top-1/2 left-[50%] -translate-x-1/2 -translate-y-1/2 text-teal-700">
+      <Activity className="w-48 h-48" />
+    </motion.div>
+    <motion.div animate={{ y: [0, -10, 0], rotate: [0, 15, 0] }} transition={{ duration: 7.5, repeat: Infinity, ease: "easeInOut", delay: 1.5 }} className="absolute top-[10%] left-[40%] opacity-[0.08] text-teal-600">
+      <HeartPulse className="w-14 h-14" />
     </motion.div>
   </div>
 );
@@ -247,31 +251,53 @@ export default function CategoryPage() {
               {config.description}
             </p>
           </motion.div>
+
+          {/* Reel Button */}
+          <div className="absolute right-4 sm:right-8 lg:right-12 top-1/2 -translate-y-1/2 flex flex-col items-center gap-2 z-20 hidden md:flex">
+            <Link to={`/rolka/${slug}`} className="group relative flex flex-col items-center gap-2">
+              <div className={`w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 ${config.theme.border} flex items-center justify-center bg-white/50 backdrop-blur-sm group-hover:scale-110 transition-all duration-300 shadow-lg`}>
+                <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full ${config.theme.accent} flex items-center justify-center text-white shadow-inner`}>
+                  <Play className="w-5 h-5 sm:w-6 sm:h-6 ml-1" />
+                </div>
+              </div>
+              <span className={`text-xs sm:text-sm font-bold ${config.theme.primary} bg-white/80 px-2 py-1 rounded-lg backdrop-blur-sm shadow-sm`}>
+                Zobacz rolkę
+              </span>
+            </Link>
+          </div>
         </div>
       </div>
 
       {/* 3. Menu kategorii w połowie na tle */}
-      <div className="relative z-20 -mt-7 flex justify-center px-4">
-        <div className="flex flex-wrap justify-center items-center gap-2 sm:gap-3 bg-white/90 backdrop-blur-md p-2 rounded-2xl shadow-md border border-slate-100">
+      <div className="relative z-20 -mt-6 flex justify-center px-4">
+        <div className="flex flex-wrap justify-center items-center gap-1.5 sm:gap-2 bg-white/90 backdrop-blur-md p-1.5 rounded-2xl shadow-md border border-slate-100">
           <button 
             onClick={() => setSortBy("popular")}
-            className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-all ${sortBy === "popular" ? `bg-white border ${config.theme.border} ${config.theme.primary} shadow-sm scale-105` : "bg-transparent border border-transparent text-slate-600 hover:bg-slate-50"}`}
+            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${sortBy === "popular" ? `bg-white border ${config.theme.border} ${config.theme.primary} shadow-sm scale-105` : "bg-transparent border border-transparent text-slate-600 hover:bg-slate-50"}`}
           >
             Najczęściej czytane
           </button>
           <button 
             onClick={() => setSortBy("newest")}
-            className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-all ${sortBy === "newest" ? `bg-white border ${config.theme.border} ${config.theme.primary} shadow-sm scale-105` : "bg-transparent border border-transparent text-slate-600 hover:bg-slate-50"}`}
+            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${sortBy === "newest" ? `bg-white border ${config.theme.border} ${config.theme.primary} shadow-sm scale-105` : "bg-transparent border border-transparent text-slate-600 hover:bg-slate-50"}`}
           >
             Najnowsze
           </button>
           <button 
             onClick={() => setSortBy("recommended")}
-            className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-all ${sortBy === "recommended" ? `bg-white border ${config.theme.border} ${config.theme.primary} shadow-sm scale-105` : "bg-transparent border border-transparent text-slate-600 hover:bg-slate-50"}`}
+            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${sortBy === "recommended" ? `bg-white border ${config.theme.border} ${config.theme.primary} shadow-sm scale-105` : "bg-transparent border border-transparent text-slate-600 hover:bg-slate-50"}`}
           >
             Polecane
           </button>
         </div>
+      </div>
+
+      {/* Mobile Reel Button */}
+      <div className="md:hidden flex justify-center mt-6 px-4">
+        <Link to={`/rolka/${slug}`} className={`w-full flex items-center justify-center gap-2 py-3 rounded-xl border ${config.theme.border} ${config.theme.bg} ${config.theme.primary} font-bold shadow-sm`}>
+          <Play className="w-5 h-5" />
+          Zobacz rolkę
+        </Link>
       </div>
 
       {/* Articles Content */}
@@ -281,7 +307,7 @@ export default function CategoryPage() {
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between mb-8">
               <h2 className="text-2xl font-bold flex items-center gap-3">
-                Wpisy
+                Publikacje
                 <span className={`text-sm font-semibold px-3 py-1 rounded-full bg-white border ${config.theme.border} ${config.theme.primary}`}>
                   {articles?.length || 0}
                 </span>
@@ -301,8 +327,8 @@ export default function CategoryPage() {
                 className="text-center py-24 bg-white rounded-[3rem] border border-slate-100 shadow-sm"
               >
                 <Icon className={`w-16 h-16 mx-auto mb-4 opacity-20 ${config.theme.primary}`} />
-                <h3 className="text-2xl font-bold mb-2">Brak artykułów</h3>
-                <p className="text-muted-foreground">W tej kategorii nie ma jeszcze żadnych wpisów.</p>
+                <h3 className="text-2xl font-bold mb-2">Brak publikacji</h3>
+                <p className="text-muted-foreground">W tej kategorii nie ma jeszcze żadnych publikacji.</p>
               </motion.div>
             ) : (
               <>

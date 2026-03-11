@@ -88,6 +88,7 @@ createRoot(document.getElementById("root")!).render(
               <Route path="/wydarzenie/:id" element={<EventPage />} />
               <Route path="/szukaj" element={<SearchPage />} />
               <Route path="/rolka" element={<ReelsPage />} />
+              <Route path="/rolka/:category" element={<ReelsPage />} />
               <Route path="/pogoda" element={<WeatherPage />} />
               <Route path="/rozklad-jazdy" element={<TimetablePage />} />
               <Route path="/rozklad-jazdy/linia/:routeId" element={<RoutePage />} />

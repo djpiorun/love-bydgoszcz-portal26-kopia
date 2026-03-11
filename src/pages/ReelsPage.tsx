@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Heart, ArrowLeft, ArrowUp, ArrowDown, X } from "lucide-react";
-import { useNavigate } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import { motion, AnimatePresence } from "framer-motion";
 import Comments from "@/components/Comments";
 import ReelItem from "@/components/ReelItem";
@@ -16,7 +16,11 @@ const categoryLabels: Record<string, string> = {
 };
 
 export default function ReelsPage() {
-  const articles = useQuery(api.articles.getReels, { limit: 20 });
+  const { category } = useParams<{ category?: string }>();
+  const articles = useQuery(api.articles.getReels, { 
+    limit: 20, 
+    category: category as any 
+  });
   const navigate = useNavigate();
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -236,7 +240,9 @@ export default function ReelsPage() {
             <ArrowLeft className="w-6 h-6" />
           </button>
           <div className="hidden md:block w-10" />
-          <h1 className="text-white font-bold text-lg tracking-widest drop-shadow-md uppercase">ROLKI</h1>
+          <h1 className="text-white font-bold text-lg tracking-widest drop-shadow-md uppercase">
+            {category ? `ROLKI - ${categoryLabels[category] || category}` : 'ROLKI'}
+          </h1>
           <div className="w-10" />
         </div>
 
