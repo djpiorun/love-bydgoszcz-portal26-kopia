@@ -199,28 +199,32 @@ export default function CategoryPage() {
       <Navbar />
       
       {/* Category Hero */}
-      <div className={`relative pt-28 pb-10 overflow-hidden ${config.theme.bg} border-b ${config.theme.border}`}>
+      <div className={`relative pt-24 pb-8 overflow-hidden ${config.theme.bg} border-b ${config.theme.border}`}>
         {/* Decorative background pattern */}
         {slug === 'medyczna' ? (
           <MedicalBackground />
         ) : (
-          <div 
-            className={`absolute inset-0 ${config.theme.patternOpacity || 'opacity-[0.03]'}`} 
-            style={{ 
-              backgroundImage: config.theme.pattern !== 'none' ? config.theme.pattern : undefined, 
-              backgroundSize: config.theme.patternSize || '24px 24px' 
-            }}
-          />
+          <div className="absolute inset-0 overflow-hidden pointer-events-none">
+            <div className={`absolute -top-24 -right-24 w-96 h-96 rounded-full blur-3xl opacity-20 ${config.theme.accent}`} />
+            <div className={`absolute top-1/2 -left-24 w-72 h-72 rounded-full blur-3xl opacity-20 ${config.theme.accent}`} />
+            <div 
+              className={`absolute inset-0 ${config.theme.patternOpacity || 'opacity-[0.03]'}`} 
+              style={{ 
+                backgroundImage: config.theme.pattern !== 'none' ? config.theme.pattern : undefined, 
+                backgroundSize: config.theme.patternSize || '24px 24px' 
+              }}
+            />
+          </div>
         )}
         
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          {/* 1. Button Kategoria na środku */}
+          {/* 1. Button Kategoria na lewo pod logotypem */}
           <motion.div 
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="flex justify-center mb-6"
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            className="flex justify-start mb-2"
           >
-            <div className={`inline-flex items-center gap-2 text-xs font-bold px-4 py-2 rounded-full border ${config.theme.badge}`}>
+            <div className={`inline-flex items-center gap-2 text-xs font-bold px-3 py-1.5 rounded-full border ${config.theme.badge} bg-white/80 backdrop-blur-sm shadow-sm`}>
               <Sparkles className="w-3.5 h-3.5" />
               Kategoria
             </div>
@@ -230,48 +234,44 @@ export default function CategoryPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: "easeOut" }}
-            className="flex flex-col items-center text-center"
+            className="flex flex-col items-center text-center mt-2"
           >
             {/* 2. Ikonka nad nazwą kategorii, wyśrodkowane */}
-            <div className="flex flex-col items-center gap-4 mb-4">
-              <div className={`w-16 h-16 sm:w-20 sm:h-20 rounded-[1.5rem] bg-white shadow-xl flex items-center justify-center ${config.theme.primary} transform -rotate-3 hover:rotate-0 transition-transform duration-300 shrink-0`}>
-                <Icon className="w-8 h-8 sm:w-10 sm:h-10" />
+            <div className="flex flex-col items-center gap-3 mb-3">
+              <div className={`w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white shadow-lg flex items-center justify-center ${config.theme.primary} transform -rotate-3 hover:rotate-0 transition-transform duration-300 shrink-0`}>
+                <Icon className="w-7 h-7 sm:w-8 sm:h-8" />
               </div>
-              <h1 className={`text-4xl sm:text-5xl md:text-6xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r ${config.theme.gradient}`}>
+              <h1 className={`text-3xl sm:text-4xl md:text-5xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r ${config.theme.gradient}`}>
                 {config.title}
               </h1>
             </div>
             
-            <p className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto font-medium leading-relaxed">
+            <p className="text-sm sm:text-base text-muted-foreground max-w-2xl mx-auto font-medium leading-relaxed mb-6">
               {config.description}
             </p>
-          </motion.div>
-        </div>
-      </div>
 
-      {/* 3. Menu / zasoby zaraz pod tłem */}
-      <div className="w-full border-b border-slate-200 bg-white/50 backdrop-blur-sm sticky top-[72px] z-40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
-          <div className="flex flex-wrap justify-center items-center gap-2 sm:gap-4">
-            <button 
-              onClick={() => setSortBy("popular")}
-              className={`px-5 py-2 rounded-xl text-sm font-bold transition-all ${sortBy === "popular" ? `bg-white border ${config.theme.border} ${config.theme.primary} shadow-sm` : "bg-transparent border border-transparent text-slate-600 hover:bg-white/50"}`}
-            >
-              Najczęściej czytane
-            </button>
-            <button 
-              onClick={() => setSortBy("newest")}
-              className={`px-5 py-2 rounded-xl text-sm font-bold transition-all ${sortBy === "newest" ? `bg-white border ${config.theme.border} ${config.theme.primary} shadow-sm` : "bg-transparent border border-transparent text-slate-600 hover:bg-white/50"}`}
-            >
-              Najnowsze
-            </button>
-            <button 
-              onClick={() => setSortBy("recommended")}
-              className={`px-5 py-2 rounded-xl text-sm font-bold transition-all ${sortBy === "recommended" ? `bg-white border ${config.theme.border} ${config.theme.primary} shadow-sm` : "bg-transparent border border-transparent text-slate-600 hover:bg-white/50"}`}
-            >
-              Polecane
-            </button>
-          </div>
+            {/* 3. Menu kategorii bliżej opisu */}
+            <div className="flex flex-wrap justify-center items-center gap-2 sm:gap-3">
+              <button 
+                onClick={() => setSortBy("popular")}
+                className={`px-4 py-2 rounded-xl text-sm font-bold transition-all ${sortBy === "popular" ? `bg-white border ${config.theme.border} ${config.theme.primary} shadow-md scale-105` : "bg-white/60 border border-transparent text-slate-600 hover:bg-white/80 hover:shadow-sm"}`}
+              >
+                Najczęściej czytane
+              </button>
+              <button 
+                onClick={() => setSortBy("newest")}
+                className={`px-4 py-2 rounded-xl text-sm font-bold transition-all ${sortBy === "newest" ? `bg-white border ${config.theme.border} ${config.theme.primary} shadow-md scale-105` : "bg-white/60 border border-transparent text-slate-600 hover:bg-white/80 hover:shadow-sm"}`}
+              >
+                Najnowsze
+              </button>
+              <button 
+                onClick={() => setSortBy("recommended")}
+                className={`px-4 py-2 rounded-xl text-sm font-bold transition-all ${sortBy === "recommended" ? `bg-white border ${config.theme.border} ${config.theme.primary} shadow-md scale-105` : "bg-white/60 border border-transparent text-slate-600 hover:bg-white/80 hover:shadow-sm"}`}
+              >
+                Polecane
+              </button>
+            </div>
+          </motion.div>
         </div>
       </div>
 
