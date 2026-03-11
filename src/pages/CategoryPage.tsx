@@ -7,7 +7,27 @@ import ArticleCard from "@/components/ArticleCard";
 import { motion } from "framer-motion";
 import { Building2, Music, Palette, Briefcase, UtensilsCrossed, Sparkles, Users, HeartPulse } from "lucide-react";
 
-const categoryConfig = {
+interface CategoryTheme {
+  primary: string;
+  bg: string;
+  accent: string;
+  gradient: string;
+  lightBg: string;
+  border: string;
+  badge: string;
+  pattern: string;
+  patternSize?: string;
+  patternOpacity?: string;
+}
+
+interface CategoryConfig {
+  title: string;
+  description: string;
+  icon: React.ElementType;
+  theme: CategoryTheme;
+}
+
+const categoryConfig: Record<string, CategoryConfig> = {
   miasto: {
     title: "Miasto",
     description: "Rozwój, inwestycje i życie miejskie. Bądź na bieżąco z tym, co dzieje się w Bydgoszczy.",
@@ -110,7 +130,9 @@ const categoryConfig = {
       lightBg: "bg-slate-50",
       border: "border-teal-100",
       badge: "bg-teal-100 text-teal-700 border-teal-200",
-      pattern: "radial-gradient(#0d9488 1px, transparent 1px)"
+      pattern: "url(\"data:image/svg+xml,%3Csvg width='400' height='400' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%230d9488' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M40 40 v-10 h10 v-10 h-10 v-10 h-10 v10 h-10 v10 h10 v10 z' transform='translate(50, 50)'/%3E%3Cpath d='M150 80 h20 l10 -20 l15 40 l10 -20 h20' /%3E%3Cg transform='translate(280, 60) rotate(45)'%3E%3Crect x='-15' y='-8' width='30' height='16' rx='8' /%3E%3Cline x1='0' y1='-8' x2='0' y2='8' /%3E%3C/g%3E%3Cg transform='translate(80, 200)'%3E%3Cpath d='M0 0 c0 20 30 20 30 0 v-30' /%3E%3Ccircle cx='15' cy='30' r='8' /%3E%3Cpath d='M-5 -30 c0 -10 10 -10 10 0' /%3E%3Cpath d='M35 -30 c0 -10 -10 -10 -10 0' /%3E%3C/g%3E%3Cg transform='translate(250, 220) rotate(-45)'%3E%3Crect x='-5' y='-20' width='10' height='40' /%3E%3Cline x1='0' y1='20' x2='0' y2='35' /%3E%3Cline x1='-10' y1='-20' x2='10' y2='-20' /%3E%3Cline x1='0' y1='-20' x2='0' y2='-30' /%3E%3Crect x='-3' y='-30' width='6' height='10' /%3E%3C/g%3E%3Cg transform='translate(350, 300)'%3E%3Cpath d='M-10 20 h20' /%3E%3Cpath d='M-5 20 v-10 c0 -10 10 -10 10 0 v10' /%3E%3Crect x='-15' y='-20' width='10' height='20' transform='rotate(30)' /%3E%3C/g%3E%3Cg transform='translate(150, 320)'%3E%3Crect x='-20' y='-20' width='40' height='40' /%3E%3Cpath d='M-5 -5 h10 M0 -10 v10' /%3E%3Crect x='-30' y='0' width='10' height='20' /%3E%3Crect x='20' y='0' width='10' height='20' /%3E%3C/g%3E%3Cg transform='translate(50, 350)'%3E%3Cpath d='M-10 -20 q20 20 0 40' /%3E%3Cpath d='M10 -20 q-20 20 0 40' /%3E%3Cline x1='-5' y1='-10' x2='5' y2='-10' /%3E%3Cline x1='-8' y1='0' x2='8' y2='0' /%3E%3Cline x1='-5' y1='10' x2='5' y2='10' /%3E%3C/g%3E%3Cg transform='translate(350, 150)'%3E%3Cpath d='M-5 -15 v20 l5 10 l5 -10 v-20 z' /%3E%3Cpath d='M-5 -15 c0 -10 10 -10 10 0' /%3E%3Ccircle cx='0' cy='35' r='3' /%3E%3C/g%3E%3Cpath d='M200 200 v-5 h5 v-5 h-5 v-5 h-5 v5 h-5 v5 h5 v5 z' transform='scale(0.5) translate(400, 400)' /%3E%3Cpath d='M200 200 v-5 h5 v-5 h-5 v-5 h-5 v5 h-5 v5 h5 v5 z' transform='scale(0.5) translate(100, 600)' /%3E%3Cpath d='M200 200 v-5 h5 v-5 h-5 v-5 h-5 v5 h-5 v5 h5 v5 z' transform='scale(0.5) translate(600, 100)' /%3E%3C/g%3E%3C/svg%3E\")",
+      patternSize: "400px 400px",
+      patternOpacity: "opacity-[0.08]"
     }
   }
 };
@@ -136,8 +158,11 @@ export default function CategoryPage() {
       <div className={`relative pt-32 pb-20 overflow-hidden ${config.theme.bg} border-b ${config.theme.border}`}>
         {/* Decorative background pattern */}
         <div 
-          className="absolute inset-0 opacity-[0.03]" 
-          style={{ backgroundImage: config.theme.pattern, backgroundSize: '24px 24px' }}
+          className={`absolute inset-0 ${config.theme.patternOpacity || 'opacity-[0.03]'}`} 
+          style={{ 
+            backgroundImage: config.theme.pattern, 
+            backgroundSize: config.theme.patternSize || '24px 24px' 
+          }}
         />
         
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
