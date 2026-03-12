@@ -10,6 +10,7 @@ import {
   Save, ArrowLeft, Upload, Clock,
   CheckCircle, Archive, Send, Code, User,
   AlertTriangle, Info, Star, Zap, PenTool, ChevronDown, ChevronUp,
+  ChevronLeft, ChevronRight,
   Eye, Users, Underline, AlignLeft, AlignCenter, AlignRight,
   ListOrdered, Strikethrough, Undo, Redo, Type,
   Palette, Layout, Database, MoreHorizontal, SlidersHorizontal,
@@ -70,18 +71,16 @@ const STATUS_OPTIONS = [
 ];
 
 const RIGHT_TABS = [
-  { id: "settings", label: "Ustawienia", icon: Settings },
+  { id: "basic", label: "Podstawowe", icon: Settings },
   { id: "labels", label: "Etykiety", icon: Tag },
-  { id: "seo", label: "SEO", icon: Globe },
-  { id: "more", label: "Więcej", icon: BookOpen },
 ];
 
 const BOTTOM_TABS = [
+  { id: "settings", label: "Ustawienia", icon: SlidersHorizontal },
   { id: "appearance", label: "Wygląd", icon: Palette },
   { id: "layout", label: "Układ", icon: Layout },
   { id: "resources", label: "Zasoby", icon: Database },
-  { id: "additional", label: "Dodatkowe", icon: MoreHorizontal },
-  { id: "advanced", label: "Ustawienia", icon: SlidersHorizontal },
+  { id: "additional", label: "Dodatkowy", icon: MoreHorizontal },
 ];
 
 type ArticleType = {
@@ -334,9 +333,10 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const [tagInput, setTagInput] = useState("");
   const [saving, setSaving] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
-  const [rightTab, setRightTab] = useState("settings");
-  const [bottomTab, setBottomTab] = useState("appearance");
+  const [rightTab, setRightTab] = useState("basic");
+  const [bottomTab, setBottomTab] = useState("settings");
   const [bottomOpen, setBottomOpen] = useState(false);
+  const [rightCollapsed, setRightCollapsed] = useState(false);
   const [newUpdateTitle, setNewUpdateTitle] = useState("");
   const [newUpdateContent, setNewUpdateContent] = useState("");
   const [addingUpdate, setAddingUpdate] = useState(false);
@@ -645,7 +645,60 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                   transition={{ duration: 0.2 }}
                   className="overflow-hidden"
                 >
-                  <div className="p-4 max-h-64 overflow-y-auto">
+                  <div className="p-4 max-h-72 overflow-y-auto">
+
+                    {/* Ustawienia */}
+                    {bottomTab === "settings" && (
+                      <div className="space-y-4">
+                        {/* SEO i Meta Dane */}
+                        <CollapsibleSection title="SEO i Meta Dane" defaultOpen={true}>
+                          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                            <div>
+                              <Label className="text-xs mb-1.5 block">Tytuł SEO</Label>
+                              <Input value={form.seoTitle ?? ""} onChange={e => set("seoTitle", e.target.value)} placeholder="Tytuł dla wyszukiwarek..." className="h-9 text-sm" />
+                              <p className="text-xs text-muted-foreground mt-1">{(form.seoTitle ?? form.title).length}/60 znaków</p>
+                            </div>
+                            <div>
+                              <Label className="text-xs mb-1.5 block">Opis SEO</Label>
+                              <Textarea value={form.seoDescription ?? ""} onChange={e => set("seoDescription", e.target.value)} placeholder="Opis dla wyszukiwarek..." className="min-h-[70px] resize-none text-sm" />
+                              <p className="text-xs text-muted-foreground mt-1">{(form.seoDescription ?? form.excerpt).length}/160 znaków</p>
+                            </div>
+                          </div>
+                        </CollapsibleSection>
+
+                        {/* Źródło */}
+                        <CollapsibleSection title="Źródło" defaultOpen={false}>
+                          <div className="space-y-2">
+                            <div className="flex gap-2 items-end">
+                              <div className="flex-1">
+                                <Label className="text-xs mb-1.5 block">Nazwa źródła</Label>
+                                <Input value={form.sourceName ?? ""} onChange={e => set("sourceName", e.target.value)} placeholder="np. Urząd Miasta Bydgoszczy" className="h-9 text-sm" />
+                              </div>
+                              <div className="flex-1">
+                                <Label className="text-xs mb-1.5 block">URL źródła</Label>
+                                <Input value={form.sourceUrl ?? ""} onChange={e => set("sourceUrl", e.target.value)} placeholder="https://..." className="h-9 text-sm" />
+                              </div>
+                            </div>
+                          </div>
+                        </CollapsibleSection>
+
+                        {/* Źródła */}
+                        <CollapsibleSection title="Źródła" defaultOpen={false}>
+                          <Textarea value={form.sources ?? ""} onChange={e => set("sources", e.target.value)} placeholder="Źródła informacji, skąd brano dane..." className="min-h-[70px] resize-none text-sm" />
+                        </CollapsibleSection>
+
+                        {/* Bibliografia */}
+                        <CollapsibleSection title="Bibliografia" defaultOpen={false}>
+                          <Textarea value={form.bibliography ?? ""} onChange={e => set("bibliography", e.target.value)} placeholder="Lista źródeł bibliograficznych..." className="min-h-[70px] resize-none text-sm" />
+                        </CollapsibleSection>
+
+                        {/* Informacja Stopki */}
+                        <CollapsibleSection title="Informacja Stopki" defaultOpen={false}>
+                          <Textarea value={form.footerInfo ?? ""} onChange={e => set("footerInfo", e.target.value)} placeholder="Dodatkowe informacje w stopce artykułu..." className="min-h-[70px] resize-none text-sm" />
+                        </CollapsibleSection>
+                      </div>
+                    )}
+
                     {/* Wygląd */}
                     {bottomTab === "appearance" && (
                       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
@@ -785,7 +838,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                       </div>
                     )}
 
-                    {/* Dodatkowe */}
+                    {/* Dodatkowy */}
                     {bottomTab === "additional" && (
                       <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
                         <div>
@@ -798,45 +851,36 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                           </div>
                         </div>
                         <div>
-                          <Label className="text-xs mb-1.5 block">Stopka artykułu</Label>
-                          <div className="space-y-1.5">
-                            <Textarea value={form.bibliography ?? ""} onChange={e => set("bibliography", e.target.value)} placeholder="Bibliografia..." className="min-h-[60px] resize-none text-xs" />
-                            <Textarea value={form.sources ?? ""} onChange={e => set("sources", e.target.value)} placeholder="Źródła..." className="min-h-[40px] resize-none text-xs" />
-                          </div>
+                          <Label className="text-xs mb-1.5 block">Osoba / Bohater artykułu</Label>
+                          <Input value={form.personName ?? ""} onChange={e => set("personName", e.target.value)} placeholder="Imię i nazwisko osoby" className="h-8 text-sm" />
                         </div>
-                        <div>
-                          <Label className="text-xs mb-1.5 block">Informacje dodatkowe</Label>
-                          <div className="space-y-1.5">
-                            <Textarea value={form.footerInfo ?? ""} onChange={e => set("footerInfo", e.target.value)} placeholder="Informacja stopki..." className="min-h-[40px] resize-none text-xs" />
-                            <Input value={form.sourceFromContact ?? ""} onChange={e => set("sourceFromContact", e.target.value)} placeholder="Źródło z kontaktu" className="h-8 text-sm" />
-                            <Input value={form.personName ?? ""} onChange={e => set("personName", e.target.value)} placeholder="Osoba / Bohater artykułu" className="h-8 text-sm" />
+                        {article?._id && (
+                          <div>
+                            <Label className="text-xs mb-1.5 block">Aktualizacje artykułu</Label>
+                            <div className="space-y-2 mb-2 max-h-32 overflow-y-auto">
+                              {updates?.map(u => (
+                                <div key={u._id} className="p-2 bg-muted/30 rounded-lg border border-border">
+                                  <div className="flex items-start justify-between gap-2">
+                                    <p className="text-xs font-bold truncate flex-1">{u.title}</p>
+                                    <button type="button" onClick={() => removeUpdate({ id: u._id })} className="p-0.5 rounded hover:bg-red-100 hover:text-red-600 text-muted-foreground transition-colors flex-shrink-0">
+                                      <Trash2 className="w-3 h-3" />
+                                    </button>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                            <div className="space-y-1.5">
+                              <Input value={newUpdateTitle} onChange={e => setNewUpdateTitle(e.target.value)} placeholder="Tytuł aktualizacji" className="h-8 text-sm" />
+                              <Textarea value={newUpdateContent} onChange={e => setNewUpdateContent(e.target.value)} placeholder="Treść aktualizacji..." className="min-h-[50px] resize-none text-xs" />
+                              <Button size="sm" onClick={handleAddUpdate} disabled={addingUpdate || !newUpdateTitle.trim() || !newUpdateContent.trim()} className="w-full h-7 text-xs">
+                                <Plus className="w-3 h-3 mr-1" />Dodaj
+                              </Button>
+                            </div>
                           </div>
-                        </div>
+                        )}
                       </div>
                     )}
 
-                    {/* Ustawienia (SEO + aktualizacje) */}
-                    {bottomTab === "advanced" && (
-                      <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
-                        <div>
-                          <Label className="text-xs mb-1.5 block">Tytuł SEO</Label>
-                          <Input value={form.seoTitle ?? ""} onChange={e => set("seoTitle", e.target.value)} placeholder="Tytuł dla wyszukiwarek..." className="h-9 text-sm mb-1" />
-                          <p className="text-xs text-muted-foreground">{(form.seoTitle ?? form.title).length}/60 znaków</p>
-                        </div>
-                        <div>
-                          <Label className="text-xs mb-1.5 block">Opis SEO</Label>
-                          <Textarea value={form.seoDescription ?? ""} onChange={e => set("seoDescription", e.target.value)} placeholder="Opis dla wyszukiwarek..." className="min-h-[80px] resize-none text-sm" />
-                          <p className="text-xs text-muted-foreground mt-1">{(form.seoDescription ?? form.excerpt).length}/160 znaków</p>
-                        </div>
-                        <div>
-                          <Label className="text-xs mb-1.5 block">Źródło</Label>
-                          <div className="space-y-1.5">
-                            <Input value={form.sourceName ?? ""} onChange={e => set("sourceName", e.target.value)} placeholder="Nazwa źródła" className="h-9 text-sm" />
-                            <Input value={form.sourceUrl ?? ""} onChange={e => set("sourceUrl", e.target.value)} placeholder="URL źródła" className="h-9 text-sm" />
-                          </div>
-                        </div>
-                      </div>
-                    )}
                   </div>
                 </motion.div>
               )}
@@ -845,24 +889,33 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
         </div>
 
         {/* Right Sidebar */}
-        <div className="w-72 border-l border-border overflow-y-auto bg-muted/10 flex-shrink-0">
-          {/* Right Tab Bar */}
-          <div className="w-full border-b border-border bg-background grid grid-cols-4">
-            {RIGHT_TABS.map(tab => (
-              <button key={tab.id} type="button" onClick={() => setRightTab(tab.id)}
-                className={`py-3 flex items-center justify-center text-xs transition-colors relative ${rightTab === tab.id ? "text-primary" : "text-muted-foreground hover:text-foreground"}`}
-              >
-                <tab.icon className="w-3.5 h-3.5" />
-                {rightTab === tab.id && <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary" />}
-              </button>
-            ))}
-          </div>
+        <AnimatePresence initial={false}>
+          {!rightCollapsed && (
+            <motion.div
+              initial={{ width: 0, opacity: 0 }}
+              animate={{ width: 288, opacity: 1 }}
+              exit={{ width: 0, opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="border-l border-border overflow-y-auto bg-muted/10 flex-shrink-0 overflow-hidden"
+            >
+              {/* Right Tab Bar */}
+              <div className="w-full border-b border-border bg-background flex items-center">
+                <div className="flex flex-1">
+                  {RIGHT_TABS.map(tab => (
+                    <button key={tab.id} type="button" onClick={() => setRightTab(tab.id)}
+                      className={`flex-1 py-3 flex items-center justify-center gap-1.5 text-xs font-medium transition-colors relative ${rightTab === tab.id ? "text-primary bg-background" : "text-muted-foreground hover:text-foreground"}`}
+                    >
+                      <tab.icon className="w-3.5 h-3.5" />
+                      <span>{tab.label}</span>
+                      {rightTab === tab.id && <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary" />}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
-          {/* Settings Tab */}
-          {rightTab === "settings" && (
-            <div className="p-4 space-y-5">
-              <CollapsibleSection title="Podstawowe" defaultOpen={true}>
-                <div className="space-y-3">
+              {/* Podstawowe Tab */}
+              {rightTab === "basic" && (
+                <div className="p-4 space-y-4">
                   <div>
                     <Label className="text-xs mb-1.5 block">Kategoria</Label>
                     <Select value={form.category} onValueChange={v => set("category", v)}>
@@ -876,8 +929,9 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                       </SelectContent>
                     </Select>
                   </div>
+
                   <div>
-                    <Label className="text-xs mb-1.5 block">Typ artykułu</Label>
+                    <Label className="text-xs mb-1.5 block">Typ Artykułu (szablon)</Label>
                     <Select value={form.articleType ?? "news"} onValueChange={v => set("articleType", v)}>
                       <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
                       <SelectContent>
@@ -889,16 +943,34 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                       </SelectContent>
                     </Select>
                   </div>
+
                   <div>
                     <Label className="text-xs mb-1.5 block">Autor</Label>
                     <AuthorAutocomplete value={form.author} onChange={v => set("author", v)} />
                   </div>
+
                   <div>
-                    <Label className="text-xs mb-1.5 block">Współautor (opcjonalnie)</Label>
-                    <AuthorAutocomplete value={form.coauthor ?? ""} onChange={v => set("coauthor", v)} />
+                    <Label className="text-xs mb-1.5 block flex items-center justify-between">
+                      <span>Współautor</span>
+                      {!form.coauthor && (
+                        <button type="button" onClick={() => set("coauthor", " ")} className="text-primary hover:text-primary/80 transition-colors">
+                          <Plus className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </Label>
+                    {form.coauthor !== undefined && form.coauthor !== "" ? (
+                      <AuthorAutocomplete value={form.coauthor ?? ""} onChange={v => set("coauthor", v)} placeholder="Współautor (opcjonalnie)" />
+                    ) : (
+                      <button type="button" onClick={() => set("coauthor", " ")}
+                        className="w-full h-9 border border-dashed border-border rounded-md text-xs text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors flex items-center justify-center gap-1.5"
+                      >
+                        <Plus className="w-3.5 h-3.5" /> Dodaj współautora
+                      </button>
+                    )}
                   </div>
+
                   <div>
-                    <Label className="text-xs mb-1.5 block">Data publikacji</Label>
+                    <Label className="text-xs mb-1.5 block">Data i Godzina Publikacji</Label>
                     <input
                       type="datetime-local"
                       value={new Date(form.publishedAt).toISOString().slice(0, 16)}
@@ -906,140 +978,61 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                       className="h-9 text-sm w-full rounded-md border border-input bg-background px-3 py-1 shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                     />
                   </div>
-                </div>
-              </CollapsibleSection>
 
-              <Separator />
-
-              <CollapsibleSection title="Tagi" defaultOpen={true}>
-                <div className="flex gap-2 mb-2">
-                  <Input value={tagInput} onChange={e => setTagInput(e.target.value)} onKeyDown={e => e.key === "Enter" && (e.preventDefault(), addTag())} placeholder="Dodaj tag..." className="h-8 text-sm flex-1" />
-                  <Button size="sm" variant="outline" onClick={addTag} className="h-8 px-2"><Plus className="w-3.5 h-3.5" /></Button>
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {form.tags?.map(tag => (
-                    <Badge key={tag} variant="secondary" className="text-xs gap-1 cursor-pointer" onClick={() => removeTag(tag)}>#{tag}<span className="text-muted-foreground hover:text-foreground">×</span></Badge>
-                  ))}
-                </div>
-              </CollapsibleSection>
-
-              <Separator />
-
-              <CollapsibleSection title="Opcje wyświetlania" defaultOpen={true}>
-                <div className="space-y-3">
-                  {[
-                    { key: "featured", label: "Wyróżniony" },
-                    { key: "isPatronage", label: "Patronat" },
-                    { key: "hideInReels", label: "Ukryj w Reels" },
-                    { key: "skipHomepage", label: "Pomiń stronę główną" },
-                    { key: "allowComments", label: "Komentarze" },
-                    { key: "showUpdates", label: "Pokaż aktualizacje" },
-                  ].map(({ key, label }) => (
-                    <div key={key} className="flex items-center justify-between">
-                      <Label className="text-sm">{label}</Label>
-                      <Switch checked={(form as any)[key] ?? false} onCheckedChange={v => set(key as keyof ArticleType, v)} />
+                  <div>
+                    <Label className="text-xs mb-1.5 block">Tagi</Label>
+                    <div className="flex gap-2 mb-2">
+                      <Input value={tagInput} onChange={e => setTagInput(e.target.value)} onKeyDown={e => e.key === "Enter" && (e.preventDefault(), addTag())} placeholder="Dodaj tag..." className="h-8 text-sm flex-1" />
+                      <Button size="sm" variant="outline" onClick={addTag} className="h-8 px-2"><Plus className="w-3.5 h-3.5" /></Button>
                     </div>
-                  ))}
-                </div>
-              </CollapsibleSection>
-            </div>
-          )}
-
-          {/* Labels Tab */}
-          {rightTab === "labels" && (
-            <div className="p-4 space-y-3">
-              <CollapsibleSection title="Etykiety artykułu" defaultOpen={true}>
-                <LabelCard checked={form.labelUrgent ?? false} onChange={v => set("labelUrgent", v)} color="text-red-600" bgColor="bg-red-50" label="PILNE" description="Ważna, pilna wiadomość" icon={AlertTriangle} />
-                <LabelCard checked={form.labelImportant ?? false} onChange={v => set("labelImportant", v)} color="text-orange-500" bgColor="bg-orange-50" label="WAŻNE" description="Istotna informacja dla mieszkańców" icon={Info} />
-                <LabelCard checked={form.labelOurNews ?? false} onChange={v => set("labelOurNews", v)} color="text-blue-600" bgColor="bg-blue-50" label="NASZA WIADOMOŚĆ" description="Materiał własny redakcji" icon={Star} />
-                <LabelCard checked={form.labelMustKnow ?? false} onChange={v => set("labelMustKnow", v)} color="text-purple-600" bgColor="bg-purple-50" label="MUSISZ WIEDZIEĆ" description="Każdy mieszkaniec powinien znać" icon={Zap} />
-                <LabelCard checked={form.labelAuthorArticle ?? false} onChange={v => set("labelAuthorArticle", v)} color="text-teal-600" bgColor="bg-teal-50" label="ARTYKUŁ AUTORA" description="Artykuł konkretnego autora portalu" icon={PenTool} />
-              </CollapsibleSection>
-            </div>
-          )}
-
-          {/* SEO Tab */}
-          {rightTab === "seo" && (
-            <div className="p-4 space-y-4">
-              <CollapsibleSection title="SEO i metadane" defaultOpen={true}>
-                <div>
-                  <Label className="text-xs mb-1.5 block">Tytuł SEO</Label>
-                  <Input value={form.seoTitle ?? ""} onChange={e => set("seoTitle", e.target.value)} placeholder="Tytuł dla wyszukiwarek..." className="h-9 text-sm" />
-                  <p className="text-xs text-muted-foreground mt-1">{(form.seoTitle ?? form.title).length}/60 znaków</p>
-                </div>
-                <div>
-                  <Label className="text-xs mb-1.5 block">Opis SEO</Label>
-                  <Textarea value={form.seoDescription ?? ""} onChange={e => set("seoDescription", e.target.value)} placeholder="Opis dla wyszukiwarek..." className="min-h-[100px] resize-none text-sm" />
-                  <p className="text-xs text-muted-foreground mt-1">{(form.seoDescription ?? form.excerpt).length}/160 znaków</p>
-                </div>
-                <div>
-                  <Label className="text-xs mb-1.5 block">Źródło (nazwa)</Label>
-                  <Input value={form.sourceName ?? ""} onChange={e => set("sourceName", e.target.value)} placeholder="np. Urząd Miasta Bydgoszczy" className="h-9 text-sm" />
-                </div>
-                <div>
-                  <Label className="text-xs mb-1.5 block">Źródło (URL)</Label>
-                  <Input value={form.sourceUrl ?? ""} onChange={e => set("sourceUrl", e.target.value)} placeholder="https://..." className="h-9 text-sm" />
-                </div>
-              </CollapsibleSection>
-            </div>
-          )}
-
-          {/* More Tab */}
-          {rightTab === "more" && (
-            <div className="p-4 space-y-5">
-              {article?._id && (
-                <CollapsibleSection title="Aktualizacje artykułu" defaultOpen={true}>
-                  <div className="space-y-2 mb-3">
-                    {updates?.map(u => (
-                      <div key={u._id} className="p-3 bg-muted/30 rounded-xl border border-border">
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="flex-1 min-w-0">
-                            <p className="text-xs font-bold text-foreground truncate">{u.title}</p>
-                            <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{u.content}</p>
-                          </div>
-                          <button type="button" onClick={() => removeUpdate({ id: u._id })} className="p-1 rounded hover:bg-red-100 hover:text-red-600 text-muted-foreground transition-colors flex-shrink-0">
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                    {updates?.length === 0 && <p className="text-xs text-muted-foreground text-center py-3">Brak aktualizacji</p>}
+                    <div className="flex flex-wrap gap-1.5">
+                      {form.tags?.map(tag => (
+                        <Badge key={tag} variant="secondary" className="text-xs gap-1 cursor-pointer" onClick={() => removeTag(tag)}>#{tag}<span className="text-muted-foreground hover:text-foreground">×</span></Badge>
+                      ))}
+                    </div>
                   </div>
-                  <div className="space-y-2 p-3 bg-muted/30 rounded-xl border border-border">
-                    <Input value={newUpdateTitle} onChange={e => setNewUpdateTitle(e.target.value)} placeholder="Tytuł aktualizacji" className="h-8 text-sm" />
-                    <Textarea value={newUpdateContent} onChange={e => setNewUpdateContent(e.target.value)} placeholder="Treść aktualizacji..." className="min-h-[60px] resize-none text-sm" />
-                    <Button size="sm" onClick={handleAddUpdate} disabled={addingUpdate || !newUpdateTitle.trim() || !newUpdateContent.trim()} className="w-full h-8 text-xs">
-                      <Plus className="w-3.5 h-3.5 mr-1" />Dodaj aktualizację
-                    </Button>
+
+                  <div>
+                    <Label className="text-xs mb-1.5 block">Odnośnik (URL artykułu)</Label>
+                    <div className="relative">
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">/artykul/</span>
+                      <Input
+                        value={article?._id ? String(article._id) : ""}
+                        readOnly
+                        placeholder="Generowany automatycznie"
+                        className="h-9 text-sm pl-16 text-muted-foreground bg-muted/30"
+                      />
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-1">Link generowany automatycznie po zapisaniu</p>
                   </div>
-                </CollapsibleSection>
+                </div>
               )}
 
-              <Separator />
-
-              <CollapsibleSection title="Stopka artykułu" defaultOpen={true}>
-                <div className="space-y-3">
-                  <div>
-                    <Label className="text-xs mb-1.5 block">Bibliografia</Label>
-                    <Textarea value={form.bibliography ?? ""} onChange={e => set("bibliography", e.target.value)} placeholder="Lista źródeł bibliograficznych..." className="min-h-[80px] resize-none text-sm" />
-                  </div>
-                  <div>
-                    <Label className="text-xs mb-1.5 block">Źródła</Label>
-                    <Textarea value={form.sources ?? ""} onChange={e => set("sources", e.target.value)} placeholder="Źródła informacji..." className="min-h-[60px] resize-none text-sm" />
-                  </div>
-                  <div>
-                    <Label className="text-xs mb-1.5 block">Informacja stopki</Label>
-                    <Textarea value={form.footerInfo ?? ""} onChange={e => set("footerInfo", e.target.value)} placeholder="Dodatkowe informacje w stopce..." className="min-h-[60px] resize-none text-sm" />
-                  </div>
-                  <div>
-                    <Label className="text-xs mb-1.5 block">Źródło z kontaktu</Label>
-                    <Input value={form.sourceFromContact ?? ""} onChange={e => set("sourceFromContact", e.target.value)} placeholder="np. Informacja od czytelnika" className="h-9 text-sm" />
-                  </div>
+              {/* Etykiety Tab */}
+              {rightTab === "labels" && (
+                <div className="p-4 space-y-3">
+                  <CollapsibleSection title="Etykiety artykułu" defaultOpen={true}>
+                    <LabelCard checked={form.labelUrgent ?? false} onChange={v => set("labelUrgent", v)} color="text-red-600" bgColor="bg-red-50" label="PILNE" description="Ważna, pilna wiadomość" icon={AlertTriangle} />
+                    <LabelCard checked={form.labelImportant ?? false} onChange={v => set("labelImportant", v)} color="text-orange-500" bgColor="bg-orange-50" label="WAŻNE" description="Istotna informacja dla mieszkańców" icon={Info} />
+                    <LabelCard checked={form.labelOurNews ?? false} onChange={v => set("labelOurNews", v)} color="text-blue-600" bgColor="bg-blue-50" label="NASZA WIADOMOŚĆ" description="Materiał własny redakcji" icon={Star} />
+                    <LabelCard checked={form.labelMustKnow ?? false} onChange={v => set("labelMustKnow", v)} color="text-purple-600" bgColor="bg-purple-50" label="MUSISZ WIEDZIEĆ" description="Każdy mieszkaniec powinien znać" icon={Zap} />
+                    <LabelCard checked={form.labelAuthorArticle ?? false} onChange={v => set("labelAuthorArticle", v)} color="text-teal-600" bgColor="bg-teal-50" label="ARTYKUŁ AUTORA" description="Artykuł konkretnego autora portalu" icon={PenTool} />
+                  </CollapsibleSection>
                 </div>
-              </CollapsibleSection>
-            </div>
+              )}
+            </motion.div>
           )}
-        </div>
+        </AnimatePresence>
+
+        {/* Sidebar collapse toggle button */}
+        <button
+          type="button"
+          onClick={() => setRightCollapsed(c => !c)}
+          className="flex-shrink-0 w-5 bg-muted/30 border-l border-border hover:bg-muted/60 transition-colors flex items-center justify-center text-muted-foreground hover:text-foreground"
+          title={rightCollapsed ? "Rozwiń panel" : "Zwiń panel"}
+        >
+          {rightCollapsed ? <ChevronLeft className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
+        </button>
       </div>
     </div>
   );
