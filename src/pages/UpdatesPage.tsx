@@ -1,10 +1,11 @@
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { Zap, MapPin, Link2, ArrowLeft } from "lucide-react";
+import { Zap, MapPin, Link2, ArrowLeft, Filter } from "lucide-react";
 import { Link } from "react-router";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { motion } from "framer-motion";
+import { useState } from "react";
 
 const CATEGORY_LABELS: Record<string, string> = {
   miasto: "Miasto",
@@ -26,8 +27,11 @@ const CATEGORY_COLORS: Record<string, string> = {
   medyczna: "bg-teal-100 text-teal-700",
 };
 
+const ALL_CATEGORIES = Object.keys(CATEGORY_LABELS);
+
 export default function UpdatesPage() {
-  const updates = useQuery(api.updates.list, {});
+  const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const updates = useQuery(api.updates.list, activeCategory ? { category: activeCategory as any } : {});
 
   const formatTime = (ts: number) => {
     const d = new Date(ts);
@@ -60,7 +64,7 @@ export default function UpdatesPage() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-10"
+          className="mb-8"
         >
           <Link to="/" className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-700 mb-6 transition-colors">
             <ArrowLeft className="w-4 h-4" />
@@ -77,6 +81,44 @@ export default function UpdatesPage() {
           </div>
         </motion.div>
 
+        {/* Category filter */}
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+          className="mb-8"
+        >
+          <div className="flex items-center gap-2 mb-3">
+            <Filter className="w-4 h-4 text-slate-400" />
+            <span className="text-sm font-semibold text-slate-500 uppercase tracking-wider">Filtruj</span>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              onClick={() => setActiveCategory(null)}
+              className={`px-4 py-1.5 rounded-full text-sm font-bold transition-all ${
+                activeCategory === null
+                  ? "bg-amber-500 text-white shadow-sm shadow-amber-200"
+                  : "bg-white border border-slate-200 text-slate-600 hover:border-amber-300 hover:text-amber-600"
+              }`}
+            >
+              Wszystkie
+            </button>
+            {ALL_CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setActiveCategory(activeCategory === cat ? null : cat)}
+                className={`px-4 py-1.5 rounded-full text-sm font-bold transition-all ${
+                  activeCategory === cat
+                    ? "bg-amber-500 text-white shadow-sm shadow-amber-200"
+                    : "bg-white border border-slate-200 text-slate-600 hover:border-amber-300 hover:text-amber-600"
+                }`}
+              >
+                {CATEGORY_LABELS[cat]}
+              </button>
+            ))}
+          </div>
+        </motion.div>
+
         {/* Content */}
         {!updates ? (
           <div className="space-y-4">
@@ -88,7 +130,9 @@ export default function UpdatesPage() {
           <div className="text-center py-20 text-slate-400">
             <Zap className="w-14 h-14 mx-auto mb-4 opacity-20" />
             <p className="font-semibold text-lg">Brak aktualizacji</p>
-            <p className="text-sm mt-1">Sprawdź ponownie później</p>
+            <p className="text-sm mt-1">
+              {activeCategory ? "Brak aktualizacji w tej kategorii" : "Sprawdź ponownie później"}
+            </p>
           </div>
         ) : (
           <div className="space-y-8">

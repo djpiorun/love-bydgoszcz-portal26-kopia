@@ -5,9 +5,66 @@ import PatronageSlider from "@/components/PatronageSlider";
 import NewsletterSection from "@/components/NewsletterSection";
 import SocialWidget from "@/components/SocialWidget";
 import ArticleCard from "@/components/ArticleCard";
-import { Sparkles, Activity, Music, UtensilsCrossed, ChevronRight, Star, Bus, Flame } from "lucide-react";
+import { Sparkles, Activity, Music, UtensilsCrossed, ChevronRight, Star, Bus, Flame, Zap, MapPin } from "lucide-react";
 import { useNavigate } from "react-router";
 import { Link } from "react-router";
+
+function UpdatesWidget() {
+  const updates = useQuery(api.updates.list, {});
+
+  const formatTime = (ts: number) => {
+    const d = new Date(ts);
+    return d.toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" });
+  };
+
+  return (
+    <div>
+      <div className="relative mb-4 ml-2">
+        <div className="inline-flex items-center gap-3 px-6 py-2.5 bg-amber-500 text-white transform -skew-x-12 rounded-lg shadow-lg">
+          <Zap className="w-4 h-4 text-white animate-pulse transform skew-x-12" />
+          <h3 className="text-sm font-black uppercase tracking-widest transform skew-x-12">Aktualizacje</h3>
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        {!updates
+          ? [...Array(3)].map((_, i) => (
+              <div key={i} className="h-16 rounded-2xl bg-slate-50 animate-pulse" />
+            ))
+          : updates.length === 0
+          ? (
+            <div className="text-center py-6 text-slate-400 text-sm">Brak aktualizacji</div>
+          )
+          : updates.slice(0, 5).map((upd) => (
+              <div key={upd._id} className="bg-white rounded-2xl border border-slate-100 shadow-sm p-3 hover:shadow-md hover:-translate-y-0.5 transition-all">
+                <div className="flex items-start gap-2">
+                  <div className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-2 shrink-0" />
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-0.5">
+                      <span className="text-xs font-bold text-amber-500">{formatTime(upd.publishedAt)}</span>
+                    </div>
+                    <p className="text-sm font-bold text-slate-900 leading-snug line-clamp-2">{upd.title}</p>
+                    {upd.location && (
+                      <p className="text-[10px] text-slate-400 mt-0.5 flex items-center gap-0.5">
+                        <MapPin className="w-2.5 h-2.5" /> {upd.location}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))}
+      </div>
+
+      <Link
+        to="/aktualizacje"
+        className="mt-3 flex items-center justify-center gap-2 w-full py-2 rounded-xl bg-amber-50 text-amber-600 text-sm font-bold hover:bg-amber-100 transition-colors"
+      >
+        Wszystkie aktualizacje
+        <ChevronRight className="w-3.5 h-3.5" />
+      </Link>
+    </div>
+  );
+}
 
 export default function SidebarWidgets() {
   const featured = useQuery(api.articles.getFeatured);
@@ -18,6 +75,8 @@ export default function SidebarWidgets() {
       <WeatherWidget />
       
       <SocialWidget />
+
+      <UpdatesWidget />
       
       {/* Polecane działy */}
       <div>
