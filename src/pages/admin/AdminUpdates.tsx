@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { motion, AnimatePresence } from "framer-motion";
 
 const CATEGORY_LABELS: Record<string, string> = {
   miasto: "Miasto",
@@ -103,8 +102,8 @@ function UpdateForm({
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="text-sm font-semibold text-slate-700 mb-1.5 block flex items-center gap-1.5">
-            <Image className="w-3.5 h-3.5" /> URL Mediów (foto/video)
+          <label className="text-sm font-semibold text-slate-700 mb-1.5 block">
+            URL Mediów (foto/video)
           </label>
           <Input
             value={form.mediaUrl}
@@ -128,8 +127,8 @@ function UpdateForm({
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="text-sm font-semibold text-slate-700 mb-1.5 block flex items-center gap-1.5">
-            <Link2 className="w-3.5 h-3.5" /> Link (URL)
+          <label className="text-sm font-semibold text-slate-700 mb-1.5 block">
+            Link (URL)
           </label>
           <Input
             value={form.linkUrl}
@@ -150,8 +149,8 @@ function UpdateForm({
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="text-sm font-semibold text-slate-700 mb-1.5 block flex items-center gap-1.5">
-            <MapPin className="w-3.5 h-3.5" /> Lokalizacja
+          <label className="text-sm font-semibold text-slate-700 mb-1.5 block">
+            Lokalizacja
           </label>
           <Input
             value={form.location}
@@ -162,7 +161,7 @@ function UpdateForm({
         </div>
         <div>
           <label className="text-sm font-semibold text-slate-700 mb-1.5 block">Kategoria</label>
-          <Select value={form.category} onValueChange={(v) => setForm({ ...form, category: v === "none" ? "" : v })}>
+          <Select value={form.category || "none"} onValueChange={(v) => setForm({ ...form, category: v === "none" ? "" : v })}>
             <SelectTrigger className="rounded-xl">
               <SelectValue placeholder="Wybierz kategorię..." />
             </SelectTrigger>
@@ -296,13 +295,15 @@ function UpdateCard({
   );
 }
 
+type Mode = "list" | "create" | "edit";
+
 export default function AdminUpdates() {
   const updates = useQuery(api.updates.list, {}) as UpdateDoc[] | undefined;
   const createUpdate = useMutation(api.updates.create);
   const removeUpdate = useMutation(api.updates.remove);
   const updateMutation = useMutation(api.updates.update);
 
-  const [showForm, setShowForm] = useState(false);
+  const [mode, setMode] = useState<Mode>("list");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [editingId, setEditingId] = useState<Id<"updates"> | null>(null);
 
@@ -320,9 +321,9 @@ export default function AdminUpdates() {
         category: form.category as any || undefined,
       });
       toast.success("Aktualizacja opublikowana!");
-      setShowForm(false);
-    } catch {
-      toast.error("Błąd podczas publikowania");
+      setMode("list");
+    } catch (err: any) {
+      toast.error(err?.message || "Błąd podczas publikowania");
     } finally {
       setIsSubmitting(false);
     }
@@ -344,9 +345,10 @@ export default function AdminUpdates() {
         category: form.category as any || undefined,
       });
       toast.success("Aktualizacja zapisana!");
+      setMode("list");
       setEditingId(null);
-    } catch {
-      toast.error("Błąd podczas zapisywania");
+    } catch (err: any) {
+      toast.error(err?.message || "Błąd podczas zapisywania");
     } finally {
       setIsSubmitting(false);
     }
@@ -356,9 +358,14 @@ export default function AdminUpdates() {
     try {
       await removeUpdate({ id });
       toast.success("Aktualizacja usunięta");
-    } catch {
-      toast.error("Błąd podczas usuwania");
+    } catch (err: any) {
+      toast.error(err?.message || "Błąd podczas usuwania");
     }
+  };
+
+  const startEdit = (id: Id<"updates">) => {
+    setEditingId(id);
+    setMode("edit");
   };
 
   const getEditInitial = (upd: UpdateDoc): FormState => ({
@@ -386,97 +393,87 @@ export default function AdminUpdates() {
           </h1>
           <p className="text-slate-500 mt-1">Tablica bieżących informacji z miasta</p>
         </div>
-        <Button
-          onClick={() => { setShowForm(!showForm); setEditingId(null); }}
-          className="bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-2xl px-5 py-2.5 flex items-center gap-2 shadow-lg shadow-amber-200"
-        >
-          {showForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-          {showForm ? "Anuluj" : "Nowa aktualizacja"}
-        </Button>
+        {mode === "list" && (
+          <Button
+            onClick={() => setMode("create")}
+            className="bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-2xl px-5 py-2.5 flex items-center gap-2 shadow-lg shadow-amber-200"
+          >
+            <Plus className="w-4 h-4" />
+            Nowa aktualizacja
+          </Button>
+        )}
+        {mode !== "list" && (
+          <Button
+            variant="outline"
+            onClick={() => { setMode("list"); setEditingId(null); }}
+            className="rounded-2xl px-5 py-2.5 flex items-center gap-2"
+          >
+            <X className="w-4 h-4" />
+            Anuluj
+          </Button>
+        )}
       </div>
 
-      {/* Create Form */}
-      <AnimatePresence mode="wait">
-        {showForm && (
-          <motion.div
-            key="create-form"
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="bg-white rounded-3xl border border-slate-200 shadow-lg p-6 mb-8"
-          >
-            <h2 className="text-lg font-bold text-slate-900 mb-5 flex items-center gap-2">
-              <Plus className="w-5 h-5 text-amber-500" />
-              Nowa aktualizacja
-            </h2>
-            <UpdateForm
-              initial={emptyForm}
-              onSubmit={handleCreate}
-              onCancel={() => setShowForm(false)}
-              isSubmitting={isSubmitting}
-              submitLabel="Opublikuj aktualizację"
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {mode === "create" && (
+        <div className="bg-white rounded-3xl border border-slate-200 shadow-lg p-6 mb-8">
+          <h2 className="text-lg font-bold text-slate-900 mb-5 flex items-center gap-2">
+            <Plus className="w-5 h-5 text-amber-500" />
+            Nowa aktualizacja
+          </h2>
+          <UpdateForm
+            initial={emptyForm}
+            onSubmit={handleCreate}
+            onCancel={() => setMode("list")}
+            isSubmitting={isSubmitting}
+            submitLabel="Opublikuj aktualizację"
+          />
+        </div>
+      )}
 
-      {/* Edit Form */}
-      <AnimatePresence mode="wait">
-        {editingId && editingUpdate && (
-          <motion.div
-            key={`edit-${editingId}`}
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="bg-white rounded-3xl border border-blue-200 shadow-lg p-6 mb-8"
-          >
-            <h2 className="text-lg font-bold text-slate-900 mb-5 flex items-center gap-2">
-              <Save className="w-5 h-5 text-blue-500" />
-              Edytuj aktualizację
-            </h2>
-            <UpdateForm
-              initial={getEditInitial(editingUpdate)}
-              onSubmit={handleEdit}
-              onCancel={() => setEditingId(null)}
-              isSubmitting={isSubmitting}
-              submitLabel="Zapisz zmiany"
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {mode === "edit" && editingUpdate && (
+        <div className="bg-white rounded-3xl border border-blue-200 shadow-lg p-6 mb-8">
+          <h2 className="text-lg font-bold text-slate-900 mb-5 flex items-center gap-2">
+            <Save className="w-5 h-5 text-blue-500" />
+            Edytuj aktualizację
+          </h2>
+          <UpdateForm
+            initial={getEditInitial(editingUpdate)}
+            onSubmit={handleEdit}
+            onCancel={() => { setMode("list"); setEditingId(null); }}
+            isSubmitting={isSubmitting}
+            submitLabel="Zapisz zmiany"
+          />
+        </div>
+      )}
 
-      {/* Timeline */}
-      <div className="relative">
-        {!updates ? (
-          <div className="space-y-4">
-            {[...Array(3)].map((_, i) => (
-              <div key={i} className="animate-pulse bg-white rounded-3xl border border-slate-200 h-32" />
-            ))}
-          </div>
-        ) : updates.length === 0 ? (
-          <div className="text-center py-16 text-slate-400">
-            <Zap className="w-12 h-12 mx-auto mb-3 opacity-30" />
-            <p className="font-semibold">Brak aktualizacji</p>
-            <p className="text-sm mt-1">Dodaj pierwszą aktualizację klikając przycisk powyżej</p>
-          </div>
-        ) : (
-          <div className="space-y-4">
-            {updates.map((upd) => (
-              <motion.div
-                key={upd._id}
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-              >
+      {mode === "list" && (
+        <div className="relative">
+          {!updates ? (
+            <div className="space-y-4">
+              {[...Array(3)].map((_, i) => (
+                <div key={i} className="animate-pulse bg-white rounded-3xl border border-slate-200 h-32" />
+              ))}
+            </div>
+          ) : updates.length === 0 ? (
+            <div className="text-center py-16 text-slate-400">
+              <Zap className="w-12 h-12 mx-auto mb-3 opacity-30" />
+              <p className="font-semibold">Brak aktualizacji</p>
+              <p className="text-sm mt-1">Dodaj pierwszą aktualizację klikając przycisk powyżej</p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {updates.map((upd) => (
                 <UpdateCard
+                  key={upd._id}
                   upd={upd}
-                  onEdit={(id) => { setEditingId(id); setShowForm(false); }}
+                  onEdit={startEdit}
                   onDelete={handleDelete}
                 />
-              </motion.div>
-            ))}
-          </div>
-        )}
-      </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
