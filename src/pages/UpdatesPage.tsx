@@ -1,4 +1,4 @@
-import { useQuery } from "convex/react";
+import { usePaginatedQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Zap, MapPin, Link2, ArrowLeft, Filter, ChevronDown } from "lucide-react";
 import { Link } from "react-router";
@@ -43,7 +43,11 @@ export default function UpdatesPage() {
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const updates = useQuery(api.updates.list, activeCategory ? { category: activeCategory as any } : {});
+  const { results: updates, status, loadMore, isLoading } = usePaginatedQuery(
+    api.updates.listPaginated,
+    activeCategory ? { category: activeCategory as any } : {},
+    { initialNumItems: 20 }
+  );
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -301,6 +305,21 @@ export default function UpdatesPage() {
                 </div>
               </motion.div>
             ))}
+          </div>
+        )}
+        {status === "CanLoadMore" && (
+          <div className="flex justify-center pt-6">
+            <button
+              onClick={() => loadMore(20)}
+              className="px-5 py-2 rounded-xl text-sm font-bold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-800 transition-colors shadow-sm"
+            >
+              Wczytaj więcej
+            </button>
+          </div>
+        )}
+        {status === "LoadingMore" && (
+          <div className="flex justify-center pt-6">
+            <div className="text-xs text-slate-400">Wczytywanie...</div>
           </div>
         )}
       </div>

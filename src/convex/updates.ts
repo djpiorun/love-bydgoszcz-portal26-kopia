@@ -1,10 +1,23 @@
-import { getAuthUserId } from "@convex-dev/auth/server";
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
+import { paginationOptsValidator } from "convex/server";
 import { categoryValidator } from "./schema";
+import { getAuthUserId } from "@convex-dev/auth/server";
 
 export const list = query({
+  args: {},
+  handler: async (ctx) => {
+    return await ctx.db
+      .query("updates")
+      .withIndex("by_publishedAt")
+      .order("desc")
+      .take(50);
+  },
+});
+
+export const listPaginated = query({
   args: {
+    paginationOpts: paginationOptsValidator,
     category: v.optional(categoryValidator),
   },
   handler: async (ctx, args) => {
@@ -13,13 +26,13 @@ export const list = query({
         .query("updates")
         .withIndex("by_category", (q) => q.eq("category", args.category!))
         .order("desc")
-        .take(100);
+        .paginate(args.paginationOpts);
     }
     return await ctx.db
       .query("updates")
       .withIndex("by_publishedAt")
       .order("desc")
-      .take(100);
+      .paginate(args.paginationOpts);
   },
 });
 
