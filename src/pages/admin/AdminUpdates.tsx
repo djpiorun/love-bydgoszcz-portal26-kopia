@@ -3,11 +3,10 @@ import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { toast } from "sonner";
-import { Plus, Trash2, Edit2, MapPin, Link2, Image, X, Check, Zap, Save } from "lucide-react";
+import { Plus, Trash2, Edit2, MapPin, Link2, X, Check, Zap, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const CATEGORY_LABELS: Record<string, string> = {
   miasto: "Miasto",
@@ -78,6 +77,8 @@ function UpdateForm({
     onSubmit(form);
   };
 
+  const selectClass = "w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent";
+
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
@@ -102,9 +103,7 @@ function UpdateForm({
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="text-sm font-semibold text-slate-700 mb-1.5 block">
-            URL Mediów (foto/video)
-          </label>
+          <label className="text-sm font-semibold text-slate-700 mb-1.5 block">URL Mediów (foto/video)</label>
           <Input
             value={form.mediaUrl}
             onChange={(e) => setForm({ ...form, mediaUrl: e.target.value })}
@@ -114,22 +113,19 @@ function UpdateForm({
         </div>
         <div>
           <label className="text-sm font-semibold text-slate-700 mb-1.5 block">Typ mediów</label>
-          <Select value={form.mediaType} onValueChange={(v) => setForm({ ...form, mediaType: v as "image" | "video" })}>
-            <SelectTrigger className="rounded-xl">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="image">Zdjęcie / Grafika</SelectItem>
-              <SelectItem value="video">Video</SelectItem>
-            </SelectContent>
-          </Select>
+          <select
+            value={form.mediaType}
+            onChange={(e) => setForm({ ...form, mediaType: e.target.value as "image" | "video" })}
+            className={selectClass}
+          >
+            <option value="image">Zdjęcie / Grafika</option>
+            <option value="video">Video</option>
+          </select>
         </div>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="text-sm font-semibold text-slate-700 mb-1.5 block">
-            Link (URL)
-          </label>
+          <label className="text-sm font-semibold text-slate-700 mb-1.5 block">Link (URL)</label>
           <Input
             value={form.linkUrl}
             onChange={(e) => setForm({ ...form, linkUrl: e.target.value })}
@@ -149,9 +145,7 @@ function UpdateForm({
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="text-sm font-semibold text-slate-700 mb-1.5 block">
-            Lokalizacja
-          </label>
+          <label className="text-sm font-semibold text-slate-700 mb-1.5 block">Lokalizacja</label>
           <Input
             value={form.location}
             onChange={(e) => setForm({ ...form, location: e.target.value })}
@@ -161,17 +155,16 @@ function UpdateForm({
         </div>
         <div>
           <label className="text-sm font-semibold text-slate-700 mb-1.5 block">Kategoria</label>
-          <Select value={form.category || "none"} onValueChange={(v) => setForm({ ...form, category: v === "none" ? "" : v })}>
-            <SelectTrigger className="rounded-xl">
-              <SelectValue placeholder="Wybierz kategorię..." />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="none">Brak kategorii</SelectItem>
-              {CATEGORIES.map((cat) => (
-                <SelectItem key={cat} value={cat}>{CATEGORY_LABELS[cat]}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <select
+            value={form.category}
+            onChange={(e) => setForm({ ...form, category: e.target.value })}
+            className={selectClass}
+          >
+            <option value="">Brak kategorii</option>
+            {CATEGORIES.map((cat) => (
+              <option key={cat} value={cat}>{CATEGORY_LABELS[cat]}</option>
+            ))}
+          </select>
         </div>
       </div>
       <div className="flex justify-end gap-3 pt-2">
