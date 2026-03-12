@@ -1,11 +1,11 @@
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { Zap, MapPin, Link2, ArrowLeft, Filter } from "lucide-react";
+import { Zap, MapPin, Link2, ArrowLeft, Filter, ChevronDown } from "lucide-react";
 import { Link } from "react-router";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { motion } from "framer-motion";
-import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { useState, useRef, useEffect } from "react";
 
 const CATEGORY_LABELS: Record<string, string> = {
   miasto: "Miasto",
@@ -17,21 +17,43 @@ const CATEGORY_LABELS: Record<string, string> = {
   medyczna: "Medycyna",
 };
 
-const CATEGORY_COLORS: Record<string, string> = {
-  miasto: "bg-blue-100 text-blue-700",
-  rozrywka: "bg-pink-100 text-pink-700",
-  kultura: "bg-purple-100 text-purple-700",
-  biznes: "bg-green-100 text-green-700",
-  gastronomia: "bg-orange-100 text-orange-700",
-  bydgoszczanie: "bg-cyan-100 text-cyan-700",
-  medyczna: "bg-teal-100 text-teal-700",
+const CATEGORY_COLORS: Record<string, { bg: string; text: string; badge: string; time: string }> = {
+  miasto: { bg: "bg-blue-500", text: "text-white", badge: "bg-blue-100 text-blue-700", time: "text-blue-500" },
+  rozrywka: { bg: "bg-pink-500", text: "text-white", badge: "bg-pink-100 text-pink-700", time: "text-pink-500" },
+  kultura: { bg: "bg-purple-500", text: "text-white", badge: "bg-purple-100 text-purple-700", time: "text-purple-500" },
+  biznes: { bg: "bg-green-500", text: "text-white", badge: "bg-green-100 text-green-700", time: "text-green-500" },
+  gastronomia: { bg: "bg-orange-500", text: "text-white", badge: "bg-orange-100 text-orange-700", time: "text-orange-500" },
+  bydgoszczanie: { bg: "bg-cyan-500", text: "text-white", badge: "bg-cyan-100 text-cyan-700", time: "text-cyan-500" },
+  medyczna: { bg: "bg-teal-500", text: "text-white", badge: "bg-teal-100 text-teal-700", time: "text-teal-500" },
+};
+
+const CATEGORY_ROUTE: Record<string, string> = {
+  miasto: "/miasto",
+  rozrywka: "/rozrywka",
+  kultura: "/kultura",
+  biznes: "/biznes",
+  gastronomia: "/gastronomia",
+  bydgoszczanie: "/bydgoszczanie",
+  medyczna: "/medyczna",
 };
 
 const ALL_CATEGORIES = Object.keys(CATEGORY_LABELS);
 
 export default function UpdatesPage() {
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
   const updates = useQuery(api.updates.list, activeCategory ? { category: activeCategory as any } : {});
+
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setDropdownOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const formatTime = (ts: number) => {
     const d = new Date(ts);
@@ -56,11 +78,12 @@ export default function UpdatesPage() {
     }
   }
 
+  const activeCatColors = activeCategory ? CATEGORY_COLORS[activeCategory] : null;
+
   return (
     <div className="min-h-screen bg-slate-50 relative overflow-hidden">
       {/* Decorative background */}
       <div className="absolute inset-0 pointer-events-none">
-        {/* Grid pattern */}
         <div
           className="absolute inset-0 opacity-[0.035]"
           style={{
@@ -68,7 +91,6 @@ export default function UpdatesPage() {
             backgroundSize: "40px 40px",
           }}
         />
-        {/* Gradient blobs */}
         <div className="absolute top-0 left-0 w-[600px] h-[600px] bg-amber-400/10 rounded-full blur-[120px] -translate-x-1/2 -translate-y-1/2" />
         <div className="absolute top-1/3 right-0 w-[500px] h-[500px] bg-orange-300/10 rounded-full blur-[100px] translate-x-1/3" />
         <div className="absolute bottom-0 left-1/3 w-[400px] h-[400px] bg-yellow-300/10 rounded-full blur-[80px] translate-y-1/3" />
@@ -80,66 +102,83 @@ export default function UpdatesPage() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-8"
+          className="mb-6"
         >
           <Link to="/" className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-700 mb-6 transition-colors">
             <ArrowLeft className="w-4 h-4" />
             Strona główna
           </Link>
-          <div className="flex items-center gap-4">
-            <div className="w-14 h-14 bg-amber-500 rounded-3xl flex items-center justify-center shadow-lg shadow-amber-200">
-              <Zap className="w-7 h-7 text-white" />
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <div className="w-14 h-14 bg-amber-500 rounded-3xl flex items-center justify-center shadow-lg shadow-amber-200">
+                <Zap className="w-7 h-7 text-white" />
+              </div>
+              <div>
+                <h1 className="text-3xl font-black text-slate-900">Aktualizacje</h1>
+                <p className="text-slate-500 mt-0.5">Bieżące informacje z Bydgoszczy</p>
+              </div>
             </div>
-            <div>
-              <h1 className="text-3xl font-black text-slate-900">Aktualizacje</h1>
-              <p className="text-slate-500 mt-0.5">Bieżące informacje z Bydgoszczy</p>
-            </div>
-          </div>
-        </motion.div>
 
-        {/* Category filter */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="mb-8"
-        >
-          <div className="flex items-center gap-2 mb-3">
-            <Filter className="w-4 h-4 text-slate-400" />
-            <span className="text-sm font-semibold text-slate-500 uppercase tracking-wider">Filtruj</span>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <button
-              onClick={() => setActiveCategory(null)}
-              className={`px-4 py-1.5 rounded-full text-sm font-bold transition-all ${
-                activeCategory === null
-                  ? "bg-amber-500 text-white shadow-sm shadow-amber-200"
-                  : "bg-white border border-slate-200 text-slate-600 hover:border-amber-300 hover:text-amber-600"
-              }`}
-            >
-              Wszystkie
-            </button>
-            {ALL_CATEGORIES.map((cat) => (
+            {/* Filter dropdown — right side */}
+            <div className="relative" ref={dropdownRef}>
               <button
-                key={cat}
-                onClick={() => setActiveCategory(activeCategory === cat ? null : cat)}
-                className={`px-4 py-1.5 rounded-full text-sm font-bold transition-all ${
-                  activeCategory === cat
-                    ? "bg-amber-500 text-white shadow-sm shadow-amber-200"
-                    : "bg-white border border-slate-200 text-slate-600 hover:border-amber-300 hover:text-amber-600"
+                onClick={() => setDropdownOpen((v) => !v)}
+                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all shadow-sm border ${
+                  activeCategory
+                    ? `${activeCatColors?.bg} ${activeCatColors?.text} border-transparent`
+                    : "bg-amber-500 text-white border-transparent shadow-amber-200"
                 }`}
               >
-                {CATEGORY_LABELS[cat]}
+                <Filter className="w-4 h-4" />
+                {activeCategory ? CATEGORY_LABELS[activeCategory] : "Filtruj"}
+                <ChevronDown className={`w-3.5 h-3.5 transition-transform ${dropdownOpen ? "rotate-180" : ""}`} />
               </button>
-            ))}
+
+              <AnimatePresence>
+                {dropdownOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -8, scale: 0.95 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -8, scale: 0.95 }}
+                    transition={{ duration: 0.15 }}
+                    className="absolute right-0 mt-2 w-48 bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden z-50"
+                  >
+                    <button
+                      onClick={() => { setActiveCategory(null); setDropdownOpen(false); }}
+                      className={`w-full text-left px-4 py-2.5 text-sm font-bold transition-colors ${
+                        activeCategory === null ? "bg-amber-500 text-white" : "hover:bg-amber-50 text-slate-700"
+                      }`}
+                    >
+                      Wszystkie
+                    </button>
+                    {ALL_CATEGORIES.map((cat) => {
+                      const colors = CATEGORY_COLORS[cat];
+                      return (
+                        <button
+                          key={cat}
+                          onClick={() => { setActiveCategory(activeCategory === cat ? null : cat); setDropdownOpen(false); }}
+                          className={`w-full text-left px-4 py-2.5 text-sm font-bold transition-colors ${
+                            activeCategory === cat
+                              ? `${colors?.bg} ${colors?.text}`
+                              : "hover:bg-slate-50 text-slate-700"
+                          }`}
+                        >
+                          {CATEGORY_LABELS[cat]}
+                        </button>
+                      );
+                    })}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
           </div>
         </motion.div>
 
         {/* Content */}
         {!updates ? (
-          <div className="space-y-4">
+          <div className="space-y-3">
             {[...Array(4)].map((_, i) => (
-              <div key={i} className="animate-pulse bg-white rounded-3xl border border-slate-200 h-28" />
+              <div key={i} className="animate-pulse bg-white rounded-2xl border border-slate-200 h-20" />
             ))}
           </div>
         ) : updates.length === 0 ? (
@@ -168,81 +207,96 @@ export default function UpdatesPage() {
                   <div className="h-px flex-1 bg-slate-200" />
                 </div>
 
-                {/* Updates for this day */}
-                <div className="relative pl-6">
-                  {/* Vertical line */}
-                  <div className="absolute left-2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-amber-400 via-amber-300 to-amber-100" />
+                {/* Updates for this day — timeline layout */}
+                <div className="space-y-2">
+                  {(dayUpdates || []).map((upd, i) => {
+                    const { time } = formatTime(upd.publishedAt);
+                    const catColors = upd.category ? CATEGORY_COLORS[upd.category] : null;
+                    const timeColor = catColors?.time ?? "text-amber-500";
+                    const catRoute = upd.category ? CATEGORY_ROUTE[upd.category] : null;
 
-                  <div className="space-y-4">
-                    {(dayUpdates || []).map((upd, i) => {
-                      const { time } = formatTime(upd.publishedAt);
-                      return (
-                        <motion.div
-                          key={upd._id}
-                          initial={{ opacity: 0, x: -10 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          transition={{ delay: i * 0.04 }}
-                          className="relative"
-                        >
-                          {/* Timeline dot */}
-                          <div className="absolute -left-[18px] top-5 w-3 h-3 rounded-full bg-amber-500 border-2 border-white shadow-sm" />
+                    return (
+                      <motion.div
+                        key={upd._id}
+                        initial={{ opacity: 0, x: -10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: i * 0.04 }}
+                        className="flex items-start gap-3"
+                      >
+                        {/* Time column */}
+                        <div className="w-12 shrink-0 pt-2.5 text-right">
+                          <span className={`text-sm font-black ${timeColor}`}>{time}</span>
+                        </div>
 
-                          <div className="bg-white/80 backdrop-blur-sm rounded-3xl border border-slate-200/80 shadow-sm p-5 hover:shadow-md hover:bg-white transition-all hover:-translate-y-0.5">
-                            {/* Time + category */}
-                            <div className="flex items-center gap-2 mb-3 flex-wrap">
-                              <span className="text-xl font-black text-amber-500">{time}</span>
-                              {upd.category && (
-                                <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${CATEGORY_COLORS[upd.category] || "bg-slate-100 text-slate-600"}`}>
-                                  {CATEGORY_LABELS[upd.category] || upd.category}
-                                </span>
-                              )}
-                            </div>
+                        {/* Timeline dot + line */}
+                        <div className="flex flex-col items-center shrink-0 pt-3">
+                          <div className={`w-2.5 h-2.5 rounded-full border-2 border-white shadow-sm ${catColors?.bg ?? "bg-amber-500"}`} />
+                          {i < (dayUpdates?.length ?? 0) - 1 && (
+                            <div className="w-0.5 flex-1 min-h-[1.5rem] bg-gradient-to-b from-slate-300 to-slate-100 mt-1" />
+                          )}
+                        </div>
 
-                            {/* Title */}
-                            <p className="font-black text-slate-900 text-lg leading-snug">{upd.title}</p>
+                        {/* Card */}
+                        <div className="flex-1 relative bg-white/90 backdrop-blur-sm rounded-2xl border border-slate-200/80 shadow-sm px-3 py-2.5 hover:shadow-md hover:bg-white transition-all hover:-translate-y-0.5 mb-1">
+                          {/* Category badge — top right */}
+                          {upd.category && catRoute && (
+                            <Link
+                              to={catRoute}
+                              className={`absolute top-2 right-2 text-[10px] font-bold px-2 py-0.5 rounded-full ${catColors?.badge ?? "bg-slate-100 text-slate-600"} hover:opacity-80 transition-opacity`}
+                            >
+                              {CATEGORY_LABELS[upd.category]}
+                            </Link>
+                          )}
+                          {upd.category && !catRoute && (
+                            <span className={`absolute top-2 right-2 text-[10px] font-bold px-2 py-0.5 rounded-full ${catColors?.badge ?? "bg-slate-100 text-slate-600"}`}>
+                              {CATEGORY_LABELS[upd.category]}
+                            </span>
+                          )}
 
-                            {/* Description */}
-                            {upd.description && (
-                              <p className="text-sm text-slate-600 mt-2 leading-relaxed">{upd.description}</p>
-                            )}
+                          {/* Title */}
+                          <p className="font-black text-slate-900 text-sm leading-snug pr-20">{upd.title}</p>
 
-                            {/* Media */}
-                            {upd.mediaUrl && upd.mediaType === "image" && (
-                              <img
-                                src={upd.mediaUrl}
-                                alt={upd.title}
-                                className="mt-3 rounded-2xl w-full max-h-64 object-cover"
-                              />
-                            )}
-                            {upd.mediaUrl && upd.mediaType === "video" && (
-                              <video src={upd.mediaUrl} controls className="mt-3 rounded-2xl w-full" />
-                            )}
+                          {/* Description */}
+                          {upd.description && (
+                            <p className="text-xs text-slate-600 mt-1 leading-relaxed">{upd.description}</p>
+                          )}
 
-                            {/* Location */}
-                            {upd.location && (
-                              <p className="text-xs text-slate-500 mt-3 flex items-center gap-1.5">
-                                <MapPin className="w-3.5 h-3.5 text-amber-500" />
-                                {upd.location}
-                              </p>
-                            )}
+                          {/* Media */}
+                          {upd.mediaUrl && upd.mediaType === "image" && (
+                            <img
+                              src={upd.mediaUrl}
+                              alt={upd.title}
+                              className="mt-2 rounded-xl w-full max-h-48 object-cover"
+                            />
+                          )}
+                          {upd.mediaUrl && upd.mediaType === "video" && (
+                            <video src={upd.mediaUrl} controls className="mt-2 rounded-xl w-full" />
+                          )}
 
-                            {/* Link */}
-                            {upd.linkUrl && (
-                              <a
-                                href={upd.linkUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-2 mt-3 text-sm font-bold text-white bg-amber-500 hover:bg-amber-600 px-4 py-2 rounded-xl transition-colors shadow-sm shadow-amber-200"
-                              >
-                                <Link2 className="w-3.5 h-3.5" />
-                                {upd.linkLabel || "Zobacz więcej"}
-                              </a>
-                            )}
-                          </div>
-                        </motion.div>
-                      );
-                    })}
-                  </div>
+                          {/* Location */}
+                          {upd.location && (
+                            <p className="text-[10px] text-slate-400 mt-1.5 flex items-center gap-1">
+                              <MapPin className="w-3 h-3 text-amber-500" />
+                              {upd.location}
+                            </p>
+                          )}
+
+                          {/* Link */}
+                          {upd.linkUrl && (
+                            <a
+                              href={upd.linkUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 mt-2 text-xs font-bold text-white bg-amber-500 hover:bg-amber-600 px-3 py-1.5 rounded-lg transition-colors shadow-sm shadow-amber-200"
+                            >
+                              <Link2 className="w-3 h-3" />
+                              {upd.linkLabel || "Zobacz więcej"}
+                            </a>
+                          )}
+                        </div>
+                      </motion.div>
+                    );
+                  })}
                 </div>
               </motion.div>
             ))}
