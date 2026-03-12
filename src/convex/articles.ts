@@ -144,6 +144,16 @@ export const getAll = query({
   },
 });
 
+export const getBySlug = query({
+  args: { slug: v.string() },
+  handler: async (ctx, args) => {
+    return await ctx.db
+      .query("articles")
+      .withIndex("by_slug", (q) => q.eq("slug", args.slug))
+      .unique();
+  },
+});
+
 export const create = mutation({
   args: {
     title: v.string(),
@@ -162,6 +172,7 @@ export const create = mutation({
     sourceName: v.optional(v.string()),
     sourceUrl: v.optional(v.string()),
     expertQuote: v.optional(v.string()),
+    slug: v.optional(v.string()),
     articleType: v.optional(v.union(
       v.literal("news"),
       v.literal("interview"),
@@ -209,7 +220,22 @@ export const create = mutation({
     if (!userId) throw new Error("Unauthorized");
     const user = await ctx.db.get(userId);
     if (!user || (user.role !== "admin" && user.role !== "member")) throw new Error("Unauthorized");
-    const articleId = await ctx.db.insert("articles", args);
+
+    // Auto-generate slug from title if not provided
+    let slug = args.slug;
+    if (!slug && args.title) {
+      slug = args.title
+        .toLowerCase()
+        .replace(/[ąćęłńóśźż]/g, (c) => ({ ą: "a", ć: "c", ę: "e", ł: "l", ń: "n", ó: "o", ś: "s", ź: "z", ż: "z" }[c] ?? c))
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 80);
+      // Ensure uniqueness
+      const existing = await ctx.db.query("articles").withIndex("by_slug", (q) => q.eq("slug", slug!)).unique();
+      if (existing) slug = `${slug}-${Date.now()}`;
+    }
+
+    const articleId = await ctx.db.insert("articles", { ...args, slug });
 
     // Auto-create an update post for the new article
     await ctx.db.insert("updates", {
@@ -246,6 +272,7 @@ export const update = mutation({
     sourceName: v.optional(v.string()),
     sourceUrl: v.optional(v.string()),
     expertQuote: v.optional(v.string()),
+    slug: v.optional(v.string()),
     articleType: v.optional(v.union(
       v.literal("news"),
       v.literal("interview"),

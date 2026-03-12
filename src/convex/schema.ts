@@ -81,6 +81,7 @@ const schema = defineSchema(
       sourceName: v.optional(v.string()),
       sourceUrl: v.optional(v.string()),
       expertQuote: v.optional(v.string()),
+      slug: v.optional(v.string()),
       // Article labels
       labelUrgent: v.optional(v.boolean()),
       labelImportant: v.optional(v.boolean()),
@@ -133,6 +134,7 @@ const schema = defineSchema(
       .index("by_author", ["author"])
       .index("by_isPatronage", ["isPatronage"])
       .index("by_status", ["status"])
+      .index("by_slug", ["slug"])
       .searchIndex("search_title", { searchField: "title" }),
 
     article_updates: defineTable({
