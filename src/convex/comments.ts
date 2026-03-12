@@ -69,3 +69,19 @@ export const remove = mutation({
     await ctx.db.delete(args.id);
   },
 });
+
+export const countByTarget = query({
+  args: {
+    targetId: v.string(),
+    targetType: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const comments = await ctx.db
+      .query("comments")
+      .withIndex("by_target", (q) =>
+        q.eq("targetId", args.targetId).eq("targetType", args.targetType)
+      )
+      .take(1000);
+    return comments.filter(c => c.status === "approved" || !c.status).length;
+  },
+});
