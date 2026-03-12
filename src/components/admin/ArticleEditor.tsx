@@ -638,11 +638,9 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                   </div>
                   <div>
                     <Label className="text-xs mb-1.5 block">Wspolautor (opcjonalnie)</Label>
-                    <Input
+                    <AuthorAutocomplete
                       value={form.coauthor ?? ""}
-                      onChange={e => set("coauthor", e.target.value)}
-                      placeholder="Imie i nazwisko"
-                      className="h-9 text-sm"
+                      onChange={v => set("coauthor", v)}
                     />
                   </div>
                   <div>
