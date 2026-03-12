@@ -32,6 +32,10 @@ export default function AdminArticles() {
     isPatronage: false,
     tags: "",
     hideInReels: false,
+    personName: "",
+    sourceName: "",
+    sourceUrl: "",
+    expertQuote: "",
   });
 
   const filteredArticles = useMemo(() => {
@@ -57,6 +61,10 @@ export default function AdminArticles() {
       isPatronage: article.isPatronage || false,
       tags: article.tags ? article.tags.join(", ") : "",
       hideInReels: article.hideInReels || false,
+      personName: article.personName || "",
+      sourceName: article.sourceName || "",
+      sourceUrl: article.sourceUrl || "",
+      expertQuote: article.expertQuote || "",
     });
     setEditingId(article._id);
   };
@@ -74,6 +82,10 @@ export default function AdminArticles() {
       isPatronage: false,
       tags: "",
       hideInReels: false,
+      personName: "",
+      sourceName: "",
+      sourceUrl: "",
+      expertQuote: "",
     });
     setEditingId("new");
   };
@@ -127,6 +139,10 @@ export default function AdminArticles() {
       isPatronage: formData.isPatronage,
       tags: formData.tags.split(",").map(t => t.trim()).filter(t => t),
       hideInReels: formData.hideInReels,
+      personName: formData.personName?.trim() || "",
+      sourceName: formData.sourceName?.trim() || "",
+      sourceUrl: formData.sourceUrl?.trim() || "",
+      expertQuote: formData.expertQuote?.trim() || "",
     };
 
     try {

@@ -15,6 +15,7 @@ const categoryColors: Record<string, string> = {
   biznes: "bg-emerald-500",
   gastronomia: "bg-orange-500",
   bydgoszczanie: "bg-rose-500",
+  medyczna: "bg-teal-500",
 };
 
 const categoryLabels: Record<string, string> = {
@@ -24,6 +25,7 @@ const categoryLabels: Record<string, string> = {
   biznes: "Biznes",
   gastronomia: "Gastronomia",
   bydgoszczanie: "Bydgoszczanie",
+  medyczna: "Medyczna",
 };
 
 function formatDate(ts: number) {
@@ -153,6 +155,35 @@ export default function ArticlePage() {
               ))}
             </div>
           </motion.div>
+
+          {article.category === "medyczna" && (article.sourceName || article.sourceUrl || article.expertQuote) && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.45 }}
+              className="mt-10 p-6 sm:p-8 rounded-3xl border border-teal-200/50 bg-teal-50/60 dark:bg-teal-500/10"
+            >
+              <h3 className="text-xl font-black text-foreground mb-4">Źródło i komentarz eksperta</h3>
+              <div className="space-y-3 text-sm sm:text-base text-muted-foreground">
+                {article.sourceName && (
+                  <p><strong className="text-foreground">Źródło:</strong> {article.sourceName}</p>
+                )}
+                {article.sourceUrl && (
+                  <p>
+                    <strong className="text-foreground">Link:</strong>{" "}
+                    <a className="text-teal-600 hover:underline" href={article.sourceUrl} target="_blank" rel="noreferrer">
+                      {article.sourceUrl}
+                    </a>
+                  </p>
+                )}
+                {article.expertQuote && (
+                  <blockquote className="border-l-4 border-teal-400 pl-4 italic text-foreground/80">
+                    "{article.expertQuote}"
+                  </blockquote>
+                )}
+              </div>
+            </motion.div>
+          )}
 
           {article.isPatronage && (
             <motion.div

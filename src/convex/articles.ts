@@ -158,6 +158,9 @@ export const create = mutation({
     tags: v.optional(v.array(v.string())),
     hideInReels: v.optional(v.boolean()),
     personName: v.optional(v.string()),
+    sourceName: v.optional(v.string()),
+    sourceUrl: v.optional(v.string()),
+    expertQuote: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
@@ -197,6 +200,9 @@ export const update = mutation({
     hideInReels: v.optional(v.boolean()),
     likes: v.optional(v.number()),
     personName: v.optional(v.string()),
+    sourceName: v.optional(v.string()),
+    sourceUrl: v.optional(v.string()),
+    expertQuote: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);

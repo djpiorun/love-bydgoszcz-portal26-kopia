@@ -74,6 +74,9 @@ const schema = defineSchema(
       hideInReels: v.optional(v.boolean()),
       likes: v.optional(v.number()),
       personName: v.optional(v.string()),
+      sourceName: v.optional(v.string()),
+      sourceUrl: v.optional(v.string()),
+      expertQuote: v.optional(v.string()),
     })
       .index("by_category", ["category"])
       .index("by_featured", ["featured"])
