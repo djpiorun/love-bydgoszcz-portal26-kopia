@@ -7,10 +7,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Check, X, Trash2, Eye, Edit } from "lucide-react";
 import { toast } from "sonner";
 import { useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
 
 export default function AdminObituaries() {
   const obituaries = useQuery(api.obituaries.getAdminObituaries);
@@ -169,43 +168,53 @@ export default function AdminObituaries() {
         </div>
       </Tabs>
 
-      <Dialog open={!!editingObituary} onOpenChange={(open) => !open && setEditingObituary(null)}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto bg-white">
-          <DialogHeader>
-            <DialogTitle>Edytuj wpis</DialogTitle>
-          </DialogHeader>
-          {editingObituary && (
-            <form onSubmit={handleEditSubmit} className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label>Imię</Label>
-                  <Input value={editingObituary.firstName} onChange={e => setEditingObituary({...editingObituary, firstName: e.target.value})} required />
+      {editingObituary && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          onClick={(e) => {
+            if (e.currentTarget === e.target) setEditingObituary(null);
+          }}
+        >
+          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-white rounded-2xl shadow-xl">
+            <div className="flex items-center justify-between border-b border-slate-200 p-5">
+              <h2 className="text-lg font-bold">Edytuj wpis</h2>
+              <Button variant="ghost" size="sm" onClick={() => setEditingObituary(null)}>
+                Zamknij
+              </Button>
+            </div>
+            <div className="p-5">
+              <form onSubmit={handleEditSubmit} className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>Imię</Label>
+                    <Input value={editingObituary.firstName} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditingObituary({...editingObituary, firstName: e.target.value})} required />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Nazwisko</Label>
+                    <Input value={editingObituary.lastName} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditingObituary({...editingObituary, lastName: e.target.value})} required />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Data urodzenia</Label>
+                    <Input type="date" value={editingObituary.birthDate || ''} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditingObituary({...editingObituary, birthDate: e.target.value})} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Data śmierci</Label>
+                    <Input type="date" value={editingObituary.deathDate || ''} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditingObituary({...editingObituary, deathDate: e.target.value})} />
+                  </div>
                 </div>
                 <div className="space-y-2">
-                  <Label>Nazwisko</Label>
-                  <Input value={editingObituary.lastName} onChange={e => setEditingObituary({...editingObituary, lastName: e.target.value})} required />
+                  <Label>Treść</Label>
+                  <Textarea value={editingObituary.content} onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setEditingObituary({...editingObituary, content: e.target.value})} rows={6} required />
                 </div>
-                <div className="space-y-2">
-                  <Label>Data urodzenia</Label>
-                  <Input type="date" value={editingObituary.birthDate || ''} onChange={e => setEditingObituary({...editingObituary, birthDate: e.target.value})} />
+                <div className="flex justify-end gap-2 pt-4">
+                  <Button type="button" variant="outline" onClick={() => setEditingObituary(null)}>Anuluj</Button>
+                  <Button type="submit">Zapisz zmiany</Button>
                 </div>
-                <div className="space-y-2">
-                  <Label>Data śmierci</Label>
-                  <Input type="date" value={editingObituary.deathDate || ''} onChange={e => setEditingObituary({...editingObituary, deathDate: e.target.value})} />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label>Treść</Label>
-                <Textarea value={editingObituary.content} onChange={e => setEditingObituary({...editingObituary, content: e.target.value})} rows={6} required />
-              </div>
-              <div className="flex justify-end gap-2 pt-4">
-                <Button type="button" variant="outline" onClick={() => setEditingObituary(null)}>Anuluj</Button>
-                <Button type="submit">Zapisz zmiany</Button>
-              </div>
-            </form>
-          )}
-        </DialogContent>
-      </Dialog>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
