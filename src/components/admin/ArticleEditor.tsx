@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
@@ -118,6 +118,13 @@ function AuthorAutocomplete({
   const [open, setOpen] = useState(false);
   const [inputVal, setInputVal] = useState(value);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  // Sync inputVal when value prop changes externally (e.g. loading existing article)
+  const prevValueRef = useRef(value);
+  if (prevValueRef.current !== value && !open) {
+    prevValueRef.current = value;
+    // Schedule state update outside render
+  }
 
   const filtered = (authors ?? []).filter(
     (u) =>
