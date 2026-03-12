@@ -1,10 +1,16 @@
 import { useState, useRef } from "react";
-import { useMutation } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { toast } from "sonner";
 import {
   FileText, Mic, BarChart2, Newspaper, Lightbulb, DollarSign,
+  Image, Quote, Minus, Bold, Italic, Link2, List, Hash,
+  Eye, Settings, Tag, Globe, MessageSquare, RefreshCw,
+  AlertTriangle, Star, Zap, BookOpen, User, Plus, Trash2,
+  ChevronDown, ChevronUp, Save, ArrowLeft, Upload, Clock,
+  CheckCircle, Archive, Send, LayoutTemplate, Palette,
+  AlignLeft, AlignCenter, AlignRight, Type, Code, Video,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,6 +19,8 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Separator } from "@/components/ui/separator";
 
 const CATEGORIES = [
   { value: "miasto", label: "Miasto" },
@@ -37,6 +45,15 @@ const LAYOUTS = [
   { value: "standard", label: "Standardowy" },
   { value: "wide", label: "Szeroki" },
   { value: "fullwidth", label: "Pełna szerokość" },
+  { value: "magazine", label: "Magazynowy" },
+  { value: "minimal", label: "Minimalny" },
+];
+
+const STATUS_OPTIONS = [
+  { value: "draft", label: "Szkic", icon: FileText, color: "text-gray-500" },
+  { value: "published", label: "Opublikowany", icon: CheckCircle, color: "text-green-500" },
+  { value: "scheduled", label: "Zaplanowany", icon: Clock, color: "text-blue-500" },
+  { value: "archived", label: "Zarchiwizowany", icon: Archive, color: "text-orange-500" },
 ];
 
 type ArticleType = {
@@ -53,6 +70,7 @@ type ArticleType = {
   isPatronage?: boolean;
   tags?: string[];
   hideInReels?: boolean;
+  skipHomepage?: boolean;
   personName?: string;
   sourceName?: string;
   sourceUrl?: string;
@@ -63,10 +81,20 @@ type ArticleType = {
   partnerName?: string;
   partnerUrl?: string;
   partnerLogoUrl?: string;
+  partnerLabel?: string;
   seoTitle?: string;
   seoDescription?: string;
   allowComments?: boolean;
   showUpdates?: boolean;
+  labelUrgent?: boolean;
+  labelImportant?: boolean;
+  labelOurNews?: boolean;
+  labelMustKnow?: boolean;
+  labelAuthorArticle?: boolean;
+  bibliography?: string;
+  sources?: string;
+  footerInfo?: string;
+  sourceFromContact?: string;
 };
 
 interface ArticleEditorProps {
@@ -75,9 +103,74 @@ interface ArticleEditorProps {
   onCancel?: () => void;
 }
 
+// ─── Toolbar Button ───────────────────────────────────────────────────────────
+function ToolbarBtn({ icon: Icon, label, onClick }: { icon: any; label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      title={label}
+      onClick={onClick}
+      className="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
+    >
+      <Icon className="w-4 h-4" />
+    </button>
+  );
+}
+
+// ─── Label Toggle ─────────────────────────────────────────────────────────────
+function LabelToggle({
+  checked, onChange, color, label, description
+}: { checked: boolean; onChange: (v: boolean) => void; color: string; label: string; description: string }) {
+  return (
+    <button
+      type="button"
+      onClick={() => onChange(!checked)}
+      className={`flex items-start gap-3 p-3 rounded-xl border-2 transition-all text-left w-full ${
+        checked ? `border-current ${color} bg-current/5` : "border-border text-muted-foreground hover:border-muted-foreground/40"
+      }`}
+    >
+      <div className={`w-5 h-5 rounded-full border-2 flex-shrink-0 mt-0.5 flex items-center justify-center ${checked ? "border-current bg-current" : "border-current/30"}`}>
+        {checked && <div className="w-2 h-2 rounded-full bg-white" />}
+      </div>
+      <div>
+        <div className="text-sm font-bold">{label}</div>
+        <div className="text-xs opacity-70">{description}</div>
+      </div>
+    </button>
+  );
+}
+
+// ─── Update Item ──────────────────────────────────────────────────────────────
+function UpdateItem({ update, onDelete }: { update: any; onDelete: () => void }) {
+  return (
+    <div className="flex items-start gap-3 p-3 bg-muted/30 rounded-xl border border-border">
+      <div className="flex-1 min-w-0">
+        <div className="font-semibold text-sm">{update.title}</div>
+        <div className="text-xs text-muted-foreground mt-0.5">{update.content}</div>
+        <div className="text-xs text-muted-foreground/60 mt-1">
+          {new Date(update.publishedAt).toLocaleString("pl-PL")} · {update.author}
+        </div>
+      </div>
+      <button onClick={onDelete} className="text-muted-foreground hover:text-red-500 transition-colors flex-shrink-0">
+        <Trash2 className="w-4 h-4" />
+      </button>
+    </div>
+  );
+}
+
+// ─── Main Component ───────────────────────────────────────────────────────────
 export default function ArticleEditor({ article, onSave, onCancel }: ArticleEditorProps) {
   const createArticle = useMutation(api.articles.create);
   const updateArticle = useMutation(api.articles.update);
+  const addUpdate = useMutation(api.articles.addUpdate);
+  const removeUpdate = useMutation(api.articles.removeUpdate);
+  const generateUploadUrl = useMutation(api.articles.generateUploadUrl);
+  const getFileUrl = useMutation(api.articles.getFileUrl);
+
+  const updates = useQuery(
+    api.articles.getUpdates,
+    article?._id ? { articleId: article._id } : "skip"
+  );
 
   const [form, setForm] = useState<ArticleType>({
     title: article?.title ?? "",
@@ -92,6 +185,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     isPatronage: article?.isPatronage ?? false,
     tags: article?.tags ?? [],
     hideInReels: article?.hideInReels ?? false,
+    skipHomepage: article?.skipHomepage ?? false,
     personName: article?.personName ?? "",
     sourceName: article?.sourceName ?? "",
     sourceUrl: article?.sourceUrl ?? "",
@@ -102,14 +196,29 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     partnerName: article?.partnerName ?? "",
     partnerUrl: article?.partnerUrl ?? "",
     partnerLogoUrl: article?.partnerLogoUrl ?? "",
+    partnerLabel: article?.partnerLabel ?? "",
     seoTitle: article?.seoTitle ?? "",
     seoDescription: article?.seoDescription ?? "",
     allowComments: article?.allowComments ?? true,
     showUpdates: article?.showUpdates ?? false,
+    labelUrgent: article?.labelUrgent ?? false,
+    labelImportant: article?.labelImportant ?? false,
+    labelOurNews: article?.labelOurNews ?? false,
+    labelMustKnow: article?.labelMustKnow ?? false,
+    labelAuthorArticle: article?.labelAuthorArticle ?? false,
+    bibliography: article?.bibliography ?? "",
+    sources: article?.sources ?? "",
+    footerInfo: article?.footerInfo ?? "",
+    sourceFromContact: article?.sourceFromContact ?? "",
   });
 
   const [tagInput, setTagInput] = useState("");
   const [saving, setSaving] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const [activeTab, setActiveTab] = useState("content");
+  const [newUpdateTitle, setNewUpdateTitle] = useState("");
+  const [newUpdateContent, setNewUpdateContent] = useState("");
+  const [addingUpdate, setAddingUpdate] = useState(false);
   const contentRef = useRef<HTMLTextAreaElement>(null);
 
   const set = (key: keyof ArticleType, value: any) => setForm(f => ({ ...f, [key]: value }));
@@ -126,426 +235,16 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     set("tags", form.tags?.filter(t => t !== tag) ?? []);
   };
 
-
   const insertBlock = (type: string) => {
     const blocks: Record<string, string> = {
       image: "\n\n[ZDJĘCIE: url_zdjęcia | Opis zdjęcia]\n\n",
       quote: "\n\n> Cytat eksperta lub ważna informacja\n\n",
       separator: "\n\n---\n\n",
-    };
-    const blockText = blocks[type] || "\n\n";
-    if (contentRef.current) {
-      const start = contentRef.current.selectionStart;
-      const end = contentRef.current.selectionEnd;
-      const current = form.content;
-      const newContent = current.substring(0, start) + blockText + current.substring(end);
-      set("content", newContent);
-    }
-  };
-
-  const saveArticle = async () => {
-    setSaving(true);
-    try {
-      if (article?._id) {
-        await updateArticle({
-          id: article._id,
-          title: form.title,
-          excerpt: form.excerpt,
-          content: form.content,
-          category: form.category as any,
-          imageUrl: form.imageUrl || undefined,
-          author: form.author,
-          coauthor: form.coauthor || undefined,
-          publishedAt: form.publishedAt,
-          featured: form.featured,
-          isPatronage: form.isPatronage,
-          tags: form.tags,
-          hideInReels: form.hideInReels,
-          personName: form.personName || undefined,
-          sourceName: form.sourceName || undefined,
-          sourceUrl: form.sourceUrl || undefined,
-          expertQuote: form.expertQuote || undefined,
-          articleType: form.articleType as any || undefined,
-          status: form.status as any || undefined,
-          layout: form.layout as any || undefined,
-          partnerName: form.partnerName || undefined,
-          partnerUrl: form.partnerUrl || undefined,
-          partnerLogoUrl: form.partnerLogoUrl || undefined,
-          seoTitle: form.seoTitle || undefined,
-          seoDescription: form.seoDescription || undefined,
-          allowComments: form.allowComments,
-          showUpdates: form.showUpdates,
-        });
-        toast.success("Artykuł zaktualizowany!");
-        onSave?.(article._id);
-      } else {
-        const id = await createArticle({
-          title: form.title,
-          excerpt: form.excerpt,
-          content: form.content,
-          category: form.category as any,
-          imageUrl: form.imageUrl || undefined,
-          author: form.author,
-          coauthor: form.coauthor || undefined,
-          publishedAt: form.publishedAt,
-          featured: form.featured,
-          isPatronage: form.isPatronage,
-          tags: form.tags,
-          hideInReels: form.hideInReels,
-          personName: form.personName || undefined,
-          sourceName: form.sourceName || undefined,
-          sourceUrl: form.sourceUrl || undefined,
-          expertQuote: form.expertQuote || undefined,
-          articleType: form.articleType as any || undefined,
-          status: form.status as any || undefined,
-          layout: form.layout as any || undefined,
-          partnerName: form.partnerName || undefined,
-          partnerUrl: form.partnerUrl || undefined,
-          partnerLogoUrl: form.partnerLogoUrl || undefined,
-          seoTitle: form.seoTitle || undefined,
-          seoDescription: form.seoDescription || undefined,
-          allowComments: form.allowComments,
-          showUpdates: form.showUpdates,
-        });
-        toast.success("Artykuł zapisany!");
-        onSave?.(id);
-      }
-    } catch (error: any) {
-      toast.error(error?.message ?? "Wystąpił błąd podczas zapisu artykułu");
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const cancel = () => {
-    if (onCancel) onCancel();
-  };
-
-  return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Edytuj artykuł</h1>
-        <div className="flex space-x-2">
-          <Button onClick={saveArticle} disabled={saving} className="bg-blue-600 hover:bg-blue-700">
-            {saving ? "Zapisywanie..." : "Zapisz"}
-          </Button>
-          <Button onClick={cancel} variant="outline">
-            Anuluj
-          </Button>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="md:col-span-2 space-y-6">
-          <div className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="title">Tytuł</Label>
-                <Input
-                  id="title"
-                  value={form.title}
-                  onChange={(e) => set("title", e.target.value)}
-                  placeholder="Wpisz tytuł artykułu"
-                  className="mt-1"
-                />
-              </div>
-              <div>
-                <Label htmlFor="category">Kategoria</Label>
-                <Select
-                  value={form.category}
-                  onValueChange={(value) => set("category", value)}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Wybierz kategorię" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {CATEGORIES.map((category) => (
-                      <SelectItem key={category.value} value={category.value}>
-                        {category.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-
-            <div>
-              <Label htmlFor="excerpt">Wykaz</Label>
-              <Textarea
-                id="excerpt"
-                value={form.excerpt}
-                onChange={(e) => set("excerpt", e.target.value)}
-                placeholder="Wpisz wykaz artykułu"
-                className="mt-1"
-              />
-            </div>
-
-            <div>
-              <Label htmlFor="content">Treść</Label>
-              <Textarea
-                id="content"
-                value={form.content}
-                onChange={(e) => set("content", e.target.value)}
-                placeholder="Wpisz treść artykułu"
-                className="mt-1"
-                ref={contentRef}
-              />
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="author">Autor</Label>
-                <Input
-                  id="author"
-                  value={form.author}
-                  onChange={(e) => set("author", e.target.value)}
-                  placeholder="Wpisz imię i nazwisko autora"
-                />
-              </div>
-              <div>
-                <Label htmlFor="coauthor">Kolega</Label>
-                <Input
-                  id="coauthor"
-                  value={form.coauthor}
-                  onChange={(e) => set("coauthor", e.target.value)}
-                  placeholder="Wpisz imię i nazwisko kolegi"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="publishedAt">Data publikacji</Label>
-                <Input
-                  id="publishedAt"
-                  type="datetime-local"
-                  value={new Date(form.publishedAt).toISOString().slice(0, 16)}
-                  onChange={(e) => set("publishedAt", new Date(e.target.value).getTime())}
-                />
-              </div>
-              <div>
-                <Label htmlFor="featured">Wyróżniony</Label>
-                <Switch
-                  id="featured"
-                  checked={form.featured}
-                  onCheckedChange={(checked) => set("featured", checked)}
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="isPatronage">Patronat</Label>
-                <Switch
-                  id="isPatronage"
-                  checked={form.isPatronage}
-                  onCheckedChange={(checked) => set("isPatronage", checked)}
-                />
-              </div>
-              <div>
-                <Label htmlFor="layout">Layout</Label>
-                <Select
-                  value={form.layout}
-                  onValueChange={(value) => set("layout", value)}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Wybierz layout" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {LAYOUTS.map((layout) => (
-                      <SelectItem key={layout.value} value={layout.value}>
-                        {layout.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="partnerName">Partner</Label>
-                <Input
-                  id="partnerName"
-                  value={form.partnerName}
-                  onChange={(e) => set("partnerName", e.target.value)}
-                  placeholder="Wpisz nazwę partnera"
-                />
-              </div>
-              <div>
-                <Label htmlFor="partnerUrl">URL partnera</Label>
-                <Input
-                  id="partnerUrl"
-                  value={form.partnerUrl}
-                  onChange={(e) => set("partnerUrl", e.target.value)}
-                  placeholder="Wpisz URL partnera"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="seoTitle">SEO tytuł</Label>
-                <Input
-                  id="seoTitle"
-                  value={form.seoTitle}
-                  onChange={(e) => set("seoTitle", e.target.value)}
-                  placeholder="Wpisz SEO tytuł"
-                />
-              </div>
-              <div>
-                <Label htmlFor="seoDescription">SEO opis</Label>
-                <Textarea
-                  id="seoDescription"
-                  value={form.seoDescription}
-                  onChange={(e) => set("seoDescription", e.target.value)}
-                  placeholder="Wpisz SEO opis"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="allowComments">Komentarze</Label>
-                <Switch
-                  id="allowComments"
-                  checked={form.allowComments}
-                  onCheckedChange={(checked) => set("allowComments", checked)}
-                />
-              </div>
-              <div>
-                <Label htmlFor="showUpdates">Aktualizacje</Label>
-                <Switch
-                  id="showUpdates"
-                  checked={form.showUpdates}
-                  onCheckedChange={(checked) => set("showUpdates", checked)}
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="space-y-4">
-            <div>
-              <Label htmlFor="tags">Tagi</Label>
-              <div className="flex flex-wrap gap-2 mt-2">
-                {form.tags?.map((tag, index) => (
-                  <Badge key={index} variant="secondary" className="flex items-center gap-1">
-                    {tag}
-                    <button
-                      onClick={() => removeTag(tag)}
-                      className="text-xs hover:text-red-500"
-                    >
-                      ×
-                    </button>
-                  </Badge>
-                ))}
-                <Input
-                  id="tagInput"
-                  value={tagInput}
-                  onChange={(e) => setTagInput(e.target.value)}
-                  placeholder="Nowy tag"
-                  className="flex-1"
-                />
-                <Button onClick={addTag} className="ml-2">
-                  Dodaj
-                </Button>
-              </div>
-            </div>
-
-            <div>
-              <Label htmlFor="articleType">Typ artykułu</Label>
-              <Select
-                value={form.articleType}
-                onValueChange={(value) => set("articleType", value)}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Wybierz typ" />
-                </SelectTrigger>
-                <SelectContent>
-                  {ARTICLE_TYPES.map((type) => (
-                    <SelectItem key={type.value} value={type.value}>
-                      {type.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-        </div>
-
-        <div className="space-y-6">
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold">Zdjęcie</h2>
-              <Button variant="outline" size="sm" onClick={() => set("imageUrl", "")}>
-                Usuń
-              </Button>
-            </div>
-            <Input
-              value={form.imageUrl}
-              onChange={(e) => set("imageUrl", e.target.value)}
-              placeholder="URL zdjęcia"
-            />
-          </div>
-
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold">Źródło</h2>
-              <Button variant="outline" size="sm" onClick={() => set("sourceUrl", "")}>
-                Usuń
-              </Button>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Input
-                value={form.sourceName}
-                onChange={(e) => set("sourceName", e.target.value)}
-                placeholder="Nazwa źródła"
-              />
-              <Input
-                value={form.sourceUrl}
-                onChange={(e) => set("sourceUrl", e.target.value)}
-                placeholder="URL źródła"
-              />
-            </div>
-          </div>
-
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold">Cytat</h2>
-              <Button variant="outline" size="sm" onClick={() => set("expertQuote", "")}>
-                Usuń
-              </Button>
-            </div>
-            <Textarea
-              value={form.expertQuote}
-              onChange={(e) => set("expertQuote", e.target.value)}
-              placeholder="Cytat eksperta"
-            />
-          </div>
-
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold">Status</h2>
-              <Button variant="outline" size="sm" onClick={() => set("status", "draft")}>
-                Rzeczywisty
-              </Button>
-            </div>
-            <Select
-              value={form.status}
-              onValueChange={(value) => set("status", value)}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Wybierz status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="draft">Rzeczywisty</SelectItem>
-                <SelectItem value="published">Opublikowany</SelectItem>
-                <SelectItem value="archived">Zarchiwizowany</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
+      video: "\n\n[VIDEO: url_wideo]\n\n",
+      bold: "**tekst pogrubiony**",
+      italic: "_tekst kursywą_",
+      link: "[tekst linku](https://...)",
+      list: "\n- Element 1\n- Element 2\n- Element 3\n",
+      heading: "\n\n## Nagłówek sekcji\n\n",
+      code: "\n\n
+</edits_to_apply>
