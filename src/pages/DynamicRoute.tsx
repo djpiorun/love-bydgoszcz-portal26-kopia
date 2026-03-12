@@ -16,12 +16,6 @@ export default function DynamicRoute() {
     return <CategoryPage />;
   }
 
-  // ID z Convex mają zazwyczaj 32 znaki. Jeśli slug jest wystarczająco długi, traktujemy go jako artykuł.
-  const isLikelyArticleId = slug.length >= 32;
-
-  if (isLikelyArticleId) {
-    return <ArticlePage />;
-  }
-
-  return null;
+  // Traktujemy jako artykuł — zarówno po ID (≥32 znaków) jak i po slugu
+  return <ArticlePage />;
 }

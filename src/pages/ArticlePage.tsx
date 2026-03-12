@@ -91,17 +91,19 @@ export default function ArticlePage() {
   const [updatesOpen, setUpdatesOpen] = useState(true);
 
   const isValidId = id && id.length >= 32;
-  const article = useQuery(api.articles.get, isValidId ? { id: id! } : "skip");
+  const articleById = useQuery(api.articles.get, isValidId ? { id: id! as Id<"articles"> } : "skip");
+  const articleBySlug = useQuery(api.articles.getBySlug, !isValidId && id ? { slug: id } : "skip");
+  const article = isValidId ? articleById : articleBySlug;
   const updates = useQuery(
     api.articles.getUpdates,
-    isValidId && article?._id ? { articleId: article._id as Id<"articles"> } : "skip"
+    article?._id ? { articleId: article._id as Id<"articles"> } : "skip"
   );
   const commentCount = useQuery(
     api.comments.countByTarget,
-    isValidId && article?._id ? { targetId: article._id, targetType: "article" } : "skip"
+    article?._id ? { targetId: article._id, targetType: "article" } : "skip"
   );
 
-  if (!isValidId) {
+  if (!id) {
     return <Navigate to="/404" />;
   }
 
