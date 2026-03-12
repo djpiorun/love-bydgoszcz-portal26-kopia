@@ -180,6 +180,8 @@ export default function ReelsPage() {
       </div>
 
       <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&display=swap');
+        .font-lifestyle { font-family: 'Playfair Display', serif; }
         .hide-scrollbar::-webkit-scrollbar { display: none; }
         @keyframes blob {
           0% { transform: translate(0px, 0px) scale(1); }
@@ -240,8 +242,8 @@ export default function ReelsPage() {
             <ArrowLeft className="w-6 h-6" />
           </button>
           <div className="hidden md:block w-10" />
-          <h1 className="text-white font-bold text-lg tracking-widest drop-shadow-md uppercase">
-            {category ? `ROLKI - ${categoryLabels[category] || category}` : 'ROLKI'}
+          <h1 className="text-white font-lifestyle italic text-3xl md:text-4xl tracking-wide drop-shadow-lg">
+            {category ? `Rolka - ${categoryLabels[category] || category}` : 'Rolka'}
           </h1>
           <div className="w-10" />
         </div>
