@@ -155,7 +155,7 @@ export default function AdminArticles() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
         <div>
           <h1 className="text-3xl font-black text-slate-900">Artykuły</h1>
-          <p className="text-slate-500 mt-1">Dodawaj, edytuj i zarządzaj treścią portalu.</p>
+          <p className="text-slate-500 mt-1">Dodawaj, edytuj i zarządzaj treścią portalu</p>
         </div>
         {!editingId && (
           <button

@@ -51,7 +51,13 @@ export default function AdminStories() {
   };
 
   const handleCreateNew = () => {
-    setFormData({ title: "", coverImage: "", author: "", isActive: true, items: [] });
+    setFormData({
+      title: "",
+      coverImage: "",
+      author: "",
+      isActive: true,
+      items: [],
+    });
     setEditingId("new");
   };
 
@@ -90,7 +96,11 @@ export default function AdminStories() {
 
   const handleSave = async () => {
     const error = validateForm();
-    if (error) { toast.error(error); return; }
+    if (error) {
+      toast.error(error);
+      return;
+    }
+
     try {
       if (editingId === "new") {
         await createStory(formData);
@@ -113,7 +123,10 @@ export default function AdminStories() {
   };
 
   const addItem = () => {
-    setFormData(prev => ({ ...prev, items: [...prev.items, { type: "image", url: "", duration: 5 }] }));
+    setFormData(prev => ({
+      ...prev,
+      items: [...prev.items, { type: "image", url: "", duration: 5 }]
+    }));
   };
 
   const updateItem = (index: number, field: keyof StoryItem, value: any) => {
@@ -137,7 +150,7 @@ export default function AdminStories() {
       <div className="flex items-center justify-between mb-8">
         <div>
           <h1 className="text-3xl font-black text-slate-900">Relacje (Stories)</h1>
-          <p className="text-slate-500 mt-1">Dodawaj, edytuj i usuwaj stories.</p>
+          <p className="text-slate-500 mt-1">Dodawaj, edytuj i usuwaj stories</p>
         </div>
         {!editingId && (
           <button
@@ -162,35 +175,64 @@ export default function AdminStories() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
             <div>
               <label className="block text-sm font-semibold mb-2">Tytuł relacji</label>
-              <input type="text" value={formData.title} onChange={e => setFormData({...formData, title: e.target.value})}
+              <input
+                type="text"
+                value={formData.title}
+                onChange={e => setFormData({...formData, title: e.target.value})}
                 className="w-full px-4 py-2 rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-primary/20 outline-none"
-                placeholder="np. Koncert nad Brdą" />
+                placeholder="np. Koncert nad Brdą"
+              />
             </div>
             <div>
               <label className="block text-sm font-semibold mb-2">Autor / Nazwa</label>
-              <input type="text" value={formData.author} onChange={e => setFormData({...formData, author: e.target.value})}
+              <input
+                type="text"
+                value={formData.author}
+                onChange={e => setFormData({...formData, author: e.target.value})}
                 className="w-full px-4 py-2 rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-primary/20 outline-none"
-                placeholder="np. Kultura Bydgoszcz" />
+                placeholder="np. Kultura Bydgoszcz"
+              />
             </div>
             <div className="md:col-span-2">
               <label className="block text-sm font-semibold mb-2">URL okładki (Miniaturka)</label>
               <div className="flex gap-2">
-                <input type="text" value={formData.coverImage} onChange={e => setFormData({...formData, coverImage: e.target.value})}
+                <input
+                  type="text"
+                  value={formData.coverImage}
+                  onChange={e => setFormData({...formData, coverImage: e.target.value})}
                   className="flex-1 px-4 py-2 rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-primary/20 outline-none"
-                  placeholder="https://... lub wgraj plik" />
-                <input type="file" accept="image/*" className="hidden" id="cover-upload" disabled={isUploading}
+                  placeholder="https://... lub wgraj plik"
+                />
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  id="cover-upload"
+                  disabled={isUploading}
                   onChange={async (e) => {
                     const file = e.target.files?.[0];
-                    if (file) { const url = await handleFileUpload(file); if (url) setFormData({...formData, coverImage: url}); }
-                  }} />
-                <label htmlFor="cover-upload" className={`bg-slate-100 hover:bg-slate-200 text-slate-900 px-4 py-2 rounded-xl font-semibold cursor-pointer flex items-center gap-2 transition-colors ${isUploading ? 'opacity-50 pointer-events-none' : ''}`}>
+                    if (file) {
+                      const url = await handleFileUpload(file);
+                      if (url) setFormData({...formData, coverImage: url});
+                    }
+                  }}
+                />
+                <label
+                  htmlFor="cover-upload"
+                  className={`bg-slate-100 hover:bg-slate-200 text-slate-900 px-4 py-2 rounded-xl font-semibold cursor-pointer flex items-center gap-2 transition-colors ${isUploading ? 'opacity-50 pointer-events-none' : ''}`}
+                >
                   <Upload className="w-4 h-4" /> Wgraj
                 </label>
               </div>
             </div>
             <div className="md:col-span-2 flex items-center gap-3">
-              <input type="checkbox" id="isActive" checked={formData.isActive} onChange={e => setFormData({...formData, isActive: e.target.checked})}
-                className="w-5 h-5 rounded border-slate-300 text-primary focus:ring-primary" />
+              <input
+                type="checkbox"
+                id="isActive"
+                checked={formData.isActive}
+                onChange={e => setFormData({...formData, isActive: e.target.checked})}
+                className="w-5 h-5 rounded border-slate-300 text-primary focus:ring-primary"
+              />
               <label htmlFor="isActive" className="text-sm font-semibold cursor-pointer">Relacja aktywna (widoczna na stronie głównej)</label>
             </div>
           </div>
@@ -202,52 +244,90 @@ export default function AdminStories() {
                 <Plus className="w-4 h-4" /> Dodaj slajd
               </button>
             </div>
+
             <div className="space-y-4">
               {formData.items.map((item, index) => (
-                <div key={index} className="p-4 rounded-2xl border border-slate-200 bg-slate-50 relative">
-                  <button onClick={() => removeItem(index)} className="absolute top-4 right-4 text-slate-400 hover:text-red-500 transition-colors">
+                <div key={index} className="p-4 rounded-2xl border border-slate-200 bg-slate-50 relative group">
+                  <button 
+                    onClick={() => removeItem(index)}
+                    className="absolute top-4 right-4 text-slate-400 hover:text-red-500 transition-colors"
+                  >
                     <Trash2 className="w-5 h-5" />
                   </button>
+                  
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pr-8">
                     <div>
                       <label className="block text-xs font-semibold mb-1 text-slate-500">Typ</label>
-                      <select value={item.type} onChange={e => updateItem(index, "type", e.target.value)}
-                        className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm outline-none">
+                      <select
+                        value={item.type}
+                        onChange={e => updateItem(index, "type", e.target.value)}
+                        className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm outline-none"
+                      >
                         <option value="image">Obraz (Image)</option>
                         <option value="video">Wideo (Video)</option>
                       </select>
                     </div>
                     <div>
                       <label className="block text-xs font-semibold mb-1 text-slate-500">Czas trwania (s)</label>
-                      <input type="number" value={item.duration || 5} onChange={e => updateItem(index, "duration", Number(e.target.value))}
-                        className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm outline-none" min="1" />
+                      <input
+                        type="number"
+                        value={item.duration || 5}
+                        onChange={e => updateItem(index, "duration", Number(e.target.value))}
+                        className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm outline-none"
+                        min="1"
+                      />
                     </div>
                     <div className="sm:col-span-2">
                       <label className="block text-xs font-semibold mb-1 text-slate-500">URL pliku (Media)</label>
                       <div className="flex gap-2">
-                        <input type="text" value={item.url} onChange={e => updateItem(index, "url", e.target.value)}
+                        <input
+                          type="text"
+                          value={item.url}
+                          onChange={e => updateItem(index, "url", e.target.value)}
                           className="flex-1 px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm outline-none"
-                          placeholder="https://... lub wgraj plik" />
-                        <input type="file" accept={item.type === "image" ? "image/*" : "video/*"} className="hidden"
-                          id={`slide-upload-${index}`} disabled={isUploading}
+                          placeholder="https://... lub wgraj plik"
+                        />
+                        <input
+                          type="file"
+                          accept={item.type === "image" ? "image/*" : "video/*"}
+                          className="hidden"
+                          id={`slide-upload-${index}`}
+                          disabled={isUploading}
                           onChange={async (e) => {
                             const file = e.target.files?.[0];
-                            if (file) { const url = await handleFileUpload(file); if (url) updateItem(index, "url", url); }
-                          }} />
-                        <label htmlFor={`slide-upload-${index}`} className={`bg-slate-100 hover:bg-slate-200 text-slate-900 px-3 py-2 rounded-lg text-sm font-semibold cursor-pointer flex items-center gap-2 transition-colors ${isUploading ? 'opacity-50 pointer-events-none' : ''}`}>
+                            if (file) {
+                              const url = await handleFileUpload(file);
+                              if (url) updateItem(index, "url", url);
+                            }
+                          }}
+                        />
+                        <label
+                          htmlFor={`slide-upload-${index}`}
+                          className={`bg-slate-100 hover:bg-slate-200 text-slate-900 px-3 py-2 rounded-lg text-sm font-semibold cursor-pointer flex items-center gap-2 transition-colors ${isUploading ? 'opacity-50 pointer-events-none' : ''}`}
+                        >
                           <Upload className="w-4 h-4" /> Wgraj
                         </label>
                       </div>
                     </div>
                     <div className="sm:col-span-2">
                       <label className="block text-xs font-semibold mb-1 text-slate-500">Tekst na slajdzie (Opcjonalnie)</label>
-                      <input type="text" value={item.text || ""} onChange={e => updateItem(index, "text", e.target.value)}
-                        className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm outline-none" placeholder="Wpisz tekst..." />
+                      <input
+                        type="text"
+                        value={item.text || ""}
+                        onChange={e => updateItem(index, "text", e.target.value)}
+                        className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm outline-none"
+                        placeholder="Wpisz tekst..."
+                      />
                     </div>
                     <div className="sm:col-span-2">
                       <label className="block text-xs font-semibold mb-1 text-slate-500">Link (Opcjonalnie - Swipe Up)</label>
-                      <input type="text" value={item.link || ""} onChange={e => updateItem(index, "link", e.target.value)}
-                        className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm outline-none" placeholder="https://..." />
+                      <input
+                        type="text"
+                        value={item.link || ""}
+                        onChange={e => updateItem(index, "link", e.target.value)}
+                        className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm outline-none"
+                        placeholder="https://..."
+                      />
                     </div>
                   </div>
                 </div>
@@ -261,23 +341,42 @@ export default function AdminStories() {
           </div>
 
           <div className="flex justify-end gap-3 pt-6 border-t border-slate-200">
-            <button onClick={() => { const error = validateForm(); if (error) { toast.error("Uzupełnij formularz: " + error); return; } setPreviewStory(true); }}
-              className="px-6 py-2.5 rounded-xl font-bold text-primary bg-primary/10 hover:bg-primary/20 transition-colors flex items-center gap-2 mr-auto">
-              <Eye className="w-5 h-5" /> Podgląd
+            <button
+              onClick={() => {
+                const error = validateForm();
+                if (error) {
+                  toast.error("Uzupełnij formularz, aby zobaczyć podgląd: " + error);
+                  return;
+                }
+                setPreviewStory(true);
+              }}
+              className="px-6 py-2.5 rounded-xl font-bold text-primary bg-primary/10 hover:bg-primary/20 transition-colors flex items-center gap-2 mr-auto"
+            >
+              <Eye className="w-5 h-5" />
+              Podgląd
             </button>
-            <button onClick={() => setEditingId(null)} className="px-6 py-2.5 rounded-xl font-bold text-slate-500 hover:bg-slate-100 transition-colors">
+            <button
+              onClick={() => setEditingId(null)}
+              className="px-6 py-2.5 rounded-xl font-bold text-slate-500 hover:bg-slate-100 transition-colors"
+            >
               Anuluj
             </button>
-            <button onClick={handleSave} disabled={isUploading}
-              className={`bg-primary text-primary-foreground px-8 py-2.5 rounded-xl font-bold flex items-center gap-2 hover:bg-primary/90 transition-colors shadow-lg shadow-primary/20 ${isUploading ? 'opacity-50 cursor-not-allowed' : ''}`}>
-              <Save className="w-5 h-5" /> Zapisz relację
+            <button
+              onClick={handleSave}
+              disabled={isUploading}
+              className={`bg-primary text-primary-foreground px-8 py-2.5 rounded-xl font-bold flex items-center gap-2 hover:bg-primary/90 transition-colors shadow-lg shadow-primary/20 ${isUploading ? 'opacity-50 cursor-not-allowed' : ''}`}
+            >
+              <Save className="w-5 h-5" />
+              Zapisz relację
             </button>
           </div>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {!stories ? (
-            [...Array(3)].map((_, i) => <div key={i} className="h-64 bg-white rounded-3xl border border-slate-200 animate-pulse" />)
+            [...Array(3)].map((_, i) => (
+              <div key={i} className="h-64 bg-white rounded-3xl border border-slate-200 animate-pulse" />
+            ))
           ) : stories.length === 0 ? (
             <div className="col-span-full text-center py-16 bg-white rounded-3xl border border-slate-200">
               <p className="text-slate-400 font-medium">Brak relacji w bazie.</p>
@@ -301,16 +400,22 @@ export default function AdminStories() {
                 <div className="p-5 flex-1 flex flex-col">
                   <h3 className="font-bold text-lg leading-tight mb-1">{story.title}</h3>
                   <p className="text-sm text-slate-500 mb-4">{story.author}</p>
+                  
                   <div className="flex items-center gap-3 text-xs text-slate-400 mb-6">
                     <span className="flex items-center gap-1"><ImageIcon className="w-3.5 h-3.5" /> {story.items.length} slajdów</span>
                   </div>
+
                   <div className="mt-auto flex items-center gap-2 pt-4 border-t border-slate-100">
-                    <button onClick={() => handleEdit(story)}
-                      className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-900 py-2 rounded-xl font-semibold flex items-center justify-center gap-2 transition-colors">
+                    <button
+                      onClick={() => handleEdit(story)}
+                      className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-900 py-2 rounded-xl font-semibold flex items-center justify-center gap-2 transition-colors"
+                    >
                       <Edit className="w-4 h-4" /> Edytuj
                     </button>
-                    <button onClick={() => handleDelete(story._id)}
-                      className="w-10 h-10 flex items-center justify-center rounded-xl bg-red-50 text-red-600 hover:bg-red-100 transition-colors">
+                    <button
+                      onClick={() => handleDelete(story._id)}
+                      className="w-10 h-10 flex items-center justify-center rounded-xl bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
+                    >
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
