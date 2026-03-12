@@ -8,7 +8,7 @@ import {
   Image, Quote, Minus, Bold, Italic, Link2, List, Hash,
   Settings, Tag, Globe, BookOpen, Plus, Trash2,
   Save, ArrowLeft, Upload, Clock,
-  CheckCircle, Archive, Send, Code, Video,
+  CheckCircle, Archive, Send, Code, Video, User,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -99,6 +99,79 @@ interface ArticleEditorProps {
   article?: ArticleType;
   onSave?: (id: Id<"articles">) => void;
   onCancel?: () => void;
+}
+
+function AuthorAutocomplete({
+  value,
+  onChange,
+  placeholder,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  placeholder?: string;
+}) {
+  const authors = useQuery(api.users.getAuthors);
+  const [open, setOpen] = useState(false);
+  const [inputVal, setInputVal] = useState(value);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const filtered = (authors ?? []).filter(
+    (u) =>
+      u.name &&
+      u.name.toLowerCase().includes(inputVal.toLowerCase()) &&
+      inputVal.length > 0
+  );
+
+  const handleSelect = (name: string) => {
+    setInputVal(name);
+    onChange(name);
+    setOpen(false);
+  };
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setInputVal(e.target.value);
+    onChange(e.target.value);
+    setOpen(true);
+  };
+
+  const handleBlur = () => {
+    setTimeout(() => setOpen(false), 150);
+  };
+
+  return (
+    <div ref={containerRef} className="relative">
+      <Input
+        value={inputVal}
+        onChange={handleChange}
+        onFocus={() => inputVal.length > 0 && setOpen(true)}
+        onBlur={handleBlur}
+        placeholder={placeholder ?? "Imię i nazwisko autora"}
+        className="h-9 text-sm"
+      />
+      {open && filtered.length > 0 && (
+        <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-popover border border-border rounded-xl shadow-lg overflow-hidden">
+          {filtered.slice(0, 6).map((u) => (
+            <button
+              key={u._id}
+              type="button"
+              onMouseDown={() => handleSelect(u.name!)}
+              className="flex items-center gap-2 w-full px-3 py-2 text-sm hover:bg-muted transition-colors text-left"
+            >
+              {u.image ? (
+                <img src={u.image} alt="" className="w-6 h-6 rounded-full object-cover flex-shrink-0" />
+              ) : (
+                <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center flex-shrink-0">
+                  <User className="w-3 h-3 text-muted-foreground" />
+                </div>
+              )}
+              <span className="font-medium">{u.name}</span>
+              {u.subtitle && <span className="text-muted-foreground text-xs ml-auto">{u.subtitle}</span>}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }
 
 function ToolbarBtn({ icon: Icon, label, onClick }: { icon: any; label: string; onClick: () => void }) {
@@ -558,11 +631,9 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                   </div>
                   <div>
                     <Label className="text-xs mb-1.5 block">Autor</Label>
-                    <Input
+                    <AuthorAutocomplete
                       value={form.author}
-                      onChange={e => set("author", e.target.value)}
-                      placeholder="Imie i nazwisko autora"
-                      className="h-9 text-sm"
+                      onChange={v => set("author", v)}
                     />
                   </div>
                   <div>
