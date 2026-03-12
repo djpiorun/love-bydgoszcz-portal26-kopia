@@ -1,6 +1,6 @@
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { FileText, Image as ImageIcon, Calendar, Users, TrendingUp, MessageSquare } from "lucide-react";
+import { FileText, Image as ImageIcon, Calendar, Users, TrendingUp, MessageSquare, BookOpen } from "lucide-react";
 import { Link } from "react-router";
 
 export default function AdminDashboard() {
@@ -8,12 +8,14 @@ export default function AdminDashboard() {
   const stories = useQuery(api.stories.getAll);
   const events = useQuery(api.events.getAll);
   const comments = useQuery(api.comments.getAll);
+  const obituaries = useQuery(api.obituaries.getAdminObituaries);
   
   const stats = [
     { label: "Artykuły", value: articles?.length || 0, icon: FileText, color: "bg-blue-500", link: "/panel/artykuly" },
     { label: "Relacje", value: stories?.length || 0, icon: ImageIcon, color: "bg-pink-500", link: "/panel/stories" },
     { label: "Wydarzenia", value: events?.length || 0, icon: Calendar, color: "bg-orange-500", link: "/panel/wydarzenia" },
     { label: "Komentarze", value: comments?.length || 0, icon: MessageSquare, color: "bg-green-500", link: "/panel/komentarze" },
+    { label: "Nekrologi", value: obituaries?.length || 0, icon: BookOpen, color: "bg-purple-500", link: "/panel/nekrologi" },
   ];
 
   return (
@@ -23,7 +25,7 @@ export default function AdminDashboard() {
         <p className="text-slate-500 mt-1">Witaj w panelu zarządzania portalem Love Bydgoszcz.</p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 md:gap-6 mb-8">
         {stats.map((stat, i) => (
           <Link key={i} to={stat.link} className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition-all hover:-translate-y-1 flex items-center gap-4 group">
             <div className={`w-14 h-14 rounded-2xl ${stat.color} text-white flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform shadow-inner`}>
@@ -57,7 +59,7 @@ export default function AdminDashboard() {
                   <p className="font-semibold text-sm line-clamp-1 text-slate-900 group-hover:text-primary transition-colors">{article.title}</p>
                   <p className="text-xs text-slate-500 mt-0.5">{new Date(article.publishedAt).toLocaleDateString()}</p>
                 </div>
-                <Link to={`/panel/artykuly`} className="text-xs font-bold text-slate-400 hover:text-primary bg-white border border-slate-200 px-3 py-1.5 rounded-lg shadow-sm">Edytuj</Link>
+                <Link to="/panel/artykuly" className="text-xs font-bold text-slate-400 hover:text-primary bg-white border border-slate-200 px-3 py-1.5 rounded-lg shadow-sm">Edytuj</Link>
               </div>
             ))}
           </div>

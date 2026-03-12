@@ -9,11 +9,11 @@ export const list = query({
   handler: async (ctx, args) => {
     return await ctx.db
       .query("comments")
-      .withIndex("by_target", (q) => 
+      .withIndex("by_target", (q) =>
         q.eq("targetId", args.targetId).eq("targetType", args.targetType)
       )
       .order("desc")
-      .collect();
+      .take(100);
   },
 });
 

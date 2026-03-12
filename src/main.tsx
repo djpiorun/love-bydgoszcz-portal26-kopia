@@ -19,11 +19,11 @@ import EventPage from "./pages/EventPage.tsx";
 import SearchPage from "./pages/SearchPage.tsx";
 import AuthorPage from "./pages/AuthorPage.tsx";
 import DynamicRoute from "./pages/DynamicRoute.tsx";
-import AdminStories from "./pages/AdminStories.tsx";
-import AdminArticles from "./pages/AdminArticles.tsx";
 import ReelsPage from "./pages/ReelsPage.tsx";
 import AdminLayout from "./pages/admin/AdminLayout.tsx";
 import AdminDashboard from "./pages/admin/AdminDashboard.tsx";
+import AdminArticles from "./pages/admin/AdminArticles.tsx";
+import AdminStories from "./pages/admin/AdminStories.tsx";
 import AdminEvents from "./pages/admin/AdminEvents.tsx";
 import AdminComments from "./pages/admin/AdminComments.tsx";
 import AdminUsers from "./pages/admin/AdminUsers.tsx";
@@ -38,7 +38,6 @@ import ObituariesPage from "./pages/ObituariesPage.tsx";
 import ObituaryPage from "./pages/ObituaryPage.tsx";
 import AuthorsListPage from "./pages/AuthorsListPage.tsx";
 
-// Simple loading fallback for route transitions
 function RouteLoading() {
   return (
     <div className="min-h-screen flex items-center justify-center">
@@ -48,8 +47,6 @@ function RouteLoading() {
 }
 
 const convex = new ConvexReactClient(import.meta.env.VITE_CONVEX_URL as string);
-
-
 
 function RouteSyncer() {
   const location = useLocation();
@@ -73,7 +70,6 @@ function RouteSyncer() {
 
   return null;
 }
-
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

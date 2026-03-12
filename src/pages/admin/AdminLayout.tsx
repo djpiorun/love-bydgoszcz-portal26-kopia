@@ -1,12 +1,14 @@
 import { Outlet, Link, useLocation, Navigate } from "react-router";
 import { LayoutDashboard, FileText, Image as ImageIcon, Calendar, Settings, Users, MessageSquare, LogOut, Menu, X, Megaphone, BookOpen } from "lucide-react";
 import { useQuery } from "convex/react";
+import { useAuthActions } from "@convex-dev/auth/react";
 import { api } from "@/convex/_generated/api";
 import { useState } from "react";
 
 export default function AdminLayout() {
   const location = useLocation();
   const currentUser = useQuery(api.users.currentUser);
+  const { signOut } = useAuthActions();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   
   const navItems = [
@@ -32,6 +34,11 @@ export default function AdminLayout() {
   if (currentUser.role !== "admin" && currentUser.role !== "member") {
     return <Navigate to="/" replace />;
   }
+
+  const handleSignOut = async () => {
+    await signOut();
+    window.location.href = "/";
+  };
 
   return (
     <div className="min-h-screen bg-slate-50 flex">
@@ -61,6 +68,24 @@ export default function AdminLayout() {
             Admin Panel
           </Link>
         </div>
+
+        {/* Admin profile */}
+        <div className="px-4 py-4 border-b border-slate-800">
+          <div className="flex items-center gap-3">
+            {currentUser.image ? (
+              <img src={currentUser.image} alt={currentUser.name || "Admin"} className="w-9 h-9 rounded-full object-cover border-2 border-slate-700" />
+            ) : (
+              <div className="w-9 h-9 rounded-full bg-primary/20 border-2 border-slate-700 flex items-center justify-center text-primary font-bold text-sm">
+                {(currentUser.name || currentUser.email || "A").charAt(0).toUpperCase()}
+              </div>
+            )}
+            <div className="min-w-0">
+              <p className="text-white text-sm font-semibold truncate">{currentUser.name || "Administrator"}</p>
+              <p className="text-slate-400 text-xs truncate">{currentUser.email || ""}</p>
+            </div>
+          </div>
+        </div>
+
         <nav className="flex-1 py-6 px-4 space-y-1 overflow-y-auto">
           {navItems.map((item) => {
             const isActive = item.exact 
@@ -78,17 +103,24 @@ export default function AdminLayout() {
                     : "hover:bg-slate-800 hover:text-white hover:translate-x-1 text-slate-400"
                 }`}
               >
-                <item.icon className={`w-5 h-5 ${isActive ? "text-white" : "text-slate-400 group-hover:text-white"}`} />
+                <item.icon className={`w-5 h-5 ${isActive ? "text-white" : "text-slate-400"}`} />
                 {item.label}
               </Link>
             );
           })}
         </nav>
-        <div className="p-4 border-t border-slate-800">
+        <div className="p-4 border-t border-slate-800 space-y-1">
           <Link to="/" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 hover:text-white transition-colors text-slate-400">
             <LogOut className="w-5 h-5" />
             Wróć do portalu
           </Link>
+          <button
+            onClick={handleSignOut}
+            className="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-red-900/40 hover:text-red-400 transition-colors text-slate-500 text-left"
+          >
+            <LogOut className="w-5 h-5 rotate-180" />
+            Wyloguj się
+          </button>
         </div>
       </aside>
 

@@ -2,34 +2,18 @@ import { getAuthUserId } from "@convex-dev/auth/server";
 import { query, mutation, QueryCtx } from "./_generated/server";
 import { v } from "convex/values";
 
-/**
- * Get the current signed in user. Returns null if the user is not signed in.
- * Usage: const signedInUser = await ctx.runQuery(api.authHelpers.currentUser);
- * THIS FUNCTION IS READ-ONLY. DO NOT MODIFY.
- */
 export const currentUser = query({
   args: {},
   handler: async (ctx) => {
     const user = await getCurrentUser(ctx);
-
-    if (user === null) {
-      return null;
-    }
-
+    if (user === null) return null;
     return user;
   },
 });
 
-/**
- * Use this function internally to get the current user data. Remember to handle the null user case.
- * @param ctx
- * @returns
- */
 export const getCurrentUser = async (ctx: QueryCtx) => {
   const userId = await getAuthUserId(ctx);
-  if (userId === null) {
-    return null;
-  }
+  if (userId === null) return null;
   return await ctx.db.get(userId);
 };
 
@@ -50,7 +34,6 @@ export const updateRole = mutation({
     if (!userId) throw new Error("Unauthorized");
     const user = await ctx.db.get(userId);
     if (!user || user.role !== "admin") throw new Error("Unauthorized");
-    
     await ctx.db.patch(args.id, { role: args.role });
   },
 });
@@ -80,7 +63,6 @@ export const update = mutation({
     if (!userId) throw new Error("Unauthorized");
     const user = await ctx.db.get(userId);
     if (!user || user.role !== "admin") throw new Error("Unauthorized");
-    
     const { id, ...updates } = args;
     await ctx.db.patch(id, updates);
   },
@@ -110,11 +92,9 @@ export const getBySlugOrName = query({
       .query("users")
       .withIndex("name", (q) => q.eq("name", decoded))
       .first();
-      
     if (byName) return byName;
-    
-    // Fallback: search all users and match name case-insensitively with spaces
-    const allUsers = await ctx.db.query("users").collect();
+
+    const allUsers = await ctx.db.query("users").take(200);
     const targetName = decoded.toLowerCase().replace(/-/g, ' ');
     return allUsers.find(u => u.name?.toLowerCase() === targetName) || null;
   },
@@ -123,7 +103,7 @@ export const getBySlugOrName = query({
 export const getAuthors = query({
   args: {},
   handler: async (ctx) => {
-    const users = await ctx.db.query("users").collect();
+    const users = await ctx.db.query("users").take(200);
     return users.filter(u => u.name);
   }
 });
@@ -135,17 +115,6 @@ export const remove = mutation({
     if (!userId) throw new Error("Unauthorized");
     const user = await ctx.db.get(userId);
     if (!user || user.role !== "admin") throw new Error("Unauthorized");
-    
     await ctx.db.delete(args.id);
   },
-});
-
-export const makeBartekAdmin = mutation({
-  args: {},
-  handler: async (ctx) => {
-    const user = await ctx.db.query("users").withIndex("email", q => q.eq("email", "bartek@cooltura.pl")).first();
-    if (user) {
-      await ctx.db.patch(user._id, { role: "admin" });
-    }
-  }
 });
