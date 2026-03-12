@@ -119,12 +119,19 @@ export default function ArticlePage() {
             </h1>
 
             <div className="flex items-center gap-4 mb-10 pb-10 border-b border-border">
-              <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center">
-                <User className="w-6 h-6 text-muted-foreground" />
-              </div>
-              <div>
-                <p className="font-bold text-foreground">{article.author}</p>
-                <p className="text-sm text-muted-foreground">Autor</p>
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center">
+                  <User className="w-6 h-6 text-muted-foreground" />
+                </div>
+                <div>
+                  <p className="font-bold text-foreground">{article.author}</p>
+                  {article.coauthor && (
+                    <p className="text-sm text-muted-foreground">
+                      i <span className="font-semibold text-foreground">{article.coauthor}</span>
+                    </p>
+                  )}
+                  <p className="text-sm text-muted-foreground">{article.coauthor ? "Autorzy" : "Autor"}</p>
+                </div>
               </div>
             </div>
           </motion.div>

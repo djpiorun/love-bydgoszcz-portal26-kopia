@@ -9,8 +9,8 @@ import {
   Settings, Tag, Globe, BookOpen, Plus, Trash2,
   Save, ArrowLeft, Upload, Clock,
   CheckCircle, Archive, Send, Code, Video, User,
-  Eye, EyeOff, Palette, AlignLeft, Users, RefreshCw,
   AlertTriangle, Info, Star, Zap, PenTool, ChevronDown, ChevronUp,
+  Eye, Users, Layers, RefreshCw, ExternalLink,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,43 +19,50 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
+import { motion, AnimatePresence } from "framer-motion";
 
 const CATEGORIES = [
-  { value: "miasto", label: "Miasto", color: "bg-blue-500" },
-  { value: "rozrywka", label: "Rozrywka", color: "bg-purple-500" },
-  { value: "kultura", label: "Kultura", color: "bg-amber-500" },
-  { value: "biznes", label: "Biznes", color: "bg-emerald-500" },
-  { value: "gastronomia", label: "Gastronomia", color: "bg-orange-500" },
-  { value: "bydgoszczanie", label: "Bydgoszczanie", color: "bg-rose-500" },
-  { value: "medyczna", label: "Medyczna", color: "bg-teal-500" },
+  { value: "miasto", label: "Miasto", color: "bg-blue-500", text: "text-blue-600" },
+  { value: "rozrywka", label: "Rozrywka", color: "bg-purple-500", text: "text-purple-600" },
+  { value: "kultura", label: "Kultura", color: "bg-amber-500", text: "text-amber-600" },
+  { value: "biznes", label: "Biznes", color: "bg-emerald-500", text: "text-emerald-600" },
+  { value: "gastronomia", label: "Gastronomia", color: "bg-orange-500", text: "text-orange-600" },
+  { value: "bydgoszczanie", label: "Bydgoszczanie", color: "bg-rose-500", text: "text-rose-600" },
+  { value: "medyczna", label: "Medyczna", color: "bg-teal-500", text: "text-teal-600" },
 ];
 
 const ARTICLE_TYPES = [
-  { value: "news", label: "Wiadomość", icon: Newspaper, desc: "Standardowa wiadomość" },
-  { value: "interview", label: "Wywiad", icon: Mic, desc: "Rozmowa z osobą" },
-  { value: "analysis", label: "Analiza", icon: BarChart2, desc: "Pogłębiona analiza" },
-  { value: "report", label: "Reportaż", icon: FileText, desc: "Reportaż dziennikarski" },
-  { value: "opinion", label: "Opinia", icon: Lightbulb, desc: "Komentarz / opinia" },
-  { value: "dialog", label: "Dialog", icon: Users, desc: "Rozmowa / debata" },
-  { value: "press_release", label: "Komunikat", icon: Send, desc: "Komunikat prasowy" },
-  { value: "sponsored", label: "Sponsorowany", icon: DollarSign, desc: "Materiał sponsorowany" },
+  { value: "news", label: "Wiadomość", icon: Newspaper },
+  { value: "interview", label: "Wywiad", icon: Mic },
+  { value: "analysis", label: "Analiza", icon: BarChart2 },
+  { value: "report", label: "Reportaż", icon: FileText },
+  { value: "opinion", label: "Opinia", icon: Lightbulb },
+  { value: "dialog", label: "Dialog", icon: Users },
+  { value: "press_release", label: "Komunikat", icon: Send },
+  { value: "sponsored", label: "Sponsorowany", icon: DollarSign },
 ];
 
 const LAYOUTS = [
-  { value: "standard", label: "Standardowy", desc: "Klasyczny układ artykułu" },
-  { value: "wide", label: "Szeroki", desc: "Szerszy obszar treści" },
-  { value: "fullwidth", label: "Pełna szerokość", desc: "Bez bocznych marginesów" },
-  { value: "magazine", label: "Magazynowy", desc: "Styl magazynu" },
-  { value: "minimal", label: "Minimalny", desc: "Uproszczony wygląd" },
+  { value: "standard", label: "Standardowy" },
+  { value: "wide", label: "Szeroki" },
+  { value: "fullwidth", label: "Pełna szerokość" },
+  { value: "magazine", label: "Magazynowy" },
+  { value: "minimal", label: "Minimalny" },
 ];
 
 const STATUS_OPTIONS = [
-  { value: "draft", label: "Szkic", icon: FileText, color: "text-gray-500", bg: "bg-gray-100 dark:bg-gray-800" },
-  { value: "published", label: "Opublikowany", icon: CheckCircle, color: "text-green-600", bg: "bg-green-50 dark:bg-green-900/20" },
-  { value: "scheduled", label: "Zaplanowany", icon: Clock, color: "text-blue-600", bg: "bg-blue-50 dark:bg-blue-900/20" },
-  { value: "archived", label: "Zarchiwizowany", icon: Archive, color: "text-orange-500", bg: "bg-orange-50 dark:bg-orange-900/20" },
+  { value: "draft", label: "Szkic", icon: FileText, color: "text-gray-500", dot: "bg-gray-400" },
+  { value: "published", label: "Opublikowany", icon: CheckCircle, color: "text-green-600", dot: "bg-green-500" },
+  { value: "scheduled", label: "Zaplanowany", icon: Clock, color: "text-blue-600", dot: "bg-blue-500" },
+  { value: "archived", label: "Zarchiwizowany", icon: Archive, color: "text-orange-500", dot: "bg-orange-400" },
+];
+
+const SIDEBAR_TABS = [
+  { id: "settings", label: "Ustawienia", icon: Settings },
+  { id: "labels", label: "Etykiety", icon: Tag },
+  { id: "seo", label: "SEO", icon: Globe },
+  { id: "more", label: "Więcej", icon: BookOpen },
 ];
 
 type ArticleType = {
@@ -117,14 +124,12 @@ function AuthorAutocomplete({
   const authors = useQuery(api.users.getAuthors);
   const [open, setOpen] = useState(false);
   const [inputVal, setInputVal] = useState(value);
-  const containerRef = useRef<HTMLDivElement>(null);
 
-  // Sync inputVal when value prop changes externally (e.g. loading existing article)
-  const prevValueRef = useRef(value);
-  if (prevValueRef.current !== value && !open) {
-    prevValueRef.current = value;
-    // Schedule state update outside render
-  }
+  useEffect(() => {
+    if (!open) {
+      setInputVal(value);
+    }
+  }, [value, open]);
 
   const filtered = (authors ?? []).filter(
     (u) =>
@@ -145,120 +150,128 @@ function AuthorAutocomplete({
     setOpen(true);
   };
 
-  const handleBlur = () => {
-    setTimeout(() => setOpen(false), 150);
-  };
-
   return (
-    <div ref={containerRef} className="relative">
-      <Input
-        value={inputVal}
-        onChange={handleChange}
-        onFocus={() => inputVal.length > 0 && setOpen(true)}
-        onBlur={handleBlur}
-        placeholder={placeholder ?? "Imię i nazwisko autora"}
-        className="h-9 text-sm"
-      />
-      {open && filtered.length > 0 && (
-        <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-popover border border-border rounded-xl shadow-lg overflow-hidden">
-          {filtered.slice(0, 6).map((u) => (
-            <button
-              key={u._id}
-              type="button"
-              onMouseDown={() => handleSelect(u.name!)}
-              className="flex items-center gap-2 w-full px-3 py-2 text-sm hover:bg-muted transition-colors text-left"
-            >
-              {u.image ? (
-                <img src={u.image} alt="" className="w-6 h-6 rounded-full object-cover flex-shrink-0" />
-              ) : (
-                <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center flex-shrink-0">
-                  <User className="w-3 h-3 text-muted-foreground" />
+    <div className="relative">
+      <div className="relative">
+        <User className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
+        <Input
+          value={inputVal}
+          onChange={handleChange}
+          onFocus={() => inputVal.length > 0 && setOpen(true)}
+          onBlur={() => setTimeout(() => setOpen(false), 150)}
+          placeholder={placeholder ?? "Imię i nazwisko autora"}
+          className="h-9 text-sm pl-8"
+        />
+      </div>
+      <AnimatePresence>
+        {open && filtered.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.15 }}
+            className="absolute z-50 top-full left-0 right-0 mt-1 bg-popover border border-border rounded-xl shadow-xl overflow-hidden"
+          >
+            {filtered.slice(0, 6).map((u) => (
+              <button
+                key={u._id}
+                type="button"
+                onMouseDown={() => handleSelect(u.name!)}
+                className="flex items-center gap-2.5 w-full px-3 py-2.5 text-sm hover:bg-muted transition-colors text-left"
+              >
+                {u.image ? (
+                  <img src={u.image} alt="" className="w-7 h-7 rounded-full object-cover flex-shrink-0 ring-2 ring-border" />
+                ) : (
+                  <div className="w-7 h-7 rounded-full bg-muted flex items-center justify-center flex-shrink-0">
+                    <User className="w-3.5 h-3.5 text-muted-foreground" />
+                  </div>
+                )}
+                <div className="flex-1 min-w-0">
+                  <div className="font-semibold text-sm">{u.name}</div>
+                  {u.subtitle && <div className="text-xs text-muted-foreground truncate">{u.subtitle}</div>}
                 </div>
-              )}
-              <span className="font-medium">{u.name}</span>
-              {u.subtitle && <span className="text-muted-foreground text-xs ml-auto">{u.subtitle}</span>}
-            </button>
-          ))}
-        </div>
-      )}
+              </button>
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
 
-function ToolbarBtn({ icon: Icon, label, onClick, active }: { icon: any; label: string; onClick: () => void; active?: boolean }) {
+function ToolbarButton({ icon: Icon, label, onClick }: { icon: any; label: string; onClick: () => void }) {
   return (
     <button
       type="button"
       title={label}
       onClick={onClick}
-      className={`p-1.5 rounded-lg transition-colors text-xs flex flex-col items-center gap-0.5 min-w-[36px] ${
-        active ? "bg-primary/10 text-primary" : "hover:bg-muted text-muted-foreground hover:text-foreground"
-      }`}
+      className="p-2 rounded-lg hover:bg-background hover:shadow-sm text-muted-foreground hover:text-foreground transition-all"
     >
       <Icon className="w-4 h-4" />
     </button>
   );
 }
 
-function LabelToggle({
-  checked, onChange, color, label, description, icon: Icon
-}: { checked: boolean; onChange: (v: boolean) => void; color: string; label: string; description: string; icon?: any }) {
+function LabelCard({
+  checked, onChange, color, bgColor, label, description, icon: Icon
+}: { checked: boolean; onChange: (v: boolean) => void; color: string; bgColor: string; label: string; description: string; icon?: any }) {
   return (
     <button
       type="button"
       onClick={() => onChange(!checked)}
-      className={`flex items-center gap-3 p-3 rounded-xl border-2 transition-all text-left w-full ${
-        checked ? `border-current ${color} bg-current/5` : "border-border text-muted-foreground hover:border-muted-foreground/40"
+      className={`w-full flex items-center gap-3 p-3 rounded-xl border-2 transition-all text-left ${
+        checked
+          ? `border-current ${color} ${bgColor}`
+          : "border-border text-muted-foreground hover:border-border/80 hover:bg-muted/30"
       }`}
     >
-      <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${checked ? "bg-current/20" : "bg-muted"}`}>
+      <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${checked ? "bg-current/15" : "bg-muted"}`}>
         {Icon && <Icon className="w-4 h-4" />}
       </div>
       <div className="flex-1 min-w-0">
-        <div className="text-sm font-bold">{label}</div>
-        <div className="text-xs opacity-70 truncate">{description}</div>
+        <div className="text-xs font-bold tracking-wide">{label}</div>
+        <div className="text-xs opacity-60 truncate mt-0.5">{description}</div>
       </div>
-      <div className={`w-5 h-5 rounded-full border-2 flex-shrink-0 flex items-center justify-center ${checked ? "border-current bg-current" : "border-current/30"}`}>
-        {checked && <div className="w-2 h-2 rounded-full bg-white" />}
+      <div className={`w-4 h-4 rounded-full border-2 flex-shrink-0 flex items-center justify-center transition-all ${
+        checked ? "border-current bg-current" : "border-muted-foreground/30"
+      }`}>
+        {checked && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
       </div>
     </button>
   );
 }
 
-function UpdateItem({ update, onDelete }: { update: any; onDelete: () => void }) {
-  return (
-    <div className="flex items-start gap-3 p-3 bg-muted/30 rounded-xl border border-border">
-      <div className="w-2 h-2 rounded-full bg-primary mt-2 flex-shrink-0" />
-      <div className="flex-1 min-w-0">
-        <div className="font-semibold text-sm">{update.title}</div>
-        <div className="text-xs text-muted-foreground mt-0.5">{update.content}</div>
-        <div className="text-xs text-muted-foreground/60 mt-1">
-          {new Date(update.publishedAt).toLocaleString("pl-PL")} · {update.author}
-        </div>
-      </div>
-      <button onClick={onDelete} className="text-muted-foreground hover:text-red-500 transition-colors flex-shrink-0 mt-0.5">
-        <Trash2 className="w-4 h-4" />
-      </button>
-    </div>
-  );
-}
-
-function SectionCard({ title, description, children, defaultOpen = true }: { title: string; description?: string; children: React.ReactNode; defaultOpen?: boolean }) {
+function CollapsibleSection({ title, children, defaultOpen = true, badge }: { title: string; children: React.ReactNode; defaultOpen?: boolean; badge?: string }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <div className="border border-border rounded-xl overflow-hidden">
+    <div>
       <button
         type="button"
         onClick={() => setOpen(o => !o)}
-        className="w-full flex items-center justify-between px-4 py-3 bg-muted/30 hover:bg-muted/50 transition-colors text-left"
+        className="w-full flex items-center justify-between py-2 text-left group"
       >
-        <div>
-          <div className="text-sm font-bold">{title}</div>
-          {description && <div className="text-xs text-muted-foreground">{description}</div>}
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground group-hover:text-foreground transition-colors">{title}</span>
+          {badge && <span className="text-xs bg-primary/10 text-primary px-1.5 py-0.5 rounded-full font-semibold">{badge}</span>}
         </div>
-        {open ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
+        {open
+          ? <ChevronUp className="w-3.5 h-3.5 text-muted-foreground" />
+          : <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
+        }
       </button>
-      {open && <div className="p-4 space-y-3">{children}</div>}
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="overflow-hidden"
+          >
+            <div className="pb-4 space-y-2.5">{children}</div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
@@ -319,14 +332,22 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const [tagInput, setTagInput] = useState("");
   const [saving, setSaving] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
-  const [activeTab, setActiveTab] = useState("content");
+  const [activeTab, setActiveTab] = useState("settings");
   const [newUpdateTitle, setNewUpdateTitle] = useState("");
   const [newUpdateContent, setNewUpdateContent] = useState("");
   const [addingUpdate, setAddingUpdate] = useState(false);
-  const [showImageUrl, setShowImageUrl] = useState(false);
   const contentRef = useRef<HTMLTextAreaElement>(null);
 
   const set = (key: keyof ArticleType, value: any) => setForm(f => ({ ...f, [key]: value }));
+
+  const wordCount = form.content.trim().split(/\s+/).filter(Boolean).length;
+  const charCount = form.content.length;
+  const readTime = Math.max(1, Math.ceil(wordCount / 200));
+
+  const activeLabelsCount = [
+    form.labelUrgent, form.labelImportant, form.labelOurNews,
+    form.labelMustKnow, form.labelAuthorArticle
+  ].filter(Boolean).length;
 
   const addTag = () => {
     const tag = tagInput.trim().toLowerCase().replace(/\s+/g, "-");
@@ -477,6 +498,17 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
           </div>
         </div>
         <div className="flex items-center gap-2">
+          {article?._id && (
+            <a
+              href={`/artykul/${article._id}`}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+            >
+              <Eye className="w-4 h-4" />
+              Podgląd
+            </a>
+          )}
           <Select value={form.status ?? "draft"} onValueChange={v => set("status", v)}>
             <SelectTrigger className="w-36 h-9 text-sm">
               <SelectValue />
@@ -484,7 +516,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
             <SelectContent>
               {STATUS_OPTIONS.map(s => (
                 <SelectItem key={s.value} value={s.value}>
-                  <span className={`flex items-center gap-2 ${s.bg}`}>
+                  <span className="flex items-center gap-2">
                     <s.icon className="w-3.5 h-3.5" />
                     {s.label}
                   </span>
@@ -573,18 +605,18 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
 
           {/* Content Toolbar */}
           <div className="flex items-center gap-0.5 p-2 bg-muted/50 rounded-xl border border-border mb-2 flex-wrap">
-            <ToolbarBtn icon={Bold} label="Pogrubienie" onClick={() => insertBlock("bold")} />
-            <ToolbarBtn icon={Italic} label="Kursywa" onClick={() => insertBlock("italic")} />
-            <ToolbarBtn icon={Link2} label="Link" onClick={() => insertBlock("link")} />
+            <ToolbarButton icon={Bold} label="Pogrubienie" onClick={() => insertBlock("bold")} />
+            <ToolbarButton icon={Italic} label="Kursywa" onClick={() => insertBlock("italic")} />
+            <ToolbarButton icon={Link2} label="Link" onClick={() => insertBlock("link")} />
             <div className="w-px h-5 bg-border mx-1" />
-            <ToolbarBtn icon={Hash} label="Nagłówek" onClick={() => insertBlock("heading")} />
-            <ToolbarBtn icon={List} label="Lista" onClick={() => insertBlock("list")} />
-            <ToolbarBtn icon={Code} label="Kod" onClick={() => insertBlock("code")} />
+            <ToolbarButton icon={Hash} label="Nagłówek" onClick={() => insertBlock("heading")} />
+            <ToolbarButton icon={List} label="Lista" onClick={() => insertBlock("list")} />
+            <ToolbarButton icon={Code} label="Kod" onClick={() => insertBlock("code")} />
             <div className="w-px h-5 bg-border mx-1" />
-            <ToolbarBtn icon={Image} label="Zdjęcie" onClick={() => insertBlock("image")} />
-            <ToolbarBtn icon={Video} label="Video" onClick={() => insertBlock("video")} />
-            <ToolbarBtn icon={Quote} label="Cytat" onClick={() => insertBlock("quote")} />
-            <ToolbarBtn icon={Minus} label="Separator" onClick={() => insertBlock("separator")} />
+            <ToolbarButton icon={Image} label="Zdjęcie" onClick={() => insertBlock("image")} />
+            <ToolbarButton icon={Video} label="Video" onClick={() => insertBlock("video")} />
+            <ToolbarButton icon={Quote} label="Cytat" onClick={() => insertBlock("quote")} />
+            <ToolbarButton icon={Minus} label="Separator" onClick={() => insertBlock("separator")} />
           </div>
 
           {/* Content */}
@@ -610,26 +642,32 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
 
         {/* Sidebar */}
         <div className="w-80 border-l border-border overflow-y-auto bg-muted/10 flex-shrink-0">
-          <Tabs value={activeTab} onValueChange={setActiveTab} className="h-full">
-            <TabsList className="w-full rounded-none border-b border-border bg-background h-auto p-0 grid grid-cols-4">
-              <TabsTrigger value="content" className="rounded-none py-3 text-xs data-[state=active]:border-b-2 data-[state=active]:border-primary">
-                <Settings className="w-3.5 h-3.5" />
-              </TabsTrigger>
-              <TabsTrigger value="labels" className="rounded-none py-3 text-xs data-[state=active]:border-b-2 data-[state=active]:border-primary">
-                <Tag className="w-3.5 h-3.5" />
-              </TabsTrigger>
-              <TabsTrigger value="seo" className="rounded-none py-3 text-xs data-[state=active]:border-b-2 data-[state=active]:border-primary">
-                <Globe className="w-3.5 h-3.5" />
-              </TabsTrigger>
-              <TabsTrigger value="more" className="rounded-none py-3 text-xs data-[state=active]:border-b-2 data-[state=active]:border-primary">
-                <BookOpen className="w-3.5 h-3.5" />
-              </TabsTrigger>
-            </TabsList>
+          {/* Custom Tab Bar */}
+          <div className="w-full border-b border-border bg-background grid grid-cols-4">
+            {SIDEBAR_TABS.map(tab => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`py-3 flex items-center justify-center text-xs transition-colors relative ${
+                  activeTab === tab.id
+                    ? "text-primary"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <tab.icon className="w-3.5 h-3.5" />
+                {activeTab === tab.id && (
+                  <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary" />
+                )}
+              </button>
+            ))}
+          </div>
 
-            {/* Settings Tab */}
-            <TabsContent value="content" className="p-4 space-y-5 mt-0">
+          {/* Settings Tab */}
+          {activeTab === "settings" && (
+            <div className="p-4 space-y-5">
               <div>
-                <SectionCard title="Podstawowe" description="Podstawowe informacje o artykule" defaultOpen={true}>
+                <CollapsibleSection title="Podstawowe" defaultOpen={true}>
                   <div className="space-y-3">
                     <div>
                       <Label className="text-xs mb-1.5 block">Kategoria</Label>
@@ -639,9 +677,11 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                         </SelectTrigger>
                         <SelectContent>
                           {CATEGORIES.map(c => (
-                            <SelectItem key={c.value} value={c.value} className="flex items-center gap-2">
-                              <div className={`w-3 h-3 rounded-full ${c.color} mr-2`} />
-                              {c.label}
+                            <SelectItem key={c.value} value={c.value}>
+                              <div className="flex items-center gap-2">
+                                <div className={`w-3 h-3 rounded-full ${c.color}`} />
+                                {c.label}
+                              </div>
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -655,10 +695,11 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                         </SelectTrigger>
                         <SelectContent>
                           {ARTICLE_TYPES.map(t => (
-                            <SelectItem key={t.value} value={t.value} className="flex items-center gap-2">
-                              <t.icon className="w-3.5 h-3.5" />
-                              {t.label}
-                              <div className="text-xs text-muted-foreground ml-2">{t.desc}</div>
+                            <SelectItem key={t.value} value={t.value}>
+                              <div className="flex items-center gap-2">
+                                <t.icon className="w-3.5 h-3.5" />
+                                {t.label}
+                              </div>
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -680,21 +721,21 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                     </div>
                     <div>
                       <Label className="text-xs mb-1.5 block">Data publikacji</Label>
-                      <Input
+                      <input
                         type="datetime-local"
                         value={new Date(form.publishedAt).toISOString().slice(0, 16)}
                         onChange={e => set("publishedAt", new Date(e.target.value).getTime())}
-                        className="h-9 text-sm"
+                        className="h-9 text-sm w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                       />
                     </div>
                   </div>
-                </SectionCard>
+                </CollapsibleSection>
               </div>
 
               <Separator />
 
               <div>
-                <SectionCard title="Tagi" description="Dodaj i zarządzaj tagami" defaultOpen={true}>
+                <CollapsibleSection title="Tagi" defaultOpen={true}>
                   <div className="flex gap-2 mb-2">
                     <Input
                       value={tagInput}
@@ -715,13 +756,13 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                       </Badge>
                     ))}
                   </div>
-                </SectionCard>
+                </CollapsibleSection>
               </div>
 
               <Separator />
 
               <div>
-                <SectionCard title="Opcje wyświetlania" description="Ustawienia wyświetlania artykułu" defaultOpen={true}>
+                <CollapsibleSection title="Opcje wyświetlania" defaultOpen={true}>
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
                       <Label className="text-sm">Wyróżniony</Label>
@@ -736,7 +777,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                       <Switch checked={form.hideInReels ?? false} onCheckedChange={v => set("hideInReels", v)} />
                     </div>
                     <div className="flex items-center justify-between">
-                      <Label className="text-sm">Pomin strona główna</Label>
+                      <Label className="text-sm">Pomiń stronę główną</Label>
                       <Switch checked={form.skipHomepage ?? false} onCheckedChange={v => set("skipHomepage", v)} />
                     </div>
                     <div className="flex items-center justify-between">
@@ -744,110 +785,117 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                       <Switch checked={form.allowComments ?? true} onCheckedChange={v => set("allowComments", v)} />
                     </div>
                     <div className="flex items-center justify-between">
-                      <Label className="text-sm">Pokaz aktualizacje</Label>
+                      <Label className="text-sm">Pokaż aktualizacje</Label>
                       <Switch checked={form.showUpdates ?? false} onCheckedChange={v => set("showUpdates", v)} />
                     </div>
                   </div>
-                </SectionCard>
+                </CollapsibleSection>
               </div>
 
               <Separator />
 
               <div>
-                <SectionCard title="Layout" description="Układ artykułu" defaultOpen={true}>
+                <CollapsibleSection title="Layout" defaultOpen={true}>
                   <Select value={form.layout ?? "standard"} onValueChange={v => set("layout", v)}>
                     <SelectTrigger className="h-9 text-sm">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
                       {LAYOUTS.map(l => (
-                        <SelectItem key={l.value} value={l.value} className="flex items-center gap-2">
-                          <div className="w-3 h-3 rounded-full bg-muted mr-2" />
+                        <SelectItem key={l.value} value={l.value}>
                           {l.label}
-                          <div className="text-xs text-muted-foreground ml-2">{l.desc}</div>
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
-                </SectionCard>
+                </CollapsibleSection>
               </div>
 
               <Separator />
 
               <div>
-                <SectionCard title="Osoba / Bohater" description="Dla artykułów o konkretnej osobie" defaultOpen={true}>
+                <CollapsibleSection title="Osoba / Bohater" defaultOpen={true}>
                   <Input
                     value={form.personName ?? ""}
                     onChange={e => set("personName", e.target.value)}
                     placeholder="Imię i nazwisko osoby"
                     className="h-9 text-sm"
                   />
-                </SectionCard>
+                </CollapsibleSection>
               </div>
 
               <Separator />
 
               <div>
-                <SectionCard title="Partner / Sponsor" description="Informacje o partnerze" defaultOpen={true}>
+                <CollapsibleSection title="Partner / Sponsor" defaultOpen={true}>
                   <div className="space-y-2">
                     <Input value={form.partnerName ?? ""} onChange={e => set("partnerName", e.target.value)} placeholder="Nazwa partnera" className="h-9 text-sm" />
                     <Input value={form.partnerUrl ?? ""} onChange={e => set("partnerUrl", e.target.value)} placeholder="URL partnera" className="h-9 text-sm" />
                     <Input value={form.partnerLogoUrl ?? ""} onChange={e => set("partnerLogoUrl", e.target.value)} placeholder="URL logo partnera" className="h-9 text-sm" />
-                    <Input value={form.partnerLabel ?? ""} onChange={e => set("partnerLabel", e.target.value)} placeholder="Etykieta (np. Material partnera)" className="h-9 text-sm" />
+                    <Input value={form.partnerLabel ?? ""} onChange={e => set("partnerLabel", e.target.value)} placeholder="Etykieta (np. Materiał partnera)" className="h-9 text-sm" />
                   </div>
-                </SectionCard>
+                </CollapsibleSection>
               </div>
-            </TabsContent>
+            </div>
+          )}
 
-            {/* Labels Tab */}
-            <TabsContent value="labels" className="p-4 space-y-3 mt-0">
-              <SectionCard title="Etykiety artykułu" description="Wybierz etykiety widoczne przy artykule" defaultOpen={true}>
-                <LabelToggle
+          {/* Labels Tab */}
+          {activeTab === "labels" && (
+            <div className="p-4 space-y-3">
+              <CollapsibleSection title="Etykiety artykułu" defaultOpen={true}>
+                <LabelCard
                   checked={form.labelUrgent ?? false}
                   onChange={v => set("labelUrgent", v)}
                   color="text-red-600"
+                  bgColor="bg-red-50"
                   label="PILNE"
                   description="Ważna, pilna wiadomość wymagająca natychmiastowej uwagi"
                   icon={AlertTriangle}
                 />
-                <LabelToggle
+                <LabelCard
                   checked={form.labelImportant ?? false}
                   onChange={v => set("labelImportant", v)}
                   color="text-orange-500"
-                  label="WAZNE"
-                  description="Istotna informacja dla mieszkanców Bydgoszczy"
+                  bgColor="bg-orange-50"
+                  label="WAŻNE"
+                  description="Istotna informacja dla mieszkańców Bydgoszczy"
                   icon={Info}
                 />
-                <LabelToggle
+                <LabelCard
                   checked={form.labelOurNews ?? false}
                   onChange={v => set("labelOurNews", v)}
                   color="text-blue-600"
+                  bgColor="bg-blue-50"
                   label="NASZA WIADOMOŚĆ"
-                  description="Material własny redakcji Love Bydgoszcz"
+                  description="Materiał własny redakcji Love Bydgoszcz"
                   icon={Star}
                 />
-                <LabelToggle
+                <LabelCard
                   checked={form.labelMustKnow ?? false}
                   onChange={v => set("labelMustKnow", v)}
                   color="text-purple-600"
-                  label="MUSISZ WIEDZIEC"
-                  description="Informacja, która każdy mieszkaniec powinien znać"
+                  bgColor="bg-purple-50"
+                  label="MUSISZ WIEDZIEĆ"
+                  description="Informacja, którą każdy mieszkaniec powinien znać"
                   icon={Zap}
                 />
-                <LabelToggle
+                <LabelCard
                   checked={form.labelAuthorArticle ?? false}
                   onChange={v => set("labelAuthorArticle", v)}
                   color="text-teal-600"
-                  label="ARTYKUL AUTORA"
+                  bgColor="bg-teal-50"
+                  label="ARTYKUŁ AUTORA"
                   description="Artykuł napisany przez konkretnego autora portalu"
                   icon={PenTool}
                 />
-              </SectionCard>
-            </TabsContent>
+              </CollapsibleSection>
+            </div>
+          )}
 
-            {/* SEO Tab */}
-            <TabsContent value="seo" className="p-4 space-y-4 mt-0">
-              <SectionCard title="SEO i metadane" description="Ustawienia SEO dla artykułu" defaultOpen={true}>
+          {/* SEO Tab */}
+          {activeTab === "seo" && (
+            <div className="p-4 space-y-4">
+              <CollapsibleSection title="SEO i metadane" defaultOpen={true}>
                 <div>
                   <Label className="text-xs mb-1.5 block">Tytuł SEO</Label>
                   <Input
@@ -886,21 +934,33 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                     className="h-9 text-sm"
                   />
                 </div>
-              </SectionCard>
-            </TabsContent>
+              </CollapsibleSection>
+            </div>
+          )}
 
-            {/* More Tab */}
-            <TabsContent value="more" className="p-4 space-y-5 mt-0">
+          {/* More Tab */}
+          {activeTab === "more" && (
+            <div className="p-4 space-y-5">
               {article?._id && (
                 <div>
-                  <SectionCard title="Aktualizacje artykułu" description="Dodaj aktualizacje do istniejącego artykułu" defaultOpen={true}>
+                  <CollapsibleSection title="Aktualizacje artykułu" defaultOpen={true}>
                     <div className="space-y-2 mb-3">
                       {updates?.map(u => (
-                        <UpdateItem
-                          key={u._id}
-                          update={u}
-                          onDelete={() => removeUpdate({ id: u._id })}
-                        />
+                        <div key={u._id} className="p-3 bg-muted/30 rounded-xl border border-border">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex-1 min-w-0">
+                              <p className="text-xs font-bold text-foreground truncate">{u.title}</p>
+                              <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{u.content}</p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => removeUpdate({ id: u._id })}
+                              className="p-1 rounded hover:bg-red-100 hover:text-red-600 text-muted-foreground transition-colors flex-shrink-0"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
                       ))}
                       {updates?.length === 0 && (
                         <p className="text-xs text-muted-foreground text-center py-3">Brak aktualizacji</p>
@@ -926,17 +986,17 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                         className="w-full h-8 text-xs"
                       >
                         <Plus className="w-3.5 h-3.5 mr-1" />
-                        Dodaj aktualizacje
+                        Dodaj aktualizację
                       </Button>
                     </div>
-                  </SectionCard>
+                  </CollapsibleSection>
                 </div>
               )}
 
               <Separator />
 
               <div>
-                <SectionCard title="Stopka artykułu" description="Informacje w stopce" defaultOpen={true}>
+                <CollapsibleSection title="Stopka artykułu" defaultOpen={true}>
                   <div className="space-y-3">
                     <div>
                       <Label className="text-xs mb-1.5 block">Bibliografia</Label>
@@ -975,10 +1035,10 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                       />
                     </div>
                   </div>
-                </SectionCard>
+                </CollapsibleSection>
               </div>
-            </TabsContent>
-          </Tabs>
+            </div>
+          )}
         </div>
       </div>
     </div>
