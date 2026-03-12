@@ -3,7 +3,7 @@ import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { toast } from "sonner";
-import { Plus, Trash2, Edit2, MapPin, Link2, Image, Video, X, Check, Zap, Save } from "lucide-react";
+import { Plus, Trash2, Edit2, MapPin, Link2, Image, X, Check, Zap, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -191,6 +191,111 @@ function UpdateForm({
   );
 }
 
+function UpdateCard({
+  upd,
+  onEdit,
+  onDelete,
+}: {
+  upd: UpdateDoc;
+  onEdit: (id: Id<"updates">) => void;
+  onDelete: (id: Id<"updates">) => void;
+}) {
+  const [deleteConfirm, setDeleteConfirm] = useState(false);
+
+  const formatTime = (ts: number) => {
+    const d = new Date(ts);
+    return {
+      time: d.toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" }),
+      date: d.toLocaleDateString("pl-PL", { day: "numeric", month: "long", year: "numeric" }),
+    };
+  };
+
+  const { time, date } = formatTime(upd.publishedAt);
+
+  return (
+    <div className="flex gap-4">
+      <div className="flex flex-col items-center">
+        <div className="w-3 h-3 rounded-full bg-amber-500 mt-5 shrink-0 shadow-md shadow-amber-200" />
+        <div className="w-0.5 bg-slate-200 flex-1 mt-1" />
+      </div>
+      <div className="flex-1 bg-white rounded-3xl border border-slate-200 shadow-sm p-5 mb-2 hover:shadow-md transition-shadow">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2 mb-2 flex-wrap">
+              <span className="text-lg font-bold text-slate-900">{time}</span>
+              <span className="text-xs text-slate-400">{date}</span>
+              {upd.category && (
+                <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">
+                  {CATEGORY_LABELS[upd.category] || upd.category}
+                </span>
+              )}
+            </div>
+            <p className="font-bold text-slate-900 text-base leading-snug">{upd.title}</p>
+            {upd.description && (
+              <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">{upd.description}</p>
+            )}
+            {upd.location && (
+              <p className="text-xs text-slate-500 mt-2 flex items-center gap-1">
+                <MapPin className="w-3 h-3" /> {upd.location}
+              </p>
+            )}
+            {upd.mediaUrl && upd.mediaType === "image" && (
+              <img src={upd.mediaUrl} alt={upd.title} className="mt-3 rounded-2xl w-full max-h-48 object-cover" />
+            )}
+            {upd.mediaUrl && upd.mediaType === "video" && (
+              <video src={upd.mediaUrl} controls className="mt-3 rounded-2xl w-full max-h-48" />
+            )}
+            {upd.linkUrl && (
+              <a
+                href={upd.linkUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 mt-3 text-sm font-bold text-amber-600 hover:text-amber-700 bg-amber-50 hover:bg-amber-100 px-3 py-1.5 rounded-xl transition-colors"
+              >
+                <Link2 className="w-3.5 h-3.5" />
+                {upd.linkLabel || "Zobacz więcej"}
+              </a>
+            )}
+          </div>
+          <div className="flex items-center gap-1 shrink-0">
+            <button
+              onClick={() => onEdit(upd._id)}
+              className="p-2 rounded-xl text-slate-400 hover:bg-blue-50 hover:text-blue-500 transition-colors"
+              title="Edytuj"
+            >
+              <Edit2 className="w-4 h-4" />
+            </button>
+            {deleteConfirm ? (
+              <div className="flex items-center gap-1">
+                <button
+                  onClick={() => { onDelete(upd._id); setDeleteConfirm(false); }}
+                  className="p-2 rounded-xl bg-red-100 text-red-600 hover:bg-red-200 transition-colors"
+                  title="Potwierdź usunięcie"
+                >
+                  <Check className="w-4 h-4" />
+                </button>
+                <button
+                  onClick={() => setDeleteConfirm(false)}
+                  className="p-2 rounded-xl bg-slate-100 text-slate-500 hover:bg-slate-200 transition-colors"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={() => setDeleteConfirm(true)}
+                className="p-2 rounded-xl text-slate-400 hover:bg-red-50 hover:text-red-500 transition-colors"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function AdminUpdates() {
   const updates = useQuery(api.updates.list, {}) as UpdateDoc[] | undefined;
   const createUpdate = useMutation(api.updates.create);
@@ -199,7 +304,6 @@ export default function AdminUpdates() {
 
   const [showForm, setShowForm] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [deleteConfirm, setDeleteConfirm] = useState<Id<"updates"> | null>(null);
   const [editingId, setEditingId] = useState<Id<"updates"> | null>(null);
 
   const handleCreate = async (form: FormState) => {
@@ -252,18 +356,9 @@ export default function AdminUpdates() {
     try {
       await removeUpdate({ id });
       toast.success("Aktualizacja usunięta");
-      setDeleteConfirm(null);
     } catch {
       toast.error("Błąd podczas usuwania");
     }
-  };
-
-  const formatTime = (ts: number) => {
-    const d = new Date(ts);
-    return {
-      time: d.toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" }),
-      date: d.toLocaleDateString("pl-PL", { day: "numeric", month: "long", year: "numeric" }),
-    };
   };
 
   const getEditInitial = (upd: UpdateDoc): FormState => ({
@@ -276,6 +371,8 @@ export default function AdminUpdates() {
     location: upd.location || "",
     category: upd.category || "",
   });
+
+  const editingUpdate = editingId ? updates?.find((u) => u._id === editingId) : null;
 
   return (
     <div className="p-4 md:p-8 max-w-4xl mx-auto">
@@ -299,9 +396,10 @@ export default function AdminUpdates() {
       </div>
 
       {/* Create Form */}
-      <AnimatePresence>
+      <AnimatePresence mode="wait">
         {showForm && (
           <motion.div
+            key="create-form"
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
@@ -317,6 +415,31 @@ export default function AdminUpdates() {
               onCancel={() => setShowForm(false)}
               isSubmitting={isSubmitting}
               submitLabel="Opublikuj aktualizację"
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Edit Form */}
+      <AnimatePresence mode="wait">
+        {editingId && editingUpdate && (
+          <motion.div
+            key={`edit-${editingId}`}
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            className="bg-white rounded-3xl border border-blue-200 shadow-lg p-6 mb-8"
+          >
+            <h2 className="text-lg font-bold text-slate-900 mb-5 flex items-center gap-2">
+              <Save className="w-5 h-5 text-blue-500" />
+              Edytuj aktualizację
+            </h2>
+            <UpdateForm
+              initial={getEditInitial(editingUpdate)}
+              onSubmit={handleEdit}
+              onCancel={() => setEditingId(null)}
+              isSubmitting={isSubmitting}
+              submitLabel="Zapisz zmiany"
             />
           </motion.div>
         )}
@@ -338,114 +461,19 @@ export default function AdminUpdates() {
           </div>
         ) : (
           <div className="space-y-4">
-            {updates.map((upd) => {
-              const { time, date } = formatTime(upd.publishedAt);
-              const isEditing = editingId === upd._id;
-              return (
-                <motion.div
-                  key={upd._id}
-                  initial={{ opacity: 0, x: -10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  className="flex gap-4"
-                >
-                  {/* Timeline dot */}
-                  <div className="flex flex-col items-center">
-                    <div className="w-3 h-3 rounded-full bg-amber-500 mt-5 shrink-0 shadow-md shadow-amber-200" />
-                    <div className="w-0.5 bg-slate-200 flex-1 mt-1" />
-                  </div>
-                  {/* Card */}
-                  <div className="flex-1 bg-white rounded-3xl border border-slate-200 shadow-sm p-5 mb-2 hover:shadow-md transition-shadow">
-                    {isEditing ? (
-                      <div>
-                        <h3 className="text-sm font-bold text-slate-700 mb-4 flex items-center gap-2">
-                          <Save className="w-4 h-4 text-amber-500" /> Edytuj aktualizację
-                        </h3>
-                        <UpdateForm
-                          initial={getEditInitial(upd)}
-                          onSubmit={handleEdit}
-                          onCancel={() => setEditingId(null)}
-                          isSubmitting={isSubmitting}
-                          submitLabel="Zapisz zmiany"
-                        />
-                      </div>
-                    ) : (
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 mb-2 flex-wrap">
-                            <span className="text-lg font-bold text-slate-900">{time}</span>
-                            <span className="text-xs text-slate-400">{date}</span>
-                            {upd.category && (
-                              <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">
-                                {CATEGORY_LABELS[upd.category] || upd.category}
-                              </span>
-                            )}
-                          </div>
-                          <p className="font-bold text-slate-900 text-base leading-snug">{upd.title}</p>
-                          {upd.description && (
-                            <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">{upd.description}</p>
-                          )}
-                          {upd.location && (
-                            <p className="text-xs text-slate-500 mt-2 flex items-center gap-1">
-                              <MapPin className="w-3 h-3" /> {upd.location}
-                            </p>
-                          )}
-                          {upd.mediaUrl && upd.mediaType === "image" && (
-                            <img src={upd.mediaUrl} alt={upd.title} className="mt-3 rounded-2xl w-full max-h-48 object-cover" />
-                          )}
-                          {upd.mediaUrl && upd.mediaType === "video" && (
-                            <video src={upd.mediaUrl} controls className="mt-3 rounded-2xl w-full max-h-48" />
-                          )}
-                          {upd.linkUrl && (
-                            <a
-                              href={upd.linkUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 mt-3 text-sm font-bold text-amber-600 hover:text-amber-700 bg-amber-50 hover:bg-amber-100 px-3 py-1.5 rounded-xl transition-colors"
-                            >
-                              <Link2 className="w-3.5 h-3.5" />
-                              {upd.linkLabel || "Zobacz więcej"}
-                            </a>
-                          )}
-                        </div>
-                        <div className="flex items-center gap-1 shrink-0">
-                          <button
-                            onClick={() => { setEditingId(upd._id); setShowForm(false); }}
-                            className="p-2 rounded-xl text-slate-400 hover:bg-blue-50 hover:text-blue-500 transition-colors"
-                            title="Edytuj"
-                          >
-                            <Edit2 className="w-4 h-4" />
-                          </button>
-                          {deleteConfirm === upd._id ? (
-                            <>
-                              <button
-                                onClick={() => handleDelete(upd._id)}
-                                className="p-2 rounded-xl bg-red-100 text-red-600 hover:bg-red-200 transition-colors"
-                                title="Potwierdź usunięcie"
-                              >
-                                <Check className="w-4 h-4" />
-                              </button>
-                              <button
-                                onClick={() => setDeleteConfirm(null)}
-                                className="p-2 rounded-xl bg-slate-100 text-slate-500 hover:bg-slate-200 transition-colors"
-                              >
-                                <X className="w-4 h-4" />
-                              </button>
-                            </>
-                          ) : (
-                            <button
-                              onClick={() => setDeleteConfirm(upd._id)}
-                              className="p-2 rounded-xl text-slate-400 hover:bg-red-50 hover:text-red-500 transition-colors"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </motion.div>
-              );
-            })}
+            {updates.map((upd) => (
+              <motion.div
+                key={upd._id}
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+              >
+                <UpdateCard
+                  upd={upd}
+                  onEdit={(id) => { setEditingId(id); setShowForm(false); }}
+                  onDelete={handleDelete}
+                />
+              </motion.div>
+            ))}
           </div>
         )}
       </div>

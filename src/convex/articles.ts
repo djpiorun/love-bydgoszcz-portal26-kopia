@@ -164,7 +164,20 @@ export const create = mutation({
     if (!userId) throw new Error("Unauthorized");
     const user = await ctx.db.get(userId);
     if (!user || (user.role !== "admin" && user.role !== "member")) throw new Error("Unauthorized");
-    return await ctx.db.insert("articles", args);
+    const articleId = await ctx.db.insert("articles", args);
+
+    // Auto-create an update post for the new article
+    await ctx.db.insert("updates", {
+      title: `Nowa Publikacja: ${args.title}`,
+      description: args.excerpt,
+      linkUrl: `/artykul/${articleId}`,
+      linkLabel: "Czytaj",
+      category: args.category,
+      publishedAt: Date.now(),
+      author: args.author,
+    });
+
+    return articleId;
   },
 });
 
