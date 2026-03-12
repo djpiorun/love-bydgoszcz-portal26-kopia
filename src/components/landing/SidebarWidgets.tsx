@@ -9,6 +9,26 @@ import { Sparkles, Activity, Music, UtensilsCrossed, ChevronRight, Star, Bus, Fl
 import { useNavigate } from "react-router";
 import { Link } from "react-router";
 
+const CATEGORY_COLORS: Record<string, string> = {
+  miasto: "bg-blue-100 text-blue-700",
+  rozrywka: "bg-pink-100 text-pink-700",
+  kultura: "bg-purple-100 text-purple-700",
+  biznes: "bg-green-100 text-green-700",
+  gastronomia: "bg-orange-100 text-orange-700",
+  bydgoszczanie: "bg-cyan-100 text-cyan-700",
+  medyczna: "bg-teal-100 text-teal-700",
+};
+
+const CATEGORY_LABELS: Record<string, string> = {
+  miasto: "Miasto",
+  rozrywka: "Rozrywka",
+  kultura: "Kultura",
+  biznes: "Biznes",
+  gastronomia: "Gastronomia",
+  bydgoszczanie: "Bydgoszczanie",
+  medyczna: "Medycyna",
+};
+
 function UpdatesWidget() {
   const updates = useQuery(api.updates.list, {});
 
@@ -40,8 +60,13 @@ function UpdatesWidget() {
                 <div className="flex items-start gap-2">
                   <div className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-2 shrink-0" />
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-0.5">
+                    <div className="flex items-center gap-2 mb-0.5 flex-wrap">
                       <span className="text-xs font-bold text-amber-500">{formatTime(upd.publishedAt)}</span>
+                      {upd.category && (
+                        <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${CATEGORY_COLORS[upd.category] || "bg-slate-100 text-slate-600"}`}>
+                          {CATEGORY_LABELS[upd.category] || upd.category}
+                        </span>
+                      )}
                     </div>
                     <p className="text-sm font-bold text-slate-900 leading-snug line-clamp-2">{upd.title}</p>
                     {upd.location && (

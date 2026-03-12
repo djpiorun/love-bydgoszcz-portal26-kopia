@@ -57,9 +57,25 @@ export default function UpdatesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-slate-50 relative overflow-hidden">
+      {/* Decorative background */}
+      <div className="absolute inset-0 pointer-events-none">
+        {/* Grid pattern */}
+        <div
+          className="absolute inset-0 opacity-[0.035]"
+          style={{
+            backgroundImage: `linear-gradient(#1e293b 1px, transparent 1px), linear-gradient(90deg, #1e293b 1px, transparent 1px)`,
+            backgroundSize: "40px 40px",
+          }}
+        />
+        {/* Gradient blobs */}
+        <div className="absolute top-0 left-0 w-[600px] h-[600px] bg-amber-400/10 rounded-full blur-[120px] -translate-x-1/2 -translate-y-1/2" />
+        <div className="absolute top-1/3 right-0 w-[500px] h-[500px] bg-orange-300/10 rounded-full blur-[100px] translate-x-1/3" />
+        <div className="absolute bottom-0 left-1/3 w-[400px] h-[400px] bg-yellow-300/10 rounded-full blur-[80px] translate-y-1/3" />
+      </div>
+
       <Navbar />
-      <div className="pt-28 pb-16 max-w-2xl mx-auto px-4">
+      <div className="relative z-10 pt-28 pb-16 max-w-2xl mx-auto px-4">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -146,7 +162,7 @@ export default function UpdatesPage() {
                 {/* Date header */}
                 <div className="flex items-center gap-3 mb-4">
                   <div className="h-px flex-1 bg-slate-200" />
-                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider px-3 py-1 bg-slate-100 rounded-full">
+                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider px-3 py-1 bg-white border border-slate-200 rounded-full shadow-sm">
                     {dateKey}
                   </span>
                   <div className="h-px flex-1 bg-slate-200" />
@@ -155,7 +171,7 @@ export default function UpdatesPage() {
                 {/* Updates for this day */}
                 <div className="relative pl-6">
                   {/* Vertical line */}
-                  <div className="absolute left-2 top-0 bottom-0 w-0.5 bg-amber-200" />
+                  <div className="absolute left-2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-amber-400 via-amber-300 to-amber-100" />
 
                   <div className="space-y-4">
                     {(dayUpdates || []).map((upd, i) => {
@@ -171,7 +187,7 @@ export default function UpdatesPage() {
                           {/* Timeline dot */}
                           <div className="absolute -left-[18px] top-5 w-3 h-3 rounded-full bg-amber-500 border-2 border-white shadow-sm" />
 
-                          <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 hover:shadow-md transition-all hover:-translate-y-0.5">
+                          <div className="bg-white/80 backdrop-blur-sm rounded-3xl border border-slate-200/80 shadow-sm p-5 hover:shadow-md hover:bg-white transition-all hover:-translate-y-0.5">
                             {/* Time + category */}
                             <div className="flex items-center gap-2 mb-3 flex-wrap">
                               <span className="text-xl font-black text-amber-500">{time}</span>
