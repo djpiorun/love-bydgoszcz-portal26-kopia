@@ -37,6 +37,8 @@ import StopPage from "./pages/StopPage";
 import ObituariesPage from "./pages/ObituariesPage.tsx";
 import ObituaryPage from "./pages/ObituaryPage.tsx";
 import AuthorsListPage from "./pages/AuthorsListPage.tsx";
+import UpdatesPage from "./pages/UpdatesPage.tsx";
+import AdminUpdates from "./pages/admin/AdminUpdates.tsx";
 
 function RouteLoading() {
   return (
@@ -93,6 +95,7 @@ createRoot(document.getElementById("root")!).render(
               <Route path="/nekrolog/:slug" element={<ObituaryPage />} />
               <Route path="/autor" element={<AuthorsListPage />} />
               <Route path="/autor/:name" element={<AuthorPage />} />
+              <Route path="/aktualizacje" element={<UpdatesPage />} />
               <Route path="/:slug" element={<DynamicRoute />} />
               <Route path="/panel" element={<AdminLayout />}>
                 <Route index element={<AdminDashboard />} />
@@ -103,8 +106,10 @@ createRoot(document.getElementById("root")!).render(
                 <Route path="uzytkownicy" element={<AdminUsers />} />
                 <Route path="reklama" element={<AdminAds />} />
                 <Route path="nekrologi" element={<AdminObituaries />} />
+                <Route path="aktualizacje" element={<AdminUpdates />} />
                 <Route path="ustawienia" element={<AdminSettings />} />
               </Route>
+              <Route path="/logowanie" element={<AuthPage redirectAfterAuth="/panel" />} />
               <Route path="/auth" element={<AuthPage redirectAfterAuth="/panel" />} />
               <Route path="*" element={<NotFound />} />
             </Routes>

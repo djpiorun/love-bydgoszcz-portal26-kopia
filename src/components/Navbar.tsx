@@ -6,6 +6,7 @@ import { useAuth } from "@/hooks/use-auth";
 
 const navLinks = [
   { name: "Wiadomości", path: "/miasto" },
+  { name: "Aktualizacje", path: "/aktualizacje" },
   { name: "Wydarzenia", path: "/wydarzenia" },
   { name: "Bydgoszczanie", path: "/bydgoszczanie" },
   { name: "Medycyna", path: "/medyczna" },
@@ -119,7 +120,7 @@ export default function Navbar() {
 
               {/* User */}
               <button
-                onClick={() => navigate(isAuthenticated ? "/" : "/auth")}
+                onClick={() => navigate(isAuthenticated ? "/" : "/logowanie")}
                 className="hidden sm:flex items-center gap-2 bg-foreground text-background text-sm font-bold px-5 py-2.5 rounded-full hover:bg-foreground/90 transition-transform hover:scale-105 active:scale-95"
               >
                 <User className="w-4 h-4" />
@@ -192,7 +193,7 @@ export default function Navbar() {
                 </button>
                 <div className="pt-2 border-t border-border mt-2">
                   <button
-                    onClick={() => { navigate(isAuthenticated ? "/" : "/auth"); setMobileOpen(false); }}
+                    onClick={() => { navigate(isAuthenticated ? "/" : "/logowanie"); setMobileOpen(false); }}
                     className="w-full flex items-center gap-2 bg-primary text-primary-foreground text-sm font-semibold px-4 py-3 rounded-xl hover:bg-primary/90 transition-colors"
                   >
                     <User className="w-4 h-4" />

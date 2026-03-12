@@ -346,6 +346,21 @@ const schema = defineSchema(
       .index("by_type", ["type"])
       .index("by_status_and_type", ["status", "type"])
       .searchIndex("search_name", { searchField: "lastName", filterFields: ["status", "type"] }),
+
+    updates: defineTable({
+      title: v.string(),
+      description: v.optional(v.string()),
+      mediaUrl: v.optional(v.string()),
+      mediaType: v.optional(v.union(v.literal("image"), v.literal("video"))),
+      linkUrl: v.optional(v.string()),
+      linkLabel: v.optional(v.string()),
+      location: v.optional(v.string()),
+      category: v.optional(categoryValidator),
+      publishedAt: v.number(),
+      author: v.optional(v.string()),
+    })
+      .index("by_publishedAt", ["publishedAt"])
+      .index("by_category", ["category"]),
   },
   {
     schemaValidation: false,

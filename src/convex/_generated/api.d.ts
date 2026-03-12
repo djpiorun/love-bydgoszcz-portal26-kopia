@@ -25,6 +25,7 @@ import type * as seedAuthors from "../seedAuthors.js";
 import type * as seedMedical from "../seedMedical.js";
 import type * as settings from "../settings.js";
 import type * as stories from "../stories.js";
+import type * as updates from "../updates.js";
 import type * as users from "../users.js";
 import type * as weather from "../weather.js";
 
@@ -52,6 +53,7 @@ declare const fullApi: ApiFromModules<{
   seedMedical: typeof seedMedical;
   settings: typeof settings;
   stories: typeof stories;
+  updates: typeof updates;
   users: typeof users;
   weather: typeof weather;
 }>;

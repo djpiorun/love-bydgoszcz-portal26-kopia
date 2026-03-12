@@ -1,0 +1,195 @@
+import { useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api";
+import { Zap, MapPin, Link2, ArrowLeft } from "lucide-react";
+import { Link } from "react-router";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import { motion } from "framer-motion";
+
+const CATEGORY_LABELS: Record<string, string> = {
+  miasto: "Miasto",
+  rozrywka: "Rozrywka",
+  kultura: "Kultura",
+  biznes: "Biznes",
+  gastronomia: "Gastronomia",
+  bydgoszczanie: "Bydgoszczanie",
+  medyczna: "Medycyna",
+};
+
+const CATEGORY_COLORS: Record<string, string> = {
+  miasto: "bg-blue-100 text-blue-700",
+  rozrywka: "bg-pink-100 text-pink-700",
+  kultura: "bg-purple-100 text-purple-700",
+  biznes: "bg-green-100 text-green-700",
+  gastronomia: "bg-orange-100 text-orange-700",
+  bydgoszczanie: "bg-cyan-100 text-cyan-700",
+  medyczna: "bg-teal-100 text-teal-700",
+};
+
+export default function UpdatesPage() {
+  const updates = useQuery(api.updates.list, {});
+
+  const formatTime = (ts: number) => {
+    const d = new Date(ts);
+    return {
+      time: d.toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" }),
+      date: d.toLocaleDateString("pl-PL", { day: "numeric", month: "long", year: "numeric" }),
+    };
+  };
+
+  // Group updates by date
+  const grouped: Record<string, typeof updates> = {};
+  if (updates) {
+    for (const upd of updates) {
+      const dateKey = new Date(upd.publishedAt).toLocaleDateString("pl-PL", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      });
+      if (!grouped[dateKey]) grouped[dateKey] = [];
+      grouped[dateKey]!.push(upd);
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      <Navbar />
+      <div className="pt-28 pb-16 max-w-2xl mx-auto px-4">
+        {/* Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mb-10"
+        >
+          <Link to="/" className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-700 mb-6 transition-colors">
+            <ArrowLeft className="w-4 h-4" />
+            Strona główna
+          </Link>
+          <div className="flex items-center gap-4">
+            <div className="w-14 h-14 bg-amber-500 rounded-3xl flex items-center justify-center shadow-lg shadow-amber-200">
+              <Zap className="w-7 h-7 text-white" />
+            </div>
+            <div>
+              <h1 className="text-3xl font-black text-slate-900">Aktualizacje</h1>
+              <p className="text-slate-500 mt-0.5">Bieżące informacje z Bydgoszczy</p>
+            </div>
+          </div>
+        </motion.div>
+
+        {/* Content */}
+        {!updates ? (
+          <div className="space-y-4">
+            {[...Array(4)].map((_, i) => (
+              <div key={i} className="animate-pulse bg-white rounded-3xl border border-slate-200 h-28" />
+            ))}
+          </div>
+        ) : updates.length === 0 ? (
+          <div className="text-center py-20 text-slate-400">
+            <Zap className="w-14 h-14 mx-auto mb-4 opacity-20" />
+            <p className="font-semibold text-lg">Brak aktualizacji</p>
+            <p className="text-sm mt-1">Sprawdź ponownie później</p>
+          </div>
+        ) : (
+          <div className="space-y-8">
+            {Object.entries(grouped).map(([dateKey, dayUpdates], gi) => (
+              <motion.div
+                key={dateKey}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: gi * 0.05 }}
+              >
+                {/* Date header */}
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="h-px flex-1 bg-slate-200" />
+                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider px-3 py-1 bg-slate-100 rounded-full">
+                    {dateKey}
+                  </span>
+                  <div className="h-px flex-1 bg-slate-200" />
+                </div>
+
+                {/* Updates for this day */}
+                <div className="relative pl-6">
+                  {/* Vertical line */}
+                  <div className="absolute left-2 top-0 bottom-0 w-0.5 bg-amber-200" />
+
+                  <div className="space-y-4">
+                    {(dayUpdates || []).map((upd, i) => {
+                      const { time } = formatTime(upd.publishedAt);
+                      return (
+                        <motion.div
+                          key={upd._id}
+                          initial={{ opacity: 0, x: -10 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: i * 0.04 }}
+                          className="relative"
+                        >
+                          {/* Timeline dot */}
+                          <div className="absolute -left-[18px] top-5 w-3 h-3 rounded-full bg-amber-500 border-2 border-white shadow-sm" />
+
+                          <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 hover:shadow-md transition-all hover:-translate-y-0.5">
+                            {/* Time + category */}
+                            <div className="flex items-center gap-2 mb-3 flex-wrap">
+                              <span className="text-xl font-black text-amber-500">{time}</span>
+                              {upd.category && (
+                                <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${CATEGORY_COLORS[upd.category] || "bg-slate-100 text-slate-600"}`}>
+                                  {CATEGORY_LABELS[upd.category] || upd.category}
+                                </span>
+                              )}
+                            </div>
+
+                            {/* Title */}
+                            <p className="font-black text-slate-900 text-lg leading-snug">{upd.title}</p>
+
+                            {/* Description */}
+                            {upd.description && (
+                              <p className="text-sm text-slate-600 mt-2 leading-relaxed">{upd.description}</p>
+                            )}
+
+                            {/* Media */}
+                            {upd.mediaUrl && upd.mediaType === "image" && (
+                              <img
+                                src={upd.mediaUrl}
+                                alt={upd.title}
+                                className="mt-3 rounded-2xl w-full max-h-64 object-cover"
+                              />
+                            )}
+                            {upd.mediaUrl && upd.mediaType === "video" && (
+                              <video src={upd.mediaUrl} controls className="mt-3 rounded-2xl w-full" />
+                            )}
+
+                            {/* Location */}
+                            {upd.location && (
+                              <p className="text-xs text-slate-500 mt-3 flex items-center gap-1.5">
+                                <MapPin className="w-3.5 h-3.5 text-amber-500" />
+                                {upd.location}
+                              </p>
+                            )}
+
+                            {/* Link */}
+                            {upd.linkUrl && (
+                              <a
+                                href={upd.linkUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-2 mt-3 text-sm font-bold text-white bg-amber-500 hover:bg-amber-600 px-4 py-2 rounded-xl transition-colors shadow-sm shadow-amber-200"
+                              >
+                                <Link2 className="w-3.5 h-3.5" />
+                                {upd.linkLabel || "Zobacz więcej"}
+                              </a>
+                            )}
+                          </div>
+                        </motion.div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        )}
+      </div>
+      <Footer />
+    </div>
+  );
+}
