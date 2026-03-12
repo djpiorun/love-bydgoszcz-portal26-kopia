@@ -1,5 +1,5 @@
 import { useParams, Link, useNavigate, Navigate } from "react-router";
-import { useQuery } from "convex/react";
+import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import Navbar from "@/components/Navbar";
@@ -8,11 +8,11 @@ import SEO from "@/components/SEO";
 import Comments from "@/components/Comments";
 import { motion } from "framer-motion";
 import {
-  Calendar, User, ArrowLeft,
+  Calendar, Clock, User, ArrowLeft, Share2, Heart, MessageSquare,
   BookmarkPlus, Star, Tag, Zap, AlertTriangle, Info, PenTool,
   Newspaper, Mic, BarChart2, FileText, Lightbulb, Users, Send,
   DollarSign, ExternalLink, BookOpen, ChevronDown, ChevronUp,
-  RefreshCw, MessageSquare, Link2
+  RefreshCw, Link2
 } from "lucide-react";
 import { useState } from "react";
 
@@ -128,6 +128,7 @@ export default function ArticlePage() {
   const hasLabels = article.labelUrgent || article.labelImportant || article.labelOurNews || article.labelMustKnow || article.labelAuthorArticle;
   const hasPartner = article.partnerName || article.partnerLogoUrl;
   const hasFooter = article.bibliography || article.sources || article.footerInfo;
+  const hasSource = article.sourceName || article.sourceUrl;
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -208,6 +209,13 @@ export default function ArticlePage() {
                 <Calendar className="w-4 h-4" />
                 {formatDate(article.publishedAt)}
               </span>
+              {/* Comment count in header */}
+              {article.allowComments !== false && commentCount !== undefined && commentCount > 0 && (
+                <a href="#comments" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary transition-colors">
+                  <MessageSquare className="w-4 h-4" />
+                  {commentCount} {commentCount === 1 ? "komentarz" : commentCount < 5 ? "komentarze" : "komentarzy"}
+                </a>
+              )}
             </div>
 
             <h1 className="text-4xl sm:text-5xl md:text-6xl font-black leading-tight mb-6 text-foreground">
@@ -224,15 +232,6 @@ export default function ArticlePage() {
                   <span className="text-muted-foreground text-sm">i</span>
                   <AuthorAvatar name={article.coauthor} />
                 </>
-              )}
-              {article.allowComments !== false && commentCount !== undefined && commentCount > 0 && (
-                <a
-                  href="#comments"
-                  className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-primary transition-colors ml-auto"
-                >
-                  <MessageSquare className="w-4 h-4" />
-                  {commentCount} {commentCount === 1 ? "komentarz" : commentCount < 5 ? "komentarze" : "komentarzy"}
-                </a>
               )}
             </div>
           </motion.div>
@@ -263,60 +262,48 @@ export default function ArticlePage() {
             />
           </motion.div>
 
-          {/* Source info for non-medical articles */}
-          {article.category !== "medyczna" && (article.sourceName || article.sourceUrl) && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.43 }}
-              className="mt-8 flex flex-wrap items-center gap-3 p-4 rounded-2xl border border-border bg-muted/30"
-            >
-              <Link2 className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-              <span className="text-sm font-semibold text-muted-foreground">Źródło:</span>
-              {article.sourceName && !article.sourceUrl && (
-                <span className="text-sm text-foreground font-medium">{article.sourceName}</span>
-              )}
-              {article.sourceUrl && (
-                <a
-                  href={article.sourceUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-sm text-primary hover:underline font-medium flex items-center gap-1"
-                >
-                  {article.sourceName || article.sourceUrl}
-                  <ExternalLink className="w-3 h-3" />
-                </a>
-              )}
-            </motion.div>
-          )}
-
-          {/* Expert quote / medical source */}
-          {article.category === "medyczna" && (article.sourceName || article.sourceUrl || article.expertQuote) && (
+          {/* Source block — shown for ALL categories when sourceName or sourceUrl is set */}
+          {hasSource && (
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.45 }}
-              className="mt-10 p-6 sm:p-8 rounded-3xl border border-teal-200/50 bg-teal-50/60 dark:bg-teal-500/10"
+              className="mt-10 p-5 rounded-2xl border border-border bg-muted/30 flex flex-wrap items-start gap-4"
             >
-              <h3 className="text-xl font-black text-foreground mb-4">Źródło i komentarz eksperta</h3>
-              <div className="space-y-3 text-sm sm:text-base text-muted-foreground">
+              <div className="flex-shrink-0 w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center">
+                <Link2 className="w-4 h-4 text-primary" />
+              </div>
+              <div className="flex-1 min-w-0 space-y-1">
+                <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Źródło</p>
                 {article.sourceName && (
-                  <p><strong className="text-foreground">Źródło:</strong> {article.sourceName}</p>
+                  <p className="font-semibold text-foreground">{article.sourceName}</p>
                 )}
                 {article.sourceUrl && (
-                  <p>
-                    <strong className="text-foreground">Link:</strong>{" "}
-                    <a className="text-teal-600 hover:underline" href={article.sourceUrl} target="_blank" rel="noreferrer">
-                      {article.sourceUrl}
-                    </a>
-                  </p>
-                )}
-                {article.expertQuote && (
-                  <blockquote className="border-l-4 border-teal-400 pl-4 italic text-foreground/80">
-                    "{article.expertQuote}"
-                  </blockquote>
+                  <a
+                    href={article.sourceUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 text-sm text-primary hover:underline break-all"
+                  >
+                    {article.sourceUrl} <ExternalLink className="w-3 h-3 flex-shrink-0" />
+                  </a>
                 )}
               </div>
+            </motion.div>
+          )}
+
+          {/* Expert quote — medical only */}
+          {article.category === "medyczna" && article.expertQuote && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.47 }}
+              className="mt-6 p-6 sm:p-8 rounded-3xl border border-teal-200/50 bg-teal-50/60 dark:bg-teal-500/10"
+            >
+              <h3 className="text-xl font-black text-foreground mb-4">Komentarz eksperta</h3>
+              <blockquote className="border-l-4 border-teal-400 pl-4 italic text-foreground/80">
+                "{article.expertQuote}"
+              </blockquote>
             </motion.div>
           )}
 
@@ -410,7 +397,7 @@ export default function ArticlePage() {
             </motion.div>
           )}
 
-          {/* Tags */}
+          {/* Tags — linked to search */}
           {article.tags && article.tags.length > 0 && (
             <motion.div
               initial={{ opacity: 0 }}
@@ -423,7 +410,7 @@ export default function ArticlePage() {
                 <Link
                   key={tag}
                   to={`/szukaj?q=${encodeURIComponent(tag)}`}
-                  className="bg-muted text-muted-foreground hover:bg-primary/10 hover:text-primary px-3 py-1 rounded-full text-sm font-medium transition-colors"
+                  className="bg-muted hover:bg-primary/10 hover:text-primary text-muted-foreground px-3 py-1 rounded-full text-sm font-medium transition-colors"
                 >
                   #{tag}
                 </Link>
@@ -476,7 +463,7 @@ export default function ArticlePage() {
                 <MessageSquare className="w-5 h-5 text-primary" />
                 Komentarze
                 {commentCount !== undefined && commentCount > 0 && (
-                  <span className="text-sm font-bold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary">{commentCount}</span>
+                  <span className="text-sm font-bold bg-primary/10 text-primary px-2.5 py-0.5 rounded-full">{commentCount}</span>
                 )}
               </h3>
               <Comments targetId={article._id} targetType="article" />

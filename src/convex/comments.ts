@@ -81,7 +81,8 @@ export const countByTarget = query({
       .withIndex("by_target", (q) =>
         q.eq("targetId", args.targetId).eq("targetType", args.targetType)
       )
+      .filter((q) => q.eq(q.field("status"), "approved"))
       .take(1000);
-    return comments.filter(c => c.status === "approved" || !c.status).length;
+    return comments.length;
   },
 });
