@@ -1,69 +1,9 @@
-REPLACE FILE
-src/components/admin/ads/StatisticsTab.tsx
-<<<<<<< SEARCH
-                <ResponsiveContainer key="stats-campaign-chart" width="100%" height="100%">
-                  <BarChart data={campaignData} margin={{ top: 10, right: 10, left: -10, bottom: 5 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                    <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 11 }} />
-                    <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 11 }} />
-                    <Bar dataKey="views" name="Wyświetlenia" fill="#3b82f6" radius={[4, 4, 0, 0]} isAnimationActive={false} />
-                    <Bar dataKey="clicks" name="Kliknięcia" fill="#10b981" radius={[4, 4, 0, 0]} isAnimationActive={false} />
-                  </BarChart>
-                </ResponsiveContainer>
-=======
-                <ResponsiveContainer key="stats-campaign-chart" width="100%" height="100%">
-                  <BarChart data={campaignData} margin={{ top: 10, right: 10, left: -10, bottom: 5 }} isAnimationActive={false}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                    <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 11 }} />
-                    <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 11 }} />
-                    <Bar dataKey="views" name="Wyświetlenia" fill="#3b82f6" radius={[4, 4, 0, 0]} isAnimationActive={false} />
-                    <Bar dataKey="clicks" name="Kliknięcia" fill="#10b981" radius={[4, 4, 0, 0]} isAnimationActive={false} />
-                  </BarChart>
-                </ResponsiveContainer>
->>>>>>> REPLACE
-
-REPLACE FILE
-src/components/admin/ads/StatisticsTab.tsx
-<<<<<<< SEARCH
-                <ResponsiveContainer key="stats-placement-chart" width="100%" height="100%">
-                  <BarChart data={placementData} layout="vertical" margin={{ top: 5, right: 20, left: 10, bottom: 5 }}>
-                    <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#e2e8f0" />
-                    <XAxis type="number" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 11 }} />
-                    <YAxis dataKey="name" type="category" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 11 }} width={100} />
-                    <Bar dataKey="used" name="Zajęte" fill="#3b82f6" radius={[0, 4, 4, 0]} stackId="a" isAnimationActive={false} />
-                    <Bar dataKey="available" name="Wolne" fill="#e2e8f0" radius={[0, 4, 4, 0]} stackId="a" isAnimationActive={false} />
-                  </BarChart>
-                </ResponsiveContainer>
-=======
-                <ResponsiveContainer key="stats-placement-chart" width="100%" height="100%">
-                  <BarChart data={placementData} layout="vertical" margin={{ top: 5, right: 20, left: 10, bottom: 5 }} isAnimationActive={false}>
-                    <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#e2e8f0" />
-                    <XAxis type="number" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 11 }} />
-                    <YAxis dataKey="name" type="category" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 11 }} width={100} />
-                    <Bar dataKey="used" name="Zajęte" fill="#3b82f6" radius={[0, 4, 4, 0]} stackId="a" isAnimationActive={false} />
-                    <Bar dataKey="available" name="Wolne" fill="#e2e8f0" radius={[0, 4, 4, 0]} stackId="a" isAnimationActive={false} />
-                  </BarChart>
-                </ResponsiveContainer>
->>>>>>> REPLACE
-
-REPLACE FILE
-src/components/admin/ads/StatisticsTab.tsx
-<<<<<<< SEARCH
-              <ResponsiveContainer key="stats-ctr-chart" width="100%" height="100%">
-                <LineChart data={campaignData} margin={{ top: 10, right: 20, left: -10, bottom: 5 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 11 }} />
-                  <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 11 }} />
-                  <Line type="monotone" dataKey="ctr" name="CTR %" stroke="#8b5cf6" strokeWidth={2} dot={{ fill: '#8b5cf6', r: 4 }} isAnimationActive={false} />
-                </LineChart>
-              </ResponsiveContainer>
-=======
-              <ResponsiveContainer key="stats-ctr-chart" width="100%" height="100%">
-                <LineChart data={campaignData} margin={{ top: 10, right: 20, left: -10, bottom: 5 }} isAnimationActive={false}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 11 }} />
-                  <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 11 }} />
-                  <Line type="monotone" dataKey="ctr" name="CTR %" stroke="#8b5cf6" strokeWidth={2} dot={{ fill: '#8b5cf6', r: 4 }} isAnimationActive={false} />
-                </LineChart>
-              </ResponsiveContainer>
->>>>>>> REPLACE
+// W tabeli articles dodać:
+scheduledAt: v.optional(v.number()),        // ✅ jest
+articleTemplate: v.optional(v.string()),    // ✅ jest  
+// Brakuje:
+gallery: v.optional(v.array(v.string())),   // galeria zdjęć
+tableOfContents: v.optional(v.boolean()),   // auto spis treści
+rating: v.optional(v.number()),             // ocena
+isVerified: v.optional(v.boolean()),        // zweryfikowany
+isPaid: v.optional(v.boolean()),            // płatny
