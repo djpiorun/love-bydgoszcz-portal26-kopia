@@ -250,6 +250,47 @@ export const getFileUrl = mutation({
   },
 });
 
+export const getUpdates = query({
+  args: { articleId: v.id("articles") },
+  handler: async (ctx, args) => {
+    return await ctx.db
+      .query("article_updates")
+      .withIndex("by_article", (q) => q.eq("articleId", args.articleId))
+      .order("desc")
+      .take(50);
+  },
+});
+
+export const addUpdate = mutation({
+  args: {
+    articleId: v.id("articles"),
+    title: v.string(),
+    content: v.string(),
+    author: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Unauthorized");
+    const user = await ctx.db.get(userId);
+    if (!user || (user.role !== "admin" && user.role !== "member")) throw new Error("Unauthorized");
+    return await ctx.db.insert("article_updates", {
+      ...args,
+      publishedAt: Date.now(),
+    });
+  },
+});
+
+export const removeUpdate = mutation({
+  args: { id: v.id("article_updates") },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Unauthorized");
+    const user = await ctx.db.get(userId);
+    if (!user || (user.role !== "admin" && user.role !== "member")) throw new Error("Unauthorized");
+    await ctx.db.delete(args.id);
+  },
+});
+
 export const seed = mutation({
   args: {},
   handler: async (ctx) => {

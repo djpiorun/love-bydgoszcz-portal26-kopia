@@ -67,6 +67,7 @@ const schema = defineSchema(
       category: categoryValidator,
       imageUrl: v.optional(v.string()),
       author: v.string(),
+      coauthor: v.optional(v.string()),
       publishedAt: v.number(),
       featured: v.optional(v.boolean()),
       isPatronage: v.optional(v.boolean()),
@@ -77,13 +78,48 @@ const schema = defineSchema(
       sourceName: v.optional(v.string()),
       sourceUrl: v.optional(v.string()),
       expertQuote: v.optional(v.string()),
+      articleType: v.optional(v.union(
+        v.literal("news"),
+        v.literal("interview"),
+        v.literal("analysis"),
+        v.literal("report"),
+        v.literal("opinion"),
+        v.literal("sponsored"),
+      )),
+      status: v.optional(v.union(
+        v.literal("draft"),
+        v.literal("published"),
+        v.literal("scheduled"),
+        v.literal("archived"),
+      )),
+      layout: v.optional(v.union(
+        v.literal("standard"),
+        v.literal("wide"),
+        v.literal("fullwidth"),
+      )),
+      partnerName: v.optional(v.string()),
+      partnerUrl: v.optional(v.string()),
+      partnerLogoUrl: v.optional(v.string()),
+      seoTitle: v.optional(v.string()),
+      seoDescription: v.optional(v.string()),
+      allowComments: v.optional(v.boolean()),
+      showUpdates: v.optional(v.boolean()),
     })
       .index("by_category", ["category"])
       .index("by_featured", ["featured"])
       .index("by_publishedAt", ["publishedAt"])
       .index("by_author", ["author"])
       .index("by_isPatronage", ["isPatronage"])
+      .index("by_status", ["status"])
       .searchIndex("search_title", { searchField: "title" }),
+
+    article_updates: defineTable({
+      articleId: v.id("articles"),
+      title: v.string(),
+      content: v.string(),
+      author: v.string(),
+      publishedAt: v.number(),
+    }).index("by_article", ["articleId"]),
 
     events: defineTable({
       title: v.string(),
