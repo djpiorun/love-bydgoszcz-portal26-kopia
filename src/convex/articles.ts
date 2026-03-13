@@ -150,7 +150,7 @@ export const getBySlug = query({
     return await ctx.db
       .query("articles")
       .withIndex("by_slug", (q) => q.eq("slug", args.slug))
-      .unique();
+      .first();
   },
 });
 

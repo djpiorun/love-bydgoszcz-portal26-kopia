@@ -243,10 +243,11 @@ export default function ArticlePage() {
   const navigate = useNavigate();
   const [updatesOpen, setUpdatesOpen] = useState(true);
 
-  const isValidId = id && id.length >= 32;
-  const articleById = useQuery(api.articles.get, isValidId ? { id: id! as Id<"articles"> } : "skip");
-  const articleBySlug = useQuery(api.articles.getBySlug, !isValidId && id ? { slug: id } : "skip");
-  const article = isValidId ? articleById : articleBySlug;
+  // Convex IDs are base62 strings, typically ~20 chars. Use normalizeId to detect.
+  const isValidId = id ? /^[a-zA-Z0-9]{15,30}$/.test(id) && !id.includes("-") && !id.includes("_") : false;
+  const articleById = useQuery(api.articles.get, isValidId && id ? { id: id as Id<"articles"> } : "skip");
+  const articleBySlug = useQuery(api.articles.getBySlug, id ? { slug: id } : "skip");
+  const article = (isValidId ? articleById : null) ?? articleBySlug;
   const updates = useQuery(
     api.articles.getUpdates,
     article?._id ? { articleId: article._id as Id<"articles"> } : "skip"
