@@ -17,6 +17,8 @@ import {
   ExternalLink, MessageSquare, Link, Copy, Check,
   Heading1, Heading2, Heading3, Table, Video, MapPin,
   Columns, AlignJustify, Maximize2, BookMarked, Newspaper as NewsIcon,
+  GripVertical, ImageIcon, AlignVerticalJustifyStart, AlignVerticalJustifyEnd, LayoutGrid, Layers,
+  Monitor, Smartphone, Tablet, PanelLeft, PanelRight, PanelTop,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -59,11 +61,76 @@ const ARTICLE_TYPES = [
 ];
 
 const LAYOUTS = [
-  { value: "standard", label: "Standardowy", icon: AlignJustify },
-  { value: "wide", label: "Szeroki", icon: Maximize2 },
-  { value: "fullwidth", label: "Pełna szerokość", icon: Columns },
-  { value: "magazine", label: "Magazynowy", icon: BookMarked },
-  { value: "minimal", label: "Minimalny", icon: Minus },
+  {
+    value: "standard",
+    label: "Standardowy",
+    icon: AlignJustify,
+    desc: "Klasyczny układ z treścią i bocznym paskiem",
+    preview: "bg-white border-2",
+  },
+  {
+    value: "wide",
+    label: "Szeroki",
+    icon: Maximize2,
+    desc: "Szeroka treść, mniejszy sidebar",
+    preview: "bg-white border-2",
+  },
+  {
+    value: "fullwidth",
+    label: "Pełna szerokość",
+    icon: Columns,
+    desc: "Treść na całą szerokość strony",
+    preview: "bg-white border-2",
+  },
+  {
+    value: "magazine",
+    label: "Magazynowy",
+    icon: BookMarked,
+    desc: "Układ inspirowany magazynami",
+    preview: "bg-white border-2",
+  },
+  {
+    value: "minimal",
+    label: "Minimalny",
+    icon: Minus,
+    desc: "Czysty, minimalistyczny wygląd",
+    preview: "bg-white border-2",
+  },
+  {
+    value: "hero",
+    label: "Hero",
+    icon: PanelTop,
+    desc: "Duże zdjęcie na górze, pełna szerokość",
+    preview: "bg-white border-2",
+  },
+];
+
+const GRAPHICS_LAYOUTS = [
+  { value: "top", label: "Zdjęcie na górze", icon: AlignVerticalJustifyStart, desc: "Zdjęcie główne nad tytułem" },
+  { value: "left", label: "Zdjęcie po lewej", icon: PanelLeft, desc: "Zdjęcie obok treści (lewo)" },
+  { value: "right", label: "Zdjęcie po prawej", icon: PanelRight, desc: "Zdjęcie obok treści (prawo)" },
+  { value: "background", label: "Tło", icon: Layers, desc: "Zdjęcie jako tło nagłówka" },
+  { value: "none", label: "Bez zdjęcia", icon: ImageIcon, desc: "Artykuł bez zdjęcia głównego" },
+];
+
+const CATEGORY_LAYOUTS = [
+  { value: "default", label: "Domyślny", icon: LayoutGrid, desc: "Standardowy układ kategorii" },
+  { value: "grid", label: "Siatka", icon: Columns, desc: "Artykuły w siatce 3 kolumny" },
+  { value: "list", label: "Lista", icon: AlignJustify, desc: "Artykuły w liście pionowej" },
+  { value: "featured", label: "Wyróżniony", icon: Star, desc: "Jeden duży artykuł + lista" },
+  { value: "magazine", label: "Magazyn", icon: BookMarked, desc: "Układ magazynowy z kolumnami" },
+];
+
+const DEFAULT_ARTICLE_ELEMENTS = [
+  { id: "header", label: "Nagłówek i tytuł", icon: "H1", enabled: true, locked: true },
+  { id: "image", label: "Zdjęcie główne", icon: "IMG", enabled: true, locked: false },
+  { id: "lead", label: "Lead / zajawka", icon: "¶", enabled: true, locked: false },
+  { id: "content", label: "Treść artykułu", icon: "TXT", enabled: true, locked: true },
+  { id: "expertquote", label: "Cytat eksperta", icon: "\"\"", enabled: true, locked: false },
+  { id: "tags", label: "Tagi", icon: "#", enabled: true, locked: false },
+  { id: "author_box", label: "Box autora", icon: "AU", enabled: true, locked: false },
+  { id: "related", label: "Powiązane artykuły", icon: "↗", enabled: true, locked: false },
+  { id: "comments", label: "Komentarze", icon: "💬", enabled: true, locked: false },
 ];
 
 const STATUS_OPTIONS = [
@@ -101,6 +168,342 @@ const CONTENT_BLOCKS = [
   { type: "bold", label: "Pogrubienie", icon: Bold, desc: "Pogrubiony tekst" },
   { type: "table_info", label: "Tabela info", icon: Table, desc: "Tabela z danymi" },
 ];
+
+// ─── Article Elements Drag Manager ───────────────────────────────────────────
+type ArticleElement = {
+  id: string;
+  label: string;
+  icon: string;
+  enabled: boolean;
+  locked: boolean;
+};
+
+function ArticleElementsManager({ elements, onChange }: { elements: ArticleElement[]; onChange: (els: ArticleElement[]) => void }) {
+  const [dragIdx, setDragIdx] = useState<number | null>(null);
+  const [overIdx, setOverIdx] = useState<number | null>(null);
+
+  const handleDragStart = (idx: number) => setDragIdx(idx);
+  const handleDragOver = (e: React.DragEvent, idx: number) => { e.preventDefault(); setOverIdx(idx); };
+  const handleDrop = (idx: number) => {
+    if (dragIdx === null || dragIdx === idx) { setDragIdx(null); setOverIdx(null); return; }
+    const next = [...elements];
+    const [moved] = next.splice(dragIdx, 1);
+    next.splice(idx, 0, moved);
+    onChange(next);
+    setDragIdx(null);
+    setOverIdx(null);
+  };
+  const toggleEnabled = (id: string) => {
+    onChange(elements.map(el => el.id === id && !el.locked ? { ...el, enabled: !el.enabled } : el));
+  };
+
+  return (
+    <div className="space-y-1.5">
+      <p className="text-xs text-muted-foreground mb-2">Przeciągnij elementy, aby zmienić kolejność. Kliknij przełącznik, aby włączyć/wyłączyć.</p>
+      {elements.map((el, idx) => (
+        <div
+          key={el.id}
+          draggable={!el.locked}
+          onDragStart={() => handleDragStart(idx)}
+          onDragOver={e => handleDragOver(e, idx)}
+          onDrop={() => handleDrop(idx)}
+          onDragEnd={() => { setDragIdx(null); setOverIdx(null); }}
+          className={`flex items-center gap-2 p-2.5 rounded-lg border transition-all ${
+            overIdx === idx && dragIdx !== idx ? "border-primary bg-primary/5" : "border-border bg-muted/20"
+          } ${dragIdx === idx ? "opacity-40" : ""} ${!el.locked ? "cursor-grab active:cursor-grabbing" : "cursor-default"}`}
+        >
+          <GripVertical className={`w-4 h-4 flex-shrink-0 ${el.locked ? "text-muted-foreground/30" : "text-muted-foreground"}`} />
+          <span className="w-7 h-7 rounded-md bg-muted flex items-center justify-center text-[10px] font-bold flex-shrink-0 font-mono">{el.icon}</span>
+          <span className={`flex-1 text-xs font-medium ${!el.enabled ? "line-through text-muted-foreground" : ""}`}>{el.label}</span>
+          {el.locked && <span className="text-[10px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded">stały</span>}
+          <button
+            type="button"
+            disabled={el.locked}
+            onClick={() => toggleEnabled(el.id)}
+            className={`relative w-8 h-4 rounded-full transition-colors flex-shrink-0 ${el.enabled ? "bg-primary" : "bg-muted-foreground/30"} ${el.locked ? "opacity-40 cursor-not-allowed" : ""}`}
+          >
+            <span className={`absolute top-0.5 w-3 h-3 rounded-full bg-white shadow transition-transform ${el.enabled ? "translate-x-4" : "translate-x-0.5"}`} />
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ─── Layout Tab Component ─────────────────────────────────────────────────────
+function LayoutTab({ form, set }: { form: ArticleType; set: (key: keyof ArticleType, value: any) => void }) {
+  const [articleElements, setArticleElements] = useState<ArticleElement[]>(DEFAULT_ARTICLE_ELEMENTS);
+  const [graphicsLayout, setGraphicsLayout] = useState("top");
+  const [categoryLayout, setCategoryLayout] = useState("default");
+  const [layoutSubTab, setLayoutSubTab] = useState<"article" | "graphics" | "category" | "elements">("article");
+
+  const subTabs = [
+    { id: "article" as const, label: "Układ artykułu", icon: Layout },
+    { id: "graphics" as const, label: "Układ grafiki", icon: ImageIcon },
+    { id: "category" as const, label: "Układ kategorii", icon: LayoutGrid },
+    { id: "elements" as const, label: "Elementy", icon: Layers },
+  ];
+
+  return (
+    <div className="space-y-4">
+      {/* Sub-tab navigation */}
+      <div className="flex gap-1 p-1 bg-muted/40 rounded-xl border border-border">
+        {subTabs.map(tab => {
+          const Icon = tab.icon;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setLayoutSubTab(tab.id)}
+              className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs font-medium transition-all ${
+                layoutSubTab === tab.id ? "bg-background shadow text-foreground" : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <Icon className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">{tab.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Article Layout */}
+      {layoutSubTab === "article" && (
+        <div className="space-y-3">
+          <div>
+            <p className="text-xs font-semibold text-foreground mb-1">Wybierz styl układu artykułu</p>
+            <p className="text-xs text-muted-foreground mb-3">Określa jak artykuł jest wyświetlany na stronie</p>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {LAYOUTS.map(l => {
+              const Icon = l.icon;
+              const isSelected = form.layout === l.value;
+              return (
+                <button
+                  key={l.value}
+                  type="button"
+                  onClick={() => set("layout", l.value)}
+                  className={`group relative flex flex-col gap-2 p-3 rounded-xl border-2 transition-all text-left ${
+                    isSelected ? "border-primary bg-primary/5 shadow-sm" : "border-border hover:border-primary/40 hover:bg-muted/30"
+                  }`}
+                >
+                  {/* Visual preview */}
+                  <div className={`w-full h-14 rounded-lg border overflow-hidden flex flex-col gap-0.5 p-1.5 ${isSelected ? "bg-primary/10 border-primary/30" : "bg-muted/30 border-border"}`}>
+                    {l.value === "standard" && (
+                      <>
+                        <div className="h-2 bg-current opacity-20 rounded w-3/4" />
+                        <div className="flex gap-1 flex-1">
+                          <div className="flex-1 bg-current opacity-10 rounded" />
+                          <div className="w-1/3 bg-current opacity-10 rounded" />
+                        </div>
+                      </>
+                    )}
+                    {l.value === "wide" && (
+                      <>
+                        <div className="h-2 bg-current opacity-20 rounded w-full" />
+                        <div className="flex gap-1 flex-1">
+                          <div className="flex-[2] bg-current opacity-10 rounded" />
+                          <div className="w-1/4 bg-current opacity-10 rounded" />
+                        </div>
+                      </>
+                    )}
+                    {l.value === "fullwidth" && (
+                      <>
+                        <div className="h-2 bg-current opacity-20 rounded w-full" />
+                        <div className="flex-1 bg-current opacity-10 rounded" />
+                      </>
+                    )}
+                    {l.value === "magazine" && (
+                      <>
+                        <div className="h-2 bg-current opacity-20 rounded w-2/3" />
+                        <div className="flex gap-1 flex-1">
+                          <div className="flex-1 bg-current opacity-10 rounded" />
+                          <div className="flex-1 bg-current opacity-10 rounded" />
+                          <div className="flex-1 bg-current opacity-10 rounded" />
+                        </div>
+                      </>
+                    )}
+                    {l.value === "minimal" && (
+                      <>
+                        <div className="h-2 bg-current opacity-20 rounded w-1/2 mx-auto" />
+                        <div className="w-2/3 mx-auto flex-1 bg-current opacity-10 rounded" />
+                      </>
+                    )}
+                    {l.value === "hero" && (
+                      <>
+                        <div className="h-5 bg-current opacity-15 rounded w-full" />
+                        <div className="h-1.5 bg-current opacity-20 rounded w-3/4 mt-0.5" />
+                        <div className="flex-1 bg-current opacity-10 rounded mt-0.5" />
+                      </>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <Icon className={`w-3.5 h-3.5 flex-shrink-0 ${isSelected ? "text-primary" : "text-muted-foreground"}`} />
+                    <span className={`text-xs font-semibold ${isSelected ? "text-primary" : "text-foreground"}`}>{l.label}</span>
+                  </div>
+                  <p className="text-[10px] text-muted-foreground leading-tight">{l.desc}</p>
+                  {isSelected && (
+                    <div className="absolute top-2 right-2 w-4 h-4 rounded-full bg-primary flex items-center justify-center">
+                      <Check className="w-2.5 h-2.5 text-white" />
+                    </div>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Publication date */}
+          <div className="pt-2 border-t border-border">
+            <label className="text-xs font-semibold text-foreground block mb-1.5">Data publikacji</label>
+            <input
+              type="datetime-local"
+              value={new Date(form.publishedAt).toISOString().slice(0, 16)}
+              onChange={e => set("publishedAt", new Date(e.target.value).getTime())}
+              className="h-9 text-sm w-full rounded-md border border-input bg-background px-3 py-1 shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Graphics Layout */}
+      {layoutSubTab === "graphics" && (
+        <div className="space-y-3">
+          <div>
+            <p className="text-xs font-semibold text-foreground mb-1">Pozycja zdjęcia głównego</p>
+            <p className="text-xs text-muted-foreground mb-3">Określa gdzie i jak wyświetlane jest zdjęcie główne artykułu</p>
+          </div>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {GRAPHICS_LAYOUTS.map(gl => {
+              const Icon = gl.icon;
+              const isSelected = graphicsLayout === gl.value;
+              return (
+                <button
+                  key={gl.value}
+                  type="button"
+                  onClick={() => setGraphicsLayout(gl.value)}
+                  className={`flex items-start gap-3 p-3 rounded-xl border-2 transition-all text-left ${
+                    isSelected ? "border-primary bg-primary/5" : "border-border hover:border-primary/40 hover:bg-muted/30"
+                  }`}
+                >
+                  <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${isSelected ? "bg-primary text-white" : "bg-muted text-muted-foreground"}`}>
+                    <Icon className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <p className={`text-xs font-semibold ${isSelected ? "text-primary" : "text-foreground"}`}>{gl.label}</p>
+                    <p className="text-[10px] text-muted-foreground mt-0.5">{gl.desc}</p>
+                  </div>
+                  {isSelected && <Check className="w-3.5 h-3.5 text-primary ml-auto flex-shrink-0 mt-0.5" />}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Responsive preview */}
+          <div className="pt-3 border-t border-border">
+            <p className="text-xs font-semibold text-foreground mb-2">Podgląd responsywny</p>
+            <div className="flex gap-2">
+              {[
+                { icon: Monitor, label: "Desktop", active: true },
+                { icon: Tablet, label: "Tablet", active: false },
+                { icon: Smartphone, label: "Mobile", active: false },
+              ].map(({ icon: Icon, label, active }) => (
+                <div key={label} className={`flex-1 flex flex-col items-center gap-1 p-2 rounded-lg border ${active ? "border-primary/40 bg-primary/5" : "border-border bg-muted/20"}`}>
+                  <Icon className={`w-4 h-4 ${active ? "text-primary" : "text-muted-foreground"}`} />
+                  <span className="text-[10px] text-muted-foreground">{label}</span>
+                  <div className="w-full h-8 bg-muted/40 rounded flex items-center justify-center">
+                    <span className="text-[9px] text-muted-foreground">
+                      {active ? graphicsLayout : "auto"}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Category Layout */}
+      {layoutSubTab === "category" && (
+        <div className="space-y-3">
+          <div>
+            <p className="text-xs font-semibold text-foreground mb-1">Układ strony kategorii</p>
+            <p className="text-xs text-muted-foreground mb-3">Jak artykuły tej kategorii są wyświetlane na stronie kategorii</p>
+          </div>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {CATEGORY_LAYOUTS.map(cl => {
+              const Icon = cl.icon;
+              const isSelected = categoryLayout === cl.value;
+              return (
+                <button
+                  key={cl.value}
+                  type="button"
+                  onClick={() => setCategoryLayout(cl.value)}
+                  className={`flex items-start gap-3 p-3 rounded-xl border-2 transition-all text-left ${
+                    isSelected ? "border-primary bg-primary/5" : "border-border hover:border-primary/40 hover:bg-muted/30"
+                  }`}
+                >
+                  <div className={`w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 ${isSelected ? "bg-primary text-white" : "bg-muted text-muted-foreground"}`}>
+                    <Icon className="w-4 h-4" />
+                  </div>
+                  <div className="flex-1">
+                    <p className={`text-xs font-semibold ${isSelected ? "text-primary" : "text-foreground"}`}>{cl.label}</p>
+                    <p className="text-[10px] text-muted-foreground mt-0.5">{cl.desc}</p>
+                  </div>
+                  {isSelected && <Check className="w-3.5 h-3.5 text-primary flex-shrink-0 mt-0.5" />}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Category color accent */}
+          <div className="pt-3 border-t border-border">
+            <p className="text-xs font-semibold text-foreground mb-2">Kolor akcentu kategorii</p>
+            <div className="flex gap-2 flex-wrap">
+              {CATEGORIES.map(cat => (
+                <button
+                  key={cat.value}
+                  type="button"
+                  className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border transition-all ${
+                    cat.value === form.category ? "border-primary ring-1 ring-primary" : "border-border hover:border-primary/40"
+                  }`}
+                >
+                  <span className={`w-2 h-2 rounded-full ${cat.color}`} />
+                  {cat.label}
+                </button>
+              ))}
+            </div>
+            <p className="text-[10px] text-muted-foreground mt-1.5">Aktywna kategoria: <strong>{CATEGORIES.find(c => c.value === form.category)?.label ?? form.category}</strong></p>
+          </div>
+        </div>
+      )}
+
+      {/* Article Elements */}
+      {layoutSubTab === "elements" && (
+        <div className="space-y-3">
+          <div>
+            <p className="text-xs font-semibold text-foreground mb-1">Menedżer elementów artykułu</p>
+            <p className="text-xs text-muted-foreground mb-3">Przeciągnij elementy, aby zmienić kolejność wyświetlania na stronie artykułu</p>
+          </div>
+          <ArticleElementsManager
+            elements={articleElements}
+            onChange={setArticleElements}
+          />
+          <div className="pt-2 border-t border-border flex items-center justify-between">
+            <p className="text-[10px] text-muted-foreground">
+              Aktywne: {articleElements.filter(e => e.enabled).length} / {articleElements.length}
+            </p>
+            <button
+              type="button"
+              onClick={() => setArticleElements(DEFAULT_ARTICLE_ELEMENTS)}
+              className="text-[10px] text-muted-foreground hover:text-foreground underline transition-colors"
+            >
+              Przywróć domyślne
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 type ArticleType = {
   _id?: Id<"articles">;
@@ -964,55 +1367,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
 
                     {/* Układ */}
                     {bottomTab === "layout" && (
-                      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                        <CollapsibleSection title="Layout strony" defaultOpen={true}>
-                          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                            {LAYOUTS.map(l => {
-                              const Icon = l.icon;
-                              return (
-                                <button
-                                  key={l.value}
-                                  type="button"
-                                  onClick={() => set("layout", l.value)}
-                                  className={`flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 transition-all ${
-                                    form.layout === l.value ? "border-primary bg-primary/5 text-primary" : "border-border text-muted-foreground hover:border-border/80 hover:bg-muted/30"
-                                  }`}
-                                >
-                                  <Icon className="w-5 h-5" />
-                                  <span className="text-xs font-medium">{l.label}</span>
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </CollapsibleSection>
-
-                        <CollapsibleSection title="Data publikacji" defaultOpen={true}>
-                          <input
-                            type="datetime-local"
-                            value={new Date(form.publishedAt).toISOString().slice(0, 16)}
-                            onChange={e => set("publishedAt", new Date(e.target.value).getTime())}
-                            className="h-9 text-sm w-full rounded-md border border-input bg-background px-3 py-1 shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                          />
-                        </CollapsibleSection>
-
-                        <CollapsibleSection title="Elementy artykułu" defaultOpen={false}>
-                          <div className="space-y-1 text-xs text-muted-foreground">
-                            {[
-                              { n: 1, label: "Nagłówek i tytuł" },
-                              { n: 2, label: "Zdjęcie główne" },
-                              { n: 3, label: "Lead / zajawka" },
-                              { n: 4, label: "Treść artykułu" },
-                              { n: 5, label: "Cytat eksperta" },
-                              { n: 6, label: "Komentarze" },
-                            ].map(({ n, label }) => (
-                              <div key={n} className="flex items-center gap-2 p-2 bg-muted/30 rounded-lg border border-border">
-                                <span className="w-5 h-5 rounded bg-muted flex items-center justify-center text-xs font-bold flex-shrink-0">{n}</span>
-                                <span>{label}</span>
-                              </div>
-                            ))}
-                          </div>
-                        </CollapsibleSection>
-                      </div>
+                      <LayoutTab form={form} set={set} />
                     )}
 
                     {/* Źródła */}
