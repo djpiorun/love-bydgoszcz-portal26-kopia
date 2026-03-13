@@ -1,4 +1,4 @@
-import { Search, Filter, Edit, Trash2, Image as ImageIcon, ChevronLeft, ChevronRight, Zap, AlertTriangle, ShieldCheck, BookmarkPlus, PenTool } from "lucide-react";
+import { Search, Filter, Edit, Trash2, Image as ImageIcon, ChevronLeft, ChevronRight, Zap, AlertTriangle, ShieldCheck, BookmarkPlus, PenTool, ExternalLink } from "lucide-react";
 import { CATEGORIES } from "./ArticleForm";
 import { useState } from "react";
 
@@ -187,6 +187,17 @@ export default function ArticleList({
                     </td>
                     <td className="p-4 text-right">
                       <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        {article.status === "published" && article.slug && (
+                          <a
+                            href={`/${article.slug}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="p-2 text-muted-foreground hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
+                            title="Podgląd artykułu"
+                          >
+                            <ExternalLink className="w-4 h-4" />
+                          </a>
+                        )}
                         <button
                           onClick={() => handleEdit(article)}
                           className="p-2 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-lg transition-colors"
