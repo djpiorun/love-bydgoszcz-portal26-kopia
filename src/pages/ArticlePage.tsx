@@ -25,39 +25,56 @@ function AgeGate({ onConfirm }: { onConfirm: () => void }) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-lg"
     >
       <motion.div
-        initial={{ scale: 0.8, opacity: 0, y: 20 }}
+        initial={{ scale: 0.85, opacity: 0, y: 30 }}
         animate={{ scale: 1, opacity: 1, y: 0 }}
-        exit={{ scale: 0.8, opacity: 0, y: 20 }}
-        transition={{ type: "spring", stiffness: 300, damping: 25 }}
-        className="bg-white dark:bg-zinc-900 rounded-3xl shadow-2xl p-10 max-w-sm w-full mx-4 text-center border border-red-200 dark:border-red-900"
+        exit={{ scale: 0.85, opacity: 0, y: 30 }}
+        transition={{ type: "spring", stiffness: 280, damping: 22 }}
+        className="bg-white dark:bg-zinc-900 rounded-[2rem] shadow-2xl p-10 max-w-md w-full mx-4 text-center border border-red-200 dark:border-red-900 relative overflow-hidden"
       >
-        <div className="w-20 h-20 rounded-full bg-red-600 flex items-center justify-center mx-auto mb-6 shadow-lg shadow-red-500/30">
-          <span className="text-white font-black text-2xl">18+</span>
+        {/* Background decoration */}
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute -top-10 -right-10 w-40 h-40 bg-red-500/10 rounded-full blur-3xl" />
+          <div className="absolute -bottom-10 -left-10 w-32 h-32 bg-red-600/10 rounded-full blur-2xl" />
         </div>
-        <h2 className="text-2xl font-black text-foreground mb-2">Treść dla dorosłych</h2>
-        <p className="text-muted-foreground text-sm mb-8 leading-relaxed">
-          Ten artykuł zawiera treści przeznaczone wyłącznie dla osób pełnoletnich. Czy masz ukończone 18 lat?
-        </p>
-        <div className="flex flex-col gap-3">
-          <motion.button
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.97 }}
-            onClick={onConfirm}
-            className="w-full py-3 px-6 bg-red-600 hover:bg-red-700 text-white font-black rounded-xl transition-colors shadow-md shadow-red-500/20 text-sm uppercase tracking-wider"
-          >
-            Tak, mam 18+ lat — wejdź
-          </motion.button>
-          <motion.button
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.97 }}
-            onClick={() => navigate("/")}
-            className="w-full py-3 px-6 bg-muted hover:bg-muted/80 text-muted-foreground font-semibold rounded-xl transition-colors text-sm flex items-center justify-center gap-2"
-          >
-            <Home className="w-4 h-4" /> Wróć na stronę główną
-          </motion.button>
+
+        <div className="relative z-10">
+          {/* Badge */}
+          <div className="relative mx-auto mb-6 w-24 h-24">
+            <div className="w-24 h-24 rounded-full bg-gradient-to-br from-red-500 to-red-700 flex items-center justify-center shadow-xl shadow-red-500/40 ring-4 ring-red-200 dark:ring-red-900">
+              <span className="text-white font-black text-3xl tracking-tight">18+</span>
+            </div>
+          </div>
+
+          <h2 className="text-2xl font-black text-foreground mb-1 tracking-tight">Publikacja dla Pełnoletnich</h2>
+          <p className="text-muted-foreground text-sm mb-8 leading-relaxed max-w-xs mx-auto">
+            Ta treść jest przeznaczona wyłącznie dla osób, które ukończyły 18 lat. Potwierdź swój wiek, aby kontynuować.
+          </p>
+
+          <div className="flex flex-col gap-3">
+            <motion.button
+              whileHover={{ scale: 1.02, boxShadow: "0 8px 30px rgba(220,38,38,0.35)" }}
+              whileTap={{ scale: 0.97 }}
+              onClick={onConfirm}
+              className="w-full py-4 px-6 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-black rounded-2xl transition-all shadow-lg shadow-red-500/25 text-sm uppercase tracking-widest flex items-center justify-center gap-2"
+            >
+              <span className="text-base">✓</span> Mam ukończone 18 lat — wejdź
+            </motion.button>
+            <motion.button
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.97 }}
+              onClick={() => navigate("/")}
+              className="w-full py-3.5 px-6 bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-600 dark:text-slate-300 font-semibold rounded-2xl transition-all text-sm flex items-center justify-center gap-2 border border-slate-200 dark:border-zinc-700"
+            >
+              <Home className="w-4 h-4" /> Nie mam 18 lat
+            </motion.button>
+          </div>
+
+          <p className="text-[11px] text-muted-foreground mt-5 leading-relaxed">
+            Klikając „Wejdź" potwierdzasz, że masz ukończone 18 lat i wyrażasz zgodę na wyświetlenie treści dla dorosłych.
+          </p>
         </div>
       </motion.div>
     </motion.div>
