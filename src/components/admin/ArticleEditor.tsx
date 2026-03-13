@@ -232,9 +232,15 @@ function ArticleElementsManager({ elements, onChange }: { elements: ArticleEleme
 
 // ─── Layout Tab Component ─────────────────────────────────────────────────────
 function LayoutTab({ form, set }: { form: ArticleType; set: (key: keyof ArticleType, value: any) => void }) {
-  const [articleElements, setArticleElements] = useState<ArticleElement[]>(DEFAULT_ARTICLE_ELEMENTS);
-  const [graphicsLayout, setGraphicsLayout] = useState("top");
-  const [categoryLayout, setCategoryLayout] = useState("default");
+  const articleElements: ArticleElement[] = form.articleElements ?? DEFAULT_ARTICLE_ELEMENTS;
+  const setArticleElements = (val: ArticleElement[] | ((prev: ArticleElement[]) => ArticleElement[])) => {
+    const next = typeof val === "function" ? val(articleElements) : val;
+    set("articleElements", next);
+  };
+  const graphicsLayout = form.graphicsLayout ?? "top";
+  const setGraphicsLayout = (val: string) => set("graphicsLayout", val);
+  const categoryLayout = form.categoryLayout ?? "default";
+  const setCategoryLayout = (val: string) => set("categoryLayout", val);
   const [layoutSubTab, setLayoutSubTab] = useState<"article" | "graphics" | "category" | "elements">("article");
 
   const subTabs = [
@@ -545,6 +551,9 @@ type ArticleType = {
   sources?: string;
   footerInfo?: string;
   sourceFromContact?: string;
+  graphicsLayout?: string;
+  categoryLayout?: string;
+  articleElements?: ArticleElement[];
 };
 
 interface ArticleEditorProps {
@@ -761,6 +770,9 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     sources: article?.sources ?? "",
     footerInfo: article?.footerInfo ?? "",
     sourceFromContact: article?.sourceFromContact ?? "",
+    graphicsLayout: article?.graphicsLayout ?? "top",
+    categoryLayout: article?.categoryLayout ?? "default",
+    articleElements: article?.articleElements ?? DEFAULT_ARTICLE_ELEMENTS,
   });
 
   const [tagInput, setTagInput] = useState("");
@@ -871,6 +883,9 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
         sources: form.sources || undefined,
         footerInfo: form.footerInfo || undefined,
         sourceFromContact: form.sourceFromContact || undefined,
+        graphicsLayout: form.graphicsLayout || undefined,
+        categoryLayout: form.categoryLayout || undefined,
+        articleElements: form.articleElements?.length ? form.articleElements : undefined,
       };
       if (article?._id) {
         await updateArticle({ id: article._id, ...payload });
