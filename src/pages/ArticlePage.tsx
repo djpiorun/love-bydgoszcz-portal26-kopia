@@ -7,15 +7,62 @@ import Footer from "@/components/Footer";
 import SEO from "@/components/SEO";
 import Comments from "@/components/Comments";
 import NotFound from "@/pages/NotFound";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   Calendar, Clock, User, ArrowLeft, Share2, Heart, MessageSquare,
   BookmarkPlus, Star, Tag, Zap, AlertTriangle, Info, PenTool,
   Newspaper, Mic, BarChart2, FileText, Lightbulb, Users, Send,
   DollarSign, ExternalLink, BookOpen, ChevronDown, ChevronUp,
-  RefreshCw, Link2, ShieldCheck, Flame
+  RefreshCw, Link2, ShieldCheck, Flame, Home
 } from "lucide-react";
 import { useState } from "react";
+
+// AgeGate overlay component
+function AgeGate({ onConfirm }: { onConfirm: () => void }) {
+  const navigate = useNavigate();
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md"
+    >
+      <motion.div
+        initial={{ scale: 0.8, opacity: 0, y: 20 }}
+        animate={{ scale: 1, opacity: 1, y: 0 }}
+        exit={{ scale: 0.8, opacity: 0, y: 20 }}
+        transition={{ type: "spring", stiffness: 300, damping: 25 }}
+        className="bg-white dark:bg-zinc-900 rounded-3xl shadow-2xl p-10 max-w-sm w-full mx-4 text-center border border-red-200 dark:border-red-900"
+      >
+        <div className="w-20 h-20 rounded-full bg-red-600 flex items-center justify-center mx-auto mb-6 shadow-lg shadow-red-500/30">
+          <span className="text-white font-black text-2xl">18+</span>
+        </div>
+        <h2 className="text-2xl font-black text-foreground mb-2">Treść dla dorosłych</h2>
+        <p className="text-muted-foreground text-sm mb-8 leading-relaxed">
+          Ten artykuł zawiera treści przeznaczone wyłącznie dla osób pełnoletnich. Czy masz ukończone 18 lat?
+        </p>
+        <div className="flex flex-col gap-3">
+          <motion.button
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.97 }}
+            onClick={onConfirm}
+            className="w-full py-3 px-6 bg-red-600 hover:bg-red-700 text-white font-black rounded-xl transition-colors shadow-md shadow-red-500/20 text-sm uppercase tracking-wider"
+          >
+            Tak, mam 18+ lat — wejdź
+          </motion.button>
+          <motion.button
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.97 }}
+            onClick={() => navigate("/")}
+            className="w-full py-3 px-6 bg-muted hover:bg-muted/80 text-muted-foreground font-semibold rounded-xl transition-colors text-sm flex items-center justify-center gap-2"
+          >
+            <Home className="w-4 h-4" /> Wróć na stronę główną
+          </motion.button>
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}
 
 const categoryColors: Record<string, string> = {
   miasto: "bg-blue-500",
@@ -660,6 +707,7 @@ export default function ArticlePage() {
   const id = params.id || params.slug;
   const navigate = useNavigate();
   const [updatesOpen, setUpdatesOpen] = useState(true);
+  const [ageVerified, setAgeVerified] = useState(false);
 
   const isValidId = id ? /^[a-zA-Z0-9]{15,30}$/.test(id) && !id.includes("-") && !id.includes("_") : false;
   const articleById = useQuery(api.articles.get, isValidId && id ? { id: id as Id<"articles"> } : "skip");
@@ -708,8 +756,13 @@ export default function ArticlePage() {
     ? savedElements.filter((e) => e.enabled).map((e) => e.id)
     : DEFAULT_ELEMENT_ORDER;
 
+  const showAgeGate = !!(article as any).label18Plus && !ageVerified;
+
   return (
     <div className="min-h-screen bg-background flex flex-col">
+      <AnimatePresence>
+        {showAgeGate && <AgeGate onConfirm={() => setAgeVerified(true)} />}
+      </AnimatePresence>
       <SEO
         title={article.seoTitle || article.title}
         description={article.seoDescription || article.excerpt}

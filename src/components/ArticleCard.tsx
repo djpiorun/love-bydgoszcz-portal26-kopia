@@ -80,6 +80,7 @@ interface ArticleCardProps {
     labelOurNews?: boolean;
     labelMustKnow?: boolean;
     labelAuthorArticle?: boolean;
+    label18Plus?: boolean;
   };
   featured?: boolean;
   index?: number;
@@ -145,6 +146,11 @@ function ArticleLabels({ article }: { article: ArticleCardProps["article"] }) {
         <span className="inline-flex items-center gap-1 text-[9px] font-black px-2 py-0.5 rounded-full bg-purple-600 text-white uppercase tracking-wider shadow-sm">
           <PenLine className="w-2.5 h-2.5" />
           ARTYKUŁ AUTORA
+        </span>
+      )}
+      {article.label18Plus && (
+        <span className="inline-flex items-center gap-1 text-[9px] font-black px-2 py-0.5 rounded-full bg-red-700 text-white uppercase tracking-wider shadow-sm">
+          18+
         </span>
       )}
     </>
