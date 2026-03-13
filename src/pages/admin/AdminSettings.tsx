@@ -359,18 +359,18 @@ export default function AdminSettings() {
                     className="w-4 h-4 rounded-full shrink-0 border border-white shadow-sm"
                     style={{ backgroundColor: cat.color || "#94a3b8" }}
                   />
-                  {editingCategory?._id === cat._id || (editingCategory?.key === cat.key && !cat._id) ? (
+                  {editingCategory && (editingCategory._id === cat._id || (editingCategory.key === cat.key && !cat._id)) ? (
                     <div className="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-2">
                       <input
                         type="text"
-                        value={editingCategory.label}
+                        value={editingCategory!.label}
                         onChange={e => setEditingCategory(p => p ? { ...p, label: e.target.value } : p)}
                         className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:ring-2 focus:ring-primary/20"
                         placeholder="Nazwa"
                       />
                       <input
                         type="text"
-                        value={editingCategory.description || ""}
+                        value={editingCategory!.description || ""}
                         onChange={e => setEditingCategory(p => p ? { ...p, description: e.target.value } : p)}
                         className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:ring-2 focus:ring-primary/20"
                         placeholder="Opis"
@@ -378,20 +378,20 @@ export default function AdminSettings() {
                       <div className="flex items-center gap-2">
                         <input
                           type="color"
-                          value={editingCategory.color || "#3b82f6"}
+                          value={editingCategory!.color || "#3b82f6"}
                           onChange={e => setEditingCategory(p => p ? { ...p, color: e.target.value } : p)}
                           className="w-8 h-8 rounded-lg border border-slate-200 cursor-pointer"
                         />
                         <input
                           type="number"
-                          value={editingCategory.order}
+                          value={editingCategory!.order}
                           onChange={e => setEditingCategory(p => p ? { ...p, order: parseInt(e.target.value) || 1 } : p)}
                           className="w-16 px-2 py-1.5 rounded-xl border border-slate-200 bg-white text-sm outline-none"
                           placeholder="Kolejność"
                         />
                         <input
                           type="checkbox"
-                          checked={editingCategory.isActive}
+                          checked={editingCategory!.isActive}
                           onChange={e => setEditingCategory(p => p ? { ...p, isActive: e.target.checked } : p)}
                           className="w-4 h-4 rounded"
                           title="Aktywna"

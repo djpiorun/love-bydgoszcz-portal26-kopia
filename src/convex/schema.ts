@@ -175,7 +175,9 @@ const schema = defineSchema(
       createdAt: v.number(),
       likes: v.number(),
       status: v.optional(v.union(v.literal("pending"), v.literal("approved"), v.literal("rejected"))),
-    }).index("by_target", ["targetId", "targetType"]),
+      parentId: v.optional(v.id("comments")),
+    }).index("by_target", ["targetId", "targetType"])
+      .index("by_parent", ["parentId"]),
 
     stories: defineTable({
       title: v.string(),

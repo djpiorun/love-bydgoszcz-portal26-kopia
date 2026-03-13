@@ -12,7 +12,7 @@ import {
   BookmarkPlus, Star, Tag, Zap, AlertTriangle, Info, PenTool,
   Newspaper, Mic, BarChart2, FileText, Lightbulb, Users, Send,
   DollarSign, ExternalLink, BookOpen, ChevronDown, ChevronUp,
-  RefreshCw, Link2
+  RefreshCw, Link2, ShieldCheck, Flame
 } from "lucide-react";
 import { useState } from "react";
 
@@ -81,6 +81,159 @@ function AuthorAvatar({ name, image, slug }: { name: string; image?: string; slu
         <p className="text-xs text-muted-foreground">Autor</p>
       </div>
     </Link>
+  );
+}
+
+/** PILNE — czerwone tło z ukośnym paskiem-watermarkiem */
+function UrgentBanner() {
+  return (
+    <div className="relative w-full overflow-hidden rounded-2xl mb-6 bg-gradient-to-r from-red-600 to-red-500 shadow-lg shadow-red-500/30">
+      {/* Diagonal watermark strip */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none select-none">
+        <div
+          className="absolute inset-0 flex items-center"
+          style={{
+            background: "repeating-linear-gradient(-45deg, transparent, transparent 60px, rgba(255,255,255,0.07) 60px, rgba(255,255,255,0.07) 120px)",
+          }}
+        />
+        <div className="absolute inset-0 flex items-center justify-start overflow-hidden">
+          <div
+            className="whitespace-nowrap text-white/10 font-black text-4xl uppercase tracking-widest select-none"
+            style={{ transform: "rotate(-8deg) translateY(-10px)", letterSpacing: "0.3em" }}
+          >
+            {Array(8).fill("🔴 PILNE").join("  ")}
+          </div>
+        </div>
+      </div>
+      <div className="relative z-10 flex items-center gap-3 px-6 py-4">
+        <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0">
+          <Flame className="w-5 h-5 text-white fill-white" />
+        </div>
+        <div>
+          <p className="text-white font-black text-lg uppercase tracking-widest leading-none">Pilne</p>
+          <p className="text-red-100 text-xs font-semibold mt-0.5">Ważna informacja — przeczytaj teraz</p>
+        </div>
+        <div className="ml-auto flex items-center gap-2">
+          <span className="bg-white/20 text-white text-xs font-black px-3 py-1 rounded-full uppercase tracking-widest flex items-center gap-1">
+            <Zap className="w-3 h-3 fill-white" /> PILNE
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** WAŻNE — żółte/bursztynowe tło z gradientem */
+function ImportantBanner() {
+  return (
+    <div className="relative w-full overflow-hidden rounded-2xl mb-6 bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 shadow-lg shadow-amber-400/30">
+      <div className="absolute inset-0 overflow-hidden pointer-events-none select-none">
+        <div
+          className="absolute inset-0"
+          style={{
+            background: "repeating-linear-gradient(-45deg, transparent, transparent 60px, rgba(255,255,255,0.08) 60px, rgba(255,255,255,0.08) 120px)",
+          }}
+        />
+      </div>
+      <div className="relative z-10 flex items-center gap-3 px-6 py-4">
+        <div className="w-10 h-10 rounded-xl bg-white/30 flex items-center justify-center flex-shrink-0">
+          <AlertTriangle className="w-5 h-5 text-amber-900 fill-amber-900/20" />
+        </div>
+        <div>
+          <p className="text-amber-900 font-black text-lg uppercase tracking-widest leading-none">Ważne</p>
+          <p className="text-amber-800 text-xs font-semibold mt-0.5">Ten temat wymaga Twojej uwagi</p>
+        </div>
+        <div className="ml-auto">
+          <span className="bg-amber-900/20 text-amber-900 text-xs font-black px-3 py-1 rounded-full uppercase tracking-widest flex items-center gap-1">
+            <AlertTriangle className="w-3 h-3" /> WAŻNE
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** NASZA WIADOMOŚĆ — ramka na dole artykułu */
+function OurNewsFooterBlock({ title }: { title: string }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, delay: 0.52 }}
+      className="mt-10 p-6 rounded-2xl border-2 border-blue-200 bg-blue-50/60 dark:bg-blue-500/10 dark:border-blue-500/30"
+    >
+      <div className="flex items-start gap-4">
+        <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center flex-shrink-0 shadow-md shadow-blue-500/30">
+          <ShieldCheck className="w-5 h-5 text-white" />
+        </div>
+        <div>
+          <p className="text-xs font-black text-blue-600 uppercase tracking-widest mb-1">Nasz Tekst</p>
+          <p className="text-sm text-blue-800 dark:text-blue-200 font-medium leading-relaxed">
+            Powyższy materiał <strong>„{title}"</strong> został przygotowany wyłącznie przez redakcję portalu <strong>Love Bydgoszcz</strong>. Treść jest oryginalnym dziełem naszych dziennikarzy i nie pochodzi z zewnętrznych źródeł.
+          </p>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
+/** MUSISZ WIEDZIEĆ — informacyjny baner */
+function MustKnowBanner() {
+  return (
+    <div className="relative w-full overflow-hidden rounded-2xl mb-6 bg-gradient-to-r from-violet-600 to-purple-600 shadow-lg shadow-violet-500/30">
+      <div className="absolute inset-0 overflow-hidden pointer-events-none select-none">
+        <div
+          className="absolute inset-0"
+          style={{
+            background: "repeating-linear-gradient(-45deg, transparent, transparent 60px, rgba(255,255,255,0.06) 60px, rgba(255,255,255,0.06) 120px)",
+          }}
+        />
+      </div>
+      <div className="relative z-10 flex items-center gap-3 px-6 py-4">
+        <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0">
+          <BookmarkPlus className="w-5 h-5 text-white" />
+        </div>
+        <div>
+          <p className="text-white font-black text-lg uppercase tracking-widest leading-none">Musisz wiedzieć</p>
+          <p className="text-violet-200 text-xs font-semibold mt-0.5">Ważna informacja dla mieszkańców</p>
+        </div>
+        <div className="ml-auto">
+          <span className="bg-white/20 text-white text-xs font-black px-3 py-1 rounded-full uppercase tracking-widest flex items-center gap-1">
+            <Info className="w-3 h-3" /> INFO
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** ARTYKUŁ AUTORA — wyróżnienie autora */
+function AuthorArticleBanner({ author }: { author: string }) {
+  return (
+    <div className="relative w-full overflow-hidden rounded-2xl mb-6 bg-gradient-to-r from-teal-600 to-emerald-600 shadow-lg shadow-teal-500/30">
+      <div className="absolute inset-0 overflow-hidden pointer-events-none select-none">
+        <div
+          className="absolute inset-0"
+          style={{
+            background: "repeating-linear-gradient(-45deg, transparent, transparent 60px, rgba(255,255,255,0.06) 60px, rgba(255,255,255,0.06) 120px)",
+          }}
+        />
+      </div>
+      <div className="relative z-10 flex items-center gap-3 px-6 py-4">
+        <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0">
+          <PenTool className="w-5 h-5 text-white" />
+        </div>
+        <div>
+          <p className="text-white font-black text-lg uppercase tracking-widest leading-none">Artykuł Autora</p>
+          <p className="text-teal-100 text-xs font-semibold mt-0.5">Wyjątkowy materiał przygotowany przez <strong>{author}</strong></p>
+        </div>
+        <div className="ml-auto">
+          <span className="bg-white/20 text-white text-xs font-black px-3 py-1 rounded-full uppercase tracking-widest flex items-center gap-1">
+            <Star className="w-3 h-3 fill-white" /> AUTOR
+          </span>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -166,35 +319,12 @@ export default function ArticlePage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
           >
-            {/* Labels row */}
-            {hasLabels && (
-              <div className="flex flex-wrap gap-2 mb-4">
-                {article.labelUrgent && (
-                  <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300 uppercase tracking-wide">
-                    <Zap className="w-3 h-3" /> Pilne
-                  </span>
-                )}
-                {article.labelImportant && (
-                  <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300 uppercase tracking-wide">
-                    <AlertTriangle className="w-3 h-3" /> Ważne
-                  </span>
-                )}
-                {article.labelOurNews && (
-                  <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 uppercase tracking-wide">
-                    <Info className="w-3 h-3" /> Nasze
-                  </span>
-                )}
-                {article.labelMustKnow && (
-                  <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300 uppercase tracking-wide">
-                    <BookmarkPlus className="w-3 h-3" /> Musisz wiedzieć
-                  </span>
-                )}
-                {article.labelAuthorArticle && (
-                  <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-teal-100 text-teal-700 dark:bg-teal-900/30 dark:text-teal-300 uppercase tracking-wide">
-                    <PenTool className="w-3 h-3" /> Artykuł autorski
-                  </span>
-                )}
-              </div>
+            {/* === LABEL BANNERS === */}
+            {article.labelUrgent && <UrgentBanner />}
+            {article.labelImportant && !article.labelUrgent && <ImportantBanner />}
+            {article.labelMustKnow && !article.labelUrgent && !article.labelImportant && <MustKnowBanner />}
+            {article.labelAuthorArticle && !article.labelUrgent && !article.labelImportant && !article.labelMustKnow && (
+              <AuthorArticleBanner author={article.author} />
             )}
 
             <div className="flex flex-wrap items-center gap-3 mb-6">
@@ -207,11 +337,36 @@ export default function ArticlePage() {
                   {articleTypeInfo.label}
                 </span>
               )}
+              {/* Small label badges */}
+              {article.labelUrgent && (
+                <span className="inline-flex items-center gap-1 text-xs font-black px-2.5 py-1 rounded-full bg-red-600 text-white uppercase tracking-wide">
+                  <Zap className="w-3 h-3 fill-white" /> Pilne
+                </span>
+              )}
+              {article.labelImportant && (
+                <span className="inline-flex items-center gap-1 text-xs font-black px-2.5 py-1 rounded-full bg-amber-400 text-amber-900 uppercase tracking-wide">
+                  <AlertTriangle className="w-3 h-3" /> Ważne
+                </span>
+              )}
+              {article.labelOurNews && (
+                <span className="inline-flex items-center gap-1 text-xs font-black px-2.5 py-1 rounded-full bg-blue-600 text-white uppercase tracking-wide">
+                  <ShieldCheck className="w-3 h-3" /> Nasz tekst
+                </span>
+              )}
+              {article.labelMustKnow && (
+                <span className="inline-flex items-center gap-1 text-xs font-black px-2.5 py-1 rounded-full bg-violet-600 text-white uppercase tracking-wide">
+                  <BookmarkPlus className="w-3 h-3" /> Musisz wiedzieć
+                </span>
+              )}
+              {article.labelAuthorArticle && (
+                <span className="inline-flex items-center gap-1 text-xs font-black px-2.5 py-1 rounded-full bg-teal-600 text-white uppercase tracking-wide">
+                  <PenTool className="w-3 h-3" /> Artykuł autora
+                </span>
+              )}
               <span className="text-sm text-muted-foreground flex items-center gap-1.5">
                 <Calendar className="w-4 h-4" />
                 {formatDate(article.publishedAt)}
               </span>
-              {/* Comment count in header */}
               {article.allowComments !== false && commentCount !== undefined && commentCount > 0 && (
                 <a href="#comments" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary transition-colors">
                   <MessageSquare className="w-4 h-4" />
@@ -264,7 +419,7 @@ export default function ArticlePage() {
             />
           </motion.div>
 
-          {/* Source block — shown for ALL categories when sourceName or sourceUrl is set */}
+          {/* Source block */}
           {hasSource && (
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -308,6 +463,9 @@ export default function ArticlePage() {
               </blockquote>
             </motion.div>
           )}
+
+          {/* NASZA WIADOMOŚĆ footer block */}
+          {article.labelOurNews && <OurNewsFooterBlock title={article.title} />}
 
           {/* Article Updates */}
           {article.showUpdates && updates && updates.length > 0 && (
@@ -399,7 +557,7 @@ export default function ArticlePage() {
             </motion.div>
           )}
 
-          {/* Tags — linked to search */}
+          {/* Tags */}
           {article.tags && article.tags.length > 0 && (
             <motion.div
               initial={{ opacity: 0 }}

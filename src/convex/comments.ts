@@ -13,7 +13,7 @@ export const list = query({
         q.eq("targetId", args.targetId).eq("targetType", args.targetType)
       )
       .order("desc")
-      .take(100);
+      .take(200);
   },
 });
 
@@ -23,13 +23,18 @@ export const create = mutation({
     targetType: v.string(),
     authorName: v.string(),
     content: v.string(),
+    parentId: v.optional(v.id("comments")),
   },
   handler: async (ctx, args) => {
     return await ctx.db.insert("comments", {
-      ...args,
+      targetId: args.targetId,
+      targetType: args.targetType,
+      authorName: args.authorName,
+      content: args.content,
       createdAt: Date.now(),
       likes: 0,
       status: "approved",
+      parentId: args.parentId,
     });
   },
 });
