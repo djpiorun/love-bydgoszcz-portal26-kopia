@@ -25,7 +25,8 @@ function AgeGate({ onConfirm }: { onConfirm: () => void }) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-lg"
+      className="fixed inset-0 z-50 flex items-center justify-center"
+      style={{ backdropFilter: "blur(12px) brightness(0.55)", WebkitBackdropFilter: "blur(12px) brightness(0.55)", backgroundColor: "rgba(0,0,0,0.6)" }}
     >
       <motion.div
         initial={{ scale: 0.85, opacity: 0, y: 30 }}
