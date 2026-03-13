@@ -1,15 +1,20 @@
 import { Upload, Save, ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
+import { useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api";
 
-export const CATEGORIES = [
+// Fallback categories if DB is empty
+const FALLBACK_CATEGORIES = [
   { value: "miasto", label: "Miasto" },
   { value: "rozrywka", label: "Rozrywka" },
   { value: "kultura", label: "Kultura" },
   { value: "biznes", label: "Biznes" },
   { value: "gastronomia", label: "Gastronomia" },
   { value: "bydgoszczanie", label: "Bydgoszczanie" },
-  { value: "medyczna", label: "Medyczna" },
+  { value: "medyczna", label: "Medyczna Bydgoszcz" },
 ];
+
+export const CATEGORIES = FALLBACK_CATEGORIES;
 
 export default function ArticleForm({
   formData,
@@ -20,6 +25,12 @@ export default function ArticleForm({
   setEditingId,
   editingId
 }: any) {
+  const dbCategories = useQuery(api.settings.getCategories);
+
+  const categories = dbCategories && dbCategories.length > 0
+    ? dbCategories.filter((c: any) => c.isActive !== false).map((c: any) => ({ value: c.key, label: c.label }))
+    : FALLBACK_CATEGORIES;
+
   const validateForm = () => {
     if (!formData.title?.trim()) return "Tytuł jest wymagany";
     if (!formData.excerpt?.trim()) return "Zajawka jest wymagana";
@@ -165,6 +176,81 @@ export default function ArticleForm({
               </div>
             </div>
           )}
+
+          {/* Article Labels Section */}
+          <div className="rounded-2xl border border-border p-4 bg-muted/10 space-y-3">
+            <h3 className="text-sm font-bold uppercase tracking-wide text-muted-foreground">Etykiety artykułu</h3>
+            
+            <div className="flex items-start gap-3 p-3 bg-red-50 rounded-xl border border-red-200">
+              <input
+                type="checkbox"
+                id="labelUrgent"
+                checked={formData.labelUrgent || false}
+                onChange={e => setFormData({...formData, labelUrgent: e.target.checked})}
+                className="w-5 h-5 rounded border-red-400 text-red-600 focus:ring-red-500 mt-0.5"
+              />
+              <div>
+                <label htmlFor="labelUrgent" className="text-sm font-bold cursor-pointer block text-red-700">🔴 PILNE</label>
+                <p className="text-xs text-red-600/70">Artykuł zostanie oznaczony jako pilny z czerwonym tłem.</p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3 p-3 bg-yellow-50 rounded-xl border border-yellow-200">
+              <input
+                type="checkbox"
+                id="labelImportant"
+                checked={formData.labelImportant || false}
+                onChange={e => setFormData({...formData, labelImportant: e.target.checked})}
+                className="w-5 h-5 rounded border-yellow-400 text-yellow-600 focus:ring-yellow-500 mt-0.5"
+              />
+              <div>
+                <label htmlFor="labelImportant" className="text-sm font-bold cursor-pointer block text-yellow-700">🟡 WAŻNE</label>
+                <p className="text-xs text-yellow-600/70">Artykuł zostanie oznaczony jako ważny z żółtym tłem.</p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3 p-3 bg-blue-50 rounded-xl border border-blue-200">
+              <input
+                type="checkbox"
+                id="labelOurNews"
+                checked={formData.labelOurNews || false}
+                onChange={e => setFormData({...formData, labelOurNews: e.target.checked})}
+                className="w-5 h-5 rounded border-blue-400 text-blue-600 focus:ring-blue-500 mt-0.5"
+              />
+              <div>
+                <label htmlFor="labelOurNews" className="text-sm font-bold cursor-pointer block text-blue-700">🔵 NASZ TEKST</label>
+                <p className="text-xs text-blue-600/70">Artykuł redakcji portalu LoveBydgoszcz.</p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3 p-3 bg-green-50 rounded-xl border border-green-200">
+              <input
+                type="checkbox"
+                id="labelMustKnow"
+                checked={formData.labelMustKnow || false}
+                onChange={e => setFormData({...formData, labelMustKnow: e.target.checked})}
+                className="w-5 h-5 rounded border-green-400 text-green-600 focus:ring-green-500 mt-0.5"
+              />
+              <div>
+                <label htmlFor="labelMustKnow" className="text-sm font-bold cursor-pointer block text-green-700">🟢 MUSISZ WIEDZIEĆ</label>
+                <p className="text-xs text-green-600/70">Ważna informacja dla mieszkańców.</p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3 p-3 bg-purple-50 rounded-xl border border-purple-200">
+              <input
+                type="checkbox"
+                id="labelAuthorArticle"
+                checked={formData.labelAuthorArticle || false}
+                onChange={e => setFormData({...formData, labelAuthorArticle: e.target.checked})}
+                className="w-5 h-5 rounded border-purple-400 text-purple-600 focus:ring-purple-500 mt-0.5"
+              />
+              <div>
+                <label htmlFor="labelAuthorArticle" className="text-sm font-bold cursor-pointer block text-purple-700">🟣 ARTYKUŁ AUTORA</label>
+                <p className="text-xs text-purple-600/70">Wyróżniony artykuł dodany przez autora.</p>
+              </div>
+            </div>
+          </div>
         </div>
 
         <aside className="space-y-6">
@@ -178,7 +264,7 @@ export default function ArticleForm({
                   onChange={e => setFormData({...formData, category: e.target.value as any})}
                   className="w-full px-4 py-2 rounded-xl border border-border bg-background focus:ring-2 focus:ring-primary/20 outline-none"
                 >
-                  {CATEGORIES.map(cat => (
+                  {categories.map((cat: { value: string; label: string }) => (
                     <option key={cat.value} value={cat.value}>{cat.label}</option>
                   ))}
                 </select>

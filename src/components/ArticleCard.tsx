@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { User, ArrowRight, Clock, Star } from "lucide-react";
+import { User, ArrowRight, Clock, Star, AlertCircle, AlertTriangle, Newspaper, Info, PenLine } from "lucide-react";
 import { useNavigate } from "react-router";
 
 const categoryLabels: Record<string, string> = {
@@ -75,6 +75,11 @@ interface ArticleCardProps {
     isPatronage?: boolean;
     slug?: string;
     personName?: string;
+    labelUrgent?: boolean;
+    labelImportant?: boolean;
+    labelOurNews?: boolean;
+    labelMustKnow?: boolean;
+    labelAuthorArticle?: boolean;
   };
   featured?: boolean;
   index?: number;
@@ -109,6 +114,43 @@ function formatDateTime(ts: number) {
   return `${date.toLocaleDateString("pl-PL", { day: "numeric", month: "short" })} o ${timeString}`;
 }
 
+function ArticleLabels({ article }: { article: ArticleCardProps["article"] }) {
+  return (
+    <>
+      {article.labelUrgent && (
+        <span className="inline-flex items-center gap-1 text-[9px] font-black px-2 py-0.5 rounded-full bg-red-600 text-white uppercase tracking-wider shadow-sm">
+          <AlertCircle className="w-2.5 h-2.5" />
+          PILNE
+        </span>
+      )}
+      {article.labelImportant && (
+        <span className="inline-flex items-center gap-1 text-[9px] font-black px-2 py-0.5 rounded-full bg-yellow-500 text-white uppercase tracking-wider shadow-sm">
+          <AlertTriangle className="w-2.5 h-2.5" />
+          WAŻNE
+        </span>
+      )}
+      {article.labelOurNews && (
+        <span className="inline-flex items-center gap-1 text-[9px] font-black px-2 py-0.5 rounded-full bg-blue-600 text-white uppercase tracking-wider shadow-sm">
+          <Newspaper className="w-2.5 h-2.5" />
+          NASZ TEKST
+        </span>
+      )}
+      {article.labelMustKnow && (
+        <span className="inline-flex items-center gap-1 text-[9px] font-black px-2 py-0.5 rounded-full bg-green-600 text-white uppercase tracking-wider shadow-sm">
+          <Info className="w-2.5 h-2.5" />
+          MUSISZ WIEDZIEĆ
+        </span>
+      )}
+      {article.labelAuthorArticle && (
+        <span className="inline-flex items-center gap-1 text-[9px] font-black px-2 py-0.5 rounded-full bg-purple-600 text-white uppercase tracking-wider shadow-sm">
+          <PenLine className="w-2.5 h-2.5" />
+          ARTYKUŁ AUTORA
+        </span>
+      )}
+    </>
+  );
+}
+
 export default function ArticleCard({ article, featured = false, index = 0, large = false, compact = false, list = false }: ArticleCardProps) {
   const navigate = useNavigate();
 
@@ -120,7 +162,7 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
         initial={{ opacity: 0, x: -10 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.3, delay: index * 0.06 }}
-        className="group flex gap-4 p-3 rounded-2xl hover:bg-white hover:shadow-md border border-transparent hover:border-slate-200 transition-all cursor-pointer bg-slate-50/50"
+        className={`group flex gap-4 p-3 rounded-2xl hover:bg-white hover:shadow-md border transition-all cursor-pointer bg-slate-50/50 ${article.labelUrgent ? 'border-red-200 bg-red-50/30' : article.labelImportant ? 'border-yellow-200 bg-yellow-50/30' : 'border-transparent hover:border-slate-200'}`}
       >
         {article.imageUrl && (
           <div className="w-20 h-20 rounded-xl overflow-hidden shrink-0 shadow-sm">
@@ -137,6 +179,9 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
               {article.personName}
             </span>
           )}
+          <div className="flex flex-wrap gap-1 mb-1">
+            <ArticleLabels article={article} />
+          </div>
           <h4 className={`font-bold text-sm text-slate-900 leading-snug line-clamp-2 mb-2 transition-colors ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
             {article.title}
           </h4>
@@ -167,7 +212,7 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: index * 0.1 }}
-        className="group relative overflow-hidden rounded-3xl bg-white border border-slate-100 shadow-sm hover:shadow-xl transition-all duration-500 cursor-pointer flex flex-col"
+        className={`group relative overflow-hidden rounded-3xl border shadow-sm hover:shadow-xl transition-all duration-500 cursor-pointer flex flex-col ${article.labelUrgent ? 'bg-red-50 border-red-200' : article.labelImportant ? 'bg-yellow-50 border-yellow-200' : 'bg-white border-slate-100'}`}
       >
         {/* Image Section */}
         <div className="relative w-full overflow-hidden shrink-0" style={{ height: '240px' }}>
@@ -206,8 +251,12 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
         </div>
 
         {/* Content Section */}
-        <div className="px-5 pb-4 pt-4 flex flex-col flex-1 bg-white relative">
-          {/* Title moved to content section for solid white background */}
+        <div className="px-5 pb-4 pt-4 flex flex-col flex-1 relative">
+          {/* Labels row */}
+          <div className="flex flex-wrap gap-1.5 mb-2">
+            <ArticleLabels article={article} />
+          </div>
+
           {article.personName && (
             <span className="text-xs font-black text-rose-500 uppercase tracking-wider mb-1 block">
               {article.personName}
@@ -217,15 +266,12 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
             {article.title}
           </h3>
 
-          {/* Excerpt - 600 chars, no line clamp to show more content */}
           <p className="text-slate-700 text-base mb-3 leading-relaxed relative z-10">
             {article.excerpt.length > 600 ? article.excerpt.substring(0, 600) + '...' : article.excerpt}
           </p>
           
-          {/* Decorative background pattern */}
           <div className="absolute bottom-0 right-0 w-32 h-32 opacity-[0.03] pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle, #000 1px, transparent 1px)', backgroundSize: '8px 8px' }} />
           
-          {/* Footer: Author, Date, Read Button - kreska bezpośrednio nad */}
           <div className="pt-2 border-t border-slate-200 flex flex-row items-center justify-between gap-2 mt-auto relative z-10">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-full bg-slate-100 overflow-hidden flex items-center justify-center shrink-0 border border-slate-200">
@@ -268,7 +314,7 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: index * 0.1 }}
-      className="group relative overflow-hidden rounded-[1.5rem] bg-card border border-border shadow-sm hover:shadow-xl transition-all duration-500 cursor-pointer flex flex-col h-full"
+      className={`group relative overflow-hidden rounded-[1.5rem] border shadow-sm hover:shadow-xl transition-all duration-500 cursor-pointer flex flex-col h-full ${article.labelUrgent ? 'bg-red-50 border-red-200' : article.labelImportant ? 'bg-yellow-50 border-yellow-200' : 'bg-card border-border'}`}
     >
       {article.imageUrl && (
         <div className={`relative overflow-hidden shrink-0 ${large ? "h-64 sm:h-72" : "h-48 sm:h-56"}`}>
@@ -298,6 +344,9 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
           {/* Content overlay for large cards */}
           {large && (
             <div className="absolute bottom-0 left-0 right-0 p-5 text-white">
+              <div className="flex flex-wrap gap-1 mb-2">
+                <ArticleLabels article={article} />
+              </div>
               <h3 className="font-black text-xl sm:text-2xl leading-tight mb-2 drop-shadow-md">
                 {article.title}
               </h3>
@@ -342,6 +391,9 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
             >
               {article.author}
             </span>
+          </div>
+          <div className="flex flex-wrap gap-1 mb-2">
+            <ArticleLabels article={article} />
           </div>
           {article.personName && (
             <span className="text-[10px] font-black text-rose-500 uppercase tracking-wider mb-1 block">
