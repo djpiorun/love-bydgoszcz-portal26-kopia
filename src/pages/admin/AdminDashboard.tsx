@@ -1,6 +1,6 @@
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { FileText, Image as ImageIcon, Calendar, Users, TrendingUp, MessageSquare, BookOpen } from "lucide-react";
+import { FileText, Image as ImageIcon, Calendar, Users, TrendingUp, MessageSquare, Heart, Zap, Megaphone } from "lucide-react";
 import { Link } from "react-router";
 
 export default function AdminDashboard() {
@@ -15,7 +15,13 @@ export default function AdminDashboard() {
     { label: "Relacje", value: stories?.length || 0, icon: ImageIcon, color: "bg-pink-500", link: "/panel/stories" },
     { label: "Wydarzenia", value: events?.length || 0, icon: Calendar, color: "bg-orange-500", link: "/panel/wydarzenia" },
     { label: "Komentarze", value: comments?.length || 0, icon: MessageSquare, color: "bg-green-500", link: "/panel/komentarze" },
-    { label: "Nekrologi", value: obituaries?.length || 0, icon: BookOpen, color: "bg-purple-500", link: "/panel/nekrologi" },
+    { label: "Nekrologi", value: obituaries?.length || 0, icon: Heart, color: "bg-rose-500", link: "/panel/nekrologi" },
+  ];
+
+  const quickLinks = [
+    { label: "Aktualizacje", icon: Zap, color: "text-yellow-600 bg-yellow-50 border-yellow-200", link: "/panel/aktualizacje" },
+    { label: "Użytkownicy", icon: Users, color: "text-indigo-600 bg-indigo-50 border-indigo-200", link: "/panel/uzytkownicy" },
+    { label: "Reklama", icon: Megaphone, color: "text-purple-600 bg-purple-50 border-purple-200", link: "/panel/reklama" },
   ];
 
   return (
@@ -25,16 +31,27 @@ export default function AdminDashboard() {
         <p className="text-slate-500 mt-1">Witaj w panelu zarządzania portalem Love Bydgoszcz.</p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 md:gap-6 mb-8">
+      {/* Main stats */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-5 mb-6">
         {stats.map((stat, i) => (
-          <Link key={i} to={stat.link} className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition-all hover:-translate-y-1 flex items-center gap-4 group">
-            <div className={`w-14 h-14 rounded-2xl ${stat.color} text-white flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform shadow-inner`}>
-              <stat.icon className="w-7 h-7" />
+          <Link key={i} to={stat.link} className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all hover:-translate-y-1 flex flex-col gap-3 group">
+            <div className={`w-10 h-10 rounded-xl ${stat.color} text-white flex items-center justify-center group-hover:scale-110 transition-transform shadow-inner`}>
+              <stat.icon className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-sm font-semibold text-slate-500">{stat.label}</p>
               <p className="text-2xl font-black text-slate-900">{stat.value}</p>
+              <p className="text-xs font-semibold text-slate-500">{stat.label}</p>
             </div>
+          </Link>
+        ))}
+      </div>
+
+      {/* Quick links */}
+      <div className="flex flex-wrap gap-3 mb-8">
+        {quickLinks.map((ql, i) => (
+          <Link key={i} to={ql.link} className={`flex items-center gap-2 px-4 py-2 rounded-xl border text-sm font-semibold transition-all hover:shadow-sm hover:-translate-y-0.5 ${ql.color}`}>
+            <ql.icon className="w-4 h-4" />
+            {ql.label}
           </Link>
         ))}
       </div>

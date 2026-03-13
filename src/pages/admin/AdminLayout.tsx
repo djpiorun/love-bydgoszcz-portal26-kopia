@@ -1,9 +1,18 @@
 import { Outlet, Link, useLocation, Navigate } from "react-router";
-import { LayoutDashboard, FileText, Image as ImageIcon, Calendar, Settings, Users, MessageSquare, LogOut, Menu, X, Megaphone, BookOpen, Zap, ChevronLeft, ChevronRight } from "lucide-react";
+import { 
+  LayoutDashboard, FileText, Image as ImageIcon, Calendar, Settings, 
+  Users, MessageSquare, LogOut, Menu, X, Megaphone, BookOpen, Zap, 
+  ChevronLeft, ChevronRight, Newspaper, Heart
+} from "lucide-react";
 import { useQuery } from "convex/react";
 import { useAuthActions } from "@convex-dev/auth/react";
 import { api } from "@/convex/_generated/api";
 import { useState } from "react";
+
+interface NavGroup {
+  label: string;
+  items: { path: string; icon: React.ElementType; label: string; exact?: boolean }[];
+}
 
 export default function AdminLayout() {
   const location = useLocation();
@@ -11,18 +20,43 @@ export default function AdminLayout() {
   const { signOut } = useAuthActions();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
-  
-  const navItems = [
-    { path: "/panel", icon: LayoutDashboard, label: "Pulpit", exact: true },
-    { path: "/panel/artykuly", icon: FileText, label: "Artykuły", exact: false },
-    { path: "/panel/aktualizacje", icon: Zap, label: "Aktualizacje", exact: false },
-    { path: "/panel/stories", icon: ImageIcon, label: "Relacje", exact: false },
-    { path: "/panel/wydarzenia", icon: Calendar, label: "Wydarzenia", exact: false },
-    { path: "/panel/komentarze", icon: MessageSquare, label: "Komentarze", exact: false },
-    { path: "/panel/uzytkownicy", icon: Users, label: "Użytkownicy", exact: false },
-    { path: "/panel/reklama", icon: Megaphone, label: "Reklama", exact: false },
-    { path: "/panel/nekrologi", icon: BookOpen, label: "Nekrologi", exact: false },
-    { path: "/panel/ustawienia", icon: Settings, label: "Ustawienia", exact: false },
+
+  const navGroups: NavGroup[] = [
+    {
+      label: "Główne",
+      items: [
+        { path: "/panel", icon: LayoutDashboard, label: "Pulpit", exact: true },
+      ]
+    },
+    {
+      label: "Treści",
+      items: [
+        { path: "/panel/artykuly", icon: FileText, label: "Artykuły" },
+        { path: "/panel/aktualizacje", icon: Zap, label: "Aktualizacje" },
+        { path: "/panel/stories", icon: ImageIcon, label: "Relacje" },
+        { path: "/panel/wydarzenia", icon: Calendar, label: "Wydarzenia" },
+        { path: "/panel/nekrologi", icon: Heart, label: "Nekrologi" },
+      ]
+    },
+    {
+      label: "Społeczność",
+      items: [
+        { path: "/panel/komentarze", icon: MessageSquare, label: "Komentarze" },
+        { path: "/panel/uzytkownicy", icon: Users, label: "Użytkownicy" },
+      ]
+    },
+    {
+      label: "Monetyzacja",
+      items: [
+        { path: "/panel/reklama", icon: Megaphone, label: "Reklama" },
+      ]
+    },
+    {
+      label: "System",
+      items: [
+        { path: "/panel/ustawienia", icon: Settings, label: "Ustawienia" },
+      ]
+    }
   ];
 
   if (currentUser === undefined) {
@@ -42,8 +76,11 @@ export default function AdminLayout() {
     window.location.href = "/";
   };
 
-  const sidebarWidth = isCollapsed ? "w-16" : "w-56";
-  const mainMargin = isCollapsed ? "lg:ml-16" : "lg:ml-56";
+  const sidebarWidth = isCollapsed ? "w-16" : "w-60";
+  const mainMargin = isCollapsed ? "lg:ml-16" : "lg:ml-60";
+
+  const isActive = (path: string, exact?: boolean) =>
+    exact ? location.pathname === path : location.pathname.startsWith(path);
 
   return (
     <div className="min-h-screen bg-slate-50 flex">
@@ -73,7 +110,7 @@ export default function AdminLayout() {
               <div className="w-7 h-7 bg-primary rounded-md flex items-center justify-center flex-shrink-0">
                 <span className="text-white text-xs font-bold">LB</span>
               </div>
-              <span className="truncate">Admin</span>
+              <span className="truncate">Panel Admina</span>
             </Link>
           )}
           {isCollapsed && (
@@ -81,7 +118,6 @@ export default function AdminLayout() {
               <span className="text-white text-xs font-bold">LB</span>
             </Link>
           )}
-          {/* Collapse toggle — desktop only */}
           <button
             onClick={() => setIsCollapsed(c => !c)}
             className="hidden lg:flex items-center justify-center w-6 h-6 rounded-md hover:bg-slate-700 text-slate-400 hover:text-white transition-colors flex-shrink-0"
@@ -92,7 +128,7 @@ export default function AdminLayout() {
         </div>
 
         {/* Admin profile */}
-        {!isCollapsed && (
+        {!isCollapsed ? (
           <div className="px-3 py-3 border-b border-slate-800">
             <div className="flex items-center gap-2.5">
               {currentUser.image ? (
@@ -108,9 +144,7 @@ export default function AdminLayout() {
               </div>
             </div>
           </div>
-        )}
-
-        {isCollapsed && (
+        ) : (
           <div className="flex justify-center py-2 border-b border-slate-800">
             {currentUser.image ? (
               <img src={currentUser.image} alt="" className="w-7 h-7 rounded-full object-cover border-2 border-slate-700" />
@@ -122,29 +156,35 @@ export default function AdminLayout() {
           </div>
         )}
 
-        <nav className="flex-1 py-3 px-2 space-y-0.5 overflow-y-auto">
-          {navItems.map((item) => {
-            const isActive = item.exact 
-              ? location.pathname === item.path 
-              : location.pathname.startsWith(item.path);
-              
-            return (
-              <Link
-                key={item.path}
-                to={item.path}
-                onClick={() => setIsMobileMenuOpen(false)}
-                title={isCollapsed ? item.label : undefined}
-                className={`flex items-center gap-2.5 px-2.5 py-2 rounded-lg transition-all duration-150 ${isCollapsed ? "justify-center" : ""} ${
-                  isActive 
-                    ? "bg-primary text-white font-semibold shadow-md shadow-primary/20" 
-                    : "hover:bg-slate-800 hover:text-white text-slate-400"
-                }`}
-              >
-                <item.icon className={`w-4 h-4 flex-shrink-0 ${isActive ? "text-white" : "text-slate-400"}`} />
-                {!isCollapsed && <span className="text-sm truncate">{item.label}</span>}
-              </Link>
-            );
-          })}
+        <nav className="flex-1 py-3 px-2 overflow-y-auto space-y-4">
+          {navGroups.map((group) => (
+            <div key={group.label}>
+              {!isCollapsed && (
+                <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 px-2.5 mb-1">{group.label}</p>
+              )}
+              <div className="space-y-0.5">
+                {group.items.map((item) => {
+                  const active = isActive(item.path, item.exact);
+                  return (
+                    <Link
+                      key={item.path}
+                      to={item.path}
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      title={isCollapsed ? item.label : undefined}
+                      className={`flex items-center gap-2.5 px-2.5 py-2 rounded-lg transition-all duration-150 ${isCollapsed ? "justify-center" : ""} ${
+                        active 
+                          ? "bg-primary text-white font-semibold shadow-md shadow-primary/20" 
+                          : "hover:bg-slate-800 hover:text-white text-slate-400"
+                      }`}
+                    >
+                      <item.icon className={`w-4 h-4 flex-shrink-0 ${active ? "text-white" : "text-slate-400"}`} />
+                      {!isCollapsed && <span className="text-sm truncate">{item.label}</span>}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </nav>
 
         <div className={`p-2 border-t border-slate-800 space-y-0.5 ${isCollapsed ? "flex flex-col items-center" : ""}`}>
@@ -153,7 +193,7 @@ export default function AdminLayout() {
             title={isCollapsed ? "Wróć do portalu" : undefined}
             className={`flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-slate-800 hover:text-white transition-colors text-slate-400 ${isCollapsed ? "justify-center w-full" : ""}`}
           >
-            <LogOut className="w-4 h-4 flex-shrink-0" />
+            <Newspaper className="w-4 h-4 flex-shrink-0" />
             {!isCollapsed && <span className="text-sm">Wróć do portalu</span>}
           </Link>
           <button
@@ -161,7 +201,7 @@ export default function AdminLayout() {
             title={isCollapsed ? "Wyloguj się" : undefined}
             className={`flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-red-900/40 hover:text-red-400 transition-colors text-slate-500 ${isCollapsed ? "justify-center w-full" : "w-full text-left"}`}
           >
-            <LogOut className="w-4 h-4 rotate-180 flex-shrink-0" />
+            <LogOut className="w-4 h-4 flex-shrink-0" />
             {!isCollapsed && <span className="text-sm">Wyloguj się</span>}
           </button>
         </div>
