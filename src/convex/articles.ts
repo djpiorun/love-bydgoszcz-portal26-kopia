@@ -48,33 +48,38 @@ export const list = query({
 export const getFeatured = query({
   args: {},
   handler: async (ctx) => {
-    return await ctx.db
+    const articles = await ctx.db
       .query("articles")
       .withIndex("by_featured", (q) => q.eq("featured", true))
       .order("desc")
-      .take(5);
+      .take(20);
+    return articles.filter(a => a.status !== "draft").slice(0, 5);
   },
 });
 
 export const getLatest = query({
   args: { limit: v.optional(v.number()) },
   handler: async (ctx, args) => {
-    return await ctx.db
+    const limit = args.limit ?? 6;
+    const articles = await ctx.db
       .query("articles")
       .withIndex("by_publishedAt")
       .order("desc")
-      .take(args.limit ?? 6);
+      .take(limit * 3);
+    return articles.filter(a => a.status !== "draft").slice(0, limit);
   },
 });
 
 export const getPatronages = query({
   args: { limit: v.optional(v.number()) },
   handler: async (ctx, args) => {
-    return await ctx.db
+    const limit = args.limit ?? 5;
+    const articles = await ctx.db
       .query("articles")
       .withIndex("by_isPatronage", (q) => q.eq("isPatronage", true))
       .order("desc")
-      .take(args.limit ?? 5);
+      .take(limit * 3);
+    return articles.filter(a => a.status !== "draft").slice(0, limit);
   },
 });
 
@@ -98,7 +103,7 @@ export const getReels = query({
         .order("desc")
         .take(args.limit ?? 50);
     }
-    return articles.filter(a => !a.hideInReels);
+    return articles.filter(a => !a.hideInReels && a.status !== "draft");
   },
 });
 
@@ -109,17 +114,19 @@ export const listPaginated = query({
   },
   handler: async (ctx, args) => {
     if (args.category) {
-      return await ctx.db
+      const result = await ctx.db
         .query("articles")
         .withIndex("by_category", (q) => q.eq("category", args.category!))
         .order("desc")
         .paginate(args.paginationOpts);
+      return { ...result, page: result.page.filter(a => a.status !== "draft") };
     }
-    return await ctx.db
+    const result = await ctx.db
       .query("articles")
       .withIndex("by_publishedAt")
       .order("desc")
       .paginate(args.paginationOpts);
+    return { ...result, page: result.page.filter(a => a.status !== "draft") };
   },
 });
 
@@ -405,6 +412,40 @@ export const removeUpdate = mutation({
     const user = await ctx.db.get(userId);
     if (!user || (user.role !== "admin" && user.role !== "member")) throw new Error("Unauthorized");
     await ctx.db.delete(args.id);
+  },
+});
+
+export const backfillSlugs = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Unauthorized");
+    const user = await ctx.db.get(userId);
+    if (!user || user.role !== "admin") throw new Error("Unauthorized");
+
+    const articles = await ctx.db.query("articles").take(1000);
+    let count = 0;
+    for (const article of articles) {
+      if (!article.slug) {
+        let slug = article.title
+          .toLowerCase()
+          .replace(/[ąćęłńóśźż]/g, (c: string) => ({ ą: "a", ć: "c", ę: "e", ł: "l", ń: "n", ó: "o", ś: "s", ź: "z", ż: "z" }[c] ?? c))
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "")
+          .slice(0, 80);
+        let counter = 2;
+        let candidateSlug = slug;
+        while (true) {
+          const existing = await ctx.db.query("articles").withIndex("by_slug", (q) => q.eq("slug", candidateSlug)).first();
+          if (!existing || existing._id === article._id) { slug = candidateSlug; break; }
+          candidateSlug = `${slug}-${counter}`;
+          counter++;
+        }
+        await ctx.db.patch(article._id, { slug });
+        count++;
+      }
+    }
+    return { updated: count };
   },
 });
 
