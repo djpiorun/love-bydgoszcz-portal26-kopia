@@ -22,7 +22,7 @@ export default function NotFound() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#0a0a0f] text-white overflow-hidden relative flex flex-col items-center justify-center px-4">
+    <div className="min-h-screen bg-[#0a0a0f] text-white overflow-hidden relative flex flex-col items-center justify-center px-4 pt-16">
       {/* Animated background pattern */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         {/* Grid pattern */}
