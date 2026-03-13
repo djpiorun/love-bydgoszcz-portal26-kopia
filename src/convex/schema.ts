@@ -127,6 +127,15 @@ const schema = defineSchema(
       seoDescription: v.optional(v.string()),
       allowComments: v.optional(v.boolean()),
       showUpdates: v.optional(v.boolean()),
+      graphicsLayout: v.optional(v.string()),
+      categoryLayout: v.optional(v.string()),
+      articleElements: v.optional(v.array(v.object({
+        id: v.string(),
+        label: v.string(),
+        icon: v.string(),
+        enabled: v.boolean(),
+        locked: v.boolean(),
+      }))),
     })
       .index("by_category", ["category"])
       .index("by_featured", ["featured"])

@@ -221,6 +221,15 @@ export const create = mutation({
     footerInfo: v.optional(v.string()),
     sourceFromContact: v.optional(v.string()),
     skipHomepage: v.optional(v.boolean()),
+    graphicsLayout: v.optional(v.string()),
+    categoryLayout: v.optional(v.string()),
+    articleElements: v.optional(v.array(v.object({
+      id: v.string(),
+      label: v.string(),
+      icon: v.string(),
+      enabled: v.boolean(),
+      locked: v.boolean(),
+    }))),
   },
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
@@ -327,6 +336,15 @@ export const update = mutation({
     footerInfo: v.optional(v.string()),
     sourceFromContact: v.optional(v.string()),
     skipHomepage: v.optional(v.boolean()),
+    graphicsLayout: v.optional(v.string()),
+    categoryLayout: v.optional(v.string()),
+    articleElements: v.optional(v.array(v.object({
+      id: v.string(),
+      label: v.string(),
+      icon: v.string(),
+      enabled: v.boolean(),
+      locked: v.boolean(),
+    }))),
   },
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
