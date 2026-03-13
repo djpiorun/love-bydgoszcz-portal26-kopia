@@ -206,6 +206,17 @@ const schema = defineSchema(
       twitterUrl: v.string(),
     }),
 
+    category_settings: defineTable({
+      key: v.string(),
+      label: v.string(),
+      description: v.optional(v.string()),
+      color: v.optional(v.string()),
+      icon: v.optional(v.string()),
+      order: v.number(),
+      isActive: v.boolean(),
+      isDefault: v.optional(v.boolean()),
+    }).index("by_key", ["key"]).index("by_order", ["order"]),
+
     gtfs_routes: defineTable({
       route_id: v.string(),
       route_short_name: v.string(),

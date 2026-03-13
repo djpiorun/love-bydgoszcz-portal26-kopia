@@ -29,3 +29,72 @@ export const save = mutation({
     }
   },
 });
+
+export const getCategories = query({
+  args: {},
+  handler: async (ctx) => {
+    const categories = await ctx.db.query("category_settings").withIndex("by_order").collect();
+    if (categories.length === 0) {
+      // Return defaults if none exist
+      return [
+        { key: "miasto", label: "Miasto", color: "#3b82f6", order: 1, isActive: true, isDefault: true },
+        { key: "rozrywka", label: "Rozrywka", color: "#8b5cf6", order: 2, isActive: true, isDefault: true },
+        { key: "kultura", label: "Kultura", color: "#ec4899", order: 3, isActive: true, isDefault: true },
+        { key: "biznes", label: "Biznes", color: "#f59e0b", order: 4, isActive: true, isDefault: true },
+        { key: "gastronomia", label: "Gastronomia", color: "#10b981", order: 5, isActive: true, isDefault: true },
+        { key: "bydgoszczanie", label: "Bydgoszczanie", color: "#f43f5e", order: 6, isActive: true, isDefault: true },
+        { key: "medyczna", label: "Medyczna Bydgoszcz", color: "#14b8a6", order: 7, isActive: true, isDefault: true },
+      ];
+    }
+    return categories;
+  },
+});
+
+export const saveCategory = mutation({
+  args: {
+    id: v.optional(v.id("category_settings")),
+    key: v.string(),
+    label: v.string(),
+    description: v.optional(v.string()),
+    color: v.optional(v.string()),
+    icon: v.optional(v.string()),
+    order: v.number(),
+    isActive: v.boolean(),
+    isDefault: v.optional(v.boolean()),
+  },
+  handler: async (ctx, args) => {
+    const { id, ...data } = args;
+    if (id) {
+      await ctx.db.patch(id, data);
+    } else {
+      await ctx.db.insert("category_settings", data);
+    }
+  },
+});
+
+export const deleteCategory = mutation({
+  args: { id: v.id("category_settings") },
+  handler: async (ctx, args) => {
+    await ctx.db.delete(args.id);
+  },
+});
+
+export const seedDefaultCategories = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const existing = await ctx.db.query("category_settings").take(1);
+    if (existing.length > 0) return;
+    const defaults = [
+      { key: "miasto", label: "Miasto", color: "#3b82f6", order: 1, isActive: true, isDefault: true },
+      { key: "rozrywka", label: "Rozrywka", color: "#8b5cf6", order: 2, isActive: true, isDefault: true },
+      { key: "kultura", label: "Kultura", color: "#ec4899", order: 3, isActive: true, isDefault: true },
+      { key: "biznes", label: "Biznes", color: "#f59e0b", order: 4, isActive: true, isDefault: true },
+      { key: "gastronomia", label: "Gastronomia", color: "#10b981", order: 5, isActive: true, isDefault: true },
+      { key: "bydgoszczanie", label: "Bydgoszczanie", color: "#f43f5e", order: 6, isActive: true, isDefault: true },
+      { key: "medyczna", label: "Medyczna Bydgoszcz", color: "#14b8a6", order: 7, isActive: true, isDefault: true },
+    ];
+    for (const cat of defaults) {
+      await ctx.db.insert("category_settings", cat);
+    }
+  },
+});
