@@ -230,9 +230,15 @@ export const create = mutation({
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/^-+|-+$/g, "")
         .slice(0, 80);
-      // Ensure uniqueness
-      const existing = await ctx.db.query("articles").withIndex("by_slug", (q) => q.eq("slug", slug!)).unique();
-      if (existing) slug = `${slug}-${Date.now()}`;
+      // Ensure uniqueness with counter
+      let counter = 2;
+      let candidateSlug = slug!;
+      while (true) {
+        const existing = await ctx.db.query("articles").withIndex("by_slug", (q) => q.eq("slug", candidateSlug)).unique();
+        if (!existing) { slug = candidateSlug; break; }
+        candidateSlug = `${slug}-${counter}`;
+        counter++;
+      }
     }
 
     const articleId = await ctx.db.insert("articles", { ...args, slug });

@@ -131,6 +131,23 @@ export default function ArticleList({
                     </td>
                     <td className="p-4">
                       <div className="flex flex-col gap-1">
+                        {article.status === "draft" ? (
+                          <span className="inline-flex items-center px-2 py-1 rounded-md text-[10px] font-bold bg-gray-100 text-gray-600 border border-gray-200 w-fit">
+                            SZKIC
+                          </span>
+                        ) : article.status === "archived" ? (
+                          <span className="inline-flex items-center px-2 py-1 rounded-md text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200 w-fit">
+                            ARCHIWUM
+                          </span>
+                        ) : article.status === "scheduled" ? (
+                          <span className="inline-flex items-center px-2 py-1 rounded-md text-[10px] font-bold bg-orange-100 text-orange-700 border border-orange-200 w-fit">
+                            ZAPLANOWANY
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center px-2 py-1 rounded-md text-[10px] font-bold bg-green-100 text-green-700 border border-green-200 w-fit">
+                            OPUBLIKOWANY
+                          </span>
+                        )}
                         {article.featured && (
                           <span className="inline-flex items-center px-2 py-1 rounded-md text-[10px] font-bold bg-blue-100 text-blue-800 border border-blue-200 w-fit">
                             WYRÓŻNIONY
