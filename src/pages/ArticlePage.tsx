@@ -238,13 +238,429 @@ function AuthorArticleBanner({ author }: { author: string }) {
   );
 }
 
+// ─── Graphics Layout: renders image in different positions ───────────────────
+function ArticleImage({
+  imageUrl,
+  title,
+  graphicsLayout,
+}: {
+  imageUrl: string;
+  title: string;
+  graphicsLayout?: string;
+}) {
+  if (graphicsLayout === "none") return null;
+
+  if (graphicsLayout === "background") {
+    return (
+      <div
+        className="w-full h-[400px] sm:h-[500px] rounded-[2rem] overflow-hidden mb-12 shadow-2xl relative"
+        style={{
+          backgroundImage: `url(${imageUrl})`,
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+        }}
+      >
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent rounded-[2rem]" />
+      </div>
+    );
+  }
+
+  if (graphicsLayout === "left" || graphicsLayout === "right") {
+    return null; // handled inline in content area
+  }
+
+  // default: "top" or undefined
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.95 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.6, delay: 0.2 }}
+      className="w-full h-[400px] sm:h-[500px] rounded-[2rem] overflow-hidden mb-12 shadow-2xl"
+    >
+      <img src={imageUrl} alt={title} className="w-full h-full object-cover" />
+    </motion.div>
+  );
+}
+
+// ─── Content area with optional side image ───────────────────────────────────
+function ArticleContentArea({
+  article,
+  graphicsLayout,
+}: {
+  article: any;
+  graphicsLayout?: string;
+}) {
+  const hasSideImage = article.imageUrl && (graphicsLayout === "left" || graphicsLayout === "right");
+
+  const contentBlock = (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, delay: 0.4 }}
+      className="prose prose-lg dark:prose-invert max-w-none"
+    >
+      <p className="text-xl sm:text-2xl font-medium text-muted-foreground leading-relaxed mb-8">
+        {article.excerpt}
+      </p>
+      <div
+        className="text-foreground leading-relaxed article-content"
+        dangerouslySetInnerHTML={{ __html: article.content }}
+      />
+    </motion.div>
+  );
+
+  if (!hasSideImage) return contentBlock;
+
+  return (
+    <div className={`flex gap-8 items-start mb-8 ${graphicsLayout === "right" ? "flex-row-reverse" : "flex-row"}`}>
+      <div className="w-64 flex-shrink-0 rounded-2xl overflow-hidden shadow-xl">
+        <img src={article.imageUrl} alt={article.title} className="w-full h-auto object-cover" />
+      </div>
+      <div className="flex-1 min-w-0">{contentBlock}</div>
+    </div>
+  );
+}
+
+// ─── Category layout wrapper ──────────────────────────────────────────────────
+function CategoryLayoutWrapper({
+  category,
+  categoryLayout,
+  children,
+}: {
+  category: string;
+  categoryLayout?: string;
+  children: React.ReactNode;
+}) {
+  if (categoryLayout === "highlight") {
+    const colorMap: Record<string, string> = {
+      miasto: "border-blue-500/30 bg-blue-50/30 dark:bg-blue-500/5",
+      rozrywka: "border-purple-500/30 bg-purple-50/30 dark:bg-purple-500/5",
+      kultura: "border-amber-500/30 bg-amber-50/30 dark:bg-amber-500/5",
+      biznes: "border-emerald-500/30 bg-emerald-50/30 dark:bg-emerald-500/5",
+      gastronomia: "border-orange-500/30 bg-orange-50/30 dark:bg-orange-500/5",
+      bydgoszczanie: "border-rose-500/30 bg-rose-50/30 dark:bg-rose-500/5",
+      medyczna: "border-teal-500/30 bg-teal-50/30 dark:bg-teal-500/5",
+    };
+    return (
+      <div className={`rounded-3xl border-2 p-6 sm:p-8 ${colorMap[category] ?? "border-border bg-muted/20"}`}>
+        {children}
+      </div>
+    );
+  }
+
+  if (categoryLayout === "minimal") {
+    return <div className="max-w-2xl mx-auto">{children}</div>;
+  }
+
+  if (categoryLayout === "magazine") {
+    return (
+      <div className="relative">
+        <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-primary via-primary/50 to-transparent rounded-full" />
+        <div className="pl-6">{children}</div>
+      </div>
+    );
+  }
+
+  // default
+  return <>{children}</>;
+}
+
+// ─── Element renderer ─────────────────────────────────────────────────────────
+function renderElement(
+  id: string,
+  article: any,
+  updates: any[] | undefined,
+  commentCount: number | undefined,
+  updatesOpen: boolean,
+  setUpdatesOpen: (v: boolean) => void,
+  hasSource: boolean,
+  hasPartner: boolean,
+  hasFooter: boolean,
+  graphicsLayout?: string,
+) {
+  switch (id) {
+    case "image":
+      return article.imageUrl ? (
+        <ArticleImage
+          key="image"
+          imageUrl={article.imageUrl}
+          title={article.title}
+          graphicsLayout={graphicsLayout}
+        />
+      ) : null;
+
+    case "excerpt":
+      return (
+        <motion.p
+          key="excerpt"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.35 }}
+          className="text-xl sm:text-2xl font-medium text-muted-foreground leading-relaxed mb-8"
+        >
+          {article.excerpt}
+        </motion.p>
+      );
+
+    case "content":
+      return (
+        <motion.div
+          key="content"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.4 }}
+          className="prose prose-lg dark:prose-invert max-w-none"
+        >
+          <div
+            className="text-foreground leading-relaxed article-content"
+            dangerouslySetInnerHTML={{ __html: article.content }}
+          />
+        </motion.div>
+      );
+
+    case "author":
+      return (
+        <motion.div
+          key="author"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.4, delay: 0.3 }}
+          className="flex flex-wrap items-center gap-6 mb-10 pb-10 border-b border-border"
+        >
+          <AuthorAvatar name={article.author} />
+          {article.coauthor && (
+            <>
+              <span className="text-muted-foreground text-sm">i</span>
+              <AuthorAvatar name={article.coauthor} />
+            </>
+          )}
+        </motion.div>
+      );
+
+    case "tags":
+      return article.tags && article.tags.length > 0 ? (
+        <motion.div
+          key="tags"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.5, delay: 0.6 }}
+          className="mt-12 pt-8 border-t border-border flex flex-wrap gap-2 items-center"
+        >
+          <Tag className="w-5 h-5 text-muted-foreground mr-2" />
+          {article.tags.map((tag: string) => (
+            <Link
+              key={tag}
+              to={`/szukaj?q=${encodeURIComponent(tag)}`}
+              className="bg-muted hover:bg-primary/10 hover:text-primary text-muted-foreground px-3 py-1 rounded-full text-sm font-medium transition-colors"
+            >
+              #{tag}
+            </Link>
+          ))}
+        </motion.div>
+      ) : null;
+
+    case "comments":
+      return article.allowComments !== false ? (
+        <motion.div
+          key="comments"
+          id="comments"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.7 }}
+          className="mt-12 pt-8 border-t border-border"
+        >
+          <h3 className="flex items-center gap-2 text-xl font-black text-foreground mb-6">
+            <MessageSquare className="w-5 h-5 text-primary" />
+            Komentarze
+            {commentCount !== undefined && commentCount > 0 && (
+              <span className="text-sm font-bold bg-primary/10 text-primary px-2.5 py-0.5 rounded-full">{commentCount}</span>
+            )}
+          </h3>
+          <Comments targetId={article._id} targetType="article" />
+        </motion.div>
+      ) : null;
+
+    case "updates":
+      return article.showUpdates && updates && updates.length > 0 ? (
+        <motion.div
+          key="updates"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.5 }}
+          className="mt-10 rounded-3xl border border-border overflow-hidden"
+        >
+          <button
+            onClick={() => setUpdatesOpen(!updatesOpen)}
+            className="w-full flex items-center justify-between p-5 bg-muted/40 hover:bg-muted/60 transition-colors"
+          >
+            <div className="flex items-center gap-2 font-bold text-foreground">
+              <RefreshCw className="w-4 h-4 text-primary" />
+              Aktualizacje artykułu
+              <span className="text-xs bg-primary text-primary-foreground px-2 py-0.5 rounded-full font-bold">{updates.length}</span>
+            </div>
+            {updatesOpen ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
+          </button>
+          {updatesOpen && (
+            <div className="divide-y divide-border">
+              {updates.map((upd: any) => (
+                <div key={upd._id} className="p-5">
+                  <div className="flex items-start justify-between gap-4 mb-2">
+                    <h4 className="font-bold text-foreground">{upd.title}</h4>
+                    <span className="text-xs text-muted-foreground whitespace-nowrap flex-shrink-0">{formatDateTime(upd.publishedAt)}</span>
+                  </div>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{upd.content}</p>
+                  <p className="text-xs text-muted-foreground mt-2">— {upd.author}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </motion.div>
+      ) : null;
+
+    case "source":
+      return hasSource ? (
+        <motion.div
+          key="source"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.45 }}
+          className="mt-10 p-5 rounded-2xl border border-border bg-muted/30 flex flex-wrap items-start gap-4"
+        >
+          <div className="flex-shrink-0 w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center">
+            <Link2 className="w-4 h-4 text-primary" />
+          </div>
+          <div className="flex-1 min-w-0 space-y-1">
+            <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Źródło</p>
+            {article.sourceName && <p className="font-semibold text-foreground">{article.sourceName}</p>}
+            {article.sourceUrl && (
+              <a href={article.sourceUrl} target="_blank" rel="noreferrer"
+                className="inline-flex items-center gap-1 text-sm text-primary hover:underline break-all">
+                {article.sourceUrl} <ExternalLink className="w-3 h-3 flex-shrink-0" />
+              </a>
+            )}
+          </div>
+        </motion.div>
+      ) : null;
+
+    case "expert_quote":
+      return article.category === "medyczna" && article.expertQuote ? (
+        <motion.div
+          key="expert_quote"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.47 }}
+          className="mt-6 p-6 sm:p-8 rounded-3xl border border-teal-200/50 bg-teal-50/60 dark:bg-teal-500/10"
+        >
+          <h3 className="text-xl font-black text-foreground mb-4">Komentarz eksperta</h3>
+          <blockquote className="border-l-4 border-teal-400 pl-4 italic text-foreground/80">
+            "{article.expertQuote}"
+          </blockquote>
+        </motion.div>
+      ) : null;
+
+    case "bibliography":
+      return hasFooter ? (
+        <motion.div
+          key="bibliography"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.65 }}
+          className="mt-10 pt-8 border-t border-border space-y-5"
+        >
+          {article.bibliography && (
+            <div>
+              <h4 className="flex items-center gap-2 text-sm font-bold text-foreground mb-2 uppercase tracking-widest">
+                <BookOpen className="w-4 h-4" /> Bibliografia
+              </h4>
+              <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">{article.bibliography}</p>
+            </div>
+          )}
+          {article.sources && (
+            <div>
+              <h4 className="flex items-center gap-2 text-sm font-bold text-foreground mb-2 uppercase tracking-widest">
+                <FileText className="w-4 h-4" /> Źródła
+              </h4>
+              <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">{article.sources}</p>
+            </div>
+          )}
+          {article.footerInfo && (
+            <div className="p-4 rounded-xl bg-muted/40 border border-border">
+              <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">{article.footerInfo}</p>
+            </div>
+          )}
+        </motion.div>
+      ) : null;
+
+    case "patronage":
+      return article.isPatronage ? (
+        <motion.div
+          key="patronage"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.55 }}
+          className="mt-12 p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-amber-500/10 to-orange-500/10 border border-amber-500/20 relative overflow-hidden"
+        >
+          <div className="absolute top-0 right-0 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl -mr-10 -mt-10 pointer-events-none" />
+          <div className="absolute bottom-0 left-0 w-24 h-24 bg-orange-500/10 rounded-full blur-2xl -ml-10 -mb-10 pointer-events-none" />
+          <div className="relative z-10 flex flex-col sm:flex-row items-center sm:items-start gap-6 text-center sm:text-left">
+            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center shrink-0 shadow-lg shadow-amber-500/30 rotate-3">
+              <Star className="w-8 h-8 text-white fill-current" />
+            </div>
+            <div>
+              <h3 className="text-xl font-black text-foreground mb-2">Patronat Medialny</h3>
+              <p className="text-muted-foreground leading-relaxed">
+                Redakcja Love Bydgoszcz objęła patronat medialny nad wydarzeniem/projektem: <strong className="text-foreground">{article.title}</strong>.
+                Patronat świadczy o weryfikacji partnera oraz jego projektów, gwarantując najwyższą jakość i rzetelność informacji.
+              </p>
+            </div>
+          </div>
+        </motion.div>
+      ) : null;
+
+    case "partner":
+      return hasPartner ? (
+        <motion.div
+          key="partner"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.58 }}
+          className="mt-8 p-5 rounded-2xl border border-border bg-muted/30 flex items-center gap-4"
+        >
+          {article.partnerLogoUrl && (
+            <img src={article.partnerLogoUrl} alt={article.partnerName || "Partner"} className="h-10 object-contain flex-shrink-0" />
+          )}
+          <div className="flex-1 min-w-0">
+            <p className="text-xs text-muted-foreground uppercase tracking-widest font-bold mb-0.5">
+              {article.partnerLabel || "Partner"}
+            </p>
+            {article.partnerName && <p className="font-bold text-foreground">{article.partnerName}</p>}
+          </div>
+          {article.partnerUrl && (
+            <a href={article.partnerUrl} target="_blank" rel="noreferrer"
+              className="flex items-center gap-1 text-sm text-primary hover:underline font-semibold flex-shrink-0">
+              Odwiedź <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          )}
+        </motion.div>
+      ) : null;
+
+    default:
+      return null;
+  }
+}
+
+// Default element order when no articleElements saved
+const DEFAULT_ELEMENT_ORDER = [
+  "image", "author", "excerpt", "content", "source", "expert_quote",
+  "updates", "patronage", "partner", "tags", "bibliography", "comments"
+];
+
 export default function ArticlePage() {
   const params = useParams<{ id?: string, slug?: string }>();
   const id = params.id || params.slug;
   const navigate = useNavigate();
   const [updatesOpen, setUpdatesOpen] = useState(true);
 
-  // Convex IDs are base62 strings, typically ~20 chars. Use normalizeId to detect.
   const isValidId = id ? /^[a-zA-Z0-9]{15,30}$/.test(id) && !id.includes("-") && !id.includes("_") : false;
   const articleById = useQuery(api.articles.get, isValidId && id ? { id: id as Id<"articles"> } : "skip");
   const articleBySlug = useQuery(api.articles.getBySlug, id ? { slug: id } : "skip");
@@ -258,9 +674,7 @@ export default function ArticlePage() {
     article?._id ? { targetId: article._id, targetType: "article" } : "skip"
   );
 
-  if (!id) {
-    return <NotFound />;
-  }
+  if (!id) return <NotFound />;
 
   if (article === undefined) {
     return (
@@ -277,15 +691,22 @@ export default function ArticlePage() {
     );
   }
 
-  if (article === null) {
-    return <NotFound />;
-  }
+  if (article === null) return <NotFound />;
 
   const articleTypeInfo = article.articleType ? articleTypeLabels[article.articleType] : null;
-  const hasLabels = article.labelUrgent || article.labelImportant || article.labelOurNews || article.labelMustKnow || article.labelAuthorArticle;
-  const hasPartner = article.partnerName || article.partnerLogoUrl;
-  const hasFooter = article.bibliography || article.sources || article.footerInfo;
-  const hasSource = article.sourceName || article.sourceUrl;
+  const hasSource = !!(article.sourceName || article.sourceUrl);
+  const hasPartner = !!(article.partnerName || article.partnerLogoUrl);
+  const hasFooter = !!(article.bibliography || article.sources || article.footerInfo);
+
+  // Resolve layout settings from saved article data
+  const graphicsLayout: string = (article as any).graphicsLayout ?? "top";
+  const categoryLayout: string = (article as any).categoryLayout ?? "default";
+
+  // Build ordered, filtered element list from saved articleElements
+  const savedElements: Array<{ id: string; enabled: boolean }> | undefined = (article as any).articleElements;
+  const elementOrder: string[] = savedElements
+    ? savedElements.filter((e) => e.enabled).map((e) => e.id)
+    : DEFAULT_ELEMENT_ORDER;
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -296,7 +717,6 @@ export default function ArticlePage() {
       />
       <Navbar />
 
-      {/* Patronage Top Banner */}
       {article.isPatronage && (
         <div className="w-full bg-gradient-to-r from-amber-500 to-orange-500 text-white py-2 mt-16 z-40 relative shadow-md">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-center gap-2 text-xs sm:text-sm font-black uppercase tracking-widest">
@@ -339,7 +759,6 @@ export default function ArticlePage() {
                   {articleTypeInfo.label}
                 </span>
               )}
-              {/* Small label badges */}
               {article.labelUrgent && (
                 <span className="inline-flex items-center gap-1 text-xs font-black px-2.5 py-1 rounded-full bg-red-600 text-white uppercase tracking-wide">
                   <Zap className="w-3 h-3 fill-white" /> Pilne
@@ -383,254 +802,28 @@ export default function ArticlePage() {
               )}
               {article.title}
             </h1>
-
-            <div className="flex flex-wrap items-center gap-6 mb-10 pb-10 border-b border-border">
-              <AuthorAvatar name={article.author} />
-              {article.coauthor && (
-                <>
-                  <span className="text-muted-foreground text-sm">i</span>
-                  <AuthorAvatar name={article.coauthor} />
-                </>
-              )}
-            </div>
           </motion.div>
 
-          {article.imageUrl && (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="w-full h-[400px] sm:h-[500px] rounded-[2rem] overflow-hidden mb-12 shadow-2xl"
-            >
-              <img src={article.imageUrl} alt={article.title} className="w-full h-full object-cover" />
-            </motion.div>
-          )}
+          {/* === DYNAMIC ELEMENT RENDERING === */}
+          <CategoryLayoutWrapper category={article.category} categoryLayout={categoryLayout}>
+            {elementOrder.map((elementId) =>
+              renderElement(
+                elementId,
+                article,
+                updates,
+                commentCount,
+                updatesOpen,
+                setUpdatesOpen,
+                hasSource,
+                hasPartner,
+                hasFooter,
+                graphicsLayout,
+              )
+            )}
+          </CategoryLayoutWrapper>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.4 }}
-            className="prose prose-lg dark:prose-invert max-w-none"
-          >
-            <p className="text-xl sm:text-2xl font-medium text-muted-foreground leading-relaxed mb-8">
-              {article.excerpt}
-            </p>
-            <div
-              className="text-foreground leading-relaxed article-content"
-              dangerouslySetInnerHTML={{ __html: article.content }}
-            />
-          </motion.div>
-
-          {/* Source block */}
-          {hasSource && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.45 }}
-              className="mt-10 p-5 rounded-2xl border border-border bg-muted/30 flex flex-wrap items-start gap-4"
-            >
-              <div className="flex-shrink-0 w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center">
-                <Link2 className="w-4 h-4 text-primary" />
-              </div>
-              <div className="flex-1 min-w-0 space-y-1">
-                <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Źródło</p>
-                {article.sourceName && (
-                  <p className="font-semibold text-foreground">{article.sourceName}</p>
-                )}
-                {article.sourceUrl && (
-                  <a
-                    href={article.sourceUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-sm text-primary hover:underline break-all"
-                  >
-                    {article.sourceUrl} <ExternalLink className="w-3 h-3 flex-shrink-0" />
-                  </a>
-                )}
-              </div>
-            </motion.div>
-          )}
-
-          {/* Expert quote — medical only */}
-          {article.category === "medyczna" && article.expertQuote && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.47 }}
-              className="mt-6 p-6 sm:p-8 rounded-3xl border border-teal-200/50 bg-teal-50/60 dark:bg-teal-500/10"
-            >
-              <h3 className="text-xl font-black text-foreground mb-4">Komentarz eksperta</h3>
-              <blockquote className="border-l-4 border-teal-400 pl-4 italic text-foreground/80">
-                "{article.expertQuote}"
-              </blockquote>
-            </motion.div>
-          )}
-
-          {/* NASZA WIADOMOŚĆ footer block */}
+          {/* OurNews footer block — always after content if label set */}
           {article.labelOurNews && <OurNewsFooterBlock title={article.title} />}
-
-          {/* Article Updates */}
-          {article.showUpdates && updates && updates.length > 0 && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.5 }}
-              className="mt-10 rounded-3xl border border-border overflow-hidden"
-            >
-              <button
-                onClick={() => setUpdatesOpen(o => !o)}
-                className="w-full flex items-center justify-between p-5 bg-muted/40 hover:bg-muted/60 transition-colors"
-              >
-                <div className="flex items-center gap-2 font-bold text-foreground">
-                  <RefreshCw className="w-4 h-4 text-primary" />
-                  Aktualizacje artykułu
-                  <span className="text-xs bg-primary text-primary-foreground px-2 py-0.5 rounded-full font-bold">{updates.length}</span>
-                </div>
-                {updatesOpen ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
-              </button>
-              {updatesOpen && (
-                <div className="divide-y divide-border">
-                  {updates.map((upd) => (
-                    <div key={upd._id} className="p-5">
-                      <div className="flex items-start justify-between gap-4 mb-2">
-                        <h4 className="font-bold text-foreground">{upd.title}</h4>
-                        <span className="text-xs text-muted-foreground whitespace-nowrap flex-shrink-0">{formatDateTime(upd.publishedAt)}</span>
-                      </div>
-                      <p className="text-sm text-muted-foreground leading-relaxed">{upd.content}</p>
-                      <p className="text-xs text-muted-foreground mt-2">— {upd.author}</p>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </motion.div>
-          )}
-
-          {/* Patronage block */}
-          {article.isPatronage && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.55 }}
-              className="mt-12 p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-amber-500/10 to-orange-500/10 border border-amber-500/20 relative overflow-hidden"
-            >
-              <div className="absolute top-0 right-0 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl -mr-10 -mt-10 pointer-events-none" />
-              <div className="absolute bottom-0 left-0 w-24 h-24 bg-orange-500/10 rounded-full blur-2xl -ml-10 -mb-10 pointer-events-none" />
-              <div className="relative z-10 flex flex-col sm:flex-row items-center sm:items-start gap-6 text-center sm:text-left">
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center shrink-0 shadow-lg shadow-amber-500/30 rotate-3">
-                  <Star className="w-8 h-8 text-white fill-current" />
-                </div>
-                <div>
-                  <h3 className="text-xl font-black text-foreground mb-2">Patronat Medialny</h3>
-                  <p className="text-muted-foreground leading-relaxed">
-                    Redakcja Love Bydgoszcz objęła patronat medialny nad wydarzeniem/projektem: <strong className="text-foreground">{article.title}</strong>.
-                    Patronat świadczy o weryfikacji partnera oraz jego projektów, gwarantując najwyższą jakość i rzetelność informacji.
-                  </p>
-                </div>
-              </div>
-            </motion.div>
-          )}
-
-          {/* Partner / Sponsor block */}
-          {hasPartner && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.58 }}
-              className="mt-8 p-5 rounded-2xl border border-border bg-muted/30 flex items-center gap-4"
-            >
-              {article.partnerLogoUrl && (
-                <img src={article.partnerLogoUrl} alt={article.partnerName || "Partner"} className="h-10 object-contain flex-shrink-0" />
-              )}
-              <div className="flex-1 min-w-0">
-                <p className="text-xs text-muted-foreground uppercase tracking-widest font-bold mb-0.5">
-                  {article.partnerLabel || "Partner"}
-                </p>
-                {article.partnerName && (
-                  <p className="font-bold text-foreground">{article.partnerName}</p>
-                )}
-              </div>
-              {article.partnerUrl && (
-                <a href={article.partnerUrl} target="_blank" rel="noreferrer"
-                  className="flex items-center gap-1 text-sm text-primary hover:underline font-semibold flex-shrink-0"
-                >
-                  Odwiedź <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-              )}
-            </motion.div>
-          )}
-
-          {/* Tags */}
-          {article.tags && article.tags.length > 0 && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.5, delay: 0.6 }}
-              className="mt-12 pt-8 border-t border-border flex flex-wrap gap-2 items-center"
-            >
-              <Tag className="w-5 h-5 text-muted-foreground mr-2" />
-              {article.tags.map(tag => (
-                <Link
-                  key={tag}
-                  to={`/szukaj?q=${encodeURIComponent(tag)}`}
-                  className="bg-muted hover:bg-primary/10 hover:text-primary text-muted-foreground px-3 py-1 rounded-full text-sm font-medium transition-colors"
-                >
-                  #{tag}
-                </Link>
-              ))}
-            </motion.div>
-          )}
-
-          {/* Bibliography / Sources / Footer Info */}
-          {hasFooter && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.65 }}
-              className="mt-10 pt-8 border-t border-border space-y-5"
-            >
-              {article.bibliography && (
-                <div>
-                  <h4 className="flex items-center gap-2 text-sm font-bold text-foreground mb-2 uppercase tracking-widest">
-                    <BookOpen className="w-4 h-4" /> Bibliografia
-                  </h4>
-                  <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">{article.bibliography}</p>
-                </div>
-              )}
-              {article.sources && (
-                <div>
-                  <h4 className="flex items-center gap-2 text-sm font-bold text-foreground mb-2 uppercase tracking-widest">
-                    <FileText className="w-4 h-4" /> Źródła
-                  </h4>
-                  <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">{article.sources}</p>
-                </div>
-              )}
-              {article.footerInfo && (
-                <div className="p-4 rounded-xl bg-muted/40 border border-border">
-                  <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">{article.footerInfo}</p>
-                </div>
-              )}
-            </motion.div>
-          )}
-
-          {/* Comments */}
-          {article.allowComments !== false && (
-            <motion.div
-              id="comments"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.7 }}
-              className="mt-12 pt-8 border-t border-border"
-            >
-              <h3 className="flex items-center gap-2 text-xl font-black text-foreground mb-6">
-                <MessageSquare className="w-5 h-5 text-primary" />
-                Komentarze
-                {commentCount !== undefined && commentCount > 0 && (
-                  <span className="text-sm font-bold bg-primary/10 text-primary px-2.5 py-0.5 rounded-full">{commentCount}</span>
-                )}
-              </h3>
-              <Comments targetId={article._id} targetType="article" />
-            </motion.div>
-          )}
         </article>
       </main>
 
