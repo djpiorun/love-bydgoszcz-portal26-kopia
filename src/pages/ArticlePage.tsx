@@ -1,4 +1,4 @@
-import { useParams, Link, useNavigate, Navigate } from "react-router";
+import { useParams, Link, useNavigate } from "react-router";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
@@ -6,6 +6,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SEO from "@/components/SEO";
 import Comments from "@/components/Comments";
+import NotFound from "@/pages/NotFound";
 import { motion } from "framer-motion";
 import {
   Calendar, Clock, User, ArrowLeft, Share2, Heart, MessageSquare,
@@ -258,7 +259,7 @@ export default function ArticlePage() {
   );
 
   if (!id) {
-    return <Navigate to="/404" />;
+    return <NotFound />;
   }
 
   if (article === undefined) {
@@ -277,7 +278,7 @@ export default function ArticlePage() {
   }
 
   if (article === null) {
-    return <Navigate to="/404" />;
+    return <NotFound />;
   }
 
   const articleTypeInfo = article.articleType ? articleTypeLabels[article.articleType] : null;

@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { useParams, Navigate } from "react-router";
+import { useParams } from "react-router";
+import NotFound from "@/pages/NotFound";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import Navbar from "@/components/Navbar";
@@ -170,7 +171,7 @@ export default function CategoryPage() {
   const articlesPerPage = 15;
   
   if (!slug || !(slug in categoryConfig)) {
-    return <Navigate to="/404" />;
+    return <NotFound />;
   }
 
   const config = categoryConfig[slug as keyof typeof categoryConfig];
