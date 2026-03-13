@@ -9,7 +9,7 @@ import {
   Settings, Tag, Globe, BookOpen, Plus, Trash2,
   Save, ArrowLeft, Upload, Clock,
   CheckCircle, Archive, Send, Code, User,
-  AlertTriangle, Info, Star, Zap, PenTool, ChevronDown, ChevronUp,
+  AlertTriangle, Info, Star, Zap, PenTool, ShieldCheck, ChevronDown, ChevronUp,
   ChevronLeft, ChevronRight,
   Eye, Users, Underline, AlignLeft, AlignCenter, AlignRight,
   ListOrdered, Strikethrough, Undo, Redo, Type,
@@ -547,6 +547,7 @@ type ArticleType = {
   labelOurNews?: boolean;
   labelMustKnow?: boolean;
   labelAuthorArticle?: boolean;
+  label18Plus?: boolean;
   bibliography?: string;
   sources?: string;
   footerInfo?: string;
@@ -1638,6 +1639,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                     <LabelCard checked={form.labelOurNews ?? false} onChange={v => set("labelOurNews", v)} color="text-blue-600" bgColor="bg-blue-50" label="NASZA WIADOMOŚĆ" description="Materiał własny redakcji" icon={Star} />
                     <LabelCard checked={form.labelMustKnow ?? false} onChange={v => set("labelMustKnow", v)} color="text-purple-600" bgColor="bg-purple-50" label="MUSISZ WIEDZIEĆ" description="Każdy mieszkaniec powinien znać" icon={Zap} />
                     <LabelCard checked={form.labelAuthorArticle ?? false} onChange={v => set("labelAuthorArticle", v)} color="text-teal-600" bgColor="bg-teal-50" label="ARTYKUŁ AUTORA" description="Artykuł konkretnego autora portalu" icon={PenTool} />
+                    <LabelCard checked={form.label18Plus ?? false} onChange={v => set("label18Plus", v)} color="text-rose-700" bgColor="bg-rose-50" label="18+" description="Treść tylko dla dorosłych – bramka wiekowa" icon={ShieldCheck} />
                   </CollapsibleSection>
                 </div>
               )}
