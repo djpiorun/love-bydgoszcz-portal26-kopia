@@ -494,7 +494,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   };
 
   const copySlugUrl = () => {
-    const url = `${window.location.origin}/artykul/${form.slug || article?._id}`;
+    const url = `${window.location.origin}/${form.slug || article?._id}`;
     navigator.clipboard.writeText(url);
     setSlugCopied(true);
     setTimeout(() => setSlugCopied(false), 2000);

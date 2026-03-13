@@ -1,6 +1,15 @@
-import { Search, Filter, Edit, Trash2, Image as ImageIcon, ChevronLeft, ChevronRight } from "lucide-react";
+import { Search, Filter, Edit, Trash2, Image as ImageIcon, ChevronLeft, ChevronRight, Zap, AlertTriangle, ShieldCheck, BookmarkPlus, PenTool } from "lucide-react";
 import { CATEGORIES } from "./ArticleForm";
 import { useState } from "react";
+
+const LABEL_OPTIONS = [
+  { value: "all", label: "Wszystkie etykiety" },
+  { value: "labelUrgent", label: "🔴 PILNE" },
+  { value: "labelImportant", label: "🟡 WAŻNE" },
+  { value: "labelOurNews", label: "🔵 Nasz tekst" },
+  { value: "labelMustKnow", label: "🟣 Musisz wiedzieć" },
+  { value: "labelAuthorArticle", label: "🟢 Artykuł autora" },
+];
 
 export default function ArticleList({
   articles,
@@ -13,10 +22,15 @@ export default function ArticleList({
   handleDelete
 }: any) {
   const [currentPage, setCurrentPage] = useState(1);
+  const [labelFilter, setLabelFilter] = useState("all");
   const itemsPerPage = 10;
-  
-  const totalPages = Math.ceil((filteredArticles?.length || 0) / itemsPerPage);
-  const paginatedArticles = filteredArticles?.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+
+  const labelFiltered = labelFilter === "all"
+    ? filteredArticles
+    : filteredArticles?.filter((a: any) => a[labelFilter] === true);
+
+  const totalPages = Math.ceil((labelFiltered?.length || 0) / itemsPerPage);
+  const paginatedArticles = labelFiltered?.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
   return (
     <>
@@ -35,12 +49,21 @@ export default function ArticleList({
           <Filter className="w-5 h-5 text-muted-foreground" />
           <select
             value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value)}
+            onChange={(e) => { setCategoryFilter(e.target.value); setCurrentPage(1); }}
             className="px-4 py-2 rounded-xl border border-border bg-background focus:ring-2 focus:ring-primary/20 outline-none"
           >
             <option value="all">Wszystkie kategorie</option>
             {CATEGORIES.map(cat => (
               <option key={cat.value} value={cat.value}>{cat.label}</option>
+            ))}
+          </select>
+          <select
+            value={labelFilter}
+            onChange={(e) => { setLabelFilter(e.target.value); setCurrentPage(1); }}
+            className="px-4 py-2 rounded-xl border border-border bg-background focus:ring-2 focus:ring-primary/20 outline-none"
+          >
+            {LABEL_OPTIONS.map(opt => (
+              <option key={opt.value} value={opt.value}>{opt.label}</option>
             ))}
           </select>
         </div>
@@ -55,7 +78,7 @@ export default function ArticleList({
                 <th className="p-4 font-semibold text-sm text-muted-foreground">Kategoria</th>
                 <th className="p-4 font-semibold text-sm text-muted-foreground">Autor</th>
                 <th className="p-4 font-semibold text-sm text-muted-foreground">Data</th>
-                <th className="p-4 font-semibold text-sm text-muted-foreground">Status</th>
+                <th className="p-4 font-semibold text-sm text-muted-foreground">Status / Etykiety</th>
                 <th className="p-4 font-semibold text-sm text-muted-foreground text-right">Akcje</th>
               </tr>
             </thead>
@@ -116,6 +139,31 @@ export default function ArticleList({
                         {article.isPatronage && (
                           <span className="inline-flex items-center px-2 py-1 rounded-md text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200 w-fit">
                             PATRONAT
+                          </span>
+                        )}
+                        {article.labelUrgent && (
+                          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-bold bg-red-100 text-red-800 border border-red-200 w-fit">
+                            <Zap className="w-2.5 h-2.5" /> PILNE
+                          </span>
+                        )}
+                        {article.labelImportant && (
+                          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-bold bg-yellow-100 text-yellow-800 border border-yellow-200 w-fit">
+                            <AlertTriangle className="w-2.5 h-2.5" /> WAŻNE
+                          </span>
+                        )}
+                        {article.labelOurNews && (
+                          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-bold bg-blue-100 text-blue-800 border border-blue-200 w-fit">
+                            <ShieldCheck className="w-2.5 h-2.5" /> NASZ TEKST
+                          </span>
+                        )}
+                        {article.labelMustKnow && (
+                          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-bold bg-violet-100 text-violet-800 border border-violet-200 w-fit">
+                            <BookmarkPlus className="w-2.5 h-2.5" /> MUSISZ WIEDZIEĆ
+                          </span>
+                        )}
+                        {article.labelAuthorArticle && (
+                          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-bold bg-teal-100 text-teal-800 border border-teal-200 w-fit">
+                            <PenTool className="w-2.5 h-2.5" /> ARTYKUŁ AUTORA
                           </span>
                         )}
                       </div>

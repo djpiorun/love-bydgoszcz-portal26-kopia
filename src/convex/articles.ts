@@ -241,7 +241,7 @@ export const create = mutation({
     await ctx.db.insert("updates", {
       title: `Nowa Publikacja: ${args.title}`,
       description: args.excerpt,
-      linkUrl: `/artykul/${articleId}`,
+      linkUrl: `/${slug || articleId}`,
       linkLabel: "Czytaj",
       category: args.category,
       publishedAt: Date.now(),
