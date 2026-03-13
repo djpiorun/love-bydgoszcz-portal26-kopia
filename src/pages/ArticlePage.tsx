@@ -767,6 +767,18 @@ export default function ArticlePage() {
   // Resolve layout settings from saved article data
   const graphicsLayout: string = (article as any).graphicsLayout ?? "top";
   const categoryLayout: string = (article as any).categoryLayout ?? "default";
+  const articleLayout: string = article.layout ?? "standard";
+
+  // Layout-based container classes
+  const layoutContainerClass: Record<string, string> = {
+    standard: "max-w-4xl mx-auto px-4 sm:px-6 lg:px-8",
+    wide: "max-w-6xl mx-auto px-4 sm:px-6 lg:px-8",
+    fullwidth: "max-w-full mx-auto px-4 sm:px-6 lg:px-8",
+    magazine: "max-w-5xl mx-auto px-4 sm:px-6 lg:px-8",
+    minimal: "max-w-2xl mx-auto px-4 sm:px-6",
+    hero: "max-w-5xl mx-auto px-0 sm:px-0",
+  };
+  const articleContainerClass = layoutContainerClass[articleLayout] ?? layoutContainerClass.standard;
 
   // Build ordered, filtered element list from saved articleElements
   const savedElements: Array<{ id: string; enabled: boolean }> | undefined = (article as any).articleElements;
@@ -799,13 +811,24 @@ export default function ArticlePage() {
       )}
 
       <main className={`flex-1 ${article.isPatronage ? 'pt-8' : 'pt-24'} pb-16`}>
-        <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <button
-            onClick={() => navigate(-1)}
-            className="flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground mb-8 transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" /> Wróć
-          </button>
+        <article className={articleLayout === "hero" ? "w-full" : articleContainerClass}>
+          {articleLayout === "hero" ? (
+            <div className={articleContainerClass}>
+              <button
+                onClick={() => navigate(-1)}
+                className="flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground mb-8 transition-colors"
+              >
+                <ArrowLeft className="w-4 h-4" /> Wróć
+              </button>
+            </div>
+          ) : (
+            <button
+              onClick={() => navigate(-1)}
+              className="flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground mb-8 transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4" /> Wróć
+            </button>
+          )}
 
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -876,25 +899,95 @@ export default function ArticlePage() {
           </motion.div>
 
           {/* === DYNAMIC ELEMENT RENDERING === */}
-          <CategoryLayoutWrapper category={article.category} categoryLayout={categoryLayout}>
-            {elementOrder.map((elementId) =>
-              renderElement(
-                elementId,
-                article,
-                updates,
-                commentCount,
-                updatesOpen,
-                setUpdatesOpen,
-                hasSource,
-                hasPartner,
-                hasFooter,
-                graphicsLayout,
-              )
-            )}
-          </CategoryLayoutWrapper>
+          {articleLayout === "hero" ? (
+            <div className={`${articleContainerClass} ${articleLayout === "hero" ? "mt-0" : ""}`}>
+              <CategoryLayoutWrapper category={article.category} categoryLayout={categoryLayout}>
+                {elementOrder.map((elementId) =>
+                  renderElement(
+                    elementId,
+                    article,
+                    updates,
+                    commentCount,
+                    updatesOpen,
+                    setUpdatesOpen,
+                    hasSource,
+                    hasPartner,
+                    hasFooter,
+                    graphicsLayout,
+                  )
+                )}
+              </CategoryLayoutWrapper>
+            </div>
+          ) : articleLayout === "magazine" ? (
+            <div className="flex gap-8">
+              <div className="flex-1 min-w-0">
+                <CategoryLayoutWrapper category={article.category} categoryLayout={categoryLayout}>
+                  {elementOrder.map((elementId) =>
+                    renderElement(
+                      elementId,
+                      article,
+                      updates,
+                      commentCount,
+                      updatesOpen,
+                      setUpdatesOpen,
+                      hasSource,
+                      hasPartner,
+                      hasFooter,
+                      graphicsLayout,
+                    )
+                  )}
+                </CategoryLayoutWrapper>
+              </div>
+              <aside className="w-64 shrink-0 hidden lg:block">
+                <div className="sticky top-28 space-y-4">
+                  <div className="rounded-xl border bg-muted/30 p-4">
+                    <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">Kategoria</p>
+                    <span className={`text-xs font-bold px-3 py-1 rounded-full text-white ${categoryColors[article.category]} uppercase tracking-wider`}>
+                      {categoryLabels[article.category]}
+                    </span>
+                  </div>
+                  {article.tags && article.tags.length > 0 && (
+                    <div className="rounded-xl border bg-muted/30 p-4">
+                      <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">Tagi</p>
+                      <div className="flex flex-wrap gap-1">
+                        {article.tags.map((tag: string) => (
+                          <span key={tag} className="text-xs bg-background border rounded-full px-2 py-0.5">{tag}</span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </aside>
+            </div>
+          ) : (
+            <CategoryLayoutWrapper category={article.category} categoryLayout={categoryLayout}>
+              {elementOrder.map((elementId) =>
+                renderElement(
+                  elementId,
+                  article,
+                  updates,
+                  commentCount,
+                  updatesOpen,
+                  setUpdatesOpen,
+                  hasSource,
+                  hasPartner,
+                  hasFooter,
+                  graphicsLayout,
+                )
+              )}
+            </CategoryLayoutWrapper>
+          )}
 
           {/* OurNews footer block — always after content if label set */}
-          {article.labelOurNews && <OurNewsFooterBlock title={article.title} />}
+          {article.labelOurNews && (
+            articleLayout === "hero" || articleLayout === "magazine" ? (
+              <div className={articleContainerClass}>
+                <OurNewsFooterBlock title={article.title} />
+              </div>
+            ) : (
+              <OurNewsFooterBlock title={article.title} />
+            )
+          )}
         </article>
       </main>
 
