@@ -111,6 +111,8 @@ const schema = defineSchema(
         v.literal("published"),
         v.literal("scheduled"),
         v.literal("archived"),
+        v.literal("template"),
+        v.literal("preview"),
       )),
       scheduledAt: v.optional(v.number()),
       layout: v.optional(v.union(
@@ -119,6 +121,7 @@ const schema = defineSchema(
         v.literal("fullwidth"),
         v.literal("magazine"),
         v.literal("minimal"),
+        v.literal("hero"),
       )),
       partnerName: v.optional(v.string()),
       partnerUrl: v.optional(v.string()),
