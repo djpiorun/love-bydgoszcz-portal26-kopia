@@ -55,7 +55,7 @@ export default function AdminArticles() {
 
   if (isCreating || editingArticle) {
     return (
-      <div className="h-screen flex flex-col overflow-hidden -mt-14 lg:-mt-0">
+      <div className="fixed inset-0 z-[55] bg-white flex flex-col overflow-hidden">
         <ArticleEditor
           article={editingArticle ?? undefined}
           onSave={handleSaved}
