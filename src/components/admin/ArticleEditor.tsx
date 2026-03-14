@@ -767,6 +767,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     labelOurNews: article?.labelOurNews ?? false,
     labelMustKnow: article?.labelMustKnow ?? false,
     labelAuthorArticle: article?.labelAuthorArticle ?? false,
+    label18Plus: article?.label18Plus ?? false,
     bibliography: article?.bibliography ?? "",
     sources: article?.sources ?? "",
     footerInfo: article?.footerInfo ?? "",
