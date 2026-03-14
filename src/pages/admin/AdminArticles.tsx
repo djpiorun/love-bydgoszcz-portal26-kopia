@@ -55,7 +55,7 @@ export default function AdminArticles() {
 
   if (isCreating || editingArticle) {
     return (
-      <div className="h-full flex flex-col">
+      <div className="h-screen flex flex-col overflow-hidden -mt-14 lg:-mt-0">
         <ArticleEditor
           article={editingArticle ?? undefined}
           onSave={handleSaved}
@@ -66,7 +66,7 @@ export default function AdminArticles() {
   }
 
   return (
-    <div className="p-8">
+    <div className="p-4 lg:p-8">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
         <div>
           <h1 className="text-3xl font-black text-slate-900 dark:text-slate-100">Artykuły</h1>

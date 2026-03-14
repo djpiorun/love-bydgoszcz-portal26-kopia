@@ -209,7 +209,7 @@ export default function AdminLayout() {
 
       {/* Main Content */}
       <main className={`flex-1 ${mainMargin} w-full bg-slate-50/50 transition-all duration-300`}>
-        <div className="p-4 lg:p-6 mt-14 lg:mt-0 max-w-7xl mx-auto">
+        <div className="mt-14 lg:mt-0">
           <Outlet />
         </div>
       </main>

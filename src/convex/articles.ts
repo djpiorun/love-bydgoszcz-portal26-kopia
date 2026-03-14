@@ -53,7 +53,7 @@ export const getFeatured = query({
       .withIndex("by_featured", (q) => q.eq("featured", true))
       .order("desc")
       .take(20);
-    return articles.filter(a => a.status !== "draft").slice(0, 5);
+    return articles.filter(a => a.status === "published" || a.status === undefined).slice(0, 5);
   },
 });
 
@@ -66,7 +66,7 @@ export const getLatest = query({
       .withIndex("by_publishedAt")
       .order("desc")
       .take(limit * 3);
-    return articles.filter(a => a.status !== "draft").slice(0, limit);
+    return articles.filter(a => a.status === "published" || a.status === undefined).slice(0, limit);
   },
 });
 
@@ -79,7 +79,7 @@ export const getPatronages = query({
       .withIndex("by_isPatronage", (q) => q.eq("isPatronage", true))
       .order("desc")
       .take(limit * 3);
-    return articles.filter(a => a.status !== "draft").slice(0, limit);
+    return articles.filter(a => a.status === "published" || a.status === undefined).slice(0, limit);
   },
 });
 
@@ -103,7 +103,7 @@ export const getReels = query({
         .order("desc")
         .take(args.limit ?? 50);
     }
-    return articles.filter(a => !a.hideInReels && a.status !== "draft");
+    return articles.filter(a => !a.hideInReels && (a.status === "published" || a.status === undefined));
   },
 });
 
@@ -119,14 +119,14 @@ export const listPaginated = query({
         .withIndex("by_category", (q) => q.eq("category", args.category!))
         .order("desc")
         .paginate(args.paginationOpts);
-      return { ...result, page: result.page.filter(a => a.status !== "draft") };
+      return { ...result, page: result.page.filter(a => a.status === "published" || a.status === undefined) };
     }
     const result = await ctx.db
       .query("articles")
       .withIndex("by_publishedAt")
       .order("desc")
       .paginate(args.paginationOpts);
-    return { ...result, page: result.page.filter(a => a.status !== "draft") };
+    return { ...result, page: result.page.filter(a => a.status === "published" || a.status === undefined) };
   },
 });
 
@@ -195,6 +195,8 @@ export const create = mutation({
       v.literal("published"),
       v.literal("scheduled"),
       v.literal("archived"),
+      v.literal("template"),
+      v.literal("preview"),
     )),
     layout: v.optional(v.union(
       v.literal("standard"),
@@ -202,6 +204,7 @@ export const create = mutation({
       v.literal("fullwidth"),
       v.literal("magazine"),
       v.literal("minimal"),
+      v.literal("hero"),
     )),
     partnerName: v.optional(v.string()),
     partnerUrl: v.optional(v.string()),
@@ -260,16 +263,18 @@ export const create = mutation({
 
     const articleId = await ctx.db.insert("articles", { ...args, slug });
 
-    // Auto-create an update post for the new article
-    await ctx.db.insert("updates", {
-      title: `Nowa Publikacja: ${args.title}`,
-      description: args.excerpt,
-      linkUrl: `/${slug || articleId}`,
-      linkLabel: "Czytaj",
-      category: args.category,
-      publishedAt: Date.now(),
-      author: args.author,
-    });
+    // Only auto-create update post for published articles
+    if (args.status === "published" || args.status === undefined) {
+      await ctx.db.insert("updates", {
+        title: `Nowa Publikacja: ${args.title}`,
+        description: args.excerpt,
+        linkUrl: `/${slug || articleId}`,
+        linkLabel: "Czytaj",
+        category: args.category,
+        publishedAt: Date.now(),
+        author: args.author,
+      });
+    }
 
     return articleId;
   },
@@ -311,6 +316,8 @@ export const update = mutation({
       v.literal("published"),
       v.literal("scheduled"),
       v.literal("archived"),
+      v.literal("template"),
+      v.literal("preview"),
     )),
     layout: v.optional(v.union(
       v.literal("standard"),
@@ -318,6 +325,7 @@ export const update = mutation({
       v.literal("fullwidth"),
       v.literal("magazine"),
       v.literal("minimal"),
+      v.literal("hero"),
     )),
     partnerName: v.optional(v.string()),
     partnerUrl: v.optional(v.string()),
