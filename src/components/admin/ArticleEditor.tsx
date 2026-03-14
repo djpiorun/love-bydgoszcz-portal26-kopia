@@ -115,21 +115,26 @@ const GRAPHICS_LAYOUTS = [
 
 const CATEGORY_LAYOUTS = [
   { value: "default", label: "Domyślny", icon: LayoutGrid, desc: "Standardowy układ kategorii" },
+  { value: "highlight", label: "Wyróżnienie", icon: Star, desc: "Kolorowe tło kategorii" },
+  { value: "minimal", label: "Minimalistyczny", icon: AlignJustify, desc: "Wąski, skupiony układ" },
+  { value: "magazine", label: "Magazyn", icon: BookMarked, desc: "Układ magazynowy z bocznym paskiem" },
   { value: "grid", label: "Siatka", icon: Columns, desc: "Artykuły w siatce 3 kolumny" },
   { value: "list", label: "Lista", icon: AlignJustify, desc: "Artykuły w liście pionowej" },
   { value: "featured", label: "Wyróżniony", icon: Star, desc: "Jeden duży artykuł + lista" },
-  { value: "magazine", label: "Magazyn", icon: BookMarked, desc: "Układ magazynowy z kolumnami" },
 ];
 
 const DEFAULT_ARTICLE_ELEMENTS = [
-  { id: "header", label: "Nagłówek i tytuł", icon: "H1", enabled: true, locked: true },
   { id: "image", label: "Zdjęcie główne", icon: "IMG", enabled: true, locked: false },
-  { id: "lead", label: "Lead / zajawka", icon: "¶", enabled: true, locked: false },
+  { id: "author", label: "Autor", icon: "AU", enabled: true, locked: false },
+  { id: "excerpt", label: "Lead / zajawka", icon: "¶", enabled: true, locked: false },
   { id: "content", label: "Treść artykułu", icon: "TXT", enabled: true, locked: true },
-  { id: "expertquote", label: "Cytat eksperta", icon: "\"\"", enabled: true, locked: false },
+  { id: "source", label: "Źródło", icon: "🔗", enabled: true, locked: false },
+  { id: "expert_quote", label: "Cytat eksperta", icon: "\"\"", enabled: true, locked: false },
+  { id: "updates", label: "Aktualizacje", icon: "🔄", enabled: true, locked: false },
+  { id: "patronage", label: "Patronat", icon: "⭐", enabled: true, locked: false },
+  { id: "partner", label: "Partner", icon: "🤝", enabled: true, locked: false },
   { id: "tags", label: "Tagi", icon: "#", enabled: true, locked: false },
-  { id: "author_box", label: "Box autora", icon: "AU", enabled: true, locked: false },
-  { id: "related", label: "Powiązane artykuły", icon: "↗", enabled: true, locked: false },
+  { id: "bibliography", label: "Bibliografia / Źródła", icon: "📚", enabled: true, locked: false },
   { id: "comments", label: "Komentarze", icon: "💬", enabled: true, locked: false },
 ];
 
