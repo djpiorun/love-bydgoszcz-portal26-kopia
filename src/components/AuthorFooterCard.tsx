@@ -65,7 +65,7 @@ export function AuthorFooterCardBusiness({ authorName }: { authorName: string })
   );
 }
 
-// ─── SINGLE AUTHOR SLOT (graphic style — purple-pink gradient, large photo) ──
+// ─── SINGLE AUTHOR SLOT (graphic style — dark card, overflowing photo) ──
 function SingleAuthorSlot({ authorName, label }: { authorName: string; label?: string }) {
   const author = useQuery(api.users.getBySlugOrName, { identifier: authorName });
 
@@ -74,47 +74,69 @@ function SingleAuthorSlot({ authorName, label }: { authorName: string; label?: s
 
   return (
     <div
-      className="relative flex items-stretch flex-1 min-w-[220px] rounded-2xl overflow-hidden"
+      className="relative flex items-end flex-1 min-w-[200px] rounded-2xl overflow-visible"
       style={{
-        background: "linear-gradient(135deg, #7c3aed 0%, #a855f7 50%, #ec4899 100%)",
-        boxShadow: "0 4px 24px rgba(168,85,247,0.4)",
-        minHeight: "80px",
+        minHeight: "96px",
       }}
     >
-      {/* Large photo flush right */}
+      {/* Dark card background */}
+      <div
+        className="absolute inset-0 rounded-2xl"
+        style={{
+          background: "linear-gradient(135deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%)",
+          boxShadow: "0 8px 32px rgba(0,0,0,0.35)",
+        }}
+      />
+      {/* Subtle accent glow */}
+      <div
+        className="absolute inset-0 rounded-2xl pointer-events-none"
+        style={{
+          background: "linear-gradient(135deg, rgba(124,58,237,0.18) 0%, transparent 60%)",
+        }}
+      />
+
+      {/* Overflowing photo — positioned to extend above the card */}
       <Link
         to={`/autor/${authorSlug}`}
-        className="group relative shrink-0 self-stretch"
-        style={{ width: "80px" }}
+        className="group relative shrink-0 z-10"
+        style={{ width: "80px", marginBottom: "-2px", marginLeft: "12px" }}
       >
-        {author?.image ? (
-          <img
-            src={author.image}
-            alt={displayName}
-            className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
-            style={{ minHeight: "80px" }}
-          />
-        ) : (
-          <div className="w-full h-full bg-white/20 flex items-center justify-center" style={{ minHeight: "80px" }}>
-            <User className="w-9 h-9 text-white/60" />
-          </div>
-        )}
-        {/* fade overlay on right edge */}
-        <div className="absolute inset-y-0 right-0 w-6 bg-gradient-to-r from-transparent to-[#a855f7]/40 pointer-events-none" />
+        <div
+          className="rounded-xl overflow-hidden ring-2 ring-purple-500/40 group-hover:ring-purple-400 transition-all duration-300"
+          style={{
+            width: "72px",
+            height: "96px",
+            marginBottom: "0",
+            transform: "translateY(-16px)",
+            boxShadow: "0 8px 24px rgba(0,0,0,0.4)",
+          }}
+        >
+          {author?.image ? (
+            <img
+              src={author.image}
+              alt={displayName}
+              className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+            />
+          ) : (
+            <div className="w-full h-full bg-gradient-to-br from-purple-700/60 to-purple-900/60 flex items-center justify-center">
+              <User className="w-8 h-8 text-white/50" />
+            </div>
+          )}
+        </div>
       </Link>
 
-      {/* Name and subtitle */}
-      <div className="flex flex-col justify-center gap-0.5 min-w-0 px-4 flex-1">
+      {/* Name, label, subtitle */}
+      <div className="relative z-10 flex flex-col justify-center gap-0.5 min-w-0 px-4 pb-4 flex-1">
         {label && (
-          <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-white/60">{label}</p>
+          <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-purple-300/80">{label}</p>
         )}
         <Link to={`/autor/${authorSlug}`} className="group">
-          <p className="font-black text-base leading-tight text-white group-hover:text-white/80 transition-colors">
+          <p className="font-black text-base leading-tight text-white group-hover:text-purple-200 transition-colors">
             {displayName}
           </p>
         </Link>
         {author?.subtitle && (
-          <p className="text-[11px] font-medium text-white/70 truncate">{author.subtitle}</p>
+          <p className="text-[11px] font-medium text-white/50 truncate">{author.subtitle}</p>
         )}
       </div>
     </div>
