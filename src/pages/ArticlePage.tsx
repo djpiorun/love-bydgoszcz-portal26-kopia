@@ -519,13 +519,14 @@ function renderElement(
           transition={{ duration: 0.4, delay: 0.3 }}
           className="flex flex-wrap items-center gap-6 mb-10 pb-10 border-b border-border"
         >
-          <AuthorAvatar name={article.author} />
-          {article.coauthor && (
-            <>
-              <span className="text-muted-foreground text-sm">i</span>
-              <AuthorAvatar name={article.coauthor} />
-            </>
-          )}
+          {[article.author, article.coauthor, (article as any).coauthor2, (article as any).coauthor3]
+            .filter(Boolean)
+            .map((name: string, index: number) => (
+              <div key={`${name}-${index}`} className="flex items-center gap-6">
+                {index > 0 && <span className="text-muted-foreground text-sm">i</span>}
+                <AuthorAvatar name={name} />
+              </div>
+            ))}
           {((article as any).corrector || (article as any).publisher) && (
             <div className="flex flex-wrap items-center gap-4 ml-auto text-xs text-muted-foreground">
               {(article as any).corrector && (
@@ -685,7 +686,7 @@ function renderElement(
       ) : null;
 
     case "expert_quote":
-      return article.category === "medyczna" && article.expertQuote ? (
+      return article.expertQuote ? (
         <motion.div
           key="expert_quote"
           initial={{ opacity: 0, y: 20 }}

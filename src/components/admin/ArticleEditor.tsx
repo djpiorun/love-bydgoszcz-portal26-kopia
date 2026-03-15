@@ -1101,7 +1101,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
               {/* Slug URL row */}
               <div className="mb-4 flex items-center gap-2 p-2.5 bg-muted/30 rounded-xl border border-border">
                 <Globe className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0" />
-                <span className="text-xs text-muted-foreground flex-shrink-0">/artykul/</span>
+                <span className="text-xs text-muted-foreground flex-shrink-0">/</span>
                 <input
                   type="text"
                   value={form.slug ?? ""}
@@ -1509,7 +1509,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                         <CollapsibleSection title="Slug / Odnośnik artykułu" defaultOpen={false}>
                           <div className="space-y-2">
                             <div className="flex items-center gap-2">
-                              <span className="text-xs text-muted-foreground flex-shrink-0">/artykul/</span>
+                              <span className="text-xs text-muted-foreground flex-shrink-0">/</span>
                               <Input
                                 value={form.slug ?? ""}
                                 onChange={e => { setSlugManuallyEdited(true); set("slug", e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/--+/g, "-")); }}
@@ -1685,7 +1685,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                   Uproszczone zasoby
                 </p>
                 <p className="text-xs text-muted-foreground mt-1">
-                  Szybkie akcje do tworzenia artykułu.
+                  Szybkie akcje do tworzenia artykulu.
                 </p>
               </div>
 
