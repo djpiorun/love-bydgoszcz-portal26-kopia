@@ -7,6 +7,7 @@ import Footer from "@/components/Footer";
 import SEO from "@/components/SEO";
 import Comments from "@/components/Comments";
 import NotFound from "@/pages/NotFound";
+import AuthorFooterCard from "@/components/AuthorFooterCard";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Calendar, Clock, User, ArrowLeft, Share2, Heart, MessageSquare,
@@ -502,6 +503,15 @@ function renderElement(
         </motion.div>
       );
 
+    case "author_footer":
+      return (
+        <AuthorFooterCard
+          key="author_footer"
+          authorName={article.author}
+          coauthorName={article.coauthor}
+        />
+      );
+
     case "tags":
       return article.tags && article.tags.length > 0 ? (
         <motion.div
@@ -717,7 +727,7 @@ function renderElement(
 // Default element order when no articleElements saved
 const DEFAULT_ELEMENT_ORDER = [
   "image", "author", "excerpt", "content", "source", "expert_quote",
-  "updates", "patronage", "partner", "tags", "bibliography", "comments"
+  "updates", "patronage", "partner", "author_footer", "tags", "bibliography", "comments"
 ];
 
 export default function ArticlePage() {
