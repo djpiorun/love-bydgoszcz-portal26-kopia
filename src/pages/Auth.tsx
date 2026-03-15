@@ -59,11 +59,10 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
     setError(null);
     try {
       const formData = new FormData(event.currentTarget);
-      await signIn("email-otp", formData);
-
-      console.log("signed in");
-
-      navigate(redirectTarget, { replace: true });
+      const result = await signIn("email-otp", formData);
+      if (!result.signingIn) {
+        throw new Error("Nie udało się potwierdzić logowania.");
+      }
     } catch (error) {
       console.error("OTP verification error:", error);
 
