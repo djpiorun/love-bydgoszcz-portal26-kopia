@@ -3,7 +3,7 @@ import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { toast } from "sonner";
-import { ArrowLeft, Eye, Plus, Save, Send, Trash2, Upload } from "lucide-react";
+import { ArrowLeft, Check, Copy, Eye, GripVertical, Heading2, Heading3, Image as ImageIcon, Link2, List, ListOrdered, Minus, MoveDown, MoveUp, Plus, Quote, Save, Send, Sparkles, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import ArticlePoll, { type ArticlePollData } from "@/components/article/ArticlePoll";
 import ArticleQuiz, { type ArticleQuizData } from "@/components/article/ArticleQuiz";
+import AuthorFooterCard from "@/components/AuthorFooterCard";
 
 const CATEGORIES = [
   { value: "miasto", label: "Miasto" },
@@ -107,6 +108,15 @@ const POLL_TYPE_OPTIONS = [
   { value: "multiple", label: "Wielokrotnego wyboru" },
   { value: "yes_no", label: "Tak / Nie / Nie mam zdania" },
   { value: "scale", label: "Ocena / Skala" },
+];
+
+const CONTENT_BLOCKS = [
+  { label: "H2", snippet: "<h2>Nagłówek sekcji</h2>" },
+  { label: "H3", snippet: "<h3>Podnagłówek</h3>" },
+  { label: "Cytat", snippet: "<blockquote><p>Wpisz cytat...</p></blockquote>" },
+  { label: "Lista", snippet: "<ul><li>Punkt 1</li><li>Punkt 2</li></ul>" },
+  { label: "Lista numerowana", snippet: "<ol><li>Punkt 1</li><li>Punkt 2</li></ol>" },
+  { label: "Separator", snippet: "<hr />" },
 ];
 
 type ArticleElement = {
@@ -324,6 +334,103 @@ function Section({ title, description, children }: { title: string; description?
   );
 }
 
+function LabelCard({
+  checked,
+  onChange,
+  color,
+  bgColor,
+  label,
+  description,
+}: {
+  checked: boolean;
+  onChange: (value: boolean) => void;
+  color: string;
+  bgColor: string;
+  label: string;
+  description: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={() => onChange(!checked)}
+      className={`w-full rounded-2xl border p-4 text-left transition-all ${
+        checked ? `${bgColor} ${color} border-current shadow-sm` : "border-border bg-background hover:border-border/80 hover:bg-muted/30"
+      }`}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-xs font-black uppercase tracking-[0.18em]">{label}</p>
+          <p className={`mt-1 text-sm ${checked ? "text-current/80" : "text-muted-foreground"}`}>{description}</p>
+        </div>
+        <div className={`mt-0.5 flex h-5 w-5 items-center justify-center rounded-full border ${checked ? "border-current bg-current text-white" : "border-border bg-background"}`}>
+          {checked && <Check className="h-3.5 w-3.5" />}
+        </div>
+      </div>
+    </button>
+  );
+}
+
+function ArticleElementsManager({ elements, onChange }: { elements: ArticleElement[]; onChange: (next: ArticleElement[]) => void }) {
+  const [dragIdx, setDragIdx] = useState<number | null>(null);
+  const [overIdx, setOverIdx] = useState<number | null>(null);
+
+  const toggleEnabled = (id: string) => {
+    onChange(elements.map((item) => item.id === id && !item.locked ? { ...item, enabled: !item.enabled } : item));
+  };
+
+  const move = (from: number, to: number) => {
+    if (from === to || from < 0 || to < 0 || from >= elements.length || to >= elements.length) return;
+    const next = [...elements];
+    const [moved] = next.splice(from, 1);
+    next.splice(to, 0, moved);
+    onChange(next);
+  };
+
+  return (
+    <div className="space-y-2">
+      {elements.map((item, index) => (
+        <div
+          key={item.id}
+          draggable={!item.locked}
+          onDragStart={() => setDragIdx(index)}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setOverIdx(index);
+          }}
+          onDrop={() => {
+            if (dragIdx !== null) move(dragIdx, index);
+            setDragIdx(null);
+            setOverIdx(null);
+          }}
+          onDragEnd={() => {
+            setDragIdx(null);
+            setOverIdx(null);
+          }}
+          className={`flex items-center gap-3 rounded-2xl border p-3 transition-colors ${
+            overIdx === index && dragIdx !== index ? "border-primary bg-primary/5" : "border-border bg-background"
+          } ${dragIdx === index ? "opacity-40" : ""}`}
+        >
+          <GripVertical className={`h-4 w-4 flex-shrink-0 ${item.locked ? "text-muted-foreground/30" : "text-muted-foreground"}`} />
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-muted font-mono text-[10px] font-black text-muted-foreground">{item.icon}</div>
+          <div className="min-w-0 flex-1">
+            <p className={`text-sm font-semibold ${item.enabled ? "text-foreground" : "text-muted-foreground line-through"}`}>{item.label}</p>
+            <p className="text-xs text-muted-foreground">{item.locked ? "Element stały" : "Możesz zmienić widoczność i kolejność."}</p>
+          </div>
+          <div className="flex items-center gap-1">
+            <button type="button" disabled={item.locked || index === 0} onClick={() => move(index, index - 1)} className="rounded-lg p-2 text-muted-foreground hover:bg-muted disabled:cursor-not-allowed disabled:opacity-30">
+              <MoveUp className="h-4 w-4" />
+            </button>
+            <button type="button" disabled={item.locked || index === elements.length - 1} onClick={() => move(index, index + 1)} className="rounded-lg p-2 text-muted-foreground hover:bg-muted disabled:cursor-not-allowed disabled:opacity-30">
+              <MoveDown className="h-4 w-4" />
+            </button>
+          </div>
+          <Switch checked={item.enabled} disabled={item.locked} onCheckedChange={() => toggleEnabled(item.id)} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function InlineSwitch({
   label,
   description,
@@ -382,6 +489,7 @@ export default function ArticleEditorV2({ article, onSave, onCancel, sessionKey 
 
   const [form, setForm] = useState<ArticleType>(() => createInitialForm(article));
   const [tagInput, setTagInput] = useState("");
+  const [slugCopied, setSlugCopied] = useState(false);
   const [saving, setSaving] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [newUpdateTitle, setNewUpdateTitle] = useState("");
@@ -423,6 +531,97 @@ export default function ArticleEditorV2({ article, onSave, onCancel, sessionKey 
     setForm((current) => ({ ...current, [key]: value }));
   }, []);
 
+  const setPressReleaseLabel = useCallback((checked: boolean) => {
+    setForm((current) => ({
+      ...current,
+      articleType: checked ? "press_release" : current.articleType === "press_release" ? "news" : current.articleType,
+    }));
+  }, []);
+
+  const copySlugUrl = useCallback(async () => {
+    const path = `/${form.slug || article?._id || ""}`;
+    if (!path || path === "/") return;
+    const fullUrl = typeof window !== "undefined" ? `${window.location.origin}${path}` : path;
+    try {
+      await navigator.clipboard.writeText(fullUrl);
+      setSlugCopied(true);
+      window.setTimeout(() => setSlugCopied(false), 1800);
+      toast.success("Link skopiowany");
+    } catch {
+      toast.error("Nie udało się skopiować linku");
+    }
+  }, [article?._id, form.slug]);
+
+  const insertContentBlock = useCallback((snippet: string) => {
+    setField("content", `${form.content.trimEnd()}\n\n${snippet}`.trim());
+  }, [form.content, setField]);
+
+  const normalizePollForType = useCallback((poll: ArticlePollData, nextType: ArticlePollData["type"]): ArticlePollData => {
+    if (nextType === "yes_no") {
+      return {
+        ...poll,
+        type: nextType,
+        options: [
+          createPollOption("Tak"),
+          createPollOption("Nie"),
+          createPollOption("Nie mam zdania"),
+        ],
+        minChoices: 1,
+        maxChoices: 1,
+      };
+    }
+    if (nextType === "scale") {
+      return {
+        ...poll,
+        type: nextType,
+        options: [],
+        scaleMin: poll.scaleMin ?? 1,
+        scaleMax: poll.scaleMax ?? 5,
+        ratingSum: poll.ratingSum ?? 0,
+        ratingCount: poll.ratingCount ?? 0,
+      };
+    }
+    return {
+      ...poll,
+      type: nextType,
+      options: poll.options.length ? poll.options : [createPollOption("Odpowiedź 1"), createPollOption("Odpowiedź 2")],
+      minChoices: nextType === "multiple" ? Math.max(1, poll.minChoices ?? 1) : 1,
+      maxChoices: nextType === "multiple" ? Math.max(2, poll.maxChoices ?? 2) : 1,
+    };
+  }, []);
+
+  const normalizeQuizForType = useCallback((quiz: ArticleQuizData, nextType: ArticleQuizData["quizType"]): ArticleQuizData => {
+    return {
+      ...quiz,
+      quizType: nextType,
+      questions: quiz.questions.length
+        ? quiz.questions.map((question) => {
+            if (nextType === "true_false") {
+              return {
+                ...question,
+                answers: [
+                  createQuizAnswer("Prawda", { isCorrect: true }),
+                  createQuizAnswer("Fałsz", { isCorrect: false }),
+                ],
+              };
+            }
+            if ((nextType === "knowledge" || nextType === "image") && question.answers.length < 4) {
+              return {
+                ...question,
+                answers: [
+                  ...question.answers,
+                  ...Array.from({ length: 4 - question.answers.length }, (_, index) =>
+                    createQuizAnswer(`Odpowiedź ${question.answers.length + index + 1}`),
+                  ),
+                ],
+              };
+            }
+            return question;
+          })
+        : [createQuizQuestion(nextType)],
+    };
+  }, []);
+
   const updatePoll = (updater: (poll: ArticlePollData) => ArticlePollData) => {
     setForm((current) => {
       const nextPoll = updater(current.poll ?? createDefaultPoll());
@@ -435,6 +634,13 @@ export default function ArticleEditorV2({ article, onSave, onCancel, sessionKey 
 
   const updateQuiz = (updater: (quiz: ArticleQuizData) => ArticleQuizData) => {
     setForm((current) => ({ ...current, quiz: updater(current.quiz ?? createDefaultQuiz()) }));
+  };
+
+  const updateArticleElements = (updater: (items: ArticleElement[]) => ArticleElement[]) => {
+    setForm((current) => ({
+      ...current,
+      articleElements: updater(current.articleElements ?? DEFAULT_ARTICLE_ELEMENTS.map((item) => ({ ...item }))),
+    }));
   };
 
   const addTag = () => {
@@ -541,6 +747,29 @@ export default function ArticleEditorV2({ article, onSave, onCancel, sessionKey 
 
   const wordCount = form.content.replace(/<[^>]*>/g, " ").trim().split(/\s+/).filter(Boolean).length;
   const isQuizArticle = form.articleType === "quiz";
+  const articleElements = form.articleElements ?? DEFAULT_ARTICLE_ELEMENTS.map((item) => ({ ...item }));
+  const activeLabels = [
+    form.articleType === "press_release" ? "INFORMACJA PRASOWA" : null,
+    form.labelUrgent ? "PILNE" : null,
+    form.labelImportant ? "WAŻNE" : null,
+    form.labelOurNews ? "NASZA WIADOMOŚĆ" : null,
+    form.labelMustKnow ? "MUSISZ WIEDZIEĆ" : null,
+    form.labelAuthorArticle ? "ARTYKUŁ AUTORA" : null,
+    form.label18Plus ? "18+" : null,
+    form.featured ? "WYRÓŻNIONY" : null,
+    form.isPatronage ? "PATRONAT" : null,
+  ].filter(Boolean) as string[];
+  const sectionLinks = [
+    { id: "content", label: "Treść" },
+    { id: "publication", label: "Publikacja" },
+    { id: "authors", label: "Autorzy" },
+    { id: "display", label: "Wygląd i etykiety" },
+    { id: "seo", label: "SEO i źródła" },
+    { id: "extras", label: "Dodatki" },
+    { id: "poll", label: "Ankieta" },
+    ...(isQuizArticle ? [{ id: "quiz", label: "Quiz" }] : []),
+    ...(article?._id ? [{ id: "updates", label: "Aktualizacje" }] : []),
+  ];
 
   return (
     <div className="flex h-full min-h-screen flex-col bg-slate-50">
@@ -580,30 +809,107 @@ export default function ArticleEditorV2({ article, onSave, onCancel, sessionKey 
 
       <div className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-6">
-          <Section title="Treść artykułu" description="Podstawowa treść i struktura publikacji.">
-            <div>
-              <Label className="mb-1.5 block text-xs">Tytuł</Label>
-              <Input value={form.title} onChange={(e) => setField("title", e.target.value)} className="h-11 text-base font-semibold" />
-            </div>
-            <div>
-              <Label className="mb-1.5 block text-xs">Slug / odnośnik</Label>
-              <Input value={form.slug ?? ""} onChange={(e) => setField("slug", generateSlug(e.target.value))} className="h-9 text-sm font-mono" />
-            </div>
-            <div>
-              <Label className="mb-1.5 block text-xs">Lead</Label>
-              <Textarea value={form.excerpt} onChange={(e) => setField("excerpt", e.target.value)} className="min-h-[100px] text-sm" />
-            </div>
-            <div>
-              <Label className="mb-1.5 block text-xs">Treść artykułu</Label>
-              <Textarea value={form.content} onChange={(e) => setField("content", e.target.value)} className="min-h-[360px] text-sm" />
-            </div>
-            <div>
-              <Label className="mb-1.5 block text-xs">Cytat eksperta</Label>
-              <Textarea value={form.expertQuote ?? ""} onChange={(e) => setField("expertQuote", e.target.value)} className="min-h-[90px] text-sm" />
-            </div>
-          </Section>
+          <div id="content" className="scroll-mt-24">
+            <Section title="Treść artykułu" description="Najważniejsze pola redakcyjne i budowanie struktury publikacji.">
+              <div className="rounded-[28px] border border-slate-200 bg-[linear-gradient(135deg,rgba(255,255,255,0.98),rgba(248,250,252,0.98),rgba(239,246,255,0.96))] p-5 shadow-sm">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-black uppercase tracking-[0.22em] text-sky-700">Studio redakcyjne</p>
+                    <h3 className="mt-2 text-2xl font-black tracking-tight text-slate-900">Nowa kompozycja artykułu</h3>
+                    <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
+                      Zachowuje pełną funkcjonalność poprzedniego panelu, ale grupuje decyzje redakcyjne w prostsze sekcje:
+                      treść, publikacja, wygląd, dodatki i moduły interaktywne.
+                    </p>
+                  </div>
+                  <div className="grid min-w-[220px] gap-2 rounded-2xl border border-white/70 bg-white/75 p-3">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-muted-foreground">Słowa</span>
+                      <span className="font-black text-slate-900">{wordCount}</span>
+                    </div>
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-muted-foreground">Status</span>
+                      <span className="font-semibold text-slate-900">{STATUS_OPTIONS.find((item) => item.value === form.status)?.label ?? "Szkic"}</span>
+                    </div>
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-muted-foreground">Typ</span>
+                      <span className="font-semibold text-slate-900">{ARTICLE_TYPES.find((item) => item.value === form.articleType)?.label ?? "Wiadomość"}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
 
-          <Section title="Media i publikacja" description="Zdjęcie, kategoria, typ, data i sposób publikacji.">
+              <div>
+                <Label className="mb-1.5 block text-xs">Tytuł</Label>
+                <Input value={form.title} onChange={(e) => setField("title", e.target.value)} className="h-12 text-lg font-semibold" placeholder="Wpisz tytuł artykułu" />
+              </div>
+
+              <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_240px]">
+                <div>
+                  <Label className="mb-1.5 block text-xs">Lead</Label>
+                  <Textarea value={form.excerpt} onChange={(e) => setField("excerpt", e.target.value)} className="min-h-[120px] text-sm" placeholder="Krótki lead widoczny przy tytule i na listach artykułów." />
+                </div>
+                <div className="rounded-2xl border border-border bg-background p-4">
+                  <Label className="mb-1.5 block text-xs">Slug / odnośnik</Label>
+                  <Input value={form.slug ?? ""} onChange={(e) => setField("slug", generateSlug(e.target.value))} className="h-9 text-sm font-mono" />
+                  <div className="mt-3 rounded-xl bg-muted/40 px-3 py-2 font-mono text-xs text-muted-foreground break-all">/{form.slug || "slug-artykulu"}</div>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <Button type="button" size="sm" variant="outline" onClick={copySlugUrl}>
+                      {slugCopied ? <Check className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />}
+                      Kopiuj link
+                    </Button>
+                    {article?._id && (
+                      <a href={`/${form.slug || article._id}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-xs font-semibold text-muted-foreground hover:bg-muted">
+                        <Eye className="h-4 w-4" />
+                        Podgląd
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-border bg-background p-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <Label className="block text-xs">Narzędzia treści</Label>
+                    <p className="mt-1 text-xs text-muted-foreground">Szybkie wstawianie podstawowych bloków do treści HTML.</p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {CONTENT_BLOCKS.map((block) => (
+                      <Button key={block.label} type="button" size="sm" variant="outline" onClick={() => insertContentBlock(block.snippet)} className="gap-2">
+                        {block.label === "H2" && <Heading2 className="h-4 w-4" />}
+                        {block.label === "H3" && <Heading3 className="h-4 w-4" />}
+                        {block.label === "Cytat" && <Quote className="h-4 w-4" />}
+                        {block.label === "Lista" && <List className="h-4 w-4" />}
+                        {block.label === "Lista numerowana" && <ListOrdered className="h-4 w-4" />}
+                        {block.label === "Separator" && <Minus className="h-4 w-4" />}
+                        {block.label}
+                      </Button>
+                    ))}
+                    <Button type="button" size="sm" variant="outline" onClick={() => insertContentBlock('<img src="https://..." alt="" />')} className="gap-2">
+                      <ImageIcon className="h-4 w-4" />
+                      Obraz
+                    </Button>
+                    <Button type="button" size="sm" variant="outline" onClick={() => insertContentBlock('<a href="https://...">Link</a>')} className="gap-2">
+                      <Link2 className="h-4 w-4" />
+                      Link
+                    </Button>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <Label className="mb-1.5 block text-xs">Treść artykułu</Label>
+                <Textarea value={form.content} onChange={(e) => setField("content", e.target.value)} className="min-h-[420px] text-sm font-mono" placeholder="Treść HTML lub prosty tekst artykułu." />
+              </div>
+              <div>
+                <Label className="mb-1.5 block text-xs">Cytat eksperta</Label>
+                <Textarea value={form.expertQuote ?? ""} onChange={(e) => setField("expertQuote", e.target.value)} className="min-h-[90px] text-sm" placeholder="Opcjonalny cytat eksperta widoczny w artykule." />
+              </div>
+            </Section>
+          </div>
+
+          <div id="publication" className="scroll-mt-24">
+          <Section title="Media i publikacja" description="Zdjęcie, kategoria, typ, data, status i kluczowe decyzje publikacyjne.">
             <div className="grid gap-4 md:grid-cols-2">
               <div>
                 <Label className="mb-1.5 block text-xs">URL zdjęcia głównego</Label>
@@ -661,8 +967,10 @@ export default function ArticleEditorV2({ article, onSave, onCancel, sessionKey 
               <InlineSwitch label="Aktualizacje" description="Pokaż sekcję aktualizacji." checked={form.showUpdates ?? false} onCheckedChange={(value) => setField("showUpdates", value)} />
             </div>
           </Section>
+          </div>
 
-          <Section title="Autorzy i redakcja" description="Osoby odpowiedzialne za publikację.">
+          <div id="authors" className="scroll-mt-24">
+          <Section title="Autorzy i redakcja" description="Autor główny, współautorzy oraz role redakcyjne publikacji.">
             <div className="grid gap-4 md:grid-cols-2">
               <AuthorField label="Autor" value={form.author} onChange={(value) => setField("author", value)} authors={authors} />
               <AuthorField label="Współautor" value={form.coauthor ?? ""} onChange={(value) => setField("coauthor", value)} authors={authors} />
@@ -671,9 +979,25 @@ export default function ArticleEditorV2({ article, onSave, onCancel, sessionKey 
               <AuthorField label="Korektor" value={form.corrector ?? ""} onChange={(value) => setField("corrector", value)} authors={authors} />
               <AuthorField label="Wydawca" value={form.publisher ?? ""} onChange={(value) => setField("publisher", value)} authors={authors} />
             </div>
+            {form.author && (form.authorFooterStyle ?? "graphic") !== "none" && (
+              <div className="rounded-2xl border border-border bg-muted/20 p-4">
+                <p className="mb-3 text-xs font-black uppercase tracking-[0.22em] text-muted-foreground">Podgląd stopki autora</p>
+                <div className="pointer-events-none origin-top scale-[0.97]">
+                  <AuthorFooterCard
+                    authorName={form.author}
+                    coauthorName={form.coauthor}
+                    coauthor2={form.coauthor2}
+                    coauthor3={form.coauthor3}
+                    style={form.authorFooterStyle}
+                  />
+                </div>
+              </div>
+            )}
           </Section>
+          </div>
 
-          <Section title="Wyświetlanie i etykiety" description="Elementy widoczne na artykule oraz etykiety redakcyjne.">
+          <div id="display" className="scroll-mt-24">
+          <Section title="Wygląd, etykiety i elementy" description="Układ wizualny artykułu, etykiety redakcyjne i kontrola widoczności modułów.">
             <div className="grid gap-4 md:grid-cols-3">
               <div>
                 <Label className="mb-1.5 block text-xs">Układ grafiki</Label>
@@ -699,36 +1023,29 @@ export default function ArticleEditorV2({ article, onSave, onCancel, sessionKey 
             </div>
 
             <div className="grid gap-3 md:grid-cols-2">
-              <InlineSwitch label="PILNE" description="Ważna i pilna wiadomość." checked={form.labelUrgent ?? false} onCheckedChange={(value) => setField("labelUrgent", value)} />
-              <InlineSwitch label="WAŻNE" description="Istotna informacja." checked={form.labelImportant ?? false} onCheckedChange={(value) => setField("labelImportant", value)} />
-              <InlineSwitch label="NASZA WIADOMOŚĆ" description="Materiał własny redakcji." checked={form.labelOurNews ?? false} onCheckedChange={(value) => setField("labelOurNews", value)} />
-              <InlineSwitch label="MUSISZ WIEDZIEĆ" description="Kluczowa wiadomość." checked={form.labelMustKnow ?? false} onCheckedChange={(value) => setField("labelMustKnow", value)} />
-              <InlineSwitch label="ARTYKUŁ AUTORA" description="Oznaczenie materiału autorskiego." checked={form.labelAuthorArticle ?? false} onCheckedChange={(value) => setField("labelAuthorArticle", value)} />
-              <InlineSwitch label="18+" description="Treść tylko dla dorosłych." checked={form.label18Plus ?? false} onCheckedChange={(value) => setField("label18Plus", value)} />
+              <LabelCard checked={form.articleType === "press_release"} onChange={setPressReleaseLabel} color="text-cyan-700" bgColor="bg-cyan-50" label="INFORMACJA PRASOWA" description="Ustawia typ artykułu na komunikat prasowy." />
+              <LabelCard checked={form.labelUrgent ?? false} onChange={(value) => setField("labelUrgent", value)} color="text-red-600" bgColor="bg-red-50" label="PILNE" description="Ważna i pilna wiadomość." />
+              <LabelCard checked={form.labelImportant ?? false} onChange={(value) => setField("labelImportant", value)} color="text-orange-600" bgColor="bg-orange-50" label="WAŻNE" description="Istotna informacja dla mieszkańców." />
+              <LabelCard checked={form.labelOurNews ?? false} onChange={(value) => setField("labelOurNews", value)} color="text-blue-600" bgColor="bg-blue-50" label="NASZA WIADOMOŚĆ" description="Materiał własny redakcji." />
+              <LabelCard checked={form.labelMustKnow ?? false} onChange={(value) => setField("labelMustKnow", value)} color="text-violet-700" bgColor="bg-violet-50" label="MUSISZ WIEDZIEĆ" description="Kluczowa wiadomość dla czytelnika." />
+              <LabelCard checked={form.labelAuthorArticle ?? false} onChange={(value) => setField("labelAuthorArticle", value)} color="text-teal-700" bgColor="bg-teal-50" label="ARTYKUŁ AUTORA" description="Materiał źródłowy autora portalu." />
+              <LabelCard checked={form.label18Plus ?? false} onChange={(value) => setField("label18Plus", value)} color="text-rose-700" bgColor="bg-rose-50" label="18+" description="Treść tylko dla dorosłych z bramką wiekową." />
             </div>
 
             <div className="space-y-3">
-              <Label className="block text-xs">Elementy artykułu</Label>
-              <div className="grid gap-2 md:grid-cols-2">
-                {(form.articleElements ?? []).map((element) => (
-                  <InlineSwitch
-                    key={element.id}
-                    label={element.label}
-                    description={`Widoczność elementu: ${element.label}`}
-                    checked={element.enabled}
-                    onCheckedChange={(value) =>
-                      setField(
-                        "articleElements",
-                        (form.articleElements ?? []).map((item) => item.id === element.id ? { ...item, enabled: value } : item),
-                      )
-                    }
-                  />
-                ))}
+              <div className="flex items-center justify-between gap-3">
+                <Label className="block text-xs">Elementy artykułu</Label>
+                <Button type="button" size="sm" variant="outline" onClick={() => setField("articleElements", DEFAULT_ARTICLE_ELEMENTS.map((item) => ({ ...item })))}>
+                  Przywróć domyślne
+                </Button>
               </div>
+              <ArticleElementsManager elements={articleElements} onChange={(next) => setField("articleElements", next)} />
             </div>
           </Section>
+          </div>
 
-          <Section title="SEO, źródła i stopka" description="Informacje dodatkowe, SEO i źródła publikacji.">
+          <div id="seo" className="scroll-mt-24">
+          <Section title="SEO, źródła i stopka" description="Meta dane, źródła, bibliografia i informacje dodatkowe pod artykułem.">
             <div className="grid gap-4 md:grid-cols-2">
               <div>
                 <Label className="mb-1.5 block text-xs">SEO title</Label>
@@ -773,8 +1090,10 @@ export default function ArticleEditorV2({ article, onSave, onCancel, sessionKey 
               <Textarea value={form.footerInfo ?? ""} onChange={(e) => setField("footerInfo", e.target.value)} className="min-h-[90px] text-sm" placeholder="Informacja stopki" />
             </div>
           </Section>
+          </div>
 
-          <Section title="Tagi, partner i dodatki" description="Tagowanie, partnerzy i elementy specjalne.">
+          <div id="extras" className="scroll-mt-24">
+          <Section title="Tagi, partner i dodatki" description="Tagowanie, bohater artykułu, partner i dane towarzyszące publikacji.">
             <div className="grid gap-4 md:grid-cols-2">
               <div>
                 <Label className="mb-1.5 block text-xs">Tagi</Label>
@@ -810,8 +1129,10 @@ export default function ArticleEditorV2({ article, onSave, onCancel, sessionKey 
               </div>
             </div>
           </Section>
+          </div>
 
-          <Section title="Ankieta" description="Opcjonalny moduł ankiety w artykule.">
+          <div id="poll" className="scroll-mt-24">
+          <Section title="Ankieta" description="Interaktywny moduł osadzony w artykule z pełnymi ustawieniami publikacji i wyników.">
             {!form.poll ? (
               <Button type="button" variant="outline" onClick={() => updatePoll(() => createDefaultPoll())}>
                 <Plus className="mr-2 h-4 w-4" />
@@ -819,9 +1140,20 @@ export default function ArticleEditorV2({ article, onSave, onCancel, sessionKey 
               </Button>
             ) : (
               <div className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-muted/20 p-4">
+                  <div>
+                    <p className="text-sm font-semibold text-foreground">Moduł ankiety jest aktywny</p>
+                    <p className="mt-1 text-xs text-muted-foreground">Ankieta pojawi się jako osobny blok w artykule, jeśli pozostanie widoczna.</p>
+                  </div>
+                  <Button type="button" size="sm" variant="outline" onClick={() => setField("poll", undefined)} className="text-red-600 hover:text-red-700">
+                    <Trash2 className="mr-2 h-4 w-4" />
+                    Usuń ankietę
+                  </Button>
+                </div>
+
                 <div className="grid gap-4 md:grid-cols-2">
                   <Input value={form.poll.title} onChange={(e) => updatePoll((poll) => ({ ...poll, title: e.target.value }))} className="h-9 text-sm" placeholder="Tytuł ankiety" />
-                  <Select value={form.poll.type} onValueChange={(value) => updatePoll((poll) => ({ ...poll, type: value as ArticlePollData["type"] }))}>
+                  <Select value={form.poll.type} onValueChange={(value) => updatePoll((poll) => normalizePollForType(poll, value as ArticlePollData["type"]))}>
                     <SelectTrigger className="h-9"><SelectValue /></SelectTrigger>
                     <SelectContent portal={false}>{POLL_TYPE_OPTIONS.map((item) => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}</SelectContent>
                   </Select>
@@ -829,42 +1161,127 @@ export default function ArticleEditorV2({ article, onSave, onCancel, sessionKey 
                 <Input value={form.poll.question} onChange={(e) => updatePoll((poll) => ({ ...poll, question: e.target.value }))} className="h-9 text-sm" placeholder="Pytanie" />
                 <Textarea value={form.poll.description ?? ""} onChange={(e) => updatePoll((poll) => ({ ...poll, description: e.target.value }))} className="min-h-[80px] text-sm" placeholder="Opis ankiety" />
 
-                {form.poll.type !== "scale" && (
+                {form.poll.type === "scale" ? (
+                  <div className="grid gap-3 md:grid-cols-2">
+                    <div>
+                      <Label className="mb-1.5 block text-xs">Początek skali</Label>
+                      <Input type="number" min={1} max={9} value={form.poll.scaleMin ?? 1} onChange={(e) => updatePoll((poll) => ({ ...poll, scaleMin: Number(e.target.value || 1), scaleMax: Math.max(Number(e.target.value || 1) + 1, poll.scaleMax ?? 5) }))} className="h-9 text-sm" />
+                    </div>
+                    <div>
+                      <Label className="mb-1.5 block text-xs">Koniec skali</Label>
+                      <Input type="number" min={(form.poll.scaleMin ?? 1) + 1} max={10} value={form.poll.scaleMax ?? 5} onChange={(e) => updatePoll((poll) => ({ ...poll, scaleMax: Math.max((poll.scaleMin ?? 1) + 1, Number(e.target.value || 5)) }))} className="h-9 text-sm" />
+                    </div>
+                  </div>
+                ) : (
                   <div className="space-y-2">
-                    {form.poll.options.map((option) => (
-                      <div key={option.id} className="flex gap-2">
-                        <Input value={option.text} onChange={(e) => updatePoll((poll) => ({ ...poll, options: poll.options.map((item) => item.id === option.id ? { ...item, text: e.target.value } : item) }))} className="h-8 text-sm" />
-                        <button type="button" onClick={() => updatePoll((poll) => ({ ...poll, options: poll.options.filter((item) => item.id !== option.id) }))} className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-red-100 hover:text-red-600">
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      </div>
-                    ))}
-                    {form.poll.type !== "yes_no" && (
+                    <div className="flex items-center justify-between gap-2">
+                      <Label className="text-xs">Odpowiedzi</Label>
+                      {form.poll.type !== "yes_no" && (
                       <Button type="button" size="sm" variant="outline" onClick={() => updatePoll((poll) => ({ ...poll, options: [...poll.options, createPollOption(`Odpowiedź ${poll.options.length + 1}`)] }))}>
                         <Plus className="mr-2 h-4 w-4" />
                         Dodaj odpowiedź
                       </Button>
                     )}
+                    </div>
+                    {form.poll.options.map((option, index) => (
+                      <div key={option.id} className="flex gap-2">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted text-xs font-bold text-muted-foreground">{index + 1}</div>
+                        <Input value={option.text} onChange={(e) => updatePoll((poll) => ({ ...poll, options: poll.options.map((item) => item.id === option.id ? { ...item, text: e.target.value } : item) }))} className="h-8 text-sm" />
+                        {form.poll!.type !== "yes_no" && form.poll!.options.length > 2 && (
+                          <button type="button" onClick={() => updatePoll((poll) => ({ ...poll, options: poll.options.filter((item) => item.id !== option.id) }))} className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-red-100 hover:text-red-600">
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        )}
+                      </div>
+                    ))}
                   </div>
                 )}
 
+                {form.poll.type === "multiple" && (
+                  <div className="grid gap-3 md:grid-cols-2">
+                    <div>
+                      <Label className="mb-1.5 block text-xs">Minimalna liczba wyborów</Label>
+                      <Input type="number" min={1} max={Math.max(1, form.poll.options.length)} value={form.poll.minChoices ?? 1} onChange={(e) => updatePoll((poll) => ({ ...poll, minChoices: Math.max(1, Number(e.target.value || 1)), maxChoices: Math.max(Math.max(1, Number(e.target.value || 1)), poll.maxChoices ?? poll.options.length) }))} className="h-9 text-sm" />
+                    </div>
+                    <div>
+                      <Label className="mb-1.5 block text-xs">Maksymalna liczba wyborów</Label>
+                      <Input type="number" min={form.poll.minChoices ?? 1} max={Math.max(form.poll.minChoices ?? 1, form.poll.options.length)} value={form.poll.maxChoices ?? form.poll.options.length} onChange={(e) => updatePoll((poll) => ({ ...poll, maxChoices: Math.max(poll.minChoices ?? 1, Number(e.target.value || poll.options.length)) }))} className="h-9 text-sm" />
+                    </div>
+                  </div>
+                )}
+
+                <div className="grid gap-4 md:grid-cols-2">
+                  <div className="space-y-3 rounded-2xl border border-border bg-background p-4">
+                    <p className="text-xs font-black uppercase tracking-[0.22em] text-muted-foreground">Status i widoczność</p>
+                    <div>
+                      <Label className="mb-1.5 block text-xs">Status ankiety</Label>
+                      <Select value={form.poll.status} onValueChange={(value) => updatePoll((poll) => ({ ...poll, status: value as ArticlePollData["status"] }))}>
+                        <SelectTrigger className="h-9"><SelectValue /></SelectTrigger>
+                        <SelectContent portal={false}>
+                          <SelectItem value="active">Aktywna</SelectItem>
+                          <SelectItem value="ended">Zakończona</SelectItem>
+                          <SelectItem value="hidden">Ukryta</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <InlineSwitch label="Widoczna" description="Pokaż ankietę w artykule." checked={form.poll.isVisible} onCheckedChange={(value) => updatePoll((poll) => ({ ...poll, isVisible: value }))} />
+                    <InlineSwitch label="Aktywna" description="Pozwól oddawać głosy." checked={form.poll.isEnabled} onCheckedChange={(value) => updatePoll((poll) => ({ ...poll, isEnabled: value }))} />
+                  </div>
+                  <div className="space-y-3 rounded-2xl border border-border bg-background p-4">
+                    <p className="text-xs font-black uppercase tracking-[0.22em] text-muted-foreground">Wyniki i głosy</p>
+                    <div>
+                      <Label className="mb-1.5 block text-xs">Pokazuj wyniki</Label>
+                      <Select value={form.poll.showResults} onValueChange={(value) => updatePoll((poll) => ({ ...poll, showResults: value as ArticlePollData["showResults"] }))}>
+                        <SelectTrigger className="h-9"><SelectValue /></SelectTrigger>
+                        <SelectContent portal={false}>
+                          <SelectItem value="after_vote">Po oddaniu głosu</SelectItem>
+                          <SelectItem value="always">Od razu</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <InlineSwitch label="Blokuj wielokrotne głosowanie" description="Jeden głos na użytkownika lub urządzenie." checked={form.poll.limitVoting} onCheckedChange={(value) => updatePoll((poll) => ({ ...poll, limitVoting: value }))} />
+                  </div>
+                </div>
+
                 <div className="grid gap-3 md:grid-cols-2">
-                  <InlineSwitch label="Widoczna" description="Pokaż ankietę w artykule." checked={form.poll.isVisible} onCheckedChange={(value) => updatePoll((poll) => ({ ...poll, isVisible: value }))} />
-                  <InlineSwitch label="Aktywna" description="Pozwól oddawać głosy." checked={form.poll.isEnabled} onCheckedChange={(value) => updatePoll((poll) => ({ ...poll, isEnabled: value }))} />
+                  <div>
+                    <Label className="mb-1.5 block text-xs">Data rozpoczęcia</Label>
+                    <input type="datetime-local" value={form.poll.startsAt ? new Date(form.poll.startsAt).toISOString().slice(0, 16) : ""} onChange={(e) => updatePoll((poll) => ({ ...poll, startsAt: e.target.value ? new Date(e.target.value).getTime() : undefined }))} className="h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm" />
+                  </div>
+                  <div>
+                    <Label className="mb-1.5 block text-xs">Data zakończenia</Label>
+                    <input type="datetime-local" value={form.poll.endsAt ? new Date(form.poll.endsAt).toISOString().slice(0, 16) : ""} onChange={(e) => updatePoll((poll) => ({ ...poll, endsAt: e.target.value ? new Date(e.target.value).getTime() : undefined }))} className="h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm" />
+                  </div>
                 </div>
 
                 <ArticlePoll poll={form.poll} preview={true} />
               </div>
             )}
           </Section>
+          </div>
 
           {isQuizArticle && (
-            <Section title="Quiz" description="Interaktywny quiz publikowany razem z artykułem.">
+            <div id="quiz" className="scroll-mt-24">
+            <Section title="Quiz" description="Moduł lifestyle i rozrywkowy publikowany jako interaktywny artykuł typu QUIZ.">
               {form.quiz && (
                 <div className="space-y-4">
+                  <div className="rounded-[28px] border border-rose-200 bg-[linear-gradient(135deg,rgba(255,255,255,0.98),rgba(255,241,242,0.98),rgba(255,247,237,0.98))] p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <p className="text-xs font-black uppercase tracking-[0.22em] text-rose-600">QUIZ</p>
+                        <h3 className="mt-2 text-xl font-black text-slate-900">{form.quiz.quizTitle || "Nowy quiz"}</h3>
+                        <p className="mt-2 text-sm text-slate-600">Ustaw typ quizu, pytania, odpowiedzi, zdjęcia i wynik końcowy. Front artykułu korzysta z tego samego modułu.</p>
+                      </div>
+                      <div className="rounded-2xl bg-white/80 px-4 py-3 text-center">
+                        <p className="text-[11px] font-black uppercase tracking-[0.18em] text-rose-600">Pytania</p>
+                        <p className="mt-1 text-3xl font-black text-slate-900">{form.quiz.questions.length}</p>
+                      </div>
+                    </div>
+                  </div>
+
                   <div className="grid gap-4 md:grid-cols-2">
                     <Input value={form.quiz.quizTitle} onChange={(e) => updateQuiz((quiz) => ({ ...quiz, quizTitle: e.target.value }))} className="h-9 text-sm" placeholder="Tytuł quizu" />
-                    <Select value={form.quiz.quizType} onValueChange={(value) => updateQuiz((quiz) => ({ ...quiz, quizType: value as ArticleQuizData["quizType"] }))}>
+                    <Select value={form.quiz.quizType} onValueChange={(value) => updateQuiz((quiz) => normalizeQuizForType(quiz, value as ArticleQuizData["quizType"]))}>
                       <SelectTrigger className="h-9"><SelectValue /></SelectTrigger>
                       <SelectContent portal={false}>{QUIZ_TYPE_OPTIONS.map((item) => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}</SelectContent>
                     </Select>
@@ -875,27 +1292,62 @@ export default function ArticleEditorV2({ article, onSave, onCancel, sessionKey 
                     {form.quiz.questions.map((question, questionIndex) => (
                       <div key={question.id} className="rounded-2xl border border-border bg-background p-4">
                         <div className="mb-3 flex items-center justify-between">
-                          <p className="text-sm font-bold text-foreground">Pytanie {questionIndex + 1}</p>
-                          {form.quiz!.questions.length > 1 && (
-                            <button type="button" onClick={() => updateQuiz((quiz) => ({ ...quiz, questions: quiz.questions.filter((item) => item.id !== question.id) }))} className="rounded-lg p-2 text-muted-foreground hover:bg-red-100 hover:text-red-600">
-                              <Trash2 className="h-4 w-4" />
+                          <div className="flex items-center gap-2">
+                            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-xs font-black text-primary">{questionIndex + 1}</div>
+                            <p className="text-sm font-bold text-foreground">Pytanie {questionIndex + 1}</p>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <button type="button" disabled={questionIndex === 0} onClick={() => updateQuiz((quiz) => {
+                              const questions = [...quiz.questions];
+                              [questions[questionIndex - 1], questions[questionIndex]] = [questions[questionIndex], questions[questionIndex - 1]];
+                              return { ...quiz, questions };
+                            })} className="rounded-lg p-2 text-muted-foreground hover:bg-muted disabled:opacity-30">
+                              <MoveUp className="h-4 w-4" />
                             </button>
-                          )}
+                            <button type="button" disabled={questionIndex === form.quiz!.questions.length - 1} onClick={() => updateQuiz((quiz) => {
+                              const questions = [...quiz.questions];
+                              [questions[questionIndex + 1], questions[questionIndex]] = [questions[questionIndex], questions[questionIndex + 1]];
+                              return { ...quiz, questions };
+                            })} className="rounded-lg p-2 text-muted-foreground hover:bg-muted disabled:opacity-30">
+                              <MoveDown className="h-4 w-4" />
+                            </button>
+                            {form.quiz!.questions.length > 1 && (
+                              <button type="button" onClick={() => updateQuiz((quiz) => ({ ...quiz, questions: quiz.questions.filter((item) => item.id !== question.id) }))} className="rounded-lg p-2 text-muted-foreground hover:bg-red-100 hover:text-red-600">
+                                <Trash2 className="h-4 w-4" />
+                              </button>
+                            )}
+                          </div>
                         </div>
                         <div className="space-y-3">
                           <Input value={question.questionText} onChange={(e) => updateQuiz((quiz) => ({ ...quiz, questions: quiz.questions.map((item) => item.id === question.id ? { ...item, questionText: e.target.value } : item) }))} className="h-9 text-sm" placeholder="Treść pytania" />
                           <Input value={question.questionImage ?? ""} onChange={(e) => updateQuiz((quiz) => ({ ...quiz, questions: quiz.questions.map((item) => item.id === question.id ? { ...item, questionImage: e.target.value } : item) }))} className="h-9 text-sm" placeholder="URL zdjęcia (opcjonalnie)" />
                           <div className="space-y-2">
+                            <div className="flex items-center justify-between gap-2">
+                              <Label className="text-xs">Odpowiedzi</Label>
+                              {form.quiz!.quizType !== "true_false" && (
+                                <Button type="button" size="sm" variant="outline" onClick={() => updateQuiz((quiz) => ({ ...quiz, questions: quiz.questions.map((item) => item.id === question.id ? { ...item, answers: [...item.answers, createQuizAnswer(`Odpowiedź ${item.answers.length + 1}`)] } : item) }))}>
+                                  <Plus className="mr-2 h-4 w-4" />
+                                  Dodaj odpowiedź
+                                </Button>
+                              )}
+                            </div>
                             {question.answers.map((answer) => (
                               <div key={answer.id} className="grid gap-2 rounded-xl border border-border bg-muted/20 p-3 md:grid-cols-[1fr_auto_auto]">
-                                <Input value={answer.answerText} onChange={(e) => updateQuiz((quiz) => ({ ...quiz, questions: quiz.questions.map((item) => item.id === question.id ? { ...item, answers: item.answers.map((candidate) => candidate.id === answer.id ? { ...candidate, answerText: e.target.value } : candidate) } : item) }))} className="h-8 text-sm" placeholder="Odpowiedź" />
+                                <div className="space-y-2">
+                                  <Input value={answer.answerText} onChange={(e) => updateQuiz((quiz) => ({ ...quiz, questions: quiz.questions.map((item) => item.id === question.id ? { ...item, answers: item.answers.map((candidate) => candidate.id === answer.id ? { ...candidate, answerText: e.target.value } : candidate) } : item) }))} className="h-8 text-sm" placeholder="Odpowiedź" />
+                                  {(form.quiz!.quizType === "personality" || form.quiz!.quizType === "quick_pick") && (
+                                    <Input value={answer.resultTag ?? ""} onChange={(e) => updateQuiz((quiz) => ({ ...quiz, questions: quiz.questions.map((item) => item.id === question.id ? { ...item, answers: item.answers.map((candidate) => candidate.id === answer.id ? { ...candidate, resultTag: e.target.value } : candidate) } : item) }))} className="h-8 text-sm" placeholder="Wynik / typ" />
+                                  )}
+                                </div>
                                 {(form.quiz!.quizType === "knowledge" || form.quiz!.quizType === "image" || form.quiz!.quizType === "true_false") && (
                                   <Button type="button" size="sm" variant={answer.isCorrect ? "default" : "outline"} onClick={() => updateQuiz((quiz) => ({ ...quiz, questions: quiz.questions.map((item) => item.id === question.id ? { ...item, answers: item.answers.map((candidate) => ({ ...candidate, isCorrect: candidate.id === answer.id })) } : item) }))}>
                                     Poprawna
                                   </Button>
                                 )}
-                                {(form.quiz!.quizType === "personality" || form.quiz!.quizType === "quick_pick") && (
-                                  <Input value={answer.resultTag ?? ""} onChange={(e) => updateQuiz((quiz) => ({ ...quiz, questions: quiz.questions.map((item) => item.id === question.id ? { ...item, answers: item.answers.map((candidate) => candidate.id === answer.id ? { ...candidate, resultTag: e.target.value } : candidate) } : item) }))} className="h-8 text-sm" placeholder="Wynik / typ" />
+                                {form.quiz!.quizType !== "true_false" && question.answers.length > 2 && (
+                                  <button type="button" onClick={() => updateQuiz((quiz) => ({ ...quiz, questions: quiz.questions.map((item) => item.id === question.id ? { ...item, answers: item.answers.filter((candidate) => candidate.id !== answer.id) } : item) }))} className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-red-100 hover:text-red-600">
+                                    <Trash2 className="h-4 w-4" />
+                                  </button>
                                 )}
                               </div>
                             ))}
@@ -913,9 +1365,11 @@ export default function ArticleEditorV2({ article, onSave, onCancel, sessionKey 
                 </div>
               )}
             </Section>
+            </div>
           )}
 
           {article?._id && (
+            <div id="updates" className="scroll-mt-24">
             <Section title="Aktualizacje artykułu" description="Szybkie zarządzanie wpisami aktualizacji.">
               <div className="space-y-3">
                 {(updates ?? []).map((update) => (
@@ -939,36 +1393,73 @@ export default function ArticleEditorV2({ article, onSave, onCancel, sessionKey 
                 </Button>
               </div>
             </Section>
+            </div>
           )}
         </div>
 
-        <aside className="space-y-6">
-          <Section title="Podsumowanie" description="Szybki podgląd najważniejszych danych.">
+        <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
+          <section className="overflow-hidden rounded-[28px] border border-slate-200 bg-[linear-gradient(140deg,rgba(255,255,255,0.98),rgba(248,250,252,0.98),rgba(239,246,255,0.96))] shadow-sm">
+            <div className="border-b border-slate-200/80 px-5 py-4">
+              <p className="text-xs font-black uppercase tracking-[0.24em] text-sky-700">Panel artykułu</p>
+              <h3 className="mt-2 text-xl font-black text-slate-900">{form.title || "Nowy artykuł"}</h3>
+              <p className="mt-1 text-sm text-slate-600">Szybka orientacja w strukturze edycji i statusie publikacji.</p>
+            </div>
+            <div className="grid grid-cols-2 gap-px bg-slate-200/80">
+              <div className="bg-white px-4 py-3">
+                <p className="text-[11px] font-black uppercase tracking-[0.18em] text-muted-foreground">Słowa</p>
+                <p className="mt-1 text-2xl font-black text-slate-900">{wordCount}</p>
+              </div>
+              <div className="bg-white px-4 py-3">
+                <p className="text-[11px] font-black uppercase tracking-[0.18em] text-muted-foreground">Tagi</p>
+                <p className="mt-1 text-2xl font-black text-slate-900">{form.tags?.length ?? 0}</p>
+              </div>
+              <div className="bg-white px-4 py-3">
+                <p className="text-[11px] font-black uppercase tracking-[0.18em] text-muted-foreground">Ankieta</p>
+                <p className="mt-1 text-sm font-semibold text-slate-900">{form.poll ? "Dodana" : "Brak"}</p>
+              </div>
+              <div className="bg-white px-4 py-3">
+                <p className="text-[11px] font-black uppercase tracking-[0.18em] text-muted-foreground">Quiz</p>
+                <p className="mt-1 text-sm font-semibold text-slate-900">{isQuizArticle ? `${form.quiz?.questions.length ?? 0} pytań` : "Nieaktywny"}</p>
+              </div>
+            </div>
+          </section>
+
+          <Section title="Nawigacja sekcji" description="Skok do wybranej części formularza.">
+            <div className="grid gap-2">
+              {sectionLinks.map((section) => (
+                <a key={section.id} href={`#${section.id}`} className="rounded-xl border border-border bg-background px-3 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-foreground">
+                  {section.label}
+                </a>
+              ))}
+            </div>
+          </Section>
+
+          <Section title="Status publikacji" description="Najważniejsze parametry publikacji i identyfikacji artykułu.">
             <div className="space-y-3 text-sm">
               <div className="flex items-center justify-between"><span className="text-muted-foreground">Status</span><span className="font-semibold">{STATUS_OPTIONS.find((item) => item.value === form.status)?.label ?? "Szkic"}</span></div>
               <div className="flex items-center justify-between"><span className="text-muted-foreground">Typ</span><span className="font-semibold">{ARTICLE_TYPES.find((item) => item.value === form.articleType)?.label ?? "Wiadomość"}</span></div>
               <div className="flex items-center justify-between"><span className="text-muted-foreground">Kategoria</span><span className="font-semibold">{CATEGORIES.find((item) => item.value === form.category)?.label ?? form.category}</span></div>
               <div className="flex items-center justify-between"><span className="text-muted-foreground">Autor</span><span className="font-semibold">{form.author || "Brak"}</span></div>
+              <div className="flex items-center justify-between"><span className="text-muted-foreground">Publikacja</span><span className="font-semibold">{new Date(form.publishedAt).toLocaleString("pl-PL", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}</span></div>
             </div>
           </Section>
 
-          <Section title="Etykiety aktywne" description="Szybki przegląd oznaczeń.">
+          <Section title="Aktywne etykiety" description="Bieżące oznaczenia i wyróżnienia.">
             <div className="flex flex-wrap gap-2">
-              {form.labelUrgent && <Badge>PILNE</Badge>}
-              {form.labelImportant && <Badge>WAŻNE</Badge>}
-              {form.labelOurNews && <Badge>NASZA WIADOMOŚĆ</Badge>}
-              {form.labelMustKnow && <Badge>MUSISZ WIEDZIEĆ</Badge>}
-              {form.labelAuthorArticle && <Badge>ARTYKUŁ AUTORA</Badge>}
-              {form.label18Plus && <Badge>18+</Badge>}
-              {form.featured && <Badge>WYRÓŻNIONY</Badge>}
-              {form.isPatronage && <Badge>PATRONAT</Badge>}
+              {activeLabels.length > 0 ? activeLabels.map((label) => <Badge key={label}>{label}</Badge>) : <p className="text-sm text-muted-foreground">Brak aktywnych etykiet.</p>}
             </div>
           </Section>
 
-          <Section title="Szybkie akcje" description="Najczęstsze działania pod ręką.">
+          <Section title="Szybkie akcje" description="Najczęstsze działania redaktora.">
             <div className="grid gap-3">
               <Button variant="outline" onClick={() => handleSave()} disabled={saving}><Save className="mr-2 h-4 w-4" />Zapisz szkic</Button>
               <Button onClick={() => handleSave("published")} disabled={saving}><Send className="mr-2 h-4 w-4" />Opublikuj</Button>
+              {article?._id && (
+                <a href={`/${form.slug || article._id}`} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-2 rounded-xl border border-border px-4 py-2 text-sm font-semibold text-muted-foreground hover:bg-muted">
+                  <Eye className="h-4 w-4" />
+                  Podgląd artykułu
+                </a>
+              )}
               <Button variant="outline" onClick={onCancel}><ArrowLeft className="mr-2 h-4 w-4" />Wróć do listy</Button>
             </div>
           </Section>
