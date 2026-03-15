@@ -2,7 +2,7 @@ import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Link } from "react-router";
 import { motion } from "framer-motion";
-import { User, ExternalLink, Facebook, Instagram, Twitter, Globe, Mail, Phone } from "lucide-react";
+import { User, Facebook, Instagram, Twitter, Globe, Mail, ExternalLink } from "lucide-react";
 
 interface AuthorFooterCardProps {
   authorName: string;
@@ -15,136 +15,116 @@ function SingleAuthorCard({ authorName }: { authorName: string }) {
   if (!author) return null;
 
   const authorSlug = author.slug || authorName.toLowerCase().replace(/\s+/g, "-");
+  const displayName = author.name || authorName;
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay: 0.1 }}
-      className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 shadow-2xl"
+      transition={{ duration: 0.4 }}
+      className="relative"
     >
-      {/* Background decoration */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute -top-16 -right-16 w-64 h-64 bg-primary/10 rounded-full blur-3xl" />
-        <div className="absolute -bottom-16 -left-16 w-48 h-48 bg-primary/5 rounded-full blur-2xl" />
-        <div
-          className="absolute inset-0 opacity-5"
-          style={{
-            backgroundImage: "repeating-linear-gradient(-45deg, transparent, transparent 40px, rgba(255,255,255,0.03) 40px, rgba(255,255,255,0.03) 80px)",
-          }}
-        />
-      </div>
-
-      <div className="relative z-10 flex flex-col sm:flex-row items-center sm:items-start gap-6 p-6 sm:p-8">
-        {/* Author photo — protruding effect */}
-        <Link to={`/autor/${authorSlug}`} className="flex-shrink-0 group">
-          <div className="relative">
-            {/* Glow ring */}
-            <div className="absolute inset-0 rounded-full bg-primary/30 blur-xl scale-110 group-hover:scale-125 transition-transform duration-500" />
-            <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden ring-4 ring-primary/60 shadow-2xl shadow-primary/30 group-hover:ring-primary transition-all duration-300 -mt-2 sm:-mt-4">
-              {author.image ? (
-                <img
-                  src={author.image}
-                  alt={author.name || authorName}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-              ) : (
-                <div className="w-full h-full bg-gradient-to-br from-primary/40 to-primary/20 flex items-center justify-center">
-                  <User className="w-10 h-10 text-primary/80" />
-                </div>
-              )}
-            </div>
+      {/* Main dark bar */}
+      <div className="relative bg-black rounded-2xl flex items-center min-h-[72px] pl-20 pr-6 py-4 overflow-visible">
+        {/* Author photo — protruding above/left */}
+        <Link
+          to={`/autor/${authorSlug}`}
+          className="absolute -left-2 -top-4 z-10 group"
+        >
+          <div className="relative w-20 h-20 rounded-full overflow-hidden ring-4 ring-[#c8f000] shadow-xl group-hover:scale-105 transition-transform duration-300">
+            {author.image ? (
+              <img
+                src={author.image}
+                alt={displayName}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <div className="w-full h-full bg-[#c8f000]/20 flex items-center justify-center">
+                <User className="w-8 h-8 text-[#c8f000]" />
+              </div>
+            )}
           </div>
         </Link>
 
-        {/* Author info */}
-        <div className="flex-1 min-w-0 text-center sm:text-left">
-          {/* Label */}
-          <div className="inline-flex items-center gap-1.5 bg-primary/20 text-primary text-xs font-black uppercase tracking-widest px-3 py-1 rounded-full mb-3 border border-primary/30">
-            <User className="w-3 h-3" />
-            Autor artykułu
+        {/* Name pill */}
+        <Link to={`/autor/${authorSlug}`} className="group">
+          <div className="bg-[#c8f000] text-black font-black text-lg px-5 py-2 rounded-full hover:bg-[#d4ff00] transition-colors duration-200 whitespace-nowrap">
+            {displayName}
           </div>
+        </Link>
 
-          {/* Name */}
-          <Link to={`/autor/${authorSlug}`} className="group block">
-            <h3 className="text-2xl sm:text-3xl font-black text-white group-hover:text-primary transition-colors duration-200 leading-tight">
-              {author.name || authorName}
-            </h3>
-          </Link>
+        {/* Subtitle */}
+        {author.subtitle && (
+          <span className="ml-4 text-white/50 text-sm font-medium hidden sm:block truncate max-w-xs">
+            {author.subtitle}
+          </span>
+        )}
 
-          {/* Subtitle */}
-          {author.subtitle && (
-            <p className="text-slate-400 text-sm font-medium mt-1">{author.subtitle}</p>
-          )}
+        {/* Spacer */}
+        <div className="flex-1" />
 
-          {/* Description */}
-          {author.description && (
-            <p className="text-slate-300 text-sm leading-relaxed mt-3 line-clamp-2 max-w-lg">
-              {author.description}
-            </p>
-          )}
-
-          {/* Social links */}
-          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mt-4">
-            {author.facebookUrl && (
-              <a
-                href={author.facebookUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="w-8 h-8 rounded-full bg-white/10 hover:bg-blue-600 flex items-center justify-center transition-colors duration-200 text-slate-300 hover:text-white"
-              >
-                <Facebook className="w-4 h-4" />
-              </a>
-            )}
-            {author.instagramUrl && (
-              <a
-                href={author.instagramUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="w-8 h-8 rounded-full bg-white/10 hover:bg-pink-600 flex items-center justify-center transition-colors duration-200 text-slate-300 hover:text-white"
-              >
-                <Instagram className="w-4 h-4" />
-              </a>
-            )}
-            {author.twitterUrl && (
-              <a
-                href={author.twitterUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="w-8 h-8 rounded-full bg-white/10 hover:bg-sky-500 flex items-center justify-center transition-colors duration-200 text-slate-300 hover:text-white"
-              >
-                <Twitter className="w-4 h-4" />
-              </a>
-            )}
-            {author.websiteUrl && (
-              <a
-                href={author.websiteUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="w-8 h-8 rounded-full bg-white/10 hover:bg-emerald-600 flex items-center justify-center transition-colors duration-200 text-slate-300 hover:text-white"
-              >
-                <Globe className="w-4 h-4" />
-              </a>
-            )}
-            {author.contactEmail && (
-              <a
-                href={`mailto:${author.contactEmail}`}
-                className="w-8 h-8 rounded-full bg-white/10 hover:bg-violet-600 flex items-center justify-center transition-colors duration-200 text-slate-300 hover:text-white"
-              >
-                <Mail className="w-4 h-4" />
-              </a>
-            )}
-
-            {/* Profile link */}
-            <Link
-              to={`/autor/${authorSlug}`}
-              className="ml-1 inline-flex items-center gap-1.5 text-xs font-bold text-slate-400 hover:text-primary transition-colors duration-200 border border-white/10 hover:border-primary/40 px-3 py-1.5 rounded-full"
-            >
-              Zobacz profil <ExternalLink className="w-3 h-3" />
-            </Link>
-          </div>
-        </div>
+        {/* Profile link */}
+        <Link
+          to={`/autor/${authorSlug}`}
+          className="hidden sm:flex items-center gap-1.5 text-xs font-bold text-white/40 hover:text-[#c8f000] transition-colors border border-white/10 hover:border-[#c8f000]/40 px-3 py-1.5 rounded-full"
+        >
+          Profil <ExternalLink className="w-3 h-3" />
+        </Link>
       </div>
+
+      {/* Social links row */}
+      {(author.facebookUrl || author.instagramUrl || author.twitterUrl || author.websiteUrl || author.contactEmail) && (
+        <div className="flex items-center gap-2 mt-3 pl-20">
+          {author.facebookUrl && (
+            <a
+              href={author.facebookUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="w-9 h-9 rounded-full bg-slate-100 hover:bg-blue-600 hover:text-white flex items-center justify-center transition-colors duration-200 text-slate-600"
+            >
+              <Facebook className="w-4 h-4" />
+            </a>
+          )}
+          {author.instagramUrl && (
+            <a
+              href={author.instagramUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="w-9 h-9 rounded-full bg-slate-100 hover:bg-pink-600 hover:text-white flex items-center justify-center transition-colors duration-200 text-slate-600"
+            >
+              <Instagram className="w-4 h-4" />
+            </a>
+          )}
+          {author.twitterUrl && (
+            <a
+              href={author.twitterUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="w-9 h-9 rounded-full bg-slate-100 hover:bg-sky-500 hover:text-white flex items-center justify-center transition-colors duration-200 text-slate-600"
+            >
+              <Twitter className="w-4 h-4" />
+            </a>
+          )}
+          {author.websiteUrl && (
+            <a
+              href={author.websiteUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="w-9 h-9 rounded-full bg-slate-100 hover:bg-emerald-600 hover:text-white flex items-center justify-center transition-colors duration-200 text-slate-600"
+            >
+              <Globe className="w-4 h-4" />
+            </a>
+          )}
+          {author.contactEmail && (
+            <a
+              href={`mailto:${author.contactEmail}`}
+              className="w-9 h-9 rounded-full bg-slate-100 hover:bg-violet-600 hover:text-white flex items-center justify-center transition-colors duration-200 text-slate-600"
+            >
+              <Mail className="w-4 h-4" />
+            </a>
+          )}
+        </div>
+      )}
     </motion.div>
   );
 }
@@ -153,7 +133,7 @@ export default function AuthorFooterCard({ authorName, coauthorName }: AuthorFoo
   if (!authorName) return null;
 
   return (
-    <div className="mt-10 space-y-4">
+    <div className="mt-10 mb-6 space-y-8">
       <SingleAuthorCard authorName={authorName} />
       {coauthorName && <SingleAuthorCard authorName={coauthorName} />}
     </div>
