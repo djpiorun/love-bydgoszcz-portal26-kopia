@@ -8,6 +8,7 @@ import SEO from "@/components/SEO";
 import Comments from "@/components/Comments";
 import NotFound from "@/pages/NotFound";
 import AuthorFooterCard from "@/components/AuthorFooterCard";
+import ArticlePoll from "@/components/article/ArticlePoll";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Calendar, Clock, User, ArrowLeft, Share2, Heart, MessageSquare,
@@ -641,6 +642,15 @@ function renderElement(
         </motion.div>
       ) : null;
 
+    case "poll":
+      return article.poll ? (
+        <ArticlePoll
+          key="poll"
+          articleId={article._id}
+          poll={article.poll}
+        />
+      ) : null;
+
     case "source":
       return hasAnySource ? (
         <motion.div
@@ -795,7 +805,7 @@ function renderElement(
 // Default element order when no articleElements saved
 const DEFAULT_ELEMENT_ORDER = [
   "image", "author", "excerpt", "content", "expert_quote",
-  "updates", "patronage", "partner", "author_footer", "source", "bibliography", "tags", "comments"
+  "updates", "poll", "patronage", "partner", "author_footer", "source", "bibliography", "tags", "comments"
 ];
 
 export default function ArticlePage() {

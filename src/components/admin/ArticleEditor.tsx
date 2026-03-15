@@ -30,6 +30,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Separator } from "@/components/ui/separator";
 import { motion, AnimatePresence } from "framer-motion";
 import AuthorFooterCard from "@/components/AuthorFooterCard";
+import ArticlePoll, { type ArticlePollData } from "@/components/article/ArticlePoll";
 
 // Tiptap
 import { useEditor, EditorContent } from "@tiptap/react";
@@ -134,6 +135,7 @@ const DEFAULT_ARTICLE_ELEMENTS = [
   { id: "updates", label: "Aktualizacje", icon: "🔄", enabled: true, locked: false },
   { id: "patronage", label: "Patronat", icon: "⭐", enabled: true, locked: false },
   { id: "partner", label: "Partner", icon: "🤝", enabled: true, locked: false },
+  { id: "poll", label: "Ankieta", icon: "🗳", enabled: false, locked: false },
   { id: "tags", label: "Tagi", icon: "#", enabled: true, locked: false },
   { id: "bibliography", label: "Bibliografia / Źródła", icon: "📚", enabled: true, locked: false },
   { id: "comments", label: "Komentarze", icon: "💬", enabled: true, locked: false },
@@ -151,8 +153,46 @@ const BOTTOM_TABS = [
   { id: "appearance", label: "Wygląd", icon: Palette },
   { id: "layout", label: "Układ", icon: Layout },
   { id: "sources", label: "Źródła", icon: BookOpen },
-  { id: "additional", label: "Dodatkowe", icon: Star },
+  { id: "additional", label: "Dodatki", icon: Star },
 ];
+
+const POLL_TYPE_OPTIONS = [
+  { value: "single", label: "Jednokrotnego wyboru", desc: "Jedna odpowiedź, wyniki procentowe" },
+  { value: "multiple", label: "Wielokrotnego wyboru", desc: "Kilka odpowiedzi z limitem wyboru" },
+  { value: "yes_no", label: "Tak / Nie / Nie mam zdania", desc: "Szybka ankieta opinii z 3 odpowiedziami" },
+  { value: "scale", label: "Ocena / Skala", desc: "Ocena np. 1-5 lub 1-10" },
+] as const;
+
+function createPollOption(text = "") {
+  return {
+    id: `option-${Math.random().toString(36).slice(2, 9)}`,
+    text,
+    votes: 0,
+  };
+}
+
+function createDefaultPoll(): ArticlePollData {
+  return {
+    id: `poll-${Date.now().toString(36)}`,
+    title: "Nowa ankieta",
+    question: "",
+    description: "",
+    type: "single",
+    options: [createPollOption("Odpowiedź 1"), createPollOption("Odpowiedź 2")],
+    status: "active",
+    isVisible: true,
+    isEnabled: true,
+    showResults: "after_vote",
+    limitVoting: true,
+    minChoices: 1,
+    maxChoices: 2,
+    scaleMin: 1,
+    scaleMax: 5,
+    totalVotes: 0,
+    ratingSum: 0,
+    ratingCount: 0,
+  };
+}
 
 // Content blocks that can be inserted
 const CONTENT_BLOCKS = [
@@ -595,6 +635,7 @@ type ArticleType = {
   categoryLayout?: string;
   authorFooterStyle?: "graphic" | "business" | "classic" | "none";
   articleElements?: ArticleElement[];
+  poll?: ArticlePollData;
 };
 
 interface ArticleEditorProps {
@@ -821,6 +862,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     categoryLayout: article?.categoryLayout ?? "default",
     authorFooterStyle: article?.authorFooterStyle ?? "graphic",
     articleElements: article?.articleElements ?? DEFAULT_ARTICLE_ELEMENTS,
+    poll: article?.poll,
   });
 
   const [tagInput, setTagInput] = useState("");
@@ -852,6 +894,28 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
       set("articleType", "news");
     }
   };
+  const currentPoll = form.poll;
+  const syncPollElement = (enabled: boolean) => {
+    set("articleElements", (form.articleElements ?? DEFAULT_ARTICLE_ELEMENTS).map((element) =>
+      element.id === "poll" ? { ...element, enabled } : element,
+    ));
+  };
+  const updatePoll = (updater: (poll: ArticlePollData) => ArticlePollData) => {
+    const next = updater(form.poll ?? createDefaultPoll());
+    set("poll", next);
+    syncPollElement(next.isVisible);
+  };
+  const addPollModule = () => {
+    const nextPoll = form.poll ?? createDefaultPoll();
+    set("poll", nextPoll);
+    syncPollElement(true);
+    setBottomTab("additional");
+    setBottomOpen(true);
+  };
+  const removePollModule = () => {
+    set("poll", undefined);
+    syncPollElement(false);
+  };
 
   // Auto-generate slug from title
   useEffect(() => {
@@ -866,6 +930,16 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
       set("author", currentUser.name);
     }
   }, [currentUser, article]);
+
+  useEffect(() => {
+    const pollEnabled = (form.articleElements ?? DEFAULT_ARTICLE_ELEMENTS).some((element) => element.id === "poll" && element.enabled);
+    if (form.poll?.isVisible && !pollEnabled) {
+      syncPollElement(true);
+    }
+    if (!form.poll && pollEnabled) {
+      syncPollElement(false);
+    }
+  }, [form.poll?.id, form.poll?.isVisible]);
 
   const editor = useEditor({
     extensions: [
@@ -956,6 +1030,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
         categoryLayout: form.categoryLayout || undefined,
         authorFooterStyle: form.authorFooterStyle || undefined,
         articleElements: form.articleElements?.length ? form.articleElements : undefined,
+        poll: form.poll && form.poll.question.trim() ? form.poll : undefined,
       };
       if (article?._id) {
         await updateArticle({ id: article._id, ...payload });
@@ -1615,7 +1690,378 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
 
                     {/* Dodatkowe */}
                     {bottomTab === "additional" && (
-                      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.2fr_0.8fr_0.8fr]">
+                        <CollapsibleSection
+                          title="Ankieta"
+                          defaultOpen={true}
+                          badge={currentPoll ? "AKTYWNA" : undefined}
+                        >
+                          <div className="space-y-3">
+                            {!currentPoll ? (
+                              <div className="rounded-2xl border border-dashed border-border bg-muted/20 p-4">
+                                <p className="text-sm font-semibold text-foreground">Dodaj moduł ankiety do artykułu</p>
+                                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                                  Redaktor może skonfigurować typ ankiety, daty, widoczność wyników i podgląd przed publikacją.
+                                </p>
+                                <Button size="sm" onClick={addPollModule} className="mt-3 h-9 gap-2">
+                                  <Plus className="h-4 w-4" />
+                                  Ankieta
+                                </Button>
+                              </div>
+                            ) : (
+                              <>
+                                <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-muted/20 p-3">
+                                  <div>
+                                    <p className="text-sm font-semibold text-foreground">Moduł ankiety jest dodany</p>
+                                    <p className="text-xs text-muted-foreground">
+                                      Ankieta pojawi się jako osobny blok w artykule, jeśli pozostanie widoczna.
+                                    </p>
+                                  </div>
+                                  <Button size="sm" variant="outline" onClick={removePollModule} className="h-8 gap-2 text-red-600 hover:text-red-700">
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                    Usuń ankietę
+                                  </Button>
+                                </div>
+
+                                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                                  <div>
+                                    <Label className="mb-1.5 block text-xs">Tytuł ankiety</Label>
+                                    <Input
+                                      value={currentPoll.title}
+                                      onChange={(e) => updatePoll((poll) => ({ ...poll, title: e.target.value }))}
+                                      placeholder="Np. Co sądzisz o tej inwestycji?"
+                                      className="h-9 text-sm"
+                                    />
+                                  </div>
+                                  <div>
+                                    <Label className="mb-1.5 block text-xs">Typ ankiety</Label>
+                                    <Select
+                                      value={currentPoll.type}
+                                      onValueChange={(value) =>
+                                        updatePoll((poll) => {
+                                          if (value === "yes_no") {
+                                            return {
+                                              ...poll,
+                                              type: value as ArticlePollData["type"],
+                                              options: [
+                                                createPollOption("Tak"),
+                                                createPollOption("Nie"),
+                                                createPollOption("Nie mam zdania"),
+                                              ],
+                                              minChoices: 1,
+                                              maxChoices: 1,
+                                            };
+                                          }
+                                          if (value === "scale") {
+                                            return {
+                                              ...poll,
+                                              type: value as ArticlePollData["type"],
+                                              options: [],
+                                              scaleMin: poll.scaleMin ?? 1,
+                                              scaleMax: poll.scaleMax ?? 5,
+                                              ratingSum: poll.ratingSum ?? 0,
+                                              ratingCount: poll.ratingCount ?? 0,
+                                            };
+                                          }
+                                          return {
+                                            ...poll,
+                                            type: value as ArticlePollData["type"],
+                                            options: poll.options.length ? poll.options : [createPollOption("Odpowiedź 1"), createPollOption("Odpowiedź 2")],
+                                            minChoices: value === "multiple" ? Math.max(1, poll.minChoices ?? 1) : 1,
+                                            maxChoices: value === "multiple" ? Math.max(2, poll.maxChoices ?? 2) : 1,
+                                          };
+                                        })
+                                      }
+                                    >
+                                      <SelectTrigger className="h-9 text-sm">
+                                        <SelectValue />
+                                      </SelectTrigger>
+                                      <SelectContent>
+                                        {POLL_TYPE_OPTIONS.map((option) => (
+                                          <SelectItem key={option.value} value={option.value}>
+                                            <div className="flex flex-col">
+                                              <span>{option.label}</span>
+                                              <span className="text-xs text-muted-foreground">{option.desc}</span>
+                                            </div>
+                                          </SelectItem>
+                                        ))}
+                                      </SelectContent>
+                                    </Select>
+                                  </div>
+                                </div>
+
+                                <div>
+                                  <Label className="mb-1.5 block text-xs">Pytanie główne</Label>
+                                  <Input
+                                    value={currentPoll.question}
+                                    onChange={(e) => updatePoll((poll) => ({ ...poll, question: e.target.value }))}
+                                    placeholder="Wpisz pytanie, które zobaczy czytelnik"
+                                    className="h-9 text-sm"
+                                  />
+                                </div>
+
+                                <div>
+                                  <Label className="mb-1.5 block text-xs">Opis pomocniczy</Label>
+                                  <Textarea
+                                    value={currentPoll.description ?? ""}
+                                    onChange={(e) => updatePoll((poll) => ({ ...poll, description: e.target.value }))}
+                                    placeholder="Krótki opis ankiety lub instrukcja głosowania"
+                                    className="min-h-[72px] resize-none text-sm"
+                                  />
+                                </div>
+
+                                {currentPoll.type === "scale" ? (
+                                  <div className="grid grid-cols-2 gap-3">
+                                    <div>
+                                      <Label className="mb-1.5 block text-xs">Początek skali</Label>
+                                      <Input
+                                        type="number"
+                                        min={1}
+                                        max={9}
+                                        value={currentPoll.scaleMin ?? 1}
+                                        onChange={(e) =>
+                                          updatePoll((poll) => {
+                                            const scaleMin = Number(e.target.value || 1);
+                                            return {
+                                              ...poll,
+                                              scaleMin,
+                                              scaleMax: Math.max(scaleMin + 1, poll.scaleMax ?? 5),
+                                            };
+                                          })
+                                        }
+                                        className="h-9 text-sm"
+                                      />
+                                    </div>
+                                    <div>
+                                      <Label className="mb-1.5 block text-xs">Koniec skali</Label>
+                                      <Input
+                                        type="number"
+                                        min={(currentPoll.scaleMin ?? 1) + 1}
+                                        max={10}
+                                        value={currentPoll.scaleMax ?? 5}
+                                        onChange={(e) =>
+                                          updatePoll((poll) => ({
+                                            ...poll,
+                                            scaleMax: Math.max((poll.scaleMin ?? 1) + 1, Number(e.target.value || 5)),
+                                          }))
+                                        }
+                                        className="h-9 text-sm"
+                                      />
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <div className="space-y-2">
+                                    <div className="flex items-center justify-between gap-2">
+                                      <Label className="text-xs">Odpowiedzi</Label>
+                                      {currentPoll.type !== "yes_no" && (
+                                        <Button
+                                          type="button"
+                                          size="sm"
+                                          variant="outline"
+                                          onClick={() =>
+                                            updatePoll((poll) => ({
+                                              ...poll,
+                                              options: [...poll.options, createPollOption(`Odpowiedź ${poll.options.length + 1}`)],
+                                            }))
+                                          }
+                                          className="h-7 gap-1 text-xs"
+                                        >
+                                          <Plus className="h-3.5 w-3.5" />
+                                          Dodaj odpowiedź
+                                        </Button>
+                                      )}
+                                    </div>
+                                    {currentPoll.options.map((option, index) => (
+                                      <div key={option.id} className="flex items-center gap-2">
+                                        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted text-xs font-bold text-muted-foreground">
+                                          {index + 1}
+                                        </div>
+                                        <Input
+                                          value={option.text}
+                                          onChange={(e) =>
+                                            updatePoll((poll) => ({
+                                              ...poll,
+                                              options: poll.options.map((item) =>
+                                                item.id === option.id ? { ...item, text: e.target.value } : item,
+                                              ),
+                                            }))
+                                          }
+                                          placeholder="Treść odpowiedzi"
+                                          className="h-8 text-sm"
+                                        />
+                                        {currentPoll.type !== "yes_no" && currentPoll.options.length > 2 && (
+                                          <button
+                                            type="button"
+                                            onClick={() =>
+                                              updatePoll((poll) => ({
+                                                ...poll,
+                                                options: poll.options.filter((item) => item.id !== option.id),
+                                              }))
+                                            }
+                                            className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-red-100 hover:text-red-600"
+                                          >
+                                            <Trash2 className="h-3.5 w-3.5" />
+                                          </button>
+                                        )}
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
+
+                                {currentPoll.type === "multiple" && (
+                                  <div className="grid grid-cols-2 gap-3">
+                                    <div>
+                                      <Label className="mb-1.5 block text-xs">Minimalna liczba wyborów</Label>
+                                      <Input
+                                        type="number"
+                                        min={1}
+                                        max={Math.max(1, currentPoll.options.length)}
+                                        value={currentPoll.minChoices ?? 1}
+                                        onChange={(e) =>
+                                          updatePoll((poll) => {
+                                            const minChoices = Math.max(1, Number(e.target.value || 1));
+                                            return {
+                                              ...poll,
+                                              minChoices,
+                                              maxChoices: Math.max(minChoices, poll.maxChoices ?? poll.options.length),
+                                            };
+                                          })
+                                        }
+                                        className="h-9 text-sm"
+                                      />
+                                    </div>
+                                    <div>
+                                      <Label className="mb-1.5 block text-xs">Maksymalna liczba wyborów</Label>
+                                      <Input
+                                        type="number"
+                                        min={currentPoll.minChoices ?? 1}
+                                        max={Math.max(currentPoll.minChoices ?? 1, currentPoll.options.length)}
+                                        value={currentPoll.maxChoices ?? currentPoll.options.length}
+                                        onChange={(e) =>
+                                          updatePoll((poll) => ({
+                                            ...poll,
+                                            maxChoices: Math.max(poll.minChoices ?? 1, Number(e.target.value || poll.options.length)),
+                                          }))
+                                        }
+                                        className="h-9 text-sm"
+                                      />
+                                    </div>
+                                  </div>
+                                )}
+
+                                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                                  <div className="space-y-2 rounded-2xl border border-border bg-muted/10 p-3">
+                                    <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Status i widoczność</p>
+                                    <div>
+                                      <Label className="mb-1.5 block text-xs">Status ankiety</Label>
+                                      <Select
+                                        value={currentPoll.status}
+                                        onValueChange={(value) => updatePoll((poll) => ({ ...poll, status: value as ArticlePollData["status"] }))}
+                                      >
+                                        <SelectTrigger className="h-9 text-sm">
+                                          <SelectValue />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                          <SelectItem value="active">Aktywna</SelectItem>
+                                          <SelectItem value="ended">Zakończona</SelectItem>
+                                          <SelectItem value="hidden">Ukryta</SelectItem>
+                                        </SelectContent>
+                                      </Select>
+                                    </div>
+                                    <div className="flex items-center justify-between gap-3">
+                                      <div>
+                                        <p className="text-xs font-medium">Widoczna w artykule</p>
+                                        <p className="text-xs text-muted-foreground">Redaktor może ukryć blok bez usuwania ankiety</p>
+                                      </div>
+                                      <Switch
+                                        checked={currentPoll.isVisible}
+                                        onCheckedChange={(checked) => updatePoll((poll) => ({ ...poll, isVisible: checked }))}
+                                      />
+                                    </div>
+                                    <div className="flex items-center justify-between gap-3">
+                                      <div>
+                                        <p className="text-xs font-medium">Aktywne głosowanie</p>
+                                        <p className="text-xs text-muted-foreground">Wyłącza możliwość oddawania głosów</p>
+                                      </div>
+                                      <Switch
+                                        checked={currentPoll.isEnabled}
+                                        onCheckedChange={(checked) => updatePoll((poll) => ({ ...poll, isEnabled: checked }))}
+                                      />
+                                    </div>
+                                  </div>
+
+                                  <div className="space-y-2 rounded-2xl border border-border bg-muted/10 p-3">
+                                    <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Wyniki i limit głosów</p>
+                                    <div>
+                                      <Label className="mb-1.5 block text-xs">Pokazuj wyniki</Label>
+                                      <Select
+                                        value={currentPoll.showResults}
+                                        onValueChange={(value) =>
+                                          updatePoll((poll) => ({ ...poll, showResults: value as ArticlePollData["showResults"] }))
+                                        }
+                                      >
+                                        <SelectTrigger className="h-9 text-sm">
+                                          <SelectValue />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                          <SelectItem value="after_vote">Po oddaniu głosu</SelectItem>
+                                          <SelectItem value="always">Od razu</SelectItem>
+                                        </SelectContent>
+                                      </Select>
+                                    </div>
+                                    <div className="flex items-center justify-between gap-3">
+                                      <div>
+                                        <p className="text-xs font-medium">Blokuj wielokrotne głosowanie</p>
+                                        <p className="text-xs text-muted-foreground">Jeden głos na użytkownika / urządzenie</p>
+                                      </div>
+                                      <Switch
+                                        checked={currentPoll.limitVoting}
+                                        onCheckedChange={(checked) => updatePoll((poll) => ({ ...poll, limitVoting: checked }))}
+                                      />
+                                    </div>
+                                  </div>
+                                </div>
+
+                                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                                  <div>
+                                    <Label className="mb-1.5 block text-xs">Data rozpoczęcia</Label>
+                                    <input
+                                      type="datetime-local"
+                                      value={currentPoll.startsAt ? new Date(currentPoll.startsAt).toISOString().slice(0, 16) : ""}
+                                      onChange={(e) =>
+                                        updatePoll((poll) => ({
+                                          ...poll,
+                                          startsAt: e.target.value ? new Date(e.target.value).getTime() : undefined,
+                                        }))
+                                      }
+                                      className="h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                    />
+                                  </div>
+                                  <div>
+                                    <Label className="mb-1.5 block text-xs">Data zakończenia</Label>
+                                    <input
+                                      type="datetime-local"
+                                      value={currentPoll.endsAt ? new Date(currentPoll.endsAt).toISOString().slice(0, 16) : ""}
+                                      onChange={(e) =>
+                                        updatePoll((poll) => ({
+                                          ...poll,
+                                          endsAt: e.target.value ? new Date(e.target.value).getTime() : undefined,
+                                        }))
+                                      }
+                                      className="h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                    />
+                                  </div>
+                                </div>
+
+                                <div className="rounded-2xl border border-border bg-background/80 p-3">
+                                  <p className="mb-3 text-xs font-bold uppercase tracking-widest text-muted-foreground">Podgląd ankiety</p>
+                                  <ArticlePoll poll={currentPoll} preview={true} />
+                                </div>
+                              </>
+                            )}
+                          </div>
+                        </CollapsibleSection>
+
                         <CollapsibleSection title="Partner / Sponsor" defaultOpen={true}>
                           <div className="space-y-1.5">
                             <Input value={form.partnerName ?? ""} onChange={e => set("partnerName", e.target.value)} placeholder="Nazwa partnera" className="h-8 text-sm" />
