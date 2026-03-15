@@ -468,6 +468,15 @@ function renderElement(
   hasFooter: boolean,
   graphicsLayout?: string,
 ) {
+  const extraSources = (() => {
+    try {
+      return article.sourceFromContact ? JSON.parse(article.sourceFromContact) : [];
+    } catch {
+      return [];
+    }
+  })() as Array<{ name?: string; url?: string }>;
+  const validExtraSources = extraSources.filter((source) => source?.name || source?.url);
+
   switch (id) {
     case "image":
       return article.imageUrl ? (
@@ -659,6 +668,23 @@ function renderElement(
                 {article.sourceUrl} <ExternalLink className="w-3 h-3 flex-shrink-0" />
               </a>
             )}
+            {validExtraSources.length > 0 && (
+              <div className="pt-2 space-y-2">
+                <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Dodatkowe źródła</p>
+                {validExtraSources.map((source, index) => (
+                  <div key={`${source.name || source.url || "source"}-${index}`} className="text-sm text-muted-foreground">
+                    {source.name && <span className="font-medium text-foreground">{source.name}</span>}
+                    {source.name && source.url && <span className="text-muted-foreground"> - </span>}
+                    {source.url ? (
+                      <a href={source.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline break-all">
+                        {source.url}
+                        <ExternalLink className="w-3 h-3 flex-shrink-0" />
+                      </a>
+                    ) : null}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </motion.div>
       ) : null;
@@ -702,6 +728,26 @@ function renderElement(
                 <FileText className="w-4 h-4" /> Źródła
               </h4>
               <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">{article.sources}</p>
+            </div>
+          )}
+          {validExtraSources.length > 0 && (
+            <div>
+              <h4 className="flex items-center gap-2 text-sm font-bold text-foreground mb-2 uppercase tracking-widest">
+                <Link2 className="w-4 h-4" /> Linki źródłowe
+              </h4>
+              <div className="space-y-2">
+                {validExtraSources.map((source, index) => (
+                  <div key={`${source.name || source.url || "footer-source"}-${index}`} className="text-sm text-muted-foreground">
+                    {source.name && <p className="font-medium text-foreground">{source.name}</p>}
+                    {source.url && (
+                      <a href={source.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline break-all">
+                        {source.url}
+                        <ExternalLink className="w-3 h-3 flex-shrink-0" />
+                      </a>
+                    )}
+                  </div>
+                ))}
+              </div>
             </div>
           )}
           {article.footerInfo && (
@@ -816,9 +862,17 @@ export default function ArticlePage() {
   if (article === null) return <NotFound />;
 
   const articleTypeInfo = article.articleType ? articleTypeLabels[article.articleType] : null;
-  const hasSource = !!(article.sourceName || article.sourceUrl);
+  const extraSources = (() => {
+    try {
+      return article.sourceFromContact ? JSON.parse(article.sourceFromContact) : [];
+    } catch {
+      return [];
+    }
+  })() as Array<{ name?: string; url?: string }>;
+  const validExtraSources = extraSources.filter((source) => source?.name || source?.url);
+  const hasSource = !!(article.sourceName || article.sourceUrl || validExtraSources.length);
   const hasPartner = !!(article.partnerName || article.partnerLogoUrl);
-  const hasFooter = !!(article.bibliography || article.sources || article.footerInfo);
+  const hasFooter = !!(article.bibliography || article.sources || article.footerInfo || validExtraSources.length);
 
   // Resolve layout settings from saved article data
   const graphicsLayout: string = (article as any).graphicsLayout ?? "top";

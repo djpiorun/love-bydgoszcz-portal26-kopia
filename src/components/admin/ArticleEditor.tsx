@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
@@ -788,6 +788,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
 
   const updates = useQuery(api.articles.getUpdates, article?._id ? { articleId: article._id } : "skip");
   const currentUser = useQuery(api.users.currentUser);
+  const dbCategories = useQuery(api.settings.getCategories);
 
   const [form, setForm] = useState<ArticleType>({
     title: article?.title ?? "",
@@ -859,6 +860,34 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const [blocksDropdownOpen, setBlocksDropdownOpen] = useState(false);
 
   const set = (key: keyof ArticleType, value: any) => setForm(f => ({ ...f, [key]: value }));
+
+  const categoryOptions = useMemo(() => {
+    const activeCategories = dbCategories?.filter((category) => category.isActive !== false) ?? [];
+    const staticMap = new Map(CATEGORIES.map((category) => [category.value, category]));
+    const mapped = activeCategories
+      .map((category) => {
+        const fallback = staticMap.get(category.key);
+        if (!fallback) return null;
+        return {
+          ...fallback,
+          label: category.label || fallback.label,
+        };
+      })
+      .filter(Boolean) as typeof CATEGORIES;
+
+    if (mapped.length === 0) {
+      return CATEGORIES;
+    }
+
+    if (!mapped.some((category) => category.value === form.category)) {
+      const current = staticMap.get(form.category);
+      if (current) {
+        mapped.push(current);
+      }
+    }
+
+    return mapped;
+  }, [dbCategories, form.category]);
 
   // Auto-generate slug from title
   useEffect(() => {
@@ -1005,8 +1034,9 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
 
   const addExtraSource = () => setExtraSources(s => [...s, { name: "", url: "" }]);
   const updateExtraSource = (i: number, field: "name" | "url", val: string) => {
-    setExtraSources(s => s.map((src, idx) => idx === i ? { ...src, [field]: val } : src));
-    set("sourceFromContact", JSON.stringify(extraSources.map((src, idx) => idx === i ? { ...src, [field]: val } : src)));
+    const updated = extraSources.map((src, idx) => idx === i ? { ...src, [field]: val } : src);
+    setExtraSources(updated);
+    set("sourceFromContact", JSON.stringify(updated));
   };
   const removeExtraSource = (i: number) => {
     const updated = extraSources.filter((_, idx) => idx !== i);
@@ -1062,7 +1092,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
         </div>
         <div className="flex items-center gap-2">
           {article?._id && (
-            <a href={`/artykul/${article._id}`} target="_blank" rel="noreferrer"
+            <a href={`/${form.slug || article._id}`} target="_blank" rel="noreferrer"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
             >
               <Eye className="w-4 h-4" /> Podgląd
@@ -1108,7 +1138,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
               {/* Slug URL row */}
               <div className="mb-4 flex items-center gap-2 p-2.5 bg-muted/30 rounded-xl border border-border">
                 <Globe className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0" />
-                <span className="text-xs text-muted-foreground flex-shrink-0">/artykul/</span>
+                <span className="text-xs text-muted-foreground flex-shrink-0">/</span>
                 <input
                   type="text"
                   value={form.slug ?? ""}
@@ -1342,7 +1372,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                         <CollapsibleSection title="Slug / Odnośnik artykułu" defaultOpen={false}>
                           <div className="space-y-2">
                             <div className="flex items-center gap-2">
-                              <span className="text-xs text-muted-foreground flex-shrink-0">/artykul/</span>
+                              <span className="text-xs text-muted-foreground flex-shrink-0">/</span>
                               <Input
                                 value={form.slug ?? ""}
                                 onChange={e => { setSlugManuallyEdited(true); set("slug", e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/--+/g, "-")); }}
@@ -1352,13 +1382,13 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                             </div>
                             {article?._id && (
                               <a
-                                href={`/artykul/${article._id}`}
+                                href={`/${form.slug || article._id}`}
                                 target="_blank"
                                 rel="noreferrer"
                                 className="flex items-center gap-1.5 text-xs text-primary hover:underline break-all font-mono"
                               >
                                 <ExternalLink className="w-3 h-3 flex-shrink-0" />
-                                /artykul/{article._id}
+                                /{form.slug || article._id}
                               </a>
                             )}
                             <button type="button" onClick={copySlugUrl}
@@ -1386,7 +1416,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                               <Select value={form.category} onValueChange={v => set("category", v)}>
                                 <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
                                 <SelectContent>
-                                  {CATEGORIES.map(c => (
+                                  {categoryOptions.map(c => (
                                     <SelectItem key={c.value} value={c.value}>
                                       <div className="flex items-center gap-2"><div className={`w-3 h-3 rounded-full ${c.color}`} />{c.label}</div>
                                     </SelectItem>
@@ -1610,7 +1640,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                     <Select value={form.category} onValueChange={v => set("category", v)}>
                       <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
                       <SelectContent>
-                        {CATEGORIES.map(c => (
+                        {categoryOptions.map(c => (
                           <SelectItem key={c.value} value={c.value}>
                             <div className="flex items-center gap-2"><div className={`w-3 h-3 rounded-full ${c.color}`} />{c.label}</div>
                           </SelectItem>
@@ -1755,7 +1785,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                     <Label className="text-xs mb-1.5 block">Slug / URL artykułu</Label>
                     <div className="flex items-center gap-1.5 p-2 bg-muted/30 rounded-md border border-border">
                       <Globe className="w-3 h-3 text-muted-foreground flex-shrink-0" />
-                      <span className="text-xs text-muted-foreground flex-shrink-0">/artykul/</span>
+                      <span className="text-xs text-muted-foreground flex-shrink-0">/</span>
                       <span className="text-xs font-mono text-foreground truncate flex-1">{form.slug || (article?._id ? String(article._id) : "—")}</span>
                       <button type="button" onClick={copySlugUrl} className="flex-shrink-0 p-0.5 rounded hover:bg-muted transition-colors">
                         {slugCopied ? <Check className="w-3 h-3 text-green-500" /> : <Copy className="w-3 h-3 text-muted-foreground" />}

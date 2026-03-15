@@ -1,6 +1,17 @@
 import { Search, Filter, Edit, Trash2, Image as ImageIcon, ChevronLeft, ChevronRight, Zap, AlertTriangle, ShieldCheck, BookmarkPlus, PenTool, ExternalLink } from "lucide-react";
-import { CATEGORIES } from "./ArticleForm";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api";
+
+const FALLBACK_CATEGORIES = [
+  { value: "miasto", label: "Miasto" },
+  { value: "rozrywka", label: "Rozrywka" },
+  { value: "kultura", label: "Kultura" },
+  { value: "biznes", label: "Biznes" },
+  { value: "gastronomia", label: "Gastronomia" },
+  { value: "bydgoszczanie", label: "Bydgoszczanie" },
+  { value: "medyczna", label: "Medyczna Bydgoszcz" },
+];
 
 const LABEL_OPTIONS = [
   { value: "all", label: "Wszystkie etykiety" },
@@ -21,9 +32,20 @@ export default function ArticleList({
   handleEdit,
   handleDelete
 }: any) {
+  const dbCategories = useQuery(api.settings.getCategories);
   const [currentPage, setCurrentPage] = useState(1);
   const [labelFilter, setLabelFilter] = useState("all");
   const itemsPerPage = 10;
+  const categories = useMemo(() => {
+    const active = dbCategories?.filter((category) => category.isActive !== false) ?? [];
+    if (active.length === 0) {
+      return FALLBACK_CATEGORIES;
+    }
+    return active.map((category) => ({
+      value: category.key,
+      label: category.label,
+    }));
+  }, [dbCategories]);
 
   const labelFiltered = labelFilter === "all"
     ? filteredArticles
@@ -31,6 +53,16 @@ export default function ArticleList({
 
   const totalPages = Math.ceil((labelFiltered?.length || 0) / itemsPerPage);
   const paginatedArticles = labelFiltered?.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery]);
+
+  useEffect(() => {
+    if (totalPages > 0 && currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    }
+  }, [currentPage, totalPages]);
 
   return (
     <>
@@ -53,7 +85,7 @@ export default function ArticleList({
             className="px-4 py-2 rounded-xl border border-border bg-background focus:ring-2 focus:ring-primary/20 outline-none"
           >
             <option value="all">Wszystkie kategorie</option>
-            {CATEGORIES.map(cat => (
+            {categories.map(cat => (
               <option key={cat.value} value={cat.value}>{cat.label}</option>
             ))}
           </select>

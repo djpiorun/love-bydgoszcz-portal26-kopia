@@ -182,6 +182,34 @@ export default function Landing() {
       />
       <Navbar />
       <HeroSection />
+      <section className="relative z-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-4 sm:-mt-6">
+          <div className="rounded-[2rem] border border-emerald-200/70 bg-gradient-to-r from-emerald-50 via-white to-cyan-50 shadow-[0_18px_50px_-30px_rgba(16,185,129,0.55)] px-5 py-4 sm:px-6 sm:py-5 flex flex-col lg:flex-row lg:items-center gap-4">
+            <div className="flex items-start gap-3">
+              <div className="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-lg shadow-emerald-200">
+                <Zap className="w-5 h-5" />
+              </div>
+              <div>
+                <p className="text-[11px] font-black uppercase tracking-[0.24em] text-emerald-700">Strefa Redakcji</p>
+                <h2 className="text-lg sm:text-xl font-black text-slate-900">Nowy skrót do najważniejszych sekcji portalu</h2>
+                <p className="text-sm text-slate-600">Przejdź od razu do aktualności, wydarzeń i profili bydgoszczan bez przewijania całej strony.</p>
+              </div>
+            </div>
+            <div className="lg:ml-auto flex flex-wrap gap-2">
+              <Link to="/aktualizacje" className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-slate-700">
+                Aktualizacje
+                <ChevronRight className="w-4 h-4" />
+              </Link>
+              <Link to="/miasto" className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700 transition-colors hover:border-emerald-300 hover:text-emerald-700">
+                Artykuły miasta
+              </Link>
+              <Link to="/rolka/bydgoszczanie" className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700 transition-colors hover:border-cyan-300 hover:text-cyan-700">
+                Rolki Bydgoszczanie
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
       <StoriesSection />
 
       <HomepageUpdatesStrip />
