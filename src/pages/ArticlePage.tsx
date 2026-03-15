@@ -792,9 +792,33 @@ export default function ArticlePage() {
 
   // Build ordered, filtered element list from saved articleElements
   const savedElements: Array<{ id: string; enabled: boolean }> | undefined = (article as any).articleElements;
-  const elementOrder: string[] = savedElements
+  let elementOrder: string[] = savedElements
     ? savedElements.filter((e) => e.enabled).map((e) => e.id)
     : DEFAULT_ELEMENT_ORDER;
+
+  // Always ensure author_footer appears before tags (inject if missing)
+  if (!elementOrder.includes("author_footer")) {
+    const tagsIdx = elementOrder.indexOf("tags");
+    if (tagsIdx !== -1) {
+      elementOrder = [
+        ...elementOrder.slice(0, tagsIdx),
+        "author_footer",
+        ...elementOrder.slice(tagsIdx),
+      ];
+    } else {
+      // Insert before comments or at end
+      const commentsIdx = elementOrder.indexOf("comments");
+      if (commentsIdx !== -1) {
+        elementOrder = [
+          ...elementOrder.slice(0, commentsIdx),
+          "author_footer",
+          ...elementOrder.slice(commentsIdx),
+        ];
+      } else {
+        elementOrder = [...elementOrder, "author_footer"];
+      }
+    }
+  }
 
   const showAgeGate = !!(article as any).label18Plus && !ageVerified;
 
