@@ -380,7 +380,8 @@ function LayoutTab({ form, set }: { form: ArticleType; set: (key: keyof ArticleT
             <div className="flex gap-2">
               {[
                 { value: "graphic", label: "Stopka Graficzna", desc: "Nowoczesna, ciemne tło" },
-                { value: "business", label: "Wizytówkowa", desc: "Klasyczna z gradientem" },
+                { value: "business", label: "Wizytówkowa", desc: "Karta biznesowa" },
+                { value: "classic", label: "Klasyczna", desc: "Klasyczna z gradientem" },
                 { value: "none", label: "Brak stopki", desc: "Ukryj stopkę autora" },
               ].map(opt => {
                 const isSelected = (form.authorFooterStyle ?? "graphic") === opt.value;

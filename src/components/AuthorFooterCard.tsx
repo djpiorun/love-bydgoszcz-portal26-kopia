@@ -9,7 +9,7 @@ interface AuthorFooterCardProps {
   coauthorName?: string;
   coauthor2?: string;
   coauthor3?: string;
-  style?: "graphic" | "business" | "none" | "default";
+  style?: "graphic" | "business" | "none" | "default" | "classic";
 }
 
 // ─── STOPKA WIZYTÓWKOWA ───────────────────────────────────────────────────────
@@ -237,6 +237,81 @@ function GraphicFooter({
   );
 }
 
+// ─── CLASSIC FOOTER (light gradient) ─────────────────────────────────────────
+function ClassicFooter({
+  authorName,
+  coauthorName,
+  coauthor2,
+  coauthor3,
+}: {
+  authorName: string;
+  coauthorName?: string;
+  coauthor2?: string;
+  coauthor3?: string;
+}) {
+  const authors = [authorName, coauthorName, coauthor2, coauthor3].filter(Boolean) as string[];
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4 }}
+      className="relative overflow-hidden rounded-2xl border border-border"
+      style={{ background: "linear-gradient(135deg, hsl(var(--card)) 0%, hsl(var(--muted)) 100%)" }}
+    >
+      <div className="absolute inset-0 pointer-events-none" style={{ background: "linear-gradient(135deg, hsl(var(--primary)/0.08) 0%, transparent 60%)" }} />
+      <div className="relative z-10 px-5 pt-4 pb-1">
+        <p className="text-[9px] font-black uppercase tracking-[0.2em] text-muted-foreground">
+          {authors.length > 1 ? "Autorzy artykułu" : "Autor artykułu"}
+        </p>
+      </div>
+      <div className="relative z-10 px-5 pb-5 flex flex-wrap sm:flex-nowrap gap-4">
+        {authors.map((name) => {
+          const authorSlug = name.toLowerCase().replace(/\s+/g, "-");
+          return (
+            <ClassicAuthorSlot key={name} authorName={name} authorSlug={authorSlug} />
+          );
+        })}
+      </div>
+    </motion.div>
+  );
+}
+
+function ClassicAuthorSlot({ authorName, authorSlug }: { authorName: string; authorSlug: string }) {
+  const author = useQuery(api.users.getBySlugOrName, { identifier: authorName });
+  const displayName = author?.name || authorName;
+  const slug = author?.slug || authorSlug;
+
+  return (
+    <div className="flex items-center gap-3 flex-1 min-w-0">
+      <Link to={`/autor/${slug}`} className="group shrink-0">
+        <div className="w-14 h-14 rounded-full overflow-hidden ring-2 ring-border group-hover:ring-primary transition-all duration-300">
+          {author?.image ? (
+            <img src={author.image} alt={displayName} className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500" />
+          ) : (
+            <div className="w-full h-full bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center">
+              <User className="w-6 h-6 text-primary/40" />
+            </div>
+          )}
+        </div>
+      </Link>
+      <div className="flex flex-col gap-0.5 min-w-0">
+        <Link to={`/autor/${slug}`} className="group">
+          <p className="font-bold text-sm text-foreground group-hover:text-primary transition-colors">{displayName}</p>
+        </Link>
+        {author?.subtitle && <p className="text-xs text-muted-foreground truncate">{author.subtitle}</p>}
+        <div className="flex items-center gap-1 mt-0.5">
+          {author?.facebookUrl && <a href={author.facebookUrl} target="_blank" rel="noreferrer" className="w-5 h-5 rounded flex items-center justify-center text-muted-foreground hover:text-blue-600 transition-colors"><Facebook className="w-3 h-3" /></a>}
+          {author?.instagramUrl && <a href={author.instagramUrl} target="_blank" rel="noreferrer" className="w-5 h-5 rounded flex items-center justify-center text-muted-foreground hover:text-pink-600 transition-colors"><Instagram className="w-3 h-3" /></a>}
+          {author?.twitterUrl && <a href={author.twitterUrl} target="_blank" rel="noreferrer" className="w-5 h-5 rounded flex items-center justify-center text-muted-foreground hover:text-sky-500 transition-colors"><Twitter className="w-3 h-3" /></a>}
+          {author?.websiteUrl && <a href={author.websiteUrl} target="_blank" rel="noreferrer" className="w-5 h-5 rounded flex items-center justify-center text-muted-foreground hover:text-emerald-600 transition-colors"><Globe className="w-3 h-3" /></a>}
+          {author?.contactEmail && <a href={`mailto:${author.contactEmail}`} className="w-5 h-5 rounded flex items-center justify-center text-muted-foreground hover:text-primary transition-colors"><Mail className="w-3 h-3" /></a>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ─── MAIN EXPORT ──────────────────────────────────────────────────────────────
 export default function AuthorFooterCard({ authorName, coauthorName, coauthor2, coauthor3, style }: AuthorFooterCardProps) {
   if (!authorName) return null;
@@ -249,6 +324,19 @@ export default function AuthorFooterCard({ authorName, coauthorName, coauthor2, 
         {allAuthors.map(name => (
           <AuthorFooterCardBusiness key={name} authorName={name} />
         ))}
+      </div>
+    );
+  }
+
+  if (style === "classic") {
+    return (
+      <div className="mt-10 mb-6">
+        <ClassicFooter
+          authorName={authorName}
+          coauthorName={coauthorName}
+          coauthor2={coauthor2}
+          coauthor3={coauthor3}
+        />
       </div>
     );
   }
