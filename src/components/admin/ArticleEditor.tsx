@@ -152,11 +152,11 @@ const RIGHT_TABS = [
 ];
 
 const BOTTOM_TABS = [
-  { id: "settings", label: "Ustawienia", icon: Settings },
-  { id: "appearance", label: "Wygląd", icon: Palette },
-  { id: "layout", label: "Układ", icon: Layout },
-  { id: "sources", label: "Źródła", icon: BookOpen },
-  { id: "additional", label: "Dodatkowe", icon: Star },
+  { id: "settings", label: "Ustawienia", icon: Settings, description: "SEO, widoczność i adres artykułu" },
+  { id: "appearance", label: "Wygląd", icon: Palette, description: "Kategoria, typ, etykiety i wyróżnienia" },
+  { id: "layout", label: "Układ", icon: Layout, description: "Kompozycja artykułu, grafiki i elementów" },
+  { id: "sources", label: "Źródła", icon: BookOpen, description: "Źródła główne, dodatkowe i bibliografia" },
+  { id: "additional", label: "Dodatkowe", icon: Star, description: "Partnerzy, bohater artykułu i aktualizacje" },
 ];
 
 // Content blocks that can be inserted
@@ -848,7 +848,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const [isUploading, setIsUploading] = useState(false);
   const [rightTab, setRightTab] = useState("basic");
   const [bottomTab, setBottomTab] = useState("settings");
-  const [bottomOpen, setBottomOpen] = useState(false);
+  const [bottomOpen, setBottomOpen] = useState(true);
   const [rightCollapsed, setRightCollapsed] = useState(false);
   const [newUpdateTitle, setNewUpdateTitle] = useState("");
   const [newUpdateContent, setNewUpdateContent] = useState("");
@@ -933,6 +933,20 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
 
   const wordCount = form.content.replace(/<[^>]*>/g, " ").trim().split(/\s+/).filter(Boolean).length;
   const readTime = Math.max(1, Math.ceil(wordCount / 200));
+  const activeLabelsCount = [
+    form.labelUrgent,
+    form.labelImportant,
+    form.labelOurNews,
+    form.labelMustKnow,
+    form.labelAuthorArticle,
+    form.label18Plus,
+  ].filter(Boolean).length;
+  const publicationDateLabel = new Date(form.publishedAt ?? Date.now()).toLocaleDateString("pl-PL", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+  const activeBottomTab = BOTTOM_TABS.find((tab) => tab.id === bottomTab) ?? BOTTOM_TABS[0];
 
   const addTag = () => {
     const tag = tagInput.trim().toLowerCase().replace(/\s+/g, "-");
@@ -1294,30 +1308,71 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
           </div>
 
           {/* Bottom Tabs Panel */}
-          <div className="border-t border-border bg-background flex-shrink-0">
-            {/* Bottom Tab Bar */}
-            <div className="flex items-center border-b border-border bg-muted/20 w-full">
-              {BOTTOM_TABS.map(tab => (
+          <div className="border-t border-border bg-gradient-to-b from-background via-muted/10 to-background flex-shrink-0">
+            <div className="border-b border-border bg-background/90 px-4 py-3 backdrop-blur">
+              <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-primary">
+                    <activeBottomTab.icon className="w-3.5 h-3.5" />
+                    Centrum ustawień artykułu
+                  </div>
+                  <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <p className="text-sm font-semibold text-foreground">{activeBottomTab.label}</p>
+                    <p className="text-xs text-muted-foreground">{activeBottomTab.description}</p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  <div className="rounded-xl border border-border bg-muted/30 px-3 py-2">
+                    <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Treść</p>
+                    <p className="text-sm font-semibold">{wordCount} słów</p>
+                  </div>
+                  <div className="rounded-xl border border-border bg-muted/30 px-3 py-2">
+                    <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Etykiety</p>
+                    <p className="text-sm font-semibold">{activeLabelsCount}</p>
+                  </div>
+                  <div className="rounded-xl border border-border bg-muted/30 px-3 py-2">
+                    <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Publikacja</p>
+                    <p className="text-sm font-semibold">{publicationDateLabel}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="border-b border-border bg-muted/20 px-3 py-2">
+              <div className="flex items-center gap-2">
+                <div className="flex-1 overflow-x-auto">
+                  <div className="flex min-w-max gap-2">
+                    {BOTTOM_TABS.map(tab => (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => {
+                          setBottomTab(tab.id);
+                          setBottomOpen((open) => (bottomTab === tab.id ? !open : true));
+                        }}
+                        className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition-all ${
+                          bottomTab === tab.id && bottomOpen
+                            ? "border-primary/30 bg-background text-primary shadow-sm"
+                            : "border-transparent text-muted-foreground hover:border-border hover:bg-background/80 hover:text-foreground"
+                        }`}
+                      >
+                        <tab.icon className="w-3.5 h-3.5" />
+                        <span>{tab.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
                 <button
-                  key={tab.id}
                   type="button"
-                  onClick={() => { setBottomTab(tab.id); setBottomOpen(o => bottomTab === tab.id ? !o : true); }}
-                  className={`flex-1 flex items-center justify-center gap-1.5 px-2 py-2.5 text-xs font-medium transition-colors relative border-r border-border last:border-r-0 ${
-                    bottomTab === tab.id && bottomOpen ? "text-primary bg-background" : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
-                  }`}
+                  onClick={() => setBottomOpen(o => !o)}
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-background text-muted-foreground transition-colors hover:text-foreground"
+                  title={bottomOpen ? "Zwiń dolny panel" : "Rozwiń dolny panel"}
                 >
-                  <tab.icon className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">{tab.label}</span>
-                  {bottomTab === tab.id && bottomOpen && <span className="absolute top-0 left-0 right-0 h-0.5 bg-primary" />}
+                  {bottomOpen ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
                 </button>
-              ))}
-              <button
-                type="button"
-                onClick={() => setBottomOpen(o => !o)}
-                className="px-3 py-2.5 text-muted-foreground hover:text-foreground transition-colors border-l border-border flex-shrink-0"
-              >
-                {bottomOpen ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
-              </button>
+              </div>
             </div>
 
             {/* Bottom Tab Content */}
@@ -1330,7 +1385,19 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                   transition={{ duration: 0.2 }}
                   className="overflow-hidden"
                 >
-                  <div className="p-4 max-h-80 overflow-y-auto">
+                  <div className="max-h-80 overflow-y-auto p-4">
+                    <div className="mb-4 rounded-2xl border border-border bg-background/80 px-4 py-3">
+                      <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                          <p className="text-sm font-semibold text-foreground">{activeBottomTab.label}</p>
+                          <p className="text-xs text-muted-foreground">{activeBottomTab.description}</p>
+                        </div>
+                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                          <span className="rounded-full bg-muted px-2.5 py-1">{readTime} min czytania</span>
+                          <span className="rounded-full bg-muted px-2.5 py-1">{form.status === "published" ? "Opublikowany" : currentStatus.label}</span>
+                        </div>
+                      </div>
+                    </div>
 
                     {/* Ustawienia */}
                     {bottomTab === "settings" && (
@@ -1612,83 +1679,120 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
           {!rightCollapsed && (
             <motion.div
               initial={{ width: 0, opacity: 0 }}
-              animate={{ width: 288, opacity: 1 }}
+              animate={{ width: 320, opacity: 1 }}
               exit={{ width: 0, opacity: 0 }}
               transition={{ duration: 0.2 }}
-              className="border-l border-border overflow-y-auto bg-muted/10 flex-shrink-0 overflow-hidden"
+              className="border-l border-border bg-slate-50/80 flex-shrink-0 overflow-hidden"
             >
-              {/* Right Tab Bar */}
-              <div className="w-full border-b border-border bg-background flex items-center">
-                <div className="flex flex-1">
-                  {RIGHT_TABS.map(tab => (
-                    <button key={tab.id} type="button" onClick={() => setRightTab(tab.id)}
-                      className={`flex-1 py-3 flex items-center justify-center gap-1.5 text-xs font-medium transition-colors relative ${rightTab === tab.id ? "text-primary bg-background" : "text-muted-foreground hover:text-foreground"}`}
-                    >
-                      <tab.icon className="w-3.5 h-3.5" />
-                      <span>{tab.label}</span>
-                      {rightTab === tab.id && <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary" />}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Podstawowe Tab */}
-              {rightTab === "basic" && (
-                <div className="p-4 space-y-4">
-                  <div>
-                    <Label className="text-xs mb-1.5 block">Kategoria</Label>
-                    <Select value={form.category} onValueChange={v => set("category", v)}>
-                      <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        {categoryOptions.map(c => (
-                          <SelectItem key={c.value} value={c.value}>
-                            <div className="flex items-center gap-2"><div className={`w-3 h-3 rounded-full ${c.color}`} />{c.label}</div>
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div>
-                    <Label className="text-xs mb-1.5 block">Typ Artykułu (szablon)</Label>
-                    <Select value={form.articleType ?? "news"} onValueChange={v => set("articleType", v)}>
-                      <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        {ARTICLE_TYPES.map(t => (
-                          <SelectItem key={t.value} value={t.value}>
-                            <div className="flex items-center gap-2"><t.icon className="w-3.5 h-3.5" />{t.label}</div>
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div>
-                    <Label className="text-xs mb-1.5 block">Autor</Label>
-                    <AuthorAutocomplete value={form.author} onChange={v => set("author", v)} />
-                  </div>
-
-                  <div>
-                    <div className="flex items-center justify-between mb-1.5">
-                      <Label className="text-xs">Współautor</Label>
-                    </div>
-                    {showCoauthor ? (
-                      <div className="flex gap-1">
-                        <AuthorAutocomplete value={form.coauthor ?? ""} onChange={v => set("coauthor", v)} placeholder="Współautor (opcjonalnie)" />
-                        <button type="button" onClick={() => { setShowCoauthor(false); setShowCoauthor2(false); setShowCoauthor3(false); set("coauthor", ""); set("coauthor2", ""); set("coauthor3", ""); }}
-                          className="h-9 w-9 flex items-center justify-center rounded-md hover:bg-red-100 hover:text-red-600 text-muted-foreground transition-colors flex-shrink-0"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
+              <div className="flex h-full flex-col">
+                <div className="border-b border-border bg-background/95 p-4 backdrop-blur">
+                  <div className="rounded-2xl border border-slate-200 bg-gradient-to-br from-white via-slate-50 to-slate-100 p-4 shadow-sm">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-500">Panel boczny</p>
+                        <h3 className="mt-1 text-base font-bold text-slate-900">Szybkie ustawienia publikacji</h3>
                       </div>
-                    ) : (
-                      <button type="button" onClick={() => setShowCoauthor(true)}
-                        className="w-full h-9 border border-dashed border-border rounded-md text-xs text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors flex items-center justify-center gap-1.5"
-                      >
-                        <Plus className="w-3.5 h-3.5" /> Dodaj współautora
-                      </button>
-                    )}
+                      <div className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${currentStatus.color} bg-white border border-slate-200`}>
+                        <StatusIcon className="w-3 h-3" />
+                        {currentStatus.label}
+                      </div>
+                    </div>
+                    <div className="mt-4 grid grid-cols-3 gap-2">
+                      <div className="rounded-xl bg-white px-3 py-2 border border-slate-200">
+                        <p className="text-[10px] uppercase tracking-wide text-slate-500">Treść</p>
+                        <p className="text-sm font-semibold text-slate-900">{wordCount}</p>
+                      </div>
+                      <div className="rounded-xl bg-white px-3 py-2 border border-slate-200">
+                        <p className="text-[10px] uppercase tracking-wide text-slate-500">Czas</p>
+                        <p className="text-sm font-semibold text-slate-900">{readTime} min</p>
+                      </div>
+                      <div className="rounded-xl bg-white px-3 py-2 border border-slate-200">
+                        <p className="text-[10px] uppercase tracking-wide text-slate-500">Tagi</p>
+                        <p className="text-sm font-semibold text-slate-900">{form.tags?.length ?? 0}</p>
+                      </div>
+                    </div>
                   </div>
+
+                  <div className="mt-4 rounded-2xl border border-border bg-muted/30 p-1">
+                    <div className="flex gap-1">
+                      {RIGHT_TABS.map(tab => (
+                        <button key={tab.id} type="button" onClick={() => setRightTab(tab.id)}
+                          className={`flex-1 rounded-xl py-2.5 flex items-center justify-center gap-1.5 text-xs font-semibold transition-colors relative ${
+                            rightTab === tab.id ? "text-foreground bg-background shadow-sm" : "text-muted-foreground hover:text-foreground"
+                          }`}
+                        >
+                          <tab.icon className="w-3.5 h-3.5" />
+                          <span>{tab.label}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex-1 overflow-y-auto">
+                  {/* Podstawowe Tab */}
+                  {rightTab === "basic" && (
+                    <div className="p-4 space-y-4">
+                      <div className="rounded-2xl border border-border bg-background p-4 shadow-sm">
+                        <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground mb-3">Podstawowe dane</p>
+                        <div>
+                          <Label className="text-xs mb-1.5 block">Kategoria</Label>
+                          <Select value={form.category} onValueChange={v => set("category", v)}>
+                            <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
+                            <SelectContent>
+                              {categoryOptions.map(c => (
+                                <SelectItem key={c.value} value={c.value}>
+                                  <div className="flex items-center gap-2"><div className={`w-3 h-3 rounded-full ${c.color}`} />{c.label}</div>
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+
+                        <div className="mt-4">
+                          <Label className="text-xs mb-1.5 block">Typ Artykułu (szablon)</Label>
+                          <Select value={form.articleType ?? "news"} onValueChange={v => set("articleType", v)}>
+                            <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
+                            <SelectContent>
+                              {ARTICLE_TYPES.map(t => (
+                                <SelectItem key={t.value} value={t.value}>
+                                  <div className="flex items-center gap-2"><t.icon className="w-3.5 h-3.5" />{t.label}</div>
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+
+                      <div className="rounded-2xl border border-border bg-background p-4 shadow-sm">
+                        <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground mb-3">Zespół redakcyjny</p>
+                        <div>
+                          <Label className="text-xs mb-1.5 block">Autor</Label>
+                          <AuthorAutocomplete value={form.author} onChange={v => set("author", v)} />
+                        </div>
+
+                        <div className="mt-4">
+                          <div className="flex items-center justify-between mb-1.5">
+                            <Label className="text-xs">Współautor</Label>
+                          </div>
+                          {showCoauthor ? (
+                            <div className="flex gap-1">
+                              <AuthorAutocomplete value={form.coauthor ?? ""} onChange={v => set("coauthor", v)} placeholder="Współautor (opcjonalnie)" />
+                              <button type="button" onClick={() => { setShowCoauthor(false); setShowCoauthor2(false); setShowCoauthor3(false); set("coauthor", ""); set("coauthor2", ""); set("coauthor3", ""); }}
+                                className="h-9 w-9 flex items-center justify-center rounded-md hover:bg-red-100 hover:text-red-600 text-muted-foreground transition-colors flex-shrink-0"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          ) : (
+                            <button type="button" onClick={() => setShowCoauthor(true)}
+                              className="w-full h-9 border border-dashed border-border rounded-md text-xs text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors flex items-center justify-center gap-1.5"
+                            >
+                              <Plus className="w-3.5 h-3.5" /> Dodaj współautora
+                            </button>
+                          )}
+                        </div>
+                      </div>
 
                   {/* Coauthor 2 & 3 — only visible when coauthor is shown */}
                   {showCoauthor && (
@@ -1792,22 +1896,35 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                       </button>
                     </div>
                   </div>
-                </div>
-              )}
+                    </div>
+                  )}
 
-              {/* Etykiety Tab */}
-              {rightTab === "labels" && (
-                <div className="p-4 space-y-3">
-                  <CollapsibleSection title="Etykiety artykułu" defaultOpen={true}>
-                    <LabelCard checked={form.labelUrgent ?? false} onChange={v => set("labelUrgent", v)} color="text-red-600" bgColor="bg-red-50" label="PILNE" description="Ważna, pilna wiadomość" icon={AlertTriangle} />
-                    <LabelCard checked={form.labelImportant ?? false} onChange={v => set("labelImportant", v)} color="text-orange-500" bgColor="bg-orange-50" label="WAŻNE" description="Istotna informacja dla mieszkańców" icon={Info} />
-                    <LabelCard checked={form.labelOurNews ?? false} onChange={v => set("labelOurNews", v)} color="text-blue-600" bgColor="bg-blue-50" label="NASZA WIADOMOŚĆ" description="Materiał własny redakcji" icon={Star} />
-                    <LabelCard checked={form.labelMustKnow ?? false} onChange={v => set("labelMustKnow", v)} color="text-purple-600" bgColor="bg-purple-50" label="MUSISZ WIEDZIEĆ" description="Każdy mieszkaniec powinien znać" icon={Zap} />
-                    <LabelCard checked={form.labelAuthorArticle ?? false} onChange={v => set("labelAuthorArticle", v)} color="text-teal-600" bgColor="bg-teal-50" label="ARTYKUŁ AUTORA" description="Artykuł konkretnego autora portalu" icon={PenTool} />
-                    <LabelCard checked={form.label18Plus ?? false} onChange={v => set("label18Plus", v)} color="text-rose-700" bgColor="bg-rose-50" label="18+" description="Treść tylko dla dorosłych – bramka wiekowa" icon={ShieldCheck} />
-                  </CollapsibleSection>
+                  {/* Etykiety Tab */}
+                  {rightTab === "labels" && (
+                    <div className="p-4 space-y-4">
+                      <div className="rounded-2xl border border-border bg-background p-4 shadow-sm">
+                        <div className="flex items-center justify-between gap-3 mb-3">
+                          <div>
+                            <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Etykiety artykułu</p>
+                            <p className="text-xs text-muted-foreground mt-1">Wyróżnienia widoczne na kartach i stronie artykułu</p>
+                          </div>
+                          <div className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
+                            {activeLabelsCount} aktywne
+                          </div>
+                        </div>
+                        <CollapsibleSection title="Warianty etykiet" defaultOpen={true}>
+                          <LabelCard checked={form.labelUrgent ?? false} onChange={v => set("labelUrgent", v)} color="text-red-600" bgColor="bg-red-50" label="PILNE" description="Ważna, pilna wiadomość" icon={AlertTriangle} />
+                          <LabelCard checked={form.labelImportant ?? false} onChange={v => set("labelImportant", v)} color="text-orange-500" bgColor="bg-orange-50" label="WAŻNE" description="Istotna informacja dla mieszkańców" icon={Info} />
+                          <LabelCard checked={form.labelOurNews ?? false} onChange={v => set("labelOurNews", v)} color="text-blue-600" bgColor="bg-blue-50" label="NASZA WIADOMOŚĆ" description="Materiał własny redakcji" icon={Star} />
+                          <LabelCard checked={form.labelMustKnow ?? false} onChange={v => set("labelMustKnow", v)} color="text-purple-600" bgColor="bg-purple-50" label="MUSISZ WIEDZIEĆ" description="Każdy mieszkaniec powinien znać" icon={Zap} />
+                          <LabelCard checked={form.labelAuthorArticle ?? false} onChange={v => set("labelAuthorArticle", v)} color="text-teal-600" bgColor="bg-teal-50" label="ARTYKUŁ AUTORA" description="Artykuł konkretnego autora portalu" icon={PenTool} />
+                          <LabelCard checked={form.label18Plus ?? false} onChange={v => set("label18Plus", v)} color="text-rose-700" bgColor="bg-rose-50" label="18+" description="Treść tylko dla dorosłych – bramka wiekowa" icon={ShieldCheck} />
+                        </CollapsibleSection>
+                      </div>
+                    </div>
+                  )}
                 </div>
-              )}
+              </div>
             </motion.div>
           )}
         </AnimatePresence>
