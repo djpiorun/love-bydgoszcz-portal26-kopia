@@ -5,12 +5,11 @@ import StoriesSection from "@/components/StoriesSection";
 import HeroSection from "@/components/landing/HeroSection";
 import AktualnosciSection from "@/components/landing/AktualnosciSection";
 import EventsSection from "@/components/landing/EventsSection";
-import MapSection from "@/components/landing/MapSection";
 import StatsBanner from "@/components/landing/StatsBanner";
 import SidebarWidgets from "@/components/landing/SidebarWidgets";
 import BydgoszczanieSlider from "@/components/landing/BydgoszczanieSlider";
 import SEO from "@/components/SEO";
-import { Building2, Music, Palette, Briefcase, UtensilsCrossed, Users, Zap, MapPin, ChevronRight } from "lucide-react";
+import { Building2, Music, Palette, Briefcase, UtensilsCrossed, Users, Zap, MapPin, ChevronRight, Sparkles } from "lucide-react";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Link } from "react-router";
@@ -181,6 +180,14 @@ export default function Landing() {
         description="Love Bydgoszcz - Najlepszy portal informacyjny o Bydgoszczy. Wiadomości, wydarzenia, kultura i biznes."
       />
       <Navbar />
+      <div className="border-b border-amber-200 bg-gradient-to-r from-amber-50 via-orange-50 to-amber-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5">
+          <p className="text-xs sm:text-sm font-semibold text-amber-900 flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-amber-600 flex-shrink-0" />
+            Usprawniliśmy panel artykułów: lepsza responsywność i szybsze akcje edycji.
+          </p>
+        </div>
+      </div>
       <HeroSection />
       <StoriesSection />
 

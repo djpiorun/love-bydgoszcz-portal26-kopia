@@ -7,18 +7,28 @@ import { Id } from "@/convex/_generated/dataModel";
 import ArticleEditor from "@/components/admin/ArticleEditor";
 import ArticleList from "@/components/admin/ArticleList";
 
+type ArticleItem = {
+  _id: Id<"articles">;
+  title: string;
+  content: string;
+  author: string;
+  category: string;
+  excerpt: string;
+  publishedAt: number;
+};
+
 export default function AdminArticles() {
   const articles = useQuery(api.articles.getAll);
   const removeArticle = useMutation(api.articles.remove);
 
-  const [editingArticle, setEditingArticle] = useState<any | null>(null);
+  const [editingArticle, setEditingArticle] = useState<ArticleItem | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
 
   const filteredArticles = useMemo(() => {
     if (!articles) return [];
-    return articles.filter(article => {
+    return articles.filter((article: ArticleItem) => {
       const matchesSearch = article.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
                             article.author.toLowerCase().includes(searchQuery.toLowerCase());
       const matchesCategory = categoryFilter === "all" || article.category === categoryFilter;
@@ -26,7 +36,7 @@ export default function AdminArticles() {
     });
   }, [articles, searchQuery, categoryFilter]);
 
-  const handleEdit = (article: any) => {
+  const handleEdit = (article: ArticleItem) => {
     setEditingArticle(article);
     setIsCreating(false);
   };
@@ -36,7 +46,7 @@ export default function AdminArticles() {
     setIsCreating(true);
   };
 
-  const handleSaved = (_id: Id<"articles">) => {
+  const handleSaved = () => {
     setEditingArticle(null);
     setIsCreating(false);
   };
@@ -48,8 +58,13 @@ export default function AdminArticles() {
 
   const handleDelete = async (id: Id<"articles">) => {
     if (confirm("Czy na pewno chcesz usunąć ten artykuł?")) {
-      await removeArticle({ id });
-      toast.success("Artykuł usunięty");
+      try {
+        await removeArticle({ id });
+        toast.success("Artykuł usunięty");
+      } catch (error) {
+        console.error("Błąd usuwania artykułu:", error);
+        toast.error("Nie udało się usunąć artykułu");
+      }
     }
   };
 
