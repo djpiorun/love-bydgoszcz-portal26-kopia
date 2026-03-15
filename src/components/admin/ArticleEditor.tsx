@@ -1257,9 +1257,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
           </div>
 
           {/* Bottom Tabs Panel */}
-          <div
-            className={`border-t border-border bg-background flex-shrink-0 relative z-10 ${rightCollapsed ? "w-[calc(100%+20px)]" : "w-[calc(100%+308px)]"}`}
-          >
+          <div className="border-t border-border bg-background flex-shrink-0 relative z-10 w-[calc(100%+308px)]">
             {/* Bottom Tab Bar */}
             <div className="flex items-center border-b border-border bg-muted/20 w-full">
               {BOTTOM_TABS.map(tab => (

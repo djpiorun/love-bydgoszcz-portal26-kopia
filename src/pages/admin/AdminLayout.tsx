@@ -77,7 +77,7 @@ export default function AdminLayout() {
   };
 
   const sidebarWidth = isCollapsed ? "w-16" : "w-60";
-  const mainMargin = isCollapsed ? "xl:ml-16" : "xl:ml-60";
+  const mainMargin = isCollapsed ? "lg:ml-16" : "lg:ml-60";
 
   const isActive = (path: string, exact?: boolean) =>
     exact ? location.pathname === path : location.pathname.startsWith(path);
@@ -86,7 +86,7 @@ export default function AdminLayout() {
     <div className="min-h-screen bg-slate-50 flex">
       {/* Mobile Menu Button */}
       <button 
-        className="xl:hidden fixed top-3 left-3 z-[60] p-2 bg-slate-900 text-white rounded-lg shadow-lg"
+        className="lg:hidden fixed top-3 left-3 z-[60] p-2 bg-slate-900 text-white rounded-lg shadow-lg"
         onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
       >
         {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -95,16 +95,16 @@ export default function AdminLayout() {
       {/* Overlay for mobile */}
       {isMobileMenuOpen && (
         <div 
-          className="xl:hidden fixed inset-0 bg-black/50 z-40"
+          className="lg:hidden fixed inset-0 bg-black/50 z-40"
           onClick={() => setIsMobileMenuOpen(false)}
         />
       )}
 
       {/* Sidebar */}
-      <aside className={`${sidebarWidth} max-w-[85vw] bg-slate-900 text-slate-300 flex flex-col fixed h-full z-50 transition-all duration-300 ${isMobileMenuOpen ? "translate-x-0" : "-translate-x-full xl:translate-x-0"}`}>
+      <aside className={`${sidebarWidth} max-w-[85vw] bg-slate-900 text-slate-300 flex flex-col fixed h-full z-50 transition-all duration-300 ${isMobileMenuOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}>
         
         {/* Header */}
-        <div className={`flex items-center border-b border-slate-800 mt-10 xl:mt-0 ${isCollapsed ? "justify-center p-3" : "justify-between px-4 py-3"}`}>
+        <div className={`flex items-center border-b border-slate-800 mt-10 lg:mt-0 ${isCollapsed ? "justify-center p-3" : "justify-between px-4 py-3"}`}>
           {!isCollapsed && (
             <Link to="/" className="text-white font-black text-base tracking-tight flex items-center gap-2 min-w-0">
               <div className="w-7 h-7 bg-primary rounded-md flex items-center justify-center flex-shrink-0">
@@ -120,7 +120,7 @@ export default function AdminLayout() {
           )}
           <button
             onClick={() => setIsCollapsed(c => !c)}
-            className="hidden xl:flex items-center justify-center w-6 h-6 rounded-md hover:bg-slate-700 text-slate-400 hover:text-white transition-colors flex-shrink-0"
+            className="hidden lg:flex items-center justify-center w-6 h-6 rounded-md hover:bg-slate-700 text-slate-400 hover:text-white transition-colors flex-shrink-0"
             title={isCollapsed ? "Rozwiń panel" : "Zwiń panel"}
           >
             {isCollapsed ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
@@ -209,7 +209,7 @@ export default function AdminLayout() {
 
       {/* Main Content */}
       <main className={`flex-1 ${mainMargin} w-full bg-slate-50/50 transition-all duration-300 min-w-0`}>
-        <div className="mt-14 xl:mt-0">
+        <div className="mt-14 lg:mt-0">
           <Outlet />
         </div>
       </main>
