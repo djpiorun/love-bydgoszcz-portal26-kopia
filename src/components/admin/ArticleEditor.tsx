@@ -941,12 +941,6 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     form.labelAuthorArticle,
     form.label18Plus,
   ].filter(Boolean).length;
-  const publicationDateLabel = new Date(form.publishedAt ?? Date.now()).toLocaleDateString("pl-PL", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-  const activeBottomTab = BOTTOM_TABS.find((tab) => tab.id === bottomTab) ?? BOTTOM_TABS[0];
 
   const addTag = () => {
     const tag = tagInput.trim().toLowerCase().replace(/\s+/g, "-");
@@ -1304,375 +1298,9 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                   className="min-h-[80px] resize-none text-sm"
                 />
               </div>
-            </div>
-          </div>
-
-          {/* Bottom Tabs Panel */}
-          <div className="border-t border-border bg-gradient-to-b from-background via-muted/10 to-background flex-shrink-0">
-            <div className="border-b border-border bg-background/90 px-4 py-3 backdrop-blur">
-              <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-primary">
-                    <activeBottomTab.icon className="w-3.5 h-3.5" />
-                    Centrum ustawień artykułu
-                  </div>
-                  <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <p className="text-sm font-semibold text-foreground">{activeBottomTab.label}</p>
-                    <p className="text-xs text-muted-foreground">{activeBottomTab.description}</p>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  <div className="rounded-xl border border-border bg-muted/30 px-3 py-2">
-                    <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Treść</p>
-                    <p className="text-sm font-semibold">{wordCount} słów</p>
-                  </div>
-                  <div className="rounded-xl border border-border bg-muted/30 px-3 py-2">
-                    <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Etykiety</p>
-                    <p className="text-sm font-semibold">{activeLabelsCount}</p>
-                  </div>
-                  <div className="rounded-xl border border-border bg-muted/30 px-3 py-2">
-                    <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Publikacja</p>
-                    <p className="text-sm font-semibold">{publicationDateLabel}</p>
-                  </div>
-                </div>
               </div>
             </div>
-
-            <div className="border-b border-border bg-muted/20 px-3 py-2">
-              <div className="flex items-center gap-2">
-                <div className="flex-1 overflow-x-auto">
-                  <div className="flex min-w-max gap-2">
-                    {BOTTOM_TABS.map(tab => (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        onClick={() => {
-                          setBottomTab(tab.id);
-                          setBottomOpen((open) => (bottomTab === tab.id ? !open : true));
-                        }}
-                        className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition-all ${
-                          bottomTab === tab.id && bottomOpen
-                            ? "border-primary/30 bg-background text-primary shadow-sm"
-                            : "border-transparent text-muted-foreground hover:border-border hover:bg-background/80 hover:text-foreground"
-                        }`}
-                      >
-                        <tab.icon className="w-3.5 h-3.5" />
-                        <span>{tab.label}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setBottomOpen(o => !o)}
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-background text-muted-foreground transition-colors hover:text-foreground"
-                  title={bottomOpen ? "Zwiń dolny panel" : "Rozwiń dolny panel"}
-                >
-                  {bottomOpen ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
-                </button>
-              </div>
-            </div>
-
-            {/* Bottom Tab Content */}
-            <AnimatePresence>
-              {bottomOpen && (
-                <motion.div
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: "auto", opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                  className="overflow-hidden"
-                >
-                  <div className="max-h-80 overflow-y-auto p-4">
-                    <div className="mb-4 rounded-2xl border border-border bg-background/80 px-4 py-3">
-                      <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-                        <div>
-                          <p className="text-sm font-semibold text-foreground">{activeBottomTab.label}</p>
-                          <p className="text-xs text-muted-foreground">{activeBottomTab.description}</p>
-                        </div>
-                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                          <span className="rounded-full bg-muted px-2.5 py-1">{readTime} min czytania</span>
-                          <span className="rounded-full bg-muted px-2.5 py-1">{form.status === "published" ? "Opublikowany" : currentStatus.label}</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Ustawienia */}
-                    {bottomTab === "settings" && (
-                      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                        <CollapsibleSection title="SEO i Meta Dane" defaultOpen={true}>
-                          <div className="space-y-2">
-                            <div>
-                              <Label className="text-xs mb-1.5 block">Tytuł SEO</Label>
-                              <Input value={form.seoTitle ?? ""} onChange={e => set("seoTitle", e.target.value)} placeholder="Tytuł dla wyszukiwarek..." className="h-9 text-sm" />
-                              <p className="text-xs text-muted-foreground mt-1">{(form.seoTitle ?? form.title).length}/60 znaków</p>
-                            </div>
-                            <div>
-                              <Label className="text-xs mb-1.5 block">Opis SEO</Label>
-                              <Textarea value={form.seoDescription ?? ""} onChange={e => set("seoDescription", e.target.value)} placeholder="Opis dla wyszukiwarek..." className="min-h-[70px] resize-none text-sm" />
-                              <p className="text-xs text-muted-foreground mt-1">{(form.seoDescription ?? form.excerpt).length}/160 znaków</p>
-                            </div>
-                          </div>
-                        </CollapsibleSection>
-
-                        <CollapsibleSection title="Widoczność i Komentarze" defaultOpen={true}>
-                          <div className="space-y-2">
-                            {[
-                              { key: "hideInReels", label: "Ukryj w Reels", desc: "Artykuł nie pojawi się w sekcji Reels" },
-                              { key: "skipHomepage", label: "Pomiń stronę główną", desc: "Nie wyświetlaj na stronie głównej" },
-                              { key: "allowComments", label: "Komentarze", desc: "Zezwól na komentarze pod artykułem" },
-                              { key: "showUpdates", label: "Pokaż aktualizacje", desc: "Wyświetl sekcję aktualizacji" },
-                            ].map(({ key, label, desc }) => (
-                              <div key={key} className="flex items-center justify-between gap-3 py-1">
-                                <div>
-                                  <p className="text-xs font-medium">{label}</p>
-                                  <p className="text-xs text-muted-foreground">{desc}</p>
-                                </div>
-                                <Switch checked={(form as any)[key] ?? false} onCheckedChange={v => set(key as keyof ArticleType, v)} />
-                              </div>
-                            ))}
-                          </div>
-                        </CollapsibleSection>
-
-                        <CollapsibleSection title="Slug / Odnośnik artykułu" defaultOpen={false}>
-                          <div className="space-y-2">
-                            <div className="flex items-center gap-2">
-                              <span className="text-xs text-muted-foreground flex-shrink-0">/</span>
-                              <Input
-                                value={form.slug ?? ""}
-                                onChange={e => { setSlugManuallyEdited(true); set("slug", e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/--+/g, "-")); }}
-                                placeholder="slug-artykulu"
-                                className="h-8 text-xs font-mono flex-1"
-                              />
-                            </div>
-                            {article?._id && (
-                              <a
-                                href={`/${form.slug || article._id}`}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="flex items-center gap-1.5 text-xs text-primary hover:underline break-all font-mono"
-                              >
-                                <ExternalLink className="w-3 h-3 flex-shrink-0" />
-                                /{form.slug || article._id}
-                              </a>
-                            )}
-                            <button type="button" onClick={copySlugUrl}
-                              className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
-                            >
-                              {slugCopied ? <Check className="w-3 h-3 text-green-500" /> : <Copy className="w-3 h-3" />}
-                              Kopiuj link do artykułu
-                            </button>
-                          </div>
-                        </CollapsibleSection>
-
-                        <CollapsibleSection title="Informacja Stopki" defaultOpen={false}>
-                          <Textarea value={form.footerInfo ?? ""} onChange={e => set("footerInfo", e.target.value)} placeholder="Dodatkowe informacje w stopce artykułu..." className="min-h-[70px] resize-none text-sm" />
-                        </CollapsibleSection>
-                      </div>
-                    )}
-
-                    {/* Wygląd */}
-                    {bottomTab === "appearance" && (
-                      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                        <CollapsibleSection title="Kategoria i Typ" defaultOpen={true}>
-                          <div className="grid grid-cols-2 gap-2">
-                            <div>
-                              <Label className="text-xs mb-1.5 block">Kategoria</Label>
-                              <Select value={form.category} onValueChange={v => set("category", v)}>
-                                <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
-                                <SelectContent>
-                                  {categoryOptions.map(c => (
-                                    <SelectItem key={c.value} value={c.value}>
-                                      <div className="flex items-center gap-2"><div className={`w-3 h-3 rounded-full ${c.color}`} />{c.label}</div>
-                                    </SelectItem>
-                                  ))}
-                                </SelectContent>
-                              </Select>
-                            </div>
-                            <div>
-                              <Label className="text-xs mb-1.5 block">Typ artykułu</Label>
-                              <Select value={form.articleType ?? "news"} onValueChange={v => set("articleType", v)}>
-                                <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
-                                <SelectContent>
-                                  {ARTICLE_TYPES.map(t => (
-                                    <SelectItem key={t.value} value={t.value}>
-                                      <div className="flex items-center gap-2"><t.icon className="w-3.5 h-3.5" />{t.label}</div>
-                                    </SelectItem>
-                                  ))}
-                                </SelectContent>
-                              </Select>
-                            </div>
-                          </div>
-                        </CollapsibleSection>
-
-                        <CollapsibleSection title="Etykiety" defaultOpen={true}>
-                          <div className="flex flex-wrap gap-1.5">
-                            {[
-                              { key: "labelUrgent", label: "PILNE", color: "bg-red-100 text-red-700 border-red-200" },
-                              { key: "labelImportant", label: "WAŻNE", color: "bg-orange-100 text-orange-700 border-orange-200" },
-                              { key: "labelOurNews", label: "NASZA", color: "bg-blue-100 text-blue-700 border-blue-200" },
-                              { key: "labelMustKnow", label: "MUSISZ WIEDZIEĆ", color: "bg-purple-100 text-purple-700 border-purple-200" },
-                              { key: "labelAuthorArticle", label: "ARTYKUŁ AUTORA", color: "bg-teal-100 text-teal-700 border-teal-200" },
-                            ].map(({ key, label, color }) => (
-                              <button key={key} type="button" onClick={() => set(key as keyof ArticleType, !(form as any)[key])}
-                                className={`px-2.5 py-1 rounded-lg text-xs font-bold border-2 transition-all ${(form as any)[key] ? color + " border-current" : "bg-muted text-muted-foreground border-border hover:border-border/80"}`}
-                              >{label}</button>
-                            ))}
-                          </div>
-                        </CollapsibleSection>
-
-                        <CollapsibleSection title="Opcje wyróżnienia" defaultOpen={true}>
-                          <div className="space-y-2">
-                            {[
-                              { key: "featured", label: "Wyróżniony", desc: "Artykuł pojawi się w sekcji wyróżnionych" },
-                              { key: "isPatronage", label: "Patronat", desc: "Artykuł z patronatem medialnym" },
-                            ].map(({ key, label, desc }) => (
-                              <div key={key} className="flex items-center justify-between gap-3 py-1">
-                                <div>
-                                  <p className="text-xs font-medium">{label}</p>
-                                  <p className="text-xs text-muted-foreground">{desc}</p>
-                                </div>
-                                <Switch checked={(form as any)[key] ?? false} onCheckedChange={v => set(key as keyof ArticleType, v)} />
-                              </div>
-                            ))}
-                          </div>
-                        </CollapsibleSection>
-
-                        <CollapsibleSection title="Tagi" defaultOpen={false}>
-                          <div className="flex gap-2 mb-2">
-                            <Input value={tagInput} onChange={e => setTagInput(e.target.value)} onKeyDown={e => e.key === "Enter" && (e.preventDefault(), addTag())} placeholder="Dodaj tag..." className="h-8 text-sm flex-1" />
-                            <Button size="sm" variant="outline" onClick={addTag} className="h-8 px-2"><Plus className="w-3.5 h-3.5" /></Button>
-                          </div>
-                          <div className="flex flex-wrap gap-1.5">
-                            {form.tags?.map(tag => (
-                              <Badge key={tag} variant="secondary" className="text-xs gap-1 cursor-pointer" onClick={() => removeTag(tag)}>#{tag}<span className="text-muted-foreground hover:text-foreground">×</span></Badge>
-                            ))}
-                          </div>
-                        </CollapsibleSection>
-                      </div>
-                    )}
-
-                    {/* Układ */}
-                    {bottomTab === "layout" && (
-                      <LayoutTab form={form} set={set} />
-                    )}
-
-                    {/* Źródła */}
-                    {bottomTab === "sources" && (
-                      <div className="space-y-4">
-                        <CollapsibleSection title="Główne źródło" defaultOpen={true}>
-                          <div className="grid grid-cols-2 gap-2">
-                            <div>
-                              <Label className="text-xs mb-1.5 block">Nazwa źródła</Label>
-                              <Input value={form.sourceName ?? ""} onChange={e => set("sourceName", e.target.value)} placeholder="np. Urząd Miasta Bydgoszczy" className="h-9 text-sm" />
-                            </div>
-                            <div>
-                              <Label className="text-xs mb-1.5 block">URL źródła</Label>
-                              <div className="flex gap-1">
-                                <Input value={form.sourceUrl ?? ""} onChange={e => set("sourceUrl", e.target.value)} placeholder="https://..." className="h-9 text-sm flex-1" />
-                                {form.sourceUrl && (
-                                  <a href={form.sourceUrl} target="_blank" rel="noreferrer" className="h-9 w-9 flex items-center justify-center rounded-md border border-border hover:bg-muted transition-colors flex-shrink-0">
-                                    <ExternalLink className="w-3.5 h-3.5 text-muted-foreground" />
-                                  </a>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        </CollapsibleSection>
-
-                        <CollapsibleSection title="Dodatkowe źródła" defaultOpen={true} badge={extraSources.length > 0 ? String(extraSources.length) : undefined}>
-                          <div className="space-y-2">
-                            {extraSources.map((src, i) => (
-                              <div key={i} className="flex gap-2 items-end">
-                                <div className="flex-1">
-                                  <Label className="text-xs mb-1 block">Nazwa</Label>
-                                  <Input value={src.name} onChange={e => updateExtraSource(i, "name", e.target.value)} placeholder="Nazwa źródła" className="h-8 text-sm" />
-                                </div>
-                                <div className="flex-1">
-                                  <Label className="text-xs mb-1 block">URL</Label>
-                                  <Input value={src.url} onChange={e => updateExtraSource(i, "url", e.target.value)} placeholder="https://..." className="h-8 text-sm" />
-                                </div>
-                                <button type="button" onClick={() => removeExtraSource(i)} className="h-8 w-8 flex items-center justify-center rounded-md hover:bg-red-100 hover:text-red-600 text-muted-foreground transition-colors flex-shrink-0">
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                </button>
-                              </div>
-                            ))}
-                            <button type="button" onClick={addExtraSource}
-                              className="w-full h-8 border border-dashed border-border rounded-md text-xs text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors flex items-center justify-center gap-1.5"
-                            >
-                              <Plus className="w-3.5 h-3.5" /> Dodaj źródło
-                            </button>
-                          </div>
-                        </CollapsibleSection>
-
-                        <CollapsibleSection title="Źródła (tekst)" defaultOpen={false}>
-                          <Textarea value={form.sources ?? ""} onChange={e => set("sources", e.target.value)} placeholder="Źródła informacji, skąd brano dane..." className="min-h-[70px] resize-none text-sm" />
-                        </CollapsibleSection>
-
-                        <CollapsibleSection title="Bibliografia" defaultOpen={false}>
-                          <Textarea value={form.bibliography ?? ""} onChange={e => set("bibliography", e.target.value)} placeholder="Lista źródeł bibliograficznych..." className="min-h-[70px] resize-none text-sm" />
-                        </CollapsibleSection>
-                      </div>
-                    )}
-
-                    {/* Dodatkowe */}
-                    {bottomTab === "additional" && (
-                      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                        <CollapsibleSection title="Partner / Sponsor" defaultOpen={true}>
-                          <div className="space-y-1.5">
-                            <Input value={form.partnerName ?? ""} onChange={e => set("partnerName", e.target.value)} placeholder="Nazwa partnera" className="h-8 text-sm" />
-                            <div className="flex gap-1">
-                              <Input value={form.partnerUrl ?? ""} onChange={e => set("partnerUrl", e.target.value)} placeholder="URL partnera" className="h-8 text-sm flex-1" />
-                              {form.partnerUrl && (
-                                <a href={form.partnerUrl} target="_blank" rel="noreferrer" className="h-8 w-8 flex items-center justify-center rounded-md border border-border hover:bg-muted transition-colors flex-shrink-0">
-                                  <ExternalLink className="w-3 h-3 text-muted-foreground" />
-                                </a>
-                              )}
-                            </div>
-                            <Input value={form.partnerLogoUrl ?? ""} onChange={e => set("partnerLogoUrl", e.target.value)} placeholder="URL logo partnera" className="h-8 text-sm" />
-                            <Input value={form.partnerLabel ?? ""} onChange={e => set("partnerLabel", e.target.value)} placeholder="Etykieta (np. Materiał partnera)" className="h-8 text-sm" />
-                          </div>
-                        </CollapsibleSection>
-
-                        <CollapsibleSection title="Osoba / Bohater artykułu" defaultOpen={true}>
-                          <Input value={form.personName ?? ""} onChange={e => set("personName", e.target.value)} placeholder="Imię i nazwisko osoby" className="h-8 text-sm" />
-                          <p className="text-xs text-muted-foreground mt-1">Wyświetlane w artykułach kategorii Bydgoszczanie</p>
-                        </CollapsibleSection>
-
-                        {article?._id && (
-                          <CollapsibleSection title="Aktualizacje artykułu" defaultOpen={true} badge={updates?.length ? String(updates.length) : undefined}>
-                            <div className="space-y-2 mb-2 max-h-32 overflow-y-auto">
-                              {updates?.map(u => (
-                                <div key={u._id} className="p-2 bg-muted/30 rounded-lg border border-border">
-                                  <div className="flex items-start justify-between gap-2">
-                                    <p className="text-xs font-bold truncate flex-1">{u.title}</p>
-                                    <button type="button" onClick={() => removeUpdate({ id: u._id })} className="p-0.5 rounded hover:bg-red-100 hover:text-red-600 text-muted-foreground transition-colors flex-shrink-0">
-                                      <Trash2 className="w-3 h-3" />
-                                    </button>
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-                            <div className="space-y-1.5">
-                              <Input value={newUpdateTitle} onChange={e => setNewUpdateTitle(e.target.value)} placeholder="Tytuł aktualizacji" className="h-8 text-sm" />
-                              <Textarea value={newUpdateContent} onChange={e => setNewUpdateContent(e.target.value)} placeholder="Treść aktualizacji..." className="min-h-[50px] resize-none text-xs" />
-                              <Button size="sm" onClick={handleAddUpdate} disabled={addingUpdate || !newUpdateTitle.trim() || !newUpdateContent.trim()} className="w-full h-7 text-xs">
-                                <Plus className="w-3 h-3 mr-1" />Dodaj aktualizację
-                              </Button>
-                            </div>
-                          </CollapsibleSection>
-                        )}
-                      </div>
-                    )}
-
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
           </div>
-        </div>
 
         {/* Right Sidebar */}
         <AnimatePresence initial={false}>
@@ -1686,34 +1314,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
             >
               <div className="flex h-full flex-col">
                 <div className="border-b border-border bg-background/95 p-4 backdrop-blur">
-                  <div className="rounded-2xl border border-slate-200 bg-gradient-to-br from-white via-slate-50 to-slate-100 p-4 shadow-sm">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-500">Panel boczny</p>
-                        <h3 className="mt-1 text-base font-bold text-slate-900">Szybkie ustawienia publikacji</h3>
-                      </div>
-                      <div className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${currentStatus.color} bg-white border border-slate-200`}>
-                        <StatusIcon className="w-3 h-3" />
-                        {currentStatus.label}
-                      </div>
-                    </div>
-                    <div className="mt-4 grid grid-cols-3 gap-2">
-                      <div className="rounded-xl bg-white px-3 py-2 border border-slate-200">
-                        <p className="text-[10px] uppercase tracking-wide text-slate-500">Treść</p>
-                        <p className="text-sm font-semibold text-slate-900">{wordCount}</p>
-                      </div>
-                      <div className="rounded-xl bg-white px-3 py-2 border border-slate-200">
-                        <p className="text-[10px] uppercase tracking-wide text-slate-500">Czas</p>
-                        <p className="text-sm font-semibold text-slate-900">{readTime} min</p>
-                      </div>
-                      <div className="rounded-xl bg-white px-3 py-2 border border-slate-200">
-                        <p className="text-[10px] uppercase tracking-wide text-slate-500">Tagi</p>
-                        <p className="text-sm font-semibold text-slate-900">{form.tags?.length ?? 0}</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="mt-4 rounded-2xl border border-border bg-muted/30 p-1">
+                  <div className="rounded-2xl border border-border bg-muted/30 p-1">
                     <div className="flex gap-1">
                       {RIGHT_TABS.map(tab => (
                         <button key={tab.id} type="button" onClick={() => setRightTab(tab.id)}
@@ -1938,6 +1539,313 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
         >
           {rightCollapsed ? <ChevronLeft className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
         </button>
+      </div>
+
+      <div className="border-t border-border bg-background flex-shrink-0">
+        <div className="flex items-center border-b border-border bg-muted/20 w-full px-3 py-2">
+          <div className="flex-1 overflow-x-auto">
+            <div className="flex min-w-max gap-2">
+              {BOTTOM_TABS.map(tab => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => { setBottomTab(tab.id); setBottomOpen(o => bottomTab === tab.id ? !o : true); }}
+                  className={`inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition-colors ${
+                    bottomTab === tab.id && bottomOpen ? "bg-background text-primary shadow-sm border border-border" : "text-muted-foreground hover:text-foreground hover:bg-background"
+                  }`}
+                >
+                  <tab.icon className="w-3.5 h-3.5" />
+                  <span>{tab.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setBottomOpen(o => !o)}
+            className="ml-2 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-background text-muted-foreground transition-colors hover:text-foreground"
+            title={bottomOpen ? "Zwiń dolny panel" : "Rozwiń dolny panel"}
+          >
+            {bottomOpen ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
+          </button>
+        </div>
+
+        <AnimatePresence>
+          {bottomOpen && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="overflow-hidden"
+            >
+              <div className="max-h-80 overflow-y-auto p-4">
+                {bottomTab === "settings" && (
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <CollapsibleSection title="SEO i Meta Dane" defaultOpen={true}>
+                      <div className="space-y-2">
+                        <div>
+                          <Label className="text-xs mb-1.5 block">Tytuł SEO</Label>
+                          <Input value={form.seoTitle ?? ""} onChange={e => set("seoTitle", e.target.value)} placeholder="Tytuł dla wyszukiwarek..." className="h-9 text-sm" />
+                          <p className="text-xs text-muted-foreground mt-1">{(form.seoTitle ?? form.title).length}/60 znaków</p>
+                        </div>
+                        <div>
+                          <Label className="text-xs mb-1.5 block">Opis SEO</Label>
+                          <Textarea value={form.seoDescription ?? ""} onChange={e => set("seoDescription", e.target.value)} placeholder="Opis dla wyszukiwarek..." className="min-h-[70px] resize-none text-sm" />
+                          <p className="text-xs text-muted-foreground mt-1">{(form.seoDescription ?? form.excerpt).length}/160 znaków</p>
+                        </div>
+                      </div>
+                    </CollapsibleSection>
+
+                    <CollapsibleSection title="Widoczność i Komentarze" defaultOpen={true}>
+                      <div className="space-y-2">
+                        {[
+                          { key: "hideInReels", label: "Ukryj w Reels", desc: "Artykuł nie pojawi się w sekcji Reels" },
+                          { key: "skipHomepage", label: "Pomiń stronę główną", desc: "Nie wyświetlaj na stronie głównej" },
+                          { key: "allowComments", label: "Komentarze", desc: "Zezwól na komentarze pod artykułem" },
+                          { key: "showUpdates", label: "Pokaż aktualizacje", desc: "Wyświetl sekcję aktualizacji" },
+                        ].map(({ key, label, desc }) => (
+                          <div key={key} className="flex items-center justify-between gap-3 py-1">
+                            <div>
+                              <p className="text-xs font-medium">{label}</p>
+                              <p className="text-xs text-muted-foreground">{desc}</p>
+                            </div>
+                            <Switch checked={(form as any)[key] ?? false} onCheckedChange={v => set(key as keyof ArticleType, v)} />
+                          </div>
+                        ))}
+                      </div>
+                    </CollapsibleSection>
+
+                    <CollapsibleSection title="Slug / Odnośnik artykułu" defaultOpen={false}>
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs text-muted-foreground flex-shrink-0">/</span>
+                          <Input
+                            value={form.slug ?? ""}
+                            onChange={e => { setSlugManuallyEdited(true); set("slug", e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/--+/g, "-")); }}
+                            placeholder="slug-artykulu"
+                            className="h-8 text-xs font-mono flex-1"
+                          />
+                        </div>
+                        {article?._id && (
+                          <a
+                            href={`/${form.slug || article._id}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="flex items-center gap-1.5 text-xs text-primary hover:underline break-all font-mono"
+                          >
+                            <ExternalLink className="w-3 h-3 flex-shrink-0" />
+                            /{form.slug || article._id}
+                          </a>
+                        )}
+                        <button type="button" onClick={copySlugUrl}
+                          className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
+                        >
+                          {slugCopied ? <Check className="w-3 h-3 text-green-500" /> : <Copy className="w-3 h-3" />}
+                          Kopiuj link do artykułu
+                        </button>
+                      </div>
+                    </CollapsibleSection>
+
+                    <CollapsibleSection title="Informacja Stopki" defaultOpen={false}>
+                      <Textarea value={form.footerInfo ?? ""} onChange={e => set("footerInfo", e.target.value)} placeholder="Dodatkowe informacje w stopce artykułu..." className="min-h-[70px] resize-none text-sm" />
+                    </CollapsibleSection>
+                  </div>
+                )}
+
+                {bottomTab === "appearance" && (
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <CollapsibleSection title="Kategoria i Typ" defaultOpen={true}>
+                      <div className="grid grid-cols-2 gap-2">
+                        <div>
+                          <Label className="text-xs mb-1.5 block">Kategoria</Label>
+                          <Select value={form.category} onValueChange={v => set("category", v)}>
+                            <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
+                            <SelectContent>
+                              {categoryOptions.map(c => (
+                                <SelectItem key={c.value} value={c.value}>
+                                  <div className="flex items-center gap-2"><div className={`w-3 h-3 rounded-full ${c.color}`} />{c.label}</div>
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div>
+                          <Label className="text-xs mb-1.5 block">Typ artykułu</Label>
+                          <Select value={form.articleType ?? "news"} onValueChange={v => set("articleType", v)}>
+                            <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
+                            <SelectContent>
+                              {ARTICLE_TYPES.map(t => (
+                                <SelectItem key={t.value} value={t.value}>
+                                  <div className="flex items-center gap-2"><t.icon className="w-3.5 h-3.5" />{t.label}</div>
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+                    </CollapsibleSection>
+
+                    <CollapsibleSection title="Etykiety" defaultOpen={true}>
+                      <div className="flex flex-wrap gap-1.5">
+                        {[
+                          { key: "labelUrgent", label: "PILNE", color: "bg-red-100 text-red-700 border-red-200" },
+                          { key: "labelImportant", label: "WAŻNE", color: "bg-orange-100 text-orange-700 border-orange-200" },
+                          { key: "labelOurNews", label: "NASZA", color: "bg-blue-100 text-blue-700 border-blue-200" },
+                          { key: "labelMustKnow", label: "MUSISZ WIEDZIEĆ", color: "bg-purple-100 text-purple-700 border-purple-200" },
+                          { key: "labelAuthorArticle", label: "ARTYKUŁ AUTORA", color: "bg-teal-100 text-teal-700 border-teal-200" },
+                        ].map(({ key, label, color }) => (
+                          <button key={key} type="button" onClick={() => set(key as keyof ArticleType, !(form as any)[key])}
+                            className={`px-2.5 py-1 rounded-lg text-xs font-bold border-2 transition-all ${(form as any)[key] ? color + " border-current" : "bg-muted text-muted-foreground border-border hover:border-border/80"}`}
+                          >{label}</button>
+                        ))}
+                      </div>
+                    </CollapsibleSection>
+
+                    <CollapsibleSection title="Opcje wyróżnienia" defaultOpen={true}>
+                      <div className="space-y-2">
+                        {[
+                          { key: "featured", label: "Wyróżniony", desc: "Artykuł pojawi się w sekcji wyróżnionych" },
+                          { key: "isPatronage", label: "Patronat", desc: "Artykuł z patronatem medialnym" },
+                        ].map(({ key, label, desc }) => (
+                          <div key={key} className="flex items-center justify-between gap-3 py-1">
+                            <div>
+                              <p className="text-xs font-medium">{label}</p>
+                              <p className="text-xs text-muted-foreground">{desc}</p>
+                            </div>
+                            <Switch checked={(form as any)[key] ?? false} onCheckedChange={v => set(key as keyof ArticleType, v)} />
+                          </div>
+                        ))}
+                      </div>
+                    </CollapsibleSection>
+
+                    <CollapsibleSection title="Tagi" defaultOpen={false}>
+                      <div className="flex gap-2 mb-2">
+                        <Input value={tagInput} onChange={e => setTagInput(e.target.value)} onKeyDown={e => e.key === "Enter" && (e.preventDefault(), addTag())} placeholder="Dodaj tag..." className="h-8 text-sm flex-1" />
+                        <Button size="sm" variant="outline" onClick={addTag} className="h-8 px-2"><Plus className="w-3.5 h-3.5" /></Button>
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {form.tags?.map(tag => (
+                          <Badge key={tag} variant="secondary" className="text-xs gap-1 cursor-pointer" onClick={() => removeTag(tag)}>#{tag}<span className="text-muted-foreground hover:text-foreground">×</span></Badge>
+                        ))}
+                      </div>
+                    </CollapsibleSection>
+                  </div>
+                )}
+
+                {bottomTab === "layout" && (
+                  <LayoutTab form={form} set={set} />
+                )}
+
+                {bottomTab === "sources" && (
+                  <div className="space-y-4">
+                    <CollapsibleSection title="Główne źródło" defaultOpen={true}>
+                      <div className="grid grid-cols-2 gap-2">
+                        <div>
+                          <Label className="text-xs mb-1.5 block">Nazwa źródła</Label>
+                          <Input value={form.sourceName ?? ""} onChange={e => set("sourceName", e.target.value)} placeholder="np. Urząd Miasta Bydgoszczy" className="h-9 text-sm" />
+                        </div>
+                        <div>
+                          <Label className="text-xs mb-1.5 block">URL źródła</Label>
+                          <div className="flex gap-1">
+                            <Input value={form.sourceUrl ?? ""} onChange={e => set("sourceUrl", e.target.value)} placeholder="https://..." className="h-9 text-sm flex-1" />
+                            {form.sourceUrl && (
+                              <a href={form.sourceUrl} target="_blank" rel="noreferrer" className="h-9 w-9 flex items-center justify-center rounded-md border border-border hover:bg-muted transition-colors flex-shrink-0">
+                                <ExternalLink className="w-3.5 h-3.5 text-muted-foreground" />
+                              </a>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </CollapsibleSection>
+
+                    <CollapsibleSection title="Dodatkowe źródła" defaultOpen={true} badge={extraSources.length > 0 ? String(extraSources.length) : undefined}>
+                      <div className="space-y-2">
+                        {extraSources.map((src, i) => (
+                          <div key={i} className="flex gap-2 items-end">
+                            <div className="flex-1">
+                              <Label className="text-xs mb-1 block">Nazwa</Label>
+                              <Input value={src.name} onChange={e => updateExtraSource(i, "name", e.target.value)} placeholder="Nazwa źródła" className="h-8 text-sm" />
+                            </div>
+                            <div className="flex-1">
+                              <Label className="text-xs mb-1 block">URL</Label>
+                              <Input value={src.url} onChange={e => updateExtraSource(i, "url", e.target.value)} placeholder="https://..." className="h-8 text-sm" />
+                            </div>
+                            <button type="button" onClick={() => removeExtraSource(i)} className="h-8 w-8 flex items-center justify-center rounded-md hover:bg-red-100 hover:text-red-600 text-muted-foreground transition-colors flex-shrink-0">
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        ))}
+                        <button type="button" onClick={addExtraSource}
+                          className="w-full h-8 border border-dashed border-border rounded-md text-xs text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors flex items-center justify-center gap-1.5"
+                        >
+                          <Plus className="w-3.5 h-3.5" /> Dodaj źródło
+                        </button>
+                      </div>
+                    </CollapsibleSection>
+
+                    <CollapsibleSection title="Źródła (tekst)" defaultOpen={false}>
+                      <Textarea value={form.sources ?? ""} onChange={e => set("sources", e.target.value)} placeholder="Źródła informacji, skąd brano dane..." className="min-h-[70px] resize-none text-sm" />
+                    </CollapsibleSection>
+
+                    <CollapsibleSection title="Bibliografia" defaultOpen={false}>
+                      <Textarea value={form.bibliography ?? ""} onChange={e => set("bibliography", e.target.value)} placeholder="Lista źródeł bibliograficznych..." className="min-h-[70px] resize-none text-sm" />
+                    </CollapsibleSection>
+                  </div>
+                )}
+
+                {bottomTab === "additional" && (
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                    <CollapsibleSection title="Partner / Sponsor" defaultOpen={true}>
+                      <div className="space-y-1.5">
+                        <Input value={form.partnerName ?? ""} onChange={e => set("partnerName", e.target.value)} placeholder="Nazwa partnera" className="h-8 text-sm" />
+                        <div className="flex gap-1">
+                          <Input value={form.partnerUrl ?? ""} onChange={e => set("partnerUrl", e.target.value)} placeholder="URL partnera" className="h-8 text-sm flex-1" />
+                          {form.partnerUrl && (
+                            <a href={form.partnerUrl} target="_blank" rel="noreferrer" className="h-8 w-8 flex items-center justify-center rounded-md border border-border hover:bg-muted transition-colors flex-shrink-0">
+                              <ExternalLink className="w-3 h-3 text-muted-foreground" />
+                            </a>
+                          )}
+                        </div>
+                        <Input value={form.partnerLogoUrl ?? ""} onChange={e => set("partnerLogoUrl", e.target.value)} placeholder="URL logo partnera" className="h-8 text-sm" />
+                        <Input value={form.partnerLabel ?? ""} onChange={e => set("partnerLabel", e.target.value)} placeholder="Etykieta (np. Materiał partnera)" className="h-8 text-sm" />
+                      </div>
+                    </CollapsibleSection>
+
+                    <CollapsibleSection title="Osoba / Bohater artykułu" defaultOpen={true}>
+                      <Input value={form.personName ?? ""} onChange={e => set("personName", e.target.value)} placeholder="Imię i nazwisko osoby" className="h-8 text-sm" />
+                      <p className="text-xs text-muted-foreground mt-1">Wyświetlane w artykułach kategorii Bydgoszczanie</p>
+                    </CollapsibleSection>
+
+                    {article?._id && (
+                      <CollapsibleSection title="Aktualizacje artykułu" defaultOpen={true} badge={updates?.length ? String(updates.length) : undefined}>
+                        <div className="space-y-2 mb-2 max-h-32 overflow-y-auto">
+                          {updates?.map(u => (
+                            <div key={u._id} className="p-2 bg-muted/30 rounded-lg border border-border">
+                              <div className="flex items-start justify-between gap-2">
+                                <p className="text-xs font-bold truncate flex-1">{u.title}</p>
+                                <button type="button" onClick={() => removeUpdate({ id: u._id })} className="p-0.5 rounded hover:bg-red-100 hover:text-red-600 text-muted-foreground transition-colors flex-shrink-0">
+                                  <Trash2 className="w-3 h-3" />
+                                </button>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                        <div className="space-y-1.5">
+                          <Input value={newUpdateTitle} onChange={e => setNewUpdateTitle(e.target.value)} placeholder="Tytuł aktualizacji" className="h-8 text-sm" />
+                          <Textarea value={newUpdateContent} onChange={e => setNewUpdateContent(e.target.value)} placeholder="Treść aktualizacji..." className="min-h-[50px] resize-none text-xs" />
+                          <Button size="sm" onClick={handleAddUpdate} disabled={addingUpdate || !newUpdateTitle.trim() || !newUpdateContent.trim()} className="w-full h-7 text-xs">
+                            <Plus className="w-3 h-3 mr-1" />Dodaj aktualizację
+                          </Button>
+                        </div>
+                      </CollapsibleSection>
+                    )}
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   );

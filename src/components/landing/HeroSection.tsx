@@ -131,10 +131,7 @@ function HeroCardStack() {
 
 export default function HeroSection() {
   return (
-    <section className="relative min-h-[70vh] flex items-center pt-16 overflow-hidden bg-[radial-gradient(circle_at_top_left,_rgba(249,115,22,0.18),_transparent_30%),radial-gradient(circle_at_80%_20%,_rgba(14,165,233,0.18),_transparent_25%),linear-gradient(180deg,_rgba(255,255,255,0.96),_rgba(248,250,252,0.98))]">
-      <div className="absolute inset-x-0 top-0 h-24 bg-[linear-gradient(90deg,rgba(15,23,42,0.04),rgba(249,115,22,0.1),rgba(14,165,233,0.08),rgba(15,23,42,0.04))]" />
-      <div className="absolute left-[8%] top-28 h-40 w-40 rounded-full bg-orange-200/30 blur-3xl" />
-      <div className="absolute right-[10%] top-24 h-52 w-52 rounded-full bg-sky-200/30 blur-3xl" />
+    <section className="relative min-h-[70vh] flex items-center pt-16 overflow-hidden bg-background">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full grid grid-cols-1 lg:grid-cols-2 gap-8 items-center relative z-10">
         
         <motion.div
@@ -147,20 +144,20 @@ export default function HeroSection() {
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.4, delay: 0.2 }}
-            className="inline-flex items-center gap-2 bg-white/85 text-slate-800 text-[10px] font-bold px-3 py-1.5 rounded-full mb-6 border border-orange-200 shadow-sm uppercase tracking-wider"
+            className="inline-flex items-center gap-2 bg-muted text-foreground text-[10px] font-bold px-3 py-1.5 rounded-full mb-6 border border-border uppercase tracking-wider"
           >
-            <Sparkles className="w-3 h-3 text-orange-500" />
-            Miasto na bieżąco, lokalnie i wyraźnie
+            <Sparkles className="w-3 h-3 text-primary" />
+            Nowy wymiar miasta
           </motion.div>
 
-          <h1 className="text-5xl sm:text-6xl lg:text-7xl font-black text-slate-950 leading-[1.05] mb-4 tracking-tight">
-            Bydgoszcz <br />
-            <span className="bg-gradient-to-r from-orange-500 via-rose-500 to-sky-600 bg-clip-text text-transparent">w rytmie dnia</span> <br />
-            i ludzi.
+          <h1 className="text-5xl sm:text-6xl lg:text-7xl font-black text-foreground leading-[1.1] mb-4 tracking-tight">
+            Odkryj <br />
+            <span className="gradient-text">Bydgoszcz</span> <br />
+            na nowo.
           </h1>
           
-          <p className="text-base sm:text-lg text-slate-600 mb-8 leading-relaxed max-w-xl font-medium">
-            Portal o tym, co ważne tu i teraz: aktualności, wydarzenia, miejsca i twórcy, którzy naprawdę nadają miastu tempo.
+          <p className="text-base sm:text-lg text-muted-foreground mb-8 leading-relaxed max-w-lg font-medium">
+            Twój lifestylowy przewodnik po mieście. Najlepsze miejsca, inspirujące wydarzenia i kultura w jednym, eleganckim miejscu.
           </p>
 
           <div className="flex flex-wrap gap-3">
@@ -181,19 +178,6 @@ export default function HeroSection() {
               <Calendar className="w-4 h-4" />
               Wydarzenia
             </motion.button>
-          </div>
-
-          <div className="mt-8 grid max-w-xl grid-cols-1 gap-3 sm:grid-cols-3">
-            {[
-              { value: "24/7", label: "lokalne aktualizacje" },
-              { value: "TOP", label: "wydarzenia i kultura" },
-              { value: "LB", label: "historie mieszkańców" },
-            ].map((item) => (
-              <div key={item.label} className="rounded-2xl border border-white/70 bg-white/80 px-4 py-3 shadow-sm backdrop-blur">
-                <p className="text-lg font-black text-slate-900">{item.value}</p>
-                <p className="text-xs font-medium text-slate-500">{item.label}</p>
-              </div>
-            ))}
           </div>
         </motion.div>
 
