@@ -12,10 +12,11 @@ interface AuthorFooterCardProps {
 function SingleAuthorCard({ authorName }: { authorName: string }) {
   const author = useQuery(api.users.getBySlugOrName, { identifier: authorName });
 
-  if (!author) return null;
+  // author is undefined while loading, null if not found
+  if (author === undefined) return null; // still loading
 
-  const authorSlug = author.slug || authorName.toLowerCase().replace(/\s+/g, "-");
-  const displayName = author.name || authorName;
+  const authorSlug = author?.slug || authorName.toLowerCase().replace(/\s+/g, "-");
+  const displayName = author?.name || authorName;
 
   return (
     <motion.div
@@ -32,7 +33,7 @@ function SingleAuthorCard({ authorName }: { authorName: string }) {
           className="absolute -left-2 -top-4 z-10 group"
         >
           <div className="relative w-20 h-20 rounded-full overflow-hidden ring-4 ring-[#c8f000] shadow-xl group-hover:scale-105 transition-transform duration-300">
-            {author.image ? (
+            {author?.image ? (
               <img
                 src={author.image}
                 alt={displayName}
@@ -54,7 +55,7 @@ function SingleAuthorCard({ authorName }: { authorName: string }) {
         </Link>
 
         {/* Subtitle */}
-        {author.subtitle && (
+        {author?.subtitle && (
           <span className="ml-4 text-white/50 text-sm font-medium hidden sm:block truncate max-w-xs">
             {author.subtitle}
           </span>
@@ -72,8 +73,8 @@ function SingleAuthorCard({ authorName }: { authorName: string }) {
         </Link>
       </div>
 
-      {/* Social links row */}
-      {(author.facebookUrl || author.instagramUrl || author.twitterUrl || author.websiteUrl || author.contactEmail) && (
+      {/* Social links row — only if author profile exists */}
+      {author && (author.facebookUrl || author.instagramUrl || author.twitterUrl || author.websiteUrl || author.contactEmail) && (
         <div className="flex items-center gap-2 mt-3 pl-20">
           {author.facebookUrl && (
             <a
