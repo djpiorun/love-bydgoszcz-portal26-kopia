@@ -19,7 +19,7 @@ interface AuthProps {
 }
 
 function Auth({ redirectAfterAuth }: AuthProps = {}) {
-  const { isLoading: authLoading, isAuthenticated, user, signIn } = useAuth();
+  const { isLoading: authLoading, isAuthenticated, signIn } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [step, setStep] = useState<"signIn" | { email: string }>("signIn");
@@ -29,18 +29,19 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
   const redirectTarget = searchParams.get("redirect") || redirectAfterAuth || "/";
 
   useEffect(() => {
-    if (!authLoading && isAuthenticated && user) {
+    if (!authLoading && isAuthenticated) {
       navigate(redirectTarget, { replace: true });
     }
-  }, [authLoading, isAuthenticated, navigate, redirectTarget, user]);
+  }, [authLoading, isAuthenticated, navigate, redirectTarget]);
   const handleEmailSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setIsLoading(true);
     setError(null);
     try {
       const formData = new FormData(event.currentTarget);
-      await signIn("email-otp", formData);
-      setStep({ email: formData.get("email") as string });
+      const email = String(formData.get("email") || "").trim();
+      await signIn("email-otp", { email });
+      setStep({ email });
       setIsLoading(false);
     } catch (error) {
       console.error("Email sign-in error:", error);
@@ -58,8 +59,8 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
     setIsLoading(true);
     setError(null);
     try {
-      const formData = new FormData(event.currentTarget);
-      const result = await signIn("email-otp", formData);
+      const email = typeof step === "string" ? "" : step.email;
+      const result = await signIn("email-otp", { email, code: otp });
       if (!result.signingIn) {
         throw new Error("Nie udało się potwierdzić logowania.");
       }

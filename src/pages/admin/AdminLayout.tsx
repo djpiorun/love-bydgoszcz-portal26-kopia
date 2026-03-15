@@ -14,7 +14,7 @@ interface NavGroup {
 
 export default function AdminLayout() {
   const location = useLocation();
-  const { user: currentUser, isLoading, signOut } = useAuth();
+  const { user: currentUser, isAuthenticated, isLoading, signOut } = useAuth();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
 
@@ -66,6 +66,9 @@ export default function AdminLayout() {
   }
 
   if (!currentUser) {
+    if (isAuthenticated) {
+      return <div className="min-h-screen flex items-center justify-center bg-slate-50"><div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div></div>;
+    }
     return <Navigate to={`/logowanie?redirect=${encodeURIComponent(location.pathname + location.search)}`} replace />;
   }
 
