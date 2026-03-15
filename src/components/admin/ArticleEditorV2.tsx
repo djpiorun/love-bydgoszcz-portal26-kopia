@@ -509,6 +509,11 @@ export default function ArticleEditorV2({ article, onSave, onCancel, sessionKey 
   }, [article, sessionKey]);
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }, [sessionKey]);
+
+  useEffect(() => {
     if (!article && currentUser?.name && !form.author) {
       setForm((current) => ({ ...current, author: currentUser.name! }));
     }
@@ -684,6 +689,21 @@ export default function ArticleEditorV2({ article, onSave, onCancel, sessionKey 
     if (!form.excerpt.trim()) return toast.error("Lead jest wymagany");
     if (!form.content.trim()) return toast.error("Treść jest wymagana");
     if (!form.author.trim()) return toast.error("Autor jest wymagany");
+    if (form.articleType === "quiz") {
+      if (!form.quiz) return toast.error("Artykuł typu quiz wymaga modułu quizu");
+      if (!form.quiz.quizTitle.trim()) return toast.error("Tytuł quizu jest wymagany");
+      if (form.quiz.questions.length === 0) return toast.error("Dodaj co najmniej jedno pytanie w quizie");
+      const hasInvalidQuestion = form.quiz.questions.some((question) =>
+        !question.questionText.trim() ||
+        question.answers.length < 2 ||
+        question.answers.some((answer) => !answer.answerText.trim()),
+      );
+      if (hasInvalidQuestion) return toast.error("Uzupełnij wszystkie pytania i odpowiedzi quizu");
+    }
+    if (form.poll?.question && form.poll.type !== "scale") {
+      const hasInvalidOption = form.poll.options.length < 2 || form.poll.options.some((option) => !option.text.trim());
+      if (hasInvalidOption) return toast.error("Uzupełnij odpowiedzi ankiety");
+    }
 
     setSaving(true);
     try {
@@ -717,7 +737,7 @@ export default function ArticleEditorV2({ article, onSave, onCancel, sessionKey 
         authorFooterStyle: form.authorFooterStyle || undefined,
         articleElements: form.articleElements?.length ? form.articleElements : undefined,
         poll: form.poll && form.poll.question.trim() ? form.poll : undefined,
-        quiz: form.articleType === "quiz" && form.quiz ? form.quiz : undefined,
+        quiz: form.articleType === "quiz" && form.quiz && form.quiz.questions.length > 0 ? form.quiz : undefined,
       };
 
       if (article?._id) {
@@ -771,7 +791,7 @@ export default function ArticleEditorV2({ article, onSave, onCancel, sessionKey 
   ];
 
   return (
-    <div className="flex h-full min-h-screen flex-col bg-slate-50">
+    <div className="flex min-h-full flex-col bg-slate-50">
       <div className="sticky top-0 z-30 border-b border-border bg-white/95 px-4 py-3 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center gap-3">
           <button onClick={onCancel} className="rounded-xl border border-border bg-background p-2 text-muted-foreground transition-colors hover:text-foreground">

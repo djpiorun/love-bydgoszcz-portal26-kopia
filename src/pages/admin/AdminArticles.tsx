@@ -80,6 +80,11 @@ export default function AdminArticles() {
     setIsCreating(true);
   };
 
+  useEffect(() => {
+    if (!(isCreating || editingArticle)) return;
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }, [isCreating, editingArticle, editorSession]);
+
   const handleSaved = () => {
     setEditingArticle(null);
     setIsCreating(false);
@@ -131,7 +136,7 @@ export default function AdminArticles() {
         />
       </div>
 
-      <div className={`fixed inset-0 z-[55] bg-white flex-col overflow-hidden ${(isCreating || editingArticle) ? "flex" : "hidden"}`}>
+      <div className={`fixed inset-0 z-[55] bg-white flex-col overflow-y-auto overflow-x-hidden overscroll-contain ${(isCreating || editingArticle) ? "flex" : "hidden"}`}>
         <ArticleEditor
           article={editingArticle ?? undefined}
           onSave={handleSaved}
