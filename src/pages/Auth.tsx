@@ -66,6 +66,8 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
       if (!result.signingIn) {
         throw new Error("Nie udało się potwierdzić logowania.");
       }
+      // Successful login - the useEffect will handle redirect
+      setIsLoading(false);
     } catch (error) {
       console.error("OTP verification error:", error);
 
