@@ -170,6 +170,8 @@ export const create = mutation({
     imageUrl: v.optional(v.string()),
     author: v.string(),
     coauthor: v.optional(v.string()),
+    coauthor2: v.optional(v.string()),
+    coauthor3: v.optional(v.string()),
     publishedAt: v.number(),
     featured: v.optional(v.boolean()),
     isPatronage: v.optional(v.boolean()),
@@ -227,6 +229,12 @@ export const create = mutation({
     skipHomepage: v.optional(v.boolean()),
     graphicsLayout: v.optional(v.string()),
     categoryLayout: v.optional(v.string()),
+    authorFooterStyle: v.optional(v.union(
+      v.literal("graphic"),
+      v.literal("business"),
+      v.literal("classic"),
+      v.literal("none"),
+    )),
     articleElements: v.optional(v.array(v.object({
       id: v.string(),
       label: v.string(),
@@ -290,6 +298,8 @@ export const update = mutation({
     imageUrl: v.optional(v.string()),
     author: v.optional(v.string()),
     coauthor: v.optional(v.string()),
+    coauthor2: v.optional(v.string()),
+    coauthor3: v.optional(v.string()),
     publishedAt: v.optional(v.number()),
     featured: v.optional(v.boolean()),
     isPatronage: v.optional(v.boolean()),
@@ -348,6 +358,12 @@ export const update = mutation({
     skipHomepage: v.optional(v.boolean()),
     graphicsLayout: v.optional(v.string()),
     categoryLayout: v.optional(v.string()),
+    authorFooterStyle: v.optional(v.union(
+      v.literal("graphic"),
+      v.literal("business"),
+      v.literal("classic"),
+      v.literal("none"),
+    )),
     articleElements: v.optional(v.array(v.object({
       id: v.string(),
       label: v.string(),

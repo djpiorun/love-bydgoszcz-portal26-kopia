@@ -590,7 +590,7 @@ type ArticleType = {
   sourceFromContact?: string;
   graphicsLayout?: string;
   categoryLayout?: string;
-  authorFooterStyle?: string;
+  authorFooterStyle?: "graphic" | "business" | "classic" | "none";
   articleElements?: ArticleElement[];
 };
 

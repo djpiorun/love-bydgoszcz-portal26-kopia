@@ -146,6 +146,7 @@ const schema = defineSchema(
         v.literal("graphic"),
         v.literal("business"),
         v.literal("none"),
+        v.literal("classic"),
       )),
     })
       .index("by_category", ["category"])
