@@ -220,6 +220,30 @@ function ImportantBanner() {
   );
 }
 
+/** KOMUNIKAT PRASOWY — ramka na dole artykułu */
+function PressReleaseFooterBlock({ title }: { title: string }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, delay: 0.52 }}
+      className="mt-10 p-6 rounded-2xl border-2 border-cyan-200 bg-cyan-50/60 dark:bg-cyan-500/10 dark:border-cyan-500/30"
+    >
+      <div className="flex items-start gap-4">
+        <div className="w-10 h-10 rounded-xl bg-cyan-600 flex items-center justify-center flex-shrink-0 shadow-md shadow-cyan-500/30">
+          <Send className="w-5 h-5 text-white" />
+        </div>
+        <div className="flex-1">
+          <p className="text-xs font-black text-cyan-600 uppercase tracking-widest mb-1">Komunikat Prasowy</p>
+          <p className="text-sm text-cyan-800 dark:text-cyan-200 font-medium leading-relaxed">
+            Powyższy materiał <strong>„{title}"</strong> jest komunikatem prasowym. Redakcja portalu <strong>Love Bydgoszcz</strong> nie ponosi odpowiedzialności za treść komunikatów prasowych, które są publikowane na zlecenie podmiotów zewnętrznych.
+          </p>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
 /** NASZA WIADOMOŚĆ — ramka na dole artykułu */
 function OurNewsFooterBlock({ title }: { title: string }) {
   return (
@@ -1042,6 +1066,17 @@ export default function ArticlePage() {
               </div>
             ) : (
               <OurNewsFooterBlock title={article.title} />
+            )
+          )}
+
+          {/* PressRelease footer block */}
+          {article.articleType === "press_release" && (
+            articleLayout === "hero" || articleLayout === "magazine" ? (
+              <div className={articleContainerClass}>
+                <PressReleaseFooterBlock title={article.title} />
+              </div>
+            ) : (
+              <PressReleaseFooterBlock title={article.title} />
             )
           )}
         </article>
