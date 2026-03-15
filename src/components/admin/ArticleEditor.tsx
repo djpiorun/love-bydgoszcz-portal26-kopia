@@ -372,6 +372,34 @@ function LayoutTab({ form, set }: { form: ArticleType; set: (key: keyof ArticleT
               className="h-9 text-sm w-full rounded-md border border-input bg-background px-3 py-1 shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
             />
           </div>
+
+          {/* Author Footer Style */}
+          <div className="pt-2 border-t border-border">
+            <p className="text-xs font-semibold text-foreground mb-1">Stopka Autora</p>
+            <p className="text-xs text-muted-foreground mb-2">Styl stopki wyświetlanej pod artykułem</p>
+            <div className="flex gap-2">
+              {[
+                { value: "graphic", label: "Stopka Graficzna", desc: "Nowoczesna, ciemne tło" },
+                { value: "business", label: "Wizytówkowa", desc: "Klasyczna z gradientem" },
+                { value: "none", label: "Brak stopki", desc: "Ukryj stopkę autora" },
+              ].map(opt => {
+                const isSelected = (form.authorFooterStyle ?? "graphic") === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => set("authorFooterStyle", opt.value)}
+                    className={`flex-1 flex flex-col gap-1 p-2.5 rounded-xl border-2 transition-all text-left ${
+                      isSelected ? "border-primary bg-primary/5" : "border-border hover:border-primary/40 hover:bg-muted/30"
+                    }`}
+                  >
+                    <p className={`text-xs font-semibold ${isSelected ? "text-primary" : "text-foreground"}`}>{opt.label}</p>
+                    <p className="text-[10px] text-muted-foreground">{opt.desc}</p>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
       )}
 
@@ -490,33 +518,6 @@ function LayoutTab({ form, set }: { form: ArticleType; set: (key: keyof ArticleT
       {/* Article Elements */}
       {layoutSubTab === "elements" && (
         <div className="space-y-3">
-          {/* Author Footer Style */}
-          <div className="pt-2 border-t border-border">
-            <p className="text-xs font-semibold text-foreground mb-2">Stopka Autora</p>
-            <div className="flex gap-2">
-              {[
-                { value: "graphic", label: "Stopka Graficzna", desc: "Nowoczesna stopka z ciemnym tłem" },
-                { value: "business", label: "Stopka Wizytówkowa", desc: "Klasyczna stopka z wizytówką" },
-                { value: "none", label: "Brak stopki", desc: "Nie wyświetlaj stopki autora" },
-              ].map(opt => {
-                const isSelected = (form.authorFooterStyle ?? "graphic") === opt.value;
-                return (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    onClick={() => set("authorFooterStyle", opt.value)}
-                    className={`flex-1 flex flex-col gap-1 p-2.5 rounded-xl border-2 transition-all text-left ${
-                      isSelected ? "border-primary bg-primary/5" : "border-border hover:border-primary/40 hover:bg-muted/30"
-                    }`}
-                  >
-                    <p className={`text-xs font-semibold ${isSelected ? "text-primary" : "text-foreground"}`}>{opt.label}</p>
-                    <p className="text-[10px] text-muted-foreground">{opt.desc}</p>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
           <div>
             <p className="text-xs font-semibold text-foreground mb-1">Menedżer elementów artykułu</p>
             <p className="text-xs text-muted-foreground mb-3">Przeciągnij elementy, aby zmienić kolejność wyświetlania na stronie artykułu</p>

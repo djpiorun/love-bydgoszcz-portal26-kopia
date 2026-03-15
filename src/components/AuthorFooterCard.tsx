@@ -81,7 +81,7 @@ function SingleAuthorCard({ authorName }: { authorName: string }) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
       className="relative flex items-center h-[72px] rounded-2xl overflow-visible"
-      style={{ background: "oklch(0.13 0.01 240)" }}
+      style={{ background: "oklch(0.18 0.08 265)" }}
     >
       {/* Photo — overflows top, anchored to bottom */}
       <Link
