@@ -7,7 +7,9 @@ import { User, Facebook, Instagram, Twitter, Globe, Mail } from "lucide-react";
 interface AuthorFooterCardProps {
   authorName: string;
   coauthorName?: string;
-  style?: "default" | "business";
+  coauthor2?: string;
+  coauthor3?: string;
+  style?: "graphic" | "business" | "none" | "default";
 }
 
 // ─── STOPKA WIZYTÓWKOWA ───────────────────────────────────────────────────────
@@ -63,8 +65,8 @@ export function AuthorFooterCardBusiness({ authorName }: { authorName: string })
   );
 }
 
-// ─── STOPKA GRAFICZNA (domyślna) ──────────────────────────────────────────────
-function SingleAuthorCard({ authorName }: { authorName: string }) {
+// ─── SINGLE AUTHOR SLOT (graphic style) ──────────────────────────────────────
+function SingleAuthorSlot({ authorName, label }: { authorName: string; label?: string }) {
   const author = useQuery(api.users.getBySlugOrName, { identifier: authorName });
 
   const authorSlug = author?.slug || authorName.toLowerCase().replace(/\s+/g, "-");
@@ -76,20 +78,14 @@ function SingleAuthorCard({ authorName }: { authorName: string }) {
   );
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4 }}
-      className="relative flex items-center h-[72px] rounded-2xl overflow-visible"
-      style={{ background: "oklch(0.18 0.08 265)" }}
-    >
-      {/* Photo — overflows top, anchored to bottom */}
+    <div className="flex items-center gap-4 flex-1 min-w-0">
+      {/* Photo */}
       <Link
         to={`/autor/${authorSlug}`}
         className="group relative shrink-0 z-10"
-        style={{ width: "72px", height: "100px", marginLeft: "14px", marginTop: "-28px", marginBottom: "0px" }}
+        style={{ width: "68px", height: "92px", marginTop: "-20px" }}
       >
-        <div className="w-full h-full rounded-xl overflow-hidden shadow-xl">
+        <div className="w-full h-full rounded-xl overflow-hidden shadow-xl ring-2 ring-white/10">
           {author?.image ? (
             <img
               src={author.image}
@@ -97,88 +93,175 @@ function SingleAuthorCard({ authorName }: { authorName: string }) {
               className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
             />
           ) : (
-            <div className="w-full h-full bg-gradient-to-br from-primary/30 to-primary/10 flex items-center justify-center">
-              <User className="w-8 h-8 text-primary/60" />
+            <div className="w-full h-full bg-gradient-to-br from-violet-400/30 to-purple-600/20 flex items-center justify-center">
+              <User className="w-7 h-7 text-white/50" />
             </div>
           )}
         </div>
       </Link>
 
-      {/* Name pill + subtitle */}
-      <div className="ml-4 flex flex-col gap-0.5 shrink-0">
+      {/* Info */}
+      <div className="flex flex-col gap-0.5 min-w-0">
+        {label && (
+          <p className="text-[9px] font-bold uppercase tracking-widest text-white/40">{label}</p>
+        )}
         <Link to={`/autor/${authorSlug}`} className="group">
           <div
-            className="px-4 py-1.5 rounded-full font-bold text-sm leading-tight transition-opacity group-hover:opacity-90"
-            style={{ background: "oklch(0.55 0.2 340)", color: "oklch(0.99 0 0)" }}
+            className="px-3 py-1 rounded-full font-bold text-sm leading-tight transition-opacity group-hover:opacity-80 inline-block"
+            style={{ background: "rgba(167,139,250,0.25)", color: "oklch(0.92 0.05 290)", border: "1px solid rgba(167,139,250,0.3)" }}
           >
             {displayName}
           </div>
         </Link>
         {author?.subtitle && (
-          <p className="text-xs font-medium pl-1" style={{ color: "oklch(0.65 0.05 240)" }}>
+          <p className="text-[10px] font-medium truncate" style={{ color: "oklch(0.65 0.05 270)" }}>
             {author.subtitle}
           </p>
         )}
+        {hasSocials && (
+          <div className="flex items-center gap-1 mt-1">
+            {author.facebookUrl && (
+              <a href={author.facebookUrl} target="_blank" rel="noreferrer"
+                className="w-6 h-6 rounded-md flex items-center justify-center text-white/40 hover:text-white hover:bg-blue-600/60 transition-all duration-200">
+                <Facebook className="w-3 h-3" />
+              </a>
+            )}
+            {author.instagramUrl && (
+              <a href={author.instagramUrl} target="_blank" rel="noreferrer"
+                className="w-6 h-6 rounded-md flex items-center justify-center text-white/40 hover:text-white hover:bg-pink-600/60 transition-all duration-200">
+                <Instagram className="w-3 h-3" />
+              </a>
+            )}
+            {author.twitterUrl && (
+              <a href={author.twitterUrl} target="_blank" rel="noreferrer"
+                className="w-6 h-6 rounded-md flex items-center justify-center text-white/40 hover:text-white hover:bg-sky-500/60 transition-all duration-200">
+                <Twitter className="w-3 h-3" />
+              </a>
+            )}
+            {author.websiteUrl && (
+              <a href={author.websiteUrl} target="_blank" rel="noreferrer"
+                className="w-6 h-6 rounded-md flex items-center justify-center text-white/40 hover:text-white hover:bg-emerald-500/60 transition-all duration-200">
+                <Globe className="w-3 h-3" />
+              </a>
+            )}
+            {author.contactEmail && (
+              <a href={`mailto:${author.contactEmail}`}
+                className="w-6 h-6 rounded-md flex items-center justify-center text-white/40 hover:text-white hover:bg-violet-500/60 transition-all duration-200">
+                <Mail className="w-3 h-3" />
+              </a>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─── GRAPHIC FOOTER (purple animated) ────────────────────────────────────────
+function GraphicFooter({
+  authorName,
+  coauthorName,
+  coauthor2,
+  coauthor3,
+}: {
+  authorName: string;
+  coauthorName?: string;
+  coauthor2?: string;
+  coauthor3?: string;
+}) {
+  const authors = [authorName, coauthorName, coauthor2, coauthor3].filter(Boolean) as string[];
+  const isMulti = authors.length > 1;
+
+  const labels =
+    authors.length === 1
+      ? ["Autor artykułu"]
+      : authors.length === 2
+      ? ["Autor", "Współautor"]
+      : authors.length === 3
+      ? ["Autor", "Współautor", "Współautor"]
+      : ["Autor", "Współautor", "Współautor", "Współautor"];
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4 }}
+      className="relative overflow-hidden rounded-2xl"
+      style={{ background: "linear-gradient(135deg, oklch(0.22 0.12 285) 0%, oklch(0.18 0.10 270) 50%, oklch(0.20 0.14 300) 100%)" }}
+    >
+      {/* Animated background blobs */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        <motion.div
+          animate={{ x: [0, 20, 0], y: [0, -15, 0], scale: [1, 1.1, 1] }}
+          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute -top-8 -left-8 w-40 h-40 rounded-full"
+          style={{ background: "radial-gradient(circle, rgba(167,139,250,0.25) 0%, transparent 70%)" }}
+        />
+        <motion.div
+          animate={{ x: [0, -15, 0], y: [0, 20, 0], scale: [1, 1.15, 1] }}
+          transition={{ duration: 10, repeat: Infinity, ease: "easeInOut", delay: 2 }}
+          className="absolute -bottom-8 -right-8 w-48 h-48 rounded-full"
+          style={{ background: "radial-gradient(circle, rgba(196,181,253,0.2) 0%, transparent 70%)" }}
+        />
+        <motion.div
+          animate={{ x: [0, 10, 0], y: [0, 10, 0] }}
+          transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 rounded-full"
+          style={{ background: "radial-gradient(circle, rgba(139,92,246,0.15) 0%, transparent 70%)" }}
+        />
+        {/* Subtle grid pattern */}
+        <div
+          className="absolute inset-0 opacity-[0.04]"
+          style={{
+            backgroundImage: "repeating-linear-gradient(0deg, white 0px, white 1px, transparent 1px, transparent 24px), repeating-linear-gradient(90deg, white 0px, white 1px, transparent 1px, transparent 24px)",
+          }}
+        />
       </div>
 
-      {/* Spacer */}
-      <div className="flex-1" />
+      {/* Label */}
+      <div className="relative z-10 px-5 pt-4 pb-1">
+        <p className="text-[9px] font-black uppercase tracking-[0.2em] text-white/30">
+          {isMulti ? "Autorzy artykułu" : "Autor artykułu"}
+        </p>
+      </div>
 
-      {/* Social icons */}
-      {hasSocials && (
-        <div className="flex items-center gap-1.5 mr-4 p-1.5 rounded-xl border border-white/10 bg-white/5">
-          {author.facebookUrl && (
-            <a href={author.facebookUrl} target="_blank" rel="noreferrer"
-              className="w-7 h-7 rounded-lg flex items-center justify-center text-white/50 hover:text-white hover:bg-blue-600 transition-all duration-200">
-              <Facebook className="w-3.5 h-3.5" />
-            </a>
-          )}
-          {author.instagramUrl && (
-            <a href={author.instagramUrl} target="_blank" rel="noreferrer"
-              className="w-7 h-7 rounded-lg flex items-center justify-center text-white/50 hover:text-white hover:bg-pink-600 transition-all duration-200">
-              <Instagram className="w-3.5 h-3.5" />
-            </a>
-          )}
-          {author.twitterUrl && (
-            <a href={author.twitterUrl} target="_blank" rel="noreferrer"
-              className="w-7 h-7 rounded-lg flex items-center justify-center text-white/50 hover:text-white hover:bg-sky-500 transition-all duration-200">
-              <Twitter className="w-3.5 h-3.5" />
-            </a>
-          )}
-          {author.websiteUrl && (
-            <a href={author.websiteUrl} target="_blank" rel="noreferrer"
-              className="w-7 h-7 rounded-lg flex items-center justify-center text-white/50 hover:text-white hover:bg-emerald-500 transition-all duration-200">
-              <Globe className="w-3.5 h-3.5" />
-            </a>
-          )}
-          {author.contactEmail && (
-            <a href={`mailto:${author.contactEmail}`}
-              className="w-7 h-7 rounded-lg flex items-center justify-center text-white/50 hover:text-white hover:bg-primary transition-all duration-200">
-              <Mail className="w-3.5 h-3.5" />
-            </a>
-          )}
-        </div>
-      )}
+      {/* Authors row */}
+      <div
+        className={`relative z-10 px-5 pb-5 flex gap-6 ${isMulti ? "flex-wrap sm:flex-nowrap" : ""}`}
+      >
+        {authors.map((name, i) => (
+          <SingleAuthorSlot key={name} authorName={name} label={isMulti ? labels[i] : undefined} />
+        ))}
+      </div>
     </motion.div>
   );
 }
 
-export default function AuthorFooterCard({ authorName, coauthorName, style }: AuthorFooterCardProps) {
+// ─── MAIN EXPORT ──────────────────────────────────────────────────────────────
+export default function AuthorFooterCard({ authorName, coauthorName, coauthor2, coauthor3, style }: AuthorFooterCardProps) {
   if (!authorName) return null;
+  if (style === "none") return null;
 
   if (style === "business") {
+    const allAuthors = [authorName, coauthorName, coauthor2, coauthor3].filter(Boolean) as string[];
     return (
       <div className="mt-10 mb-6 space-y-4">
-        <AuthorFooterCardBusiness authorName={authorName} />
-        {coauthorName && <AuthorFooterCardBusiness authorName={coauthorName} />}
+        {allAuthors.map(name => (
+          <AuthorFooterCardBusiness key={name} authorName={name} />
+        ))}
       </div>
     );
   }
 
+  // default / graphic
   return (
-    <div className="mt-10 mb-6 space-y-4">
-      <SingleAuthorCard authorName={authorName} />
-      {coauthorName && <SingleAuthorCard authorName={coauthorName} />}
+    <div className="mt-10 mb-6">
+      <GraphicFooter
+        authorName={authorName}
+        coauthorName={coauthorName}
+        coauthor2={coauthor2}
+        coauthor3={coauthor3}
+      />
     </div>
   );
 }

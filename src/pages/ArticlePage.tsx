@@ -503,14 +503,20 @@ function renderElement(
         </motion.div>
       );
 
-    case "author_footer":
+    case "author_footer": {
+      const footerStyle = (article as any).authorFooterStyle ?? "graphic";
+      if (footerStyle === "none") return null;
       return (
         <AuthorFooterCard
           key="author_footer"
           authorName={article.author}
           coauthorName={article.coauthor}
+          coauthor2={(article as any).coauthor2}
+          coauthor3={(article as any).coauthor3}
+          style={footerStyle}
         />
       );
+    }
 
     case "tags":
       return article.tags && article.tags.length > 0 ? (
@@ -726,8 +732,8 @@ function renderElement(
 
 // Default element order when no articleElements saved
 const DEFAULT_ELEMENT_ORDER = [
-  "image", "author", "excerpt", "content", "source", "expert_quote",
-  "updates", "patronage", "partner", "author_footer", "tags", "bibliography", "comments"
+  "image", "author", "excerpt", "content", "expert_quote",
+  "updates", "patronage", "partner", "author_footer", "source", "bibliography", "tags", "comments"
 ];
 
 export default function ArticlePage() {
