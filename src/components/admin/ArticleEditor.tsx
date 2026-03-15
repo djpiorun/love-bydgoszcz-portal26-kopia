@@ -1034,6 +1034,24 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     }
   }, [editor, htmlContent]);
 
+  const closeEditor = useCallback((afterClose?: () => void) => {
+    setBlocksDropdownOpen(false);
+    setBottomOpen(false);
+    try { editor?.commands.blur(); } catch {}
+    try { editor?.setEditable(false); } catch {}
+
+    window.setTimeout(() => {
+      try { editor?.destroy(); } catch {}
+      afterClose?.();
+    }, 0);
+  }, [editor]);
+
+  useEffect(() => {
+    return () => {
+      try { editor?.destroy(); } catch {}
+    };
+  }, [editor]);
+
   const wordCount = form.content.replace(/<[^>]*>/g, " ").trim().split(/\s+/).filter(Boolean).length;
   const readTime = Math.max(1, Math.ceil(wordCount / 200));
 
@@ -1099,13 +1117,14 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
         quiz: form.articleType === "quiz" && form.quiz && form.quiz.questions.length > 0 ? form.quiz : undefined,
       };
       if (article?._id) {
-        await updateArticle({ id: article._id, ...payload });
+        const articleId = article._id;
+        await updateArticle({ id: articleId, ...payload });
         toast.success("Artykuł zaktualizowany");
-        onSave?.(article._id);
+        closeEditor(() => onSave?.(articleId));
       } else {
         const id = await createArticle(payload);
         toast.success("Artykuł zapisany");
-        onSave?.(id);
+        closeEditor(() => onSave?.(id));
       }
     } catch (err: any) { toast.error(err.message ?? "Błąd zapisu"); }
     finally { setSaving(false); }
@@ -1183,7 +1202,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     <div className="flex flex-col h-full min-h-screen bg-background">
       {/* Top Bar */}
       <div className="sticky top-0 z-20 bg-background/95 backdrop-blur border-b border-border px-4 py-3 flex items-center gap-3">
-        <button onClick={onCancel} className="p-2 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors">
+        <button onClick={() => closeEditor(onCancel)} className="p-2 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors">
           <ArrowLeft className="w-5 h-5" />
         </button>
         <div className="flex-1 min-w-0">
