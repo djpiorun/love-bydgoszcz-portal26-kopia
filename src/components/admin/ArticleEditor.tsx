@@ -379,7 +379,7 @@ function LayoutTab({ form, set }: { form: ArticleType; set: (key: keyof ArticleT
             <p className="text-xs text-muted-foreground mb-2">Styl stopki wyświetlanej pod artykułem</p>
             <div className="flex gap-2">
               {[
-                { value: "graphic", label: "Stopka Graficzna", desc: "Nowoczesna, ciemne tło" },
+                { value: "graphic", label: "Stopka Autora (główna)", desc: "Jasna, nowoczesna" },
                 { value: "business", label: "Wizytówkowa", desc: "Karta biznesowa" },
                 { value: "classic", label: "Klasyczna", desc: "Klasyczna z gradientem" },
                 { value: "none", label: "Brak stopki", desc: "Ukryj stopkę autora" },

@@ -65,7 +65,7 @@ export function AuthorFooterCardBusiness({ authorName }: { authorName: string })
   );
 }
 
-// ─── SINGLE AUTHOR SLOT (graphic style) ──────────────────────────────────────
+// ─── SINGLE AUTHOR SLOT (graphic style — new compact design) ─────────────────
 function SingleAuthorSlot({ authorName, label }: { authorName: string; label?: string }) {
   const author = useQuery(api.users.getBySlugOrName, { identifier: authorName });
 
@@ -78,14 +78,14 @@ function SingleAuthorSlot({ authorName, label }: { authorName: string; label?: s
   );
 
   return (
-    <div className="flex items-center gap-4 flex-1 min-w-0">
-      {/* Photo */}
+    <div className="flex items-center gap-0 flex-1 min-w-0 relative">
+      {/* Photo — slightly oversized, no frame, extends above */}
       <Link
         to={`/autor/${authorSlug}`}
         className="group relative shrink-0 z-10"
-        style={{ width: "68px", height: "92px", marginTop: "-20px" }}
+        style={{ width: "64px", height: "80px", marginTop: "-16px", marginBottom: "-4px" }}
       >
-        <div className="w-full h-full rounded-xl overflow-hidden shadow-xl ring-2 ring-white/10">
+        <div className="w-full h-full rounded-xl overflow-hidden shadow-md">
           {author?.image ? (
             <img
               src={author.image}
@@ -93,71 +93,78 @@ function SingleAuthorSlot({ authorName, label }: { authorName: string; label?: s
               className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
             />
           ) : (
-            <div className="w-full h-full bg-gradient-to-br from-violet-400/30 to-purple-600/20 flex items-center justify-center">
-              <User className="w-7 h-7 text-white/50" />
+            <div className="w-full h-full bg-gradient-to-br from-slate-300/40 to-slate-400/20 flex items-center justify-center">
+              <User className="w-7 h-7 text-slate-500/50" />
             </div>
           )}
         </div>
       </Link>
 
-      {/* Info */}
-      <div className="flex flex-col gap-0.5 min-w-0">
+      {/* Name badge overlapping photo from the left */}
+      <div className="flex flex-col gap-1 min-w-0 -ml-3 z-20">
         {label && (
-          <p className="text-[9px] font-bold uppercase tracking-widest text-white/40">{label}</p>
+          <p className="text-[9px] font-bold uppercase tracking-widest text-slate-400 pl-4">{label}</p>
         )}
         <Link to={`/autor/${authorSlug}`} className="group">
           <div
-            className="px-3 py-1 rounded-full font-bold text-sm leading-tight transition-opacity group-hover:opacity-80 inline-block"
-            style={{ background: "rgba(167,139,250,0.25)", color: "oklch(0.92 0.05 290)", border: "1px solid rgba(167,139,250,0.3)" }}
+            className="px-3 py-1.5 rounded-r-full rounded-l-sm font-bold text-sm leading-tight transition-all group-hover:opacity-90 inline-block shadow-sm"
+            style={{
+              background: "rgba(100,116,139,0.18)",
+              color: "oklch(0.35 0.04 250)",
+              border: "1px solid rgba(100,116,139,0.25)",
+              backdropFilter: "blur(4px)",
+            }}
           >
             {displayName}
           </div>
         </Link>
         {author?.subtitle && (
-          <p className="text-[10px] font-medium truncate" style={{ color: "oklch(0.65 0.05 270)" }}>
+          <p className="text-[10px] font-medium truncate pl-1" style={{ color: "oklch(0.55 0.03 250)" }}>
             {author.subtitle}
           </p>
         )}
-        {hasSocials && (
-          <div className="flex items-center gap-1 mt-1">
-            {author.facebookUrl && (
-              <a href={author.facebookUrl} target="_blank" rel="noreferrer"
-                className="w-6 h-6 rounded-md flex items-center justify-center text-white/40 hover:text-white hover:bg-blue-600/60 transition-all duration-200">
-                <Facebook className="w-3 h-3" />
-              </a>
-            )}
-            {author.instagramUrl && (
-              <a href={author.instagramUrl} target="_blank" rel="noreferrer"
-                className="w-6 h-6 rounded-md flex items-center justify-center text-white/40 hover:text-white hover:bg-pink-600/60 transition-all duration-200">
-                <Instagram className="w-3 h-3" />
-              </a>
-            )}
-            {author.twitterUrl && (
-              <a href={author.twitterUrl} target="_blank" rel="noreferrer"
-                className="w-6 h-6 rounded-md flex items-center justify-center text-white/40 hover:text-white hover:bg-sky-500/60 transition-all duration-200">
-                <Twitter className="w-3 h-3" />
-              </a>
-            )}
-            {author.websiteUrl && (
-              <a href={author.websiteUrl} target="_blank" rel="noreferrer"
-                className="w-6 h-6 rounded-md flex items-center justify-center text-white/40 hover:text-white hover:bg-emerald-500/60 transition-all duration-200">
-                <Globe className="w-3 h-3" />
-              </a>
-            )}
-            {author.contactEmail && (
-              <a href={`mailto:${author.contactEmail}`}
-                className="w-6 h-6 rounded-md flex items-center justify-center text-white/40 hover:text-white hover:bg-violet-500/60 transition-all duration-200">
-                <Mail className="w-3 h-3" />
-              </a>
-            )}
-          </div>
-        )}
       </div>
+
+      {/* Social icons pushed to the right */}
+      {hasSocials && (
+        <div className="flex items-center gap-1 ml-auto pl-3 shrink-0">
+          {author.facebookUrl && (
+            <a href={author.facebookUrl} target="_blank" rel="noreferrer"
+              className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition-all duration-200">
+              <Facebook className="w-3.5 h-3.5" />
+            </a>
+          )}
+          {author.instagramUrl && (
+            <a href={author.instagramUrl} target="_blank" rel="noreferrer"
+              className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-pink-600 hover:bg-pink-50 transition-all duration-200">
+              <Instagram className="w-3.5 h-3.5" />
+            </a>
+          )}
+          {author.twitterUrl && (
+            <a href={author.twitterUrl} target="_blank" rel="noreferrer"
+              className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-sky-500 hover:bg-sky-50 transition-all duration-200">
+              <Twitter className="w-3.5 h-3.5" />
+            </a>
+          )}
+          {author.websiteUrl && (
+            <a href={author.websiteUrl} target="_blank" rel="noreferrer"
+              className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 transition-all duration-200">
+              <Globe className="w-3.5 h-3.5" />
+            </a>
+          )}
+          {author.contactEmail && (
+            <a href={`mailto:${author.contactEmail}`}
+              className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-primary hover:bg-primary/10 transition-all duration-200">
+              <Mail className="w-3.5 h-3.5" />
+            </a>
+          )}
+        </div>
+      )}
     </div>
   );
 }
 
-// ─── GRAPHIC FOOTER (purple animated) ────────────────────────────────────────
+// ─── GRAPHIC FOOTER (new: light, compact, modern) ────────────────────────────
 function GraphicFooter({
   authorName,
   coauthorName,
@@ -186,48 +193,24 @@ function GraphicFooter({
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
-      className="relative overflow-hidden rounded-2xl"
-      style={{ background: "linear-gradient(135deg, oklch(0.22 0.12 285) 0%, oklch(0.18 0.10 270) 50%, oklch(0.20 0.14 300) 100%)" }}
+      className="relative overflow-hidden rounded-2xl border border-slate-200/80"
+      style={{
+        background: "linear-gradient(135deg, #f8fafc 0%, #f1f5f9 50%, #f0f4ff 100%)",
+      }}
     >
-      {/* Animated background blobs */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <motion.div
-          animate={{ x: [0, 20, 0], y: [0, -15, 0], scale: [1, 1.1, 1] }}
-          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute -top-8 -left-8 w-40 h-40 rounded-full"
-          style={{ background: "radial-gradient(circle, rgba(167,139,250,0.25) 0%, transparent 70%)" }}
-        />
-        <motion.div
-          animate={{ x: [0, -15, 0], y: [0, 20, 0], scale: [1, 1.15, 1] }}
-          transition={{ duration: 10, repeat: Infinity, ease: "easeInOut", delay: 2 }}
-          className="absolute -bottom-8 -right-8 w-48 h-48 rounded-full"
-          style={{ background: "radial-gradient(circle, rgba(196,181,253,0.2) 0%, transparent 70%)" }}
-        />
-        <motion.div
-          animate={{ x: [0, 10, 0], y: [0, 10, 0] }}
-          transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 rounded-full"
-          style={{ background: "radial-gradient(circle, rgba(139,92,246,0.15) 0%, transparent 70%)" }}
-        />
-        {/* Subtle grid pattern */}
-        <div
-          className="absolute inset-0 opacity-[0.04]"
-          style={{
-            backgroundImage: "repeating-linear-gradient(0deg, white 0px, white 1px, transparent 1px, transparent 24px), repeating-linear-gradient(90deg, white 0px, white 1px, transparent 1px, transparent 24px)",
-          }}
-        />
-      </div>
+      {/* Subtle decorative accent */}
+      <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-slate-300/60 to-transparent" />
 
       {/* Label */}
-      <div className="relative z-10 px-5 pt-4 pb-1">
-        <p className="text-[9px] font-black uppercase tracking-[0.2em] text-white/30">
+      <div className="relative z-10 px-5 pt-3 pb-0">
+        <p className="text-[9px] font-black uppercase tracking-[0.2em] text-slate-400">
           {isMulti ? "Autorzy artykułu" : "Autor artykułu"}
         </p>
       </div>
 
       {/* Authors row */}
       <div
-        className={`relative z-10 px-5 pb-5 flex gap-6 ${isMulti ? "flex-wrap sm:flex-nowrap" : ""}`}
+        className={`relative z-10 px-5 pt-2 pb-4 flex gap-6 ${isMulti ? "flex-wrap sm:flex-nowrap" : ""}`}
       >
         {authors.map((name, i) => (
           <SingleAuthorSlot key={name} authorName={name} label={isMulti ? labels[i] : undefined} />
