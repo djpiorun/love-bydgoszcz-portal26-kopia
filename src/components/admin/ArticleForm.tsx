@@ -301,6 +301,18 @@ export default function ArticleForm({
                   placeholder="np. miasto, inwestycje, kultura"
                 />
               </div>
+
+              <div>
+                <label className="block text-sm font-semibold mb-2">Stopka Autora</label>
+                <select
+                  value={formData.authorFooterStyle || "default"}
+                  onChange={e => setFormData({...formData, authorFooterStyle: e.target.value})}
+                  className="w-full px-4 py-2 rounded-xl border border-border bg-background focus:ring-2 focus:ring-primary/20 outline-none"
+                >
+                  <option value="default">Stopka (domyślna)</option>
+                  <option value="business">Stopka Wizytówkowa</option>
+                </select>
+              </div>
             </div>
           </div>
 

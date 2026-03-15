@@ -140,6 +140,10 @@ const schema = defineSchema(
         enabled: v.boolean(),
         locked: v.boolean(),
       }))),
+      authorFooterStyle: v.optional(v.union(
+        v.literal("default"),
+        v.literal("business"),
+      )),
     })
       .index("by_category", ["category"])
       .index("by_featured", ["featured"])
