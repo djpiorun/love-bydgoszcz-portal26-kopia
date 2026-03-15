@@ -33,13 +33,6 @@ import ArticlePoll, { type ArticlePollData } from "@/components/article/ArticleP
 import ArticleQuiz, { type ArticleQuizData } from "@/components/article/ArticleQuiz";
 
 // Tiptap
-import { useEditor, EditorContent } from "@tiptap/react";
-import StarterKit from "@tiptap/starter-kit";
-import ImageExtension from "@tiptap/extension-image";
-import LinkExtension from "@tiptap/extension-link";
-import TextAlign from "@tiptap/extension-text-align";
-import UnderlineExtension from "@tiptap/extension-underline";
-import Placeholder from "@tiptap/extension-placeholder";
 
 const CATEGORIES = [
   { value: "miasto", label: "Miasto", color: "bg-blue-500" },
@@ -1006,51 +999,22 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     }
   }, [form.articleType, form.quiz]);
 
-  const editor = useEditor({
-    extensions: [
-      StarterKit,
-      UnderlineExtension,
-      ImageExtension,
-      LinkExtension.configure({ openOnClick: false }),
-      TextAlign.configure({ types: ["heading", "paragraph"] }),
-      Placeholder.configure({ placeholder: "Zacznij pisać treść artykułu..." }),
-    ],
-    content: article?.content ?? "",
-    onUpdate: ({ editor }) => {
-      const html = editor.getHTML();
-      setForm(f => ({ ...f, content: html }));
-      setHtmlContent(html);
-    },
-  });
-
   const handleHtmlChange = useCallback((val: string) => {
     setHtmlContent(val);
     setForm(f => ({ ...f, content: val }));
   }, []);
 
   const syncHtmlToEditor = useCallback(() => {
-    if (editor && htmlContent !== editor.getHTML()) {
-      editor.commands.setContent(htmlContent);
-    }
-  }, [editor, htmlContent]);
+    setForm(f => ({ ...f, content: htmlContent }));
+  }, [htmlContent]);
 
   const closeEditor = useCallback((afterClose?: () => void) => {
     setBlocksDropdownOpen(false);
     setBottomOpen(false);
-    try { editor?.commands.blur(); } catch {}
-    try { editor?.setEditable(false); } catch {}
-
     window.setTimeout(() => {
-      try { editor?.destroy(); } catch {}
       afterClose?.();
     }, 0);
-  }, [editor]);
-
-  useEffect(() => {
-    return () => {
-      try { editor?.destroy(); } catch {}
-    };
-  }, [editor]);
+  }, []);
 
   const wordCount = form.content.replace(/<[^>]*>/g, " ").trim().split(/\s+/).filter(Boolean).length;
   const readTime = Math.max(1, Math.ceil(wordCount / 200));
@@ -1167,33 +1131,37 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     set("sourceFromContact", JSON.stringify(updated));
   };
 
+  const appendHtmlBlock = (snippet: string) => {
+    const next = `${htmlContent}${snippet}`;
+    handleHtmlChange(next);
+  };
+
   const insertBlock = (type: string) => {
-    if (!editor) return;
     setBlocksDropdownOpen(false);
     switch (type) {
-      case "separator": editor.chain().focus().setHorizontalRule().run(); break;
-      case "quote": editor.chain().focus().toggleBlockquote().run(); break;
-      case "list": editor.chain().focus().toggleBulletList().run(); break;
-      case "orderedlist": editor.chain().focus().toggleOrderedList().run(); break;
-      case "h2": editor.chain().focus().toggleHeading({ level: 2 }).run(); break;
-      case "h3": editor.chain().focus().toggleHeading({ level: 3 }).run(); break;
-      case "bold": editor.chain().focus().toggleBold().run(); break;
-      case "code": editor.chain().focus().toggleCodeBlock().run(); break;
+      case "separator": appendHtmlBlock("<hr />"); break;
+      case "quote": appendHtmlBlock("<blockquote><p>Wpisz cytat...</p></blockquote>"); break;
+      case "list": appendHtmlBlock("<ul><li>Punkt 1</li><li>Punkt 2</li></ul>"); break;
+      case "orderedlist": appendHtmlBlock("<ol><li>Punkt 1</li><li>Punkt 2</li></ol>"); break;
+      case "h2": appendHtmlBlock("<h2>Nagłówek sekcji</h2>"); break;
+      case "h3": appendHtmlBlock("<h3>Podnagłówek</h3>"); break;
+      case "bold": appendHtmlBlock("<p><strong>Wyróżniony tekst</strong></p>"); break;
+      case "code": appendHtmlBlock("<pre><code>// kod</code></pre>"); break;
       case "expertquote":
-        editor.chain().focus().insertContent(`<blockquote><strong>Komentarz eksperta:</strong> Wpisz cytat eksperta tutaj...</blockquote>`).run();
+        appendHtmlBlock("<blockquote><strong>Komentarz eksperta:</strong> Wpisz cytat eksperta tutaj...</blockquote>");
         break;
       case "image": {
         const url = window.prompt("URL zdjęcia:");
-        if (url) editor.chain().focus().setImage({ src: url }).run();
+        if (url) appendHtmlBlock(`<img src="${url}" alt="" />`);
         break;
       }
       case "link": {
         const url = window.prompt("URL linku:");
-        if (url) editor.chain().focus().setLink({ href: url }).run();
+        if (url) appendHtmlBlock(`<p><a href="${url}" target="_blank" rel="noreferrer">${url}</a></p>`);
         break;
       }
       case "table_info":
-        editor.chain().focus().insertContent(`<table><tbody><tr><td><strong>Pole</strong></td><td>Wartość</td></tr><tr><td><strong>Pole 2</strong></td><td>Wartość 2</td></tr></tbody></table>`).run();
+        appendHtmlBlock("<table><tbody><tr><td><strong>Pole</strong></td><td>Wartość</td></tr><tr><td><strong>Pole 2</strong></td><td>Wartość 2</td></tr></tbody></table>");
         break;
     }
   };
@@ -1372,19 +1340,22 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
               {/* WYSIWYG Editor */}
               {editorMode === "visual" ? (
                 <div className="rounded-b-xl border border-border overflow-hidden">
-                  <WysiwygToolbar editor={editor} />
-                  <div className="bg-background">
-                    <EditorContent
-                      editor={editor}
-                      className="prose prose-sm max-w-none min-h-[400px] p-4 focus:outline-none [&_.ProseMirror]:outline-none [&_.ProseMirror]:min-h-[380px] [&_.ProseMirror_p.is-editor-empty:first-child::before]:content-[attr(data-placeholder)] [&_.ProseMirror_p.is-editor-empty:first-child::before]:text-muted-foreground/50 [&_.ProseMirror_p.is-editor-empty:first-child::before]:pointer-events-none [&_.ProseMirror_p.is-editor-empty:first-child::before]:float-left [&_.ProseMirror_p.is-editor-empty:first-child::before]:h-0"
-                    />
+                  <div className="bg-muted/30 px-3 py-2 border-b border-border flex items-center justify-between">
+                    <span className="text-xs font-medium text-muted-foreground">Edytor treści</span>
+                    <span className="text-xs text-muted-foreground">Tryb stabilny</span>
                   </div>
+                  <Textarea
+                    value={form.content}
+                    onChange={e => handleHtmlChange(e.target.value)}
+                    className="min-h-[400px] text-sm resize-none border-none rounded-none focus-visible:ring-0"
+                    placeholder="Zacznij pisać treść artykułu lub wstaw bloki z menu obok..."
+                  />
                 </div>
               ) : (
                 <div className="rounded-b-xl border border-border overflow-hidden">
                   <div className="bg-muted/30 px-3 py-2 border-b border-border flex items-center justify-between">
                     <span className="text-xs font-mono text-muted-foreground">HTML</span>
-                    <button type="button" onClick={syncHtmlToEditor} className="text-xs text-primary hover:underline">Zastosuj w edytorze wizualnym</button>
+                    <button type="button" onClick={syncHtmlToEditor} className="text-xs text-primary hover:underline">Zastosuj zmiany</button>
                   </div>
                   <Textarea
                     value={htmlContent}
