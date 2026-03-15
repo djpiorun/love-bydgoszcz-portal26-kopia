@@ -74,46 +74,47 @@ function SingleAuthorSlot({ authorName, label }: { authorName: string; label?: s
 
   return (
     <div
-      className="relative flex items-center flex-1 min-w-[200px] rounded-2xl overflow-hidden"
+      className="relative flex items-stretch flex-1 min-w-[220px] rounded-2xl overflow-hidden"
       style={{
         background: "linear-gradient(135deg, #7c3aed 0%, #a855f7 50%, #ec4899 100%)",
-        boxShadow: "0 4px 20px rgba(168,85,247,0.35)",
-        minHeight: "64px",
-        padding: "0",
+        boxShadow: "0 4px 24px rgba(168,85,247,0.4)",
+        minHeight: "80px",
       }}
     >
-      {/* Large photo flush left */}
+      {/* Large photo flush right */}
       <Link
         to={`/autor/${authorSlug}`}
-        className="group relative shrink-0"
-        style={{ width: "64px", height: "64px" }}
+        className="group relative shrink-0 self-stretch"
+        style={{ width: "80px" }}
       >
         {author?.image ? (
           <img
             src={author.image}
             alt={displayName}
             className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+            style={{ minHeight: "80px" }}
           />
         ) : (
-          <div className="w-full h-full bg-white/20 flex items-center justify-center">
-            <User className="w-7 h-7 text-white/60" />
+          <div className="w-full h-full bg-white/20 flex items-center justify-center" style={{ minHeight: "80px" }}>
+            <User className="w-9 h-9 text-white/60" />
           </div>
         )}
-        <div className="absolute inset-y-0 right-0 w-4 bg-gradient-to-r from-transparent to-[#7c3aed]/60 pointer-events-none" />
+        {/* fade overlay on right edge */}
+        <div className="absolute inset-y-0 right-0 w-6 bg-gradient-to-r from-transparent to-[#a855f7]/40 pointer-events-none" />
       </Link>
 
       {/* Name and subtitle */}
-      <div className="flex flex-col gap-0.5 min-w-0 px-4 flex-1">
+      <div className="flex flex-col justify-center gap-0.5 min-w-0 px-4 flex-1">
         {label && (
           <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-white/60">{label}</p>
         )}
         <Link to={`/autor/${authorSlug}`} className="group">
-          <p className="font-black text-sm leading-tight text-white group-hover:text-white/80 transition-colors">
+          <p className="font-black text-base leading-tight text-white group-hover:text-white/80 transition-colors">
             {displayName}
           </p>
         </Link>
         {author?.subtitle && (
-          <p className="text-[10px] font-medium text-white/70 truncate">{author.subtitle}</p>
+          <p className="text-[11px] font-medium text-white/70 truncate">{author.subtitle}</p>
         )}
       </div>
     </div>

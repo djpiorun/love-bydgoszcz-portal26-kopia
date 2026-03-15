@@ -836,6 +836,9 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   });
 
   const [tagInput, setTagInput] = useState("");
+  const [showCoauthor, setShowCoauthor] = useState(!!(article?.coauthor && article.coauthor.trim()));
+  const [showCoauthor2, setShowCoauthor2] = useState(!!(article?.coauthor2 && article.coauthor2.trim()));
+  const [showCoauthor3, setShowCoauthor3] = useState(!!(article?.coauthor3 && article.coauthor3.trim()));
   const [saving, setSaving] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [rightTab, setRightTab] = useState("basic");
@@ -1635,17 +1638,17 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                     <div className="flex items-center justify-between mb-1.5">
                       <Label className="text-xs">Współautor</Label>
                     </div>
-                    {form.coauthor && form.coauthor.trim() !== "" ? (
+                    {showCoauthor ? (
                       <div className="flex gap-1">
                         <AuthorAutocomplete value={form.coauthor ?? ""} onChange={v => set("coauthor", v)} placeholder="Współautor (opcjonalnie)" />
-                        <button type="button" onClick={() => { set("coauthor", ""); set("coauthor2", ""); set("coauthor3", ""); }}
+                        <button type="button" onClick={() => { setShowCoauthor(false); setShowCoauthor2(false); setShowCoauthor3(false); set("coauthor", ""); set("coauthor2", ""); set("coauthor3", ""); }}
                           className="h-9 w-9 flex items-center justify-center rounded-md hover:bg-red-100 hover:text-red-600 text-muted-foreground transition-colors flex-shrink-0"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
                     ) : (
-                      <button type="button" onClick={() => set("coauthor", " ")}
+                      <button type="button" onClick={() => setShowCoauthor(true)}
                         className="w-full h-9 border border-dashed border-border rounded-md text-xs text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors flex items-center justify-center gap-1.5"
                       >
                         <Plus className="w-3.5 h-3.5" /> Dodaj współautora
@@ -1653,25 +1656,25 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                     )}
                   </div>
 
-                  {/* Coauthor 2 & 3 — only visible when coauthor is set */}
-                  {form.coauthor && form.coauthor.trim() !== "" && (
+                  {/* Coauthor 2 & 3 — only visible when coauthor is shown */}
+                  {showCoauthor && (
                     <>
                       {/* Coauthor 2 */}
                       <div>
                         <div className="flex items-center justify-between mb-1.5">
                           <Label className="text-xs text-muted-foreground">Współautor 2</Label>
                         </div>
-                        {form.coauthor2 && form.coauthor2.trim() !== "" ? (
+                        {showCoauthor2 ? (
                           <div className="flex gap-1">
                             <AuthorAutocomplete value={form.coauthor2 ?? ""} onChange={v => set("coauthor2", v)} placeholder="Współautor 2 (opcjonalnie)" />
-                            <button type="button" onClick={() => { set("coauthor2", ""); set("coauthor3", ""); }}
+                            <button type="button" onClick={() => { setShowCoauthor2(false); setShowCoauthor3(false); set("coauthor2", ""); set("coauthor3", ""); }}
                               className="h-9 w-9 flex items-center justify-center rounded-md hover:bg-red-100 hover:text-red-600 text-muted-foreground transition-colors flex-shrink-0"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
                           </div>
                         ) : (
-                          <button type="button" onClick={() => set("coauthor2", " ")}
+                          <button type="button" onClick={() => setShowCoauthor2(true)}
                             className="w-full h-9 border border-dashed border-border rounded-md text-xs text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors flex items-center justify-center gap-1.5"
                           >
                             <Plus className="w-3.5 h-3.5" /> Dodaj współautora 2
@@ -1679,23 +1682,23 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                         )}
                       </div>
 
-                      {/* Coauthor 3 — only visible when coauthor2 is set */}
-                      {form.coauthor2 && form.coauthor2.trim() !== "" && (
+                      {/* Coauthor 3 — only visible when coauthor2 is shown */}
+                      {showCoauthor2 && (
                         <div>
                           <div className="flex items-center justify-between mb-1.5">
                             <Label className="text-xs text-muted-foreground">Współautor 3</Label>
                           </div>
-                          {form.coauthor3 && form.coauthor3.trim() !== "" ? (
+                          {showCoauthor3 ? (
                             <div className="flex gap-1">
                               <AuthorAutocomplete value={form.coauthor3 ?? ""} onChange={v => set("coauthor3", v)} placeholder="Współautor 3 (opcjonalnie)" />
-                              <button type="button" onClick={() => set("coauthor3", "")}
+                              <button type="button" onClick={() => { setShowCoauthor3(false); set("coauthor3", ""); }}
                                 className="h-9 w-9 flex items-center justify-center rounded-md hover:bg-red-100 hover:text-red-600 text-muted-foreground transition-colors flex-shrink-0"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
                             </div>
                           ) : (
-                            <button type="button" onClick={() => set("coauthor3", " ")}
+                            <button type="button" onClick={() => setShowCoauthor3(true)}
                               className="w-full h-9 border border-dashed border-border rounded-md text-xs text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors flex items-center justify-center gap-1.5"
                             >
                               <Plus className="w-3.5 h-3.5" /> Dodaj współautora 3
