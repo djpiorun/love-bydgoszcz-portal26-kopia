@@ -464,6 +464,8 @@ function renderElement(
   updatesOpen: boolean,
   setUpdatesOpen: (v: boolean) => void,
   hasSource: boolean,
+  hasAnySource: boolean,
+  extraSources: Array<{ name: string; url: string }>,
   hasPartner: boolean,
   hasFooter: boolean,
   graphicsLayout?: string,
@@ -639,7 +641,7 @@ function renderElement(
       ) : null;
 
     case "source":
-      return hasSource ? (
+      return hasAnySource ? (
         <motion.div
           key="source"
           initial={{ opacity: 0, y: 20 }}
@@ -658,6 +660,25 @@ function renderElement(
                 className="inline-flex items-center gap-1 text-sm text-primary hover:underline break-all">
                 {article.sourceUrl} <ExternalLink className="w-3 h-3 flex-shrink-0" />
               </a>
+            )}
+            {extraSources.length > 0 && (
+              <div className="pt-2 space-y-2">
+                {extraSources.map((src, idx) => (
+                  <div key={`${src.url}-${idx}`} className="space-y-0.5">
+                    {src.name && <p className="font-semibold text-foreground">{src.name}</p>}
+                    {src.url && (
+                      <a
+                        href={src.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 text-sm text-primary hover:underline break-all"
+                      >
+                        {src.url} <ExternalLink className="w-3 h-3 flex-shrink-0" />
+                      </a>
+                    )}
+                  </div>
+                ))}
+              </div>
             )}
           </div>
         </motion.div>
@@ -817,6 +838,20 @@ export default function ArticlePage() {
 
   const articleTypeInfo = article.articleType ? articleTypeLabels[article.articleType] : null;
   const hasSource = !!(article.sourceName || article.sourceUrl);
+  const extraSources = (() => {
+    if (!article.sourceFromContact) return [];
+    try {
+      const parsed = JSON.parse(article.sourceFromContact);
+      if (!Array.isArray(parsed)) return [];
+      return parsed.filter(
+        (src): src is { name: string; url: string } =>
+          !!src && typeof src === "object" && typeof src.name === "string" && typeof src.url === "string",
+      );
+    } catch {
+      return [];
+    }
+  })();
+  const hasAnySource = hasSource || extraSources.length > 0;
   const hasPartner = !!(article.partnerName || article.partnerLogoUrl);
   const hasFooter = !!(article.bibliography || article.sources || article.footerInfo);
 
@@ -991,6 +1026,8 @@ export default function ArticlePage() {
                     updatesOpen,
                     setUpdatesOpen,
                     hasSource,
+                    hasAnySource,
+                    extraSources,
                     hasPartner,
                     hasFooter,
                     graphicsLayout,
@@ -1011,6 +1048,8 @@ export default function ArticlePage() {
                       updatesOpen,
                       setUpdatesOpen,
                       hasSource,
+                      hasAnySource,
+                      extraSources,
                       hasPartner,
                       hasFooter,
                       graphicsLayout,
@@ -1050,6 +1089,8 @@ export default function ArticlePage() {
                   updatesOpen,
                   setUpdatesOpen,
                   hasSource,
+                  hasAnySource,
+                  extraSources,
                   hasPartner,
                   hasFooter,
                   graphicsLayout,

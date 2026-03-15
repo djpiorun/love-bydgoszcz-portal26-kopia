@@ -1055,7 +1055,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
         </div>
         <div className="flex items-center gap-2">
           {article?._id && (
-            <a href={`/artykul/${article._id}`} target="_blank" rel="noreferrer"
+            <a href={`/${form.slug || article._id}`} target="_blank" rel="noreferrer"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
             >
               <Eye className="w-4 h-4" /> Podgląd
@@ -1257,7 +1257,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
           </div>
 
           {/* Bottom Tabs Panel */}
-          <div className="border-t border-border bg-background flex-shrink-0 relative z-10 w-[calc(100%+308px)]">
+          <div className="border-t border-border bg-background flex-shrink-0 relative z-30 w-[calc(100%+308px)]">
             {/* Bottom Tab Bar */}
             <div className="flex items-center border-b border-border bg-muted/20 w-full">
               {BOTTOM_TABS.map(tab => (
@@ -1519,13 +1519,13 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                             </div>
                             {article?._id && (
                               <a
-                                href={`/artykul/${article._id}`}
+                                href={`/${form.slug || article._id}`}
                                 target="_blank"
                                 rel="noreferrer"
                                 className="flex items-center gap-1.5 text-xs text-primary hover:underline break-all font-mono"
                               >
                                 <ExternalLink className="w-3 h-3 flex-shrink-0" />
-                                /artykul/{article._id}
+                                /{form.slug || article._id}
                               </a>
                             )}
                             <button type="button" onClick={copySlugUrl}
@@ -1678,7 +1678,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
               animate={{ width: 288, opacity: 1 }}
               exit={{ width: 0, opacity: 0 }}
               transition={{ duration: 0.2 }}
-              className="border-l border-border overflow-y-auto bg-muted/10 flex-shrink-0 overflow-hidden"
+              className="border-l border-border overflow-y-auto bg-muted/10 flex-shrink-0 overflow-hidden relative z-0"
             >
               <div className="w-full border-b border-border bg-background px-4 py-3">
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
