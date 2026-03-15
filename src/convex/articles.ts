@@ -1,6 +1,6 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
-import { articlePollValidator, articleQuizValidator, categoryValidator } from "./schema";
+import { categoryValidator } from "./schema";
 import { paginationOptsValidator } from "convex/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
 
@@ -191,7 +191,6 @@ export const create = mutation({
       v.literal("press_release"),
       v.literal("opinion"),
       v.literal("sponsored"),
-      v.literal("quiz"),
     )),
     status: v.optional(v.union(
       v.literal("draft"),
@@ -236,8 +235,6 @@ export const create = mutation({
       v.literal("classic"),
       v.literal("none"),
     )),
-    poll: v.optional(articlePollValidator),
-    quiz: v.optional(articleQuizValidator),
     corrector: v.optional(v.string()),
     publisher: v.optional(v.string()),
     articleElements: v.optional(v.array(v.object({
@@ -327,7 +324,6 @@ export const update = mutation({
       v.literal("press_release"),
       v.literal("opinion"),
       v.literal("sponsored"),
-      v.literal("quiz"),
     )),
     status: v.optional(v.union(
       v.literal("draft"),
@@ -372,8 +368,6 @@ export const update = mutation({
       v.literal("classic"),
       v.literal("none"),
     )),
-    poll: v.optional(articlePollValidator),
-    quiz: v.optional(articleQuizValidator),
     articleElements: v.optional(v.array(v.object({
       id: v.string(),
       label: v.string(),
@@ -389,115 +383,6 @@ export const update = mutation({
     if (!user || (user.role !== "admin" && user.role !== "member")) throw new Error("Unauthorized");
     const { id, ...updates } = args;
     await ctx.db.patch(id, updates);
-  },
-});
-
-export const votePoll = mutation({
-  args: {
-    articleId: v.id("articles"),
-    pollId: v.string(),
-    voterKey: v.string(),
-    selections: v.optional(v.array(v.string())),
-    rating: v.optional(v.number()),
-  },
-  handler: async (ctx, args) => {
-    const article = await ctx.db.get(args.articleId);
-    if (!article?.poll || article.poll.id !== args.pollId) {
-      throw new Error("Ankieta nie istnieje");
-    }
-
-    const poll = article.poll;
-    const now = Date.now();
-
-    if (!poll.isVisible || !poll.isEnabled || poll.status === "hidden") {
-      throw new Error("Ankieta jest ukryta");
-    }
-    if (poll.status === "ended" || (poll.endsAt !== undefined && poll.endsAt < now)) {
-      throw new Error("Ankieta została zakończona");
-    }
-    if (poll.startsAt !== undefined && poll.startsAt > now) {
-      throw new Error("Ankieta jeszcze się nie rozpoczęła");
-    }
-
-    const normalizedVoterKey = args.voterKey.trim();
-    if (!normalizedVoterKey) {
-      throw new Error("Brak identyfikatora głosującego");
-    }
-
-    if (poll.limitVoting) {
-      const existingVote = await ctx.db
-        .query("article_poll_votes")
-        .withIndex("by_article_poll_voter", (q) =>
-          q.eq("articleId", args.articleId).eq("pollId", args.pollId).eq("voterKey", normalizedVoterKey),
-        )
-        .first();
-      if (existingVote) {
-        throw new Error("Ten głos został już zapisany");
-      }
-    }
-
-    const nextPoll = {
-      ...poll,
-      options: [...poll.options],
-      totalVotes: poll.totalVotes ?? 0,
-      ratingSum: poll.ratingSum ?? 0,
-      ratingCount: poll.ratingCount ?? 0,
-    };
-
-    if (poll.type === "scale") {
-      const rating = args.rating;
-      if (rating === undefined) {
-        throw new Error("Ocena jest wymagana");
-      }
-      const min = poll.scaleMin ?? 1;
-      const max = poll.scaleMax ?? 5;
-      if (rating < min || rating > max) {
-        throw new Error("Ocena jest poza zakresem ankiety");
-      }
-      nextPoll.ratingSum = (nextPoll.ratingSum ?? 0) + rating;
-      nextPoll.ratingCount = (nextPoll.ratingCount ?? 0) + 1;
-      nextPoll.totalVotes += 1;
-    } else {
-      const selections = (args.selections ?? []).filter(Boolean);
-      if (poll.type === "single" || poll.type === "yes_no") {
-        if (selections.length !== 1) {
-          throw new Error("Wybierz jedną odpowiedź");
-        }
-      }
-      if (poll.type === "multiple") {
-        const min = Math.max(1, poll.minChoices ?? 1);
-        const max = Math.max(min, poll.maxChoices ?? poll.options.length);
-        if (selections.length < min || selections.length > max) {
-          throw new Error(`Wybierz od ${min} do ${max} odpowiedzi`);
-        }
-      }
-
-      const validOptionIds = new Set(poll.options.map((option) => option.id));
-      for (const selection of selections) {
-        if (!validOptionIds.has(selection)) {
-          throw new Error("Wybrano nieprawidłową odpowiedź");
-        }
-      }
-
-      nextPoll.options = nextPoll.options.map((option) =>
-        selections.includes(option.id)
-          ? { ...option, votes: option.votes + 1 }
-          : option,
-      );
-      nextPoll.totalVotes += 1;
-    }
-
-    await ctx.db.patch(args.articleId, { poll: nextPoll });
-    await ctx.db.insert("article_poll_votes", {
-      articleId: args.articleId,
-      pollId: args.pollId,
-      voterKey: normalizedVoterKey,
-      selections: args.selections,
-      rating: args.rating,
-      createdAt: now,
-    });
-
-    return nextPoll;
   },
 });
 

@@ -1,7 +1,7 @@
 import { Outlet, Link, useLocation, Navigate } from "react-router";
 import { 
   LayoutDashboard, FileText, Image as ImageIcon, Calendar, Settings, 
-  Users, MessageSquare, LogOut, Menu, X, Megaphone, Zap, 
+  Users, MessageSquare, LogOut, Menu, X, Megaphone, BookOpen, Zap, 
   ChevronLeft, ChevronRight, Newspaper, Heart
 } from "lucide-react";
 import { useQuery } from "convex/react";
@@ -101,7 +101,7 @@ export default function AdminLayout() {
       )}
 
       {/* Sidebar */}
-      <aside className={`${sidebarWidth} max-w-[85vw] bg-slate-900 text-slate-300 flex flex-col fixed h-full z-50 transition-all duration-300 ${isMobileMenuOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}>
+      <aside className={`${sidebarWidth} bg-slate-900 text-slate-300 flex flex-col fixed h-full z-50 transition-all duration-300 ${isMobileMenuOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}>
         
         {/* Header */}
         <div className={`flex items-center border-b border-slate-800 mt-10 lg:mt-0 ${isCollapsed ? "justify-center p-3" : "justify-between px-4 py-3"}`}>
@@ -208,7 +208,7 @@ export default function AdminLayout() {
       </aside>
 
       {/* Main Content */}
-      <main className={`flex-1 ${mainMargin} w-full bg-slate-50/50 transition-all duration-300 min-w-0`}>
+      <main className={`flex-1 ${mainMargin} w-full bg-slate-50/50 transition-all duration-300`}>
         <div className="mt-14 lg:mt-0">
           <Outlet />
         </div>

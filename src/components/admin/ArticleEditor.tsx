@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import {
   FileText, Mic, BarChart2, Newspaper, Lightbulb, DollarSign,
   Image, Quote, Minus, Bold, Italic, Link2, List, Hash,
-  Settings, Globe, BookOpen, Plus, Trash2,
+  Settings, Tag, Globe, BookOpen, Plus, Trash2,
   Save, ArrowLeft, Upload, Clock,
   CheckCircle, Archive, Send, Code, User,
   AlertTriangle, Info, Star, Zap, PenTool, ShieldCheck, ChevronDown, ChevronUp,
@@ -18,7 +18,7 @@ import {
   Heading1, Heading2, Heading3, Table, Video, MapPin,
   Columns, AlignJustify, Maximize2, BookMarked, Newspaper as NewsIcon,
   GripVertical, ImageIcon, AlignVerticalJustifyStart, AlignVerticalJustifyEnd, LayoutGrid, Layers,
-  Monitor, Smartphone, Tablet, PanelLeft, PanelRight, PanelTop, Brain,
+  Monitor, Smartphone, Tablet, PanelLeft, PanelRight, PanelTop,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,11 +28,17 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
+import { motion, AnimatePresence } from "framer-motion";
 import AuthorFooterCard from "@/components/AuthorFooterCard";
-import ArticlePoll, { type ArticlePollData } from "@/components/article/ArticlePoll";
-import ArticleQuiz, { type ArticleQuizData } from "@/components/article/ArticleQuiz";
 
 // Tiptap
+import { useEditor, EditorContent } from "@tiptap/react";
+import StarterKit from "@tiptap/starter-kit";
+import ImageExtension from "@tiptap/extension-image";
+import LinkExtension from "@tiptap/extension-link";
+import TextAlign from "@tiptap/extension-text-align";
+import UnderlineExtension from "@tiptap/extension-underline";
+import Placeholder from "@tiptap/extension-placeholder";
 
 const CATEGORIES = [
   { value: "miasto", label: "Miasto", color: "bg-blue-500" },
@@ -53,7 +59,6 @@ const ARTICLE_TYPES = [
   { value: "dialog", label: "Dialog", icon: Users },
   { value: "press_release", label: "Komunikat", icon: Send },
   { value: "sponsored", label: "Sponsorowany", icon: DollarSign },
-  { value: "quiz", label: "Quiz", icon: Brain },
 ];
 
 const LAYOUTS = [
@@ -129,7 +134,6 @@ const DEFAULT_ARTICLE_ELEMENTS = [
   { id: "updates", label: "Aktualizacje", icon: "🔄", enabled: true, locked: false },
   { id: "patronage", label: "Patronat", icon: "⭐", enabled: true, locked: false },
   { id: "partner", label: "Partner", icon: "🤝", enabled: true, locked: false },
-  { id: "poll", label: "Ankieta", icon: "🗳", enabled: false, locked: false },
   { id: "tags", label: "Tagi", icon: "#", enabled: true, locked: false },
   { id: "bibliography", label: "Bibliografia / Źródła", icon: "📚", enabled: true, locked: false },
   { id: "comments", label: "Komentarze", icon: "💬", enabled: true, locked: false },
@@ -142,104 +146,18 @@ const STATUS_OPTIONS = [
   { value: "archived", label: "Zarchiwizowany", icon: Archive, color: "text-orange-500" },
 ];
 
+const RIGHT_TABS = [
+  { id: "basic", label: "Podstawowe", icon: Settings },
+  { id: "labels", label: "Etykiety", icon: Tag },
+];
+
 const BOTTOM_TABS = [
   { id: "settings", label: "Ustawienia", icon: Settings },
   { id: "appearance", label: "Wygląd", icon: Palette },
   { id: "layout", label: "Układ", icon: Layout },
   { id: "sources", label: "Źródła", icon: BookOpen },
-  { id: "additional", label: "Dodatki", icon: Star },
+  { id: "additional", label: "Dodatkowe", icon: Star },
 ];
-
-const POLL_TYPE_OPTIONS = [
-  { value: "single", label: "Jednokrotnego wyboru", desc: "Jedna odpowiedź, wyniki procentowe" },
-  { value: "multiple", label: "Wielokrotnego wyboru", desc: "Kilka odpowiedzi z limitem wyboru" },
-  { value: "yes_no", label: "Tak / Nie / Nie mam zdania", desc: "Szybka ankieta opinii z 3 odpowiedziami" },
-  { value: "scale", label: "Ocena / Skala", desc: "Ocena np. 1-5 lub 1-10" },
-] as const;
-
-function createPollOption(text = "") {
-  return {
-    id: `option-${Math.random().toString(36).slice(2, 9)}`,
-    text,
-    votes: 0,
-  };
-}
-
-function createDefaultPoll(): ArticlePollData {
-  return {
-    id: `poll-${Date.now().toString(36)}`,
-    title: "Nowa ankieta",
-    question: "",
-    description: "",
-    type: "single",
-    options: [createPollOption("Odpowiedź 1"), createPollOption("Odpowiedź 2")],
-    status: "active",
-    isVisible: true,
-    isEnabled: true,
-    showResults: "after_vote",
-    limitVoting: true,
-    minChoices: 1,
-    maxChoices: 2,
-    scaleMin: 1,
-    scaleMax: 5,
-    totalVotes: 0,
-    ratingSum: 0,
-    ratingCount: 0,
-  };
-}
-
-const QUIZ_TYPE_OPTIONS = [
-  { value: "knowledge", label: "Quiz wiedzy", desc: "4 odpowiedzi, 1 poprawna" },
-  { value: "personality", label: "Quiz osobowości", desc: "Wynik typu użytkownika" },
-  { value: "image", label: "Quiz obrazkowy", desc: "Pytania ze zdjęciem" },
-  { value: "quick_pick", label: "Quiz szybkiego wyboru", desc: "Lekki quiz rozrywkowy" },
-  { value: "true_false", label: "Quiz true / false", desc: "Prawda albo fałsz" },
-] as const;
-
-function createQuizAnswer(text = "", extra?: Partial<ArticleQuizData["questions"][number]["answers"][number]>) {
-  return {
-    id: `answer-${Math.random().toString(36).slice(2, 9)}`,
-    answerText: text,
-    isCorrect: false,
-    resultTag: "",
-    ...extra,
-  };
-}
-
-function createQuizQuestion(quizType: ArticleQuizData["quizType"] = "knowledge"): ArticleQuizData["questions"][number] {
-  if (quizType === "true_false") {
-    return {
-      id: `question-${Math.random().toString(36).slice(2, 9)}`,
-      questionText: "",
-      questionImage: "",
-      answers: [
-        createQuizAnswer("Prawda", { isCorrect: true }),
-        createQuizAnswer("Fałsz", { isCorrect: false }),
-      ],
-    };
-  }
-
-  return {
-    id: `question-${Math.random().toString(36).slice(2, 9)}`,
-    questionText: "",
-    questionImage: "",
-    answers: [
-      createQuizAnswer("Odpowiedź A"),
-      createQuizAnswer("Odpowiedź B"),
-      createQuizAnswer("Odpowiedź C"),
-      createQuizAnswer("Odpowiedź D"),
-    ],
-  };
-}
-
-function createDefaultQuiz(): ArticleQuizData {
-  return {
-    quizTitle: "Nowy quiz",
-    quizDescription: "Krótki opis quizu dla czytelnika.",
-    quizType: "knowledge",
-    questions: [createQuizQuestion("knowledge")],
-  };
-}
 
 // Content blocks that can be inserted
 const CONTENT_BLOCKS = [
@@ -443,6 +361,17 @@ function LayoutTab({ form, set }: { form: ArticleType; set: (key: keyof ArticleT
                 </button>
               );
             })}
+          </div>
+
+          {/* Publication date */}
+          <div className="pt-2 border-t border-border">
+            <label className="text-xs font-semibold text-foreground block mb-1.5">Data publikacji</label>
+            <input
+              type="datetime-local"
+              value={new Date(form.publishedAt).toISOString().slice(0, 16)}
+              onChange={e => set("publishedAt", new Date(e.target.value).getTime())}
+              className="h-9 text-sm w-full rounded-md border border-input bg-background px-3 py-1 shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            />
           </div>
 
           {/* Author Footer Style */}
@@ -682,15 +611,12 @@ type ArticleType = {
   categoryLayout?: string;
   authorFooterStyle?: "graphic" | "business" | "classic" | "none";
   articleElements?: ArticleElement[];
-  poll?: ArticlePollData;
-  quiz?: ArticleQuizData;
 };
 
 interface ArticleEditorProps {
   article?: ArticleType;
   onSave?: (id: Id<"articles">) => void;
   onCancel?: () => void;
-  sessionKey?: number;
 }
 
 function generateSlug(title: string): string {
@@ -700,60 +626,6 @@ function generateSlug(title: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 80);
-}
-
-function createInitialArticleForm(article?: ArticleType): ArticleType {
-  return {
-    title: article?.title ?? "",
-    excerpt: article?.excerpt ?? "",
-    content: article?.content ?? "",
-    category: article?.category ?? "miasto",
-    imageUrl: article?.imageUrl ?? "",
-    author: article?.author ?? "",
-    coauthor: article?.coauthor ?? "",
-    coauthor2: article?.coauthor2 ?? "",
-    coauthor3: article?.coauthor3 ?? "",
-    corrector: article?.corrector ?? "",
-    publisher: article?.publisher ?? "",
-    publishedAt: article?.publishedAt ?? Date.now(),
-    featured: article?.featured ?? false,
-    isPatronage: article?.isPatronage ?? false,
-    tags: article?.tags ?? [],
-    hideInReels: article?.hideInReels ?? false,
-    skipHomepage: article?.skipHomepage ?? false,
-    personName: article?.personName ?? "",
-    sourceName: article?.sourceName ?? "",
-    sourceUrl: article?.sourceUrl ?? "",
-    expertQuote: article?.expertQuote ?? "",
-    slug: article?.slug ?? "",
-    articleType: article?.articleType ?? "news",
-    status: article?.status ?? "draft",
-    layout: article?.layout ?? "standard",
-    partnerName: article?.partnerName ?? "",
-    partnerUrl: article?.partnerUrl ?? "",
-    partnerLogoUrl: article?.partnerLogoUrl ?? "",
-    partnerLabel: article?.partnerLabel ?? "",
-    seoTitle: article?.seoTitle ?? "",
-    seoDescription: article?.seoDescription ?? "",
-    allowComments: article?.allowComments ?? true,
-    showUpdates: article?.showUpdates ?? false,
-    labelUrgent: article?.labelUrgent ?? false,
-    labelImportant: article?.labelImportant ?? false,
-    labelOurNews: article?.labelOurNews ?? false,
-    labelMustKnow: article?.labelMustKnow ?? false,
-    labelAuthorArticle: article?.labelAuthorArticle ?? false,
-    label18Plus: article?.label18Plus ?? false,
-    bibliography: article?.bibliography ?? "",
-    sources: article?.sources ?? "",
-    footerInfo: article?.footerInfo ?? "",
-    sourceFromContact: article?.sourceFromContact ?? "",
-    graphicsLayout: article?.graphicsLayout ?? "top",
-    categoryLayout: article?.categoryLayout ?? "default",
-    authorFooterStyle: article?.authorFooterStyle ?? "graphic",
-    articleElements: article?.articleElements ?? DEFAULT_ARTICLE_ELEMENTS,
-    poll: article?.poll,
-    quiz: article?.quiz,
-  };
 }
 
 function AuthorAutocomplete({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder?: string }) {
@@ -782,8 +654,13 @@ function AuthorAutocomplete({ value, onChange, placeholder }: { value: string; o
           className="h-9 text-sm pl-8"
         />
       </div>
-      {open && filtered.length > 0 && (
-        <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-popover border border-border rounded-xl shadow-xl overflow-hidden">
+      <AnimatePresence>
+        {open && filtered.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.15 }}
+            className="absolute z-50 top-full left-0 right-0 mt-1 bg-popover border border-border rounded-xl shadow-xl overflow-hidden"
+          >
             {filtered.slice(0, 6).map((u) => (
               <button key={u._id} type="button" onMouseDown={() => handleSelect(u.name!)}
                 className="flex items-center gap-2.5 w-full px-3 py-2.5 text-sm hover:bg-muted transition-colors text-left"
@@ -801,8 +678,9 @@ function AuthorAutocomplete({ value, onChange, placeholder }: { value: string; o
                 </div>
               </button>
             ))}
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
@@ -843,11 +721,13 @@ function CollapsibleSection({ title, children, defaultOpen = true, badge }: { ti
         </div>
         {open ? <ChevronUp className="w-3.5 h-3.5 text-muted-foreground" /> : <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />}
       </button>
-      {open && (
-        <div className="overflow-hidden">
-          <div className="pb-4 space-y-2.5">{children}</div>
-        </div>
-      )}
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }} className="overflow-hidden">
+            <div className="pb-4 space-y-2.5">{children}</div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
@@ -898,7 +778,7 @@ function WysiwygToolbar({ editor }: { editor: any }) {
   );
 }
 
-export default function ArticleEditor({ article, onSave, onCancel, sessionKey }: ArticleEditorProps) {
+export default function ArticleEditor({ article, onSave, onCancel }: ArticleEditorProps) {
   const createArticle = useMutation(api.articles.create);
   const updateArticle = useMutation(api.articles.update);
   const addUpdate = useMutation(api.articles.addUpdate);
@@ -909,7 +789,55 @@ export default function ArticleEditor({ article, onSave, onCancel, sessionKey }:
   const updates = useQuery(api.articles.getUpdates, article?._id ? { articleId: article._id } : "skip");
   const currentUser = useQuery(api.users.currentUser);
 
-  const [form, setForm] = useState<ArticleType>(() => createInitialArticleForm(article));
+  const [form, setForm] = useState<ArticleType>({
+    title: article?.title ?? "",
+    excerpt: article?.excerpt ?? "",
+    content: article?.content ?? "",
+    category: article?.category ?? "miasto",
+    imageUrl: article?.imageUrl ?? "",
+    author: article?.author ?? "",
+    coauthor: article?.coauthor ?? "",
+    coauthor2: article?.coauthor2 ?? "",
+    coauthor3: article?.coauthor3 ?? "",
+    corrector: article?.corrector ?? "",
+    publisher: article?.publisher ?? "",
+    publishedAt: article?.publishedAt ?? Date.now(),
+    featured: article?.featured ?? false,
+    isPatronage: article?.isPatronage ?? false,
+    tags: article?.tags ?? [],
+    hideInReels: article?.hideInReels ?? false,
+    skipHomepage: article?.skipHomepage ?? false,
+    personName: article?.personName ?? "",
+    sourceName: article?.sourceName ?? "",
+    sourceUrl: article?.sourceUrl ?? "",
+    expertQuote: article?.expertQuote ?? "",
+    slug: article?.slug ?? "",
+    articleType: article?.articleType ?? "news",
+    status: article?.status ?? "draft",
+    layout: article?.layout ?? "standard",
+    partnerName: article?.partnerName ?? "",
+    partnerUrl: article?.partnerUrl ?? "",
+    partnerLogoUrl: article?.partnerLogoUrl ?? "",
+    partnerLabel: article?.partnerLabel ?? "",
+    seoTitle: article?.seoTitle ?? "",
+    seoDescription: article?.seoDescription ?? "",
+    allowComments: article?.allowComments ?? true,
+    showUpdates: article?.showUpdates ?? false,
+    labelUrgent: article?.labelUrgent ?? false,
+    labelImportant: article?.labelImportant ?? false,
+    labelOurNews: article?.labelOurNews ?? false,
+    labelMustKnow: article?.labelMustKnow ?? false,
+    labelAuthorArticle: article?.labelAuthorArticle ?? false,
+    label18Plus: article?.label18Plus ?? false,
+    bibliography: article?.bibliography ?? "",
+    sources: article?.sources ?? "",
+    footerInfo: article?.footerInfo ?? "",
+    sourceFromContact: article?.sourceFromContact ?? "",
+    graphicsLayout: article?.graphicsLayout ?? "top",
+    categoryLayout: article?.categoryLayout ?? "default",
+    authorFooterStyle: article?.authorFooterStyle ?? "graphic",
+    articleElements: article?.articleElements ?? DEFAULT_ARTICLE_ELEMENTS,
+  });
 
   const [tagInput, setTagInput] = useState("");
   const [showCoauthor, setShowCoauthor] = useState(!!(article?.coauthor && article.coauthor.trim()));
@@ -917,6 +845,7 @@ export default function ArticleEditor({ article, onSave, onCancel, sessionKey }:
   const [showCoauthor3, setShowCoauthor3] = useState(!!(article?.coauthor3 && article.coauthor3.trim()));
   const [saving, setSaving] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [rightTab, setRightTab] = useState("basic");
   const [bottomTab, setBottomTab] = useState("settings");
   const [bottomOpen, setBottomOpen] = useState(false);
   const [rightCollapsed, setRightCollapsed] = useState(false);
@@ -930,49 +859,6 @@ export default function ArticleEditor({ article, onSave, onCancel, sessionKey }:
   const [blocksDropdownOpen, setBlocksDropdownOpen] = useState(false);
 
   const set = (key: keyof ArticleType, value: any) => setForm(f => ({ ...f, [key]: value }));
-  const isPressRelease = form.articleType === "press_release";
-  const setPressReleaseLabel = (enabled: boolean) => {
-    if (enabled) {
-      set("articleType", "press_release");
-      return;
-    }
-    if (form.articleType === "press_release") {
-      set("articleType", "news");
-    }
-  };
-  const currentPoll = form.poll;
-  const currentQuiz = form.quiz;
-  const isQuizArticle = form.articleType === "quiz";
-  const syncPollElement = (enabled: boolean) => {
-    set("articleElements", (form.articleElements ?? DEFAULT_ARTICLE_ELEMENTS).map((element) =>
-      element.id === "poll" ? { ...element, enabled } : element,
-    ));
-  };
-  const updatePoll = (updater: (poll: ArticlePollData) => ArticlePollData) => {
-    const next = updater(form.poll ?? createDefaultPoll());
-    set("poll", next);
-    syncPollElement(next.isVisible);
-  };
-  const addPollModule = () => {
-    const nextPoll = form.poll ?? createDefaultPoll();
-    set("poll", nextPoll);
-    syncPollElement(true);
-    setBottomTab("additional");
-    setBottomOpen(true);
-  };
-  const removePollModule = () => {
-    set("poll", undefined);
-    syncPollElement(false);
-  };
-  const updateQuiz = (updater: (quiz: ArticleQuizData) => ArticleQuizData) => {
-    const next = updater(form.quiz ?? createDefaultQuiz());
-    set("quiz", next);
-  };
-  const addQuizModule = () => {
-    set("quiz", form.quiz ?? createDefaultQuiz());
-    setBottomTab("additional");
-    setBottomOpen(true);
-  };
 
   // Auto-generate slug from title
   useEffect(() => {
@@ -988,21 +874,22 @@ export default function ArticleEditor({ article, onSave, onCancel, sessionKey }:
     }
   }, [currentUser, article]);
 
-  useEffect(() => {
-    const pollEnabled = (form.articleElements ?? DEFAULT_ARTICLE_ELEMENTS).some((element) => element.id === "poll" && element.enabled);
-    if (form.poll?.isVisible && !pollEnabled) {
-      syncPollElement(true);
-    }
-    if (!form.poll && pollEnabled) {
-      syncPollElement(false);
-    }
-  }, [form.poll?.id, form.poll?.isVisible]);
-
-  useEffect(() => {
-    if (form.articleType === "quiz" && !form.quiz) {
-      set("quiz", createDefaultQuiz());
-    }
-  }, [form.articleType, form.quiz]);
+  const editor = useEditor({
+    extensions: [
+      StarterKit,
+      UnderlineExtension,
+      ImageExtension,
+      LinkExtension.configure({ openOnClick: false }),
+      TextAlign.configure({ types: ["heading", "paragraph"] }),
+      Placeholder.configure({ placeholder: "Zacznij pisać treść artykułu..." }),
+    ],
+    content: article?.content ?? "",
+    onUpdate: ({ editor }) => {
+      const html = editor.getHTML();
+      setForm(f => ({ ...f, content: html }));
+      setHtmlContent(html);
+    },
+  });
 
   const handleHtmlChange = useCallback((val: string) => {
     setHtmlContent(val);
@@ -1010,16 +897,10 @@ export default function ArticleEditor({ article, onSave, onCancel, sessionKey }:
   }, []);
 
   const syncHtmlToEditor = useCallback(() => {
-    setForm(f => ({ ...f, content: htmlContent }));
-  }, [htmlContent]);
-
-  const closeEditor = useCallback((afterClose?: () => void) => {
-    setBlocksDropdownOpen(false);
-    setBottomOpen(false);
-    window.setTimeout(() => {
-      afterClose?.();
-    }, 0);
-  }, []);
+    if (editor && htmlContent !== editor.getHTML()) {
+      editor.commands.setContent(htmlContent);
+    }
+  }, [editor, htmlContent]);
 
   const wordCount = form.content.replace(/<[^>]*>/g, " ").trim().split(/\s+/).filter(Boolean).length;
   const readTime = Math.max(1, Math.ceil(wordCount / 200));
@@ -1082,18 +963,15 @@ export default function ArticleEditor({ article, onSave, onCancel, sessionKey }:
         categoryLayout: form.categoryLayout || undefined,
         authorFooterStyle: form.authorFooterStyle || undefined,
         articleElements: form.articleElements?.length ? form.articleElements : undefined,
-        poll: form.poll && form.poll.question.trim() ? form.poll : undefined,
-        quiz: form.articleType === "quiz" && form.quiz && form.quiz.questions.length > 0 ? form.quiz : undefined,
       };
       if (article?._id) {
-        const articleId = article._id;
-        await updateArticle({ id: articleId, ...payload });
+        await updateArticle({ id: article._id, ...payload });
         toast.success("Artykuł zaktualizowany");
-        closeEditor(() => onSave?.(articleId));
+        onSave?.(article._id);
       } else {
         const id = await createArticle(payload);
         toast.success("Artykuł zapisany");
-        closeEditor(() => onSave?.(id));
+        onSave?.(id);
       }
     } catch (err: any) { toast.error(err.message ?? "Błąd zapisu"); }
     finally { setSaving(false); }
@@ -1125,35 +1003,6 @@ export default function ArticleEditor({ article, onSave, onCancel, sessionKey }:
     article?.sourceFromContact ? (() => { try { return JSON.parse(article.sourceFromContact); } catch { return []; } })() : []
   );
 
-  useEffect(() => {
-    const nextForm = createInitialArticleForm(article);
-    setForm(nextForm);
-    setTagInput("");
-    setShowCoauthor(!!(article?.coauthor && article.coauthor.trim()));
-    setShowCoauthor2(!!(article?.coauthor2 && article.coauthor2.trim()));
-    setShowCoauthor3(!!(article?.coauthor3 && article.coauthor3.trim()));
-    setSaving(false);
-    setIsUploading(false);
-    setBottomTab("settings");
-    setBottomOpen(false);
-    setRightCollapsed(false);
-    setNewUpdateTitle("");
-    setNewUpdateContent("");
-    setAddingUpdate(false);
-    setEditorMode("visual");
-    setHtmlContent(nextForm.content ?? "");
-    setSlugCopied(false);
-    setSlugManuallyEdited(!!article?.slug);
-    setBlocksDropdownOpen(false);
-    setExtraSources(
-      article?.sourceFromContact
-        ? (() => {
-            try { return JSON.parse(article.sourceFromContact); } catch { return []; }
-          })()
-        : [],
-    );
-  }, [sessionKey, article]);
-
   const addExtraSource = () => setExtraSources(s => [...s, { name: "", url: "" }]);
   const updateExtraSource = (i: number, field: "name" | "url", val: string) => {
     setExtraSources(s => s.map((src, idx) => idx === i ? { ...src, [field]: val } : src));
@@ -1165,37 +1014,33 @@ export default function ArticleEditor({ article, onSave, onCancel, sessionKey }:
     set("sourceFromContact", JSON.stringify(updated));
   };
 
-  const appendHtmlBlock = (snippet: string) => {
-    const next = `${htmlContent}${snippet}`;
-    handleHtmlChange(next);
-  };
-
   const insertBlock = (type: string) => {
+    if (!editor) return;
     setBlocksDropdownOpen(false);
     switch (type) {
-      case "separator": appendHtmlBlock("<hr />"); break;
-      case "quote": appendHtmlBlock("<blockquote><p>Wpisz cytat...</p></blockquote>"); break;
-      case "list": appendHtmlBlock("<ul><li>Punkt 1</li><li>Punkt 2</li></ul>"); break;
-      case "orderedlist": appendHtmlBlock("<ol><li>Punkt 1</li><li>Punkt 2</li></ol>"); break;
-      case "h2": appendHtmlBlock("<h2>Nagłówek sekcji</h2>"); break;
-      case "h3": appendHtmlBlock("<h3>Podnagłówek</h3>"); break;
-      case "bold": appendHtmlBlock("<p><strong>Wyróżniony tekst</strong></p>"); break;
-      case "code": appendHtmlBlock("<pre><code>// kod</code></pre>"); break;
+      case "separator": editor.chain().focus().setHorizontalRule().run(); break;
+      case "quote": editor.chain().focus().toggleBlockquote().run(); break;
+      case "list": editor.chain().focus().toggleBulletList().run(); break;
+      case "orderedlist": editor.chain().focus().toggleOrderedList().run(); break;
+      case "h2": editor.chain().focus().toggleHeading({ level: 2 }).run(); break;
+      case "h3": editor.chain().focus().toggleHeading({ level: 3 }).run(); break;
+      case "bold": editor.chain().focus().toggleBold().run(); break;
+      case "code": editor.chain().focus().toggleCodeBlock().run(); break;
       case "expertquote":
-        appendHtmlBlock("<blockquote><strong>Komentarz eksperta:</strong> Wpisz cytat eksperta tutaj...</blockquote>");
+        editor.chain().focus().insertContent(`<blockquote><strong>Komentarz eksperta:</strong> Wpisz cytat eksperta tutaj...</blockquote>`).run();
         break;
       case "image": {
         const url = window.prompt("URL zdjęcia:");
-        if (url) appendHtmlBlock(`<img src="${url}" alt="" />`);
+        if (url) editor.chain().focus().setImage({ src: url }).run();
         break;
       }
       case "link": {
         const url = window.prompt("URL linku:");
-        if (url) appendHtmlBlock(`<p><a href="${url}" target="_blank" rel="noreferrer">${url}</a></p>`);
+        if (url) editor.chain().focus().setLink({ href: url }).run();
         break;
       }
       case "table_info":
-        appendHtmlBlock("<table><tbody><tr><td><strong>Pole</strong></td><td>Wartość</td></tr><tr><td><strong>Pole 2</strong></td><td>Wartość 2</td></tr></tbody></table>");
+        editor.chain().focus().insertContent(`<table><tbody><tr><td><strong>Pole</strong></td><td>Wartość</td></tr><tr><td><strong>Pole 2</strong></td><td>Wartość 2</td></tr></tbody></table>`).run();
         break;
     }
   };
@@ -1204,7 +1049,7 @@ export default function ArticleEditor({ article, onSave, onCancel, sessionKey }:
     <div className="flex flex-col h-full min-h-screen bg-background">
       {/* Top Bar */}
       <div className="sticky top-0 z-20 bg-background/95 backdrop-blur border-b border-border px-4 py-3 flex items-center gap-3">
-        <button onClick={() => closeEditor(onCancel)} className="p-2 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors">
+        <button onClick={onCancel} className="p-2 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors">
           <ArrowLeft className="w-5 h-5" />
         </button>
         <div className="flex-1 min-w-0">
@@ -1217,7 +1062,7 @@ export default function ArticleEditor({ article, onSave, onCancel, sessionKey }:
         </div>
         <div className="flex items-center gap-2">
           {article?._id && (
-            <a href={`/${form.slug || article._id}`} target="_blank" rel="noreferrer"
+            <a href={`/artykul/${article._id}`} target="_blank" rel="noreferrer"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
             >
               <Eye className="w-4 h-4" /> Podgląd
@@ -1225,7 +1070,7 @@ export default function ArticleEditor({ article, onSave, onCancel, sessionKey }:
           )}
           <Select value={form.status ?? "draft"} onValueChange={v => set("status", v)}>
             <SelectTrigger className="w-36 h-9 text-sm"><SelectValue /></SelectTrigger>
-            <SelectContent portal={false}>
+            <SelectContent>
               {STATUS_OPTIONS.map(s => (
                 <SelectItem key={s.value} value={s.value}>
                   <span className="flex items-center gap-2"><s.icon className="w-3.5 h-3.5" />{s.label}</span>
@@ -1245,7 +1090,7 @@ export default function ArticleEditor({ article, onSave, onCancel, sessionKey }:
       {/* Main Layout */}
       <div className="flex flex-1 overflow-hidden">
         {/* Content Area */}
-        <div className="flex-1 flex flex-col overflow-visible">
+        <div className="flex-1 flex flex-col overflow-hidden">
           {/* Scrollable content */}
           <div className="flex-1 overflow-y-auto">
             <div className="max-w-3xl mx-auto w-full px-6 pt-6 pb-4">
@@ -1263,7 +1108,7 @@ export default function ArticleEditor({ article, onSave, onCancel, sessionKey }:
               {/* Slug URL row */}
               <div className="mb-4 flex items-center gap-2 p-2.5 bg-muted/30 rounded-xl border border-border">
                 <Globe className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0" />
-                <span className="text-xs text-muted-foreground flex-shrink-0">/</span>
+                <span className="text-xs text-muted-foreground flex-shrink-0">/artykul/</span>
                 <input
                   type="text"
                   value={form.slug ?? ""}
@@ -1345,8 +1190,15 @@ export default function ArticleEditor({ article, onSave, onCancel, sessionKey }:
                     Wstaw blok
                     <ChevronDown className="w-3 h-3" />
                   </button>
-                  {blocksDropdownOpen && (
-                    <div className="absolute right-0 top-full mt-1 z-50 bg-popover border border-border rounded-xl shadow-xl overflow-hidden w-64">
+                  <AnimatePresence>
+                    {blocksDropdownOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, y: -4, scale: 0.97 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: -4, scale: 0.97 }}
+                        transition={{ duration: 0.15 }}
+                        className="absolute right-0 top-full mt-1 z-50 bg-popover border border-border rounded-xl shadow-xl overflow-hidden w-64"
+                      >
                         <div className="p-1.5 grid grid-cols-2 gap-0.5">
                           {CONTENT_BLOCKS.map(block => {
                             const Icon = block.icon;
@@ -1366,30 +1218,28 @@ export default function ArticleEditor({ article, onSave, onCancel, sessionKey }:
                             );
                           })}
                         </div>
-                    </div>
-                  )}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               </div>
 
               {/* WYSIWYG Editor */}
               {editorMode === "visual" ? (
                 <div className="rounded-b-xl border border-border overflow-hidden">
-                  <div className="bg-muted/30 px-3 py-2 border-b border-border flex items-center justify-between">
-                    <span className="text-xs font-medium text-muted-foreground">Edytor treści</span>
-                    <span className="text-xs text-muted-foreground">Tryb stabilny</span>
+                  <WysiwygToolbar editor={editor} />
+                  <div className="bg-background">
+                    <EditorContent
+                      editor={editor}
+                      className="prose prose-sm max-w-none min-h-[400px] p-4 focus:outline-none [&_.ProseMirror]:outline-none [&_.ProseMirror]:min-h-[380px] [&_.ProseMirror_p.is-editor-empty:first-child::before]:content-[attr(data-placeholder)] [&_.ProseMirror_p.is-editor-empty:first-child::before]:text-muted-foreground/50 [&_.ProseMirror_p.is-editor-empty:first-child::before]:pointer-events-none [&_.ProseMirror_p.is-editor-empty:first-child::before]:float-left [&_.ProseMirror_p.is-editor-empty:first-child::before]:h-0"
+                    />
                   </div>
-                  <Textarea
-                    value={form.content}
-                    onChange={e => handleHtmlChange(e.target.value)}
-                    className="min-h-[400px] text-sm resize-none border-none rounded-none focus-visible:ring-0"
-                    placeholder="Zacznij pisać treść artykułu lub wstaw bloki z menu obok..."
-                  />
                 </div>
               ) : (
                 <div className="rounded-b-xl border border-border overflow-hidden">
                   <div className="bg-muted/30 px-3 py-2 border-b border-border flex items-center justify-between">
                     <span className="text-xs font-mono text-muted-foreground">HTML</span>
-                    <button type="button" onClick={syncHtmlToEditor} className="text-xs text-primary hover:underline">Zastosuj zmiany</button>
+                    <button type="button" onClick={syncHtmlToEditor} className="text-xs text-primary hover:underline">Zastosuj w edytorze wizualnym</button>
                   </div>
                   <Textarea
                     value={htmlContent}
@@ -1414,7 +1264,7 @@ export default function ArticleEditor({ article, onSave, onCancel, sessionKey }:
           </div>
 
           {/* Bottom Tabs Panel */}
-          <div className="border-t border-border bg-background flex-shrink-0 relative z-30 w-[calc(100%+308px)]">
+          <div className="border-t border-border bg-background flex-shrink-0">
             {/* Bottom Tab Bar */}
             <div className="flex items-center border-b border-border bg-muted/20 w-full">
               {BOTTOM_TABS.map(tab => (
@@ -1441,14 +1291,21 @@ export default function ArticleEditor({ article, onSave, onCancel, sessionKey }:
             </div>
 
             {/* Bottom Tab Content */}
-            {bottomOpen && (
-              <div className="overflow-hidden">
-                <div className="p-4 max-h-80 overflow-y-auto">
+            <AnimatePresence>
+              {bottomOpen && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                  className="overflow-hidden"
+                >
+                  <div className="p-4 max-h-80 overflow-y-auto">
 
                     {/* Ustawienia */}
                     {bottomTab === "settings" && (
                       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                        <CollapsibleSection title="SEO i META" defaultOpen={true}>
+                        <CollapsibleSection title="SEO i Meta Dane" defaultOpen={true}>
                           <div className="space-y-2">
                             <div>
                               <Label className="text-xs mb-1.5 block">Tytuł SEO</Label>
@@ -1482,98 +1339,53 @@ export default function ArticleEditor({ article, onSave, onCancel, sessionKey }:
                           </div>
                         </CollapsibleSection>
 
-                        <CollapsibleSection title="Autor" defaultOpen={true}>
-                          <div className="space-y-3">
-                            <div>
-                              <Label className="text-xs mb-1.5 block">Autor publikacji</Label>
-                              <AuthorAutocomplete value={form.author} onChange={v => set("author", v)} />
+                        <CollapsibleSection title="Slug / Odnośnik artykułu" defaultOpen={false}>
+                          <div className="space-y-2">
+                            <div className="flex items-center gap-2">
+                              <span className="text-xs text-muted-foreground flex-shrink-0">/artykul/</span>
+                              <Input
+                                value={form.slug ?? ""}
+                                onChange={e => { setSlugManuallyEdited(true); set("slug", e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/--+/g, "-")); }}
+                                placeholder="slug-artykulu"
+                                className="h-8 text-xs font-mono flex-1"
+                              />
                             </div>
-
-                            <div>
-                              <Label className="text-xs mb-1.5 block">Współautor publikacji</Label>
-                              {showCoauthor ? (
-                                <div className="flex gap-1">
-                                  <AuthorAutocomplete value={form.coauthor ?? ""} onChange={v => set("coauthor", v)} placeholder="Współautor (opcjonalnie)" />
-                                  <button type="button" onClick={() => { setShowCoauthor(false); setShowCoauthor2(false); setShowCoauthor3(false); set("coauthor", ""); set("coauthor2", ""); set("coauthor3", ""); }}
-                                    className="h-9 w-9 flex items-center justify-center rounded-md hover:bg-red-100 hover:text-red-600 text-muted-foreground transition-colors flex-shrink-0"
-                                  >
-                                    <Trash2 className="w-3.5 h-3.5" />
-                                  </button>
-                                </div>
-                              ) : (
-                                <button type="button" onClick={() => setShowCoauthor(true)}
-                                  className="w-full h-9 border border-dashed border-border rounded-md text-xs text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors flex items-center justify-center gap-1.5"
-                                >
-                                  <Plus className="w-3.5 h-3.5" /> Dodaj współautora
-                                </button>
-                              )}
-                            </div>
-
-                            {showCoauthor && (
-                              <>
-                                <div>
-                                  <Label className="text-xs mb-1.5 block text-muted-foreground">Współautor 2</Label>
-                                  {showCoauthor2 ? (
-                                    <div className="flex gap-1">
-                                      <AuthorAutocomplete value={form.coauthor2 ?? ""} onChange={v => set("coauthor2", v)} placeholder="Współautor 2 (opcjonalnie)" />
-                                      <button type="button" onClick={() => { setShowCoauthor2(false); setShowCoauthor3(false); set("coauthor2", ""); set("coauthor3", ""); }}
-                                        className="h-9 w-9 flex items-center justify-center rounded-md hover:bg-red-100 hover:text-red-600 text-muted-foreground transition-colors flex-shrink-0"
-                                      >
-                                        <Trash2 className="w-3.5 h-3.5" />
-                                      </button>
-                                    </div>
-                                  ) : (
-                                    <button type="button" onClick={() => setShowCoauthor2(true)}
-                                      className="w-full h-9 border border-dashed border-border rounded-md text-xs text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors flex items-center justify-center gap-1.5"
-                                    >
-                                      <Plus className="w-3.5 h-3.5" /> Dodaj współautora 2
-                                    </button>
-                                  )}
-                                </div>
-
-                                {showCoauthor2 && (
-                                  <div>
-                                    <Label className="text-xs mb-1.5 block text-muted-foreground">Współautor 3</Label>
-                                    {showCoauthor3 ? (
-                                      <div className="flex gap-1">
-                                        <AuthorAutocomplete value={form.coauthor3 ?? ""} onChange={v => set("coauthor3", v)} placeholder="Współautor 3 (opcjonalnie)" />
-                                        <button type="button" onClick={() => { setShowCoauthor3(false); set("coauthor3", ""); }}
-                                          className="h-9 w-9 flex items-center justify-center rounded-md hover:bg-red-100 hover:text-red-600 text-muted-foreground transition-colors flex-shrink-0"
-                                        >
-                                          <Trash2 className="w-3.5 h-3.5" />
-                                        </button>
-                                      </div>
-                                    ) : (
-                                      <button type="button" onClick={() => setShowCoauthor3(true)}
-                                        className="w-full h-9 border border-dashed border-border rounded-md text-xs text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors flex items-center justify-center gap-1.5"
-                                      >
-                                        <Plus className="w-3.5 h-3.5" /> Dodaj współautora 3
-                                      </button>
-                                    )}
-                                  </div>
-                                )}
-                              </>
+                            {article?._id && (
+                              <a
+                                href={`/artykul/${article._id}`}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="flex items-center gap-1.5 text-xs text-primary hover:underline break-all font-mono"
+                              >
+                                <ExternalLink className="w-3 h-3 flex-shrink-0" />
+                                /artykul/{article._id}
+                              </a>
                             )}
-
-                            <div>
-                              <Label className="text-xs mb-1.5 block">Korektor</Label>
-                              <AuthorAutocomplete value={form.corrector ?? ""} onChange={v => set("corrector", v)} placeholder="Korektor (opcjonalnie)" />
-                            </div>
-
-                            <div>
-                              <Label className="text-xs mb-1.5 block">Wydawca</Label>
-                              <AuthorAutocomplete value={form.publisher ?? ""} onChange={v => set("publisher", v)} placeholder="Wydawca / Redaktor prowadzący" />
-                            </div>
+                            <button type="button" onClick={copySlugUrl}
+                              className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
+                            >
+                              {slugCopied ? <Check className="w-3 h-3 text-green-500" /> : <Copy className="w-3 h-3" />}
+                              Kopiuj link do artykułu
+                            </button>
                           </div>
                         </CollapsibleSection>
 
-                        <CollapsibleSection title="Kategoria i typ artykułu" defaultOpen={true}>
-                          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        <CollapsibleSection title="Informacja Stopki" defaultOpen={false}>
+                          <Textarea value={form.footerInfo ?? ""} onChange={e => set("footerInfo", e.target.value)} placeholder="Dodatkowe informacje w stopce artykułu..." className="min-h-[70px] resize-none text-sm" />
+                        </CollapsibleSection>
+                      </div>
+                    )}
+
+                    {/* Wygląd */}
+                    {bottomTab === "appearance" && (
+                      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                        <CollapsibleSection title="Kategoria i Typ" defaultOpen={true}>
+                          <div className="grid grid-cols-2 gap-2">
                             <div>
                               <Label className="text-xs mb-1.5 block">Kategoria</Label>
                               <Select value={form.category} onValueChange={v => set("category", v)}>
                                 <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
-                                <SelectContent portal={false}>
+                                <SelectContent>
                                   {CATEGORIES.map(c => (
                                     <SelectItem key={c.value} value={c.value}>
                                       <div className="flex items-center gap-2"><div className={`w-3 h-3 rounded-full ${c.color}`} />{c.label}</div>
@@ -1586,7 +1398,7 @@ export default function ArticleEditor({ article, onSave, onCancel, sessionKey }:
                               <Label className="text-xs mb-1.5 block">Typ artykułu</Label>
                               <Select value={form.articleType ?? "news"} onValueChange={v => set("articleType", v)}>
                                 <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
-                                <SelectContent portal={false}>
+                                <SelectContent>
                                   {ARTICLE_TYPES.map(t => (
                                     <SelectItem key={t.value} value={t.value}>
                                       <div className="flex items-center gap-2"><t.icon className="w-3.5 h-3.5" />{t.label}</div>
@@ -1599,44 +1411,35 @@ export default function ArticleEditor({ article, onSave, onCancel, sessionKey }:
                         </CollapsibleSection>
 
                         <CollapsibleSection title="Etykiety" defaultOpen={true}>
-                          <div className="space-y-3">
-                            <LabelCard checked={isPressRelease} onChange={setPressReleaseLabel} color="text-cyan-700" bgColor="bg-cyan-50" label="INFORMACJA PRASOWA" description="Ustawia typ artykułu na komunikat prasowy" icon={Send} />
-                            <LabelCard checked={form.labelUrgent ?? false} onChange={v => set("labelUrgent", v)} color="text-red-600" bgColor="bg-red-50" label="PILNE" description="Ważna, pilna wiadomość" icon={AlertTriangle} />
-                            <LabelCard checked={form.labelImportant ?? false} onChange={v => set("labelImportant", v)} color="text-orange-500" bgColor="bg-orange-50" label="WAŻNE" description="Istotna informacja dla mieszkańców" icon={Info} />
-                            <LabelCard checked={form.labelOurNews ?? false} onChange={v => set("labelOurNews", v)} color="text-blue-600" bgColor="bg-blue-50" label="NASZA WIADOMOŚĆ" description="Materiał własny redakcji" icon={Star} />
-                            <LabelCard checked={form.labelMustKnow ?? false} onChange={v => set("labelMustKnow", v)} color="text-purple-600" bgColor="bg-purple-50" label="MUSISZ WIEDZIEĆ" description="Każdy mieszkaniec powinien znać" icon={Zap} />
-                            <LabelCard checked={form.labelAuthorArticle ?? false} onChange={v => set("labelAuthorArticle", v)} color="text-teal-600" bgColor="bg-teal-50" label="ARTYKUŁ AUTORA" description="Artykuł konkretnego autora portalu" icon={PenTool} />
-                            <LabelCard checked={form.label18Plus ?? false} onChange={v => set("label18Plus", v)} color="text-rose-700" bgColor="bg-rose-50" label="18+" description="Treść tylko dla dorosłych – bramka wiekowa" icon={ShieldCheck} />
+                          <div className="flex flex-wrap gap-1.5">
+                            {[
+                              { key: "labelUrgent", label: "PILNE", color: "bg-red-100 text-red-700 border-red-200" },
+                              { key: "labelImportant", label: "WAŻNE", color: "bg-orange-100 text-orange-700 border-orange-200" },
+                              { key: "labelOurNews", label: "NASZA", color: "bg-blue-100 text-blue-700 border-blue-200" },
+                              { key: "labelMustKnow", label: "MUSISZ WIEDZIEĆ", color: "bg-purple-100 text-purple-700 border-purple-200" },
+                              { key: "labelAuthorArticle", label: "ARTYKUŁ AUTORA", color: "bg-teal-100 text-teal-700 border-teal-200" },
+                            ].map(({ key, label, color }) => (
+                              <button key={key} type="button" onClick={() => set(key as keyof ArticleType, !(form as any)[key])}
+                                className={`px-2.5 py-1 rounded-lg text-xs font-bold border-2 transition-all ${(form as any)[key] ? color + " border-current" : "bg-muted text-muted-foreground border-border hover:border-border/80"}`}
+                              >{label}</button>
+                            ))}
                           </div>
                         </CollapsibleSection>
 
-                        <CollapsibleSection title="Publikacja i wyróżnienie" defaultOpen={true}>
-                          <div className="space-y-3">
-                            <div>
-                              <Label className="text-xs mb-1.5 block">Data publikacji</Label>
-                              <input
-                                type="datetime-local"
-                                value={new Date(form.publishedAt).toISOString().slice(0, 16)}
-                                onChange={e => set("publishedAt", new Date(e.target.value).getTime())}
-                                className="h-9 text-sm w-full rounded-md border border-input bg-background px-3 py-1 shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                              />
-                            </div>
-                            <div className="grid grid-cols-2 gap-2">
-                              <button
-                                type="button"
-                                onClick={() => set("featured", !(form.featured ?? false))}
-                                className={`px-3 py-2 rounded-lg border text-xs font-semibold transition-colors ${(form.featured ?? false) ? "bg-blue-100 text-blue-700 border-blue-300" : "bg-muted text-muted-foreground border-border hover:bg-muted/70"}`}
-                              >
-                                Wyróżniony
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => set("isPatronage", !(form.isPatronage ?? false))}
-                                className={`px-3 py-2 rounded-lg border text-xs font-semibold transition-colors ${(form.isPatronage ?? false) ? "bg-amber-100 text-amber-700 border-amber-300" : "bg-muted text-muted-foreground border-border hover:bg-muted/70"}`}
-                              >
-                                Patronat
-                              </button>
-                            </div>
+                        <CollapsibleSection title="Opcje wyróżnienia" defaultOpen={true}>
+                          <div className="space-y-2">
+                            {[
+                              { key: "featured", label: "Wyróżniony", desc: "Artykuł pojawi się w sekcji wyróżnionych" },
+                              { key: "isPatronage", label: "Patronat", desc: "Artykuł z patronatem medialnym" },
+                            ].map(({ key, label, desc }) => (
+                              <div key={key} className="flex items-center justify-between gap-3 py-1">
+                                <div>
+                                  <p className="text-xs font-medium">{label}</p>
+                                  <p className="text-xs text-muted-foreground">{desc}</p>
+                                </div>
+                                <Switch checked={(form as any)[key] ?? false} onCheckedChange={v => set(key as keyof ArticleType, v)} />
+                              </div>
+                            ))}
                           </div>
                         </CollapsibleSection>
 
@@ -1650,52 +1453,6 @@ export default function ArticleEditor({ article, onSave, onCancel, sessionKey }:
                               <Badge key={tag} variant="secondary" className="text-xs gap-1 cursor-pointer" onClick={() => removeTag(tag)}>#{tag}<span className="text-muted-foreground hover:text-foreground">×</span></Badge>
                             ))}
                           </div>
-                        </CollapsibleSection>
-
-                        <CollapsibleSection title="Informacja Stopki" defaultOpen={false}>
-                          <Textarea value={form.footerInfo ?? ""} onChange={e => set("footerInfo", e.target.value)} placeholder="Dodatkowe informacje w stopce artykułu..." className="min-h-[70px] resize-none text-sm" />
-                        </CollapsibleSection>
-
-                        <CollapsibleSection title="Slug / Odnośnik artykułu" defaultOpen={false}>
-                          <div className="space-y-2">
-                            <div className="flex items-center gap-2">
-                              <span className="text-xs text-muted-foreground flex-shrink-0">/</span>
-                              <Input
-                                value={form.slug ?? ""}
-                                onChange={e => { setSlugManuallyEdited(true); set("slug", e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/--+/g, "-")); }}
-                                placeholder="slug-artykulu"
-                                className="h-8 text-xs font-mono flex-1"
-                              />
-                            </div>
-                            {article?._id && (
-                              <a
-                                href={`/${form.slug || article._id}`}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="flex items-center gap-1.5 text-xs text-primary hover:underline break-all font-mono"
-                              >
-                                <ExternalLink className="w-3 h-3 flex-shrink-0" />
-                                /{form.slug || article._id}
-                              </a>
-                            )}
-                            <button type="button" onClick={copySlugUrl}
-                              className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
-                            >
-                              {slugCopied ? <Check className="w-3 h-3 text-green-500" /> : <Copy className="w-3 h-3" />}
-                              Kopiuj link do artykułu
-                            </button>
-                          </div>
-                        </CollapsibleSection>
-                      </div>
-                    )}
-
-                    {/* Wygląd */}
-                    {bottomTab === "appearance" && (
-                      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                        <CollapsibleSection title="Podgląd etykiet i wyróżnień" defaultOpen={true}>
-                          <p className="text-xs text-muted-foreground">
-                            Etykiety, patronat i wyróżnienie zostały przeniesione do zakładki Ustawienia.
-                          </p>
                         </CollapsibleSection>
                       </div>
                     )}
@@ -1765,719 +1522,7 @@ export default function ArticleEditor({ article, onSave, onCancel, sessionKey }:
 
                     {/* Dodatkowe */}
                     {bottomTab === "additional" && (
-                      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.2fr_0.8fr_0.8fr]">
-                        {isQuizArticle && (
-                          <CollapsibleSection
-                            title="QUIZ"
-                            defaultOpen={true}
-                            badge={currentQuiz ? `${currentQuiz.questions.length} PYTAŃ` : undefined}
-                          >
-                            <div className="space-y-3">
-                              {!currentQuiz ? (
-                                <div className="rounded-2xl border border-dashed border-border bg-muted/20 p-4">
-                                  <p className="text-sm font-semibold text-foreground">Utwórz moduł quizu</p>
-                                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                                    Artykuł typu QUIZ może zawierać pytania wiedzy, quizy osobowościowe, obrazkowe i szybkie wybory.
-                                  </p>
-                                  <Button size="sm" onClick={addQuizModule} className="mt-3 h-9 gap-2">
-                                    <Plus className="h-4 w-4" />
-                                    Dodaj quiz
-                                  </Button>
-                                </div>
-                              ) : (
-                                <>
-                                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                                    <div>
-                                      <Label className="mb-1.5 block text-xs">Tytuł quizu</Label>
-                                      <Input
-                                        value={currentQuiz.quizTitle}
-                                        onChange={(e) => updateQuiz((quiz) => ({ ...quiz, quizTitle: e.target.value }))}
-                                        placeholder="Np. Czy rozpoznasz te miejsca w Polsce?"
-                                        className="h-9 text-sm"
-                                      />
-                                    </div>
-                                    <div>
-                                      <Label className="mb-1.5 block text-xs">Typ quizu</Label>
-                                      <Select
-                                        value={currentQuiz.quizType}
-                                        onValueChange={(value) =>
-                                          updateQuiz((quiz) => ({
-                                            ...quiz,
-                                            quizType: value as ArticleQuizData["quizType"],
-                                            questions: quiz.questions.length
-                                              ? quiz.questions.map((question) =>
-                                                  value === "true_false"
-                                                    ? {
-                                                        ...question,
-                                                        answers: [
-                                                          createQuizAnswer("Prawda", { isCorrect: true }),
-                                                          createQuizAnswer("Fałsz", { isCorrect: false }),
-                                                        ],
-                                                      }
-                                                    : question.answers.length < 4 && (value === "knowledge" || value === "image")
-                                                      ? { ...question, answers: [...question.answers, ...Array.from({ length: 4 - question.answers.length }, (_, index) => createQuizAnswer(`Odpowiedź ${question.answers.length + index + 1}`))] }
-                                                      : question,
-                                                )
-                                              : [createQuizQuestion(value as ArticleQuizData["quizType"])],
-                                          }))
-                                        }
-                                      >
-                                        <SelectTrigger className="h-9 text-sm">
-                                          <SelectValue />
-                                        </SelectTrigger>
-                                        <SelectContent portal={false}>
-                                          {QUIZ_TYPE_OPTIONS.map((option) => (
-                                            <SelectItem key={option.value} value={option.value}>
-                                              <div className="flex flex-col">
-                                                <span>{option.label}</span>
-                                                <span className="text-xs text-muted-foreground">{option.desc}</span>
-                                              </div>
-                                            </SelectItem>
-                                          ))}
-                                        </SelectContent>
-                                      </Select>
-                                    </div>
-                                  </div>
-
-                                  <div>
-                                    <Label className="mb-1.5 block text-xs">Opis quizu</Label>
-                                    <Textarea
-                                      value={currentQuiz.quizDescription}
-                                      onChange={(e) => updateQuiz((quiz) => ({ ...quiz, quizDescription: e.target.value }))}
-                                      placeholder="Krótki opis quizu widoczny na starcie."
-                                      className="min-h-[72px] resize-none text-sm"
-                                    />
-                                  </div>
-
-                                  <div className="rounded-2xl border border-border bg-muted/10 p-3">
-                                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                                      <div>
-                                        <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Pytania quizu</p>
-                                        <p className="text-xs text-muted-foreground">Dodawaj pytania, odpowiedzi i zmieniaj kolejność.</p>
-                                      </div>
-                                      <Button
-                                        type="button"
-                                        size="sm"
-                                        variant="outline"
-                                        onClick={() =>
-                                          updateQuiz((quiz) => ({
-                                            ...quiz,
-                                            questions: [...quiz.questions, createQuizQuestion(quiz.quizType)],
-                                          }))
-                                        }
-                                        className="h-8 gap-1 text-xs"
-                                      >
-                                        <Plus className="h-3.5 w-3.5" />
-                                        Dodaj pytanie
-                                      </Button>
-                                    </div>
-
-                                    <div className="space-y-3">
-                                      {currentQuiz.questions.map((question, questionIndex) => (
-                                        <div key={question.id} className="rounded-2xl border border-border bg-background p-3">
-                                          <div className="mb-3 flex items-center justify-between gap-2">
-                                            <div className="flex items-center gap-2">
-                                              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-xs font-black text-primary">
-                                                {questionIndex + 1}
-                                              </div>
-                                              <p className="text-sm font-semibold text-foreground">Pytanie {questionIndex + 1}</p>
-                                            </div>
-                                            <div className="flex items-center gap-1">
-                                              <button
-                                                type="button"
-                                                onClick={() =>
-                                                  questionIndex > 0 &&
-                                                  updateQuiz((quiz) => {
-                                                    const questions = [...quiz.questions];
-                                                    [questions[questionIndex - 1], questions[questionIndex]] = [questions[questionIndex], questions[questionIndex - 1]];
-                                                    return { ...quiz, questions };
-                                                  })
-                                                }
-                                                className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted"
-                                              >
-                                                <ChevronUp className="h-3.5 w-3.5" />
-                                              </button>
-                                              <button
-                                                type="button"
-                                                onClick={() =>
-                                                  questionIndex < currentQuiz.questions.length - 1 &&
-                                                  updateQuiz((quiz) => {
-                                                    const questions = [...quiz.questions];
-                                                    [questions[questionIndex + 1], questions[questionIndex]] = [questions[questionIndex], questions[questionIndex + 1]];
-                                                    return { ...quiz, questions };
-                                                  })
-                                                }
-                                                className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted"
-                                              >
-                                                <ChevronDown className="h-3.5 w-3.5" />
-                                              </button>
-                                              {currentQuiz.questions.length > 1 && (
-                                                <button
-                                                  type="button"
-                                                  onClick={() =>
-                                                    updateQuiz((quiz) => ({
-                                                      ...quiz,
-                                                      questions: quiz.questions.filter((item) => item.id !== question.id),
-                                                    }))
-                                                  }
-                                                  className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-red-100 hover:text-red-600"
-                                                >
-                                                  <Trash2 className="h-3.5 w-3.5" />
-                                                </button>
-                                              )}
-                                            </div>
-                                          </div>
-
-                                          <div className="space-y-3">
-                                            <div>
-                                              <Label className="mb-1.5 block text-xs">Treść pytania</Label>
-                                              <Input
-                                                value={question.questionText}
-                                                onChange={(e) =>
-                                                  updateQuiz((quiz) => ({
-                                                    ...quiz,
-                                                    questions: quiz.questions.map((item) =>
-                                                      item.id === question.id ? { ...item, questionText: e.target.value } : item,
-                                                    ),
-                                                  }))
-                                                }
-                                                placeholder="Treść pytania"
-                                                className="h-9 text-sm"
-                                              />
-                                            </div>
-
-                                            {(currentQuiz.quizType === "image" || currentQuiz.quizType === "personality" || currentQuiz.quizType === "quick_pick") && (
-                                              <div>
-                                                <Label className="mb-1.5 block text-xs">Zdjęcie pytania (opcjonalnie)</Label>
-                                                <Input
-                                                  value={question.questionImage ?? ""}
-                                                  onChange={(e) =>
-                                                    updateQuiz((quiz) => ({
-                                                      ...quiz,
-                                                      questions: quiz.questions.map((item) =>
-                                                        item.id === question.id ? { ...item, questionImage: e.target.value } : item,
-                                                      ),
-                                                    }))
-                                                  }
-                                                  placeholder="https://..."
-                                                  className="h-9 text-sm"
-                                                />
-                                              </div>
-                                            )}
-
-                                            <div className="space-y-2">
-                                              <div className="flex items-center justify-between gap-2">
-                                                <Label className="text-xs">Odpowiedzi</Label>
-                                                {currentQuiz.quizType !== "true_false" && (
-                                                  <Button
-                                                    type="button"
-                                                    size="sm"
-                                                    variant="outline"
-                                                    onClick={() =>
-                                                      updateQuiz((quiz) => ({
-                                                        ...quiz,
-                                                        questions: quiz.questions.map((item) =>
-                                                          item.id === question.id
-                                                            ? { ...item, answers: [...item.answers, createQuizAnswer(`Odpowiedź ${item.answers.length + 1}`)] }
-                                                            : item,
-                                                        ),
-                                                      }))
-                                                    }
-                                                    className="h-7 gap-1 text-xs"
-                                                  >
-                                                    <Plus className="h-3.5 w-3.5" />
-                                                    Dodaj odpowiedź
-                                                  </Button>
-                                                )}
-                                              </div>
-
-                                              {question.answers.map((answer, answerIndex) => (
-                                                <div key={answer.id} className="grid grid-cols-1 gap-2 rounded-xl border border-border bg-muted/10 p-3 md:grid-cols-[1fr_auto]">
-                                                  <div className="space-y-2">
-                                                    <Input
-                                                      value={answer.answerText}
-                                                      onChange={(e) =>
-                                                        updateQuiz((quiz) => ({
-                                                          ...quiz,
-                                                          questions: quiz.questions.map((item) =>
-                                                            item.id === question.id
-                                                              ? {
-                                                                  ...item,
-                                                                  answers: item.answers.map((ans) =>
-                                                                    ans.id === answer.id ? { ...ans, answerText: e.target.value } : ans,
-                                                                  ),
-                                                                }
-                                                              : item,
-                                                          ),
-                                                        }))
-                                                      }
-                                                      placeholder={`Odpowiedź ${answerIndex + 1}`}
-                                                      className="h-8 text-sm"
-                                                    />
-                                                    {(currentQuiz.quizType === "personality" || currentQuiz.quizType === "quick_pick") && (
-                                                      <Input
-                                                        value={answer.resultTag ?? ""}
-                                                        onChange={(e) =>
-                                                          updateQuiz((quiz) => ({
-                                                            ...quiz,
-                                                            questions: quiz.questions.map((item) =>
-                                                              item.id === question.id
-                                                                ? {
-                                                                    ...item,
-                                                                    answers: item.answers.map((ans) =>
-                                                                      ans.id === answer.id ? { ...ans, resultTag: e.target.value } : ans,
-                                                                    ),
-                                                                  }
-                                                                : item,
-                                                            ),
-                                                          }))
-                                                        }
-                                                        placeholder="Wynik / typ, np. Odkrywca natury"
-                                                        className="h-8 text-sm"
-                                                      />
-                                                    )}
-                                                  </div>
-
-                                                  <div className="flex items-center gap-2">
-                                                    {(currentQuiz.quizType === "knowledge" || currentQuiz.quizType === "image" || currentQuiz.quizType === "true_false") && (
-                                                      <button
-                                                        type="button"
-                                                        onClick={() =>
-                                                          updateQuiz((quiz) => ({
-                                                            ...quiz,
-                                                            questions: quiz.questions.map((item) =>
-                                                              item.id === question.id
-                                                                ? {
-                                                                    ...item,
-                                                                    answers: item.answers.map((ans) => ({ ...ans, isCorrect: ans.id === answer.id })),
-                                                                  }
-                                                                : item,
-                                                            ),
-                                                          }))
-                                                        }
-                                                        className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
-                                                          answer.isCorrect
-                                                            ? "border-emerald-300 bg-emerald-50 text-emerald-700"
-                                                            : "border-border bg-background text-muted-foreground hover:bg-muted"
-                                                        }`}
-                                                      >
-                                                        Poprawna
-                                                      </button>
-                                                    )}
-                                                    {currentQuiz.quizType !== "true_false" && question.answers.length > 2 && (
-                                                      <button
-                                                        type="button"
-                                                        onClick={() =>
-                                                          updateQuiz((quiz) => ({
-                                                            ...quiz,
-                                                            questions: quiz.questions.map((item) =>
-                                                              item.id === question.id
-                                                                ? { ...item, answers: item.answers.filter((ans) => ans.id !== answer.id) }
-                                                                : item,
-                                                            ),
-                                                          }))
-                                                        }
-                                                        className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-red-100 hover:text-red-600"
-                                                      >
-                                                        <Trash2 className="h-3.5 w-3.5" />
-                                                      </button>
-                                                    )}
-                                                  </div>
-                                                </div>
-                                              ))}
-                                            </div>
-                                          </div>
-                                        </div>
-                                      ))}
-                                    </div>
-                                  </div>
-
-                                  <div className="rounded-2xl border border-border bg-background/80 p-3">
-                                    <p className="mb-3 text-xs font-bold uppercase tracking-widest text-muted-foreground">Podgląd quizu</p>
-                                    <ArticleQuiz
-                                      articleTitle={form.title || currentQuiz.quizTitle}
-                                      excerpt={form.excerpt}
-                                      quiz={currentQuiz}
-                                      preview={true}
-                                    />
-                                  </div>
-                                </>
-                              )}
-                            </div>
-                          </CollapsibleSection>
-                        )}
-
-                        <CollapsibleSection
-                          title="Ankieta"
-                          defaultOpen={true}
-                          badge={currentPoll ? "AKTYWNA" : undefined}
-                        >
-                          <div className="space-y-3">
-                            {!currentPoll ? (
-                              <div className="rounded-2xl border border-dashed border-border bg-muted/20 p-4">
-                                <p className="text-sm font-semibold text-foreground">Dodaj moduł ankiety do artykułu</p>
-                                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                                  Redaktor może skonfigurować typ ankiety, daty, widoczność wyników i podgląd przed publikacją.
-                                </p>
-                                <Button size="sm" onClick={addPollModule} className="mt-3 h-9 gap-2">
-                                  <Plus className="h-4 w-4" />
-                                  Ankieta
-                                </Button>
-                              </div>
-                            ) : (
-                              <>
-                                <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-muted/20 p-3">
-                                  <div>
-                                    <p className="text-sm font-semibold text-foreground">Moduł ankiety jest dodany</p>
-                                    <p className="text-xs text-muted-foreground">
-                                      Ankieta pojawi się jako osobny blok w artykule, jeśli pozostanie widoczna.
-                                    </p>
-                                  </div>
-                                  <Button size="sm" variant="outline" onClick={removePollModule} className="h-8 gap-2 text-red-600 hover:text-red-700">
-                                    <Trash2 className="h-3.5 w-3.5" />
-                                    Usuń ankietę
-                                  </Button>
-                                </div>
-
-                                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                                  <div>
-                                    <Label className="mb-1.5 block text-xs">Tytuł ankiety</Label>
-                                    <Input
-                                      value={currentPoll.title}
-                                      onChange={(e) => updatePoll((poll) => ({ ...poll, title: e.target.value }))}
-                                      placeholder="Np. Co sądzisz o tej inwestycji?"
-                                      className="h-9 text-sm"
-                                    />
-                                  </div>
-                                  <div>
-                                    <Label className="mb-1.5 block text-xs">Typ ankiety</Label>
-                                    <Select
-                                      value={currentPoll.type}
-                                      onValueChange={(value) =>
-                                        updatePoll((poll) => {
-                                          if (value === "yes_no") {
-                                            return {
-                                              ...poll,
-                                              type: value as ArticlePollData["type"],
-                                              options: [
-                                                createPollOption("Tak"),
-                                                createPollOption("Nie"),
-                                                createPollOption("Nie mam zdania"),
-                                              ],
-                                              minChoices: 1,
-                                              maxChoices: 1,
-                                            };
-                                          }
-                                          if (value === "scale") {
-                                            return {
-                                              ...poll,
-                                              type: value as ArticlePollData["type"],
-                                              options: [],
-                                              scaleMin: poll.scaleMin ?? 1,
-                                              scaleMax: poll.scaleMax ?? 5,
-                                              ratingSum: poll.ratingSum ?? 0,
-                                              ratingCount: poll.ratingCount ?? 0,
-                                            };
-                                          }
-                                          return {
-                                            ...poll,
-                                            type: value as ArticlePollData["type"],
-                                            options: poll.options.length ? poll.options : [createPollOption("Odpowiedź 1"), createPollOption("Odpowiedź 2")],
-                                            minChoices: value === "multiple" ? Math.max(1, poll.minChoices ?? 1) : 1,
-                                            maxChoices: value === "multiple" ? Math.max(2, poll.maxChoices ?? 2) : 1,
-                                          };
-                                        })
-                                      }
-                                    >
-                                      <SelectTrigger className="h-9 text-sm">
-                                        <SelectValue />
-                                      </SelectTrigger>
-                                      <SelectContent portal={false}>
-                                        {POLL_TYPE_OPTIONS.map((option) => (
-                                          <SelectItem key={option.value} value={option.value}>
-                                            <div className="flex flex-col">
-                                              <span>{option.label}</span>
-                                              <span className="text-xs text-muted-foreground">{option.desc}</span>
-                                            </div>
-                                          </SelectItem>
-                                        ))}
-                                      </SelectContent>
-                                    </Select>
-                                  </div>
-                                </div>
-
-                                <div>
-                                  <Label className="mb-1.5 block text-xs">Pytanie główne</Label>
-                                  <Input
-                                    value={currentPoll.question}
-                                    onChange={(e) => updatePoll((poll) => ({ ...poll, question: e.target.value }))}
-                                    placeholder="Wpisz pytanie, które zobaczy czytelnik"
-                                    className="h-9 text-sm"
-                                  />
-                                </div>
-
-                                <div>
-                                  <Label className="mb-1.5 block text-xs">Opis pomocniczy</Label>
-                                  <Textarea
-                                    value={currentPoll.description ?? ""}
-                                    onChange={(e) => updatePoll((poll) => ({ ...poll, description: e.target.value }))}
-                                    placeholder="Krótki opis ankiety lub instrukcja głosowania"
-                                    className="min-h-[72px] resize-none text-sm"
-                                  />
-                                </div>
-
-                                {currentPoll.type === "scale" ? (
-                                  <div className="grid grid-cols-2 gap-3">
-                                    <div>
-                                      <Label className="mb-1.5 block text-xs">Początek skali</Label>
-                                      <Input
-                                        type="number"
-                                        min={1}
-                                        max={9}
-                                        value={currentPoll.scaleMin ?? 1}
-                                        onChange={(e) =>
-                                          updatePoll((poll) => {
-                                            const scaleMin = Number(e.target.value || 1);
-                                            return {
-                                              ...poll,
-                                              scaleMin,
-                                              scaleMax: Math.max(scaleMin + 1, poll.scaleMax ?? 5),
-                                            };
-                                          })
-                                        }
-                                        className="h-9 text-sm"
-                                      />
-                                    </div>
-                                    <div>
-                                      <Label className="mb-1.5 block text-xs">Koniec skali</Label>
-                                      <Input
-                                        type="number"
-                                        min={(currentPoll.scaleMin ?? 1) + 1}
-                                        max={10}
-                                        value={currentPoll.scaleMax ?? 5}
-                                        onChange={(e) =>
-                                          updatePoll((poll) => ({
-                                            ...poll,
-                                            scaleMax: Math.max((poll.scaleMin ?? 1) + 1, Number(e.target.value || 5)),
-                                          }))
-                                        }
-                                        className="h-9 text-sm"
-                                      />
-                                    </div>
-                                  </div>
-                                ) : (
-                                  <div className="space-y-2">
-                                    <div className="flex items-center justify-between gap-2">
-                                      <Label className="text-xs">Odpowiedzi</Label>
-                                      {currentPoll.type !== "yes_no" && (
-                                        <Button
-                                          type="button"
-                                          size="sm"
-                                          variant="outline"
-                                          onClick={() =>
-                                            updatePoll((poll) => ({
-                                              ...poll,
-                                              options: [...poll.options, createPollOption(`Odpowiedź ${poll.options.length + 1}`)],
-                                            }))
-                                          }
-                                          className="h-7 gap-1 text-xs"
-                                        >
-                                          <Plus className="h-3.5 w-3.5" />
-                                          Dodaj odpowiedź
-                                        </Button>
-                                      )}
-                                    </div>
-                                    {currentPoll.options.map((option, index) => (
-                                      <div key={option.id} className="flex items-center gap-2">
-                                        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted text-xs font-bold text-muted-foreground">
-                                          {index + 1}
-                                        </div>
-                                        <Input
-                                          value={option.text}
-                                          onChange={(e) =>
-                                            updatePoll((poll) => ({
-                                              ...poll,
-                                              options: poll.options.map((item) =>
-                                                item.id === option.id ? { ...item, text: e.target.value } : item,
-                                              ),
-                                            }))
-                                          }
-                                          placeholder="Treść odpowiedzi"
-                                          className="h-8 text-sm"
-                                        />
-                                        {currentPoll.type !== "yes_no" && currentPoll.options.length > 2 && (
-                                          <button
-                                            type="button"
-                                            onClick={() =>
-                                              updatePoll((poll) => ({
-                                                ...poll,
-                                                options: poll.options.filter((item) => item.id !== option.id),
-                                              }))
-                                            }
-                                            className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-red-100 hover:text-red-600"
-                                          >
-                                            <Trash2 className="h-3.5 w-3.5" />
-                                          </button>
-                                        )}
-                                      </div>
-                                    ))}
-                                  </div>
-                                )}
-
-                                {currentPoll.type === "multiple" && (
-                                  <div className="grid grid-cols-2 gap-3">
-                                    <div>
-                                      <Label className="mb-1.5 block text-xs">Minimalna liczba wyborów</Label>
-                                      <Input
-                                        type="number"
-                                        min={1}
-                                        max={Math.max(1, currentPoll.options.length)}
-                                        value={currentPoll.minChoices ?? 1}
-                                        onChange={(e) =>
-                                          updatePoll((poll) => {
-                                            const minChoices = Math.max(1, Number(e.target.value || 1));
-                                            return {
-                                              ...poll,
-                                              minChoices,
-                                              maxChoices: Math.max(minChoices, poll.maxChoices ?? poll.options.length),
-                                            };
-                                          })
-                                        }
-                                        className="h-9 text-sm"
-                                      />
-                                    </div>
-                                    <div>
-                                      <Label className="mb-1.5 block text-xs">Maksymalna liczba wyborów</Label>
-                                      <Input
-                                        type="number"
-                                        min={currentPoll.minChoices ?? 1}
-                                        max={Math.max(currentPoll.minChoices ?? 1, currentPoll.options.length)}
-                                        value={currentPoll.maxChoices ?? currentPoll.options.length}
-                                        onChange={(e) =>
-                                          updatePoll((poll) => ({
-                                            ...poll,
-                                            maxChoices: Math.max(poll.minChoices ?? 1, Number(e.target.value || poll.options.length)),
-                                          }))
-                                        }
-                                        className="h-9 text-sm"
-                                      />
-                                    </div>
-                                  </div>
-                                )}
-
-                                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                                  <div className="space-y-2 rounded-2xl border border-border bg-muted/10 p-3">
-                                    <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Status i widoczność</p>
-                                    <div>
-                                      <Label className="mb-1.5 block text-xs">Status ankiety</Label>
-                                      <Select
-                                        value={currentPoll.status}
-                                        onValueChange={(value) => updatePoll((poll) => ({ ...poll, status: value as ArticlePollData["status"] }))}
-                                      >
-                                        <SelectTrigger className="h-9 text-sm">
-                                          <SelectValue />
-                                        </SelectTrigger>
-                                        <SelectContent portal={false}>
-                                          <SelectItem value="active">Aktywna</SelectItem>
-                                          <SelectItem value="ended">Zakończona</SelectItem>
-                                          <SelectItem value="hidden">Ukryta</SelectItem>
-                                        </SelectContent>
-                                      </Select>
-                                    </div>
-                                    <div className="flex items-center justify-between gap-3">
-                                      <div>
-                                        <p className="text-xs font-medium">Widoczna w artykule</p>
-                                        <p className="text-xs text-muted-foreground">Redaktor może ukryć blok bez usuwania ankiety</p>
-                                      </div>
-                                      <Switch
-                                        checked={currentPoll.isVisible}
-                                        onCheckedChange={(checked) => updatePoll((poll) => ({ ...poll, isVisible: checked }))}
-                                      />
-                                    </div>
-                                    <div className="flex items-center justify-between gap-3">
-                                      <div>
-                                        <p className="text-xs font-medium">Aktywne głosowanie</p>
-                                        <p className="text-xs text-muted-foreground">Wyłącza możliwość oddawania głosów</p>
-                                      </div>
-                                      <Switch
-                                        checked={currentPoll.isEnabled}
-                                        onCheckedChange={(checked) => updatePoll((poll) => ({ ...poll, isEnabled: checked }))}
-                                      />
-                                    </div>
-                                  </div>
-
-                                  <div className="space-y-2 rounded-2xl border border-border bg-muted/10 p-3">
-                                    <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Wyniki i limit głosów</p>
-                                    <div>
-                                      <Label className="mb-1.5 block text-xs">Pokazuj wyniki</Label>
-                                      <Select
-                                        value={currentPoll.showResults}
-                                        onValueChange={(value) =>
-                                          updatePoll((poll) => ({ ...poll, showResults: value as ArticlePollData["showResults"] }))
-                                        }
-                                      >
-                                        <SelectTrigger className="h-9 text-sm">
-                                          <SelectValue />
-                                        </SelectTrigger>
-                                        <SelectContent portal={false}>
-                                          <SelectItem value="after_vote">Po oddaniu głosu</SelectItem>
-                                          <SelectItem value="always">Od razu</SelectItem>
-                                        </SelectContent>
-                                      </Select>
-                                    </div>
-                                    <div className="flex items-center justify-between gap-3">
-                                      <div>
-                                        <p className="text-xs font-medium">Blokuj wielokrotne głosowanie</p>
-                                        <p className="text-xs text-muted-foreground">Jeden głos na użytkownika / urządzenie</p>
-                                      </div>
-                                      <Switch
-                                        checked={currentPoll.limitVoting}
-                                        onCheckedChange={(checked) => updatePoll((poll) => ({ ...poll, limitVoting: checked }))}
-                                      />
-                                    </div>
-                                  </div>
-                                </div>
-
-                                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                                  <div>
-                                    <Label className="mb-1.5 block text-xs">Data rozpoczęcia</Label>
-                                    <input
-                                      type="datetime-local"
-                                      value={currentPoll.startsAt ? new Date(currentPoll.startsAt).toISOString().slice(0, 16) : ""}
-                                      onChange={(e) =>
-                                        updatePoll((poll) => ({
-                                          ...poll,
-                                          startsAt: e.target.value ? new Date(e.target.value).getTime() : undefined,
-                                        }))
-                                      }
-                                      className="h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                                    />
-                                  </div>
-                                  <div>
-                                    <Label className="mb-1.5 block text-xs">Data zakończenia</Label>
-                                    <input
-                                      type="datetime-local"
-                                      value={currentPoll.endsAt ? new Date(currentPoll.endsAt).toISOString().slice(0, 16) : ""}
-                                      onChange={(e) =>
-                                        updatePoll((poll) => ({
-                                          ...poll,
-                                          endsAt: e.target.value ? new Date(e.target.value).getTime() : undefined,
-                                        }))
-                                      }
-                                      className="h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                                    />
-                                  </div>
-                                </div>
-
-                                <div className="rounded-2xl border border-border bg-background/80 p-3">
-                                  <p className="mb-3 text-xs font-bold uppercase tracking-widest text-muted-foreground">Podgląd ankiety</p>
-                                  <ArticlePoll poll={currentPoll} preview={true} />
-                                </div>
-                              </>
-                            )}
-                          </div>
-                        </CollapsibleSection>
-
+                      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                         <CollapsibleSection title="Partner / Sponsor" defaultOpen={true}>
                           <div className="space-y-1.5">
                             <Input value={form.partnerName ?? ""} onChange={e => set("partnerName", e.target.value)} placeholder="Nazwa partnera" className="h-8 text-sm" />
@@ -2525,37 +1570,217 @@ export default function ArticleEditor({ article, onSave, onCancel, sessionKey }:
                       </div>
                     )}
 
-                </div>
-              </div>
-            )}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </div>
 
         {/* Right Sidebar */}
-        {!rightCollapsed && (
-          <div className="border-l border-border overflow-y-auto bg-muted/10 flex-shrink-0 overflow-hidden relative z-0 w-72">
-              <div className="w-full border-b border-border bg-background px-4 py-3">
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Uproszczone zasoby
-                </p>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Szybkie akcje do tworzenia artykulu.
-                </p>
+        <AnimatePresence initial={false}>
+          {!rightCollapsed && (
+            <motion.div
+              initial={{ width: 0, opacity: 0 }}
+              animate={{ width: 288, opacity: 1 }}
+              exit={{ width: 0, opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="border-l border-border overflow-y-auto bg-muted/10 flex-shrink-0 overflow-hidden"
+            >
+              {/* Right Tab Bar */}
+              <div className="w-full border-b border-border bg-background flex items-center">
+                <div className="flex flex-1">
+                  {RIGHT_TABS.map(tab => (
+                    <button key={tab.id} type="button" onClick={() => setRightTab(tab.id)}
+                      className={`flex-1 py-3 flex items-center justify-center gap-1.5 text-xs font-medium transition-colors relative ${rightTab === tab.id ? "text-primary bg-background" : "text-muted-foreground hover:text-foreground"}`}
+                    >
+                      <tab.icon className="w-3.5 h-3.5" />
+                      <span>{tab.label}</span>
+                      {rightTab === tab.id && <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary" />}
+                    </button>
+                  ))}
+                </div>
               </div>
 
-              <div className="p-4 space-y-3">
-                <CollapsibleSection title="Szybkie etykiety" defaultOpen={true}>
-                  <LabelCard checked={isPressRelease} onChange={setPressReleaseLabel} color="text-cyan-700" bgColor="bg-cyan-50" label="INFORMACJA PRASOWA" description="Szybkie ustawienie typu: komunikat prasowy" icon={Send} />
-                  <LabelCard checked={form.labelUrgent ?? false} onChange={v => set("labelUrgent", v)} color="text-red-600" bgColor="bg-red-50" label="PILNE" description="Ważna, pilna wiadomość" icon={AlertTriangle} />
-                  <LabelCard checked={form.labelImportant ?? false} onChange={v => set("labelImportant", v)} color="text-orange-500" bgColor="bg-orange-50" label="WAŻNE" description="Istotna informacja dla mieszkańców" icon={Info} />
-                  <LabelCard checked={form.labelOurNews ?? false} onChange={v => set("labelOurNews", v)} color="text-blue-600" bgColor="bg-blue-50" label="NASZA WIADOMOŚĆ" description="Materiał własny redakcji" icon={Star} />
-                  <LabelCard checked={form.labelMustKnow ?? false} onChange={v => set("labelMustKnow", v)} color="text-purple-600" bgColor="bg-purple-50" label="MUSISZ WIEDZIEĆ" description="Każdy mieszkaniec powinien znać" icon={Zap} />
-                  <LabelCard checked={form.labelAuthorArticle ?? false} onChange={v => set("labelAuthorArticle", v)} color="text-teal-600" bgColor="bg-teal-50" label="ARTYKUŁ AUTORA" description="Artykuł konkretnego autora portalu" icon={PenTool} />
-                  <LabelCard checked={form.label18Plus ?? false} onChange={v => set("label18Plus", v)} color="text-rose-700" bgColor="bg-rose-50" label="18+" description="Treść tylko dla dorosłych – bramka wiekowa" icon={ShieldCheck} />
-                </CollapsibleSection>
-              </div>
-          </div>
-        )}
+              {/* Podstawowe Tab */}
+              {rightTab === "basic" && (
+                <div className="p-4 space-y-4">
+                  <div>
+                    <Label className="text-xs mb-1.5 block">Kategoria</Label>
+                    <Select value={form.category} onValueChange={v => set("category", v)}>
+                      <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        {CATEGORIES.map(c => (
+                          <SelectItem key={c.value} value={c.value}>
+                            <div className="flex items-center gap-2"><div className={`w-3 h-3 rounded-full ${c.color}`} />{c.label}</div>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div>
+                    <Label className="text-xs mb-1.5 block">Typ Artykułu (szablon)</Label>
+                    <Select value={form.articleType ?? "news"} onValueChange={v => set("articleType", v)}>
+                      <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        {ARTICLE_TYPES.map(t => (
+                          <SelectItem key={t.value} value={t.value}>
+                            <div className="flex items-center gap-2"><t.icon className="w-3.5 h-3.5" />{t.label}</div>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div>
+                    <Label className="text-xs mb-1.5 block">Autor</Label>
+                    <AuthorAutocomplete value={form.author} onChange={v => set("author", v)} />
+                  </div>
+
+                  <div>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <Label className="text-xs">Współautor</Label>
+                    </div>
+                    {showCoauthor ? (
+                      <div className="flex gap-1">
+                        <AuthorAutocomplete value={form.coauthor ?? ""} onChange={v => set("coauthor", v)} placeholder="Współautor (opcjonalnie)" />
+                        <button type="button" onClick={() => { setShowCoauthor(false); setShowCoauthor2(false); setShowCoauthor3(false); set("coauthor", ""); set("coauthor2", ""); set("coauthor3", ""); }}
+                          className="h-9 w-9 flex items-center justify-center rounded-md hover:bg-red-100 hover:text-red-600 text-muted-foreground transition-colors flex-shrink-0"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ) : (
+                      <button type="button" onClick={() => setShowCoauthor(true)}
+                        className="w-full h-9 border border-dashed border-border rounded-md text-xs text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors flex items-center justify-center gap-1.5"
+                      >
+                        <Plus className="w-3.5 h-3.5" /> Dodaj współautora
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Coauthor 2 & 3 — only visible when coauthor is shown */}
+                  {showCoauthor && (
+                    <>
+                      {/* Coauthor 2 */}
+                      <div>
+                        <div className="flex items-center justify-between mb-1.5">
+                          <Label className="text-xs text-muted-foreground">Współautor 2</Label>
+                        </div>
+                        {showCoauthor2 ? (
+                          <div className="flex gap-1">
+                            <AuthorAutocomplete value={form.coauthor2 ?? ""} onChange={v => set("coauthor2", v)} placeholder="Współautor 2 (opcjonalnie)" />
+                            <button type="button" onClick={() => { setShowCoauthor2(false); setShowCoauthor3(false); set("coauthor2", ""); set("coauthor3", ""); }}
+                              className="h-9 w-9 flex items-center justify-center rounded-md hover:bg-red-100 hover:text-red-600 text-muted-foreground transition-colors flex-shrink-0"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        ) : (
+                          <button type="button" onClick={() => setShowCoauthor2(true)}
+                            className="w-full h-9 border border-dashed border-border rounded-md text-xs text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors flex items-center justify-center gap-1.5"
+                          >
+                            <Plus className="w-3.5 h-3.5" /> Dodaj współautora 2
+                          </button>
+                        )}
+                      </div>
+
+                      {/* Coauthor 3 — only visible when coauthor2 is shown */}
+                      {showCoauthor2 && (
+                        <div>
+                          <div className="flex items-center justify-between mb-1.5">
+                            <Label className="text-xs text-muted-foreground">Współautor 3</Label>
+                          </div>
+                          {showCoauthor3 ? (
+                            <div className="flex gap-1">
+                              <AuthorAutocomplete value={form.coauthor3 ?? ""} onChange={v => set("coauthor3", v)} placeholder="Współautor 3 (opcjonalnie)" />
+                              <button type="button" onClick={() => { setShowCoauthor3(false); set("coauthor3", ""); }}
+                                className="h-9 w-9 flex items-center justify-center rounded-md hover:bg-red-100 hover:text-red-600 text-muted-foreground transition-colors flex-shrink-0"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          ) : (
+                            <button type="button" onClick={() => setShowCoauthor3(true)}
+                              className="w-full h-9 border border-dashed border-border rounded-md text-xs text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors flex items-center justify-center gap-1.5"
+                            >
+                              <Plus className="w-3.5 h-3.5" /> Dodaj współautora 3
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </>
+                  )}
+                  {/* end coauthor section */}
+
+                  {/* Corrector */}
+                  <div>
+                    <Label className="text-xs mb-1.5 block">Korektor</Label>
+                    <AuthorAutocomplete value={form.corrector ?? ""} onChange={v => set("corrector", v)} placeholder="Korektor (opcjonalnie)" />
+                  </div>
+
+                  {/* Publisher */}
+                  <div>
+                    <Label className="text-xs mb-1.5 block">Wydawca / Redaktor prowadzący</Label>
+                    <AuthorAutocomplete value={form.publisher ?? ""} onChange={v => set("publisher", v)} placeholder="Wydawca (opcjonalnie)" />
+                  </div>
+
+                  <div>
+                    <Label className="text-xs mb-1.5 block">Data i Godzina Publikacji</Label>
+                    <input
+                      type="datetime-local"
+                      value={new Date(form.publishedAt).toISOString().slice(0, 16)}
+                      onChange={e => set("publishedAt", new Date(e.target.value).getTime())}
+                      className="h-9 text-sm w-full rounded-md border border-input bg-background px-3 py-1 shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                    />
+                  </div>
+
+                  <div>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <Label className="text-xs">Tagi</Label>
+                    </div>
+                    <div className="flex gap-2 mb-2">
+                      <Input value={tagInput} onChange={e => setTagInput(e.target.value)} onKeyDown={e => e.key === "Enter" && (e.preventDefault(), addTag())} placeholder="Dodaj tag..." className="h-8 text-sm flex-1" />
+                      <Button size="sm" variant="outline" onClick={addTag} className="h-8 px-2"><Plus className="w-3.5 h-3.5" /></Button>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {form.tags?.map(tag => (
+                        <Badge key={tag} variant="secondary" className="text-xs gap-1 cursor-pointer" onClick={() => removeTag(tag)}>#{tag}<span className="text-muted-foreground hover:text-foreground">×</span></Badge>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <Label className="text-xs mb-1.5 block">Slug / URL artykułu</Label>
+                    <div className="flex items-center gap-1.5 p-2 bg-muted/30 rounded-md border border-border">
+                      <Globe className="w-3 h-3 text-muted-foreground flex-shrink-0" />
+                      <span className="text-xs text-muted-foreground flex-shrink-0">/artykul/</span>
+                      <span className="text-xs font-mono text-foreground truncate flex-1">{form.slug || (article?._id ? String(article._id) : "—")}</span>
+                      <button type="button" onClick={copySlugUrl} className="flex-shrink-0 p-0.5 rounded hover:bg-muted transition-colors">
+                        {slugCopied ? <Check className="w-3 h-3 text-green-500" /> : <Copy className="w-3 h-3 text-muted-foreground" />}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Etykiety Tab */}
+              {rightTab === "labels" && (
+                <div className="p-4 space-y-3">
+                  <CollapsibleSection title="Etykiety artykułu" defaultOpen={true}>
+                    <LabelCard checked={form.labelUrgent ?? false} onChange={v => set("labelUrgent", v)} color="text-red-600" bgColor="bg-red-50" label="PILNE" description="Ważna, pilna wiadomość" icon={AlertTriangle} />
+                    <LabelCard checked={form.labelImportant ?? false} onChange={v => set("labelImportant", v)} color="text-orange-500" bgColor="bg-orange-50" label="WAŻNE" description="Istotna informacja dla mieszkańców" icon={Info} />
+                    <LabelCard checked={form.labelOurNews ?? false} onChange={v => set("labelOurNews", v)} color="text-blue-600" bgColor="bg-blue-50" label="NASZA WIADOMOŚĆ" description="Materiał własny redakcji" icon={Star} />
+                    <LabelCard checked={form.labelMustKnow ?? false} onChange={v => set("labelMustKnow", v)} color="text-purple-600" bgColor="bg-purple-50" label="MUSISZ WIEDZIEĆ" description="Każdy mieszkaniec powinien znać" icon={Zap} />
+                    <LabelCard checked={form.labelAuthorArticle ?? false} onChange={v => set("labelAuthorArticle", v)} color="text-teal-600" bgColor="bg-teal-50" label="ARTYKUŁ AUTORA" description="Artykuł konkretnego autora portalu" icon={PenTool} />
+                    <LabelCard checked={form.label18Plus ?? false} onChange={v => set("label18Plus", v)} color="text-rose-700" bgColor="bg-rose-50" label="18+" description="Treść tylko dla dorosłych – bramka wiekowa" icon={ShieldCheck} />
+                  </CollapsibleSection>
+                </div>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Sidebar collapse toggle button */}
         <button

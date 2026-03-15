@@ -8,13 +8,11 @@ import SEO from "@/components/SEO";
 import Comments from "@/components/Comments";
 import NotFound from "@/pages/NotFound";
 import AuthorFooterCard from "@/components/AuthorFooterCard";
-import ArticlePoll from "@/components/article/ArticlePoll";
-import ArticleQuiz from "@/components/article/ArticleQuiz";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Calendar, Clock, User, ArrowLeft, Share2, Heart, MessageSquare,
   BookmarkPlus, Star, Tag, Zap, AlertTriangle, Info, PenTool,
-  Newspaper, Mic, BarChart2, FileText, Lightbulb, Users, Send, Brain,
+  Newspaper, Mic, BarChart2, FileText, Lightbulb, Users, Send,
   DollarSign, ExternalLink, BookOpen, ChevronDown, ChevronUp,
   RefreshCw, Link2, ShieldCheck, Flame, Home
 } from "lucide-react";
@@ -114,7 +112,6 @@ const articleTypeLabels: Record<string, { label: string; icon: any; color: strin
   dialog: { label: "Dialog", icon: Users, color: "bg-pink-100 text-pink-700 dark:bg-pink-900/30 dark:text-pink-300" },
   press_release: { label: "Komunikat prasowy", icon: Send, color: "bg-cyan-100 text-cyan-800 dark:bg-cyan-900/30 dark:text-cyan-300 border border-cyan-300 dark:border-cyan-700" },
   sponsored: { label: "Sponsorowany", icon: DollarSign, color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300" },
-  quiz: { label: "Quiz", icon: Brain, color: "bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300" },
 };
 
 function formatDate(ts: number) {
@@ -467,8 +464,6 @@ function renderElement(
   updatesOpen: boolean,
   setUpdatesOpen: (v: boolean) => void,
   hasSource: boolean,
-  hasAnySource: boolean,
-  extraSources: Array<{ name: string; url: string }>,
   hasPartner: boolean,
   hasFooter: boolean,
   graphicsLayout?: string,
@@ -485,9 +480,6 @@ function renderElement(
       ) : null;
 
     case "excerpt":
-      if (article.articleType === "quiz" && article.quiz) {
-        return null;
-      }
       return (
         <motion.p
           key="excerpt"
@@ -525,14 +517,13 @@ function renderElement(
           transition={{ duration: 0.4, delay: 0.3 }}
           className="flex flex-wrap items-center gap-6 mb-10 pb-10 border-b border-border"
         >
-          {[article.author, article.coauthor, (article as any).coauthor2, (article as any).coauthor3]
-            .filter(Boolean)
-            .map((name: string, index: number) => (
-              <div key={`${name}-${index}`} className="flex items-center gap-6">
-                {index > 0 && <span className="text-muted-foreground text-sm">i</span>}
-                <AuthorAvatar name={name} />
-              </div>
-            ))}
+          <AuthorAvatar name={article.author} />
+          {article.coauthor && (
+            <>
+              <span className="text-muted-foreground text-sm">i</span>
+              <AuthorAvatar name={article.coauthor} />
+            </>
+          )}
           {((article as any).corrector || (article as any).publisher) && (
             <div className="flex flex-wrap items-center gap-4 ml-auto text-xs text-muted-foreground">
               {(article as any).corrector && (
@@ -647,17 +638,8 @@ function renderElement(
         </motion.div>
       ) : null;
 
-    case "poll":
-      return article.poll ? (
-        <ArticlePoll
-          key="poll"
-          articleId={article._id}
-          poll={article.poll}
-        />
-      ) : null;
-
     case "source":
-      return hasAnySource ? (
+      return hasSource ? (
         <motion.div
           key="source"
           initial={{ opacity: 0, y: 20 }}
@@ -677,31 +659,12 @@ function renderElement(
                 {article.sourceUrl} <ExternalLink className="w-3 h-3 flex-shrink-0" />
               </a>
             )}
-            {extraSources.length > 0 && (
-              <div className="pt-2 space-y-2">
-                {extraSources.map((src, idx) => (
-                  <div key={`${src.url}-${idx}`} className="space-y-0.5">
-                    {src.name && <p className="font-semibold text-foreground">{src.name}</p>}
-                    {src.url && (
-                      <a
-                        href={src.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 text-sm text-primary hover:underline break-all"
-                      >
-                        {src.url} <ExternalLink className="w-3 h-3 flex-shrink-0" />
-                      </a>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
           </div>
         </motion.div>
       ) : null;
 
     case "expert_quote":
-      return article.expertQuote ? (
+      return article.category === "medyczna" && article.expertQuote ? (
         <motion.div
           key="expert_quote"
           initial={{ opacity: 0, y: 20 }}
@@ -810,7 +773,7 @@ function renderElement(
 // Default element order when no articleElements saved
 const DEFAULT_ELEMENT_ORDER = [
   "image", "author", "excerpt", "content", "expert_quote",
-  "updates", "poll", "patronage", "partner", "author_footer", "source", "bibliography", "tags", "comments"
+  "updates", "patronage", "partner", "author_footer", "source", "bibliography", "tags", "comments"
 ];
 
 export default function ArticlePage() {
@@ -854,20 +817,6 @@ export default function ArticlePage() {
 
   const articleTypeInfo = article.articleType ? articleTypeLabels[article.articleType] : null;
   const hasSource = !!(article.sourceName || article.sourceUrl);
-  const extraSources = (() => {
-    if (!article.sourceFromContact) return [];
-    try {
-      const parsed = JSON.parse(article.sourceFromContact);
-      if (!Array.isArray(parsed)) return [];
-      return parsed.filter(
-        (src): src is { name: string; url: string } =>
-          !!src && typeof src === "object" && typeof src.name === "string" && typeof src.url === "string",
-      );
-    } catch {
-      return [];
-    }
-  })();
-  const hasAnySource = hasSource || extraSources.length > 0;
   const hasPartner = !!(article.partnerName || article.partnerLogoUrl);
   const hasFooter = !!(article.bibliography || article.sources || article.footerInfo);
 
@@ -978,7 +927,7 @@ export default function ArticlePage() {
               <span className={`text-xs font-bold px-3 py-1 rounded-full text-white ${categoryColors[article.category]} uppercase tracking-wider`}>
                 {categoryLabels[article.category]}
               </span>
-              {articleTypeInfo && article.articleType !== "quiz" && (
+              {articleTypeInfo && (
                 <span className={`inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full ${articleTypeInfo.color}`}>
                   <articleTypeInfo.icon className="w-3 h-3" />
                   {articleTypeInfo.label}
@@ -1021,23 +970,18 @@ export default function ArticlePage() {
               )}
             </div>
 
-            {article.articleType !== "quiz" && (
-              <h1 className="text-4xl sm:text-5xl md:text-6xl font-black leading-tight mb-6 text-foreground">
-                {article.category === 'bydgoszczanie' && article.personName && (
-                  <span className="block text-rose-600 text-2xl sm:text-3xl mb-2 uppercase tracking-widest">{article.personName}</span>
-                )}
-                {article.title}
-              </h1>
-            )}
+            <h1 className="text-4xl sm:text-5xl md:text-6xl font-black leading-tight mb-6 text-foreground">
+              {article.category === 'bydgoszczanie' && article.personName && (
+                <span className="block text-rose-600 text-2xl sm:text-3xl mb-2 uppercase tracking-widest">{article.personName}</span>
+              )}
+              {article.title}
+            </h1>
           </motion.div>
 
           {/* === DYNAMIC ELEMENT RENDERING === */}
           {articleLayout === "hero" ? (
             <div className={`${articleContainerClass} ${articleLayout === "hero" ? "mt-0" : ""}`}>
               <CategoryLayoutWrapper category={article.category} categoryLayout={categoryLayout}>
-                {article.articleType === "quiz" && article.quiz && (
-                  <ArticleQuiz articleTitle={article.title} excerpt={article.excerpt} quiz={article.quiz} />
-                )}
                 {elementOrder.map((elementId) =>
                   renderElement(
                     elementId,
@@ -1047,8 +991,6 @@ export default function ArticlePage() {
                     updatesOpen,
                     setUpdatesOpen,
                     hasSource,
-                    hasAnySource,
-                    extraSources,
                     hasPartner,
                     hasFooter,
                     graphicsLayout,
@@ -1060,9 +1002,6 @@ export default function ArticlePage() {
             <div className="flex gap-8">
               <div className="flex-1 min-w-0">
                 <CategoryLayoutWrapper category={article.category} categoryLayout={categoryLayout}>
-                  {article.articleType === "quiz" && article.quiz && (
-                    <ArticleQuiz articleTitle={article.title} excerpt={article.excerpt} quiz={article.quiz} />
-                  )}
                   {elementOrder.map((elementId) =>
                     renderElement(
                       elementId,
@@ -1072,8 +1011,6 @@ export default function ArticlePage() {
                       updatesOpen,
                       setUpdatesOpen,
                       hasSource,
-                      hasAnySource,
-                      extraSources,
                       hasPartner,
                       hasFooter,
                       graphicsLayout,
@@ -1104,9 +1041,6 @@ export default function ArticlePage() {
             </div>
           ) : (
             <CategoryLayoutWrapper category={article.category} categoryLayout={categoryLayout}>
-              {article.articleType === "quiz" && article.quiz && (
-                <ArticleQuiz articleTitle={article.title} excerpt={article.excerpt} quiz={article.quiz} />
-              )}
               {elementOrder.map((elementId) =>
                 renderElement(
                   elementId,
@@ -1116,8 +1050,6 @@ export default function ArticlePage() {
                   updatesOpen,
                   setUpdatesOpen,
                   hasSource,
-                  hasAnySource,
-                  extraSources,
                   hasPartner,
                   hasFooter,
                   graphicsLayout,

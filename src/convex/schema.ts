@@ -35,91 +35,6 @@ export const categoryValidator = v.union(
   v.literal(CATEGORIES.MEDYCZNA),
 );
 
-export const pollTypeValidator = v.union(
-  v.literal("single"),
-  v.literal("multiple"),
-  v.literal("yes_no"),
-  v.literal("scale"),
-);
-export type PollType = Infer<typeof pollTypeValidator>;
-
-export const pollStatusValidator = v.union(
-  v.literal("active"),
-  v.literal("ended"),
-  v.literal("hidden"),
-);
-export type PollStatus = Infer<typeof pollStatusValidator>;
-
-export const pollResultsVisibilityValidator = v.union(
-  v.literal("after_vote"),
-  v.literal("always"),
-);
-export type PollResultsVisibility = Infer<typeof pollResultsVisibilityValidator>;
-
-export const pollOptionValidator = v.object({
-  id: v.string(),
-  text: v.string(),
-  votes: v.number(),
-});
-export type PollOption = Infer<typeof pollOptionValidator>;
-
-export const articlePollValidator = v.object({
-  id: v.string(),
-  title: v.string(),
-  question: v.string(),
-  description: v.optional(v.string()),
-  type: pollTypeValidator,
-  options: v.array(pollOptionValidator),
-  status: pollStatusValidator,
-  isVisible: v.boolean(),
-  isEnabled: v.boolean(),
-  startsAt: v.optional(v.number()),
-  endsAt: v.optional(v.number()),
-  showResults: pollResultsVisibilityValidator,
-  limitVoting: v.boolean(),
-  minChoices: v.optional(v.number()),
-  maxChoices: v.optional(v.number()),
-  scaleMin: v.optional(v.number()),
-  scaleMax: v.optional(v.number()),
-  totalVotes: v.number(),
-  ratingSum: v.optional(v.number()),
-  ratingCount: v.optional(v.number()),
-});
-export type ArticlePoll = Infer<typeof articlePollValidator>;
-
-export const quizTypeValidator = v.union(
-  v.literal("knowledge"),
-  v.literal("personality"),
-  v.literal("image"),
-  v.literal("quick_pick"),
-  v.literal("true_false"),
-);
-export type QuizType = Infer<typeof quizTypeValidator>;
-
-export const quizAnswerValidator = v.object({
-  id: v.string(),
-  answerText: v.string(),
-  isCorrect: v.optional(v.boolean()),
-  resultTag: v.optional(v.string()),
-});
-export type QuizAnswer = Infer<typeof quizAnswerValidator>;
-
-export const quizQuestionValidator = v.object({
-  id: v.string(),
-  questionText: v.string(),
-  questionImage: v.optional(v.string()),
-  answers: v.array(quizAnswerValidator),
-});
-export type QuizQuestion = Infer<typeof quizQuestionValidator>;
-
-export const articleQuizValidator = v.object({
-  quizTitle: v.string(),
-  quizDescription: v.string(),
-  quizType: quizTypeValidator,
-  questions: v.array(quizQuestionValidator),
-});
-export type ArticleQuiz = Infer<typeof articleQuizValidator>;
-
 const schema = defineSchema(
   {
     ...authTables,
@@ -189,7 +104,6 @@ const schema = defineSchema(
         v.literal("press_release"),
         v.literal("opinion"),
         v.literal("sponsored"),
-        v.literal("quiz"),
       )),
       articleTemplate: v.optional(v.string()),
       status: v.optional(v.union(
@@ -226,8 +140,6 @@ const schema = defineSchema(
         enabled: v.boolean(),
         locked: v.boolean(),
       }))),
-      poll: v.optional(articlePollValidator),
-      quiz: v.optional(articleQuizValidator),
       coauthor2: v.optional(v.string()),
       coauthor3: v.optional(v.string()),
       corrector: v.optional(v.string()),
@@ -255,17 +167,6 @@ const schema = defineSchema(
       author: v.string(),
       publishedAt: v.number(),
     }).index("by_article", ["articleId"]),
-
-    article_poll_votes: defineTable({
-      articleId: v.id("articles"),
-      pollId: v.string(),
-      voterKey: v.string(),
-      selections: v.optional(v.array(v.string())),
-      rating: v.optional(v.number()),
-      createdAt: v.number(),
-    })
-      .index("by_article_poll", ["articleId", "pollId"])
-      .index("by_article_poll_voter", ["articleId", "pollId", "voterKey"]),
 
     events: defineTable({
       title: v.string(),

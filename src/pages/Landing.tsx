@@ -5,6 +5,7 @@ import StoriesSection from "@/components/StoriesSection";
 import HeroSection from "@/components/landing/HeroSection";
 import AktualnosciSection from "@/components/landing/AktualnosciSection";
 import EventsSection from "@/components/landing/EventsSection";
+import MapSection from "@/components/landing/MapSection";
 import StatsBanner from "@/components/landing/StatsBanner";
 import SidebarWidgets from "@/components/landing/SidebarWidgets";
 import BydgoszczanieSlider from "@/components/landing/BydgoszczanieSlider";

@@ -175,28 +175,9 @@ export function InstrumentationProvider({
   const [error, setError] = useState<GenericError | null>(null);
 
   useEffect(() => {
-    const isIgnorableBrowserError = (event: ErrorEvent) => {
-      const target = event.target as EventTarget | null;
-      const isResourceError =
-        target instanceof HTMLScriptElement ||
-        target instanceof HTMLImageElement ||
-        target instanceof HTMLLinkElement;
-
-      const isOpaqueScriptError =
-        event.message === "Script error." &&
-        !event.error &&
-        !event.filename &&
-        event.lineno === 0 &&
-        event.colno === 0;
-
-      return isResourceError || isOpaqueScriptError;
-    };
-
     const handleError = async (event: ErrorEvent) => {
       try {
-        if (isIgnorableBrowserError(event)) {
-          return;
-        }
+        console.log(event);
         event.preventDefault();
         setError({
           error: event.message,
@@ -222,29 +203,18 @@ export function InstrumentationProvider({
 
     const handleRejection = async (event: PromiseRejectionEvent) => {
       try {
-        if (!event.reason) {
-          return;
-        }
-
-        const reasonMessage =
-          typeof event.reason === "string" ? event.reason : event.reason.message;
-        const reasonStack =
-          typeof event.reason === "string" ? "" : event.reason.stack;
-
-        if (!reasonMessage) {
-          return;
-        }
+        console.error(event);
 
         if (import.meta.env.VITE_VLY_APP_ID) {
           await reportErrorToVly({
-            error: reasonMessage,
-            stackTrace: reasonStack,
+            error: event.reason.message,
+            stackTrace: event.reason.stack,
           });
         }
 
         setError({
-          error: reasonMessage,
-          stack: reasonStack,
+          error: event.reason.message,
+          stack: event.reason.stack,
         });
       } catch (error) {
         console.error("Error in handleRejection:", error);
