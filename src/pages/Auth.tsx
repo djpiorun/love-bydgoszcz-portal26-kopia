@@ -29,6 +29,7 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const redirectTarget = searchParams.get("redirect") || redirectAfterAuth || "/";
+  const isSubmittingRef = useRef(false);
 
   useEffect(() => {
     if (!authLoading && isAuthenticated) {
@@ -58,11 +59,21 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
 
   const handleOtpSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
+    // Prevent double submission (React StrictMode issue)
+    if (isSubmittingRef.current) {
+      console.log("Already submitting, skipping duplicate call");
+      return;
+    }
+
+    isSubmittingRef.current = true;
     setIsLoading(true);
     setError(null);
+
     try {
       const email = typeof step === "string" ? "" : step.email;
       console.log("Attempting sign in with email:", email, "code:", otp);
+
       const result = await signIn("email-otp", { email, code: otp });
       console.log("Sign in result:", result);
 
@@ -75,14 +86,16 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
         throw new Error("Nieprawidłowy kod weryfikacyjny.");
       }
 
-      // Successful login - the useEffect will handle redirect
-      console.log("Sign in successful, waiting for redirect...");
-      setIsLoading(false);
+      // Successful login - wait a bit for auth state to update, then redirect
+      console.log("Sign in successful!");
+      await new Promise(resolve => setTimeout(resolve, 500));
+      navigate(redirectTarget, { replace: true });
     } catch (error) {
       console.error("OTP verification error:", error);
       setError("Podany kod weryfikacyjny jest nieprawidłowy.");
       setIsLoading(false);
       setOtp("");
+      isSubmittingRef.current = false;
     }
   };
 
