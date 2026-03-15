@@ -768,6 +768,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const getFileUrl = useMutation(api.articles.getFileUrl);
 
   const updates = useQuery(api.articles.getUpdates, article?._id ? { articleId: article._id } : "skip");
+  const currentUser = useQuery(api.users.currentUser);
 
   const [form, setForm] = useState<ArticleType>({
     title: article?.title ?? "",
