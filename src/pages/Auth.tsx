@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 
 import { useAuthActions } from "@convex-dev/auth/react";
 import { ArrowRight, Loader2, Mail } from "lucide-react";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useState, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { useConvexAuth } from "convex/react";
 
@@ -62,18 +62,26 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
     setError(null);
     try {
       const email = typeof step === "string" ? "" : step.email;
+      console.log("Attempting sign in with email:", email, "code:", otp);
       const result = await signIn("email-otp", { email, code: otp });
-      if (!result.signingIn) {
-        throw new Error("Nie udało się potwierdzić logowania.");
+      console.log("Sign in result:", result);
+
+      if (!result) {
+        throw new Error("Nie otrzymano odpowiedzi z serwera.");
       }
+
+      if (result.signingIn === false) {
+        console.error("Sign in failed - signingIn is false");
+        throw new Error("Nieprawidłowy kod weryfikacyjny.");
+      }
+
       // Successful login - the useEffect will handle redirect
+      console.log("Sign in successful, waiting for redirect...");
       setIsLoading(false);
     } catch (error) {
       console.error("OTP verification error:", error);
-
-      setError("The verification code you entered is incorrect.");
+      setError("Podany kod weryfikacyjny jest nieprawidłowy.");
       setIsLoading(false);
-
       setOtp("");
     }
   };
