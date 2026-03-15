@@ -1213,7 +1213,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
           )}
           <Select value={form.status ?? "draft"} onValueChange={v => set("status", v)}>
             <SelectTrigger className="w-36 h-9 text-sm"><SelectValue /></SelectTrigger>
-            <SelectContent>
+            <SelectContent portal={false}>
               {STATUS_OPTIONS.map(s => (
                 <SelectItem key={s.value} value={s.value}>
                   <span className="flex items-center gap-2"><s.icon className="w-3.5 h-3.5" />{s.label}</span>
@@ -1573,7 +1573,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                               <Label className="text-xs mb-1.5 block">Kategoria</Label>
                               <Select value={form.category} onValueChange={v => set("category", v)}>
                                 <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
-                                <SelectContent>
+                                <SelectContent portal={false}>
                                   {CATEGORIES.map(c => (
                                     <SelectItem key={c.value} value={c.value}>
                                       <div className="flex items-center gap-2"><div className={`w-3 h-3 rounded-full ${c.color}`} />{c.label}</div>
@@ -1586,7 +1586,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                               <Label className="text-xs mb-1.5 block">Typ artykułu</Label>
                               <Select value={form.articleType ?? "news"} onValueChange={v => set("articleType", v)}>
                                 <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
-                                <SelectContent>
+                                <SelectContent portal={false}>
                                   {ARTICLE_TYPES.map(t => (
                                     <SelectItem key={t.value} value={t.value}>
                                       <div className="flex items-center gap-2"><t.icon className="w-3.5 h-3.5" />{t.label}</div>
@@ -1825,7 +1825,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                                         <SelectTrigger className="h-9 text-sm">
                                           <SelectValue />
                                         </SelectTrigger>
-                                        <SelectContent>
+                                        <SelectContent portal={false}>
                                           {QUIZ_TYPE_OPTIONS.map((option) => (
                                             <SelectItem key={option.value} value={option.value}>
                                               <div className="flex flex-col">
@@ -2192,7 +2192,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                                       <SelectTrigger className="h-9 text-sm">
                                         <SelectValue />
                                       </SelectTrigger>
-                                      <SelectContent>
+                                      <SelectContent portal={false}>
                                         {POLL_TYPE_OPTIONS.map((option) => (
                                           <SelectItem key={option.value} value={option.value}>
                                             <div className="flex flex-col">
@@ -2377,7 +2377,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                                         <SelectTrigger className="h-9 text-sm">
                                           <SelectValue />
                                         </SelectTrigger>
-                                        <SelectContent>
+                                        <SelectContent portal={false}>
                                           <SelectItem value="active">Aktywna</SelectItem>
                                           <SelectItem value="ended">Zakończona</SelectItem>
                                           <SelectItem value="hidden">Ukryta</SelectItem>
@@ -2419,7 +2419,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                                         <SelectTrigger className="h-9 text-sm">
                                           <SelectValue />
                                         </SelectTrigger>
-                                        <SelectContent>
+                                        <SelectContent portal={false}>
                                           <SelectItem value="after_vote">Po oddaniu głosu</SelectItem>
                                           <SelectItem value="always">Od razu</SelectItem>
                                         </SelectContent>
