@@ -4,10 +4,8 @@ import {
   Users, MessageSquare, LogOut, Menu, X, Megaphone, BookOpen, Zap, 
   ChevronLeft, ChevronRight, Newspaper, Heart
 } from "lucide-react";
-import { useQuery } from "convex/react";
-import { useAuthActions } from "@convex-dev/auth/react";
-import { api } from "@/convex/_generated/api";
 import { useState } from "react";
+import { useAuth } from "@/hooks/use-auth";
 
 interface NavGroup {
   label: string;
@@ -16,10 +14,14 @@ interface NavGroup {
 
 export default function AdminLayout() {
   const location = useLocation();
-  const currentUser = useQuery(api.users.currentUser);
-  const { signOut } = useAuthActions();
+  const { user: currentUser, isLoading, signOut } = useAuth();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
+
+  const handleSignOut = async () => {
+    await signOut();
+    window.location.href = "/";
+  };
 
   const navGroups: NavGroup[] = [
     {
@@ -59,22 +61,40 @@ export default function AdminLayout() {
     }
   ];
 
-  if (currentUser === undefined) {
+  if (isLoading) {
     return <div className="min-h-screen flex items-center justify-center bg-slate-50"><div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div></div>;
   }
 
-  if (currentUser === null) {
-    return <Navigate to="/" replace />;
+  if (!currentUser) {
+    return <Navigate to={`/logowanie?redirect=${encodeURIComponent(location.pathname + location.search)}`} replace />;
   }
 
   if (currentUser.role !== "admin" && currentUser.role !== "member") {
-    return <Navigate to="/" replace />;
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
+        <div className="max-w-md w-full rounded-3xl border border-slate-200 bg-white p-8 shadow-sm text-center">
+          <p className="text-xs font-black uppercase tracking-[0.24em] text-slate-400 mb-3">Brak dostępu</p>
+          <h1 className="text-2xl font-black text-slate-900 mb-3">To konto nie ma uprawnień do panelu</h1>
+          <p className="text-sm text-slate-600 mb-6">
+            Zalogowano poprawnie, ale konto ma rolę `{currentUser.role ?? "user"}`. Przydziel rolę `admin` albo `member` w panelu użytkowników lub przez bootstrap pierwszego administratora.
+          </p>
+          <div className="flex flex-col gap-2">
+            <Link to="/" className="inline-flex items-center justify-center rounded-xl bg-slate-900 px-4 py-3 text-sm font-bold text-white hover:bg-slate-700 transition-colors">
+              Wróć na stronę główną
+            </Link>
+            <button
+              onClick={handleSignOut}
+              className="inline-flex items-center justify-center rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50 transition-colors"
+            >
+              Wyloguj i zmień konto
+            </button>
+          </div>
+        </div>
+      </div>
+    );
   }
 
-  const handleSignOut = async () => {
-    await signOut();
-    window.location.href = "/";
-  };
+  const authedUser = currentUser;
 
   const sidebarWidth = isCollapsed ? "w-16" : "w-60";
   const mainMargin = isCollapsed ? "lg:ml-16" : "lg:ml-60";
@@ -131,26 +151,26 @@ export default function AdminLayout() {
         {!isCollapsed ? (
           <div className="px-3 py-3 border-b border-slate-800">
             <div className="flex items-center gap-2.5">
-              {currentUser.image ? (
-                <img src={currentUser.image} alt={currentUser.name || "Admin"} className="w-8 h-8 rounded-full object-cover border-2 border-slate-700 flex-shrink-0" />
+              {authedUser.image ? (
+                <img src={authedUser.image} alt={authedUser.name || "Admin"} className="w-8 h-8 rounded-full object-cover border-2 border-slate-700 flex-shrink-0" />
               ) : (
                 <div className="w-8 h-8 rounded-full bg-primary/20 border-2 border-slate-700 flex items-center justify-center text-primary font-bold text-xs flex-shrink-0">
-                  {(currentUser.name || currentUser.email || "A").charAt(0).toUpperCase()}
+                  {(authedUser.name || authedUser.email || "A").charAt(0).toUpperCase()}
                 </div>
               )}
               <div className="min-w-0">
-                <p className="text-white text-xs font-semibold truncate">{currentUser.name || "Administrator"}</p>
-                <p className="text-slate-400 text-[10px] truncate">{currentUser.email || ""}</p>
+                <p className="text-white text-xs font-semibold truncate">{authedUser.name || "Administrator"}</p>
+                <p className="text-slate-400 text-[10px] truncate">{authedUser.email || ""}</p>
               </div>
             </div>
           </div>
         ) : (
           <div className="flex justify-center py-2 border-b border-slate-800">
-            {currentUser.image ? (
-              <img src={currentUser.image} alt="" className="w-7 h-7 rounded-full object-cover border-2 border-slate-700" />
+            {authedUser.image ? (
+              <img src={authedUser.image} alt="" className="w-7 h-7 rounded-full object-cover border-2 border-slate-700" />
             ) : (
               <div className="w-7 h-7 rounded-full bg-primary/20 border-2 border-slate-700 flex items-center justify-center text-primary font-bold text-xs">
-                {(currentUser.name || currentUser.email || "A").charAt(0).toUpperCase()}
+                {(authedUser.name || authedUser.email || "A").charAt(0).toUpperCase()}
               </div>
             )}
           </div>

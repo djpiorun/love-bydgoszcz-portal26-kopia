@@ -17,6 +17,15 @@ export const getCurrentUser = async (ctx: QueryCtx) => {
   return await ctx.db.get(userId);
 };
 
+function slugify(value: string) {
+  return value
+    .toLowerCase()
+    .trim()
+    .replace(/[ąćęłńóśźż]/g, (char) => ({ ą: "a", ć: "c", ę: "e", ł: "l", ń: "n", ó: "o", ś: "s", ź: "z", ż: "z" }[char] ?? char))
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
 export const getAll = query({
   args: {},
   handler: async (ctx) => {
@@ -106,6 +115,55 @@ export const getAuthors = query({
     const users = await ctx.db.query("users").take(200);
     return users.filter(u => u.name);
   }
+});
+
+export const ensureCurrentUserProfile = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Unauthorized");
+
+    const user = await ctx.db.get(userId);
+    if (!user) throw new Error("User not found");
+
+    const updates: Record<string, string | boolean> = {};
+    const email = user.email?.trim().toLowerCase();
+    const emailLocalPart = email?.split("@")[0]?.replace(/[._-]+/g, " ")?.trim();
+    const generatedName = emailLocalPart
+      ? emailLocalPart.replace(/\b\w/g, (char) => char.toUpperCase())
+      : undefined;
+
+    if (!user.name && generatedName) {
+      updates.name = generatedName;
+    }
+
+    const slugSource = user.slug ? undefined : user.name || generatedName || emailLocalPart;
+    if (!user.slug && slugSource) {
+      updates.slug = slugify(slugSource);
+    }
+
+    if (!user.isAnonymous) {
+      const users = await ctx.db.query("users").take(200);
+      const hasAdmin = users.some((existingUser) => existingUser.role === "admin");
+      const adminEmails = (process.env.ADMIN_EMAILS ?? "")
+        .split(",")
+        .map((value) => value.trim().toLowerCase())
+        .filter(Boolean);
+
+      const shouldBecomeAdmin = !!email && (adminEmails.includes(email) || !hasAdmin);
+      if (shouldBecomeAdmin && user.role !== "admin") {
+        updates.role = "admin";
+      } else if (user.role === undefined) {
+        updates.role = "user";
+      }
+    }
+
+    if (Object.keys(updates).length > 0) {
+      await ctx.db.patch(userId, updates);
+    }
+
+    return await ctx.db.get(userId);
+  },
 });
 
 export const remove = mutation({
