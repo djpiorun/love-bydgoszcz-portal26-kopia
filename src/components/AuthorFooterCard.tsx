@@ -74,24 +74,24 @@ function SingleAuthorSlot({ authorName, label }: { authorName: string; label?: s
 
   return (
     <div
-      className="relative flex items-end flex-1 min-w-[200px] rounded-2xl overflow-visible"
+      className="relative flex items-end w-full min-w-0 rounded-2xl overflow-visible"
       style={{
-        minHeight: "96px",
+        minHeight: "108px",
       }}
     >
-      {/* Dark card background */}
+      {/* Author card background */}
       <div
         className="absolute inset-0 rounded-2xl"
         style={{
-          background: "linear-gradient(135deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%)",
-          boxShadow: "0 8px 32px rgba(0,0,0,0.35)",
+          background: "linear-gradient(90deg, #7c3aed 0%, #db2777 100%)",
+          boxShadow: "0 8px 26px rgba(124,58,237,0.35)",
         }}
       />
       {/* Subtle accent glow */}
       <div
         className="absolute inset-0 rounded-2xl pointer-events-none"
         style={{
-          background: "linear-gradient(135deg, rgba(124,58,237,0.18) 0%, transparent 60%)",
+          background: "linear-gradient(135deg, rgba(255,255,255,0.12) 0%, transparent 60%)",
         }}
       />
 
@@ -102,7 +102,7 @@ function SingleAuthorSlot({ authorName, label }: { authorName: string; label?: s
         style={{ width: "100px", marginBottom: "-2px", marginLeft: "12px" }}
       >
         <div
-          className="rounded-xl overflow-hidden ring-2 ring-purple-500/40 group-hover:ring-purple-400 transition-all duration-300"
+          className="rounded-xl overflow-hidden ring-2 ring-white/40 group-hover:ring-white/70 transition-all duration-300"
           style={{
             width: "96px",
             height: "128px",
@@ -126,17 +126,19 @@ function SingleAuthorSlot({ authorName, label }: { authorName: string; label?: s
       </Link>
 
       {/* Name, label, subtitle */}
-      <div className="relative z-10 flex flex-col justify-center gap-0.5 min-w-0 px-4 pb-4 flex-1">
+      <div className="relative z-10 flex flex-col justify-center gap-1 min-w-0 px-4 pb-4 pt-2 flex-1">
         {label && (
-          <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-purple-300/80">{label}</p>
+          <span className="inline-flex w-fit px-2 py-1 rounded-md text-[9px] font-bold uppercase tracking-[0.12em] bg-black/20 text-white/90 border border-white/20">
+            {label}
+          </span>
         )}
         <Link to={`/autor/${authorSlug}`} className="group">
-          <p className="font-black text-base leading-tight text-white group-hover:text-purple-200 transition-colors">
+          <p className="font-black text-[15px] leading-tight text-white group-hover:text-white/90 transition-colors break-words whitespace-normal">
             {displayName}
           </p>
         </Link>
         {author?.subtitle && (
-          <p className="text-[11px] font-medium text-white/50 truncate">{author.subtitle}</p>
+          <p className="text-[11px] font-medium text-white/75 break-words whitespace-normal">{author.subtitle}</p>
         )}
       </div>
     </div>
@@ -160,12 +162,12 @@ function GraphicFooter({
 
   const labels =
     authors.length === 1
-      ? ["Autor artykułu"]
+      ? ["Autor Artykułu"]
       : authors.length === 2
-      ? ["Autor", "Współautor"]
+      ? ["Autor Artykułu", "Współautor Artykułu"]
       : authors.length === 3
-      ? ["Autor", "Współautor", "Współautor"]
-      : ["Autor", "Współautor", "Współautor", "Współautor"];
+      ? ["Autor Artykułu", "Współautor Artykułu", "Współautor Artykułu"]
+      : ["Autor Artykułu", "Współautor Artykułu", "Współautor Artykułu", "Współautor Artykułu"];
 
   return (
     <motion.div
@@ -177,14 +179,14 @@ function GraphicFooter({
       {/* Centered label above */}
       <div className="flex justify-center mb-3">
         <p className="text-[10px] font-black uppercase tracking-[0.22em] text-muted-foreground">
-          {isMulti ? "Autorzy artykułu" : "Autor artykułu"}
+          {isMulti ? "Autorzy Artykułu" : "Autor Artykułu"}
         </p>
       </div>
 
-      {/* Author cards — each in its own purple-pink frame, side by side */}
-      <div className="flex flex-wrap gap-3 justify-start">
+      {/* Responsive cards for multiple authors */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {authors.map((name, i) => (
-          <SingleAuthorSlot key={name} authorName={name} label={isMulti ? labels[i] : undefined} />
+          <SingleAuthorSlot key={`${name}-${i}`} authorName={name} label={labels[i]} />
         ))}
       </div>
     </motion.div>
@@ -216,7 +218,7 @@ function ClassicFooter({
       <div className="absolute inset-0 pointer-events-none" style={{ background: "linear-gradient(135deg, hsl(var(--primary)/0.08) 0%, transparent 60%)" }} />
       <div className="relative z-10 px-5 pt-4 pb-1">
         <p className="text-[9px] font-black uppercase tracking-[0.2em] text-muted-foreground">
-          {authors.length > 1 ? "Autorzy artykułu" : "Autor artykułu"}
+          {authors.length > 1 ? "Autorzy Artykułu" : "Autor Artykułu"}
         </p>
       </div>
       <div className="relative z-10 px-5 pb-5 flex flex-wrap sm:flex-nowrap gap-4">
