@@ -18,7 +18,7 @@ import {
   Heading1, Heading2, Heading3, Table, Video, MapPin,
   Columns, AlignJustify, Maximize2, BookMarked, Newspaper as NewsIcon,
   GripVertical, ImageIcon, AlignVerticalJustifyStart, AlignVerticalJustifyEnd, LayoutGrid, Layers,
-  Monitor, Smartphone, Tablet, PanelLeft, PanelRight, PanelTop,
+  Monitor, Smartphone, Tablet, PanelLeft, PanelRight, PanelTop, Brain,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,6 +31,7 @@ import { Separator } from "@/components/ui/separator";
 import { motion, AnimatePresence } from "framer-motion";
 import AuthorFooterCard from "@/components/AuthorFooterCard";
 import ArticlePoll, { type ArticlePollData } from "@/components/article/ArticlePoll";
+import ArticleQuiz, { type ArticleQuizData } from "@/components/article/ArticleQuiz";
 
 // Tiptap
 import { useEditor, EditorContent } from "@tiptap/react";
@@ -60,6 +61,7 @@ const ARTICLE_TYPES = [
   { value: "dialog", label: "Dialog", icon: Users },
   { value: "press_release", label: "Komunikat", icon: Send },
   { value: "sponsored", label: "Sponsorowany", icon: DollarSign },
+  { value: "quiz", label: "Quiz", icon: Brain },
 ];
 
 const LAYOUTS = [
@@ -191,6 +193,59 @@ function createDefaultPoll(): ArticlePollData {
     totalVotes: 0,
     ratingSum: 0,
     ratingCount: 0,
+  };
+}
+
+const QUIZ_TYPE_OPTIONS = [
+  { value: "knowledge", label: "Quiz wiedzy", desc: "4 odpowiedzi, 1 poprawna" },
+  { value: "personality", label: "Quiz osobowości", desc: "Wynik typu użytkownika" },
+  { value: "image", label: "Quiz obrazkowy", desc: "Pytania ze zdjęciem" },
+  { value: "quick_pick", label: "Quiz szybkiego wyboru", desc: "Lekki quiz rozrywkowy" },
+  { value: "true_false", label: "Quiz true / false", desc: "Prawda albo fałsz" },
+] as const;
+
+function createQuizAnswer(text = "", extra?: Partial<ArticleQuizData["questions"][number]["answers"][number]>) {
+  return {
+    id: `answer-${Math.random().toString(36).slice(2, 9)}`,
+    answerText: text,
+    isCorrect: false,
+    resultTag: "",
+    ...extra,
+  };
+}
+
+function createQuizQuestion(quizType: ArticleQuizData["quizType"] = "knowledge"): ArticleQuizData["questions"][number] {
+  if (quizType === "true_false") {
+    return {
+      id: `question-${Math.random().toString(36).slice(2, 9)}`,
+      questionText: "",
+      questionImage: "",
+      answers: [
+        createQuizAnswer("Prawda", { isCorrect: true }),
+        createQuizAnswer("Fałsz", { isCorrect: false }),
+      ],
+    };
+  }
+
+  return {
+    id: `question-${Math.random().toString(36).slice(2, 9)}`,
+    questionText: "",
+    questionImage: "",
+    answers: [
+      createQuizAnswer("Odpowiedź A"),
+      createQuizAnswer("Odpowiedź B"),
+      createQuizAnswer("Odpowiedź C"),
+      createQuizAnswer("Odpowiedź D"),
+    ],
+  };
+}
+
+function createDefaultQuiz(): ArticleQuizData {
+  return {
+    quizTitle: "Nowy quiz",
+    quizDescription: "Krótki opis quizu dla czytelnika.",
+    quizType: "knowledge",
+    questions: [createQuizQuestion("knowledge")],
   };
 }
 
@@ -636,6 +691,7 @@ type ArticleType = {
   authorFooterStyle?: "graphic" | "business" | "classic" | "none";
   articleElements?: ArticleElement[];
   poll?: ArticlePollData;
+  quiz?: ArticleQuizData;
 };
 
 interface ArticleEditorProps {
@@ -863,6 +919,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     authorFooterStyle: article?.authorFooterStyle ?? "graphic",
     articleElements: article?.articleElements ?? DEFAULT_ARTICLE_ELEMENTS,
     poll: article?.poll,
+    quiz: article?.quiz,
   });
 
   const [tagInput, setTagInput] = useState("");
@@ -895,6 +952,8 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     }
   };
   const currentPoll = form.poll;
+  const currentQuiz = form.quiz;
+  const isQuizArticle = form.articleType === "quiz";
   const syncPollElement = (enabled: boolean) => {
     set("articleElements", (form.articleElements ?? DEFAULT_ARTICLE_ELEMENTS).map((element) =>
       element.id === "poll" ? { ...element, enabled } : element,
@@ -915,6 +974,15 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const removePollModule = () => {
     set("poll", undefined);
     syncPollElement(false);
+  };
+  const updateQuiz = (updater: (quiz: ArticleQuizData) => ArticleQuizData) => {
+    const next = updater(form.quiz ?? createDefaultQuiz());
+    set("quiz", next);
+  };
+  const addQuizModule = () => {
+    set("quiz", form.quiz ?? createDefaultQuiz());
+    setBottomTab("additional");
+    setBottomOpen(true);
   };
 
   // Auto-generate slug from title
@@ -940,6 +1008,12 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
       syncPollElement(false);
     }
   }, [form.poll?.id, form.poll?.isVisible]);
+
+  useEffect(() => {
+    if (form.articleType === "quiz" && !form.quiz) {
+      set("quiz", createDefaultQuiz());
+    }
+  }, [form.articleType, form.quiz]);
 
   const editor = useEditor({
     extensions: [
@@ -1031,6 +1105,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
         authorFooterStyle: form.authorFooterStyle || undefined,
         articleElements: form.articleElements?.length ? form.articleElements : undefined,
         poll: form.poll && form.poll.question.trim() ? form.poll : undefined,
+        quiz: form.articleType === "quiz" && form.quiz && form.quiz.questions.length > 0 ? form.quiz : undefined,
       };
       if (article?._id) {
         await updateArticle({ id: article._id, ...payload });
@@ -1691,6 +1766,347 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                     {/* Dodatkowe */}
                     {bottomTab === "additional" && (
                       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.2fr_0.8fr_0.8fr]">
+                        {isQuizArticle && (
+                          <CollapsibleSection
+                            title="QUIZ"
+                            defaultOpen={true}
+                            badge={currentQuiz ? `${currentQuiz.questions.length} PYTAŃ` : undefined}
+                          >
+                            <div className="space-y-3">
+                              {!currentQuiz ? (
+                                <div className="rounded-2xl border border-dashed border-border bg-muted/20 p-4">
+                                  <p className="text-sm font-semibold text-foreground">Utwórz moduł quizu</p>
+                                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                                    Artykuł typu QUIZ może zawierać pytania wiedzy, quizy osobowościowe, obrazkowe i szybkie wybory.
+                                  </p>
+                                  <Button size="sm" onClick={addQuizModule} className="mt-3 h-9 gap-2">
+                                    <Plus className="h-4 w-4" />
+                                    Dodaj quiz
+                                  </Button>
+                                </div>
+                              ) : (
+                                <>
+                                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                                    <div>
+                                      <Label className="mb-1.5 block text-xs">Tytuł quizu</Label>
+                                      <Input
+                                        value={currentQuiz.quizTitle}
+                                        onChange={(e) => updateQuiz((quiz) => ({ ...quiz, quizTitle: e.target.value }))}
+                                        placeholder="Np. Czy rozpoznasz te miejsca w Polsce?"
+                                        className="h-9 text-sm"
+                                      />
+                                    </div>
+                                    <div>
+                                      <Label className="mb-1.5 block text-xs">Typ quizu</Label>
+                                      <Select
+                                        value={currentQuiz.quizType}
+                                        onValueChange={(value) =>
+                                          updateQuiz((quiz) => ({
+                                            ...quiz,
+                                            quizType: value as ArticleQuizData["quizType"],
+                                            questions: quiz.questions.length
+                                              ? quiz.questions.map((question) =>
+                                                  value === "true_false"
+                                                    ? {
+                                                        ...question,
+                                                        answers: [
+                                                          createQuizAnswer("Prawda", { isCorrect: true }),
+                                                          createQuizAnswer("Fałsz", { isCorrect: false }),
+                                                        ],
+                                                      }
+                                                    : question.answers.length < 4 && (value === "knowledge" || value === "image")
+                                                      ? { ...question, answers: [...question.answers, ...Array.from({ length: 4 - question.answers.length }, (_, index) => createQuizAnswer(`Odpowiedź ${question.answers.length + index + 1}`))] }
+                                                      : question,
+                                                )
+                                              : [createQuizQuestion(value as ArticleQuizData["quizType"])],
+                                          }))
+                                        }
+                                      >
+                                        <SelectTrigger className="h-9 text-sm">
+                                          <SelectValue />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                          {QUIZ_TYPE_OPTIONS.map((option) => (
+                                            <SelectItem key={option.value} value={option.value}>
+                                              <div className="flex flex-col">
+                                                <span>{option.label}</span>
+                                                <span className="text-xs text-muted-foreground">{option.desc}</span>
+                                              </div>
+                                            </SelectItem>
+                                          ))}
+                                        </SelectContent>
+                                      </Select>
+                                    </div>
+                                  </div>
+
+                                  <div>
+                                    <Label className="mb-1.5 block text-xs">Opis quizu</Label>
+                                    <Textarea
+                                      value={currentQuiz.quizDescription}
+                                      onChange={(e) => updateQuiz((quiz) => ({ ...quiz, quizDescription: e.target.value }))}
+                                      placeholder="Krótki opis quizu widoczny na starcie."
+                                      className="min-h-[72px] resize-none text-sm"
+                                    />
+                                  </div>
+
+                                  <div className="rounded-2xl border border-border bg-muted/10 p-3">
+                                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                                      <div>
+                                        <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Pytania quizu</p>
+                                        <p className="text-xs text-muted-foreground">Dodawaj pytania, odpowiedzi i zmieniaj kolejność.</p>
+                                      </div>
+                                      <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="outline"
+                                        onClick={() =>
+                                          updateQuiz((quiz) => ({
+                                            ...quiz,
+                                            questions: [...quiz.questions, createQuizQuestion(quiz.quizType)],
+                                          }))
+                                        }
+                                        className="h-8 gap-1 text-xs"
+                                      >
+                                        <Plus className="h-3.5 w-3.5" />
+                                        Dodaj pytanie
+                                      </Button>
+                                    </div>
+
+                                    <div className="space-y-3">
+                                      {currentQuiz.questions.map((question, questionIndex) => (
+                                        <div key={question.id} className="rounded-2xl border border-border bg-background p-3">
+                                          <div className="mb-3 flex items-center justify-between gap-2">
+                                            <div className="flex items-center gap-2">
+                                              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-xs font-black text-primary">
+                                                {questionIndex + 1}
+                                              </div>
+                                              <p className="text-sm font-semibold text-foreground">Pytanie {questionIndex + 1}</p>
+                                            </div>
+                                            <div className="flex items-center gap-1">
+                                              <button
+                                                type="button"
+                                                onClick={() =>
+                                                  questionIndex > 0 &&
+                                                  updateQuiz((quiz) => {
+                                                    const questions = [...quiz.questions];
+                                                    [questions[questionIndex - 1], questions[questionIndex]] = [questions[questionIndex], questions[questionIndex - 1]];
+                                                    return { ...quiz, questions };
+                                                  })
+                                                }
+                                                className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted"
+                                              >
+                                                <ChevronUp className="h-3.5 w-3.5" />
+                                              </button>
+                                              <button
+                                                type="button"
+                                                onClick={() =>
+                                                  questionIndex < currentQuiz.questions.length - 1 &&
+                                                  updateQuiz((quiz) => {
+                                                    const questions = [...quiz.questions];
+                                                    [questions[questionIndex + 1], questions[questionIndex]] = [questions[questionIndex], questions[questionIndex + 1]];
+                                                    return { ...quiz, questions };
+                                                  })
+                                                }
+                                                className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted"
+                                              >
+                                                <ChevronDown className="h-3.5 w-3.5" />
+                                              </button>
+                                              {currentQuiz.questions.length > 1 && (
+                                                <button
+                                                  type="button"
+                                                  onClick={() =>
+                                                    updateQuiz((quiz) => ({
+                                                      ...quiz,
+                                                      questions: quiz.questions.filter((item) => item.id !== question.id),
+                                                    }))
+                                                  }
+                                                  className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-red-100 hover:text-red-600"
+                                                >
+                                                  <Trash2 className="h-3.5 w-3.5" />
+                                                </button>
+                                              )}
+                                            </div>
+                                          </div>
+
+                                          <div className="space-y-3">
+                                            <div>
+                                              <Label className="mb-1.5 block text-xs">Treść pytania</Label>
+                                              <Input
+                                                value={question.questionText}
+                                                onChange={(e) =>
+                                                  updateQuiz((quiz) => ({
+                                                    ...quiz,
+                                                    questions: quiz.questions.map((item) =>
+                                                      item.id === question.id ? { ...item, questionText: e.target.value } : item,
+                                                    ),
+                                                  }))
+                                                }
+                                                placeholder="Treść pytania"
+                                                className="h-9 text-sm"
+                                              />
+                                            </div>
+
+                                            {(currentQuiz.quizType === "image" || currentQuiz.quizType === "personality" || currentQuiz.quizType === "quick_pick") && (
+                                              <div>
+                                                <Label className="mb-1.5 block text-xs">Zdjęcie pytania (opcjonalnie)</Label>
+                                                <Input
+                                                  value={question.questionImage ?? ""}
+                                                  onChange={(e) =>
+                                                    updateQuiz((quiz) => ({
+                                                      ...quiz,
+                                                      questions: quiz.questions.map((item) =>
+                                                        item.id === question.id ? { ...item, questionImage: e.target.value } : item,
+                                                      ),
+                                                    }))
+                                                  }
+                                                  placeholder="https://..."
+                                                  className="h-9 text-sm"
+                                                />
+                                              </div>
+                                            )}
+
+                                            <div className="space-y-2">
+                                              <div className="flex items-center justify-between gap-2">
+                                                <Label className="text-xs">Odpowiedzi</Label>
+                                                {currentQuiz.quizType !== "true_false" && (
+                                                  <Button
+                                                    type="button"
+                                                    size="sm"
+                                                    variant="outline"
+                                                    onClick={() =>
+                                                      updateQuiz((quiz) => ({
+                                                        ...quiz,
+                                                        questions: quiz.questions.map((item) =>
+                                                          item.id === question.id
+                                                            ? { ...item, answers: [...item.answers, createQuizAnswer(`Odpowiedź ${item.answers.length + 1}`)] }
+                                                            : item,
+                                                        ),
+                                                      }))
+                                                    }
+                                                    className="h-7 gap-1 text-xs"
+                                                  >
+                                                    <Plus className="h-3.5 w-3.5" />
+                                                    Dodaj odpowiedź
+                                                  </Button>
+                                                )}
+                                              </div>
+
+                                              {question.answers.map((answer, answerIndex) => (
+                                                <div key={answer.id} className="grid grid-cols-1 gap-2 rounded-xl border border-border bg-muted/10 p-3 md:grid-cols-[1fr_auto]">
+                                                  <div className="space-y-2">
+                                                    <Input
+                                                      value={answer.answerText}
+                                                      onChange={(e) =>
+                                                        updateQuiz((quiz) => ({
+                                                          ...quiz,
+                                                          questions: quiz.questions.map((item) =>
+                                                            item.id === question.id
+                                                              ? {
+                                                                  ...item,
+                                                                  answers: item.answers.map((ans) =>
+                                                                    ans.id === answer.id ? { ...ans, answerText: e.target.value } : ans,
+                                                                  ),
+                                                                }
+                                                              : item,
+                                                          ),
+                                                        }))
+                                                      }
+                                                      placeholder={`Odpowiedź ${answerIndex + 1}`}
+                                                      className="h-8 text-sm"
+                                                    />
+                                                    {(currentQuiz.quizType === "personality" || currentQuiz.quizType === "quick_pick") && (
+                                                      <Input
+                                                        value={answer.resultTag ?? ""}
+                                                        onChange={(e) =>
+                                                          updateQuiz((quiz) => ({
+                                                            ...quiz,
+                                                            questions: quiz.questions.map((item) =>
+                                                              item.id === question.id
+                                                                ? {
+                                                                    ...item,
+                                                                    answers: item.answers.map((ans) =>
+                                                                      ans.id === answer.id ? { ...ans, resultTag: e.target.value } : ans,
+                                                                    ),
+                                                                  }
+                                                                : item,
+                                                            ),
+                                                          }))
+                                                        }
+                                                        placeholder="Wynik / typ, np. Odkrywca natury"
+                                                        className="h-8 text-sm"
+                                                      />
+                                                    )}
+                                                  </div>
+
+                                                  <div className="flex items-center gap-2">
+                                                    {(currentQuiz.quizType === "knowledge" || currentQuiz.quizType === "image" || currentQuiz.quizType === "true_false") && (
+                                                      <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                          updateQuiz((quiz) => ({
+                                                            ...quiz,
+                                                            questions: quiz.questions.map((item) =>
+                                                              item.id === question.id
+                                                                ? {
+                                                                    ...item,
+                                                                    answers: item.answers.map((ans) => ({ ...ans, isCorrect: ans.id === answer.id })),
+                                                                  }
+                                                                : item,
+                                                            ),
+                                                          }))
+                                                        }
+                                                        className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
+                                                          answer.isCorrect
+                                                            ? "border-emerald-300 bg-emerald-50 text-emerald-700"
+                                                            : "border-border bg-background text-muted-foreground hover:bg-muted"
+                                                        }`}
+                                                      >
+                                                        Poprawna
+                                                      </button>
+                                                    )}
+                                                    {currentQuiz.quizType !== "true_false" && question.answers.length > 2 && (
+                                                      <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                          updateQuiz((quiz) => ({
+                                                            ...quiz,
+                                                            questions: quiz.questions.map((item) =>
+                                                              item.id === question.id
+                                                                ? { ...item, answers: item.answers.filter((ans) => ans.id !== answer.id) }
+                                                                : item,
+                                                            ),
+                                                          }))
+                                                        }
+                                                        className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-red-100 hover:text-red-600"
+                                                      >
+                                                        <Trash2 className="h-3.5 w-3.5" />
+                                                      </button>
+                                                    )}
+                                                  </div>
+                                                </div>
+                                              ))}
+                                            </div>
+                                          </div>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  </div>
+
+                                  <div className="rounded-2xl border border-border bg-background/80 p-3">
+                                    <p className="mb-3 text-xs font-bold uppercase tracking-widest text-muted-foreground">Podgląd quizu</p>
+                                    <ArticleQuiz
+                                      articleTitle={form.title || currentQuiz.quizTitle}
+                                      excerpt={form.excerpt}
+                                      quiz={currentQuiz}
+                                      preview={true}
+                                    />
+                                  </div>
+                                </>
+                              )}
+                            </div>
+                          </CollapsibleSection>
+                        )}
+
                         <CollapsibleSection
                           title="Ankieta"
                           defaultOpen={true}

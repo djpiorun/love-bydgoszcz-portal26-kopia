@@ -1,6 +1,6 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
-import { articlePollValidator, categoryValidator } from "./schema";
+import { articlePollValidator, articleQuizValidator, categoryValidator } from "./schema";
 import { paginationOptsValidator } from "convex/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
 
@@ -191,6 +191,7 @@ export const create = mutation({
       v.literal("press_release"),
       v.literal("opinion"),
       v.literal("sponsored"),
+      v.literal("quiz"),
     )),
     status: v.optional(v.union(
       v.literal("draft"),
@@ -236,6 +237,7 @@ export const create = mutation({
       v.literal("none"),
     )),
     poll: v.optional(articlePollValidator),
+    quiz: v.optional(articleQuizValidator),
     corrector: v.optional(v.string()),
     publisher: v.optional(v.string()),
     articleElements: v.optional(v.array(v.object({
@@ -325,6 +327,7 @@ export const update = mutation({
       v.literal("press_release"),
       v.literal("opinion"),
       v.literal("sponsored"),
+      v.literal("quiz"),
     )),
     status: v.optional(v.union(
       v.literal("draft"),
@@ -370,6 +373,7 @@ export const update = mutation({
       v.literal("none"),
     )),
     poll: v.optional(articlePollValidator),
+    quiz: v.optional(articleQuizValidator),
     articleElements: v.optional(v.array(v.object({
       id: v.string(),
       label: v.string(),

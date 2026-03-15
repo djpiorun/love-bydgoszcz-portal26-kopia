@@ -87,6 +87,39 @@ export const articlePollValidator = v.object({
 });
 export type ArticlePoll = Infer<typeof articlePollValidator>;
 
+export const quizTypeValidator = v.union(
+  v.literal("knowledge"),
+  v.literal("personality"),
+  v.literal("image"),
+  v.literal("quick_pick"),
+  v.literal("true_false"),
+);
+export type QuizType = Infer<typeof quizTypeValidator>;
+
+export const quizAnswerValidator = v.object({
+  id: v.string(),
+  answerText: v.string(),
+  isCorrect: v.optional(v.boolean()),
+  resultTag: v.optional(v.string()),
+});
+export type QuizAnswer = Infer<typeof quizAnswerValidator>;
+
+export const quizQuestionValidator = v.object({
+  id: v.string(),
+  questionText: v.string(),
+  questionImage: v.optional(v.string()),
+  answers: v.array(quizAnswerValidator),
+});
+export type QuizQuestion = Infer<typeof quizQuestionValidator>;
+
+export const articleQuizValidator = v.object({
+  quizTitle: v.string(),
+  quizDescription: v.string(),
+  quizType: quizTypeValidator,
+  questions: v.array(quizQuestionValidator),
+});
+export type ArticleQuiz = Infer<typeof articleQuizValidator>;
+
 const schema = defineSchema(
   {
     ...authTables,
@@ -156,6 +189,7 @@ const schema = defineSchema(
         v.literal("press_release"),
         v.literal("opinion"),
         v.literal("sponsored"),
+        v.literal("quiz"),
       )),
       articleTemplate: v.optional(v.string()),
       status: v.optional(v.union(
@@ -193,6 +227,7 @@ const schema = defineSchema(
         locked: v.boolean(),
       }))),
       poll: v.optional(articlePollValidator),
+      quiz: v.optional(articleQuizValidator),
       coauthor2: v.optional(v.string()),
       coauthor3: v.optional(v.string()),
       corrector: v.optional(v.string()),

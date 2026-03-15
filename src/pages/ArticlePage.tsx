@@ -9,11 +9,12 @@ import Comments from "@/components/Comments";
 import NotFound from "@/pages/NotFound";
 import AuthorFooterCard from "@/components/AuthorFooterCard";
 import ArticlePoll from "@/components/article/ArticlePoll";
+import ArticleQuiz from "@/components/article/ArticleQuiz";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Calendar, Clock, User, ArrowLeft, Share2, Heart, MessageSquare,
   BookmarkPlus, Star, Tag, Zap, AlertTriangle, Info, PenTool,
-  Newspaper, Mic, BarChart2, FileText, Lightbulb, Users, Send,
+  Newspaper, Mic, BarChart2, FileText, Lightbulb, Users, Send, Brain,
   DollarSign, ExternalLink, BookOpen, ChevronDown, ChevronUp,
   RefreshCw, Link2, ShieldCheck, Flame, Home
 } from "lucide-react";
@@ -113,6 +114,7 @@ const articleTypeLabels: Record<string, { label: string; icon: any; color: strin
   dialog: { label: "Dialog", icon: Users, color: "bg-pink-100 text-pink-700 dark:bg-pink-900/30 dark:text-pink-300" },
   press_release: { label: "Komunikat prasowy", icon: Send, color: "bg-cyan-100 text-cyan-800 dark:bg-cyan-900/30 dark:text-cyan-300 border border-cyan-300 dark:border-cyan-700" },
   sponsored: { label: "Sponsorowany", icon: DollarSign, color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300" },
+  quiz: { label: "Quiz", icon: Brain, color: "bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300" },
 };
 
 function formatDate(ts: number) {
@@ -483,6 +485,9 @@ function renderElement(
       ) : null;
 
     case "excerpt":
+      if (article.articleType === "quiz" && article.quiz) {
+        return null;
+      }
       return (
         <motion.p
           key="excerpt"
@@ -973,7 +978,7 @@ export default function ArticlePage() {
               <span className={`text-xs font-bold px-3 py-1 rounded-full text-white ${categoryColors[article.category]} uppercase tracking-wider`}>
                 {categoryLabels[article.category]}
               </span>
-              {articleTypeInfo && (
+              {articleTypeInfo && article.articleType !== "quiz" && (
                 <span className={`inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full ${articleTypeInfo.color}`}>
                   <articleTypeInfo.icon className="w-3 h-3" />
                   {articleTypeInfo.label}
@@ -1016,18 +1021,23 @@ export default function ArticlePage() {
               )}
             </div>
 
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-black leading-tight mb-6 text-foreground">
-              {article.category === 'bydgoszczanie' && article.personName && (
-                <span className="block text-rose-600 text-2xl sm:text-3xl mb-2 uppercase tracking-widest">{article.personName}</span>
-              )}
-              {article.title}
-            </h1>
+            {article.articleType !== "quiz" && (
+              <h1 className="text-4xl sm:text-5xl md:text-6xl font-black leading-tight mb-6 text-foreground">
+                {article.category === 'bydgoszczanie' && article.personName && (
+                  <span className="block text-rose-600 text-2xl sm:text-3xl mb-2 uppercase tracking-widest">{article.personName}</span>
+                )}
+                {article.title}
+              </h1>
+            )}
           </motion.div>
 
           {/* === DYNAMIC ELEMENT RENDERING === */}
           {articleLayout === "hero" ? (
             <div className={`${articleContainerClass} ${articleLayout === "hero" ? "mt-0" : ""}`}>
               <CategoryLayoutWrapper category={article.category} categoryLayout={categoryLayout}>
+                {article.articleType === "quiz" && article.quiz && (
+                  <ArticleQuiz articleTitle={article.title} excerpt={article.excerpt} quiz={article.quiz} />
+                )}
                 {elementOrder.map((elementId) =>
                   renderElement(
                     elementId,
@@ -1050,6 +1060,9 @@ export default function ArticlePage() {
             <div className="flex gap-8">
               <div className="flex-1 min-w-0">
                 <CategoryLayoutWrapper category={article.category} categoryLayout={categoryLayout}>
+                  {article.articleType === "quiz" && article.quiz && (
+                    <ArticleQuiz articleTitle={article.title} excerpt={article.excerpt} quiz={article.quiz} />
+                  )}
                   {elementOrder.map((elementId) =>
                     renderElement(
                       elementId,
@@ -1091,6 +1104,9 @@ export default function ArticlePage() {
             </div>
           ) : (
             <CategoryLayoutWrapper category={article.category} categoryLayout={categoryLayout}>
+              {article.articleType === "quiz" && article.quiz && (
+                <ArticleQuiz articleTitle={article.title} excerpt={article.excerpt} quiz={article.quiz} />
+              )}
               {elementOrder.map((elementId) =>
                 renderElement(
                   elementId,
