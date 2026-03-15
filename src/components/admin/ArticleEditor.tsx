@@ -843,6 +843,13 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     }
   }, [form.title, slugManuallyEdited]);
 
+  // Auto-assign logged-in user as author for new articles
+  useEffect(() => {
+    if (!article && currentUser?.name && !form.author) {
+      set("author", currentUser.name);
+    }
+  }, [currentUser, article]);
+
   const editor = useEditor({
     extensions: [
       StarterKit,
