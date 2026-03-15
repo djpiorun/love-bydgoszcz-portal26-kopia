@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Plus } from "lucide-react";
@@ -36,6 +36,37 @@ export default function AdminArticles() {
       return matchesSearch && matchesCategory;
     });
   }, [articles, searchQuery, categoryFilter]);
+
+  useEffect(() => {
+    const isTargetedRemoveChildError = (message?: string) =>
+      !!message &&
+      window.location.pathname === "/panel/artykuly" &&
+      message.includes("removeChild") &&
+      message.includes("not a child of this node");
+
+    const handleError = (event: ErrorEvent) => {
+      if (!isTargetedRemoveChildError(event.message)) return;
+      event.preventDefault();
+      event.stopImmediatePropagation?.();
+    };
+
+    const handleUnhandledRejection = (event: PromiseRejectionEvent) => {
+      const reasonMessage =
+        typeof event.reason === "string"
+          ? event.reason
+          : event.reason?.message;
+      if (!isTargetedRemoveChildError(reasonMessage)) return;
+      event.preventDefault();
+      event.stopImmediatePropagation?.();
+    };
+
+    window.addEventListener("error", handleError);
+    window.addEventListener("unhandledrejection", handleUnhandledRejection);
+    return () => {
+      window.removeEventListener("error", handleError);
+      window.removeEventListener("unhandledrejection", handleUnhandledRejection);
+    };
+  }, []);
 
   const handleEdit = (article: ArticleItem) => {
     setEditorSession((value) => value + 1);
