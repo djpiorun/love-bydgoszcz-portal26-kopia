@@ -68,44 +68,45 @@ export default function AdminArticles() {
     }
   };
 
-  if (isCreating || editingArticle) {
-    return (
-      <div className="fixed inset-0 z-[55] bg-white flex flex-col overflow-hidden">
-        <ArticleEditor
-          article={editingArticle ?? undefined}
-          onSave={handleSaved}
-          onCancel={handleCancel}
+  return (
+    <>
+      <div className="p-4 lg:p-8">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+          <div>
+            <h1 className="text-3xl font-black text-slate-900 dark:text-slate-100">Artykuły</h1>
+            <p className="text-slate-500 mt-1">Dodawaj, edytuj i zarządzaj treścią portalu</p>
+          </div>
+          <button
+            onClick={handleCreateNew}
+            className="bg-primary text-primary-foreground px-4 py-2 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-primary/90 transition-colors whitespace-nowrap"
+          >
+            <Plus className="w-5 h-5" />
+            Nowy Artykuł
+          </button>
+        </div>
+
+        <ArticleList
+          articles={articles}
+          filteredArticles={filteredArticles}
+          searchQuery={searchQuery}
+          setSearchQuery={setSearchQuery}
+          categoryFilter={categoryFilter}
+          setCategoryFilter={setCategoryFilter}
+          handleEdit={handleEdit}
+          handleDelete={handleDelete}
         />
       </div>
-    );
-  }
 
-  return (
-    <div className="p-4 lg:p-8">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-        <div>
-          <h1 className="text-3xl font-black text-slate-900 dark:text-slate-100">Artykuły</h1>
-          <p className="text-slate-500 mt-1">Dodawaj, edytuj i zarządzaj treścią portalu</p>
+      {(isCreating || editingArticle) && (
+        <div className="fixed inset-0 z-[55] bg-white flex flex-col overflow-hidden">
+          <ArticleEditor
+            key={editingArticle?._id ?? "new-article"}
+            article={editingArticle ?? undefined}
+            onSave={handleSaved}
+            onCancel={handleCancel}
+          />
         </div>
-        <button
-          onClick={handleCreateNew}
-          className="bg-primary text-primary-foreground px-4 py-2 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-primary/90 transition-colors whitespace-nowrap"
-        >
-          <Plus className="w-5 h-5" />
-          Nowy Artykuł
-        </button>
-      </div>
-
-      <ArticleList
-        articles={articles}
-        filteredArticles={filteredArticles}
-        searchQuery={searchQuery}
-        setSearchQuery={setSearchQuery}
-        categoryFilter={categoryFilter}
-        setCategoryFilter={setCategoryFilter}
-        handleEdit={handleEdit}
-        handleDelete={handleDelete}
-      />
-    </div>
+      )}
+    </>
   );
 }
