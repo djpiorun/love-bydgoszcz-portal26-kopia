@@ -10,6 +10,8 @@ const navLinks = [
   { name: "Wydarzenia", path: "/wydarzenia" },
   { name: "Bydgoszczanie", path: "/bydgoszczanie" },
   { name: "Medycyna", path: "/medyczna" },
+  { name: "Nekrologi", path: "/nekrolog" },
+  { name: "Transport", path: "/rozklad-jazdy" },
   { name: "Pogoda", path: "/pogoda" },
 ];
 
