@@ -3,7 +3,7 @@ import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { toast } from "sonner";
-import { ArrowLeft, Check, Copy, Eye, GripVertical, Heading2, Heading3, Image as ImageIcon, Link2, List, ListOrdered, Minus, MoveDown, MoveUp, Plus, Quote, Save, Send, Sparkles, Trash2 } from "lucide-react";
+import { ArrowLeft, Check, Copy, Eye, GripVertical, Heading2, Heading3, Image as ImageIcon, Link2, List, ListOrdered, Minus, MoveDown, MoveUp, Plus, Quote, Save, Send, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -13,7 +13,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import ArticlePoll, { type ArticlePollData } from "@/components/article/ArticlePoll";
 import ArticleQuiz, { type ArticleQuizData } from "@/components/article/ArticleQuiz";
-import AuthorFooterCard from "@/components/AuthorFooterCard";
 
 const CATEGORIES = [
   { value: "miasto", label: "Miasto" },
@@ -982,14 +981,21 @@ export default function ArticleEditorV2({ article, onSave, onCancel, sessionKey 
             {form.author && (form.authorFooterStyle ?? "graphic") !== "none" && (
               <div className="rounded-2xl border border-border bg-muted/20 p-4">
                 <p className="mb-3 text-xs font-black uppercase tracking-[0.22em] text-muted-foreground">Podgląd stopki autora</p>
-                <div className="pointer-events-none origin-top scale-[0.97]">
-                  <AuthorFooterCard
-                    authorName={form.author}
-                    coauthorName={form.coauthor}
-                    coauthor2={form.coauthor2}
-                    coauthor3={form.coauthor3}
-                    style={form.authorFooterStyle}
-                  />
+                <div className="rounded-[24px] border border-border bg-gradient-to-r from-violet-600 via-fuchsia-600 to-rose-500 p-4 text-white shadow-sm">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15 text-sm font-black ring-1 ring-white/30">
+                      {form.author.slice(0, 2).toUpperCase()}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[11px] font-black uppercase tracking-[0.2em] text-white/70">
+                        {[form.author, form.coauthor, form.coauthor2, form.coauthor3].filter(Boolean).length > 1 ? "Autorzy artykułu" : "Autor artykułu"}
+                      </p>
+                      <p className="mt-1 text-lg font-black leading-tight">{form.author}</p>
+                      <p className="text-sm text-white/80">
+                        {form.coauthor ? `Współautorzy: ${[form.coauthor, form.coauthor2, form.coauthor3].filter(Boolean).join(", ")}` : "Podgląd uproszczony dla panelu admina."}
+                      </p>
+                    </div>
+                  </div>
                 </div>
               </div>
             )}
