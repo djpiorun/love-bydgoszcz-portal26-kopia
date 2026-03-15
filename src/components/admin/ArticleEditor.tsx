@@ -29,6 +29,7 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { motion, AnimatePresence } from "framer-motion";
+import AuthorFooterCard from "@/components/AuthorFooterCard";
 
 // Tiptap
 import { useEditor, EditorContent } from "@tiptap/react";
@@ -401,6 +402,22 @@ function LayoutTab({ form, set }: { form: ArticleType; set: (key: keyof ArticleT
               })}
             </div>
           </div>
+
+          {/* Live preview of author footer */}
+          {form.author && (form.authorFooterStyle ?? "graphic") !== "none" && (
+            <div className="pt-2 border-t border-border">
+              <p className="text-xs font-semibold text-foreground mb-2">Podgląd stopki autora</p>
+              <div className="pointer-events-none opacity-90 scale-95 origin-top">
+                <AuthorFooterCard
+                  authorName={form.author}
+                  coauthorName={form.coauthor}
+                  coauthor2={form.coauthor2}
+                  coauthor3={form.coauthor3}
+                  style={form.authorFooterStyle as "graphic" | "business" | "classic" | "none" | undefined}
+                />
+              </div>
+            </div>
+          )}
         </div>
       )}
 
