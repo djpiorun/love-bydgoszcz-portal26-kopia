@@ -28,7 +28,6 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
-import { motion, AnimatePresence } from "framer-motion";
 import AuthorFooterCard from "@/components/AuthorFooterCard";
 import ArticlePoll, { type ArticlePollData } from "@/components/article/ArticlePoll";
 import ArticleQuiz, { type ArticleQuizData } from "@/components/article/ArticleQuiz";
@@ -735,13 +734,8 @@ function AuthorAutocomplete({ value, onChange, placeholder }: { value: string; o
           className="h-9 text-sm pl-8"
         />
       </div>
-      <AnimatePresence>
-        {open && filtered.length > 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.15 }}
-            className="absolute z-50 top-full left-0 right-0 mt-1 bg-popover border border-border rounded-xl shadow-xl overflow-hidden"
-          >
+      {open && filtered.length > 0 && (
+        <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-popover border border-border rounded-xl shadow-xl overflow-hidden">
             {filtered.slice(0, 6).map((u) => (
               <button key={u._id} type="button" onMouseDown={() => handleSelect(u.name!)}
                 className="flex items-center gap-2.5 w-full px-3 py-2.5 text-sm hover:bg-muted transition-colors text-left"
@@ -759,9 +753,8 @@ function AuthorAutocomplete({ value, onChange, placeholder }: { value: string; o
                 </div>
               </button>
             ))}
-          </motion.div>
-        )}
-      </AnimatePresence>
+        </div>
+      )}
     </div>
   );
 }
@@ -802,13 +795,11 @@ function CollapsibleSection({ title, children, defaultOpen = true, badge }: { ti
         </div>
         {open ? <ChevronUp className="w-3.5 h-3.5 text-muted-foreground" /> : <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />}
       </button>
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }} className="overflow-hidden">
-            <div className="pb-4 space-y-2.5">{children}</div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {open && (
+        <div className="overflow-hidden">
+          <div className="pb-4 space-y-2.5">{children}</div>
+        </div>
+      )}
     </div>
   );
 }
@@ -1333,15 +1324,8 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                     Wstaw blok
                     <ChevronDown className="w-3 h-3" />
                   </button>
-                  <AnimatePresence>
-                    {blocksDropdownOpen && (
-                      <motion.div
-                        initial={{ opacity: 0, y: -4, scale: 0.97 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: -4, scale: 0.97 }}
-                        transition={{ duration: 0.15 }}
-                        className="absolute right-0 top-full mt-1 z-50 bg-popover border border-border rounded-xl shadow-xl overflow-hidden w-64"
-                      >
+                  {blocksDropdownOpen && (
+                    <div className="absolute right-0 top-full mt-1 z-50 bg-popover border border-border rounded-xl shadow-xl overflow-hidden w-64">
                         <div className="p-1.5 grid grid-cols-2 gap-0.5">
                           {CONTENT_BLOCKS.map(block => {
                             const Icon = block.icon;
@@ -1361,9 +1345,8 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                             );
                           })}
                         </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -1434,16 +1417,9 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
             </div>
 
             {/* Bottom Tab Content */}
-            <AnimatePresence>
-              {bottomOpen && (
-                <motion.div
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: "auto", opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                  className="overflow-hidden"
-                >
-                  <div className="p-4 max-h-80 overflow-y-auto">
+            {bottomOpen && (
+              <div className="overflow-hidden">
+                <div className="p-4 max-h-80 overflow-y-auto">
 
                     {/* Ustawienia */}
                     {bottomTab === "settings" && (
@@ -2525,23 +2501,15 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                       </div>
                     )}
 
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
         {/* Right Sidebar */}
-        <AnimatePresence initial={false}>
-          {!rightCollapsed && (
-            <motion.div
-              initial={{ width: 0, opacity: 0 }}
-              animate={{ width: 288, opacity: 1 }}
-              exit={{ width: 0, opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="border-l border-border overflow-y-auto bg-muted/10 flex-shrink-0 overflow-hidden relative z-0"
-            >
+        {!rightCollapsed && (
+          <div className="border-l border-border overflow-y-auto bg-muted/10 flex-shrink-0 overflow-hidden relative z-0 w-72">
               <div className="w-full border-b border-border bg-background px-4 py-3">
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Uproszczone zasoby
@@ -2562,9 +2530,8 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                   <LabelCard checked={form.label18Plus ?? false} onChange={v => set("label18Plus", v)} color="text-rose-700" bgColor="bg-rose-50" label="18+" description="Treść tylko dla dorosłych – bramka wiekowa" icon={ShieldCheck} />
                 </CollapsibleSection>
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+          </div>
+        )}
 
         {/* Sidebar collapse toggle button */}
         <button
