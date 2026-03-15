@@ -23,6 +23,7 @@ export default function AdminArticles() {
 
   const [editingArticle, setEditingArticle] = useState<ArticleItem | null>(null);
   const [isCreating, setIsCreating] = useState(false);
+  const [editorSession, setEditorSession] = useState(0);
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
 
@@ -37,11 +38,13 @@ export default function AdminArticles() {
   }, [articles, searchQuery, categoryFilter]);
 
   const handleEdit = (article: ArticleItem) => {
+    setEditorSession((value) => value + 1);
     setEditingArticle(article);
     setIsCreating(false);
   };
 
   const handleCreateNew = () => {
+    setEditorSession((value) => value + 1);
     setEditingArticle(null);
     setIsCreating(true);
   };
@@ -97,16 +100,14 @@ export default function AdminArticles() {
         />
       </div>
 
-      {(isCreating || editingArticle) && (
-        <div className="fixed inset-0 z-[55] bg-white flex flex-col overflow-hidden">
-          <ArticleEditor
-            key={editingArticle?._id ?? "new-article"}
-            article={editingArticle ?? undefined}
-            onSave={handleSaved}
-            onCancel={handleCancel}
-          />
-        </div>
-      )}
+      <div className={`fixed inset-0 z-[55] bg-white flex-col overflow-hidden ${(isCreating || editingArticle) ? "flex" : "hidden"}`}>
+        <ArticleEditor
+          article={editingArticle ?? undefined}
+          onSave={handleSaved}
+          onCancel={handleCancel}
+          sessionKey={editorSession}
+        />
+      </div>
     </>
   );
 }

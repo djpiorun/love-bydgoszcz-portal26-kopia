@@ -690,6 +690,7 @@ interface ArticleEditorProps {
   article?: ArticleType;
   onSave?: (id: Id<"articles">) => void;
   onCancel?: () => void;
+  sessionKey?: number;
 }
 
 function generateSlug(title: string): string {
@@ -699,6 +700,60 @@ function generateSlug(title: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 80);
+}
+
+function createInitialArticleForm(article?: ArticleType): ArticleType {
+  return {
+    title: article?.title ?? "",
+    excerpt: article?.excerpt ?? "",
+    content: article?.content ?? "",
+    category: article?.category ?? "miasto",
+    imageUrl: article?.imageUrl ?? "",
+    author: article?.author ?? "",
+    coauthor: article?.coauthor ?? "",
+    coauthor2: article?.coauthor2 ?? "",
+    coauthor3: article?.coauthor3 ?? "",
+    corrector: article?.corrector ?? "",
+    publisher: article?.publisher ?? "",
+    publishedAt: article?.publishedAt ?? Date.now(),
+    featured: article?.featured ?? false,
+    isPatronage: article?.isPatronage ?? false,
+    tags: article?.tags ?? [],
+    hideInReels: article?.hideInReels ?? false,
+    skipHomepage: article?.skipHomepage ?? false,
+    personName: article?.personName ?? "",
+    sourceName: article?.sourceName ?? "",
+    sourceUrl: article?.sourceUrl ?? "",
+    expertQuote: article?.expertQuote ?? "",
+    slug: article?.slug ?? "",
+    articleType: article?.articleType ?? "news",
+    status: article?.status ?? "draft",
+    layout: article?.layout ?? "standard",
+    partnerName: article?.partnerName ?? "",
+    partnerUrl: article?.partnerUrl ?? "",
+    partnerLogoUrl: article?.partnerLogoUrl ?? "",
+    partnerLabel: article?.partnerLabel ?? "",
+    seoTitle: article?.seoTitle ?? "",
+    seoDescription: article?.seoDescription ?? "",
+    allowComments: article?.allowComments ?? true,
+    showUpdates: article?.showUpdates ?? false,
+    labelUrgent: article?.labelUrgent ?? false,
+    labelImportant: article?.labelImportant ?? false,
+    labelOurNews: article?.labelOurNews ?? false,
+    labelMustKnow: article?.labelMustKnow ?? false,
+    labelAuthorArticle: article?.labelAuthorArticle ?? false,
+    label18Plus: article?.label18Plus ?? false,
+    bibliography: article?.bibliography ?? "",
+    sources: article?.sources ?? "",
+    footerInfo: article?.footerInfo ?? "",
+    sourceFromContact: article?.sourceFromContact ?? "",
+    graphicsLayout: article?.graphicsLayout ?? "top",
+    categoryLayout: article?.categoryLayout ?? "default",
+    authorFooterStyle: article?.authorFooterStyle ?? "graphic",
+    articleElements: article?.articleElements ?? DEFAULT_ARTICLE_ELEMENTS,
+    poll: article?.poll,
+    quiz: article?.quiz,
+  };
 }
 
 function AuthorAutocomplete({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder?: string }) {
@@ -843,7 +898,7 @@ function WysiwygToolbar({ editor }: { editor: any }) {
   );
 }
 
-export default function ArticleEditor({ article, onSave, onCancel }: ArticleEditorProps) {
+export default function ArticleEditor({ article, onSave, onCancel, sessionKey }: ArticleEditorProps) {
   const createArticle = useMutation(api.articles.create);
   const updateArticle = useMutation(api.articles.update);
   const addUpdate = useMutation(api.articles.addUpdate);
@@ -854,57 +909,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const updates = useQuery(api.articles.getUpdates, article?._id ? { articleId: article._id } : "skip");
   const currentUser = useQuery(api.users.currentUser);
 
-  const [form, setForm] = useState<ArticleType>({
-    title: article?.title ?? "",
-    excerpt: article?.excerpt ?? "",
-    content: article?.content ?? "",
-    category: article?.category ?? "miasto",
-    imageUrl: article?.imageUrl ?? "",
-    author: article?.author ?? "",
-    coauthor: article?.coauthor ?? "",
-    coauthor2: article?.coauthor2 ?? "",
-    coauthor3: article?.coauthor3 ?? "",
-    corrector: article?.corrector ?? "",
-    publisher: article?.publisher ?? "",
-    publishedAt: article?.publishedAt ?? Date.now(),
-    featured: article?.featured ?? false,
-    isPatronage: article?.isPatronage ?? false,
-    tags: article?.tags ?? [],
-    hideInReels: article?.hideInReels ?? false,
-    skipHomepage: article?.skipHomepage ?? false,
-    personName: article?.personName ?? "",
-    sourceName: article?.sourceName ?? "",
-    sourceUrl: article?.sourceUrl ?? "",
-    expertQuote: article?.expertQuote ?? "",
-    slug: article?.slug ?? "",
-    articleType: article?.articleType ?? "news",
-    status: article?.status ?? "draft",
-    layout: article?.layout ?? "standard",
-    partnerName: article?.partnerName ?? "",
-    partnerUrl: article?.partnerUrl ?? "",
-    partnerLogoUrl: article?.partnerLogoUrl ?? "",
-    partnerLabel: article?.partnerLabel ?? "",
-    seoTitle: article?.seoTitle ?? "",
-    seoDescription: article?.seoDescription ?? "",
-    allowComments: article?.allowComments ?? true,
-    showUpdates: article?.showUpdates ?? false,
-    labelUrgent: article?.labelUrgent ?? false,
-    labelImportant: article?.labelImportant ?? false,
-    labelOurNews: article?.labelOurNews ?? false,
-    labelMustKnow: article?.labelMustKnow ?? false,
-    labelAuthorArticle: article?.labelAuthorArticle ?? false,
-    label18Plus: article?.label18Plus ?? false,
-    bibliography: article?.bibliography ?? "",
-    sources: article?.sources ?? "",
-    footerInfo: article?.footerInfo ?? "",
-    sourceFromContact: article?.sourceFromContact ?? "",
-    graphicsLayout: article?.graphicsLayout ?? "top",
-    categoryLayout: article?.categoryLayout ?? "default",
-    authorFooterStyle: article?.authorFooterStyle ?? "graphic",
-    articleElements: article?.articleElements ?? DEFAULT_ARTICLE_ELEMENTS,
-    poll: article?.poll,
-    quiz: article?.quiz,
-  });
+  const [form, setForm] = useState<ArticleType>(() => createInitialArticleForm(article));
 
   const [tagInput, setTagInput] = useState("");
   const [showCoauthor, setShowCoauthor] = useState(!!(article?.coauthor && article.coauthor.trim()));
@@ -1119,6 +1124,35 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const [extraSources, setExtraSources] = useState<Array<{ name: string; url: string }>>(
     article?.sourceFromContact ? (() => { try { return JSON.parse(article.sourceFromContact); } catch { return []; } })() : []
   );
+
+  useEffect(() => {
+    const nextForm = createInitialArticleForm(article);
+    setForm(nextForm);
+    setTagInput("");
+    setShowCoauthor(!!(article?.coauthor && article.coauthor.trim()));
+    setShowCoauthor2(!!(article?.coauthor2 && article.coauthor2.trim()));
+    setShowCoauthor3(!!(article?.coauthor3 && article.coauthor3.trim()));
+    setSaving(false);
+    setIsUploading(false);
+    setBottomTab("settings");
+    setBottomOpen(false);
+    setRightCollapsed(false);
+    setNewUpdateTitle("");
+    setNewUpdateContent("");
+    setAddingUpdate(false);
+    setEditorMode("visual");
+    setHtmlContent(nextForm.content ?? "");
+    setSlugCopied(false);
+    setSlugManuallyEdited(!!article?.slug);
+    setBlocksDropdownOpen(false);
+    setExtraSources(
+      article?.sourceFromContact
+        ? (() => {
+            try { return JSON.parse(article.sourceFromContact); } catch { return []; }
+          })()
+        : [],
+    );
+  }, [sessionKey, article]);
 
   const addExtraSource = () => setExtraSources(s => [...s, { name: "", url: "" }]);
   const updateExtraSource = (i: number, field: "name" | "url", val: string) => {
