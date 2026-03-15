@@ -99,15 +99,15 @@ function SingleAuthorSlot({ authorName, label }: { authorName: string; label?: s
       <Link
         to={`/autor/${authorSlug}`}
         className="group relative shrink-0 z-10"
-        style={{ width: "80px", marginBottom: "-2px", marginLeft: "12px" }}
+        style={{ width: "100px", marginBottom: "-2px", marginLeft: "12px" }}
       >
         <div
           className="rounded-xl overflow-hidden ring-2 ring-purple-500/40 group-hover:ring-purple-400 transition-all duration-300"
           style={{
-            width: "72px",
-            height: "96px",
+            width: "96px",
+            height: "128px",
             marginBottom: "0",
-            transform: "translateY(-16px)",
+            transform: "translateY(-20px)",
             boxShadow: "0 8px 24px rgba(0,0,0,0.4)",
           }}
         >

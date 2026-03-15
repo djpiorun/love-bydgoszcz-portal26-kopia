@@ -300,6 +300,8 @@ export const update = mutation({
     coauthor: v.optional(v.string()),
     coauthor2: v.optional(v.string()),
     coauthor3: v.optional(v.string()),
+    corrector: v.optional(v.string()),
+    publisher: v.optional(v.string()),
     publishedAt: v.optional(v.number()),
     featured: v.optional(v.boolean()),
     isPatronage: v.optional(v.boolean()),

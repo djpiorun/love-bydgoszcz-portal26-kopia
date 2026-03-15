@@ -18,16 +18,16 @@ export default function Footer() {
               Twój codzienny przewodnik po Bydgoszczy. Odkrywaj z nami najlepsze miejsca, wydarzenia i historie z życia miasta.
             </p>
             <div className="flex items-center gap-3 pt-2">
-              <a href="#" className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center hover:bg-primary hover:text-white transition-colors">
+              <a href="#" className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center hover:bg-blue-600 hover:text-white transition-colors">
                 <Facebook className="w-4 h-4" />
               </a>
-              <a href="#" className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center hover:bg-primary hover:text-white transition-colors">
+              <a href="#" className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center hover:bg-pink-600 hover:text-white transition-colors">
                 <Instagram className="w-4 h-4" />
               </a>
-              <a href="#" className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center hover:bg-primary hover:text-white transition-colors">
+              <a href="#" className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center hover:bg-red-600 hover:text-white transition-colors">
                 <Youtube className="w-4 h-4" />
               </a>
-              <a href="#" className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center hover:bg-primary hover:text-white transition-colors">
+              <a href="#" className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center hover:bg-sky-500 hover:text-white transition-colors">
                 <Twitter className="w-4 h-4" />
               </a>
             </div>
@@ -37,11 +37,11 @@ export default function Footer() {
           <div>
             <h4 className="text-white font-bold mb-4 uppercase tracking-wider text-sm">Odkrywaj</h4>
             <ul className="space-y-2.5 text-sm">
-              <li><Link to="/miasto" className="hover:text-primary transition-colors">Miasto</Link></li>
-              <li><Link to="/rozrywka" className="hover:text-primary transition-colors">Rozrywka i Kultura</Link></li>
-              <li><Link to="/gastronomia" className="hover:text-primary transition-colors">Gdzie zjeść?</Link></li>
-              <li><Link to="/biznes" className="hover:text-primary transition-colors">Biznes</Link></li>
-              <li><Link to="/wydarzenia" className="hover:text-primary transition-colors">Kalendarz wydarzeń</Link></li>
+              <li><Link to="/miasto" className="hover:text-blue-400 transition-colors">Miasto</Link></li>
+              <li><Link to="/rozrywka" className="hover:text-purple-400 transition-colors">Rozrywka i Kultura</Link></li>
+              <li><Link to="/gastronomia" className="hover:text-orange-400 transition-colors">Gdzie zjeść?</Link></li>
+              <li><Link to="/biznes" className="hover:text-emerald-400 transition-colors">Biznes</Link></li>
+              <li><Link to="/wydarzenia" className="hover:text-rose-400 transition-colors">Kalendarz wydarzeń</Link></li>
             </ul>
           </div>
 
@@ -49,10 +49,10 @@ export default function Footer() {
           <div>
             <h4 className="text-white font-bold mb-4 uppercase tracking-wider text-sm">O nas</h4>
             <ul className="space-y-2.5 text-sm">
-              <li><Link to="/o-nas" className="hover:text-primary transition-colors">Redakcja</Link></li>
-              <li><Link to="/wspolpraca" className="hover:text-primary transition-colors">Współpraca i Reklama</Link></li>
-              <li><Link to="/patronaty" className="hover:text-primary transition-colors">Patronaty Medialne</Link></li>
-              <li><Link to="/polityka-prywatnosci" className="hover:text-primary transition-colors">Polityka Prywatności</Link></li>
+              <li><Link to="/o-nas" className="hover:text-amber-400 transition-colors">Redakcja</Link></li>
+              <li><Link to="/wspolpraca" className="hover:text-teal-400 transition-colors">Współpraca i Reklama</Link></li>
+              <li><Link to="/patronaty" className="hover:text-indigo-400 transition-colors">Patronaty Medialne</Link></li>
+              <li><Link to="/polityka-prywatnosci" className="hover:text-slate-300 transition-colors">Polityka Prywatności</Link></li>
               <li><Link to="/kontakt" className="hover:text-primary transition-colors">Kontakt</Link></li>
             </ul>
           </div>

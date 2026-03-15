@@ -573,6 +573,8 @@ type ArticleType = {
   coauthor?: string;
   coauthor2?: string;
   coauthor3?: string;
+  corrector?: string;
+  publisher?: string;
   publishedAt: number;
   featured?: boolean;
   isPatronage?: boolean;
@@ -797,6 +799,8 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     coauthor: article?.coauthor ?? "",
     coauthor2: article?.coauthor2 ?? "",
     coauthor3: article?.coauthor3 ?? "",
+    corrector: article?.corrector ?? "",
+    publisher: article?.publisher ?? "",
     publishedAt: article?.publishedAt ?? Date.now(),
     featured: article?.featured ?? false,
     isPatronage: article?.isPatronage ?? false,
@@ -1709,6 +1713,18 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                     </>
                   )}
                   {/* end coauthor section */}
+
+                  {/* Corrector */}
+                  <div>
+                    <Label className="text-xs mb-1.5 block">Korektor</Label>
+                    <AuthorAutocomplete value={form.corrector ?? ""} onChange={v => set("corrector", v)} placeholder="Korektor (opcjonalnie)" />
+                  </div>
+
+                  {/* Publisher */}
+                  <div>
+                    <Label className="text-xs mb-1.5 block">Wydawca / Redaktor prowadzący</Label>
+                    <AuthorAutocomplete value={form.publisher ?? ""} onChange={v => set("publisher", v)} placeholder="Wydawca (opcjonalnie)" />
+                  </div>
 
                   <div>
                     <Label className="text-xs mb-1.5 block">Data i Godzina Publikacji</Label>
