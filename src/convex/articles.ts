@@ -235,6 +235,8 @@ export const create = mutation({
       v.literal("classic"),
       v.literal("none"),
     )),
+    corrector: v.optional(v.string()),
+    publisher: v.optional(v.string()),
     articleElements: v.optional(v.array(v.object({
       id: v.string(),
       label: v.string(),

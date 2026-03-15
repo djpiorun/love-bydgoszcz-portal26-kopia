@@ -110,7 +110,7 @@ const articleTypeLabels: Record<string, { label: string; icon: any; color: strin
   report: { label: "Reportaż", icon: FileText, color: "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300" },
   opinion: { label: "Opinia", icon: Lightbulb, color: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300" },
   dialog: { label: "Dialog", icon: Users, color: "bg-pink-100 text-pink-700 dark:bg-pink-900/30 dark:text-pink-300" },
-  press_release: { label: "Komunikat", icon: Send, color: "bg-gray-100 text-gray-700 dark:bg-gray-900/30 dark:text-gray-300" },
+  press_release: { label: "Komunikat prasowy", icon: Send, color: "bg-cyan-100 text-cyan-800 dark:bg-cyan-900/30 dark:text-cyan-300 border border-cyan-300 dark:border-cyan-700" },
   sponsored: { label: "Sponsorowany", icon: DollarSign, color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300" },
 };
 
@@ -499,6 +499,22 @@ function renderElement(
               <span className="text-muted-foreground text-sm">i</span>
               <AuthorAvatar name={article.coauthor} />
             </>
+          )}
+          {((article as any).corrector || (article as any).publisher) && (
+            <div className="flex flex-wrap items-center gap-4 ml-auto text-xs text-muted-foreground">
+              {(article as any).corrector && (
+                <span className="flex items-center gap-1">
+                  <span className="font-semibold text-foreground/70">Korektor:</span>
+                  <span>{(article as any).corrector}</span>
+                </span>
+              )}
+              {(article as any).publisher && (
+                <span className="flex items-center gap-1">
+                  <span className="font-semibold text-foreground/70">Wydawca:</span>
+                  <span>{(article as any).publisher}</span>
+                </span>
+              )}
+            </div>
           )}
         </motion.div>
       );
