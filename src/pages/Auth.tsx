@@ -8,11 +8,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import {
-  InputOTP,
-  InputOTPGroup,
-  InputOTPSlot,
-} from "@/components/ui/input-otp";
 
 import { useAuth } from "@/hooks/use-auth";
 import { ArrowRight, Loader2, Mail } from "lucide-react";
@@ -81,13 +76,11 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
 
   return (
     <div className="min-h-screen flex flex-col">
-
-      
       {/* Auth Content */}
       <div className="flex-1 flex items-center justify-center">
         <div className="flex items-center justify-center h-full flex-col">
           {step === "signIn" ? (
-            <Card className="min-w-[350px] pb-0 border shadow-md">
+            <Card key="sign-in" className="min-w-[350px] pb-0 border shadow-md">
               <CardHeader className="text-center">
                 <div className="flex justify-center">
                   <img
@@ -147,7 +140,7 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
               </div>
             </Card>
           ) : (
-            <Card className="min-w-[350px] pb-0 border shadow-md">
+            <Card key="otp" className="min-w-[350px] pb-0 border shadow-md">
               <CardHeader className="text-center mt-4">
                 <CardTitle>Check your email</CardTitle>
                 <CardDescription>
@@ -159,29 +152,16 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
                   <input type="hidden" name="email" value={step.email} />
                   <input type="hidden" name="code" value={otp} />
 
-                  <div className="flex justify-center">
-                    <InputOTP
-                      value={otp}
-                      onChange={setOtp}
-                      maxLength={6}
-                      disabled={isLoading}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" && otp.length === 6 && !isLoading) {
-                          // Find the closest form and submit it
-                          const form = (e.target as HTMLElement).closest("form");
-                          if (form) {
-                            form.requestSubmit();
-                          }
-                        }
-                      }}
-                    >
-                      <InputOTPGroup>
-                        {Array.from({ length: 6 }).map((_, index) => (
-                          <InputOTPSlot key={index} index={index} />
-                        ))}
-                      </InputOTPGroup>
-                    </InputOTP>
-                  </div>
+                  <Input
+                    value={otp}
+                    onChange={(event) => setOtp(event.target.value.replace(/\D/g, "").slice(0, 6))}
+                    placeholder="000000"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    maxLength={6}
+                    disabled={isLoading}
+                    className="text-center text-2xl tracking-[0.45em] font-bold"
+                  />
                   <p className={`mt-2 text-sm text-red-500 text-center ${error ? 'block' : 'hidden'}`}>
                     {error || " "}
                   </p>
