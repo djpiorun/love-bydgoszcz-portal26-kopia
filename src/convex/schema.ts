@@ -329,6 +329,61 @@ export const articleInterviewValidator = v.object({
   showBioPanel: v.boolean(),
 });
 
+export const analysisMetricValidator = v.object({
+  id: v.string(),
+  label: v.string(),
+  value: v.string(),
+  note: v.optional(v.string()),
+});
+
+export const analysisBlockValidator = v.object({
+  id: v.string(),
+  type: v.union(
+    v.literal("argument"),
+    v.literal("counterargument"),
+    v.literal("chart"),
+    v.literal("data_box"),
+    v.literal("expert_quote"),
+    v.literal("partial_conclusion"),
+    v.literal("sources"),
+    v.literal("recommendations"),
+  ),
+  title: v.optional(v.string()),
+  content: v.string(),
+  value: v.optional(v.string()),
+  sourceLabel: v.optional(v.string()),
+  hidden: v.optional(v.boolean()),
+});
+
+export const articleAnalysisValidator = v.object({
+  enabled: v.boolean(),
+  thesis: v.optional(v.string()),
+  summary: v.optional(v.string()),
+  expertLevel: v.union(
+    v.literal("podstawowy"),
+    v.literal("średni"),
+    v.literal("zaawansowany"),
+    v.literal("ekspercki"),
+  ),
+  mainQuestion: v.optional(v.string()),
+  context: v.optional(v.string()),
+  arguments: v.array(v.string()),
+  counterarguments: v.array(v.string()),
+  sources: v.array(v.string()),
+  bibliography: v.optional(v.string()),
+  conclusions: v.optional(v.string()),
+  recommendations: v.optional(v.string()),
+  metrics: v.array(analysisMetricValidator),
+  blocks: v.array(analysisBlockValidator),
+  styleVariant: v.union(
+    v.literal("expert"),
+    v.literal("economic"),
+    v.literal("political"),
+    v.literal("report"),
+    v.literal("minimal"),
+  ),
+});
+
 const schema = defineSchema(
   {
     ...authTables,
@@ -449,6 +504,7 @@ const schema = defineSchema(
       poll: v.optional(articlePollValidator),
       quiz: v.optional(articleQuizValidator),
       interview: v.optional(articleInterviewValidator),
+      analysis: v.optional(articleAnalysisValidator),
     })
       .index("by_category", ["category"])
       .index("by_featured", ["featured"])

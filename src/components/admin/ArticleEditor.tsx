@@ -619,6 +619,7 @@ type ArticleType = {
   poll?: ArticlePollDraft;
   quiz?: ArticleQuizDraft;
   interview?: ArticleInterviewDraft;
+  analysis?: ArticleAnalysisDraft;
 };
 
 type PublicationUpdateDraft = {
@@ -793,6 +794,41 @@ type ArticleInterviewDraft = {
   showSeparators: boolean;
   quoteStyle: "accent" | "magazine" | "minimal";
   showBioPanel: boolean;
+};
+
+type AnalysisMetricDraft = {
+  id: string;
+  label: string;
+  value: string;
+  note?: string;
+};
+
+type AnalysisBlockDraft = {
+  id: string;
+  type: "argument" | "counterargument" | "chart" | "data_box" | "expert_quote" | "partial_conclusion" | "sources" | "recommendations";
+  title?: string;
+  content: string;
+  value?: string;
+  sourceLabel?: string;
+  hidden?: boolean;
+};
+
+type ArticleAnalysisDraft = {
+  enabled: boolean;
+  thesis?: string;
+  summary?: string;
+  expertLevel: "podstawowy" | "średni" | "zaawansowany" | "ekspercki";
+  mainQuestion?: string;
+  context?: string;
+  arguments: string[];
+  counterarguments: string[];
+  sources: string[];
+  bibliography?: string;
+  conclusions?: string;
+  recommendations?: string;
+  metrics: AnalysisMetricDraft[];
+  blocks: AnalysisBlockDraft[];
+  styleVariant: "expert" | "economic" | "political" | "report" | "minimal";
 };
 
 function createDefaultPollOption(label = ""): PollOptionDraft {
@@ -1004,6 +1040,55 @@ function createDefaultInterview(): ArticleInterviewDraft {
     showSeparators: true,
     quoteStyle: "accent",
     showBioPanel: true,
+  };
+}
+
+function createDefaultAnalysisMetric(label: string, value: string): AnalysisMetricDraft {
+  return {
+    id: crypto.randomUUID(),
+    label,
+    value,
+    note: "",
+  };
+}
+
+function createDefaultAnalysisBlock(type: AnalysisBlockDraft["type"], content: string): AnalysisBlockDraft {
+  return {
+    id: crypto.randomUUID(),
+    type,
+    title: "",
+    content,
+    value: "",
+    sourceLabel: "",
+    hidden: false,
+  };
+}
+
+function createDefaultAnalysis(): ArticleAnalysisDraft {
+  return {
+    enabled: false,
+    thesis: "",
+    summary: "",
+    expertLevel: "średni",
+    mainQuestion: "",
+    context: "",
+    arguments: ["Pierwszy argument analizy"],
+    counterarguments: ["Najważniejszy kontrargument"],
+    sources: ["Źródło główne / raport / opracowanie"],
+    bibliography: "",
+    conclusions: "",
+    recommendations: "",
+    metrics: [
+      createDefaultAnalysisMetric("Zmiana rok do roku", "+12,4%"),
+      createDefaultAnalysisMetric("Szacowany koszt", "3,2 mln zł"),
+    ],
+    blocks: [
+      createDefaultAnalysisBlock("argument", "Najważniejszy argument wspierający tezę analizy."),
+      createDefaultAnalysisBlock("data_box", "Kluczowa liczba lub wskaźnik, który buduje kontekst."),
+      createDefaultAnalysisBlock("counterargument", "Kontrargument, który trzeba uczciwie uwzględnić."),
+      createDefaultAnalysisBlock("partial_conclusion", "Wniosek cząstkowy z przedstawionych danych."),
+    ],
+    styleVariant: "expert",
   };
 }
 
@@ -2155,6 +2240,244 @@ function InterviewEditor({
   );
 }
 
+function AnalysisEditor({
+  analysis,
+  onChange,
+}: {
+  analysis: ArticleAnalysisDraft;
+  onChange: (next: ArticleAnalysisDraft) => void;
+}) {
+  const [tab, setTab] = useState<"thesis" | "arguments" | "data" | "conclusions" | "appearance">("thesis");
+  const updateAnalysis = (patch: Partial<ArticleAnalysisDraft>) => onChange({ ...analysis, ...patch });
+  const updateArrayItem = (key: "arguments" | "counterarguments" | "sources", index: number, value: string) => {
+    updateAnalysis({
+      [key]: analysis[key].map((item, itemIndex) => itemIndex === index ? value : item),
+    } as Partial<ArticleAnalysisDraft>);
+  };
+  const addArrayItem = (key: "arguments" | "counterarguments" | "sources", placeholder: string) => updateAnalysis({
+    [key]: [...analysis[key], placeholder],
+  } as Partial<ArticleAnalysisDraft>);
+  const removeArrayItem = (key: "arguments" | "counterarguments" | "sources", index: number) => updateAnalysis({
+    [key]: analysis[key].filter((_, itemIndex) => itemIndex !== index),
+  } as Partial<ArticleAnalysisDraft>);
+  const updateMetric = (index: number, patch: Partial<AnalysisMetricDraft>) => updateAnalysis({
+    metrics: analysis.metrics.map((metric, metricIndex) => metricIndex === index ? { ...metric, ...patch } : metric),
+  });
+  const addMetric = () => updateAnalysis({ metrics: [...analysis.metrics, createDefaultAnalysisMetric("Nowa metryka", "0")] });
+  const removeMetric = (index: number) => updateAnalysis({ metrics: analysis.metrics.filter((_, metricIndex) => metricIndex !== index) });
+  const updateBlock = (index: number, patch: Partial<AnalysisBlockDraft>) => updateAnalysis({
+    blocks: analysis.blocks.map((block, blockIndex) => blockIndex === index ? { ...block, ...patch } : block),
+  });
+  const addBlock = (type: AnalysisBlockDraft["type"]) => updateAnalysis({ blocks: [...analysis.blocks, createDefaultAnalysisBlock(type, "Nowa treść bloku analitycznego")] });
+  const removeBlock = (index: number) => updateAnalysis({ blocks: analysis.blocks.filter((_, blockIndex) => blockIndex !== index) });
+
+  const tabs = [
+    { id: "thesis" as const, label: "Teza / pytanie" },
+    { id: "arguments" as const, label: "Argumenty" },
+    { id: "data" as const, label: "Dane / źródła" },
+    { id: "conclusions" as const, label: "Wnioski" },
+    { id: "appearance" as const, label: "Wygląd" },
+  ];
+
+  return (
+    <div className="rounded-[28px] border border-border bg-[linear-gradient(180deg,rgba(255,255,255,1),rgba(248,250,252,0.96))] p-4 shadow-sm">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
+        <div>
+          <div className="inline-flex rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-primary">
+            TRYB ANALIZA
+          </div>
+          <h3 className="mt-2 text-xl font-black text-foreground">Struktura analizy</h3>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Analiza zapisuje tezę, argumenty, kontrargumenty, dane, źródła, wnioski i rekomendacje jako osobny obiekt artykułu.
+          </p>
+        </div>
+        <div className="rounded-2xl border border-border bg-background px-3 py-2 text-right">
+          <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Poziom ekspercki</p>
+          <p className="text-sm font-semibold text-foreground">{analysis.expertLevel}</p>
+        </div>
+      </div>
+
+      <div className="mt-4 flex flex-wrap gap-2">
+        {tabs.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => setTab(item.id)}
+            className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
+              tab === item.id ? "border-border bg-background text-primary shadow-sm" : "border-transparent bg-muted/30 text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === "thesis" && (
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          <div className="rounded-2xl border border-border bg-background p-4">
+            <Label className="mb-1.5 block text-xs">Teza analizy</Label>
+            <Textarea value={analysis.thesis ?? ""} onChange={(e) => updateAnalysis({ thesis: e.target.value })} className="min-h-[90px] resize-none text-sm" />
+            <Label className="mb-1.5 mt-4 block text-xs">Główne pytanie analizy</Label>
+            <Textarea value={analysis.mainQuestion ?? ""} onChange={(e) => updateAnalysis({ mainQuestion: e.target.value })} className="min-h-[90px] resize-none text-sm" />
+          </div>
+          <div className="rounded-2xl border border-border bg-background p-4">
+            <Label className="mb-1.5 block text-xs">Krótkie streszczenie</Label>
+            <Textarea value={analysis.summary ?? ""} onChange={(e) => updateAnalysis({ summary: e.target.value })} className="min-h-[90px] resize-none text-sm" />
+            <Label className="mb-1.5 mt-4 block text-xs">Kontekst</Label>
+            <Textarea value={analysis.context ?? ""} onChange={(e) => updateAnalysis({ context: e.target.value })} className="min-h-[120px] resize-none text-sm" />
+            <Label className="mb-1.5 mt-4 block text-xs">Poziom ekspercki</Label>
+            <select value={analysis.expertLevel} onChange={(e) => updateAnalysis({ expertLevel: e.target.value as ArticleAnalysisDraft["expertLevel"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+              <option value="podstawowy">Podstawowy</option>
+              <option value="średni">Średni</option>
+              <option value="zaawansowany">Zaawansowany</option>
+              <option value="ekspercki">Ekspercki</option>
+            </select>
+          </div>
+        </div>
+      )}
+
+      {tab === "arguments" && (
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          <div className="rounded-2xl border border-border bg-background p-4">
+            <p className="mb-3 text-sm font-black text-foreground">Kluczowe argumenty</p>
+            <div className="space-y-2">
+              {analysis.arguments.map((item, index) => (
+                <div key={`arg-${index}`} className="flex gap-2">
+                  <Input value={item} onChange={(e) => updateArrayItem("arguments", index, e.target.value)} className="h-9 text-sm" />
+                  <button type="button" onClick={() => removeArrayItem("arguments", index)} className="h-9 w-9 rounded-md border border-border text-red-600">×</button>
+                </div>
+              ))}
+              <Button type="button" variant="outline" onClick={() => addArrayItem("arguments", "Nowy argument")} className="w-full justify-center">
+                <Plus className="mr-1.5 h-4 w-4" />
+                Dodaj argument
+              </Button>
+            </div>
+          </div>
+          <div className="rounded-2xl border border-border bg-background p-4">
+            <p className="mb-3 text-sm font-black text-foreground">Kontrargumenty</p>
+            <div className="space-y-2">
+              {analysis.counterarguments.map((item, index) => (
+                <div key={`counter-${index}`} className="flex gap-2">
+                  <Input value={item} onChange={(e) => updateArrayItem("counterarguments", index, e.target.value)} className="h-9 text-sm" />
+                  <button type="button" onClick={() => removeArrayItem("counterarguments", index)} className="h-9 w-9 rounded-md border border-border text-red-600">×</button>
+                </div>
+              ))}
+              <Button type="button" variant="outline" onClick={() => addArrayItem("counterarguments", "Nowy kontrargument")} className="w-full justify-center">
+                <Plus className="mr-1.5 h-4 w-4" />
+                Dodaj kontrargument
+              </Button>
+            </div>
+          </div>
+          <div className="rounded-2xl border border-border bg-background p-4 lg:col-span-2">
+            <p className="mb-3 text-sm font-black text-foreground">Bloki analizy</p>
+            <div className="space-y-3">
+              {analysis.blocks.map((block, index) => (
+                <div key={block.id} className="rounded-2xl border border-border bg-muted/20 p-3">
+                  <div className="grid gap-2 md:grid-cols-[180px_1fr_auto]">
+                    <select value={block.type} onChange={(e) => updateBlock(index, { type: e.target.value as AnalysisBlockDraft["type"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+                      <option value="argument">Argument</option>
+                      <option value="counterargument">Kontrargument</option>
+                      <option value="chart">Wykres / liczba</option>
+                      <option value="data_box">Ramka danych</option>
+                      <option value="expert_quote">Cytat eksperta</option>
+                      <option value="partial_conclusion">Wniosek cząstkowy</option>
+                      <option value="sources">Sekcja źródeł</option>
+                      <option value="recommendations">Sekcja rekomendacji</option>
+                    </select>
+                    <Input value={block.title ?? ""} onChange={(e) => updateBlock(index, { title: e.target.value })} className="h-9 text-sm" placeholder="Nagłówek bloku" />
+                    <button type="button" onClick={() => removeBlock(index)} className="h-9 w-9 rounded-md border border-border text-red-600">×</button>
+                  </div>
+                  <Textarea value={block.content} onChange={(e) => updateBlock(index, { content: e.target.value })} className="mt-2 min-h-[90px] resize-none text-sm" />
+                </div>
+              ))}
+            </div>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                ["argument", "Dodaj argument"],
+                ["chart", "Dodaj liczbę"],
+                ["expert_quote", "Dodaj cytat"],
+                ["recommendations", "Dodaj rekomendacje"],
+              ].map(([type, label]) => (
+                <Button key={type} type="button" variant="outline" onClick={() => addBlock(type as AnalysisBlockDraft["type"])} className="justify-center">
+                  <Plus className="mr-1.5 h-4 w-4" />
+                  {label}
+                </Button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {tab === "data" && (
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          <div className="rounded-2xl border border-border bg-background p-4">
+            <p className="mb-3 text-sm font-black text-foreground">Dane / liczby / źródła</p>
+            <div className="space-y-3">
+              {analysis.metrics.map((metric, index) => (
+                <div key={metric.id} className="rounded-xl border border-border bg-muted/20 p-3">
+                  <div className="grid gap-2 md:grid-cols-[1fr_140px_auto]">
+                    <Input value={metric.label} onChange={(e) => updateMetric(index, { label: e.target.value })} className="h-9 text-sm" placeholder="Etykieta" />
+                    <Input value={metric.value} onChange={(e) => updateMetric(index, { value: e.target.value })} className="h-9 text-sm" placeholder="Wartość" />
+                    <button type="button" onClick={() => removeMetric(index)} className="h-9 w-9 rounded-md border border-border text-red-600">×</button>
+                  </div>
+                  <Input value={metric.note ?? ""} onChange={(e) => updateMetric(index, { note: e.target.value })} className="mt-2 h-9 text-sm" placeholder="Krótka nota / źródło" />
+                </div>
+              ))}
+              <Button type="button" variant="outline" onClick={addMetric} className="w-full justify-center">
+                <Plus className="mr-1.5 h-4 w-4" />
+                Dodaj liczbę / metrykę
+              </Button>
+            </div>
+          </div>
+          <div className="rounded-2xl border border-border bg-background p-4">
+            <p className="mb-3 text-sm font-black text-foreground">Lista źródeł</p>
+            <div className="space-y-2">
+              {analysis.sources.map((item, index) => (
+                <div key={`source-${index}`} className="flex gap-2">
+                  <Input value={item} onChange={(e) => updateArrayItem("sources", index, e.target.value)} className="h-9 text-sm" />
+                  <button type="button" onClick={() => removeArrayItem("sources", index)} className="h-9 w-9 rounded-md border border-border text-red-600">×</button>
+                </div>
+              ))}
+              <Button type="button" variant="outline" onClick={() => addArrayItem("sources", "Nowe źródło")} className="w-full justify-center">
+                <Plus className="mr-1.5 h-4 w-4" />
+                Dodaj źródło
+              </Button>
+            </div>
+            <Label className="mb-1.5 mt-4 block text-xs">Bibliografia</Label>
+            <Textarea value={analysis.bibliography ?? ""} onChange={(e) => updateAnalysis({ bibliography: e.target.value })} className="min-h-[100px] resize-none text-sm" />
+          </div>
+        </div>
+      )}
+
+      {tab === "conclusions" && (
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          <div className="rounded-2xl border border-border bg-background p-4">
+            <Label className="mb-1.5 block text-xs">Wnioski końcowe</Label>
+            <Textarea value={analysis.conclusions ?? ""} onChange={(e) => updateAnalysis({ conclusions: e.target.value })} className="min-h-[140px] resize-none text-sm" />
+          </div>
+          <div className="rounded-2xl border border-border bg-background p-4">
+            <Label className="mb-1.5 block text-xs">Rekomendacje / podsumowanie</Label>
+            <Textarea value={analysis.recommendations ?? ""} onChange={(e) => updateAnalysis({ recommendations: e.target.value })} className="min-h-[140px] resize-none text-sm" />
+          </div>
+        </div>
+      )}
+
+      {tab === "appearance" && (
+        <div className="mt-4 rounded-2xl border border-border bg-background p-4">
+          <Label className="mb-1.5 block text-xs">Styl analizy</Label>
+          <select value={analysis.styleVariant} onChange={(e) => updateAnalysis({ styleVariant: e.target.value as ArticleAnalysisDraft["styleVariant"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+            <option value="expert">Ekspercki</option>
+            <option value="economic">Ekonomiczny / biznesowy</option>
+            <option value="political">Polityczny / publicystyczny</option>
+            <option value="report">Raportowy</option>
+            <option value="minimal">Minimalistyczny</option>
+          </select>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function ArticleEditor({ article, onSave, onCancel }: ArticleEditorProps) {
   const createArticle = useMutation(api.articles.create);
   const updateArticle = useMutation(api.articles.update);
@@ -2220,6 +2543,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     poll: article?.poll ?? createDefaultPoll(),
     quiz: article?.quiz ?? createDefaultQuiz(),
     interview: article?.interview ?? createDefaultInterview(),
+    analysis: article?.analysis ?? createDefaultAnalysis(),
   });
 
   const [tagInput, setTagInput] = useState("");
@@ -2351,6 +2675,21 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   }, [form.articleType]);
 
   useEffect(() => {
+    if (form.articleType === "analysis") {
+      setForm((current) => {
+        if (current.analysis?.enabled) return current;
+        return {
+          ...current,
+          analysis: {
+            ...(current.analysis ?? createDefaultAnalysis()),
+            enabled: true,
+          },
+        };
+      });
+    }
+  }, [form.articleType]);
+
+  useEffect(() => {
     if (form.publishedAt > Date.now()) {
       if (form.status !== "published" && form.status !== "scheduled") {
         set("status", "scheduled");
@@ -2395,6 +2734,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const readTime = Math.max(1, Math.ceil(wordCount / 200));
   const isQuizArticle = form.articleType === "quiz";
   const isInterviewArticle = form.articleType === "interview";
+  const isAnalysisArticle = form.articleType === "analysis";
   const now = Date.now();
   const isFuturePublication = form.publishedAt > now;
   const activeLabelsCount = [
@@ -2467,7 +2807,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const handleSave = async (statusOverride?: string) => {
     if (!form.title.trim()) { toast.error("Tytuł jest wymagany"); return; }
     if (!form.excerpt.trim()) { toast.error("Lead jest wymagany"); return; }
-    if (!isQuizArticle && !isInterviewArticle && (!form.content.trim() || form.content === "<p></p>")) { toast.error("Treść jest wymagana"); return; }
+    if (!isQuizArticle && !isInterviewArticle && !isAnalysisArticle && (!form.content.trim() || form.content === "<p></p>")) { toast.error("Treść jest wymagana"); return; }
     if (!form.author.trim()) { toast.error("Autor jest wymagany"); return; }
     if (isQuizArticle) {
       if (!form.quiz?.title.trim()) { toast.error("Tytuł quizu jest wymagany"); return; }
@@ -2482,6 +2822,16 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
       if (!form.interview?.blocks.length) { toast.error("Wywiad musi mieć przynajmniej jeden blok rozmowy"); return; }
       if (form.interview.blocks.some((block) => !block.content.trim())) {
         toast.error("Każdy blok wywiadu musi mieć treść");
+        return;
+      }
+    }
+    if (isAnalysisArticle) {
+      if (!form.analysis?.thesis?.trim() && !form.analysis?.mainQuestion?.trim()) {
+        toast.error("Analiza musi mieć tezę albo główne pytanie");
+        return;
+      }
+      if (!form.analysis?.arguments.some((item) => item.trim()) && !form.analysis?.blocks.some((block) => block.content.trim())) {
+        toast.error("Analiza musi zawierać przynajmniej jeden argument lub blok analityczny");
         return;
       }
     }
@@ -2522,6 +2872,12 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
         poll: form.poll && (form.poll.enabled || form.poll.title.trim()) ? form.poll : undefined,
         quiz: isQuizArticle && form.quiz && (form.quiz.enabled || form.quiz.title.trim()) ? form.quiz : undefined,
         interview: isInterviewArticle && form.interview && (form.interview.enabled || form.interview.blocks.length > 0) ? form.interview : undefined,
+        analysis: isAnalysisArticle && form.analysis && (
+          form.analysis.enabled
+          || !!form.analysis.thesis?.trim()
+          || !!form.analysis.mainQuestion?.trim()
+          || form.analysis.blocks.length > 0
+        ) ? form.analysis : undefined,
       };
       let targetArticleId = article?._id;
 
@@ -2832,8 +3188,10 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                     className={`px-3 py-1.5 font-medium transition-colors ${editorMode === "html" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted"}`}
                   >HTML</button>
                 </div>
-                {isQuizArticle || isInterviewArticle ? (
-                  <span className="text-xs text-muted-foreground">{isQuizArticle ? "Tryb quizowy aktywny" : "Tryb wywiadu aktywny"}</span>
+                {isQuizArticle || isInterviewArticle || isAnalysisArticle ? (
+                  <span className="text-xs text-muted-foreground">
+                    {isQuizArticle ? "Tryb quizowy aktywny" : isInterviewArticle ? "Tryb wywiadu aktywny" : "Tryb analizy aktywny"}
+                  </span>
                 ) : (
                   <>
                     <span className="text-xs text-muted-foreground">{wordCount} słów · {readTime} min</span>
@@ -2897,6 +3255,13 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                   <InterviewEditor
                     interview={form.interview ?? createDefaultInterview()}
                     onChange={(next) => set("interview", next)}
+                  />
+                </div>
+              ) : isAnalysisArticle ? (
+                <div className="mt-4">
+                  <AnalysisEditor
+                    analysis={form.analysis ?? createDefaultAnalysis()}
+                    onChange={(next) => set("analysis", next)}
                   />
                 </div>
               ) : (

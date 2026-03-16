@@ -11,6 +11,7 @@ import AuthorFooterCard from "@/components/AuthorFooterCard";
 import ArticlePoll from "@/components/article/ArticlePoll";
 import ArticleQuiz from "@/components/article/ArticleQuiz";
 import ArticleInterview from "@/components/article/ArticleInterview";
+import ArticleAnalysis from "@/components/article/ArticleAnalysis";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Calendar, Clock, User, ArrowLeft, Share2, Heart, MessageSquare,
@@ -617,6 +618,8 @@ function renderElement(
             <ArticleQuiz article={article} quiz={(article as any).quiz} />
           ) : article.articleType === "interview" && (article as any).interview?.enabled ? (
             <ArticleInterview article={article} interview={(article as any).interview} />
+          ) : article.articleType === "analysis" && (article as any).analysis?.enabled ? (
+            <ArticleAnalysis analysis={(article as any).analysis} />
           ) : (
             <ArticleContentWithEmbeds article={article} />
           )}

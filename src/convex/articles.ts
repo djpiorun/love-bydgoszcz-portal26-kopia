@@ -1,10 +1,10 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
-import { articleInterviewValidator, articlePollValidator, articleQuizValidator, categoryValidator } from "./schema";
+import { articleAnalysisValidator, articleInterviewValidator, articlePollValidator, articleQuizValidator, categoryValidator } from "./schema";
 import { paginationOptsValidator } from "convex/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
 
-function isPublicArticle(article: { status?: string; publishedAt: number; articleType?: string; quiz?: { enabled?: boolean; isPublic?: boolean; status?: string }; interview?: { enabled?: boolean; status?: string } }) {
+function isPublicArticle(article: { status?: string; publishedAt: number; articleType?: string; quiz?: { enabled?: boolean; isPublic?: boolean; status?: string }; interview?: { enabled?: boolean; status?: string }; analysis?: { enabled?: boolean } }) {
   const articleVisible = article.status === undefined
     || article.status === "published"
     || (article.status === "scheduled" && article.publishedAt <= Date.now());
@@ -23,6 +23,9 @@ function isPublicArticle(article: { status?: string; publishedAt: number; articl
     return !!article.interview?.enabled
       && article.interview.status !== "draft"
       && article.interview.status !== "hidden";
+  }
+  if (article.articleType === "analysis") {
+    return article.analysis?.enabled !== false;
   }
 
   return true;
@@ -265,6 +268,7 @@ export const create = mutation({
     poll: v.optional(articlePollValidator),
     quiz: v.optional(articleQuizValidator),
     interview: v.optional(articleInterviewValidator),
+    analysis: v.optional(articleAnalysisValidator),
     corrector: v.optional(v.string()),
     publisher: v.optional(v.string()),
     updatedAt: v.optional(v.number()),
@@ -403,6 +407,7 @@ export const update = mutation({
     poll: v.optional(articlePollValidator),
     quiz: v.optional(articleQuizValidator),
     interview: v.optional(articleInterviewValidator),
+    analysis: v.optional(articleAnalysisValidator),
     updatedAt: v.optional(v.number()),
     articleElements: v.optional(v.array(v.object({
       id: v.string(),
