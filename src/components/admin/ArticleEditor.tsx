@@ -620,6 +620,7 @@ type ArticleType = {
   quiz?: ArticleQuizDraft;
   interview?: ArticleInterviewDraft;
   analysis?: ArticleAnalysisDraft;
+  report?: ArticleReportDraft;
 };
 
 type PublicationUpdateDraft = {
@@ -829,6 +830,48 @@ type ArticleAnalysisDraft = {
   metrics: AnalysisMetricDraft[];
   blocks: AnalysisBlockDraft[];
   styleVariant: "expert" | "economic" | "political" | "report" | "minimal";
+};
+
+type ReportCharacterDraft = {
+  id: string;
+  name: string;
+  role?: string;
+  bio?: string;
+  imageUrl?: string;
+  isPrimary?: boolean;
+};
+
+type ReportPlaceDraft = {
+  id: string;
+  name: string;
+  description?: string;
+  imageUrl?: string;
+};
+
+type ReportBlockDraft = {
+  id: string;
+  type: "scene" | "place_description" | "hero_quote" | "reporter_note" | "turning_point" | "timeline" | "context_box" | "gallery";
+  title?: string;
+  content: string;
+  imageUrl?: string;
+  extra?: string;
+  hidden?: boolean;
+};
+
+type ArticleReportDraft = {
+  enabled: boolean;
+  intro?: string;
+  mainHero?: string;
+  characters: ReportCharacterDraft[];
+  places: ReportPlaceDraft[];
+  eventPeriod?: string;
+  tone: "spokojny" | "emocjonalny" | "surowy" | "lokalny" | "immersyjny";
+  theme?: string;
+  whatToKnow?: string;
+  materials: string[];
+  ending?: string;
+  blocks: ReportBlockDraft[];
+  styleVariant: "classic" | "magazine" | "field" | "human" | "visual";
 };
 
 function createDefaultPollOption(label = ""): PollOptionDraft {
@@ -1089,6 +1132,69 @@ function createDefaultAnalysis(): ArticleAnalysisDraft {
       createDefaultAnalysisBlock("partial_conclusion", "Wniosek cząstkowy z przedstawionych danych."),
     ],
     styleVariant: "expert",
+  };
+}
+
+function createDefaultReportCharacter(name: string, patch?: Partial<ReportCharacterDraft>): ReportCharacterDraft {
+  return {
+    id: crypto.randomUUID(),
+    name,
+    role: "",
+    bio: "",
+    imageUrl: "",
+    isPrimary: false,
+    ...patch,
+  };
+}
+
+function createDefaultReportPlace(name: string, patch?: Partial<ReportPlaceDraft>): ReportPlaceDraft {
+  return {
+    id: crypto.randomUUID(),
+    name,
+    description: "",
+    imageUrl: "",
+    ...patch,
+  };
+}
+
+function createDefaultReportBlock(type: ReportBlockDraft["type"], content: string, patch?: Partial<ReportBlockDraft>): ReportBlockDraft {
+  return {
+    id: crypto.randomUUID(),
+    type,
+    title: "",
+    content,
+    imageUrl: "",
+    extra: "",
+    hidden: false,
+    ...patch,
+  };
+}
+
+function createDefaultReport(): ArticleReportDraft {
+  return {
+    enabled: false,
+    intro: "To jest wejście reportażowe. Tu budujesz pierwszą scenę, atmosferę i wprowadzenie do historii.",
+    mainHero: "Główny bohater reportażu",
+    characters: [
+      createDefaultReportCharacter("Główny bohater", { role: "Osoba prowadząca historię", isPrimary: true }),
+      createDefaultReportCharacter("Drugi bohater", { role: "Postać drugoplanowa" }),
+    ],
+    places: [
+      createDefaultReportPlace("Bydgoszcz", { description: "Miejsce, w którym rozgrywa się historia reportażu." }),
+    ],
+    eventPeriod: "",
+    tone: "immersyjny",
+    theme: "",
+    whatToKnow: "",
+    materials: ["Materiał źródłowy / rozmowa / dokument"],
+    ending: "",
+    blocks: [
+      createDefaultReportBlock("scene", "Pierwsza scena reportażu. Opisz moment, obraz, dźwięk albo sytuację."),
+      createDefaultReportBlock("hero_quote", "Najmocniejsza wypowiedź bohatera, która ustawia ton materiału."),
+      createDefaultReportBlock("turning_point", "Moment zwrotny, który zmienia kierunek opowieści."),
+      createDefaultReportBlock("context_box", "Krótki kontekst potrzebny czytelnikowi do zrozumienia historii."),
+    ],
+    styleVariant: "classic",
   };
 }
 
@@ -2478,6 +2584,210 @@ function AnalysisEditor({
   );
 }
 
+function ReportEditor({
+  report,
+  onChange,
+}: {
+  report: ArticleReportDraft;
+  onChange: (next: ArticleReportDraft) => void;
+}) {
+  const [tab, setTab] = useState<"intro" | "characters" | "places" | "blocks" | "ending" | "appearance">("intro");
+  const updateReport = (patch: Partial<ArticleReportDraft>) => onChange({ ...report, ...patch });
+  const updateCharacter = (index: number, patch: Partial<ReportCharacterDraft>) => updateReport({
+    characters: report.characters.map((item, itemIndex) => itemIndex === index ? { ...item, ...patch } : item),
+  });
+  const updatePlace = (index: number, patch: Partial<ReportPlaceDraft>) => updateReport({
+    places: report.places.map((item, itemIndex) => itemIndex === index ? { ...item, ...patch } : item),
+  });
+  const updateBlock = (index: number, patch: Partial<ReportBlockDraft>) => updateReport({
+    blocks: report.blocks.map((item, itemIndex) => itemIndex === index ? { ...item, ...patch } : item),
+  });
+
+  const tabs = [
+    { id: "intro" as const, label: "Intro reportażu" },
+    { id: "characters" as const, label: "Bohaterowie" },
+    { id: "places" as const, label: "Miejsca" },
+    { id: "blocks" as const, label: "Sceny i bloki" },
+    { id: "ending" as const, label: "Zakończenie" },
+    { id: "appearance" as const, label: "Wygląd" },
+  ];
+
+  return (
+    <div className="rounded-[28px] border border-border bg-[linear-gradient(180deg,rgba(255,255,255,1),rgba(250,250,249,0.98))] p-4 shadow-sm">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
+        <div>
+          <div className="inline-flex rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-primary">
+            TRYB REPORTAZ
+          </div>
+          <h3 className="mt-2 text-xl font-black text-foreground">Narracja reportazowa</h3>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Budujesz immersyjny material z bohaterami, miejscami, scenami, cytatami i zakonczeniem narracyjnym.
+          </p>
+        </div>
+        <div className="rounded-2xl border border-border bg-background px-3 py-2 text-right">
+          <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Ton reportazu</p>
+          <p className="text-sm font-semibold text-foreground">{report.tone}</p>
+        </div>
+      </div>
+
+      <div className="mt-4 flex flex-wrap gap-2">
+        {tabs.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => setTab(item.id)}
+            className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
+              tab === item.id ? "border-border bg-background text-primary shadow-sm" : "border-transparent bg-muted/30 text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === "intro" && (
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          <div className="rounded-2xl border border-border bg-background p-4">
+            <Label className="mb-1.5 block text-xs">Intro reportazu</Label>
+            <Textarea value={report.intro ?? ""} onChange={(e) => updateReport({ intro: e.target.value })} className="min-h-[140px] resize-none text-sm" />
+            <Label className="mb-1.5 mt-4 block text-xs">Glowny bohater</Label>
+            <Input value={report.mainHero ?? ""} onChange={(e) => updateReport({ mainHero: e.target.value })} className="h-9 text-sm" />
+            <Label className="mb-1.5 mt-4 block text-xs">Motyw przewodni</Label>
+            <Input value={report.theme ?? ""} onChange={(e) => updateReport({ theme: e.target.value })} className="h-9 text-sm" />
+          </div>
+          <div className="rounded-2xl border border-border bg-background p-4">
+            <Label className="mb-1.5 block text-xs">Lokalizacja / miejsce</Label>
+            <Input value={report.places[0]?.name ?? ""} onChange={(e) => updatePlace(0, { name: e.target.value })} className="h-9 text-sm" />
+            <Label className="mb-1.5 mt-4 block text-xs">Data / okres wydarzen</Label>
+            <Input value={report.eventPeriod ?? ""} onChange={(e) => updateReport({ eventPeriod: e.target.value })} className="h-9 text-sm" />
+            <Label className="mb-1.5 mt-4 block text-xs">Ton reportazu</Label>
+            <select value={report.tone} onChange={(e) => updateReport({ tone: e.target.value as ArticleReportDraft["tone"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+              <option value="spokojny">Spokojny</option>
+              <option value="emocjonalny">Emocjonalny</option>
+              <option value="surowy">Surowy</option>
+              <option value="lokalny">Lokalny</option>
+              <option value="immersyjny">Immersyjny</option>
+            </select>
+            <Label className="mb-1.5 mt-4 block text-xs">Co warto wiedziec</Label>
+            <Textarea value={report.whatToKnow ?? ""} onChange={(e) => updateReport({ whatToKnow: e.target.value })} className="min-h-[110px] resize-none text-sm" />
+          </div>
+        </div>
+      )}
+
+      {tab === "characters" && (
+        <div className="mt-4 space-y-3">
+          {report.characters.map((character, index) => (
+            <div key={character.id} className="rounded-2xl border border-border bg-background p-4">
+              <div className="grid gap-3 md:grid-cols-2">
+                <Input value={character.name} onChange={(e) => updateCharacter(index, { name: e.target.value })} className="h-9 text-sm" placeholder="Imie i nazwisko" />
+                <Input value={character.role ?? ""} onChange={(e) => updateCharacter(index, { role: e.target.value })} className="h-9 text-sm" placeholder="Rola w historii" />
+                <Input value={character.imageUrl ?? ""} onChange={(e) => updateCharacter(index, { imageUrl: e.target.value })} className="h-9 text-sm md:col-span-2" placeholder="URL zdjecia" />
+                <Textarea value={character.bio ?? ""} onChange={(e) => updateCharacter(index, { bio: e.target.value })} className="min-h-[100px] resize-none text-sm md:col-span-2" placeholder="Krotki bio opis" />
+              </div>
+            </div>
+          ))}
+          <Button type="button" variant="outline" onClick={() => updateReport({ characters: [...report.characters, createDefaultReportCharacter("Nowy bohater")] })} className="w-full justify-center">
+            <Plus className="mr-1.5 h-4 w-4" />
+            Dodaj bohatera
+          </Button>
+        </div>
+      )}
+
+      {tab === "places" && (
+        <div className="mt-4 space-y-3">
+          {report.places.map((place, index) => (
+            <div key={place.id} className="rounded-2xl border border-border bg-background p-4">
+              <div className="grid gap-3">
+                <Input value={place.name} onChange={(e) => updatePlace(index, { name: e.target.value })} className="h-9 text-sm" placeholder="Nazwa miejsca" />
+                <Input value={place.imageUrl ?? ""} onChange={(e) => updatePlace(index, { imageUrl: e.target.value })} className="h-9 text-sm" placeholder="URL zdjecia miejsca" />
+                <Textarea value={place.description ?? ""} onChange={(e) => updatePlace(index, { description: e.target.value })} className="min-h-[90px] resize-none text-sm" placeholder="Opis miejsca" />
+              </div>
+            </div>
+          ))}
+          <Button type="button" variant="outline" onClick={() => updateReport({ places: [...report.places, createDefaultReportPlace("Nowe miejsce")] })} className="w-full justify-center">
+            <Plus className="mr-1.5 h-4 w-4" />
+            Dodaj miejsce
+          </Button>
+        </div>
+      )}
+
+      {tab === "blocks" && (
+        <div className="mt-4 space-y-3">
+          {report.blocks.map((block, index) => (
+            <div key={block.id} className="rounded-2xl border border-border bg-background p-4">
+              <div className="grid gap-3 md:grid-cols-[180px_1fr]">
+                <select value={block.type} onChange={(e) => updateBlock(index, { type: e.target.value as ReportBlockDraft["type"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+                  <option value="scene">Scena</option>
+                  <option value="place_description">Opis miejsca</option>
+                  <option value="hero_quote">Cytat bohatera</option>
+                  <option value="reporter_note">Notatka reportera</option>
+                  <option value="turning_point">Punkt zwrotny</option>
+                  <option value="timeline">Os czasu</option>
+                  <option value="context_box">Ramka kontekstowa</option>
+                  <option value="gallery">Galeria zdjec</option>
+                </select>
+                <Input value={block.title ?? ""} onChange={(e) => updateBlock(index, { title: e.target.value })} className="h-9 text-sm" placeholder="Tytul bloku" />
+              </div>
+              <Textarea value={block.content} onChange={(e) => updateBlock(index, { content: e.target.value })} className="mt-3 min-h-[110px] resize-none text-sm" placeholder="Tresc bloku reportazowego" />
+              <div className="mt-3 grid gap-3 md:grid-cols-2">
+                <Input value={block.imageUrl ?? ""} onChange={(e) => updateBlock(index, { imageUrl: e.target.value })} className="h-9 text-sm" placeholder="URL grafiki / galerii" />
+                <Input value={block.extra ?? ""} onChange={(e) => updateBlock(index, { extra: e.target.value })} className="h-9 text-sm" placeholder="Dodatkowe dane / podpis / os czasu" />
+              </div>
+            </div>
+          ))}
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              ["scene", "Dodaj scene"],
+              ["hero_quote", "Dodaj cytat"],
+              ["turning_point", "Dodaj punkt zwrotny"],
+              ["gallery", "Dodaj galerie"],
+            ].map(([type, label]) => (
+              <Button key={type} type="button" variant="outline" onClick={() => updateReport({ blocks: [...report.blocks, createDefaultReportBlock(type as ReportBlockDraft["type"], "Nowa tresc reportazowa")] })} className="justify-center">
+                <Plus className="mr-1.5 h-4 w-4" />
+                {label}
+              </Button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {tab === "ending" && (
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          <div className="rounded-2xl border border-border bg-background p-4">
+            <Label className="mb-1.5 block text-xs">Zakonczenie narracyjne</Label>
+            <Textarea value={report.ending ?? ""} onChange={(e) => updateReport({ ending: e.target.value })} className="min-h-[160px] resize-none text-sm" />
+          </div>
+          <div className="rounded-2xl border border-border bg-background p-4">
+            <p className="mb-3 text-sm font-black text-foreground">Zrodla / materialy</p>
+            <div className="space-y-2">
+              {report.materials.map((item, index) => (
+                <Input key={`${item}-${index}`} value={item} onChange={(e) => updateReport({ materials: report.materials.map((source, sourceIndex) => sourceIndex === index ? e.target.value : source) })} className="h-9 text-sm" />
+              ))}
+            </div>
+            <Button type="button" variant="outline" onClick={() => updateReport({ materials: [...report.materials, "Nowy material"] })} className="mt-3 w-full justify-center">
+              <Plus className="mr-1.5 h-4 w-4" />
+              Dodaj material
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {tab === "appearance" && (
+        <div className="mt-4 rounded-2xl border border-border bg-background p-4">
+          <Label className="mb-1.5 block text-xs">Styl reportazu</Label>
+          <select value={report.styleVariant} onChange={(e) => updateReport({ styleVariant: e.target.value as ArticleReportDraft["styleVariant"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+            <option value="classic">Klasyczny reportaz</option>
+            <option value="magazine">Premium magazynowy</option>
+            <option value="field">Terenowy / lokalny</option>
+            <option value="human">Human story</option>
+            <option value="visual">Mocno wizualny</option>
+          </select>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function ArticleEditor({ article, onSave, onCancel }: ArticleEditorProps) {
   const createArticle = useMutation(api.articles.create);
   const updateArticle = useMutation(api.articles.update);
@@ -2544,6 +2854,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     quiz: article?.quiz ?? createDefaultQuiz(),
     interview: article?.interview ?? createDefaultInterview(),
     analysis: article?.analysis ?? createDefaultAnalysis(),
+    report: article?.report ?? createDefaultReport(),
   });
 
   const [tagInput, setTagInput] = useState("");
@@ -2690,6 +3001,21 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   }, [form.articleType]);
 
   useEffect(() => {
+    if (form.articleType === "report") {
+      setForm((current) => {
+        if (current.report?.enabled) return current;
+        return {
+          ...current,
+          report: {
+            ...(current.report ?? createDefaultReport()),
+            enabled: true,
+          },
+        };
+      });
+    }
+  }, [form.articleType]);
+
+  useEffect(() => {
     if (form.publishedAt > Date.now()) {
       if (form.status !== "published" && form.status !== "scheduled") {
         set("status", "scheduled");
@@ -2735,6 +3061,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const isQuizArticle = form.articleType === "quiz";
   const isInterviewArticle = form.articleType === "interview";
   const isAnalysisArticle = form.articleType === "analysis";
+  const isReportArticle = form.articleType === "report";
   const now = Date.now();
   const isFuturePublication = form.publishedAt > now;
   const activeLabelsCount = [
@@ -2807,7 +3134,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const handleSave = async (statusOverride?: string) => {
     if (!form.title.trim()) { toast.error("Tytuł jest wymagany"); return; }
     if (!form.excerpt.trim()) { toast.error("Lead jest wymagany"); return; }
-    if (!isQuizArticle && !isInterviewArticle && !isAnalysisArticle && (!form.content.trim() || form.content === "<p></p>")) { toast.error("Treść jest wymagana"); return; }
+    if (!isQuizArticle && !isInterviewArticle && !isAnalysisArticle && !isReportArticle && (!form.content.trim() || form.content === "<p></p>")) { toast.error("Treść jest wymagana"); return; }
     if (!form.author.trim()) { toast.error("Autor jest wymagany"); return; }
     if (isQuizArticle) {
       if (!form.quiz?.title.trim()) { toast.error("Tytuł quizu jest wymagany"); return; }
@@ -2832,6 +3159,13 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
       }
       if (!form.analysis?.arguments.some((item) => item.trim()) && !form.analysis?.blocks.some((block) => block.content.trim())) {
         toast.error("Analiza musi zawierać przynajmniej jeden argument lub blok analityczny");
+        return;
+      }
+    }
+    if (isReportArticle) {
+      if (!form.report?.intro?.trim()) { toast.error("Reportaz musi miec intro"); return; }
+      if (!form.report?.blocks.some((block) => block.content.trim())) {
+        toast.error("Reportaz musi miec przynajmniej jedna scene lub blok reportazowy");
         return;
       }
     }
@@ -2878,6 +3212,11 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
           || !!form.analysis.mainQuestion?.trim()
           || form.analysis.blocks.length > 0
         ) ? form.analysis : undefined,
+        report: isReportArticle && form.report && (
+          form.report.enabled
+          || !!form.report.intro?.trim()
+          || form.report.blocks.length > 0
+        ) ? form.report : undefined,
       };
       let targetArticleId = article?._id;
 
@@ -3188,9 +3527,9 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                     className={`px-3 py-1.5 font-medium transition-colors ${editorMode === "html" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted"}`}
                   >HTML</button>
                 </div>
-                {isQuizArticle || isInterviewArticle || isAnalysisArticle ? (
+                {isQuizArticle || isInterviewArticle || isAnalysisArticle || isReportArticle ? (
                   <span className="text-xs text-muted-foreground">
-                    {isQuizArticle ? "Tryb quizowy aktywny" : isInterviewArticle ? "Tryb wywiadu aktywny" : "Tryb analizy aktywny"}
+                    {isQuizArticle ? "Tryb quizowy aktywny" : isInterviewArticle ? "Tryb wywiadu aktywny" : isAnalysisArticle ? "Tryb analizy aktywny" : "Tryb reportazu aktywny"}
                   </span>
                 ) : (
                   <>
@@ -3262,6 +3601,13 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                   <AnalysisEditor
                     analysis={form.analysis ?? createDefaultAnalysis()}
                     onChange={(next) => set("analysis", next)}
+                  />
+                </div>
+              ) : isReportArticle ? (
+                <div className="mt-4">
+                  <ReportEditor
+                    report={form.report ?? createDefaultReport()}
+                    onChange={(next) => set("report", next)}
                   />
                 </div>
               ) : (

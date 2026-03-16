@@ -384,6 +384,69 @@ export const articleAnalysisValidator = v.object({
   ),
 });
 
+export const reportCharacterValidator = v.object({
+  id: v.string(),
+  name: v.string(),
+  role: v.optional(v.string()),
+  bio: v.optional(v.string()),
+  imageUrl: v.optional(v.string()),
+  isPrimary: v.optional(v.boolean()),
+});
+
+export const reportPlaceValidator = v.object({
+  id: v.string(),
+  name: v.string(),
+  description: v.optional(v.string()),
+  imageUrl: v.optional(v.string()),
+});
+
+export const reportBlockValidator = v.object({
+  id: v.string(),
+  type: v.union(
+    v.literal("scene"),
+    v.literal("place_description"),
+    v.literal("hero_quote"),
+    v.literal("reporter_note"),
+    v.literal("turning_point"),
+    v.literal("timeline"),
+    v.literal("context_box"),
+    v.literal("gallery"),
+  ),
+  title: v.optional(v.string()),
+  content: v.string(),
+  imageUrl: v.optional(v.string()),
+  extra: v.optional(v.string()),
+  hidden: v.optional(v.boolean()),
+});
+
+export const articleReportValidator = v.object({
+  enabled: v.boolean(),
+  intro: v.optional(v.string()),
+  mainHero: v.optional(v.string()),
+  characters: v.array(reportCharacterValidator),
+  places: v.array(reportPlaceValidator),
+  eventPeriod: v.optional(v.string()),
+  tone: v.union(
+    v.literal("spokojny"),
+    v.literal("emocjonalny"),
+    v.literal("surowy"),
+    v.literal("lokalny"),
+    v.literal("immersyjny"),
+  ),
+  theme: v.optional(v.string()),
+  whatToKnow: v.optional(v.string()),
+  materials: v.array(v.string()),
+  ending: v.optional(v.string()),
+  blocks: v.array(reportBlockValidator),
+  styleVariant: v.union(
+    v.literal("classic"),
+    v.literal("magazine"),
+    v.literal("field"),
+    v.literal("human"),
+    v.literal("visual"),
+  ),
+});
+
 const schema = defineSchema(
   {
     ...authTables,
@@ -505,6 +568,7 @@ const schema = defineSchema(
       quiz: v.optional(articleQuizValidator),
       interview: v.optional(articleInterviewValidator),
       analysis: v.optional(articleAnalysisValidator),
+      report: v.optional(articleReportValidator),
     })
       .index("by_category", ["category"])
       .index("by_featured", ["featured"])

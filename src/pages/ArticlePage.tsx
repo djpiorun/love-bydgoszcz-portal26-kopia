@@ -12,6 +12,7 @@ import ArticlePoll from "@/components/article/ArticlePoll";
 import ArticleQuiz from "@/components/article/ArticleQuiz";
 import ArticleInterview from "@/components/article/ArticleInterview";
 import ArticleAnalysis from "@/components/article/ArticleAnalysis";
+import ArticleReport from "@/components/article/ArticleReport";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Calendar, Clock, User, ArrowLeft, Share2, Heart, MessageSquare,
@@ -620,6 +621,8 @@ function renderElement(
             <ArticleInterview article={article} interview={(article as any).interview} />
           ) : article.articleType === "analysis" && (article as any).analysis?.enabled ? (
             <ArticleAnalysis analysis={(article as any).analysis} />
+          ) : article.articleType === "report" && (article as any).report?.enabled ? (
+            <ArticleReport report={(article as any).report} />
           ) : (
             <ArticleContentWithEmbeds article={article} />
           )}
