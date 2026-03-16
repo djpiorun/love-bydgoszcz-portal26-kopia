@@ -60,31 +60,31 @@ export default function ArticleReport({ report }: { report: ArticleReportData })
       <div className="relative mb-8 overflow-hidden rounded-[32px] border border-white/60 bg-white/80 p-5 shadow-[0_20px_60px_rgba(15,23,42,0.06)] sm:p-7">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(251,146,60,0.12),transparent_34%),radial-gradient(circle_at_bottom_right,rgba(14,165,233,0.10),transparent_38%)]" />
         <div className="relative">
-        <div className="inline-flex items-center gap-2 rounded-full bg-foreground px-3 py-1 text-[11px] font-black uppercase tracking-[0.2em] text-background">
-          <ScrollText className="h-3.5 w-3.5" />
-          Reportaz
-        </div>
-        {report.intro ? (
-          <p className="mt-4 max-w-4xl text-xl leading-relaxed text-foreground/85 sm:text-[1.35rem]">{report.intro}</p>
-        ) : null}
-        <div className="mt-4 flex flex-wrap gap-3 text-sm text-muted-foreground">
-          {report.eventPeriod ? (
-            <span className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-3 py-1.5">
-              <Clock3 className="h-4 w-4" />
-              {report.eventPeriod}
-            </span>
+          <div className="inline-flex items-center gap-2 rounded-full bg-foreground px-3 py-1 text-[11px] font-black uppercase tracking-[0.2em] text-background">
+            <ScrollText className="h-3.5 w-3.5" />
+            Reportaz
+          </div>
+          {report.intro ? (
+            <p className="mt-4 max-w-4xl text-xl leading-relaxed text-foreground/85 sm:text-[1.35rem]">{report.intro}</p>
           ) : null}
-          {report.theme ? (
+          <div className="mt-4 flex flex-wrap gap-3 text-sm text-muted-foreground">
+            {report.eventPeriod ? (
+              <span className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-3 py-1.5">
+                <Clock3 className="h-4 w-4" />
+                {report.eventPeriod}
+              </span>
+            ) : null}
+            {report.theme ? (
+              <span className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-3 py-1.5">
+                <FileText className="h-4 w-4" />
+                {report.theme}
+              </span>
+            ) : null}
             <span className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-3 py-1.5">
-              <FileText className="h-4 w-4" />
-              {report.theme}
+              <Users2 className="h-4 w-4" />
+              Ton: {report.tone}
             </span>
-          ) : null}
-          <span className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-3 py-1.5">
-            <Users2 className="h-4 w-4" />
-            Ton: {report.tone}
-          </span>
-        </div>
+          </div>
         </div>
       </div>
 

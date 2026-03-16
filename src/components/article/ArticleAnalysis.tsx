@@ -101,20 +101,20 @@ export default function ArticleAnalysis({
       <div className="relative mb-8 overflow-hidden rounded-[32px] border border-white/60 bg-white/70 p-5 shadow-[0_20px_60px_rgba(15,23,42,0.06)] sm:p-7">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(59,130,246,0.10),transparent_38%),radial-gradient(circle_at_top_right,rgba(245,158,11,0.12),transparent_34%)]" />
         <div className="relative flex flex-wrap items-start justify-between gap-4">
-        <div className="max-w-3xl">
-          <div className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-black uppercase tracking-[0.22em] ${variant.badge}`}>
-            <BarChart2 className="h-3.5 w-3.5" />
-            Analiza
+          <div className="max-w-3xl">
+            <div className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-black uppercase tracking-[0.22em] ${variant.badge}`}>
+              <BarChart2 className="h-3.5 w-3.5" />
+              Analiza
+            </div>
+            {analysis.thesis ? <p className={`mt-4 text-3xl font-black leading-tight sm:text-[2.45rem] ${variant.accent}`}>{analysis.thesis}</p> : null}
+            {analysis.summary ? (
+              <p className="mt-4 text-lg leading-relaxed text-muted-foreground">{analysis.summary}</p>
+            ) : null}
           </div>
-          {analysis.thesis ? <p className={`mt-4 text-3xl font-black leading-tight sm:text-[2.45rem] ${variant.accent}`}>{analysis.thesis}</p> : null}
-          {analysis.summary ? (
-            <p className="mt-4 text-lg leading-relaxed text-muted-foreground">{analysis.summary}</p>
-          ) : null}
-        </div>
-        <div className={`min-w-[180px] rounded-[24px] border px-4 py-3 ${variant.panel}`}>
-          <p className="text-[11px] font-black uppercase tracking-[0.18em] text-muted-foreground">Poziom ekspercki</p>
-          <p className={`mt-1 text-lg font-black ${variant.accent}`}>{analysis.expertLevel}</p>
-        </div>
+          <div className={`min-w-[180px] rounded-[24px] border px-4 py-3 ${variant.panel}`}>
+            <p className="text-[11px] font-black uppercase tracking-[0.18em] text-muted-foreground">Poziom ekspercki</p>
+            <p className={`mt-1 text-lg font-black ${variant.accent}`}>{analysis.expertLevel}</p>
+          </div>
         </div>
       </div>
 

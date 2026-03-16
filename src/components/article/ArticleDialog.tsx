@@ -35,15 +35,15 @@ export default function ArticleDialog({ dialog }: { dialog: ArticleDialogData })
       <div className="relative mb-8 overflow-hidden rounded-[32px] border border-white/60 bg-white/80 p-5 shadow-[0_20px_60px_rgba(15,23,42,0.06)] sm:p-7">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(124,58,237,0.14),transparent_35%),radial-gradient(circle_at_bottom_right,rgba(59,130,246,0.10),transparent_38%)]" />
         <div className="relative">
-        <div className="inline-flex items-center gap-2 rounded-full bg-violet-700 px-3 py-1 text-[11px] font-black uppercase tracking-[0.2em] text-white">
-          <MessagesSquare className="h-3.5 w-3.5" />
-          Dialog
-        </div>
-        {dialog.description ? <p className="mt-4 max-w-4xl text-xl leading-relaxed text-foreground/85">{dialog.description}</p> : null}
-        <div className="mt-4 flex flex-wrap gap-3 text-sm text-muted-foreground">
-          {dialog.place ? <span className="rounded-full border border-border bg-background px-3 py-1.5">{dialog.place}</span> : null}
-          <span className="rounded-full border border-border bg-background px-3 py-1.5">Styl: {dialog.conversationStyle}</span>
-        </div>
+          <div className="inline-flex items-center gap-2 rounded-full bg-violet-700 px-3 py-1 text-[11px] font-black uppercase tracking-[0.2em] text-white">
+            <MessagesSquare className="h-3.5 w-3.5" />
+            Dialog
+          </div>
+          {dialog.description ? <p className="mt-4 max-w-4xl text-xl leading-relaxed text-foreground/85">{dialog.description}</p> : null}
+          <div className="mt-4 flex flex-wrap gap-3 text-sm text-muted-foreground">
+            {dialog.place ? <span className="rounded-full border border-border bg-background px-3 py-1.5">{dialog.place}</span> : null}
+            <span className="rounded-full border border-border bg-background px-3 py-1.5">Styl: {dialog.conversationStyle}</span>
+          </div>
         </div>
       </div>
 
@@ -74,7 +74,7 @@ export default function ArticleDialog({ dialog }: { dialog: ArticleDialogData })
 
             if (block.type === "editor_note") {
               return (
-              <section key={block.id} className="rounded-[28px] border border-border bg-background/92 p-5 shadow-[0_12px_28px_rgba(15,23,42,0.05)]">
+                <section key={block.id} className="rounded-[28px] border border-border bg-background/92 p-5 shadow-[0_12px_28px_rgba(15,23,42,0.05)]">
                   <div className="mb-2 flex items-center gap-2 text-muted-foreground">
                     <StickyNote className="h-4 w-4" />
                     <p className="text-[11px] font-black uppercase tracking-[0.18em]">Notatka redakcyjna</p>
@@ -86,7 +86,7 @@ export default function ArticleDialog({ dialog }: { dialog: ArticleDialogData })
 
             if (block.type === "narrator") {
               return (
-              <section key={block.id} className="rounded-[28px] border border-border bg-white/85 p-5 shadow-[0_12px_28px_rgba(15,23,42,0.05)]">
+                <section key={block.id} className="rounded-[28px] border border-border bg-white/85 p-5 shadow-[0_12px_28px_rgba(15,23,42,0.05)]">
                   <div className="mb-2 flex items-center gap-2 text-muted-foreground">
                     <MessageCircleMore className="h-4 w-4" />
                     <p className="text-[11px] font-black uppercase tracking-[0.18em]">Komentarz narratora</p>

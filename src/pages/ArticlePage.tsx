@@ -124,6 +124,16 @@ const articleTypeLabels: Record<string, { label: string; icon: any; color: strin
   quiz: { label: "QUIZ", icon: BookOpen, color: "bg-fuchsia-100 text-fuchsia-700 dark:bg-fuchsia-900/30 dark:text-fuchsia-300" },
 };
 
+const articleTypePageThemes: Record<string, string> = {
+  interview: "bg-[radial-gradient(circle_at_top_left,rgba(244,114,182,0.08),transparent_28%),radial-gradient(circle_at_top_right,rgba(59,130,246,0.08),transparent_24%),linear-gradient(180deg,#fff7ed_0%,#ffffff_38%)]",
+  analysis: "bg-[radial-gradient(circle_at_top_left,rgba(59,130,246,0.09),transparent_28%),radial-gradient(circle_at_top_right,rgba(16,185,129,0.08),transparent_24%),linear-gradient(180deg,#f8fafc_0%,#ffffff_40%)]",
+  report: "bg-[radial-gradient(circle_at_top_left,rgba(249,115,22,0.10),transparent_28%),radial-gradient(circle_at_top_right,rgba(20,184,166,0.08),transparent_24%),linear-gradient(180deg,#fffbeb_0%,#ffffff_42%)]",
+  opinion: "bg-[radial-gradient(circle_at_top_left,rgba(234,179,8,0.10),transparent_28%),radial-gradient(circle_at_top_right,rgba(168,85,247,0.08),transparent_24%),linear-gradient(180deg,#faf5ff_0%,#ffffff_42%)]",
+  dialog: "bg-[radial-gradient(circle_at_top_left,rgba(124,58,237,0.10),transparent_28%),radial-gradient(circle_at_top_right,rgba(236,72,153,0.08),transparent_24%),linear-gradient(180deg,#f5f3ff_0%,#ffffff_42%)]",
+  press_release: "bg-[radial-gradient(circle_at_top_left,rgba(6,182,212,0.10),transparent_28%),radial-gradient(circle_at_top_right,rgba(239,68,68,0.07),transparent_24%),linear-gradient(180deg,#ecfeff_0%,#ffffff_42%)]",
+  sponsored: "bg-[radial-gradient(circle_at_top_left,rgba(236,72,153,0.10),transparent_28%),radial-gradient(circle_at_top_right,rgba(59,130,246,0.08),transparent_24%),linear-gradient(180deg,#fdf2f8_0%,#ffffff_42%)]",
+};
+
 function formatDate(ts: number) {
   return new Date(ts).toLocaleDateString("pl-PL", {
     day: "numeric",
@@ -1060,6 +1070,7 @@ export default function ArticlePage() {
   }
 
   const showAgeGate = !!(article as any).label18Plus && !ageVerified;
+  const pageThemeClass = articleTypePageThemes[article.articleType ?? ""] ?? "bg-background";
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -1083,7 +1094,7 @@ export default function ArticlePage() {
         </div>
       )}
 
-      <main className={`flex-1 ${article.isPatronage ? 'pt-8' : 'pt-24'} pb-16`}>
+      <main className={`flex-1 ${article.isPatronage ? 'pt-8' : 'pt-24'} pb-16 ${pageThemeClass}`}>
         <article className={articleLayout === "hero" ? "w-full" : articleContainerClass}>
           {articleLayout === "hero" ? (
             <div className={articleContainerClass}>
