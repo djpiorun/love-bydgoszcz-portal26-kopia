@@ -43,9 +43,10 @@ type FormState = {
   linkLabel: string;
   location: string;
   category: string;
+  publishedAt: string;
 };
 
-const emptyForm: FormState = {
+const createEmptyForm = (): FormState => ({
   title: "",
   description: "",
   mediaUrl: "",
@@ -54,7 +55,8 @@ const emptyForm: FormState = {
   linkLabel: "Zobacz więcej",
   location: "",
   category: "",
-};
+  publishedAt: new Date().toISOString().slice(0, 16),
+});
 
 function UpdateForm({
   initial,
@@ -144,6 +146,18 @@ function UpdateForm({
         </div>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label className="text-sm font-semibold text-slate-700 mb-1.5 block">Data i godzina</label>
+          <Input
+            type="datetime-local"
+            value={form.publishedAt}
+            onChange={(e) => setForm({ ...form, publishedAt: e.target.value })}
+            className="rounded-xl"
+          />
+          <p className="mt-1 text-xs text-slate-500">
+            Domyślnie ustawiana jest aktualna data i godzina.
+          </p>
+        </div>
         <div>
           <label className="text-sm font-semibold text-slate-700 mb-1.5 block">Lokalizacja</label>
           <Input
@@ -312,6 +326,7 @@ export default function AdminUpdates() {
         linkLabel: form.linkUrl.trim() ? (form.linkLabel.trim() || "Zobacz więcej") : undefined,
         location: form.location.trim() || undefined,
         category: form.category as any || undefined,
+        publishedAt: form.publishedAt ? new Date(form.publishedAt).getTime() : Date.now(),
       });
       toast.success("Aktualizacja opublikowana!");
       setMode("list");
@@ -336,6 +351,7 @@ export default function AdminUpdates() {
         linkLabel: form.linkUrl.trim() ? (form.linkLabel.trim() || "Zobacz więcej") : undefined,
         location: form.location.trim() || undefined,
         category: form.category as any || undefined,
+        publishedAt: form.publishedAt ? new Date(form.publishedAt).getTime() : undefined,
       });
       toast.success("Aktualizacja zapisana!");
       setMode("list");
@@ -370,6 +386,7 @@ export default function AdminUpdates() {
     linkLabel: upd.linkLabel || "Zobacz więcej",
     location: upd.location || "",
     category: upd.category || "",
+    publishedAt: new Date(upd.publishedAt).toISOString().slice(0, 16),
   });
 
   const editingUpdate = editingId ? updates?.find((u) => u._id === editingId) : null;
@@ -414,7 +431,7 @@ export default function AdminUpdates() {
             Nowa aktualizacja
           </h2>
           <UpdateForm
-            initial={emptyForm}
+            initial={createEmptyForm()}
             onSubmit={handleCreate}
             onCancel={() => setMode("list")}
             isSubmitting={isSubmitting}

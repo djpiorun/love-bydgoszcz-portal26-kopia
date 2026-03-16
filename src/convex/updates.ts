@@ -46,6 +46,7 @@ export const create = mutation({
     linkLabel: v.optional(v.string()),
     location: v.optional(v.string()),
     category: v.optional(categoryValidator),
+    publishedAt: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
@@ -55,7 +56,7 @@ export const create = mutation({
 
     return await ctx.db.insert("updates", {
       ...args,
-      publishedAt: Date.now(),
+      publishedAt: args.publishedAt ?? Date.now(),
       author: user.name || user.email || "Admin",
     });
   },
@@ -83,6 +84,7 @@ export const update = mutation({
     linkLabel: v.optional(v.string()),
     location: v.optional(v.string()),
     category: v.optional(categoryValidator),
+    publishedAt: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
