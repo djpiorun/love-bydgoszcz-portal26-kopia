@@ -15,6 +15,7 @@ import ArticleAnalysis from "@/components/article/ArticleAnalysis";
 import ArticleReport from "@/components/article/ArticleReport";
 import ArticleOpinion from "@/components/article/ArticleOpinion";
 import ArticleDialog from "@/components/article/ArticleDialog";
+import ArticleAnnouncement from "@/components/article/ArticleAnnouncement";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Calendar, Clock, User, ArrowLeft, Share2, Heart, MessageSquare,
@@ -629,6 +630,8 @@ function renderElement(
             <ArticleOpinion article={article} opinion={(article as any).opinion} />
           ) : article.articleType === "dialog" && (article as any).dialog?.enabled ? (
             <ArticleDialog dialog={(article as any).dialog} />
+          ) : article.articleType === "press_release" && (article as any).announcement?.enabled ? (
+            <ArticleAnnouncement article={article} announcement={(article as any).announcement} />
           ) : (
             <ArticleContentWithEmbeds article={article} />
           )}

@@ -623,6 +623,7 @@ type ArticleType = {
   report?: ArticleReportDraft;
   opinion?: ArticleOpinionDraft;
   dialog?: ArticleDialogDraft;
+  announcement?: ArticleAnnouncementDraft;
 };
 
 type PublicationUpdateDraft = {
@@ -923,6 +924,19 @@ type ArticleDialogDraft = {
   ending?: string;
   participants: DialogParticipantDraft[];
   blocks: DialogBlockDraft[];
+};
+
+type ArticleAnnouncementDraft = {
+  enabled: boolean;
+  noticeType?: string;
+  priority: "niski" | "standard" | "wazny" | "pilny";
+  validUntil?: string;
+  institution?: string;
+  noticeStatus: "aktywny" | "archiwalny" | "zakonczony" | "obowiazujacy";
+  ctaLabel?: string;
+  ctaUrl?: string;
+  mustKnow?: string;
+  styleVariant: "neutral" | "alert" | "official" | "info" | "local";
 };
 
 function createDefaultPollOption(label = ""): PollOptionDraft {
@@ -1319,6 +1333,21 @@ function createDefaultDialog(): ArticleDialogDraft {
       createDefaultDialogBlock("narrator", "Komentarz narratora, ktory porzadkuje przebieg rozmowy."),
       createDefaultDialogBlock("highlight_quote", "Najmocniejsze zdanie, ktore warto wyroznic."),
     ],
+  };
+}
+
+function createDefaultAnnouncement(): ArticleAnnouncementDraft {
+  return {
+    enabled: false,
+    noticeType: "",
+    priority: "standard",
+    validUntil: "",
+    institution: "",
+    noticeStatus: "aktywny",
+    ctaLabel: "",
+    ctaUrl: "",
+    mustKnow: "",
+    styleVariant: "neutral",
   };
 }
 
@@ -3188,6 +3217,72 @@ function DialogEditor({
   );
 }
 
+function AnnouncementEditor({
+  announcement,
+  onChange,
+}: {
+  announcement: ArticleAnnouncementDraft;
+  onChange: (next: ArticleAnnouncementDraft) => void;
+}) {
+  const updateAnnouncement = (patch: Partial<ArticleAnnouncementDraft>) => onChange({ ...announcement, ...patch });
+
+  return (
+    <div className="rounded-[28px] border border-border bg-[linear-gradient(180deg,rgba(255,255,255,1),rgba(248,250,252,0.98))] p-4 shadow-sm">
+      <div className="border-b border-border pb-4">
+        <div className="inline-flex rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-primary">
+          TRYB KOMUNIKAT
+        </div>
+        <h3 className="mt-2 text-xl font-black text-foreground">Uklad komunikatu</h3>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Krotki, oficjalny lub wazny komunikat z priorytetem, data obowiazywania, zrodlem i CTA.
+        </p>
+      </div>
+
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        <div className="rounded-2xl border border-border bg-background p-4">
+          <Label className="mb-1.5 block text-xs">Typ komunikatu</Label>
+          <Input value={announcement.noticeType ?? ""} onChange={(e) => updateAnnouncement({ noticeType: e.target.value })} className="h-9 text-sm" />
+          <Label className="mb-1.5 mt-4 block text-xs">Poziom waznosci</Label>
+          <select value={announcement.priority} onChange={(e) => updateAnnouncement({ priority: e.target.value as ArticleAnnouncementDraft["priority"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+            <option value="niski">Niski</option>
+            <option value="standard">Standard</option>
+            <option value="wazny">Wazny</option>
+            <option value="pilny">Pilny</option>
+          </select>
+          <Label className="mb-1.5 mt-4 block text-xs">Data obowiazywania</Label>
+          <Input value={announcement.validUntil ?? ""} onChange={(e) => updateAnnouncement({ validUntil: e.target.value })} className="h-9 text-sm" placeholder="np. do 20 marca 2026" />
+          <Label className="mb-1.5 mt-4 block text-xs">Instytucja / zrodlo</Label>
+          <Input value={announcement.institution ?? ""} onChange={(e) => updateAnnouncement({ institution: e.target.value })} className="h-9 text-sm" />
+        </div>
+
+        <div className="rounded-2xl border border-border bg-background p-4">
+          <Label className="mb-1.5 block text-xs">Status komunikatu</Label>
+          <select value={announcement.noticeStatus} onChange={(e) => updateAnnouncement({ noticeStatus: e.target.value as ArticleAnnouncementDraft["noticeStatus"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+            <option value="aktywny">Aktywny</option>
+            <option value="obowiazujacy">Obowiazujacy</option>
+            <option value="zakonczony">Zakonczony</option>
+            <option value="archiwalny">Archiwalny</option>
+          </select>
+          <Label className="mb-1.5 mt-4 block text-xs">CTA / etykieta linku</Label>
+          <Input value={announcement.ctaLabel ?? ""} onChange={(e) => updateAnnouncement({ ctaLabel: e.target.value })} className="h-9 text-sm" />
+          <Label className="mb-1.5 mt-4 block text-xs">CTA / URL</Label>
+          <Input value={announcement.ctaUrl ?? ""} onChange={(e) => updateAnnouncement({ ctaUrl: e.target.value })} className="h-9 text-sm" />
+          <Label className="mb-1.5 mt-4 block text-xs">Co trzeba wiedziec</Label>
+          <Textarea value={announcement.mustKnow ?? ""} onChange={(e) => updateAnnouncement({ mustKnow: e.target.value })} className="min-h-[110px] resize-none text-sm" />
+          <Label className="mb-1.5 mt-4 block text-xs">Styl komunikatu</Label>
+          <select value={announcement.styleVariant} onChange={(e) => updateAnnouncement({ styleVariant: e.target.value as ArticleAnnouncementDraft["styleVariant"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+            <option value="neutral">Neutralny</option>
+            <option value="alert">Pilny / alert</option>
+            <option value="official">Oficjalny</option>
+            <option value="info">Informacyjny</option>
+            <option value="local">Lokalny komunikat</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function ArticleEditor({ article, onSave, onCancel }: ArticleEditorProps) {
   const createArticle = useMutation(api.articles.create);
   const updateArticle = useMutation(api.articles.update);
@@ -3257,6 +3352,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     report: article?.report ?? createDefaultReport(),
     opinion: article?.opinion ?? createDefaultOpinion(),
     dialog: article?.dialog ?? createDefaultDialog(),
+    announcement: article?.announcement ?? createDefaultAnnouncement(),
   });
 
   const [tagInput, setTagInput] = useState("");
@@ -3448,6 +3544,21 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   }, [form.articleType]);
 
   useEffect(() => {
+    if (form.articleType === "press_release") {
+      setForm((current) => {
+        if (current.announcement?.enabled) return current;
+        return {
+          ...current,
+          announcement: {
+            ...(current.announcement ?? createDefaultAnnouncement()),
+            enabled: true,
+          },
+        };
+      });
+    }
+  }, [form.articleType]);
+
+  useEffect(() => {
     if (form.publishedAt > Date.now()) {
       if (form.status !== "published" && form.status !== "scheduled") {
         set("status", "scheduled");
@@ -3496,6 +3607,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const isReportArticle = form.articleType === "report";
   const isOpinionArticle = form.articleType === "opinion";
   const isDialogArticle = form.articleType === "dialog";
+  const isAnnouncementArticle = form.articleType === "press_release";
   const now = Date.now();
   const isFuturePublication = form.publishedAt > now;
   const activeLabelsCount = [
@@ -3568,7 +3680,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const handleSave = async (statusOverride?: string) => {
     if (!form.title.trim()) { toast.error("Tytuł jest wymagany"); return; }
     if (!form.excerpt.trim()) { toast.error("Lead jest wymagany"); return; }
-    if (!isQuizArticle && !isInterviewArticle && !isAnalysisArticle && !isReportArticle && !isOpinionArticle && !isDialogArticle && (!form.content.trim() || form.content === "<p></p>")) { toast.error("Treść jest wymagana"); return; }
+    if (!isQuizArticle && !isInterviewArticle && !isAnalysisArticle && !isReportArticle && !isOpinionArticle && !isDialogArticle && !isAnnouncementArticle && (!form.content.trim() || form.content === "<p></p>")) { toast.error("Treść jest wymagana"); return; }
     if (!form.author.trim()) { toast.error("Autor jest wymagany"); return; }
     if (isQuizArticle) {
       if (!form.quiz?.title.trim()) { toast.error("Tytuł quizu jest wymagany"); return; }
@@ -3615,6 +3727,9 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
         toast.error("Dialog musi miec uczestnikow i przynajmniej jedna wypowiedz");
         return;
       }
+    }
+    if (isAnnouncementArticle) {
+      if (!form.announcement?.institution?.trim()) { toast.error("Komunikat musi miec instytucje lub zrodlo"); return; }
     }
     setSaving(true);
     try {
@@ -3674,6 +3789,10 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
           || !!form.dialog.description?.trim()
           || form.dialog.blocks.length > 0
         ) ? form.dialog : undefined,
+        announcement: isAnnouncementArticle && form.announcement && (
+          form.announcement.enabled
+          || !!form.announcement.institution?.trim()
+        ) ? form.announcement : undefined,
       };
       let targetArticleId = article?._id;
 
@@ -3984,9 +4103,9 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                     className={`px-3 py-1.5 font-medium transition-colors ${editorMode === "html" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted"}`}
                   >HTML</button>
                 </div>
-                {isQuizArticle || isInterviewArticle || isAnalysisArticle || isReportArticle || isOpinionArticle || isDialogArticle ? (
+                {isQuizArticle || isInterviewArticle || isAnalysisArticle || isReportArticle || isOpinionArticle || isDialogArticle || isAnnouncementArticle ? (
                   <span className="text-xs text-muted-foreground">
-                    {isQuizArticle ? "Tryb quizowy aktywny" : isInterviewArticle ? "Tryb wywiadu aktywny" : isAnalysisArticle ? "Tryb analizy aktywny" : isReportArticle ? "Tryb reportazu aktywny" : isOpinionArticle ? "Tryb opinii aktywny" : "Tryb dialogu aktywny"}
+                    {isQuizArticle ? "Tryb quizowy aktywny" : isInterviewArticle ? "Tryb wywiadu aktywny" : isAnalysisArticle ? "Tryb analizy aktywny" : isReportArticle ? "Tryb reportazu aktywny" : isOpinionArticle ? "Tryb opinii aktywny" : isDialogArticle ? "Tryb dialogu aktywny" : "Tryb komunikatu aktywny"}
                   </span>
                 ) : (
                   <>
@@ -4079,6 +4198,13 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                   <DialogEditor
                     dialog={form.dialog ?? createDefaultDialog()}
                     onChange={(next) => set("dialog", next)}
+                  />
+                </div>
+              ) : isAnnouncementArticle ? (
+                <div className="mt-4">
+                  <AnnouncementEditor
+                    announcement={form.announcement ?? createDefaultAnnouncement()}
+                    onChange={(next) => set("announcement", next)}
                   />
                 </div>
               ) : (

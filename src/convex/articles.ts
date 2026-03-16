@@ -1,10 +1,10 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
-import { articleAnalysisValidator, articleDialogValidator, articleInterviewValidator, articleOpinionValidator, articlePollValidator, articleQuizValidator, articleReportValidator, categoryValidator } from "./schema";
+import { articleAnalysisValidator, articleAnnouncementValidator, articleDialogValidator, articleInterviewValidator, articleOpinionValidator, articlePollValidator, articleQuizValidator, articleReportValidator, categoryValidator } from "./schema";
 import { paginationOptsValidator } from "convex/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
 
-function isPublicArticle(article: { status?: string; publishedAt: number; articleType?: string; quiz?: { enabled?: boolean; isPublic?: boolean; status?: string }; interview?: { enabled?: boolean; status?: string }; analysis?: { enabled?: boolean }; report?: { enabled?: boolean }; opinion?: { enabled?: boolean }; dialog?: { enabled?: boolean } }) {
+function isPublicArticle(article: { status?: string; publishedAt: number; articleType?: string; quiz?: { enabled?: boolean; isPublic?: boolean; status?: string }; interview?: { enabled?: boolean; status?: string }; analysis?: { enabled?: boolean }; report?: { enabled?: boolean }; opinion?: { enabled?: boolean }; dialog?: { enabled?: boolean }; announcement?: { enabled?: boolean } }) {
   const articleVisible = article.status === undefined
     || article.status === "published"
     || (article.status === "scheduled" && article.publishedAt <= Date.now());
@@ -35,6 +35,9 @@ function isPublicArticle(article: { status?: string; publishedAt: number; articl
   }
   if (article.articleType === "dialog") {
     return article.dialog?.enabled !== false;
+  }
+  if (article.articleType === "press_release") {
+    return article.announcement?.enabled !== false;
   }
 
   return true;
@@ -281,6 +284,7 @@ export const create = mutation({
     report: v.optional(articleReportValidator),
     opinion: v.optional(articleOpinionValidator),
     dialog: v.optional(articleDialogValidator),
+    announcement: v.optional(articleAnnouncementValidator),
     corrector: v.optional(v.string()),
     publisher: v.optional(v.string()),
     updatedAt: v.optional(v.number()),
@@ -423,6 +427,7 @@ export const update = mutation({
     report: v.optional(articleReportValidator),
     opinion: v.optional(articleOpinionValidator),
     dialog: v.optional(articleDialogValidator),
+    announcement: v.optional(articleAnnouncementValidator),
     updatedAt: v.optional(v.number()),
     articleElements: v.optional(v.array(v.object({
       id: v.string(),

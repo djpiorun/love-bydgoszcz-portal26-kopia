@@ -521,6 +521,35 @@ export const articleDialogValidator = v.object({
   blocks: v.array(dialogBlockValidator),
 });
 
+export const articleAnnouncementValidator = v.object({
+  enabled: v.boolean(),
+  noticeType: v.optional(v.string()),
+  priority: v.union(
+    v.literal("niski"),
+    v.literal("standard"),
+    v.literal("wazny"),
+    v.literal("pilny"),
+  ),
+  validUntil: v.optional(v.string()),
+  institution: v.optional(v.string()),
+  noticeStatus: v.union(
+    v.literal("aktywny"),
+    v.literal("archiwalny"),
+    v.literal("zakonczony"),
+    v.literal("obowiazujacy"),
+  ),
+  ctaLabel: v.optional(v.string()),
+  ctaUrl: v.optional(v.string()),
+  mustKnow: v.optional(v.string()),
+  styleVariant: v.union(
+    v.literal("neutral"),
+    v.literal("alert"),
+    v.literal("official"),
+    v.literal("info"),
+    v.literal("local"),
+  ),
+});
+
 const schema = defineSchema(
   {
     ...authTables,
@@ -645,6 +674,7 @@ const schema = defineSchema(
       report: v.optional(articleReportValidator),
       opinion: v.optional(articleOpinionValidator),
       dialog: v.optional(articleDialogValidator),
+      announcement: v.optional(articleAnnouncementValidator),
     })
       .index("by_category", ["category"])
       .index("by_featured", ["featured"])
