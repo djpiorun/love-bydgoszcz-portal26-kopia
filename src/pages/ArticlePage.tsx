@@ -340,34 +340,53 @@ function ArticleImage({
 }) {
   if (graphicsLayout === "none") return null;
 
-  if (graphicsLayout === "background") {
+  if (graphicsLayout === "background" || graphicsLayout === "background_blur") {
     return (
       <div
-        className="w-full h-[400px] sm:h-[500px] rounded-[2rem] overflow-hidden mb-12 shadow-2xl relative"
+        className={`w-full rounded-[2rem] overflow-hidden mb-12 shadow-2xl relative ${graphicsLayout === "background_blur" ? "h-[420px] sm:h-[520px]" : "h-[400px] sm:h-[500px]"}`}
         style={{
           backgroundImage: `url(${imageUrl})`,
           backgroundSize: "cover",
           backgroundPosition: "center",
+          filter: graphicsLayout === "background_blur" ? "saturate(1.08)" : undefined,
         }}
       >
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent rounded-[2rem]" />
+        <div className={`absolute inset-0 rounded-[2rem] ${graphicsLayout === "background_blur" ? "backdrop-blur-[2px] bg-slate-950/35" : "bg-gradient-to-t from-black/70 via-black/20 to-transparent"}`} />
       </div>
     );
   }
 
-  if (graphicsLayout === "left" || graphicsLayout === "right") {
+  if (graphicsLayout === "left" || graphicsLayout === "right" || graphicsLayout === "split") {
     return null; // handled inline in content area
   }
 
-  // default: "top" or undefined
+  const variantClassMap: Record<string, string> = {
+    default: "w-full h-[400px] sm:h-[500px]",
+    top_full: "w-full h-[480px] sm:h-[620px]",
+    square_top: "w-full max-w-3xl mx-auto aspect-square",
+    rectangle_top: "w-full h-[360px] sm:h-[420px]",
+    portrait_top: "w-full max-w-xl mx-auto aspect-[4/5]",
+    card_floating: "w-full max-w-4xl mx-auto h-[380px] sm:h-[460px] -mb-4",
+    cinema: "w-full h-[300px] sm:h-[380px] lg:h-[460px]",
+    gallery_cover: "w-full h-[460px] sm:h-[560px]",
+  };
+
+  const containerClass = variantClassMap[graphicsLayout ?? "default"] ?? variantClassMap.default;
+
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.6, delay: 0.2 }}
-      className="w-full h-[400px] sm:h-[500px] rounded-[2rem] overflow-hidden mb-12 shadow-2xl"
+      className={`${containerClass} rounded-[2rem] overflow-hidden mb-12 shadow-2xl relative`}
     >
       <img src={imageUrl} alt={title} className="w-full h-full object-cover" />
+      {graphicsLayout === "gallery_cover" && (
+        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent px-6 py-8 text-white">
+          <p className="text-xs font-black uppercase tracking-[0.25em] text-white/75">Galeria / Foto cover</p>
+          <p className="mt-2 max-w-md text-sm text-white/90">Ten wariant eksponuje duże otwarcie wizualne i przygotowuje miejsce pod rozwinięcie zdjęć w treści artykułu.</p>
+        </div>
+      )}
     </motion.div>
   );
 }
@@ -401,9 +420,14 @@ function ArticleContentArea({
 
   if (!hasSideImage) return contentBlock;
 
+  const sideImageClass =
+    graphicsLayout === "left"
+      ? "w-72 lg:w-80"
+      : "w-64 lg:w-72";
+
   return (
-    <div className={`flex gap-8 items-start mb-8 ${graphicsLayout === "right" ? "flex-row-reverse" : "flex-row"}`}>
-      <div className="w-64 flex-shrink-0 rounded-2xl overflow-hidden shadow-xl">
+    <div className={`flex gap-8 items-start mb-8 max-lg:flex-col ${graphicsLayout === "right" ? "flex-row-reverse" : "flex-row"}`}>
+      <div className={`${sideImageClass} flex-shrink-0 rounded-2xl overflow-hidden shadow-xl`}>
         <img src={article.imageUrl} alt={article.title} className="w-full h-auto object-cover" />
       </div>
       <div className="flex-1 min-w-0">{contentBlock}</div>
@@ -875,9 +899,10 @@ export default function ArticlePage() {
   const hasFooter = !!(article.bibliography || article.sources || article.footerInfo || validExtraSources.length);
 
   // Resolve layout settings from saved article data
-  const graphicsLayout: string = (article as any).graphicsLayout ?? "top";
+  const graphicsLayout: string = (article as any).graphicsLayout ?? "default";
   const categoryLayout: string = (article as any).categoryLayout ?? "default";
   const articleLayout: string = article.layout ?? "standard";
+  const hasSplitLayout = !!article.imageUrl && graphicsLayout === "split";
 
   // Layout-based container classes
   const layoutContainerClass: Record<string, string> = {
@@ -1030,12 +1055,28 @@ export default function ArticlePage() {
               )}
             </div>
 
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-black leading-tight mb-6 text-foreground">
-              {article.category === 'bydgoszczanie' && article.personName && (
-                <span className="block text-rose-600 text-2xl sm:text-3xl mb-2 uppercase tracking-widest">{article.personName}</span>
-              )}
-              {article.title}
-            </h1>
+            {hasSplitLayout ? (
+              <div className="mb-8 grid gap-6 lg:grid-cols-2 lg:items-center">
+                <div>
+                  <h1 className="text-4xl sm:text-5xl md:text-6xl font-black leading-tight text-foreground">
+                    {article.category === 'bydgoszczanie' && article.personName && (
+                      <span className="block text-rose-600 text-2xl sm:text-3xl mb-2 uppercase tracking-widest">{article.personName}</span>
+                    )}
+                    {article.title}
+                  </h1>
+                </div>
+                <div className="rounded-[2rem] overflow-hidden shadow-2xl min-h-[280px] sm:min-h-[360px]">
+                  <img src={article.imageUrl} alt={article.title} className="w-full h-full object-cover" />
+                </div>
+              </div>
+            ) : (
+              <h1 className="text-4xl sm:text-5xl md:text-6xl font-black leading-tight mb-6 text-foreground">
+                {article.category === 'bydgoszczanie' && article.personName && (
+                  <span className="block text-rose-600 text-2xl sm:text-3xl mb-2 uppercase tracking-widest">{article.personName}</span>
+                )}
+                {article.title}
+              </h1>
+            )}
           </motion.div>
 
           {/* === DYNAMIC ELEMENT RENDERING === */}

@@ -257,7 +257,7 @@ function LayoutTab({ form, set }: { form: ArticleType; set: (key: keyof ArticleT
     const next = typeof val === "function" ? val(articleElements) : val;
     set("articleElements", next);
   };
-  const graphicsLayout = form.graphicsLayout ?? "top";
+  const graphicsLayout = form.graphicsLayout ?? "default";
   const setGraphicsLayout = (val: string) => set("graphicsLayout", val);
   const categoryLayout = form.categoryLayout ?? "default";
   const setCategoryLayout = (val: string) => set("categoryLayout", val);
@@ -485,8 +485,8 @@ function LayoutTab({ form, set }: { form: ArticleType; set: (key: keyof ArticleT
       {layoutSubTab === "category" && (
         <div className="space-y-3">
           <div>
-            <p className="text-xs font-semibold text-foreground mb-1">Układ strony kategorii</p>
-            <p className="text-xs text-muted-foreground mb-3">Jak artykuły tej kategorii są wyświetlane na stronie kategorii</p>
+            <p className="text-xs font-semibold text-foreground mb-1">Szablon kategorii</p>
+            <p className="text-xs text-muted-foreground mb-3">Tutaj budujesz sposób prezentacji kategorii, jej charakter, dodatki i styl dopasowany np. do gastronomii, medycznej albo miasta.</p>
           </div>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {CATEGORY_LAYOUTS.map(cl => {
@@ -541,7 +541,7 @@ function LayoutTab({ form, set }: { form: ArticleType; set: (key: keyof ArticleT
         <div className="space-y-3">
           <div>
             <p className="text-xs font-semibold text-foreground mb-1">Menedżer elementów artykułu</p>
-            <p className="text-xs text-muted-foreground mb-3">Przeciągnij elementy, aby zmienić kolejność wyświetlania na stronie artykułu</p>
+            <p className="text-xs text-muted-foreground mb-3">To miejsce do zarządzania wszystkimi elementami artykułu. Możesz swobodnie zmieniać ich kolejność, włączać i wyłączać moduły, żeby mieć pełną kontrolę nad układem publikacji.</p>
           </div>
           <ArticleElementsManager
             elements={articleElements}
@@ -836,7 +836,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     sources: article?.sources ?? "",
     footerInfo: article?.footerInfo ?? "",
     sourceFromContact: article?.sourceFromContact ?? "",
-    graphicsLayout: article?.graphicsLayout ?? "top",
+    graphicsLayout: article?.graphicsLayout ?? "default",
     categoryLayout: article?.categoryLayout ?? "default",
     authorFooterStyle: article?.authorFooterStyle ?? "graphic",
     articleElements: article?.articleElements ?? DEFAULT_ARTICLE_ELEMENTS,
