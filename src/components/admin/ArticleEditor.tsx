@@ -1059,7 +1059,7 @@ function CategoryPicker({
         <ChevronDown className={`h-3.5 w-3.5 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
-        <div className="absolute left-0 right-0 z-20 mt-1 max-h-72 overflow-y-auto rounded-2xl border border-border bg-background p-1 shadow-xl overscroll-contain">
+        <div className="mt-1 max-h-72 overflow-y-auto rounded-2xl border border-border bg-background p-1 shadow-xl overscroll-contain">
           {options.map((category) => {
             const isSelected = value === category.value;
             return (
@@ -1111,7 +1111,7 @@ function ArticleTypePicker({
         <ChevronDown className={`h-3.5 w-3.5 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
-        <div className="absolute left-0 right-0 z-20 mt-1 max-h-72 overflow-y-auto rounded-2xl border border-border bg-background p-1 shadow-xl overscroll-contain">
+        <div className="mt-1 max-h-72 overflow-y-auto rounded-2xl border border-border bg-background p-1 shadow-xl overscroll-contain">
           {ARTICLE_TYPES.map((type) => {
             const isSelected = value === type.value;
             const Icon = type.icon;
@@ -3272,10 +3272,13 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                     </CollapsibleSection>
 
                     <CollapsibleSection title="Partner / Sponsor" defaultOpen={true}>
-                      <div className="space-y-1.5">
-                        <Input value={form.partnerName ?? ""} onChange={e => set("partnerName", e.target.value)} placeholder="Nazwa partnera" className="h-8 text-sm" />
+                      <div className="space-y-3">
+                        <div className="rounded-xl border border-border bg-muted/20 px-3 py-2.5 text-[11px] leading-relaxed text-muted-foreground">
+                          Karta partnera wyświetla się w górnej części artykułu po prawej stronie. Jeśli dodasz logo, ono zastąpi nazwę. Link prowadzi do strony partnera lub sponsora.
+                        </div>
+                        <Input value={form.partnerName ?? ""} onChange={e => set("partnerName", e.target.value)} placeholder="Nazwa partnera lub sponsora" className="h-8 text-sm" />
                         <div className="flex gap-1">
-                          <Input value={form.partnerUrl ?? ""} onChange={e => set("partnerUrl", e.target.value)} placeholder="URL partnera" className="h-8 text-sm flex-1" />
+                          <Input value={form.partnerUrl ?? ""} onChange={e => set("partnerUrl", e.target.value)} placeholder="URL partnera / sponsora" className="h-8 text-sm flex-1" />
                           {form.partnerUrl && (
                             <a href={form.partnerUrl} target="_blank" rel="noreferrer" className="h-8 w-8 flex items-center justify-center rounded-md border border-border hover:bg-muted transition-colors flex-shrink-0">
                               <ExternalLink className="w-3 h-3 text-muted-foreground" />
@@ -3283,7 +3286,21 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                           )}
                         </div>
                         <Input value={form.partnerLogoUrl ?? ""} onChange={e => set("partnerLogoUrl", e.target.value)} placeholder="URL logo partnera" className="h-8 text-sm" />
-                        <Input value={form.partnerLabel ?? ""} onChange={e => set("partnerLabel", e.target.value)} placeholder="Etykieta (np. Materiał partnera)" className="h-8 text-sm" />
+                        <Input value={form.partnerLabel ?? ""} onChange={e => set("partnerLabel", e.target.value)} placeholder="Etykieta nad kartą, np. Partner artykułu" className="h-8 text-sm" />
+                        {(form.partnerName || form.partnerLogoUrl || form.partnerLabel) && (
+                          <div className="rounded-[18px] border border-border bg-background p-3">
+                            <p className="text-[10px] font-black uppercase tracking-[0.16em] text-muted-foreground">
+                              {form.partnerLabel || "Partner / Sponsor artykułu"}
+                            </p>
+                            <div className="mt-2 flex items-center gap-3">
+                              {form.partnerLogoUrl ? (
+                                <img src={form.partnerLogoUrl} alt={form.partnerName || "Partner"} className="max-h-10 max-w-[120px] object-contain" />
+                              ) : (
+                                <p className="text-sm font-bold text-foreground">{form.partnerName || "Nazwa partnera"}</p>
+                              )}
+                            </div>
+                          </div>
+                        )}
                       </div>
                     </CollapsibleSection>
 

@@ -261,6 +261,38 @@ function OurNewsFooterBlock({ title }: { title: string }) {
   );
 }
 
+function PartnerSponsorCard({ article }: { article: any }) {
+  const label = article.partnerLabel || "Partner / Sponsor artykułu";
+  const hasLogo = !!article.partnerLogoUrl;
+  const hasUrl = !!article.partnerUrl;
+
+  const content = (
+    <div className="rounded-[22px] border border-slate-200 bg-white/92 p-4 shadow-sm">
+      <p className="text-[10px] font-black uppercase tracking-[0.18em] text-muted-foreground">{label}</p>
+      <div className="mt-3 flex items-center gap-3">
+        {hasLogo ? (
+          <img src={article.partnerLogoUrl} alt={article.partnerName || "Partner"} className="max-h-12 max-w-[160px] object-contain" />
+        ) : (
+          <p className="text-sm font-bold leading-snug text-foreground">{article.partnerName}</p>
+        )}
+      </div>
+      {hasUrl && (
+        <div className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-primary">
+          Odwiedź partnera
+          <ExternalLink className="h-3 w-3" />
+        </div>
+      )}
+    </div>
+  );
+
+  if (!hasUrl) return content;
+  return (
+    <a href={article.partnerUrl} target="_blank" rel="noreferrer" className="block transition-transform hover:-translate-y-0.5">
+      {content}
+    </a>
+  );
+}
+
 /** MUSISZ WIEDZIEĆ — informacyjny baner */
 function MustKnowBanner() {
   return (
@@ -875,31 +907,7 @@ function renderElement(
       ) : null;
 
     case "partner":
-      return hasPartner ? (
-        <motion.div
-          key="partner"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.58 }}
-          className="mt-8 p-5 rounded-2xl border border-border bg-muted/30 flex items-center gap-4"
-        >
-          {article.partnerLogoUrl && (
-            <img src={article.partnerLogoUrl} alt={article.partnerName || "Partner"} className="h-10 object-contain flex-shrink-0" />
-          )}
-          <div className="flex-1 min-w-0">
-            <p className="text-xs text-muted-foreground uppercase tracking-widest font-bold mb-0.5">
-              {article.partnerLabel || "Partner"}
-            </p>
-            {article.partnerName && <p className="font-bold text-foreground">{article.partnerName}</p>}
-          </div>
-          {article.partnerUrl && (
-            <a href={article.partnerUrl} target="_blank" rel="noreferrer"
-              className="flex items-center gap-1 text-sm text-primary hover:underline font-semibold flex-shrink-0">
-              Odwiedź <ExternalLink className="w-3.5 h-3.5" />
-            </a>
-          )}
-        </motion.div>
-      ) : null;
+      return null;
 
     default:
       return null;
@@ -995,6 +1003,11 @@ export default function ArticlePage() {
       "updates",
       ...elementOrder.slice(insertAt),
     ];
+  }
+
+  const showPartnerCard = hasPartner && elementOrder.includes("partner");
+  if (showPartnerCard) {
+    elementOrder = elementOrder.filter((elementId) => elementId !== "partner");
   }
 
   // Always ensure author_footer appears before tags (inject if missing)
@@ -1132,7 +1145,7 @@ export default function ArticlePage() {
             </div>
 
             {hasSplitLayout ? (
-              <div className="mb-8 grid gap-6 lg:grid-cols-2 lg:items-center">
+              <div className="mb-8 grid gap-6 lg:grid-cols-2 lg:items-start">
                 <div>
                   <h1 className="text-4xl sm:text-5xl md:text-6xl font-black leading-tight text-foreground">
                     {article.category === 'bydgoszczanie' && article.personName && (
@@ -1141,17 +1154,35 @@ export default function ArticlePage() {
                     {article.title}
                   </h1>
                 </div>
-                <div className="rounded-[2rem] overflow-hidden shadow-2xl min-h-[280px] sm:min-h-[360px]">
-                  <img src={article.imageUrl} alt={article.title} className="w-full h-full object-cover" />
-                </div>
+                {showPartnerCard ? (
+                  <div className="space-y-4">
+                    <div className="lg:ml-auto lg:w-[280px]">
+                      <PartnerSponsorCard article={article} />
+                    </div>
+                    <div className="rounded-[2rem] overflow-hidden shadow-2xl min-h-[280px] sm:min-h-[360px]">
+                      <img src={article.imageUrl} alt={article.title} className="w-full h-full object-cover" />
+                    </div>
+                  </div>
+                ) : (
+                  <div className="rounded-[2rem] overflow-hidden shadow-2xl min-h-[280px] sm:min-h-[360px]">
+                    <img src={article.imageUrl} alt={article.title} className="w-full h-full object-cover" />
+                  </div>
+                )}
               </div>
             ) : (
-              <h1 className="text-4xl sm:text-5xl md:text-6xl font-black leading-tight mb-6 text-foreground">
-                {article.category === 'bydgoszczanie' && article.personName && (
-                  <span className="block text-rose-600 text-2xl sm:text-3xl mb-2 uppercase tracking-widest">{article.personName}</span>
+              <div className={`mb-6 ${showPartnerCard ? "grid gap-5 xl:grid-cols-[minmax(0,1fr)_280px] xl:items-start" : ""}`}>
+                <h1 className="text-4xl sm:text-5xl md:text-6xl font-black leading-tight text-foreground">
+                  {article.category === 'bydgoszczanie' && article.personName && (
+                    <span className="block text-rose-600 text-2xl sm:text-3xl mb-2 uppercase tracking-widest">{article.personName}</span>
+                  )}
+                  {article.title}
+                </h1>
+                {showPartnerCard && (
+                  <div className="xl:justify-self-end xl:w-[280px]">
+                    <PartnerSponsorCard article={article} />
+                  </div>
                 )}
-                {article.title}
-              </h1>
+              </div>
             )}
           </motion.div>
 
