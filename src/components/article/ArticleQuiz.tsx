@@ -320,23 +320,26 @@ export default function ArticleQuiz({
             }`} />
           </div>
           <div className="relative z-10">
-            {quiz.showBadge && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-white/70 bg-white/85 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-foreground shadow-sm">
-                <Sparkles className="h-3 w-3" />
-                {quiz.badgeLabel || "QUIZ"}
-              </span>
-            )}
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0" />
+              {quiz.showBadge && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-white/70 bg-white/85 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-foreground shadow-sm">
+                  <Sparkles className="h-3 w-3" />
+                  {quiz.badgeLabel || "QUIZ"}
+                </span>
+              )}
+            </div>
             {quiz.subtitle && <p className="mt-3 text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">{quiz.subtitle}</p>}
-            <h2 className="mt-3 text-3xl font-black leading-tight text-foreground sm:text-4xl">{quiz.title || article.title}</h2>
+            <h2 className="mt-2 text-3xl font-black leading-tight text-foreground sm:text-4xl">{quiz.title || article.title}</h2>
             {article.excerpt && <p className="mt-3 text-lg leading-relaxed text-muted-foreground">{article.excerpt}</p>}
             {quiz.description && <p className="mt-3 max-w-3xl text-sm leading-relaxed text-foreground/80">{quiz.description}</p>}
             {!started && !result && (
-              <div className="mt-5 max-w-2xl rounded-[24px] border border-white/70 bg-white/80 p-4 shadow-sm backdrop-blur">
+              <div className="mt-5 max-w-2xl rounded-[28px] border border-white/75 bg-white/82 p-4 shadow-sm backdrop-blur sm:p-5">
                 <p className="text-sm leading-relaxed text-foreground/80">{quiz.intro}</p>
                 <button
                   type="button"
                   onClick={() => setStarted(true)}
-                  className="mt-4 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-black text-white"
+                  className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-black text-white shadow-sm"
                   style={{ backgroundColor: buttonColor }}
                 >
                   <HelpCircle className="h-4 w-4" />
