@@ -144,6 +144,7 @@ const schema = defineSchema(
       coauthor3: v.optional(v.string()),
       corrector: v.optional(v.string()),
       publisher: v.optional(v.string()),
+      updatedAt: v.optional(v.number()),
       authorFooterStyle: v.optional(v.union(
         v.literal("graphic"),
         v.literal("business"),

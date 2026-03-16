@@ -1016,6 +1016,12 @@ export default function ArticlePage() {
                 <Calendar className="w-4 h-4" />
                 {formatDate(article.publishedAt)}
               </span>
+              {article.updatedAt && (
+                <span className="text-sm text-muted-foreground flex items-center gap-1.5">
+                  <Clock className="w-4 h-4" />
+                  Aktualizowano: {formatDate(article.updatedAt)}
+                </span>
+              )}
               {article.allowComments !== false && commentCount !== undefined && commentCount > 0 && (
                 <a href="#comments" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary transition-colors">
                   <MessageSquare className="w-4 h-4" />

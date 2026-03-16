@@ -9,7 +9,7 @@ import {
   Settings, Tag, Globe, BookOpen, Plus, Trash2,
   Save, ArrowLeft, Upload, Clock,
   CheckCircle, Archive, Send, Code, User,
-  AlertTriangle, Info, Star, Zap, PenTool, ShieldCheck, ChevronDown, ChevronUp,
+  AlertTriangle, Info, Star, Zap, PenTool, ShieldCheck, BookmarkPlus, ChevronDown, ChevronUp,
   ChevronLeft, ChevronRight,
   Eye, Users, Underline, AlignLeft, AlignCenter, AlignRight,
   ListOrdered, Strikethrough, Undo, Redo, Type,
@@ -165,8 +165,13 @@ const CONTENT_BLOCKS = [
   { type: "h3", label: "Nagłówek H3", icon: Heading3, desc: "Mniejszy nagłówek" },
   { type: "quote", label: "Cytat", icon: Quote, desc: "Blok cytatu" },
   { type: "expertquote", label: "Cytat eksperta", icon: MessageSquare, desc: "Wyróżniony cytat" },
+  { type: "info_box", label: "Ramka info", icon: Info, desc: "Szybkie wyjaśnienie lub kontekst" },
+  { type: "official_note", label: "Stanowisko", icon: ShieldCheck, desc: "Komunikat urzędu lub instytucji" },
   { type: "list", label: "Lista punktowana", icon: List, desc: "Lista z punktami" },
   { type: "orderedlist", label: "Lista numerowana", icon: ListOrdered, desc: "Lista z numerami" },
+  { type: "key_points", label: "Kluczowe punkty", icon: BookmarkPlus, desc: "Najważniejsze wnioski w ramce" },
+  { type: "timeline", label: "Oś czasu", icon: Clock, desc: "Chronologia wydarzeń krok po kroku" },
+  { type: "stats_grid", label: "Statystyki", icon: BarChart2, desc: "Siatka z liczbami i wskaźnikami" },
   { type: "separator", label: "Separator", icon: Minus, desc: "Linia podziału" },
   { type: "image", label: "Zdjęcie", icon: Image, desc: "Wstaw zdjęcie z URL" },
   { type: "link", label: "Link", icon: Link2, desc: "Wstaw hiperłącze" },
@@ -576,6 +581,7 @@ type ArticleType = {
   corrector?: string;
   publisher?: string;
   publishedAt: number;
+  updatedAt?: number;
   featured?: boolean;
   isPatronage?: boolean;
   tags?: string[];
@@ -778,6 +784,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     corrector: article?.corrector ?? "",
     publisher: article?.publisher ?? "",
     publishedAt: article?.publishedAt ?? Date.now(),
+    updatedAt: article?.updatedAt,
     featured: article?.featured ?? false,
     isPatronage: article?.isPatronage ?? false,
     tags: article?.tags ?? [],
@@ -878,6 +885,19 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     }
   }, [currentUser, article]);
 
+  useEffect(() => {
+    if (form.publishedAt > Date.now()) {
+      if (form.status !== "published" && form.status !== "scheduled") {
+        set("status", "scheduled");
+      }
+      return;
+    }
+
+    if (form.status === "scheduled") {
+      set("status", article?.status === "published" ? "published" : "draft");
+    }
+  }, [form.publishedAt]);
+
   const editor = useEditor({
     extensions: [
       StarterKit,
@@ -908,6 +928,13 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
 
   const wordCount = form.content.replace(/<[^>]*>/g, " ").trim().split(/\s+/).filter(Boolean).length;
   const readTime = Math.max(1, Math.ceil(wordCount / 200));
+  const now = Date.now();
+  const isFuturePublication = form.publishedAt > now;
+  const isPublishedArticle = !!article?._id && (article?.status === "published" || form.status === "published");
+  const publicationStatusLabel = isFuturePublication ? "Zaplanowano publikację" : "Zapisano termin publikacji";
+  const publicationStatusTone = isFuturePublication
+    ? "border-blue-200 bg-blue-50 text-blue-700"
+    : "border-emerald-200 bg-emerald-50 text-emerald-700";
   const activeLabelsCount = [
     form.labelUrgent,
     form.labelImportant,
@@ -956,6 +983,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
         coauthor: form.coauthor || undefined,
         coauthor2: form.coauthor2 || undefined,
         coauthor3: form.coauthor3 || undefined,
+        updatedAt: form.updatedAt || undefined,
         personName: form.personName || undefined,
         sourceName: form.sourceName || undefined,
         sourceUrl: form.sourceUrl || undefined,
@@ -1031,29 +1059,62 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     if (!editor) return;
     setBlocksDropdownOpen(false);
     switch (type) {
-      case "separator": editor.chain().focus().setHorizontalRule().run(); break;
-      case "quote": editor.chain().focus().toggleBlockquote().run(); break;
-      case "list": editor.chain().focus().toggleBulletList().run(); break;
-      case "orderedlist": editor.chain().focus().toggleOrderedList().run(); break;
-      case "h2": editor.chain().focus().toggleHeading({ level: 2 }).run(); break;
-      case "h3": editor.chain().focus().toggleHeading({ level: 3 }).run(); break;
-      case "bold": editor.chain().focus().toggleBold().run(); break;
-      case "code": editor.chain().focus().toggleCodeBlock().run(); break;
+      case "separator":
+        editor.chain().focus().insertContent(`<hr class="article-divider" />`).run();
+        break;
+      case "quote":
+        editor.chain().focus().insertContent(`<blockquote class="article-pullquote"><p>To miejsce na mocny cytat, który buduje narrację tekstu.</p></blockquote>`).run();
+        break;
+      case "list":
+        editor.chain().focus().insertContent(`<ul><li>Pierwszy ważny punkt dla czytelnika</li><li>Drugi punkt z konkretem lub liczbą</li><li>Trzeci punkt podsumowujący</li></ul>`).run();
+        break;
+      case "orderedlist":
+        editor.chain().focus().insertContent(`<ol><li>Pierwszy etap wydarzeń</li><li>Drugi etap z rozwinięciem</li><li>Trzeci etap i finał</li></ol>`).run();
+        break;
+      case "h2":
+        editor.chain().focus().insertContent(`<h2>Nowa sekcja artykułu</h2><p>Krótki akapit wprowadzający do sekcji.</p>`).run();
+        break;
+      case "h3":
+        editor.chain().focus().insertContent(`<h3>Śródtytuł rozwijający temat</h3><p>Treść rozwijająca konkretny wątek.</p>`).run();
+        break;
+      case "bold":
+        editor.chain().focus().insertContent(`<p><strong>Najważniejsza informacja:</strong> wpisz tutaj zdanie, które ma być mocno wyróżnione.</p>`).run();
+        break;
+      case "code":
+        editor.chain().focus().insertContent(`<pre class="article-code"><code>// fragment kodu lub osadzona instrukcja\nconst wynik = "przyklad";</code></pre>`).run();
+        break;
       case "expertquote":
-        editor.chain().focus().insertContent(`<blockquote><strong>Komentarz eksperta:</strong> Wpisz cytat eksperta tutaj...</blockquote>`).run();
+        editor.chain().focus().insertContent(`<blockquote class="article-expert-quote"><p>„Wpisz tutaj ekspercki komentarz lub cytat, który wnosi kontekst do materiału.”</p><cite>Imię i nazwisko, funkcja / instytucja</cite></blockquote>`).run();
+        break;
+      case "info_box":
+        editor.chain().focus().insertContent(`<aside class="article-info-box"><h3>Co warto wiedzieć?</h3><p>Krótki kontekst, definicja pojęcia albo doprecyzowanie dla czytelnika.</p></aside>`).run();
+        break;
+      case "official_note":
+        editor.chain().focus().insertContent(`<aside class="article-official-note"><strong>Stanowisko instytucji</strong><p>W tym miejscu wstaw komunikat urzędu, rzecznika lub partnera wydarzenia.</p></aside>`).run();
+        break;
+      case "key_points":
+        editor.chain().focus().insertContent(`<section class="article-key-points"><h3>Najważniejsze punkty</h3><ul><li>Najważniejsza informacja dla mieszkańców</li><li>Druga najważniejsza rzecz w skrócie</li><li>Trzeci punkt do zapamiętania</li></ul></section>`).run();
+        break;
+      case "timeline":
+        editor.chain().focus().insertContent(`<section class="article-timeline"><div class="timeline-item"><strong>08:00</strong><p>Początek wydarzeń lub pierwszy komunikat.</p></div><div class="timeline-item"><strong>11:30</strong><p>Najważniejszy zwrot akcji lub decyzja.</p></div><div class="timeline-item"><strong>15:00</strong><p>Stan obecny i co dalej.</p></div></section>`).run();
+        break;
+      case "stats_grid":
+        editor.chain().focus().insertContent(`<section class="article-stats-grid"><div><strong>12</strong><span>dni prac</span></div><div><strong>3,2 mln</strong><span>wartość inwestycji</span></div><div><strong>7</strong><span>nowych miejsc</span></div></section>`).run();
         break;
       case "image": {
         const url = window.prompt("URL zdjęcia:");
-        if (url) editor.chain().focus().setImage({ src: url }).run();
+        if (url) {
+          editor.chain().focus().insertContent(`<figure class="article-media"><img src="${url}" alt="Zdjęcie do artykułu" /><figcaption>Podpis zdjęcia lub źródło fotografii.</figcaption></figure>`).run();
+        }
         break;
       }
       case "link": {
         const url = window.prompt("URL linku:");
-        if (url) editor.chain().focus().setLink({ href: url }).run();
+        if (url) editor.chain().focus().insertContent(`<p><a class="article-inline-link" href="${url}" target="_blank" rel="noreferrer">Przejdź do źródła lub materiału powiązanego</a></p>`).run();
         break;
       }
       case "table_info":
-        editor.chain().focus().insertContent(`<table><tbody><tr><td><strong>Pole</strong></td><td>Wartość</td></tr><tr><td><strong>Pole 2</strong></td><td>Wartość 2</td></tr></tbody></table>`).run();
+        editor.chain().focus().insertContent(`<table class="article-data-table"><thead><tr><th>Zakres</th><th>Dane</th></tr></thead><tbody><tr><td><strong>Lokalizacja</strong></td><td>Bydgoszcz</td></tr><tr><td><strong>Termin</strong></td><td>16 marca 2026</td></tr><tr><td><strong>Status</strong></td><td>W toku</td></tr></tbody></table>`).run();
         break;
     }
   };
@@ -1244,7 +1305,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                   <div className="bg-background">
                     <EditorContent
                       editor={editor}
-                      className="prose prose-sm max-w-none min-h-[400px] p-4 focus:outline-none [&_.ProseMirror]:outline-none [&_.ProseMirror]:min-h-[380px] [&_.ProseMirror_p.is-editor-empty:first-child::before]:content-[attr(data-placeholder)] [&_.ProseMirror_p.is-editor-empty:first-child::before]:text-muted-foreground/50 [&_.ProseMirror_p.is-editor-empty:first-child::before]:pointer-events-none [&_.ProseMirror_p.is-editor-empty:first-child::before]:float-left [&_.ProseMirror_p.is-editor-empty:first-child::before]:h-0"
+                      className="article-content prose prose-sm max-w-none min-h-[400px] p-4 focus:outline-none [&_.ProseMirror]:outline-none [&_.ProseMirror]:min-h-[380px] [&_.ProseMirror_p.is-editor-empty:first-child::before]:content-[attr(data-placeholder)] [&_.ProseMirror_p.is-editor-empty:first-child::before]:text-muted-foreground/50 [&_.ProseMirror_p.is-editor-empty:first-child::before]:pointer-events-none [&_.ProseMirror_p.is-editor-empty:first-child::before]:float-left [&_.ProseMirror_p.is-editor-empty:first-child::before]:h-0"
                     />
                   </div>
                 </div>
@@ -1339,24 +1400,59 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                         </div>
                         <div className="mt-4">
                           <Label className="text-xs mb-1.5 block">Data i Godzina Publikacji</Label>
+                          <p className="mb-2 text-[11px] text-muted-foreground">
+                            Teraz: {new Date(now).toLocaleString("pl-PL", { dateStyle: "short", timeStyle: "short" })}
+                          </p>
                           <input
                             type="datetime-local"
                             value={new Date(form.publishedAt).toISOString().slice(0, 16)}
                             onChange={e => set("publishedAt", new Date(e.target.value).getTime())}
                             className="h-9 text-sm w-full rounded-md border border-input bg-background px-3 py-1 shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                           />
-                          <button
-                            type="button"
-                            onClick={() => set("status", "scheduled")}
-                            className={`mt-2 inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition-colors ${
-                              form.status === "scheduled"
-                                ? "border-blue-200 bg-blue-50 text-blue-700"
-                                : "border-border text-muted-foreground hover:text-foreground hover:bg-muted/40"
-                            }`}
-                          >
-                            <Clock className="w-3.5 h-3.5" />
-                            Zaplanuj publikację
-                          </button>
+                          <div className="mt-2 flex flex-wrap items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (isPublishedArticle) {
+                                  set("updatedAt", Date.now());
+                                  set("status", "published");
+                                  return;
+                                }
+                                set("status", isFuturePublication ? "scheduled" : "draft");
+                              }}
+                              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition-colors ${
+                                isPublishedArticle
+                                  ? "border-amber-200 bg-amber-50 text-amber-700"
+                                  : isFuturePublication
+                                    ? "border-blue-200 bg-blue-50 text-blue-700"
+                                    : "border-border text-muted-foreground hover:text-foreground hover:bg-muted/40"
+                              }`}
+                            >
+                              <Clock className="w-3.5 h-3.5" />
+                              {isPublishedArticle ? "Aktualizacja terminu" : "Zaplanuj publikację"}
+                            </button>
+
+                            {isPublishedArticle && article?._id && (
+                              <button
+                                type="button"
+                                onClick={() => { setBottomTab("additional"); setBottomOpen(true); }}
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5 text-[11px] font-semibold text-muted-foreground transition-colors hover:text-foreground hover:bg-muted/40"
+                              >
+                                <Plus className="w-3.5 h-3.5" />
+                                Dodaj aktualizację
+                              </button>
+                            )}
+                          </div>
+
+                          <div className={`mt-2 rounded-lg border px-2.5 py-2 text-[11px] font-semibold ${publicationStatusTone}`}>
+                            {publicationStatusLabel}
+                          </div>
+
+                          {form.updatedAt && (
+                            <p className="mt-2 text-[11px] text-muted-foreground">
+                              Aktualizowano: {new Date(form.updatedAt).toLocaleString("pl-PL", { dateStyle: "short", timeStyle: "short" })}
+                            </p>
+                          )}
                         </div>
                       </div>
 

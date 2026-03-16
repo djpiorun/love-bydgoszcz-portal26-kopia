@@ -237,6 +237,7 @@ export const create = mutation({
     )),
     corrector: v.optional(v.string()),
     publisher: v.optional(v.string()),
+    updatedAt: v.optional(v.number()),
     articleElements: v.optional(v.array(v.object({
       id: v.string(),
       label: v.string(),
@@ -368,6 +369,7 @@ export const update = mutation({
       v.literal("classic"),
       v.literal("none"),
     )),
+    updatedAt: v.optional(v.number()),
     articleElements: v.optional(v.array(v.object({
       id: v.string(),
       label: v.string(),
