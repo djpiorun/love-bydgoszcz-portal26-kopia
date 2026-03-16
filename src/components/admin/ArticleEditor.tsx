@@ -1193,7 +1193,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
         partnerLabel: form.partnerLabel || undefined,
         seoTitle: form.seoTitle || undefined,
         seoDescription: form.seoDescription || undefined,
-        showUpdates: form.showUpdates || queuedUpdates.length > 0,
+        showUpdates: form.showUpdates,
         bibliography: form.bibliography || undefined,
         sources: form.sources || undefined,
         footerInfo: form.footerInfo || undefined,

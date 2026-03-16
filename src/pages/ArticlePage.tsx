@@ -657,13 +657,12 @@ function renderElement(
               });
 
               return (
-                <div key={upd._id} className="grid grid-cols-[104px_1fr] items-start gap-5 max-sm:grid-cols-[90px_1fr] max-sm:gap-4">
-                  <div className="relative flex items-center justify-end gap-2 pt-1 text-right">
-                    <span className="absolute right-[-20px] top-3 h-5 w-5 rounded-full border border-primary/25 bg-white shadow-sm max-sm:right-[-17px]" />
+                <div key={upd._id} className="grid grid-cols-[124px_1fr] items-start gap-5 max-sm:grid-cols-[108px_1fr] max-sm:gap-4">
+                  <div className="flex items-center justify-end gap-2 pt-1 text-right">
                     <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-primary">
                       <Clock className="h-3 w-3" />
                     </span>
-                    <div>
+                    <div className="flex flex-col items-end">
                       <p className="text-base font-black leading-none tracking-tight text-foreground">{timeLabel}</p>
                       <p className="mt-1 text-[10px] leading-tight text-muted-foreground">{dateLabel}</p>
                     </div>
