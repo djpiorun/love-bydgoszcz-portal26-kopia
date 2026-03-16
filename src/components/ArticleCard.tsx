@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { User, ArrowRight, Clock, Star, AlertCircle, AlertTriangle, Newspaper, Info, PenLine } from "lucide-react";
+import { User, ArrowRight, Clock, Star, AlertCircle, AlertTriangle, Newspaper, Info, PenLine, BookOpen } from "lucide-react";
 import { useNavigate } from "react-router";
 
 const categoryLabels: Record<string, string> = {
@@ -81,6 +81,7 @@ interface ArticleCardProps {
     labelMustKnow?: boolean;
     labelAuthorArticle?: boolean;
     label18Plus?: boolean;
+    articleType?: string;
   };
   featured?: boolean;
   index?: number;
@@ -157,6 +158,16 @@ function ArticleLabels({ article }: { article: ArticleCardProps["article"] }) {
   );
 }
 
+function ArticleTypeBadge({ article }: { article: ArticleCardProps["article"] }) {
+  if (article.articleType !== "quiz") return null;
+  return (
+    <span className="inline-flex items-center gap-1 rounded-full bg-fuchsia-100 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-fuchsia-700 shadow-sm">
+      <BookOpen className="h-2.5 w-2.5" />
+      QUIZ
+    </span>
+  );
+}
+
 export default function ArticleCard({ article, featured = false, index = 0, large = false, compact = false, list = false }: ArticleCardProps) {
   const navigate = useNavigate();
 
@@ -187,6 +198,7 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
           )}
           <div className="flex flex-wrap gap-1 mb-1">
             <ArticleLabels article={article} />
+            <ArticleTypeBadge article={article} />
           </div>
           <h4 className={`font-bold text-sm text-slate-900 leading-snug line-clamp-2 mb-2 transition-colors ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
             {article.title}
@@ -261,6 +273,7 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
           {/* Labels row */}
           <div className="flex flex-wrap gap-1.5 mb-2">
             <ArticleLabels article={article} />
+            <ArticleTypeBadge article={article} />
           </div>
 
           {article.personName && (
@@ -339,6 +352,7 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
             <span className={`text-[9px] font-bold px-2.5 py-1 rounded-full text-white ${categoryColors[article.category]} shadow-md uppercase tracking-wider`}>
               {categoryLabels[article.category]}
             </span>
+            <ArticleTypeBadge article={article} />
             {article.isPatronage && (
               <span className="flex items-center gap-1 text-[9px] font-bold px-2.5 py-1 rounded-full bg-amber-500 text-white shadow-sm uppercase tracking-wider">
                 <Star className="w-2.5 h-2.5 fill-current" />
@@ -400,6 +414,7 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
           </div>
           <div className="flex flex-wrap gap-1 mb-2">
             <ArticleLabels article={article} />
+            <ArticleTypeBadge article={article} />
           </div>
           {article.personName && (
             <span className="text-[10px] font-black text-rose-500 uppercase tracking-wider mb-1 block">

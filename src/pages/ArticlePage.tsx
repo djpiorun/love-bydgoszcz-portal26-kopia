@@ -577,7 +577,7 @@ function renderElement(
 
   switch (id) {
     case "image":
-      return article.imageUrl ? (
+      return article.articleType === "quiz" ? null : article.imageUrl ? (
         <ArticleImage
           key="image"
           imageUrl={article.imageUrl}
@@ -975,7 +975,7 @@ export default function ArticlePage() {
   const graphicsLayout: string = (article as any).graphicsLayout ?? "default";
   const categoryLayout: string = (article as any).categoryLayout ?? "default";
   const articleLayout: string = article.layout ?? "standard";
-  const hasSplitLayout = !!article.imageUrl && graphicsLayout === "split";
+  const hasSplitLayout = article.articleType !== "quiz" && !!article.imageUrl && graphicsLayout === "split";
 
   // Layout-based container classes
   const layoutContainerClass: Record<string, string> = {

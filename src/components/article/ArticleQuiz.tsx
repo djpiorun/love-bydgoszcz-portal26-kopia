@@ -129,10 +129,10 @@ export default function ArticleQuiz({
   const buttonColor = quiz.buttonColor || accent;
   const radius = quiz.borderRadius ?? 28;
   const containerClass = {
-    lifestyle: "border-orange-200 bg-white",
+    lifestyle: "border-orange-200 bg-[linear-gradient(180deg,rgba(255,251,235,1),rgba(255,255,255,1))]",
     editorial: "border-slate-200 bg-[linear-gradient(180deg,rgba(255,255,255,1),rgba(248,250,252,0.98))]",
-    magazine: "border-rose-200 bg-[linear-gradient(180deg,rgba(255,247,237,1),rgba(255,255,255,1))]",
-    news: "border-blue-200 bg-white",
+    magazine: "border-rose-200 bg-[linear-gradient(180deg,rgba(255,241,242,1),rgba(255,255,255,1))]",
+    news: "border-blue-200 bg-[linear-gradient(180deg,rgba(239,246,255,0.7),rgba(255,255,255,1))]",
     soft: "border-pink-200 bg-[linear-gradient(180deg,rgba(253,242,248,1),rgba(255,255,255,1))]",
     urban: "border-zinc-200 bg-[linear-gradient(180deg,rgba(250,250,250,1),rgba(244,244,245,0.95))]",
   }[quiz.styleVariant];
@@ -306,12 +306,22 @@ export default function ArticleQuiz({
         style={{ borderRadius: `${radius}px`, backgroundColor: quiz.backgroundColor || undefined }}
       >
         <div
-          className={`relative overflow-hidden px-5 py-6 sm:px-6 ${quiz.headerStyle === "split" ? "lg:grid lg:grid-cols-[1.1fr_0.9fr] lg:items-stretch lg:gap-6" : ""}`}
+          className={`relative overflow-hidden px-5 py-6 sm:px-6 ${quiz.headerStyle === "split" ? "lg:grid lg:grid-cols-[1.15fr_0.85fr] lg:items-stretch lg:gap-6" : ""}`}
           style={{ background: quiz.headerGradient || undefined }}
         >
+          <div className="absolute inset-0 pointer-events-none">
+            <div className={`absolute -right-10 -top-10 h-40 w-40 rounded-full blur-3xl ${
+              quiz.styleVariant === "soft" ? "bg-pink-300/25" :
+              quiz.styleVariant === "urban" ? "bg-zinc-400/15" :
+              quiz.styleVariant === "news" ? "bg-blue-300/20" :
+              quiz.styleVariant === "magazine" ? "bg-rose-300/25" :
+              quiz.styleVariant === "editorial" ? "bg-slate-300/15" :
+              "bg-orange-300/25"
+            }`} />
+          </div>
           <div className="relative z-10">
             {quiz.showBadge && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-white/80 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-foreground">
+              <span className="inline-flex items-center gap-1 rounded-full border border-white/70 bg-white/85 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-foreground shadow-sm">
                 <Sparkles className="h-3 w-3" />
                 {quiz.badgeLabel || "QUIZ"}
               </span>
@@ -321,7 +331,7 @@ export default function ArticleQuiz({
             {article.excerpt && <p className="mt-3 text-lg leading-relaxed text-muted-foreground">{article.excerpt}</p>}
             {quiz.description && <p className="mt-3 max-w-3xl text-sm leading-relaxed text-foreground/80">{quiz.description}</p>}
             {!started && !result && (
-              <div className="mt-5 rounded-[22px] border border-white/60 bg-white/75 p-4 backdrop-blur">
+              <div className="mt-5 max-w-2xl rounded-[24px] border border-white/70 bg-white/80 p-4 shadow-sm backdrop-blur">
                 <p className="text-sm leading-relaxed text-foreground/80">{quiz.intro}</p>
                 <button
                   type="button"
@@ -335,9 +345,9 @@ export default function ArticleQuiz({
               </div>
             )}
           </div>
-          {quiz.showCoverImage && (quiz.headerImageUrl || article.imageUrl) && (
+          {quiz.showCoverImage && quiz.headerImageUrl && (
             <div className={`relative mt-6 min-h-[220px] overflow-hidden rounded-[24px] ${quiz.headerStyle === "split" ? "lg:mt-0" : ""}`}>
-              <img src={quiz.headerImageUrl || article.imageUrl} alt={quiz.title || article.title} className="h-full w-full object-cover" />
+              <img src={quiz.headerImageUrl} alt={quiz.title || article.title} className="h-full w-full object-cover" />
             </div>
           )}
         </div>

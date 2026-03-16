@@ -912,7 +912,7 @@ function createDefaultQuiz(): ArticleQuizDraft {
     resultStyle: "card",
     headerImageUrl: "",
     headerGradient: "linear-gradient(135deg, rgba(249,115,22,0.14), rgba(236,72,153,0.12))",
-    showCoverImage: true,
+    showCoverImage: false,
     showBadge: true,
     isPublic: true,
     adminPreview: true,
