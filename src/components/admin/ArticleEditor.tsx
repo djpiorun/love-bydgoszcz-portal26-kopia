@@ -744,7 +744,7 @@ function CategoryPicker({
 }) {
   return (
     <div className="space-y-2">
-      <div className="grid grid-cols-2 gap-2">
+      <div className="rounded-2xl border border-border bg-background">
         {options.map((category) => {
           const isSelected = value === category.value;
           return (
@@ -752,12 +752,13 @@ function CategoryPicker({
               key={category.value}
               type="button"
               onClick={() => onChange(category.value)}
-              className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-left transition-all ${
-                isSelected ? "border-primary bg-primary/5 shadow-sm" : "border-border bg-background hover:border-primary/30 hover:bg-muted/20"
+              className={`flex w-full items-center gap-3 px-3 py-2.5 text-left transition-all ${
+                isSelected ? "bg-primary/5" : "hover:bg-muted/20"
               }`}
             >
               <span className={`h-3 w-3 rounded-full ${category.color}`} />
-              <span className={`text-xs font-semibold ${isSelected ? "text-primary" : "text-foreground"}`}>{category.label}</span>
+              <span className={`flex-1 text-xs font-semibold ${isSelected ? "text-primary" : "text-foreground"}`}>{category.label}</span>
+              <span className={`h-2.5 w-2.5 rounded-full ${isSelected ? "bg-primary" : "bg-border"}`} />
             </button>
           );
         })}
@@ -774,7 +775,7 @@ function ArticleTypePicker({
   onChange: (value: string) => void;
 }) {
   return (
-    <div className="grid grid-cols-2 gap-2">
+    <div className="rounded-2xl border border-border bg-background">
       {ARTICLE_TYPES.map((type) => {
         const isSelected = value === type.value;
         const Icon = type.icon;
@@ -783,14 +784,15 @@ function ArticleTypePicker({
             key={type.value}
             type="button"
             onClick={() => onChange(type.value)}
-            className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-left transition-all ${
-              isSelected ? "border-primary bg-primary/5 shadow-sm" : "border-border bg-background hover:border-primary/30 hover:bg-muted/20"
+            className={`flex w-full items-center gap-3 px-3 py-2.5 text-left transition-all ${
+              isSelected ? "bg-primary/5" : "hover:bg-muted/20"
             }`}
           >
             <span className={`flex h-7 w-7 items-center justify-center rounded-lg ${isSelected ? "bg-primary text-white" : "bg-muted text-muted-foreground"}`}>
               <Icon className="h-3.5 w-3.5" />
             </span>
-            <span className={`text-xs font-semibold leading-tight ${isSelected ? "text-primary" : "text-foreground"}`}>{type.label}</span>
+            <span className={`flex-1 text-xs font-semibold leading-tight ${isSelected ? "text-primary" : "text-foreground"}`}>{type.label}</span>
+            <span className={`h-2.5 w-2.5 rounded-full ${isSelected ? "bg-primary" : "bg-border"}`} />
           </button>
         );
       })}
@@ -923,6 +925,9 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const [slugManuallyEdited, setSlugManuallyEdited] = useState(!!article?.slug);
   const [blocksDropdownOpen, setBlocksDropdownOpen] = useState(false);
   const bottomPanelRef = useRef<HTMLElement | null>(null);
+  const publicationUpdatesRef = useRef<HTMLDivElement | null>(null);
+  const [showPublicationUpdatesEditor, setShowPublicationUpdatesEditor] = useState(false);
+  const [showUpdateDateField, setShowUpdateDateField] = useState(!!article?.updatedAt);
 
   const set = (key: keyof ArticleType, value: any) => setForm(f => ({ ...f, [key]: value }));
 
@@ -1013,11 +1018,6 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const readTime = Math.max(1, Math.ceil(wordCount / 200));
   const now = Date.now();
   const isFuturePublication = form.publishedAt > now;
-  const isPublishedArticle = !!article?._id && (article?.status === "published" || form.status === "published");
-  const publicationStatusLabel = isFuturePublication ? "Zaplanowano publikację" : "Zapisano termin publikacji";
-  const publicationStatusTone = isFuturePublication
-    ? "border-blue-200 bg-blue-50 text-blue-700"
-    : "border-emerald-200 bg-emerald-50 text-emerald-700";
   const activeLabelsCount = [
     form.labelUrgent,
     form.labelImportant,
@@ -1034,6 +1034,13 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   };
   const removeTag = (tag: string) => set("tags", form.tags?.filter(t => t !== tag) ?? []);
   const addPendingUpdate = () => setPendingUpdates((items) => [...items, ""]);
+  const showPublicationUpdates = () => {
+    setShowPublicationUpdatesEditor(true);
+    setPendingUpdates((items) => (items.length > 0 ? items : [""]));
+    requestAnimationFrame(() => {
+      publicationUpdatesRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  };
   const updatePendingUpdate = (index: number, value: string) => {
     setPendingUpdates((items) => items.map((item, itemIndex) => (itemIndex === index ? value : item)));
   };
@@ -1309,46 +1316,48 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                 />
               </div>
 
-              <div className="mb-6 rounded-2xl border border-border bg-muted/20 p-4">
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <p className="text-xs font-semibold text-foreground">Aktualizacje publikacji</p>
-                    <p className="text-xs text-muted-foreground">Dodawaj kolejne wpisy, gdy po publikacji pojawią się nowe informacje bez zmiany głównej treści artykułu.</p>
+              {showPublicationUpdatesEditor && (
+                <div ref={publicationUpdatesRef} className="mb-6 rounded-2xl border border-border bg-muted/20 p-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <p className="text-xs font-semibold text-foreground">Aktualizacje publikacji</p>
+                      <p className="text-xs text-muted-foreground">Ten moduł pojawia się dopiero po wybraniu akcji z dolnego menu i służy do dopisywania kolejnych zmian po publikacji artykułu.</p>
+                    </div>
+                    <Button type="button" variant="outline" size="sm" onClick={addPendingUpdate}>
+                      <Plus className="w-4 h-4 mr-1.5" />
+                      Dodaj kolejną
+                    </Button>
                   </div>
-                  <Button type="button" variant="outline" size="sm" onClick={addPendingUpdate}>
-                    <Plus className="w-4 h-4 mr-1.5" />
-                    Aktualizacja publikacji
-                  </Button>
-                </div>
 
-                {pendingUpdates.length > 0 && (
-                  <div className="mt-4 space-y-3">
-                    {pendingUpdates.map((update, index) => (
-                      <div key={`pending-update-${index}`} className="rounded-xl border border-border bg-background p-3">
-                        <div className="mb-2 flex items-center justify-between gap-2">
-                          <div>
-                            <p className="text-xs font-semibold text-foreground">Aktualizacja #{index + 1}</p>
-                            <p className="text-[11px] text-muted-foreground">Po zapisie otrzyma aktualną godzinę i datę.</p>
+                  {pendingUpdates.length > 0 && (
+                    <div className="mt-4 space-y-3">
+                      {pendingUpdates.map((update, index) => (
+                        <div key={`pending-update-${index}`} className="rounded-xl border border-border bg-background p-3">
+                          <div className="mb-2 flex items-center justify-between gap-2">
+                            <div>
+                              <p className="text-xs font-semibold text-foreground">Aktualizacja #{index + 1}</p>
+                              <p className="text-[11px] text-muted-foreground">Po zapisie otrzyma aktualną godzinę i datę.</p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => removePendingUpdate(index)}
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-red-100 hover:text-red-600"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
                           </div>
-                          <button
-                            type="button"
-                            onClick={() => removePendingUpdate(index)}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-red-100 hover:text-red-600"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
+                          <Textarea
+                            value={update}
+                            onChange={(event) => updatePendingUpdate(index, event.target.value)}
+                            placeholder="Treść aktualizacji dla czytelników..."
+                            className="min-h-[90px] resize-none text-sm"
+                          />
                         </div>
-                        <Textarea
-                          value={update}
-                          onChange={(event) => updatePendingUpdate(index, event.target.value)}
-                          placeholder="Treść aktualizacji dla czytelników..."
-                          className="min-h-[90px] resize-none text-sm"
-                        />
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* Hero Image */}
               <div className="mb-6">
@@ -1482,7 +1491,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                 animate={{ width: 320, opacity: 1 }}
                 exit={{ width: 0, opacity: 0 }}
                 transition={{ duration: 0.2 }}
-                className="sticky top-[73px] max-h-[calc(100vh-73px)] border-l border-border bg-slate-50/80 flex-shrink-0 overflow-hidden"
+                className="border-l border-border bg-slate-50/80 flex-shrink-0 overflow-hidden self-start"
               >
                 <div className="flex h-full flex-col">
                   <div className="border-b border-border bg-background/95 p-4 backdrop-blur">
@@ -1527,32 +1536,36 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                             onChange={e => set("publishedAt", new Date(e.target.value).getTime())}
                             className="h-9 text-sm w-full rounded-md border border-input bg-background px-3 py-1 shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                           />
-                          <div className="mt-2 flex flex-wrap items-center gap-2">
+                          {isFuturePublication && (
+                            <div className="mt-2 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-2 text-[11px] font-semibold text-blue-700">
+                              Zaplanowana publikacja
+                            </div>
+                          )}
+
+                          {article?._id && !showUpdateDateField && (
                             <button
                               type="button"
                               onClick={() => {
-                                if (article?._id) {
-                                  set("updatedAt", Date.now());
-                                  return;
-                                }
-                                set("status", isFuturePublication ? "scheduled" : "draft");
+                                set("updatedAt", Date.now());
+                                setShowUpdateDateField(true);
                               }}
-                              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition-colors ${
-                                isPublishedArticle
-                                  ? "border-amber-200 bg-amber-50 text-amber-700"
-                                  : isFuturePublication
-                                    ? "border-blue-200 bg-blue-50 text-blue-700"
-                                    : "border-border text-muted-foreground hover:text-foreground hover:bg-muted/40"
-                              }`}
+                              className="mt-2 text-[11px] text-muted-foreground transition-colors hover:text-foreground"
                             >
-                              <Clock className="w-3.5 h-3.5" />
-                              {article?._id ? "Aktualizacja daty" : "Zapisz termin publikacji"}
+                              Aktualizacja daty publikacji
                             </button>
-                          </div>
+                          )}
 
-                          <div className={`mt-2 rounded-lg border px-2.5 py-2 text-[11px] font-semibold ${publicationStatusTone}`}>
-                            {publicationStatusLabel}
-                          </div>
+                          {showUpdateDateField && (
+                            <div className="mt-3 rounded-xl border border-border bg-muted/20 p-3">
+                              <Label className="text-[11px] mb-1.5 block text-muted-foreground">Data i godzina aktualizacji artykułu</Label>
+                              <input
+                                type="datetime-local"
+                                value={new Date(form.updatedAt ?? Date.now()).toISOString().slice(0, 16)}
+                                onChange={e => set("updatedAt", new Date(e.target.value).getTime())}
+                                className="h-9 text-sm w-full rounded-md border border-input bg-background px-3 py-1 shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                              />
+                            </div>
+                          )}
 
                           {form.updatedAt && (
                             <p className="mt-2 text-[11px] text-muted-foreground">
@@ -1686,7 +1699,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
           <button
             type="button"
             onClick={() => setRightCollapsed(c => !c)}
-            className="sticky top-[73px] flex-shrink-0 w-5 self-start bg-muted/30 border-l border-border hover:bg-muted/60 transition-colors flex items-center justify-center text-muted-foreground hover:text-foreground"
+            className="flex-shrink-0 w-5 self-start bg-muted/30 border-l border-border hover:bg-muted/60 transition-colors flex items-center justify-center text-muted-foreground hover:text-foreground"
             title={rightCollapsed ? "Rozwiń panel" : "Zwiń panel"}
           >
             {rightCollapsed ? <ChevronLeft className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
@@ -1739,9 +1752,11 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                             <p className="mt-1 text-[11px] text-muted-foreground">
                               Teraz: {new Date(now).toLocaleString("pl-PL", { dateStyle: "short", timeStyle: "short" })}
                             </p>
-                            <div className={`mt-2 rounded-lg border px-2.5 py-2 text-[11px] font-semibold ${publicationStatusTone}`}>
-                              {publicationStatusLabel}
-                            </div>
+                            {isFuturePublication && (
+                              <div className="mt-2 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-2 text-[11px] font-semibold text-blue-700">
+                                Zaplanowana publikacja
+                              </div>
+                            )}
                             {form.updatedAt && (
                               <p className="mt-2 text-[11px] text-muted-foreground">
                                 Aktualizowano: {new Date(form.updatedAt).toLocaleString("pl-PL", { dateStyle: "short", timeStyle: "short" })}
@@ -1750,29 +1765,33 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                           </div>
                           <div>
                             <Label className="text-xs mb-1.5 block">Data aktualizacji artykułu</Label>
-                            <div className="space-y-2 rounded-xl border border-border bg-muted/20 p-3">
+                            {!article?._id && (
+                              <div className="rounded-xl border border-dashed border-border bg-muted/10 px-3 py-3 text-[11px] text-muted-foreground">
+                                Pole pojawia się po zapisaniu artykułu i służy do dodania drugiej daty aktualizacji.
+                              </div>
+                            )}
+                            {article?._id && !showUpdateDateField && (
                               <button
                                 type="button"
                                 onClick={() => {
-                                  if (article?._id) {
-                                    set("updatedAt", Date.now());
-                                  }
-                                  if (!article?._id) {
-                                    set("status", isFuturePublication ? "scheduled" : "draft");
-                                  }
+                                  set("updatedAt", Date.now());
+                                  setShowUpdateDateField(true);
                                 }}
-                                className={`inline-flex w-full items-center justify-center gap-1.5 rounded-lg border px-2.5 py-2 text-[11px] font-semibold transition-colors ${
-                                  article?._id
-                                    ? "border-amber-200 bg-amber-50 text-amber-700"
-                                    : isFuturePublication
-                                      ? "border-blue-200 bg-blue-50 text-blue-700"
-                                      : "border-border bg-background text-muted-foreground hover:text-foreground hover:bg-muted/40"
-                                }`}
+                                className="text-[11px] text-muted-foreground transition-colors hover:text-foreground"
                               >
-                                <Clock className="w-3.5 h-3.5" />
-                                {article?._id ? "Aktualizacja daty" : "Zapisz termin publikacji"}
+                                Aktualizacja daty publikacji
                               </button>
-                            </div>
+                            )}
+                            {article?._id && showUpdateDateField && (
+                              <div className="rounded-xl border border-border bg-muted/20 p-3">
+                                <input
+                                  type="datetime-local"
+                                  value={new Date(form.updatedAt ?? Date.now()).toISOString().slice(0, 16)}
+                                  onChange={e => set("updatedAt", new Date(e.target.value).getTime())}
+                                  className="h-9 text-sm w-full rounded-md border border-input bg-background px-3 py-1 shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                />
+                              </div>
+                            )}
                           </div>
                         </div>
                       </CollapsibleSection>
@@ -2094,6 +2113,18 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
 
                 {bottomTab === "additional" && (
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                    <CollapsibleSection title="Aktualizacja publikacji" defaultOpen={true}>
+                      <div className="space-y-3">
+                        <p className="text-xs text-muted-foreground">
+                          Ten przycisk pokazuje moduł aktualizacji nad leadem i dodaje nowy wpis do osi czasu publikacji.
+                        </p>
+                        <Button type="button" variant="outline" onClick={showPublicationUpdates} className="w-full justify-center">
+                          <Plus className="w-4 h-4 mr-1.5" />
+                          Aktualizacja publikacji
+                        </Button>
+                      </div>
+                    </CollapsibleSection>
+
                     <CollapsibleSection title="Partner / Sponsor" defaultOpen={true}>
                       <div className="space-y-1.5">
                         <Input value={form.partnerName ?? ""} onChange={e => set("partnerName", e.target.value)} placeholder="Nazwa partnera" className="h-8 text-sm" />

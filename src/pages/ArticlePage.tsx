@@ -629,14 +629,14 @@ function renderElement(
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.5 }}
-          className="mt-10 rounded-3xl border border-border bg-muted/20 p-5 sm:p-6"
+          className="mb-8"
         >
-          <div className="mb-5 flex items-center gap-2">
+          <div className="mb-4 flex items-center gap-2">
             <RefreshCw className="w-4 h-4 text-primary" />
-            <h3 className="text-lg font-black text-foreground">Aktualizacje</h3>
+            <h3 className="text-base font-black text-foreground">Aktualizacje publikacji</h3>
             <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-bold text-primary">{updates.length}</span>
           </div>
-          <div className="relative space-y-5 before:absolute before:left-[11px] before:top-2 before:bottom-2 before:w-px before:bg-border">
+          <div className="relative space-y-3 before:absolute before:left-[86px] before:top-2 before:bottom-2 before:w-px before:bg-border max-sm:before:left-[76px]">
             {updates.map((upd: any) => {
               const timeLabel = new Date(upd.publishedAt).toLocaleTimeString("pl-PL", {
                 hour: "2-digit",
@@ -649,17 +649,16 @@ function renderElement(
               });
 
               return (
-                <div key={upd._id} className="relative pl-10">
-                  <span className="absolute left-0 top-1.5 flex h-6 w-6 items-center justify-center rounded-full border border-primary/30 bg-background text-primary shadow-sm">
-                    <Clock className="h-3 w-3" />
-                  </span>
-                  <div className="rounded-2xl border border-border bg-background p-4 shadow-sm">
-                    <p className="text-sm font-black uppercase tracking-wide text-foreground">Aktualizacja:</p>
-                    <div className="mt-2">
-                      <p className="text-base font-bold text-foreground">{timeLabel}</p>
-                      <p className="text-[11px] text-muted-foreground">{dateLabel}</p>
-                    </div>
-                    <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{upd.content}</p>
+                <div key={upd._id} className="grid grid-cols-[72px_1fr] items-start gap-4 max-sm:grid-cols-[62px_1fr] max-sm:gap-3">
+                  <div className="relative pt-0.5 text-right">
+                    <span className="absolute right-[-18px] top-2 flex h-4 w-4 items-center justify-center rounded-full border border-primary/30 bg-background text-primary max-sm:right-[-15px]">
+                      <Clock className="h-2.5 w-2.5" />
+                    </span>
+                    <p className="text-sm font-black leading-none text-foreground">{timeLabel}</p>
+                    <p className="mt-1 text-[10px] leading-tight text-muted-foreground">{dateLabel}</p>
+                  </div>
+                  <div className="rounded-xl border border-border bg-background px-3 py-2.5 shadow-sm">
+                    <p className="text-sm leading-relaxed text-muted-foreground">{upd.content}</p>
                   </div>
                 </div>
               );
@@ -839,8 +838,8 @@ function renderElement(
 
 // Default element order when no articleElements saved
 const DEFAULT_ELEMENT_ORDER = [
-  "image", "author", "excerpt", "content", "expert_quote",
-  "updates", "patronage", "partner", "author_footer", "source", "bibliography", "tags", "comments"
+  "image", "author", "excerpt", "updates", "content", "expert_quote",
+  "patronage", "partner", "author_footer", "source", "bibliography", "tags", "comments"
 ];
 
 export default function ArticlePage() {
@@ -916,6 +915,17 @@ export default function ArticlePage() {
   let elementOrder: string[] = savedElements
     ? savedElements.filter((e) => e.enabled).map((e) => e.id)
     : DEFAULT_ELEMENT_ORDER;
+
+  if (elementOrder.includes("updates")) {
+    elementOrder = elementOrder.filter((elementId) => elementId !== "updates");
+    const excerptIdx = elementOrder.indexOf("excerpt");
+    const insertAt = excerptIdx === -1 ? 1 : excerptIdx + 1;
+    elementOrder = [
+      ...elementOrder.slice(0, insertAt),
+      "updates",
+      ...elementOrder.slice(insertAt),
+    ];
+  }
 
   // Always ensure author_footer appears before tags (inject if missing)
   if (!elementOrder.includes("author_footer")) {

@@ -4,12 +4,19 @@ import { categoryValidator } from "./schema";
 import { paginationOptsValidator } from "convex/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
 
+function isPublicArticle(article: { status?: string; publishedAt: number }) {
+  return article.status === undefined
+    || article.status === "published"
+    || (article.status === "scheduled" && article.publishedAt <= Date.now());
+}
+
 export const get = query({
   args: { id: v.string() },
   handler: async (ctx, args) => {
     const normalizedId = ctx.db.normalizeId("articles", args.id);
     if (!normalizedId) return null;
-    return await ctx.db.get(normalizedId);
+    const article = await ctx.db.get(normalizedId);
+    return article && isPublicArticle(article) ? article : null;
   },
 });
 
@@ -53,7 +60,7 @@ export const getFeatured = query({
       .withIndex("by_featured", (q) => q.eq("featured", true))
       .order("desc")
       .take(20);
-    return articles.filter(a => a.status === "published" || a.status === undefined).slice(0, 5);
+    return articles.filter(isPublicArticle).slice(0, 5);
   },
 });
 
@@ -66,7 +73,7 @@ export const getLatest = query({
       .withIndex("by_publishedAt")
       .order("desc")
       .take(limit * 3);
-    return articles.filter(a => a.status === "published" || a.status === undefined).slice(0, limit);
+    return articles.filter(isPublicArticle).slice(0, limit);
   },
 });
 
@@ -79,7 +86,7 @@ export const getPatronages = query({
       .withIndex("by_isPatronage", (q) => q.eq("isPatronage", true))
       .order("desc")
       .take(limit * 3);
-    return articles.filter(a => a.status === "published" || a.status === undefined).slice(0, limit);
+    return articles.filter(isPublicArticle).slice(0, limit);
   },
 });
 
@@ -103,7 +110,7 @@ export const getReels = query({
         .order("desc")
         .take(args.limit ?? 50);
     }
-    return articles.filter(a => !a.hideInReels && (a.status === "published" || a.status === undefined));
+    return articles.filter(a => !a.hideInReels && isPublicArticle(a));
   },
 });
 
@@ -119,14 +126,14 @@ export const listPaginated = query({
         .withIndex("by_category", (q) => q.eq("category", args.category!))
         .order("desc")
         .paginate(args.paginationOpts);
-      return { ...result, page: result.page.filter(a => a.status === "published" || a.status === undefined) };
+      return { ...result, page: result.page.filter(isPublicArticle) };
     }
     const result = await ctx.db
       .query("articles")
       .withIndex("by_publishedAt")
       .order("desc")
       .paginate(args.paginationOpts);
-    return { ...result, page: result.page.filter(a => a.status === "published" || a.status === undefined) };
+    return { ...result, page: result.page.filter(isPublicArticle) };
   },
 });
 
@@ -154,10 +161,11 @@ export const getAll = query({
 export const getBySlug = query({
   args: { slug: v.string() },
   handler: async (ctx, args) => {
-    return await ctx.db
+    const article = await ctx.db
       .query("articles")
       .withIndex("by_slug", (q) => q.eq("slug", args.slug))
       .first();
+    return article && isPublicArticle(article) ? article : null;
   },
 });
 
