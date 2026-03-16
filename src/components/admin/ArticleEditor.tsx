@@ -107,10 +107,19 @@ const LAYOUTS = [
 ];
 
 const GRAPHICS_LAYOUTS = [
-  { value: "top", label: "Zdjęcie na górze", icon: AlignVerticalJustifyStart, desc: "Zdjęcie główne nad tytułem" },
-  { value: "left", label: "Zdjęcie po lewej", icon: PanelLeft, desc: "Zdjęcie obok treści (lewo)" },
-  { value: "right", label: "Zdjęcie po prawej", icon: PanelRight, desc: "Zdjęcie obok treści (prawo)" },
+  { value: "default", label: "Grafika domyślna", icon: AlignVerticalJustifyStart, desc: "Obecny, standardowy układ zdjęcia nad treścią" },
+  { value: "top_full", label: "Pełna szerokość", icon: Maximize2, desc: "Szeroka grafika otwierająca artykuł" },
+  { value: "square_top", label: "Kwadratowa na górze", icon: LayoutGrid, desc: "Kwadratowe zdjęcie nad tytułem lub leadem" },
+  { value: "rectangle_top", label: "Prostokątna na górze", icon: AlignVerticalJustifyStart, desc: "Pozioma grafika nad treścią" },
+  { value: "portrait_top", label: "Pionowa na górze", icon: Smartphone, desc: "Pionowe zdjęcie jako mocny wizual otwarcia" },
+  { value: "left", label: "Zdjęcie po lewej", icon: PanelLeft, desc: "Zdjęcie obok treści po lewej stronie" },
+  { value: "right", label: "Zdjęcie po prawej", icon: PanelRight, desc: "Zdjęcie obok treści po prawej stronie" },
+  { value: "split", label: "Split 50/50", icon: Columns, desc: "Tytuł i zdjęcie dzielą nagłówek po połowie" },
   { value: "background", label: "Tło", icon: Layers, desc: "Zdjęcie jako tło nagłówka" },
+  { value: "background_blur", label: "Tło z blur", icon: Layers, desc: "Zdjęcie w tle z rozmyciem i warstwą tekstu" },
+  { value: "card_floating", label: "Karta pływająca", icon: ImageIcon, desc: "Zdjęcie w wyróżnionej karcie nad artykułem" },
+  { value: "cinema", label: "Panorama", icon: Monitor, desc: "Bardzo szeroki kadr w stylu hero" },
+  { value: "gallery_cover", label: "Okładka galerii", icon: Image, desc: "Duża grafika z miejscem na serię zdjęć" },
   { value: "none", label: "Bez zdjęcia", icon: ImageIcon, desc: "Artykuł bez zdjęcia głównego" },
 ];
 
@@ -368,17 +377,6 @@ function LayoutTab({ form, set }: { form: ArticleType; set: (key: keyof ArticleT
             })}
           </div>
 
-          {/* Publication date */}
-          <div className="pt-2 border-t border-border">
-            <label className="text-xs font-semibold text-foreground block mb-1.5">Data publikacji</label>
-            <input
-              type="datetime-local"
-              value={new Date(form.publishedAt).toISOString().slice(0, 16)}
-              onChange={e => set("publishedAt", new Date(e.target.value).getTime())}
-              className="h-9 text-sm w-full rounded-md border border-input bg-background px-3 py-1 shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-            />
-          </div>
-
           {/* Author Footer Style */}
           <div className="pt-2 border-t border-border">
             <p className="text-xs font-semibold text-foreground mb-1">Stopka Autora</p>
@@ -430,10 +428,10 @@ function LayoutTab({ form, set }: { form: ArticleType; set: (key: keyof ArticleT
       {layoutSubTab === "graphics" && (
         <div className="space-y-3">
           <div>
-            <p className="text-xs font-semibold text-foreground mb-1">Pozycja zdjęcia głównego</p>
-            <p className="text-xs text-muted-foreground mb-3">Określa gdzie i jak wyświetlane jest zdjęcie główne artykułu</p>
+            <p className="text-xs font-semibold text-foreground mb-1">Pozycja i format zdjęcia głównego</p>
+            <p className="text-xs text-muted-foreground mb-3">Wybierz jeden z wariantów ekspozycji grafiki: klasyczny, kwadratowy, panoramiczny, w tle albo bez zdjęcia.</p>
           </div>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
             {GRAPHICS_LAYOUTS.map(gl => {
               const Icon = gl.icon;
               const isSelected = graphicsLayout === gl.value;
@@ -1701,14 +1699,82 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                               )}
                             </div>
                           </div>
+                        </div>
+                      </CollapsibleSection>
+
+                      <CollapsibleSection title="Zespół redakcyjny" defaultOpen={true}>
+                        <div className="grid gap-3 md:grid-cols-2">
+                          <div>
+                            <Label className="text-xs mb-1.5 block">Autor</Label>
+                            <AuthorAutocomplete value={form.author} onChange={v => set("author", v)} />
+                          </div>
                           <div>
                             <Label className="text-xs mb-1.5 block">Wydawca / Redaktor prowadzący</Label>
                             <AuthorAutocomplete value={form.publisher ?? ""} onChange={v => set("publisher", v)} placeholder="Wydawca (opcjonalnie)" />
                           </div>
+                          <div className="md:col-span-2">
+                            <Label className="text-xs mb-1.5 block">Korektor</Label>
+                            <AuthorAutocomplete value={form.corrector ?? ""} onChange={v => set("corrector", v)} placeholder="Korektor (opcjonalnie)" />
+                          </div>
                         </div>
-                        <div className="mt-3">
-                          <Label className="text-xs mb-1.5 block">Korektor</Label>
-                          <AuthorAutocomplete value={form.corrector ?? ""} onChange={v => set("corrector", v)} placeholder="Korektor (opcjonalnie)" />
+
+                        <div className="mt-3 space-y-2">
+                          <div className="flex items-center justify-between">
+                            <Label className="text-xs">Współautorzy</Label>
+                          </div>
+
+                          {showCoauthor ? (
+                            <div className="space-y-2">
+                              <div className="flex gap-1">
+                                <AuthorAutocomplete value={form.coauthor ?? ""} onChange={v => set("coauthor", v)} placeholder="Współautor (opcjonalnie)" />
+                                <button type="button" onClick={() => { setShowCoauthor(false); setShowCoauthor2(false); setShowCoauthor3(false); set("coauthor", ""); set("coauthor2", ""); set("coauthor3", ""); }}
+                                  className="h-9 w-9 flex items-center justify-center rounded-md hover:bg-red-100 hover:text-red-600 text-muted-foreground transition-colors flex-shrink-0"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+
+                              {showCoauthor2 ? (
+                                <div className="flex gap-1">
+                                  <AuthorAutocomplete value={form.coauthor2 ?? ""} onChange={v => set("coauthor2", v)} placeholder="Współautor 2 (opcjonalnie)" />
+                                  <button type="button" onClick={() => { setShowCoauthor2(false); setShowCoauthor3(false); set("coauthor2", ""); set("coauthor3", ""); }}
+                                    className="h-9 w-9 flex items-center justify-center rounded-md hover:bg-red-100 hover:text-red-600 text-muted-foreground transition-colors flex-shrink-0"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                </div>
+                              ) : (
+                                <button type="button" onClick={() => setShowCoauthor2(true)}
+                                  className="w-full h-9 border border-dashed border-border rounded-md text-xs text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors flex items-center justify-center gap-1.5"
+                                >
+                                  <Plus className="w-3.5 h-3.5" /> Dodaj współautora 2
+                                </button>
+                              )}
+
+                              {showCoauthor2 && (showCoauthor3 ? (
+                                <div className="flex gap-1">
+                                  <AuthorAutocomplete value={form.coauthor3 ?? ""} onChange={v => set("coauthor3", v)} placeholder="Współautor 3 (opcjonalnie)" />
+                                  <button type="button" onClick={() => { setShowCoauthor3(false); set("coauthor3", ""); }}
+                                    className="h-9 w-9 flex items-center justify-center rounded-md hover:bg-red-100 hover:text-red-600 text-muted-foreground transition-colors flex-shrink-0"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                </div>
+                              ) : (
+                                <button type="button" onClick={() => setShowCoauthor3(true)}
+                                  className="w-full h-9 border border-dashed border-border rounded-md text-xs text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors flex items-center justify-center gap-1.5"
+                                >
+                                  <Plus className="w-3.5 h-3.5" /> Dodaj współautora 3
+                                </button>
+                              ))}
+                            </div>
+                          ) : (
+                            <button type="button" onClick={() => setShowCoauthor(true)}
+                              className="w-full h-9 border border-dashed border-border rounded-md text-xs text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors flex items-center justify-center gap-1.5"
+                            >
+                              <Plus className="w-3.5 h-3.5" /> Dodaj współautora
+                            </button>
+                          )}
                         </div>
                       </CollapsibleSection>
 
