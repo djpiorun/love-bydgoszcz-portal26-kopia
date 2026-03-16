@@ -562,32 +562,104 @@ export const submitPollVote = mutation({
   },
   handler: async (ctx, args) => {
     const article = await ctx.db.get(args.articleId);
-    if (!article?.poll?.enabled) throw new Error("Ankieta nie jest dostępna");
+    if (!article?.poll?.enabled) {
+      return {
+        ok: false as const,
+        code: "poll_unavailable" as const,
+        message: "Ankieta nie jest dostępna",
+      };
+    }
 
     const { poll, isAvailable, isClosed } = getPollState(article);
-    if (!poll) throw new Error("Brak ankiety");
-    if (isClosed) throw new Error(poll.closedLabel || poll.endMessage || "Ankieta została zakończona");
-    if (!isAvailable) throw new Error("Ankieta nie jest jeszcze aktywna");
+    if (!poll) {
+      return {
+        ok: false as const,
+        code: "missing_poll" as const,
+        message: "Brak ankiety",
+      };
+    }
+    if (isClosed) {
+      return {
+        ok: false as const,
+        code: "poll_closed" as const,
+        message: poll.closedLabel || poll.endMessage || "Ankieta została zakończona",
+      };
+    }
+    if (!isAvailable) {
+      return {
+        ok: false as const,
+        code: "poll_inactive" as const,
+        message: "Ankieta nie jest jeszcze aktywna",
+      };
+    }
 
     const userId = await getAuthUserId(ctx);
-    if (poll.requireLogin && !userId) throw new Error("Głosowanie wymaga zalogowania");
-    if (!poll.allowAnonymous && !userId) throw new Error("Głosowanie anonimowe jest wyłączone");
+    if (poll.requireLogin && !userId) {
+      return {
+        ok: false as const,
+        code: "login_required" as const,
+        message: "Głosowanie wymaga zalogowania",
+      };
+    }
+    if (!poll.allowAnonymous && !userId) {
+      return {
+        ok: false as const,
+        code: "anonymous_disabled" as const,
+        message: "Głosowanie anonimowe jest wyłączone",
+      };
+    }
 
     const selectionIds = args.selections ?? [];
     const validOptionIds = new Set(poll.options.map((option: any) => option.id));
 
     if (poll.type === "scale") {
-      if (typeof args.rating !== "number") throw new Error("Wybierz ocenę");
+      if (typeof args.rating !== "number") {
+        return {
+          ok: false as const,
+          code: "missing_rating" as const,
+          message: "Wybierz ocenę",
+        };
+      }
       const min = poll.scaleMin ?? 1;
       const max = poll.scaleMax ?? 5;
-      if (args.rating < min || args.rating > max) throw new Error("Ocena jest poza zakresem");
+      if (args.rating < min || args.rating > max) {
+        return {
+          ok: false as const,
+          code: "rating_out_of_range" as const,
+          message: "Ocena jest poza zakresem",
+        };
+      }
     } else {
-      if (selectionIds.length === 0) throw new Error("Wybierz odpowiedź");
-      if (selectionIds.some((selectionId) => !validOptionIds.has(selectionId))) throw new Error("Wybrano nieprawidłową odpowiedź");
-      if ((poll.type === "single" || poll.type === "duel") && selectionIds.length !== 1) throw new Error("Możesz wybrać tylko jedną odpowiedź");
+      if (selectionIds.length === 0) {
+        return {
+          ok: false as const,
+          code: "missing_selection" as const,
+          message: "Wybierz odpowiedź",
+        };
+      }
+      if (selectionIds.some((selectionId) => !validOptionIds.has(selectionId))) {
+        return {
+          ok: false as const,
+          code: "invalid_selection" as const,
+          message: "Wybrano nieprawidłową odpowiedź",
+        };
+      }
+      if ((poll.type === "single" || poll.type === "duel") && selectionIds.length !== 1) {
+        return {
+          ok: false as const,
+          code: "single_selection_required" as const,
+          message: "Możesz wybrać tylko jedną odpowiedź",
+        };
+      }
       if (poll.type === "multiple") {
         const maxSelections = poll.maxSelections ?? 2;
-        if (selectionIds.length > maxSelections) throw new Error(`Możesz wybrać maksymalnie ${maxSelections} odpowiedzi`);
+        if (selectionIds.length > maxSelections) {
+          return {
+            ok: false as const,
+            code: "too_many_selections" as const,
+            message: `Możesz wybrać maksymalnie ${maxSelections} odpowiedzi`,
+          };
+        }
       }
     }
 
@@ -608,10 +680,18 @@ export const submitPollVote = mutation({
       if (poll.voteLimitMode === "revote_after_time") {
         const retryAfter = (poll.revoteAfterHours ?? 24) * 60 * 60 * 1000;
         if (existingVote.createdAt + retryAfter > Date.now()) {
-          throw new Error(poll.repeatVoteError || "Możesz zagłosować ponownie później");
+          return {
+            ok: false as const,
+            code: "revote_blocked" as const,
+            message: poll.repeatVoteError || "Możesz zagłosować ponownie później",
+          };
         }
       } else if (poll.voteLimitMode !== "none") {
-        throw new Error(poll.repeatVoteError || "Ten głos został już oddany");
+        return {
+          ok: false as const,
+          code: "already_voted" as const,
+          message: poll.repeatVoteError || "Ten głos został już oddany",
+        };
       }
 
       await ctx.db.patch(existingVote._id, {
@@ -619,10 +699,14 @@ export const submitPollVote = mutation({
         rating: poll.type === "scale" ? args.rating : undefined,
         createdAt: Date.now(),
       });
-      return existingVote._id;
+      return {
+        ok: true as const,
+        code: "vote_updated" as const,
+        voteId: existingVote._id,
+      };
     }
 
-    return await ctx.db.insert("article_poll_votes", {
+    const voteId = await ctx.db.insert("article_poll_votes", {
       articleId: args.articleId,
       pollId: poll.pollId,
       userId: userId ?? undefined,
@@ -631,6 +715,11 @@ export const submitPollVote = mutation({
       rating: poll.type === "scale" ? args.rating : undefined,
       createdAt: Date.now(),
     });
+    return {
+      ok: true as const,
+      code: "vote_saved" as const,
+      voteId,
+    };
   },
 });
 

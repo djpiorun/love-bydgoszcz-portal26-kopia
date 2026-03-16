@@ -58,6 +58,13 @@ type ArticlePollConfig = {
   showBelowArticleWhenNoShortcode: boolean;
 };
 
+type SubmitPollVoteResult = {
+  ok: boolean;
+  code: string;
+  message?: string;
+  voteId?: string;
+};
+
 function getClientVoteKey(pollId: string) {
   return `article-poll:${pollId}`;
 }
@@ -77,6 +84,7 @@ export default function ArticlePoll({
   const [submitting, setSubmitting] = useState(false);
   const [localVoted, setLocalVoted] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const voteStorageKey = useMemo(() => getClientVoteKey(poll.pollId), [poll.pollId]);
 
@@ -100,8 +108,10 @@ export default function ArticlePoll({
 
   const canVote = poll.status === "active" && !submitting;
   const maxSelections = poll.maxSelections ?? 2;
-  const hasVoted = localVoted && poll.voteLimitMode !== "none";
+  const hasVoted = localVoted;
+  const isClosed = !!results?.isClosed || poll.status === "closed";
   const showResults = !!results && (poll.hideResultsUntilEnd ? results.isClosed || hasVoted : poll.showResultsAfterVote ? hasVoted || results.isClosed : true);
+  const showVotingUI = !hasVoted && !isClosed && poll.status === "active";
   const widthClass = poll.width === "narrow" ? "max-w-2xl" : poll.width === "container" ? "max-w-4xl" : "max-w-none";
 
   const variantClass = {
@@ -123,6 +133,7 @@ export default function ArticlePoll({
 
   const handleToggleSelection = (optionId: string) => {
     setError(null);
+    setNotice(null);
     if (poll.type === "single" || poll.type === "duel") {
       setSelected([optionId]);
       return;
@@ -151,15 +162,33 @@ export default function ArticlePoll({
 
     setSubmitting(true);
     setError(null);
+    setNotice(null);
     try {
-      await submitVote({
+      const response = await submitVote({
         articleId,
         voterKey: currentUser?._id ?? voteStorageKey,
         selections: poll.type === "scale" ? undefined : selected,
         rating: poll.type === "scale" ? rating ?? undefined : undefined,
-      });
-      window.localStorage.setItem(voteStorageKey, JSON.stringify({ votedAt: Date.now() }));
-      setLocalVoted(true);
+      }) as SubmitPollVoteResult;
+
+      if (response.ok) {
+        window.localStorage.setItem(voteStorageKey, JSON.stringify({ votedAt: Date.now() }));
+        setLocalVoted(true);
+        setNotice(poll.afterVoteLabel || "Dziękujemy za oddanie głosu.");
+        return;
+      }
+
+      if (response.code === "already_voted" || response.code === "revote_blocked") {
+        window.localStorage.setItem(voteStorageKey, JSON.stringify({ votedAt: Date.now() }));
+        setLocalVoted(true);
+      }
+
+      if (response.code === "already_voted") {
+        setNotice(response.message || poll.afterVoteLabel || "Głos został już zapisany.");
+        return;
+      }
+
+      setError(response.message || "Nie udało się oddać głosu");
     } catch (err: any) {
       setError(err?.message || "Nie udało się oddać głosu");
     } finally {
@@ -170,7 +199,6 @@ export default function ArticlePoll({
   return (
     <section
       className={`my-8 ${widthClass}`}
-      style={{ maxWidth: poll.width === "full" ? undefined : undefined }}
     >
       <div
         className={`border p-5 sm:p-6 ${variantClass} ${poll.shadow ? "shadow-xl shadow-slate-200/50" : ""}`}
@@ -186,7 +214,7 @@ export default function ArticlePoll({
         <h3 className="text-2xl font-black text-foreground">{poll.title}</h3>
         {poll.lead && <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{poll.lead}</p>}
 
-        {poll.type === "scale" ? (
+        {showVotingUI && poll.type === "scale" ? (
           <div className="mt-5">
             <div className="flex flex-wrap gap-2">
               {Array.from({ length: (poll.scaleMax ?? 5) - (poll.scaleMin ?? 1) + 1 }, (_, index) => (poll.scaleMin ?? 1) + index).map((value) => (
@@ -206,7 +234,7 @@ export default function ArticlePoll({
               <span>{poll.scaleLabels?.max}</span>
             </div>
           </div>
-        ) : poll.type === "duel" ? (
+        ) : showVotingUI && poll.type === "duel" ? (
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
             {poll.options.slice(0, 2).map((option) => {
               const isSelected = selected.includes(option.id);
@@ -229,7 +257,7 @@ export default function ArticlePoll({
               );
             })}
           </div>
-        ) : (
+        ) : showVotingUI ? (
           <div className="mt-5 space-y-2.5">
             {poll.options.map((option) => {
               const isSelected = selected.includes(option.id);
@@ -252,25 +280,38 @@ export default function ArticlePoll({
               );
             })}
           </div>
+        ) : null}
+
+        {!showVotingUI && hasVoted && (
+          <div className="mt-5 rounded-[18px] border border-emerald-200 bg-emerald-50/80 px-4 py-3 text-sm text-emerald-800">
+            {notice || poll.afterVoteLabel || "Dziękujemy za oddanie głosu."}
+          </div>
+        )}
+
+        {!showVotingUI && !hasVoted && isClosed && (
+          <div className="mt-5 rounded-[18px] border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">
+            {poll.closedLabel || poll.endMessage || "Ankieta została zakończona."}
+          </div>
         )}
 
         {error && <p className="mt-3 text-sm font-medium text-red-600">{error}</p>}
 
-        <div className="mt-5 flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            onClick={handleVote}
-            disabled={!canVote || hasVoted}
-            className="inline-flex items-center justify-center rounded-2xl px-5 py-3 text-sm font-black text-white disabled:cursor-not-allowed disabled:opacity-60"
-            style={{ backgroundColor: buttonColor }}
-          >
-            {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : (poll.voteButtonLabel || "Głosuj")}
-          </button>
-          {hasVoted && <span className="text-sm text-muted-foreground">{poll.afterVoteLabel || "Dziękujemy za oddanie głosu."}</span>}
-          {poll.type === "multiple" && (
-            <span className="text-xs text-muted-foreground">Maksymalnie: {maxSelections}</span>
-          )}
-        </div>
+        {showVotingUI && (
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={handleVote}
+              disabled={!canVote}
+              className="inline-flex items-center justify-center rounded-2xl px-5 py-3 text-sm font-black text-white disabled:cursor-not-allowed disabled:opacity-60"
+              style={{ backgroundColor: buttonColor }}
+            >
+              {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : (poll.voteButtonLabel || "Głosuj")}
+            </button>
+            {poll.type === "multiple" && (
+              <span className="text-xs text-muted-foreground">Maksymalnie: {maxSelections}</span>
+            )}
+          </div>
+        )}
 
         {showResults && results && (
           <div className="mt-6 border-t border-border pt-5">
