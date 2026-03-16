@@ -13,7 +13,7 @@ import {
   Calendar, Clock, User, ArrowLeft, Share2, Heart, MessageSquare,
   BookmarkPlus, Star, Tag, Zap, AlertTriangle, Info, PenTool,
   Newspaper, Mic, BarChart2, FileText, Lightbulb, Users, Send,
-  DollarSign, ExternalLink, BookOpen, ChevronDown, ChevronUp,
+  DollarSign, ExternalLink, BookOpen,
   RefreshCw, Link2, ShieldCheck, Flame, Home
 } from "lucide-react";
 import { useState } from "react";
@@ -119,16 +119,6 @@ function formatDate(ts: number) {
     day: "numeric",
     month: "long",
     year: "numeric",
-  });
-}
-
-function formatDateTime(ts: number) {
-  return new Date(ts).toLocaleString("pl-PL", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
   });
 }
 
@@ -485,8 +475,6 @@ function renderElement(
   article: any,
   updates: any[] | undefined,
   commentCount: number | undefined,
-  updatesOpen: boolean,
-  setUpdatesOpen: (v: boolean) => void,
   hasSource: boolean,
   hasPartner: boolean,
   hasFooter: boolean,
@@ -635,40 +623,49 @@ function renderElement(
       ) : null;
 
     case "updates":
-      return article.showUpdates && updates && updates.length > 0 ? (
-        <motion.div
+      return updates && updates.length > 0 ? (
+        <motion.section
           key="updates"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.5 }}
-          className="mt-10 rounded-3xl border border-border overflow-hidden"
+          className="mt-10 rounded-3xl border border-border bg-muted/20 p-5 sm:p-6"
         >
-          <button
-            onClick={() => setUpdatesOpen(!updatesOpen)}
-            className="w-full flex items-center justify-between p-5 bg-muted/40 hover:bg-muted/60 transition-colors"
-          >
-            <div className="flex items-center gap-2 font-bold text-foreground">
-              <RefreshCw className="w-4 h-4 text-primary" />
-              Aktualizacje artykułu
-              <span className="text-xs bg-primary text-primary-foreground px-2 py-0.5 rounded-full font-bold">{updates.length}</span>
-            </div>
-            {updatesOpen ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
-          </button>
-          {updatesOpen && (
-            <div className="divide-y divide-border">
-              {updates.map((upd: any) => (
-                <div key={upd._id} className="p-5">
-                  <div className="flex items-start justify-between gap-4 mb-2">
-                    <h4 className="font-bold text-foreground">{upd.title}</h4>
-                    <span className="text-xs text-muted-foreground whitespace-nowrap flex-shrink-0">{formatDateTime(upd.publishedAt)}</span>
+          <div className="mb-5 flex items-center gap-2">
+            <RefreshCw className="w-4 h-4 text-primary" />
+            <h3 className="text-lg font-black text-foreground">Aktualizacje</h3>
+            <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-bold text-primary">{updates.length}</span>
+          </div>
+          <div className="relative space-y-5 before:absolute before:left-[11px] before:top-2 before:bottom-2 before:w-px before:bg-border">
+            {updates.map((upd: any) => {
+              const timeLabel = new Date(upd.publishedAt).toLocaleTimeString("pl-PL", {
+                hour: "2-digit",
+                minute: "2-digit",
+              });
+              const dateLabel = new Date(upd.publishedAt).toLocaleDateString("pl-PL", {
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+              });
+
+              return (
+                <div key={upd._id} className="relative pl-10">
+                  <span className="absolute left-0 top-1.5 flex h-6 w-6 items-center justify-center rounded-full border border-primary/30 bg-background text-primary shadow-sm">
+                    <Clock className="h-3 w-3" />
+                  </span>
+                  <div className="rounded-2xl border border-border bg-background p-4 shadow-sm">
+                    <p className="text-sm font-black uppercase tracking-wide text-foreground">Aktualizacja:</p>
+                    <div className="mt-2">
+                      <p className="text-base font-bold text-foreground">{timeLabel}</p>
+                      <p className="text-[11px] text-muted-foreground">{dateLabel}</p>
+                    </div>
+                    <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{upd.content}</p>
                   </div>
-                  <p className="text-sm text-muted-foreground leading-relaxed">{upd.content}</p>
-                  <p className="text-xs text-muted-foreground mt-2">— {upd.author}</p>
                 </div>
-              ))}
-            </div>
-          )}
-        </motion.div>
+              );
+            })}
+          </div>
+        </motion.section>
       ) : null;
 
     case "source":
@@ -850,7 +847,6 @@ export default function ArticlePage() {
   const params = useParams<{ id?: string, slug?: string }>();
   const id = params.id || params.slug;
   const navigate = useNavigate();
-  const [updatesOpen, setUpdatesOpen] = useState(true);
   const [ageVerified, setAgeVerified] = useState(false);
 
   const isValidId = id ? /^[a-zA-Z0-9]{15,30}$/.test(id) && !id.includes("-") && !id.includes("_") : false;
@@ -1089,8 +1085,6 @@ export default function ArticlePage() {
                     article,
                     updates,
                     commentCount,
-                    updatesOpen,
-                    setUpdatesOpen,
                     hasSource,
                     hasPartner,
                     hasFooter,
@@ -1109,8 +1103,6 @@ export default function ArticlePage() {
                       article,
                       updates,
                       commentCount,
-                      updatesOpen,
-                      setUpdatesOpen,
                       hasSource,
                       hasPartner,
                       hasFooter,
@@ -1148,8 +1140,6 @@ export default function ArticlePage() {
                   article,
                   updates,
                   commentCount,
-                  updatesOpen,
-                  setUpdatesOpen,
                   hasSource,
                   hasPartner,
                   hasFooter,

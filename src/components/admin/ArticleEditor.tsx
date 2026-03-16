@@ -733,6 +733,71 @@ function NativeSelect({
   );
 }
 
+function CategoryPicker({
+  value,
+  onChange,
+  options,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  options: typeof CATEGORIES;
+}) {
+  return (
+    <div className="space-y-2">
+      <div className="grid grid-cols-2 gap-2">
+        {options.map((category) => {
+          const isSelected = value === category.value;
+          return (
+            <button
+              key={category.value}
+              type="button"
+              onClick={() => onChange(category.value)}
+              className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-left transition-all ${
+                isSelected ? "border-primary bg-primary/5 shadow-sm" : "border-border bg-background hover:border-primary/30 hover:bg-muted/20"
+              }`}
+            >
+              <span className={`h-3 w-3 rounded-full ${category.color}`} />
+              <span className={`text-xs font-semibold ${isSelected ? "text-primary" : "text-foreground"}`}>{category.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function ArticleTypePicker({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div className="grid grid-cols-2 gap-2">
+      {ARTICLE_TYPES.map((type) => {
+        const isSelected = value === type.value;
+        const Icon = type.icon;
+        return (
+          <button
+            key={type.value}
+            type="button"
+            onClick={() => onChange(type.value)}
+            className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-left transition-all ${
+              isSelected ? "border-primary bg-primary/5 shadow-sm" : "border-border bg-background hover:border-primary/30 hover:bg-muted/20"
+            }`}
+          >
+            <span className={`flex h-7 w-7 items-center justify-center rounded-lg ${isSelected ? "bg-primary text-white" : "bg-muted text-muted-foreground"}`}>
+              <Icon className="h-3.5 w-3.5" />
+            </span>
+            <span className={`text-xs font-semibold leading-tight ${isSelected ? "text-primary" : "text-foreground"}`}>{type.label}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 function TipBtn({ onClick, active, title, children }: { onClick: () => void; active?: boolean; title: string; children: React.ReactNode }) {
   return (
     <button type="button" title={title} onMouseDown={e => { e.preventDefault(); onClick(); }}
@@ -851,9 +916,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const [rightTab, setRightTab] = useState("basic");
   const [bottomTab, setBottomTab] = useState("settings");
   const [rightCollapsed, setRightCollapsed] = useState(false);
-  const [newUpdateTitle, setNewUpdateTitle] = useState("");
-  const [newUpdateContent, setNewUpdateContent] = useState("");
-  const [addingUpdate, setAddingUpdate] = useState(false);
+  const [pendingUpdates, setPendingUpdates] = useState<string[]>([]);
   const [editorMode, setEditorMode] = useState<"visual" | "html">("visual");
   const [htmlContent, setHtmlContent] = useState(article?.content ?? "");
   const [slugCopied, setSlugCopied] = useState(false);
@@ -862,12 +925,6 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const bottomPanelRef = useRef<HTMLElement | null>(null);
 
   const set = (key: keyof ArticleType, value: any) => setForm(f => ({ ...f, [key]: value }));
-  const openBottomTab = useCallback((tabId: string) => {
-    setBottomTab(tabId);
-    requestAnimationFrame(() => {
-      bottomPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-  }, []);
 
   const categoryOptions = useMemo(() => {
     const activeCategories = dbCategories?.filter((category) => category.isActive !== false) ?? [];
@@ -976,6 +1033,13 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     setTagInput("");
   };
   const removeTag = (tag: string) => set("tags", form.tags?.filter(t => t !== tag) ?? []);
+  const addPendingUpdate = () => setPendingUpdates((items) => [...items, ""]);
+  const updatePendingUpdate = (index: number, value: string) => {
+    setPendingUpdates((items) => items.map((item, itemIndex) => (itemIndex === index ? value : item)));
+  };
+  const removePendingUpdate = (index: number) => {
+    setPendingUpdates((items) => items.filter((_, itemIndex) => itemIndex !== index));
+  };
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -999,6 +1063,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     if (!form.author.trim()) { toast.error("Autor jest wymagany"); return; }
     setSaving(true);
     try {
+      const queuedUpdates = pendingUpdates.map((item) => item.trim()).filter(Boolean);
       const payload = {
         ...form,
         status: (statusOverride ?? form.status ?? "draft") as any,
@@ -1021,6 +1086,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
         partnerLabel: form.partnerLabel || undefined,
         seoTitle: form.seoTitle || undefined,
         seoDescription: form.seoDescription || undefined,
+        showUpdates: form.showUpdates || queuedUpdates.length > 0,
         bibliography: form.bibliography || undefined,
         sources: form.sources || undefined,
         footerInfo: form.footerInfo || undefined,
@@ -1030,28 +1096,34 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
         authorFooterStyle: form.authorFooterStyle || undefined,
         articleElements: form.articleElements?.length ? form.articleElements : undefined,
       };
-      if (article?._id) {
-        await updateArticle({ id: article._id, ...payload });
+      let targetArticleId = article?._id;
+
+      if (targetArticleId) {
+        await updateArticle({ id: targetArticleId, ...payload });
         toast.success("Artykuł zaktualizowany");
-        onSave?.(article._id);
       } else {
         const id = await createArticle(payload);
+        targetArticleId = id;
         toast.success("Artykuł zapisany");
-        onSave?.(id);
       }
+
+      if (targetArticleId && queuedUpdates.length > 0) {
+        for (let index = 0; index < queuedUpdates.length; index += 1) {
+          const content = queuedUpdates[index];
+          await addUpdate({
+            articleId: targetArticleId,
+            title: `Aktualizacja ${index + 1}`,
+            content,
+            author: form.author,
+          });
+        }
+        setPendingUpdates([]);
+        set("showUpdates", true);
+      }
+
+      onSave?.(targetArticleId!);
     } catch (err: any) { toast.error(err.message ?? "Błąd zapisu"); }
     finally { setSaving(false); }
-  };
-
-  const handleAddUpdate = async () => {
-    if (!article?._id || !newUpdateTitle.trim() || !newUpdateContent.trim()) return;
-    setAddingUpdate(true);
-    try {
-      await addUpdate({ articleId: article._id, title: newUpdateTitle, content: newUpdateContent, author: form.author });
-      setNewUpdateTitle(""); setNewUpdateContent("");
-      toast.success("Aktualizacja dodana");
-    } catch { toast.error("Błąd dodawania aktualizacji"); }
-    finally { setAddingUpdate(false); }
   };
 
   const copySlugUrl = () => {
@@ -1237,6 +1309,47 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                 />
               </div>
 
+              <div className="mb-6 rounded-2xl border border-border bg-muted/20 p-4">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-semibold text-foreground">Aktualizacje publikacji</p>
+                    <p className="text-xs text-muted-foreground">Dodawaj kolejne wpisy, gdy po publikacji pojawią się nowe informacje bez zmiany głównej treści artykułu.</p>
+                  </div>
+                  <Button type="button" variant="outline" size="sm" onClick={addPendingUpdate}>
+                    <Plus className="w-4 h-4 mr-1.5" />
+                    Aktualizacja publikacji
+                  </Button>
+                </div>
+
+                {pendingUpdates.length > 0 && (
+                  <div className="mt-4 space-y-3">
+                    {pendingUpdates.map((update, index) => (
+                      <div key={`pending-update-${index}`} className="rounded-xl border border-border bg-background p-3">
+                        <div className="mb-2 flex items-center justify-between gap-2">
+                          <div>
+                            <p className="text-xs font-semibold text-foreground">Aktualizacja #{index + 1}</p>
+                            <p className="text-[11px] text-muted-foreground">Po zapisie otrzyma aktualną godzinę i datę.</p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => removePendingUpdate(index)}
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-red-100 hover:text-red-600"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                        <Textarea
+                          value={update}
+                          onChange={(event) => updatePendingUpdate(index, event.target.value)}
+                          placeholder="Treść aktualizacji dla czytelników..."
+                          className="min-h-[90px] resize-none text-sm"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
               {/* Hero Image */}
               <div className="mb-6">
                 {form.imageUrl ? (
@@ -1396,20 +1509,12 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                       <div className="rounded-2xl border border-border bg-background p-4 shadow-sm">
                         <div>
                           <Label className="text-xs mb-1.5 block">Kategoria</Label>
-                          <NativeSelect value={form.category} onChange={v => set("category", v)}>
-                            {categoryOptions.map(c => (
-                              <option key={c.value} value={c.value}>{c.label}</option>
-                            ))}
-                          </NativeSelect>
+                          <CategoryPicker value={form.category} onChange={v => set("category", v)} options={categoryOptions} />
                         </div>
 
                         <div className="mt-4">
                           <Label className="text-xs mb-1.5 block">Typ Artykułu (szablon)</Label>
-                          <NativeSelect value={form.articleType ?? "news"} onChange={v => set("articleType", v)}>
-                            {ARTICLE_TYPES.map(t => (
-                              <option key={t.value} value={t.value}>{t.label}</option>
-                            ))}
-                          </NativeSelect>
+                          <ArticleTypePicker value={form.articleType ?? "news"} onChange={v => set("articleType", v)} />
                         </div>
                         <div className="mt-4">
                           <Label className="text-xs mb-1.5 block">Data i Godzina Publikacji</Label>
@@ -1426,9 +1531,8 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                             <button
                               type="button"
                               onClick={() => {
-                                if (isPublishedArticle) {
+                                if (article?._id) {
                                   set("updatedAt", Date.now());
-                                  set("status", "published");
                                   return;
                                 }
                                 set("status", isFuturePublication ? "scheduled" : "draft");
@@ -1442,19 +1546,8 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                               }`}
                             >
                               <Clock className="w-3.5 h-3.5" />
-                              {isPublishedArticle ? "Aktualizacja terminu" : "Zaplanuj publikację"}
+                              {article?._id ? "Aktualizacja daty" : "Zapisz termin publikacji"}
                             </button>
-
-                            {isPublishedArticle && article?._id && (
-                              <button
-                                type="button"
-                                onClick={() => openBottomTab("additional")}
-                                className="inline-flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5 text-[11px] font-semibold text-muted-foreground transition-colors hover:text-foreground hover:bg-muted/40"
-                              >
-                                <Plus className="w-3.5 h-3.5" />
-                                Dodaj aktualizację
-                              </button>
-                            )}
                           </div>
 
                           <div className={`mt-2 rounded-lg border px-2.5 py-2 text-[11px] font-semibold ${publicationStatusTone}`}>
@@ -1629,19 +1722,11 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                         <div className="grid gap-3 md:grid-cols-2">
                           <div>
                             <Label className="text-xs mb-1.5 block">Kategoria</Label>
-                            <NativeSelect value={form.category} onChange={v => set("category", v)}>
-                              {categoryOptions.map(c => (
-                                <option key={c.value} value={c.value}>{c.label}</option>
-                              ))}
-                            </NativeSelect>
+                            <CategoryPicker value={form.category} onChange={v => set("category", v)} options={categoryOptions} />
                           </div>
                           <div>
                             <Label className="text-xs mb-1.5 block">Typ artykułu</Label>
-                            <NativeSelect value={form.articleType ?? "news"} onChange={v => set("articleType", v)}>
-                              {ARTICLE_TYPES.map(t => (
-                                <option key={t.value} value={t.value}>{t.label}</option>
-                              ))}
-                            </NativeSelect>
+                            <ArticleTypePicker value={form.articleType ?? "news"} onChange={v => set("articleType", v)} />
                           </div>
                           <div>
                             <Label className="text-xs mb-1.5 block">Data i Godzina Publikacji</Label>
@@ -1664,20 +1749,20 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                             )}
                           </div>
                           <div>
-                            <Label className="text-xs mb-1.5 block">Aktualizacja publikacji</Label>
+                            <Label className="text-xs mb-1.5 block">Data aktualizacji artykułu</Label>
                             <div className="space-y-2 rounded-xl border border-border bg-muted/20 p-3">
                               <button
                                 type="button"
                                 onClick={() => {
-                                  if (isPublishedArticle) {
+                                  if (article?._id) {
                                     set("updatedAt", Date.now());
-                                    set("status", "published");
-                                    return;
                                   }
-                                  set("status", isFuturePublication ? "scheduled" : "draft");
+                                  if (!article?._id) {
+                                    set("status", isFuturePublication ? "scheduled" : "draft");
+                                  }
                                 }}
                                 className={`inline-flex w-full items-center justify-center gap-1.5 rounded-lg border px-2.5 py-2 text-[11px] font-semibold transition-colors ${
-                                  isPublishedArticle
+                                  article?._id
                                     ? "border-amber-200 bg-amber-50 text-amber-700"
                                     : isFuturePublication
                                       ? "border-blue-200 bg-blue-50 text-blue-700"
@@ -1685,18 +1770,8 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                                 }`}
                               >
                                 <Clock className="w-3.5 h-3.5" />
-                                {isPublishedArticle ? "Aktualizacja terminu" : "Zapisz termin publikacji"}
+                                {article?._id ? "Aktualizacja daty" : "Zapisz termin publikacji"}
                               </button>
-                              {isPublishedArticle && article?._id && (
-                                <button
-                                  type="button"
-                                  onClick={() => openBottomTab("additional")}
-                                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-border bg-background px-2.5 py-2 text-[11px] font-semibold text-muted-foreground transition-colors hover:text-foreground hover:bg-muted/40"
-                                >
-                                  <Plus className="w-3.5 h-3.5" />
-                                  Dodaj aktualizację
-                                </button>
-                              )}
                             </div>
                           </div>
                         </div>
@@ -2042,24 +2117,26 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
 
                     {article?._id && (
                       <CollapsibleSection title="Aktualizacje artykułu" defaultOpen={true} badge={updates?.length ? String(updates.length) : undefined}>
+                        <p className="mb-3 text-xs text-muted-foreground">
+                          Nowe aktualizacje dodajesz pod leadem artykułu. Tutaj widzisz już opublikowaną oś czasu.
+                        </p>
                         <div className="space-y-2 mb-2 max-h-32 overflow-y-auto">
                           {updates?.map(u => (
                             <div key={u._id} className="p-2 bg-muted/30 rounded-lg border border-border">
                               <div className="flex items-start justify-between gap-2">
-                                <p className="text-xs font-bold truncate flex-1">{u.title}</p>
+                                <div className="flex-1 min-w-0">
+                                  <p className="text-xs font-bold truncate">Aktualizacja</p>
+                                  <p className="text-[11px] text-muted-foreground mt-0.5">
+                                    {new Date(u.publishedAt).toLocaleString("pl-PL", { dateStyle: "short", timeStyle: "short" })}
+                                  </p>
+                                  <p className="mt-1 text-xs text-muted-foreground line-clamp-2">{u.content}</p>
+                                </div>
                                 <button type="button" onClick={() => removeUpdate({ id: u._id })} className="p-0.5 rounded hover:bg-red-100 hover:text-red-600 text-muted-foreground transition-colors flex-shrink-0">
                                   <Trash2 className="w-3 h-3" />
                                 </button>
                               </div>
                             </div>
                           ))}
-                        </div>
-                        <div className="space-y-1.5">
-                          <Input value={newUpdateTitle} onChange={e => setNewUpdateTitle(e.target.value)} placeholder="Tytuł aktualizacji" className="h-8 text-sm" />
-                          <Textarea value={newUpdateContent} onChange={e => setNewUpdateContent(e.target.value)} placeholder="Treść aktualizacji..." className="min-h-[50px] resize-none text-xs" />
-                          <Button size="sm" onClick={handleAddUpdate} disabled={addingUpdate || !newUpdateTitle.trim() || !newUpdateContent.trim()} className="w-full h-7 text-xs">
-                            <Plus className="w-3 h-3 mr-1" />Dodaj aktualizację
-                          </Button>
                         </div>
                       </CollapsibleSection>
                     )}
