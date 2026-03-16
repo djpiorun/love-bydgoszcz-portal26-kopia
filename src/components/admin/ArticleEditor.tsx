@@ -880,7 +880,7 @@ function CategoryPicker({
         <ChevronDown className={`h-3.5 w-3.5 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
-        <div className="absolute left-0 right-0 z-20 mt-1 rounded-2xl border border-border bg-background p-1 shadow-xl">
+        <div className="absolute left-0 right-0 z-20 mt-1 max-h-72 overflow-y-auto rounded-2xl border border-border bg-background p-1 shadow-xl overscroll-contain">
           {options.map((category) => {
             const isSelected = value === category.value;
             return (
@@ -932,7 +932,7 @@ function ArticleTypePicker({
         <ChevronDown className={`h-3.5 w-3.5 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
-        <div className="absolute left-0 right-0 z-20 mt-1 rounded-2xl border border-border bg-background p-1 shadow-xl">
+        <div className="absolute left-0 right-0 z-20 mt-1 max-h-72 overflow-y-auto rounded-2xl border border-border bg-background p-1 shadow-xl overscroll-contain">
           {ARTICLE_TYPES.map((type) => {
             const isSelected = value === type.value;
             const Icon = type.icon;
