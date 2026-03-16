@@ -629,15 +629,24 @@ function renderElement(
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.5 }}
-          className="mb-8"
+          className="mb-10 rounded-[2rem] border border-border bg-[linear-gradient(180deg,rgba(248,250,252,0.95),rgba(255,255,255,1))] p-4 sm:p-6"
         >
-          <div className="mb-4 flex items-center gap-2">
-            <RefreshCw className="w-4 h-4 text-primary" />
-            <h3 className="text-base font-black text-foreground">Aktualizacje publikacji</h3>
-            <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-bold text-primary">{updates.length}</span>
+          <div className="mb-5 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                <RefreshCw className="h-4 w-4" />
+              </span>
+              <div>
+                <p className="text-[11px] font-black uppercase tracking-[0.22em] text-primary/70">Live Update</p>
+                <h3 className="text-base font-black text-foreground">Aktualizacje publikacji</h3>
+              </div>
+            </div>
+            <span className="rounded-full border border-primary/15 bg-primary/10 px-2.5 py-1 text-[11px] font-bold text-primary">
+              {updates.length}
+            </span>
           </div>
-          <div className="relative space-y-3 before:absolute before:left-[86px] before:top-2 before:bottom-2 before:w-px before:bg-border max-sm:before:left-[76px]">
-            {updates.map((upd: any) => {
+          <div className="relative space-y-3 before:absolute before:left-[97px] before:top-2 before:bottom-2 before:w-px before:bg-gradient-to-b before:from-primary/40 before:via-primary/15 before:to-transparent max-sm:before:left-[79px]">
+            {updates.map((upd: any, index: number) => {
               const timeLabel = new Date(upd.publishedAt).toLocaleTimeString("pl-PL", {
                 hour: "2-digit",
                 minute: "2-digit",
@@ -649,16 +658,21 @@ function renderElement(
               });
 
               return (
-                <div key={upd._id} className="grid grid-cols-[72px_1fr] items-start gap-4 max-sm:grid-cols-[62px_1fr] max-sm:gap-3">
-                  <div className="relative pt-0.5 text-right">
-                    <span className="absolute right-[-18px] top-2 flex h-4 w-4 items-center justify-center rounded-full border border-primary/30 bg-background text-primary max-sm:right-[-15px]">
+                <div key={upd._id} className="grid grid-cols-[84px_1fr] items-start gap-5 max-sm:grid-cols-[66px_1fr] max-sm:gap-4">
+                  <div className="relative pt-1 text-right">
+                    <span className="absolute right-[-20px] top-3 flex h-5 w-5 items-center justify-center rounded-full border border-primary/25 bg-white text-primary shadow-sm max-sm:right-[-17px]">
                       <Clock className="h-2.5 w-2.5" />
                     </span>
-                    <p className="text-sm font-black leading-none text-foreground">{timeLabel}</p>
+                    <p className="text-base font-black leading-none tracking-tight text-foreground">{timeLabel}</p>
                     <p className="mt-1 text-[10px] leading-tight text-muted-foreground">{dateLabel}</p>
                   </div>
-                  <div className="rounded-xl border border-border bg-background px-3 py-2.5 shadow-sm">
-                    <p className="text-sm leading-relaxed text-muted-foreground">{upd.content}</p>
+                  <div className={`rounded-2xl border px-4 py-3 shadow-sm ${index === 0 ? "border-primary/20 bg-white" : "border-border bg-white/90"}`}>
+                    {index === 0 && (
+                      <span className="mb-2 inline-flex rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-black uppercase tracking-[0.18em] text-primary">
+                        Najnowsza
+                      </span>
+                    )}
+                    <p className="text-sm leading-relaxed text-foreground/80">{upd.content}</p>
                   </div>
                 </div>
               );
