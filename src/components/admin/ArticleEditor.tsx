@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import {
   FileText, Mic, BarChart2, Newspaper, Lightbulb, DollarSign,
   Image, Quote, Minus, Bold, Italic, Link2, List, Hash,
-  Settings, Globe, BookOpen, Plus, Trash2,
+  Settings, Tag, Globe, BookOpen, Plus, Trash2,
   Save, ArrowLeft, Upload, Clock,
   CheckCircle, Archive, Send, Code, User,
   AlertTriangle, Info, Star, Zap, PenTool, ShieldCheck, ChevronDown, ChevronUp,
@@ -148,6 +148,7 @@ const STATUS_OPTIONS = [
 
 const RIGHT_TABS = [
   { id: "basic", label: "Podstawowe", icon: Settings },
+  { id: "labels", label: "Etykiety", icon: Tag },
 ];
 
 const BOTTOM_TABS = [
@@ -1288,10 +1289,6 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
             >
               <div className="flex h-full flex-col">
                 <div className="border-b border-border bg-background/95 p-4 backdrop-blur">
-                  <div className="mb-3">
-                    <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Panel boczny</p>
-                    <p className="mt-1 text-xs text-muted-foreground">Tylko najważniejsze pola potrzebne do stworzenia artykułu.</p>
-                  </div>
                   <div className="rounded-2xl border border-border bg-muted/30 p-1">
                     <div className="flex gap-1">
                       {RIGHT_TABS.map(tab => (
@@ -1313,7 +1310,6 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                   {rightTab === "basic" && (
                     <div className="p-4 space-y-4">
                       <div className="rounded-2xl border border-border bg-background p-4 shadow-sm">
-                        <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground mb-3">Start artykułu</p>
                         <div>
                           <Label className="text-xs mb-1.5 block">Kategoria</Label>
                           <Select value={form.category} onValueChange={v => set("category", v)}>
@@ -1349,6 +1345,18 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                             onChange={e => set("publishedAt", new Date(e.target.value).getTime())}
                             className="h-9 text-sm w-full rounded-md border border-input bg-background px-3 py-1 shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                           />
+                          <button
+                            type="button"
+                            onClick={() => set("status", "scheduled")}
+                            className={`mt-2 inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition-colors ${
+                              form.status === "scheduled"
+                                ? "border-blue-200 bg-blue-50 text-blue-700"
+                                : "border-border text-muted-foreground hover:text-foreground hover:bg-muted/40"
+                            }`}
+                          >
+                            <Clock className="w-3.5 h-3.5" />
+                            Zaplanuj publikację
+                          </button>
                         </div>
                       </div>
 
@@ -1419,6 +1427,53 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                       </div>
                     </div>
                   )}
+
+                  {rightTab === "labels" && (
+                    <div className="p-4 space-y-4">
+                      <div className="rounded-2xl border border-border bg-background p-4 shadow-sm">
+                        <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground mb-3">Etykiety artykułu</p>
+                        <div className="flex flex-wrap gap-2">
+                          {[
+                            { key: "labelUrgent", label: "PILNE", active: "bg-red-100 text-red-700 border-red-200" },
+                            { key: "labelImportant", label: "WAŻNE", active: "bg-orange-100 text-orange-700 border-orange-200" },
+                            { key: "labelOurNews", label: "NASZA", active: "bg-blue-100 text-blue-700 border-blue-200" },
+                            { key: "labelMustKnow", label: "MUSISZ WIEDZIEĆ", active: "bg-purple-100 text-purple-700 border-purple-200" },
+                            { key: "labelAuthorArticle", label: "ARTYKUŁ AUTORA", active: "bg-teal-100 text-teal-700 border-teal-200" },
+                            { key: "label18Plus", label: "18+", active: "bg-rose-100 text-rose-700 border-rose-200" },
+                          ].map(({ key, label, active }) => (
+                            <button
+                              key={key}
+                              type="button"
+                              onClick={() => set(key as keyof ArticleType, !(form as any)[key])}
+                              className={`rounded-xl border px-3 py-2 text-xs font-bold transition-colors ${
+                                (form as any)[key] ? active : "border-border bg-muted/30 text-muted-foreground hover:text-foreground hover:bg-muted"
+                              }`}
+                            >
+                              {label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="rounded-2xl border border-border bg-background p-4 shadow-sm">
+                        <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground mb-3">Wyróżnienia</p>
+                        <div className="space-y-2">
+                          {[
+                            { key: "featured", label: "Wyróżniony artykuł", desc: "Pokaż w sekcji wyróżnionych" },
+                            { key: "isPatronage", label: "Patronat medialny", desc: "Dodaj oznaczenie patronatu" },
+                          ].map(({ key, label, desc }) => (
+                            <div key={key} className="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/20 px-3 py-2.5">
+                              <div>
+                                <p className="text-xs font-semibold text-foreground">{label}</p>
+                                <p className="text-xs text-muted-foreground">{desc}</p>
+                              </div>
+                              <Switch checked={(form as any)[key] ?? false} onCheckedChange={v => set(key as keyof ArticleType, v)} />
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             </motion.div>
@@ -1437,19 +1492,6 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
       </div>
 
       <div className="border-t border-border bg-[linear-gradient(180deg,rgba(248,250,252,0.96),rgba(255,255,255,1))] flex-shrink-0">
-        <div className="border-b border-border px-4 py-4">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Zarządzanie artykułem</p>
-              <p className="mt-1 text-sm text-muted-foreground">SEO, wygląd, źródła i wszystkie dodatkowe ustawienia publikacji trzymamy tutaj.</p>
-            </div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-3 py-1.5 text-xs text-muted-foreground">
-              <StatusIcon className={`w-3.5 h-3.5 ${currentStatus.color}`} />
-              <span>{currentStatus.label}</span>
-            </div>
-          </div>
-        </div>
-
         <div className="flex items-center border-b border-border bg-muted/20 w-full px-3 py-3">
           <div className="flex-1 overflow-x-auto">
             <div className="flex min-w-max gap-2">
