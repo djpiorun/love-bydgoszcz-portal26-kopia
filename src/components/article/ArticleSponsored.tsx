@@ -26,7 +26,7 @@ const styleMap = {
 
 function SponsorBox({ sponsored }: { sponsored: ArticleSponsoredData }) {
   return (
-    <section className="rounded-[28px] border border-border bg-background/90 p-5">
+    <section className="rounded-[30px] border border-white/70 bg-white/95 p-5 shadow-[0_18px_40px_rgba(15,23,42,0.06)]">
       <p className="mb-3 text-[11px] font-black uppercase tracking-[0.18em] text-muted-foreground">{sponsored.sponsorBoxTitle || "Partner materialu"}</p>
       <div className="flex items-start gap-4">
         {sponsored.partnerLogo ? (
@@ -67,21 +67,24 @@ export default function ArticleSponsored({
   const sponsorBox = <SponsorBox sponsored={sponsored} />;
 
   return (
-    <div className={`not-prose rounded-[32px] border p-5 shadow-[0_24px_80px_rgba(15,23,42,0.08)] sm:p-7 ${wrapperClass}`}>
-      <div className="mb-6 border-b border-border pb-5">
+    <div className={`not-prose rounded-[36px] border p-5 shadow-[0_28px_90px_rgba(15,23,42,0.08)] sm:p-7 ${wrapperClass}`}>
+      <div className="relative mb-8 overflow-hidden rounded-[32px] border border-white/60 bg-white/85 p-5 shadow-[0_20px_60px_rgba(15,23,42,0.06)] sm:p-7">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(244,114,182,0.14),transparent_34%),radial-gradient(circle_at_top_right,rgba(59,130,246,0.12),transparent_36%)]" />
+        <div className="relative flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full bg-foreground px-3 py-1 text-[11px] font-black uppercase tracking-[0.2em] text-background">
               <Megaphone className="h-3.5 w-3.5" />
               {sponsored.sponsorLabel || "Sponsorowany"}
             </div>
-            <p className="mt-4 text-3xl font-black leading-tight text-foreground">{article.title}</p>
+            <p className="mt-4 text-3xl font-black leading-tight text-foreground sm:text-[2.45rem]">{article.title}</p>
             {article.excerpt ? <p className="mt-3 max-w-3xl text-base leading-relaxed text-muted-foreground">{article.excerpt}</p> : null}
           </div>
-          <div className="rounded-[24px] border border-border bg-background/90 px-4 py-4">
+          <div className="rounded-[28px] border border-border bg-background/95 px-4 py-4 shadow-[0_14px_34px_rgba(15,23,42,0.06)]">
             <p className="text-[11px] font-black uppercase tracking-[0.18em] text-muted-foreground">Partner</p>
             <p className="mt-1 text-base font-black text-foreground">{sponsored.partnerName || "Material partnerski"}</p>
           </div>
+        </div>
         </div>
       </div>
 

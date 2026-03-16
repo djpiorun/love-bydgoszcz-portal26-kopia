@@ -75,21 +75,22 @@ export default function ArticleInterview({
 
   return (
     <section className={`my-8 ${widthClass}`}>
-      <div className={`overflow-hidden rounded-[28px] border ${styleClass}`}>
-        <div className="border-b border-border px-5 py-5 sm:px-6">
+      <div className={`overflow-hidden rounded-[34px] border shadow-[0_24px_80px_rgba(15,23,42,0.08)] ${styleClass}`}>
+        <div className="relative border-b border-border px-5 py-6 sm:px-7">
+          <div className="absolute inset-x-0 top-0 h-24 bg-[radial-gradient(circle_at_top_left,rgba(14,165,233,0.14),transparent_55%),radial-gradient(circle_at_top_right,rgba(249,115,22,0.14),transparent_45%)]" />
           <div className="flex items-start justify-between gap-4">
-            <div>
-              <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-primary">
+            <div className="relative z-10">
+              <span className="inline-flex items-center gap-1 rounded-full bg-foreground px-3 py-1 text-[10px] font-black uppercase tracking-[0.22em] text-background shadow-sm">
                 <MessageSquareQuote className="h-3 w-3" />
                 WYWIAD
               </span>
-              <h2 className="mt-3 text-3xl font-black leading-tight text-foreground">{article.title}</h2>
-              {article.excerpt && <p className="mt-3 text-lg leading-relaxed text-muted-foreground">{article.excerpt}</p>}
+              <h2 className="mt-4 text-3xl font-black leading-tight text-foreground sm:text-[2.35rem]">{article.title}</h2>
+              {article.excerpt && <p className="mt-4 max-w-3xl text-lg leading-relaxed text-muted-foreground">{article.excerpt}</p>}
             </div>
           </div>
           {interview.intro && (
-            <div className="mt-5 rounded-[24px] border border-border bg-white/85 px-4 py-4">
-              <p className="text-sm leading-relaxed text-foreground/80">{interview.intro}</p>
+            <div className="relative z-10 mt-6 rounded-[28px] border border-white/70 bg-white/90 px-5 py-5 shadow-[0_18px_50px_rgba(15,23,42,0.08)]">
+              <p className="text-base leading-relaxed text-foreground/80">{interview.intro}</p>
             </div>
           )}
         </div>
@@ -99,7 +100,7 @@ export default function ArticleInterview({
             <h3 className="text-sm font-black uppercase tracking-[0.18em] text-muted-foreground">Rozmówcy</h3>
             <div className="mt-4 grid gap-4 md:grid-cols-2">
               {interview.participants.map((participant) => (
-                <div key={participant.id} className="rounded-[24px] border border-border bg-white/90 p-4">
+                <div key={participant.id} className="rounded-[28px] border border-white/80 bg-white/95 p-4 shadow-[0_18px_40px_rgba(15,23,42,0.06)]">
                   <div className="flex items-center gap-3">
                     {participant.imageUrl ? (
                       <img src={participant.imageUrl} alt={participant.name} className="h-14 w-14 rounded-2xl object-cover" />
@@ -138,28 +139,28 @@ export default function ArticleInterview({
                   )}
 
                   {block.type === "question" && (
-                    <div className={questionClass}>
+                    <div className={`${questionClass} rounded-[24px] bg-white/70`}>
                       {speaker && <p className="mb-2 text-[11px] font-black uppercase tracking-[0.18em]" style={{ color: speaker.color || "#0f766e" }}>{speaker.shortLabel || speaker.name}</p>}
                       <p className="text-lg font-black leading-relaxed text-foreground">{block.content}</p>
                     </div>
                   )}
 
                   {block.type === "answer" && (
-                    <div className={answerClass}>
+                    <div className={`${answerClass} shadow-[0_10px_30px_rgba(15,23,42,0.04)]`}>
                       {speaker && <p className="mb-2 text-[11px] font-black uppercase tracking-[0.18em]" style={{ color: speaker.color || "#c2410c" }}>{speaker.shortLabel || speaker.name}</p>}
                       <p className="text-base leading-relaxed text-foreground/85">{block.content}</p>
                     </div>
                   )}
 
                   {block.type === "commentary" && (
-                    <aside className="rounded-2xl border border-border bg-muted/20 px-4 py-3">
+                    <aside className="rounded-[24px] border border-border bg-slate-50/90 px-4 py-4">
                       {block.title && <p className="mb-2 text-sm font-black text-foreground">{block.title}</p>}
                       <p className="text-sm leading-relaxed text-foreground/75">{block.content}</p>
                     </aside>
                   )}
 
                   {block.type === "quote" && (
-                    <blockquote className={`rounded-[24px] px-5 py-4 ${quoteClass}`}>
+                    <blockquote className={`rounded-[28px] px-5 py-5 shadow-[0_12px_30px_rgba(15,23,42,0.05)] ${quoteClass}`}>
                       <Quote className="mb-3 h-5 w-5 text-primary" />
                       <p className="text-lg font-semibold leading-relaxed text-foreground">{block.content}</p>
                     </blockquote>

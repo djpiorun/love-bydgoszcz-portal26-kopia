@@ -56,14 +56,16 @@ export default function ArticleReport({ report }: { report: ArticleReportData })
   const wrapperClass = styleMap[report.styleVariant] ?? styleMap.classic;
 
   return (
-    <div className={`not-prose rounded-[34px] border p-5 sm:p-7 shadow-[0_24px_80px_rgba(15,23,42,0.07)] ${wrapperClass}`}>
-      <div className="mb-6 border-b border-border pb-5">
+    <div className={`not-prose rounded-[36px] border p-5 sm:p-7 shadow-[0_28px_90px_rgba(15,23,42,0.08)] ${wrapperClass}`}>
+      <div className="relative mb-8 overflow-hidden rounded-[32px] border border-white/60 bg-white/80 p-5 shadow-[0_20px_60px_rgba(15,23,42,0.06)] sm:p-7">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(251,146,60,0.12),transparent_34%),radial-gradient(circle_at_bottom_right,rgba(14,165,233,0.10),transparent_38%)]" />
+        <div className="relative">
         <div className="inline-flex items-center gap-2 rounded-full bg-foreground px-3 py-1 text-[11px] font-black uppercase tracking-[0.2em] text-background">
           <ScrollText className="h-3.5 w-3.5" />
           Reportaz
         </div>
         {report.intro ? (
-          <p className="mt-4 max-w-4xl text-lg leading-relaxed text-foreground/85">{report.intro}</p>
+          <p className="mt-4 max-w-4xl text-xl leading-relaxed text-foreground/85 sm:text-[1.35rem]">{report.intro}</p>
         ) : null}
         <div className="mt-4 flex flex-wrap gap-3 text-sm text-muted-foreground">
           {report.eventPeriod ? (
@@ -83,12 +85,13 @@ export default function ArticleReport({ report }: { report: ArticleReportData })
             Ton: {report.tone}
           </span>
         </div>
+        </div>
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.3fr)_minmax(290px,0.8fr)]">
         <div className="space-y-5">
           {visibleBlocks.map((block) => (
-            <section key={block.id} className="rounded-[28px] border border-border bg-background/80 p-5">
+            <section key={block.id} className="rounded-[30px] border border-border bg-background/85 p-5 shadow-[0_14px_34px_rgba(15,23,42,0.05)]">
               {block.title ? <p className="mb-3 text-[11px] font-black uppercase tracking-[0.18em] text-muted-foreground">{block.title}</p> : null}
 
               {block.type === "hero_quote" ? (

@@ -42,17 +42,18 @@ export default function ArticleOpinion({
   const cleanArguments = opinion.arguments.filter((item) => item.trim());
 
   return (
-    <div className={`not-prose rounded-[32px] border p-5 sm:p-7 shadow-[0_24px_80px_rgba(15,23,42,0.07)] ${wrapperClass}`}>
-      <div className="mb-6 border-b border-border pb-5">
+    <div className={`not-prose rounded-[36px] border p-5 sm:p-7 shadow-[0_28px_90px_rgba(15,23,42,0.08)] ${wrapperClass}`}>
+      <div className="relative mb-8 overflow-hidden rounded-[32px] border border-white/60 bg-white/80 p-5 shadow-[0_20px_60px_rgba(15,23,42,0.06)] sm:p-7">
+        <div className="absolute inset-y-0 left-0 w-2 rounded-l-[32px] bg-[linear-gradient(180deg,#f59e0b,#fb7185,#8b5cf6)]" />
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
+          <div className="pl-2">
             <div className="inline-flex items-center gap-2 rounded-full bg-foreground px-3 py-1 text-[11px] font-black uppercase tracking-[0.2em] text-background">
               <PenSquare className="h-3.5 w-3.5" />
               Opinia
             </div>
-            {opinion.thesis ? <p className="mt-4 text-2xl font-black leading-tight text-foreground">{opinion.thesis}</p> : null}
+            {opinion.thesis ? <p className="mt-4 max-w-3xl text-3xl font-black leading-tight text-foreground sm:text-[2.35rem]">{opinion.thesis}</p> : null}
           </div>
-          <div className="rounded-[24px] border border-border bg-background/90 px-4 py-4">
+          <div className="rounded-[28px] border border-border bg-background/95 px-4 py-4 shadow-[0_16px_40px_rgba(15,23,42,0.06)]">
             <p className="text-[11px] font-black uppercase tracking-[0.18em] text-muted-foreground">Autor opinii</p>
             <p className="mt-1 text-base font-black text-foreground">{article.author}</p>
             {opinion.authorBio ? <p className="mt-2 max-w-xs text-sm leading-relaxed text-muted-foreground">{opinion.authorBio}</p> : null}
@@ -63,14 +64,14 @@ export default function ArticleOpinion({
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.3fr)_minmax(300px,0.85fr)]">
         <div className="space-y-5">
           {opinion.position ? (
-            <section className="rounded-[28px] border border-border bg-background/85 p-5">
+            <section className="rounded-[30px] border border-border bg-background/90 p-5 shadow-[0_14px_30px_rgba(15,23,42,0.05)]">
               <p className="mb-2 text-[11px] font-black uppercase tracking-[0.18em] text-muted-foreground">Stanowisko</p>
               <p className="text-base leading-relaxed text-foreground">{opinion.position}</p>
             </section>
           ) : null}
 
           {cleanArguments.length > 0 ? (
-            <section className="rounded-[28px] border border-border bg-background/85 p-5">
+            <section className="rounded-[30px] border border-border bg-background/90 p-5 shadow-[0_14px_30px_rgba(15,23,42,0.05)]">
               <div className="mb-4 flex items-center gap-2">
                 <ShieldCheck className="h-4 w-4 text-primary" />
                 <p className="text-[11px] font-black uppercase tracking-[0.18em] text-muted-foreground">Argumentacja</p>
@@ -86,7 +87,7 @@ export default function ArticleOpinion({
           ) : null}
 
           {visibleBlocks.map((block) => (
-            <section key={block.id} className="rounded-[28px] border border-border bg-background/85 p-5">
+            <section key={block.id} className="rounded-[30px] border border-border bg-background/90 p-5 shadow-[0_14px_30px_rgba(15,23,42,0.05)]">
               {block.type === "lead_quote" ? (
                 <div className="rounded-[24px] bg-primary/5 px-5 py-5">
                   <div className="mb-2 flex items-center gap-2 text-primary">

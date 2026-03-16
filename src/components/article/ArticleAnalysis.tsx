@@ -97,31 +97,29 @@ export default function ArticleAnalysis({
   const visibleBlocks = analysis.blocks.filter((block) => !block.hidden && block.content.trim());
 
   return (
-    <div className={`not-prose rounded-[32px] border p-5 sm:p-7 shadow-[0_24px_80px_rgba(15,23,42,0.06)] ${variant.shell}`}>
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-4 border-b border-border pb-5">
+    <div className={`not-prose rounded-[36px] border p-5 sm:p-7 shadow-[0_28px_90px_rgba(15,23,42,0.08)] ${variant.shell}`}>
+      <div className="relative mb-8 overflow-hidden rounded-[32px] border border-white/60 bg-white/70 p-5 shadow-[0_20px_60px_rgba(15,23,42,0.06)] sm:p-7">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(59,130,246,0.10),transparent_38%),radial-gradient(circle_at_top_right,rgba(245,158,11,0.12),transparent_34%)]" />
+        <div className="relative flex flex-wrap items-start justify-between gap-4">
         <div className="max-w-3xl">
           <div className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-black uppercase tracking-[0.22em] ${variant.badge}`}>
             <BarChart2 className="h-3.5 w-3.5" />
             Analiza
           </div>
+          {analysis.thesis ? <p className={`mt-4 text-3xl font-black leading-tight sm:text-[2.45rem] ${variant.accent}`}>{analysis.thesis}</p> : null}
           {analysis.summary ? (
-            <p className="mt-4 text-base leading-relaxed text-muted-foreground">{analysis.summary}</p>
+            <p className="mt-4 text-lg leading-relaxed text-muted-foreground">{analysis.summary}</p>
           ) : null}
         </div>
         <div className={`min-w-[180px] rounded-[24px] border px-4 py-3 ${variant.panel}`}>
           <p className="text-[11px] font-black uppercase tracking-[0.18em] text-muted-foreground">Poziom ekspercki</p>
           <p className={`mt-1 text-lg font-black ${variant.accent}`}>{analysis.expertLevel}</p>
         </div>
+        </div>
       </div>
 
       {(analysis.thesis || analysis.mainQuestion) && (
-        <div className={`mb-6 rounded-[28px] border px-5 py-5 sm:px-6 ${variant.panel}`}>
-          {analysis.thesis ? (
-            <div className="mb-4">
-              <p className="text-[11px] font-black uppercase tracking-[0.18em] text-muted-foreground">Teza analizy</p>
-              <p className={`mt-2 text-2xl font-black leading-tight ${variant.accent}`}>{analysis.thesis}</p>
-            </div>
-          ) : null}
+        <div className={`mb-6 rounded-[30px] border px-5 py-5 sm:px-6 shadow-[0_18px_50px_rgba(15,23,42,0.05)] ${variant.panel}`}>
           {analysis.mainQuestion ? (
             <div>
               <p className="text-[11px] font-black uppercase tracking-[0.18em] text-muted-foreground">Główne pytanie</p>
@@ -145,7 +143,7 @@ export default function ArticleAnalysis({
           <SectionTitle icon={<Gauge className="h-4 w-4" />} label="Dane / liczby" />
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {analysis.metrics.map((metric) => (
-              <div key={metric.id} className={`rounded-[26px] border px-5 py-4 ${variant.panel}`}>
+              <div key={metric.id} className={`rounded-[30px] border px-5 py-4 shadow-[0_14px_32px_rgba(15,23,42,0.05)] ${variant.panel}`}>
                 <p className="text-[11px] font-black uppercase tracking-[0.18em] text-muted-foreground">{metric.label}</p>
                 <p className={`mt-2 text-3xl font-black leading-none ${variant.accent}`}>{metric.value}</p>
                 {metric.note ? <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{metric.note}</p> : null}
@@ -162,7 +160,7 @@ export default function ArticleAnalysis({
               <SectionTitle icon={<CheckCircle2 className="h-4 w-4" />} label="Kluczowe argumenty" />
               <div className="space-y-3">
                 {cleanArguments.map((argument, index) => (
-                  <div key={`${argument}-${index}`} className={`rounded-[24px] border px-5 py-4 ${variant.panel}`}>
+                  <div key={`${argument}-${index}`} className={`rounded-[28px] border px-5 py-4 shadow-[0_12px_30px_rgba(15,23,42,0.04)] ${variant.panel}`}>
                     <p className="text-sm leading-relaxed text-foreground">{argument}</p>
                   </div>
                 ))}
@@ -175,7 +173,7 @@ export default function ArticleAnalysis({
               <SectionTitle icon={<Sparkles className="h-4 w-4" />} label="Bloki analizy" />
               <div className="space-y-3">
                 {visibleBlocks.map((block) => (
-                  <div key={block.id} className={`rounded-[26px] border px-5 py-4 ${variant.panel}`}>
+                  <div key={block.id} className={`rounded-[30px] border px-5 py-4 shadow-[0_12px_30px_rgba(15,23,42,0.04)] ${variant.panel}`}>
                     {block.title ? <p className={`mb-2 text-sm font-black uppercase tracking-[0.16em] ${variant.accent}`}>{block.title}</p> : null}
                     {block.type === "chart" && block.value ? (
                       <p className={`mb-3 text-3xl font-black leading-none ${variant.accent}`}>{block.value}</p>
