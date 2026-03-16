@@ -1017,7 +1017,7 @@ function PollEditor({
   articleContent: string;
   onChange: (next: ArticlePollDraft) => void;
 }) {
-  const shortcodeUsed = articleContent.includes("[ankieta]");
+  const shortcodeUsed = articleContent.includes("[ankieta]") || articleContent.includes(`[${poll.pollId}]`);
 
   const updatePoll = (patch: Partial<ArticlePollDraft>) => onChange({ ...poll, ...patch });
   const updateOption = (index: number, patch: Partial<PollOptionDraft>) => {
@@ -1043,7 +1043,7 @@ function PollEditor({
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="text-sm font-black text-foreground">ANKIETA</p>
-            <p className="text-xs text-muted-foreground">Moduł zapisuje się razem z artykułem i może być osadzony shortcode `[ankieta]`.</p>
+            <p className="text-xs text-muted-foreground">Moduł zapisuje się razem z artykułem i może być osadzony shortcode `[ankieta]` lub `[${poll.pollId}]`.</p>
           </div>
           <div className={`rounded-full px-3 py-1 text-[11px] font-bold ${poll.enabled ? "bg-emerald-100 text-emerald-700" : "bg-muted text-muted-foreground"}`}>
             {poll.enabled ? "Aktywna" : "Wyłączona"}
@@ -1230,7 +1230,7 @@ function PollEditor({
             ))}
           </div>
           <p className="mt-4 text-[11px] text-muted-foreground">
-            {shortcodeUsed ? "Shortcode [ankieta] został użyty w treści." : "Shortcode [ankieta] nie został użyty. Ankieta może pojawić się pod treścią, jeśli włączono tę opcję."}
+            {shortcodeUsed ? `Shortcode [ankieta] lub [${poll.pollId}] został użyty w treści.` : `Shortcode [ankieta] lub [${poll.pollId}] nie został użyty. Ankieta może pojawić się pod treścią, jeśli włączono tę opcję.`}
           </p>
         </div>
       </div>

@@ -184,7 +184,7 @@ export default function ArticlePoll({
       }
 
       if (response.code === "already_voted") {
-        setNotice(response.message || poll.afterVoteLabel || "Głos został już zapisany.");
+        setNotice(response.message ? `${response.message} Pokazujemy aktualne wyniki ankiety.` : "Twój głos został już zapisany. Poniżej są aktualne wyniki ankiety.");
         return;
       }
 
@@ -198,31 +198,31 @@ export default function ArticlePoll({
 
   return (
     <section
-      className={`my-8 ${widthClass}`}
+      className={`my-5 ${widthClass}`}
     >
       <div
-        className={`border p-5 sm:p-6 ${variantClass} ${poll.shadow ? "shadow-xl shadow-slate-200/50" : ""}`}
+        className={`border p-4 sm:p-4 ${variantClass} ${poll.shadow ? "shadow-lg shadow-slate-200/40" : ""}`}
         style={{ borderRadius: `${radius}px`, backgroundColor: poll.backgroundColor || undefined }}
       >
-        <div className="mb-4 flex items-center gap-2">
-          <span className="inline-flex rounded-full px-2.5 py-1 text-[11px] font-black uppercase tracking-[0.22em]" style={{ backgroundColor: `${accent}1A`, color: accent }}>
+        <div className="mb-3 flex items-center gap-2">
+          <span className="inline-flex rounded-full px-2 py-0.5 text-[10px] font-black uppercase tracking-[0.18em]" style={{ backgroundColor: `${accent}1A`, color: accent }}>
             Ankieta
           </span>
           <span className="text-xs text-muted-foreground">{poll.status === "closed" ? (poll.closedLabel || "Zakończona") : "Aktywna"}</span>
         </div>
 
-        <h3 className="text-2xl font-black text-foreground">{poll.title}</h3>
-        {poll.lead && <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{poll.lead}</p>}
+        <h3 className="text-xl font-black leading-tight text-foreground">{poll.title}</h3>
+        {poll.lead && <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{poll.lead}</p>}
 
         {showVotingUI && poll.type === "scale" ? (
-          <div className="mt-5">
-            <div className="flex flex-wrap gap-2">
+          <div className="mt-4">
+            <div className="flex flex-wrap gap-1.5">
               {Array.from({ length: (poll.scaleMax ?? 5) - (poll.scaleMin ?? 1) + 1 }, (_, index) => (poll.scaleMin ?? 1) + index).map((value) => (
                 <button
                   key={value}
                   type="button"
                   onClick={() => setRating(value)}
-                  className={`flex h-12 w-12 items-center justify-center rounded-2xl border text-sm font-black transition-all ${rating === value ? "border-transparent text-white" : "border-border bg-white text-foreground"}`}
+                  className={`flex h-10 w-10 items-center justify-center rounded-xl border text-sm font-black transition-all ${rating === value ? "border-transparent text-white" : "border-border bg-white text-foreground"}`}
                   style={rating === value ? { backgroundColor: accent } : undefined}
                 >
                   {value}
@@ -235,7 +235,7 @@ export default function ArticlePoll({
             </div>
           </div>
         ) : showVotingUI && poll.type === "duel" ? (
-          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+          <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
             {poll.options.slice(0, 2).map((option) => {
               const isSelected = selected.includes(option.id);
               return (
@@ -243,13 +243,13 @@ export default function ArticlePoll({
                   key={option.id}
                   type="button"
                   onClick={() => handleToggleSelection(option.id)}
-                  className={`rounded-[20px] border p-5 text-left transition-all ${isSelected ? "border-transparent text-white shadow-lg" : `${answerClass}`}`}
+                  className={`rounded-[18px] border p-4 text-left transition-all ${isSelected ? "border-transparent text-white shadow-md" : `${answerClass}`}`}
                   style={isSelected ? { backgroundColor: option.color || accent } : undefined}
                 >
                   <div className="flex items-center gap-3">
-                    {option.imageUrl ? <img src={option.imageUrl} alt="" className="h-14 w-14 rounded-2xl object-cover" /> : null}
+                    {option.imageUrl ? <img src={option.imageUrl} alt="" className="h-12 w-12 rounded-xl object-cover" /> : null}
                     <div>
-                      <p className="text-lg font-black">{option.icon ? `${option.icon} ` : ""}{option.label}</p>
+                      <p className="text-base font-black">{option.icon ? `${option.icon} ` : ""}{option.label}</p>
                       {option.description && <p className={`mt-1 text-sm ${isSelected ? "text-white/85" : "text-muted-foreground"}`}>{option.description}</p>}
                     </div>
                   </div>
@@ -258,7 +258,7 @@ export default function ArticlePoll({
             })}
           </div>
         ) : showVotingUI ? (
-          <div className="mt-5 space-y-2.5">
+          <div className="mt-4 space-y-2">
             {poll.options.map((option) => {
               const isSelected = selected.includes(option.id);
               return (
@@ -266,7 +266,7 @@ export default function ArticlePoll({
                   key={option.id}
                   type="button"
                   onClick={() => handleToggleSelection(option.id)}
-                  className={`flex w-full items-center gap-3 rounded-[18px] border px-4 py-3 text-left transition-all ${isSelected ? "border-transparent text-white shadow-md" : answerClass}`}
+                  className={`flex w-full items-center gap-3 rounded-[16px] border px-3.5 py-2.5 text-left transition-all ${isSelected ? "border-transparent text-white shadow-sm" : answerClass}`}
                   style={isSelected ? { backgroundColor: option.color || accent } : undefined}
                 >
                   <span className={`flex h-5 w-5 items-center justify-center rounded-full border ${isSelected ? "border-white bg-white/20" : "border-border bg-white"}`}>
@@ -283,13 +283,14 @@ export default function ArticlePoll({
         ) : null}
 
         {!showVotingUI && hasVoted && (
-          <div className="mt-5 rounded-[18px] border border-emerald-200 bg-emerald-50/80 px-4 py-3 text-sm text-emerald-800">
-            {notice || poll.afterVoteLabel || "Dziękujemy za oddanie głosu."}
+          <div className="mt-4 flex items-center gap-2 rounded-[16px] border border-emerald-200 bg-emerald-50/90 px-3 py-2.5 text-sm text-emerald-800">
+            <CheckCircle2 className="h-4 w-4 flex-shrink-0" />
+            <span>{notice || poll.afterVoteLabel || "Dziękujemy za oddanie głosu."}</span>
           </div>
         )}
 
         {!showVotingUI && !hasVoted && isClosed && (
-          <div className="mt-5 rounded-[18px] border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">
+          <div className="mt-4 rounded-[16px] border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700">
             {poll.closedLabel || poll.endMessage || "Ankieta została zakończona."}
           </div>
         )}
@@ -297,12 +298,12 @@ export default function ArticlePoll({
         {error && <p className="mt-3 text-sm font-medium text-red-600">{error}</p>}
 
         {showVotingUI && (
-          <div className="mt-5 flex flex-wrap items-center gap-3">
+          <div className="mt-4 flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={handleVote}
               disabled={!canVote}
-              className="inline-flex items-center justify-center rounded-2xl px-5 py-3 text-sm font-black text-white disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex items-center justify-center rounded-xl px-4 py-2.5 text-sm font-black text-white disabled:cursor-not-allowed disabled:opacity-60"
               style={{ backgroundColor: buttonColor }}
             >
               {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : (poll.voteButtonLabel || "Głosuj")}
@@ -314,8 +315,8 @@ export default function ArticlePoll({
         )}
 
         {showResults && results && (
-          <div className="mt-6 border-t border-border pt-5">
-            <div className="mb-3 flex items-center gap-2">
+          <div className="mt-5 border-t border-border pt-4">
+            <div className="mb-2.5 flex items-center gap-2">
               <BarChart3 className="h-4 w-4 text-primary" />
               <p className="text-sm font-black text-foreground">{poll.resultsLabel || "Wyniki ankiety"}</p>
               {poll.showVoteCount && <span className="text-xs text-muted-foreground">{results.totalVotes} głosów</span>}
@@ -325,9 +326,9 @@ export default function ArticlePoll({
             </div>
 
             {poll.type !== "scale" && (
-              <div className="space-y-2.5">
+              <div className="space-y-2">
                 {results.optionResults.map((option) => (
-                  <div key={option.id} className={`rounded-2xl border p-3 ${poll.resultStyle === "cards" ? "bg-white" : "bg-muted/20"}`}>
+                  <div key={option.id} className={`rounded-[16px] border p-2.5 ${poll.resultStyle === "cards" ? "bg-white" : "bg-muted/20"}`}>
                     <div className="flex items-center justify-between gap-3">
                       <p className="text-sm font-semibold text-foreground">{option.icon ? `${option.icon} ` : ""}{option.label}</p>
                       <div className="flex items-center gap-2">
@@ -337,7 +338,7 @@ export default function ArticlePoll({
                       </div>
                     </div>
                     {poll.showProgressBars && (
-                      <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted/40">
+                      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted/40">
                         <div className="h-full rounded-full" style={{ width: `${option.percentage}%`, backgroundColor: option.color || accent }} />
                       </div>
                     )}

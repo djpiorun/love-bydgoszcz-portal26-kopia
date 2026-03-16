@@ -473,7 +473,7 @@ function CategoryLayoutWrapper({
 function ArticleContentWithEmbeds({ article }: { article: any }) {
   const poll = article.poll;
   const content = article.content ?? "";
-  const shortcodePattern = /\[ankieta(?:\s+id="([^"]+)")?\]/g;
+  const shortcodePattern = /\[(ankieta(?:-[^[\]\s"]+)?)(?:\s+id="([^"]+)")?\]/g;
   const segments: Array<{ type: "html" | "poll"; value?: string }> = [];
   let lastIndex = 0;
   let match;
@@ -482,7 +482,18 @@ function ArticleContentWithEmbeds({ article }: { article: any }) {
     if (match.index > lastIndex) {
       segments.push({ type: "html", value: content.slice(lastIndex, match.index) });
     }
-    segments.push({ type: "poll" });
+    const shortcodeName = match[1];
+    const shortcodeId = match[2];
+    const matchesPoll =
+      shortcodeName === "ankieta" ||
+      shortcodeName === poll?.pollId ||
+      shortcodeId === poll?.pollId;
+
+    if (matchesPoll) {
+      segments.push({ type: "poll" });
+    } else {
+      segments.push({ type: "html", value: match[0] });
+    }
     lastIndex = shortcodePattern.lastIndex;
   }
 
@@ -490,7 +501,7 @@ function ArticleContentWithEmbeds({ article }: { article: any }) {
     segments.push({ type: "html", value: content.slice(lastIndex) });
   }
 
-  const shortcodeUsed = content.includes("[ankieta]");
+  const shortcodeUsed = content.includes("[ankieta]") || (!!poll?.pollId && content.includes(`[${poll.pollId}]`));
 
   return (
     <div className="text-foreground leading-relaxed article-content">
