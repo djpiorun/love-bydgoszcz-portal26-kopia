@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { User, ArrowRight, Clock, Star, AlertCircle, AlertTriangle, Newspaper, Info, PenLine, BookOpen } from "lucide-react";
+import { User, ArrowRight, Clock, Star, AlertCircle, AlertTriangle, Newspaper, Info, PenLine, BookOpen, Mic, BarChart2, FileText, Lightbulb, Users, Send, DollarSign } from "lucide-react";
 import { useNavigate } from "react-router";
 
 const categoryLabels: Record<string, string> = {
@@ -159,11 +159,26 @@ function ArticleLabels({ article }: { article: ArticleCardProps["article"] }) {
 }
 
 function ArticleTypeBadge({ article }: { article: ArticleCardProps["article"] }) {
-  if (article.articleType !== "quiz") return null;
+  if (!article.articleType || article.articleType === "news") return null;
+
+  const typeMap: Record<string, { label: string; icon: any; className: string }> = {
+    quiz: { label: "QUIZ", icon: BookOpen, className: "bg-fuchsia-100 text-fuchsia-700 border-fuchsia-200" },
+    interview: { label: "WYWIAD", icon: Mic, className: "bg-purple-100 text-purple-700 border-purple-200" },
+    analysis: { label: "ANALIZA", icon: BarChart2, className: "bg-indigo-100 text-indigo-700 border-indigo-200" },
+    report: { label: "REPORTAZ", icon: FileText, className: "bg-amber-100 text-amber-700 border-amber-200" },
+    opinion: { label: "OPINIA", icon: Lightbulb, className: "bg-cyan-100 text-cyan-700 border-cyan-200" },
+    dialog: { label: "DIALOG", icon: Users, className: "bg-violet-100 text-violet-700 border-violet-200" },
+    press_release: { label: "KOMUNIKAT", icon: Send, className: "bg-blue-100 text-blue-700 border-blue-200" },
+    sponsored: { label: "SPONSOROWANY", icon: DollarSign, className: "bg-rose-100 text-rose-700 border-rose-200" },
+  };
+
+  const type = typeMap[article.articleType];
+  if (!type) return null;
+  const Icon = type.icon;
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-fuchsia-100 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-fuchsia-700 shadow-sm">
-      <BookOpen className="h-2.5 w-2.5" />
-      QUIZ
+    <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[9px] font-black uppercase tracking-wider shadow-sm ${type.className}`}>
+      <Icon className="h-2.5 w-2.5" />
+      {type.label}
     </span>
   );
 }
@@ -253,6 +268,11 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
               </span>
             </div>
           )}
+
+          {/* Type Badge - Top Left */}
+          <div className="absolute top-4 left-4 z-20">
+            <ArticleTypeBadge article={article} />
+          </div>
 
           {/* Category Badge - Top Right */}
           <div className="absolute top-4 right-4 z-20">
@@ -347,11 +367,7 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
             style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0) 100%)' }}
           />
           
-          {/* Category badge */}
           <div className="absolute top-3 left-3 flex flex-col gap-1.5 items-start">
-            <span className={`text-[9px] font-bold px-2.5 py-1 rounded-full text-white ${categoryColors[article.category]} shadow-md uppercase tracking-wider`}>
-              {categoryLabels[article.category]}
-            </span>
             <ArticleTypeBadge article={article} />
             {article.isPatronage && (
               <span className="flex items-center gap-1 text-[9px] font-bold px-2.5 py-1 rounded-full bg-amber-500 text-white shadow-sm uppercase tracking-wider">
@@ -359,6 +375,13 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
                 Patronat Redakcji
               </span>
             )}
+          </div>
+
+          {/* Category badge */}
+          <div className="absolute top-3 right-3 flex flex-col gap-1.5 items-end">
+            <span className={`text-[9px] font-bold px-2.5 py-1 rounded-full text-white ${categoryColors[article.category]} shadow-md uppercase tracking-wider`}>
+              {categoryLabels[article.category]}
+            </span>
           </div>
 
           {/* Content overlay for large cards */}

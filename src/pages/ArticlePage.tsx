@@ -983,7 +983,7 @@ export default function ArticlePage() {
 
   if (article === null) return <NotFound />;
 
-  const articleTypeInfo = article.articleType ? articleTypeLabels[article.articleType] : null;
+  const articleTypeInfo = article.articleType && article.articleType !== "news" ? articleTypeLabels[article.articleType] : null;
   const extraSources = (() => {
     try {
       return article.sourceFromContact ? JSON.parse(article.sourceFromContact) : [];
