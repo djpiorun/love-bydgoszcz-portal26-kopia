@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
@@ -152,11 +152,11 @@ const RIGHT_TABS = [
 ];
 
 const BOTTOM_TABS = [
-  { id: "settings", label: "Ustawienia", icon: Settings, description: "SEO, widoczność i adres artykułu" },
-  { id: "appearance", label: "Wygląd", icon: Palette, description: "Kategoria, typ, etykiety i wyróżnienia" },
+  { id: "settings", label: "Ustawienia", icon: Settings, description: "Główne centrum ustawień artykułu" },
+  { id: "appearance", label: "Wygląd", icon: Palette, description: "Wygląd artykułu i stopki autora" },
   { id: "layout", label: "Układ", icon: Layout, description: "Kompozycja artykułu, grafiki i elementów" },
   { id: "sources", label: "Źródła", icon: BookOpen, description: "Źródła główne, dodatkowe i bibliografia" },
-  { id: "additional", label: "Dodatkowe", icon: Star, description: "Partnerzy, bohater artykułu i aktualizacje" },
+  { id: "additional", label: "Dodatkowe", icon: Star, description: "Dodatki i moduły rozwijające artykuł" },
 ];
 
 // Content blocks that can be inserted
@@ -713,6 +713,28 @@ function CollapsibleSection({ title, children, defaultOpen = true, badge }: { ti
   );
 }
 
+function NativeSelect({
+  value,
+  onChange,
+  children,
+  className = "",
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <select
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      className={`h-10 w-full rounded-md border border-input bg-background px-3 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring ${className}`}
+    >
+      {children}
+    </select>
+  );
+}
+
 function TipBtn({ onClick, active, title, children }: { onClick: () => void; active?: boolean; title: string; children: React.ReactNode }) {
   return (
     <button type="button" title={title} onMouseDown={e => { e.preventDefault(); onClick(); }}
@@ -830,7 +852,6 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const [isUploading, setIsUploading] = useState(false);
   const [rightTab, setRightTab] = useState("basic");
   const [bottomTab, setBottomTab] = useState("settings");
-  const [bottomOpen, setBottomOpen] = useState(true);
   const [rightCollapsed, setRightCollapsed] = useState(false);
   const [newUpdateTitle, setNewUpdateTitle] = useState("");
   const [newUpdateContent, setNewUpdateContent] = useState("");
@@ -840,8 +861,15 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const [slugCopied, setSlugCopied] = useState(false);
   const [slugManuallyEdited, setSlugManuallyEdited] = useState(!!article?.slug);
   const [blocksDropdownOpen, setBlocksDropdownOpen] = useState(false);
+  const bottomPanelRef = useRef<HTMLElement | null>(null);
 
   const set = (key: keyof ArticleType, value: any) => setForm(f => ({ ...f, [key]: value }));
+  const openBottomTab = useCallback((tabId: string) => {
+    setBottomTab(tabId);
+    requestAnimationFrame(() => {
+      bottomPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }, []);
 
   const categoryOptions = useMemo(() => {
     const activeCategories = dbCategories?.filter((category) => category.isActive !== false) ?? [];
@@ -1162,12 +1190,10 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
       </div>
 
       {/* Main Layout */}
-      <div className="flex flex-1 overflow-hidden">
-        {/* Content Area */}
-        <div className="flex-1 flex flex-col overflow-hidden">
-          {/* Scrollable content */}
-          <div className="flex-1 overflow-y-auto">
-            <div className="max-w-3xl mx-auto w-full px-6 pt-6 pb-4">
+      <div className="flex-1 overflow-y-auto">
+        <div className="flex items-start">
+          <div className="min-w-0 flex-1">
+            <div className="max-w-3xl mx-auto w-full px-6 pt-6 pb-8">
               {/* Title */}
               <div className="mb-4">
                 <input
@@ -1334,22 +1360,21 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                   className="min-h-[80px] resize-none text-sm"
                 />
               </div>
-              </div>
             </div>
           </div>
 
-        {/* Right Sidebar */}
-        <AnimatePresence initial={false}>
-          {!rightCollapsed && (
-            <motion.div
-              initial={{ width: 0, opacity: 0 }}
-              animate={{ width: 320, opacity: 1 }}
-              exit={{ width: 0, opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="border-l border-border bg-slate-50/80 flex-shrink-0 overflow-hidden"
-            >
-              <div className="flex h-full flex-col">
-                <div className="border-b border-border bg-background/95 p-4 backdrop-blur">
+          {/* Right Sidebar */}
+          <AnimatePresence initial={false}>
+            {!rightCollapsed && (
+              <motion.div
+                initial={{ width: 0, opacity: 0 }}
+                animate={{ width: 320, opacity: 1 }}
+                exit={{ width: 0, opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                className="sticky top-[73px] max-h-[calc(100vh-73px)] border-l border-border bg-slate-50/80 flex-shrink-0 overflow-hidden"
+              >
+                <div className="flex h-full flex-col">
+                  <div className="border-b border-border bg-background/95 p-4 backdrop-blur">
                   <div className="rounded-2xl border border-border bg-muted/30 p-1">
                     <div className="flex gap-1">
                       {RIGHT_TABS.map(tab => (
@@ -1366,37 +1391,27 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                   </div>
                 </div>
 
-                <div className="flex-1 overflow-y-auto">
+                  <div className="flex-1 overflow-y-auto">
                   {/* Podstawowe Tab */}
                   {rightTab === "basic" && (
                     <div className="p-4 space-y-4">
                       <div className="rounded-2xl border border-border bg-background p-4 shadow-sm">
                         <div>
                           <Label className="text-xs mb-1.5 block">Kategoria</Label>
-                          <Select value={form.category} onValueChange={v => set("category", v)}>
-                            <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
-                            <SelectContent>
-                              {categoryOptions.map(c => (
-                                <SelectItem key={c.value} value={c.value}>
-                                  <div className="flex items-center gap-2"><div className={`w-3 h-3 rounded-full ${c.color}`} />{c.label}</div>
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
+                          <NativeSelect value={form.category} onChange={v => set("category", v)}>
+                            {categoryOptions.map(c => (
+                              <option key={c.value} value={c.value}>{c.label}</option>
+                            ))}
+                          </NativeSelect>
                         </div>
 
                         <div className="mt-4">
                           <Label className="text-xs mb-1.5 block">Typ Artykułu (szablon)</Label>
-                          <Select value={form.articleType ?? "news"} onValueChange={v => set("articleType", v)}>
-                            <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
-                            <SelectContent>
-                              {ARTICLE_TYPES.map(t => (
-                                <SelectItem key={t.value} value={t.value}>
-                                  <div className="flex items-center gap-2"><t.icon className="w-3.5 h-3.5" />{t.label}</div>
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
+                          <NativeSelect value={form.articleType ?? "news"} onChange={v => set("articleType", v)}>
+                            {ARTICLE_TYPES.map(t => (
+                              <option key={t.value} value={t.value}>{t.label}</option>
+                            ))}
+                          </NativeSelect>
                         </div>
                         <div className="mt-4">
                           <Label className="text-xs mb-1.5 block">Data i Godzina Publikacji</Label>
@@ -1435,7 +1450,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                             {isPublishedArticle && article?._id && (
                               <button
                                 type="button"
-                                onClick={() => { setBottomTab("additional"); setBottomOpen(true); }}
+                                onClick={() => openBottomTab("additional")}
                                 className="inline-flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5 text-[11px] font-semibold text-muted-foreground transition-colors hover:text-foreground hover:bg-muted/40"
                               >
                                 <Plus className="w-3.5 h-3.5" />
@@ -1570,34 +1585,34 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                       </div>
                     </div>
                   )}
+                  </div>
                 </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
-        {/* Sidebar collapse toggle button */}
-        <button
-          type="button"
-          onClick={() => setRightCollapsed(c => !c)}
-          className="flex-shrink-0 w-5 bg-muted/30 border-l border-border hover:bg-muted/60 transition-colors flex items-center justify-center text-muted-foreground hover:text-foreground"
-          title={rightCollapsed ? "Rozwiń panel" : "Zwiń panel"}
-        >
-          {rightCollapsed ? <ChevronLeft className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
-        </button>
-      </div>
+          {/* Sidebar collapse toggle button */}
+          <button
+            type="button"
+            onClick={() => setRightCollapsed(c => !c)}
+            className="sticky top-[73px] flex-shrink-0 w-5 self-start bg-muted/30 border-l border-border hover:bg-muted/60 transition-colors flex items-center justify-center text-muted-foreground hover:text-foreground"
+            title={rightCollapsed ? "Rozwiń panel" : "Zwiń panel"}
+          >
+            {rightCollapsed ? <ChevronLeft className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
+          </button>
+        </div>
 
-      <div className="border-t border-border bg-[linear-gradient(180deg,rgba(248,250,252,0.96),rgba(255,255,255,1))] flex-shrink-0">
-        <div className="flex items-center border-b border-border bg-muted/20 w-full px-3 py-3">
+        <section ref={bottomPanelRef} className="border-t border-border bg-[linear-gradient(180deg,rgba(248,250,252,0.96),rgba(255,255,255,1))]">
+          <div className="flex items-center border-b border-border bg-muted/20 w-full px-3 py-3">
           <div className="flex-1 overflow-x-auto">
             <div className="flex min-w-max gap-2">
               {BOTTOM_TABS.map(tab => (
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => { setBottomTab(tab.id); setBottomOpen(o => bottomTab === tab.id ? !o : true); }}
+                  onClick={() => setBottomTab(tab.id)}
                   className={`inline-flex items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold transition-colors border ${
-                    bottomTab === tab.id && bottomOpen ? "bg-background text-primary shadow-sm border-border" : "text-muted-foreground hover:text-foreground hover:bg-background border-transparent"
+                    bottomTab === tab.id ? "bg-background text-primary shadow-sm border-border" : "text-muted-foreground hover:text-foreground hover:bg-background border-transparent"
                   }`}
                 >
                   <tab.icon className="w-3.5 h-3.5" />
@@ -1606,31 +1621,30 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
               ))}
             </div>
           </div>
-          <button
-            type="button"
-            onClick={() => setBottomOpen(o => !o)}
-            className="ml-2 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-background text-muted-foreground transition-colors hover:text-foreground"
-            title={bottomOpen ? "Zwiń dolny panel" : "Rozwiń dolny panel"}
-          >
-            {bottomOpen ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
-          </button>
-        </div>
+          </div>
 
-        <AnimatePresence>
-          {bottomOpen && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="overflow-hidden"
-            >
-              <div className="max-h-80 overflow-y-auto p-4">
+          <div className="p-4">
                 {bottomTab === "settings" && (
                   <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.15fr_1fr]">
                     <div className="space-y-4">
-                      <CollapsibleSection title="Publikacja i redakcja" defaultOpen={true}>
+                      <CollapsibleSection title="Podstawowe ustawienia publikacji" defaultOpen={true}>
                         <div className="grid gap-3 md:grid-cols-2">
+                          <div>
+                            <Label className="text-xs mb-1.5 block">Kategoria</Label>
+                            <NativeSelect value={form.category} onChange={v => set("category", v)}>
+                              {categoryOptions.map(c => (
+                                <option key={c.value} value={c.value}>{c.label}</option>
+                              ))}
+                            </NativeSelect>
+                          </div>
+                          <div>
+                            <Label className="text-xs mb-1.5 block">Typ artykułu</Label>
+                            <NativeSelect value={form.articleType ?? "news"} onChange={v => set("articleType", v)}>
+                              {ARTICLE_TYPES.map(t => (
+                                <option key={t.value} value={t.value}>{t.label}</option>
+                              ))}
+                            </NativeSelect>
+                          </div>
                           <div>
                             <Label className="text-xs mb-1.5 block">Data i Godzina Publikacji</Label>
                             <input
@@ -1639,6 +1653,53 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                               onChange={e => set("publishedAt", new Date(e.target.value).getTime())}
                               className="h-9 text-sm w-full rounded-md border border-input bg-background px-3 py-1 shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                             />
+                            <p className="mt-1 text-[11px] text-muted-foreground">
+                              Teraz: {new Date(now).toLocaleString("pl-PL", { dateStyle: "short", timeStyle: "short" })}
+                            </p>
+                            <div className={`mt-2 rounded-lg border px-2.5 py-2 text-[11px] font-semibold ${publicationStatusTone}`}>
+                              {publicationStatusLabel}
+                            </div>
+                            {form.updatedAt && (
+                              <p className="mt-2 text-[11px] text-muted-foreground">
+                                Aktualizowano: {new Date(form.updatedAt).toLocaleString("pl-PL", { dateStyle: "short", timeStyle: "short" })}
+                              </p>
+                            )}
+                          </div>
+                          <div>
+                            <Label className="text-xs mb-1.5 block">Aktualizacja publikacji</Label>
+                            <div className="space-y-2 rounded-xl border border-border bg-muted/20 p-3">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (isPublishedArticle) {
+                                    set("updatedAt", Date.now());
+                                    set("status", "published");
+                                    return;
+                                  }
+                                  set("status", isFuturePublication ? "scheduled" : "draft");
+                                }}
+                                className={`inline-flex w-full items-center justify-center gap-1.5 rounded-lg border px-2.5 py-2 text-[11px] font-semibold transition-colors ${
+                                  isPublishedArticle
+                                    ? "border-amber-200 bg-amber-50 text-amber-700"
+                                    : isFuturePublication
+                                      ? "border-blue-200 bg-blue-50 text-blue-700"
+                                      : "border-border bg-background text-muted-foreground hover:text-foreground hover:bg-muted/40"
+                                }`}
+                              >
+                                <Clock className="w-3.5 h-3.5" />
+                                {isPublishedArticle ? "Aktualizacja terminu" : "Zapisz termin publikacji"}
+                              </button>
+                              {isPublishedArticle && article?._id && (
+                                <button
+                                  type="button"
+                                  onClick={() => openBottomTab("additional")}
+                                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-border bg-background px-2.5 py-2 text-[11px] font-semibold text-muted-foreground transition-colors hover:text-foreground hover:bg-muted/40"
+                                >
+                                  <Plus className="w-3.5 h-3.5" />
+                                  Dodaj aktualizację
+                                </button>
+                              )}
+                            </div>
                           </div>
                           <div>
                             <Label className="text-xs mb-1.5 block">Wydawca / Redaktor prowadzący</Label>
@@ -1668,6 +1729,52 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                     </div>
 
                     <div className="space-y-4">
+                      <CollapsibleSection title="Etykiety i wyróżnienia" defaultOpen={true} badge={activeLabelsCount > 0 ? String(activeLabelsCount) : undefined}>
+                        <div className="space-y-4">
+                          <div className="flex flex-wrap gap-1.5">
+                            {[
+                              { key: "labelUrgent", label: "PILNE", color: "bg-red-100 text-red-700 border-red-200" },
+                              { key: "labelImportant", label: "WAŻNE", color: "bg-orange-100 text-orange-700 border-orange-200" },
+                              { key: "labelOurNews", label: "NASZA", color: "bg-blue-100 text-blue-700 border-blue-200" },
+                              { key: "labelMustKnow", label: "MUSISZ WIEDZIEĆ", color: "bg-purple-100 text-purple-700 border-purple-200" },
+                              { key: "labelAuthorArticle", label: "ARTYKUŁ AUTORA", color: "bg-teal-100 text-teal-700 border-teal-200" },
+                              { key: "label18Plus", label: "18+", color: "bg-rose-100 text-rose-700 border-rose-200" },
+                            ].map(({ key, label, color }) => (
+                              <button key={key} type="button" onClick={() => set(key as keyof ArticleType, !(form as any)[key])}
+                                className={`px-2.5 py-1 rounded-lg text-xs font-bold border-2 transition-all ${(form as any)[key] ? color + " border-current" : "bg-muted text-muted-foreground border-border hover:border-border/80"}`}
+                              >{label}</button>
+                            ))}
+                          </div>
+
+                          <div className="space-y-2">
+                            {[
+                              { key: "featured", label: "Wyróżniony artykuł", desc: "Pokaż w sekcji wyróżnionych" },
+                              { key: "isPatronage", label: "Patronat medialny", desc: "Dodaj oznaczenie patronatu" },
+                            ].map(({ key, label, desc }) => (
+                              <div key={key} className="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/20 px-3 py-2.5">
+                                <div>
+                                  <p className="text-xs font-semibold text-foreground">{label}</p>
+                                  <p className="text-xs text-muted-foreground">{desc}</p>
+                                </div>
+                                <Switch checked={(form as any)[key] ?? false} onCheckedChange={v => set(key as keyof ArticleType, v)} />
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </CollapsibleSection>
+
+                      <CollapsibleSection title="Tagi" defaultOpen={true}>
+                        <div className="flex gap-2 mb-2">
+                          <Input value={tagInput} onChange={e => setTagInput(e.target.value)} onKeyDown={e => e.key === "Enter" && (e.preventDefault(), addTag())} placeholder="Dodaj tag..." className="h-8 text-sm flex-1" />
+                          <Button size="sm" variant="outline" onClick={addTag} className="h-8 px-2"><Plus className="w-3.5 h-3.5" /></Button>
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {form.tags?.map(tag => (
+                            <Badge key={tag} variant="secondary" className="text-xs gap-1 cursor-pointer" onClick={() => removeTag(tag)}>#{tag}<span className="text-muted-foreground hover:text-foreground">×</span></Badge>
+                          ))}
+                        </div>
+                      </CollapsibleSection>
+
                       <CollapsibleSection title="Widoczność i Komentarze" defaultOpen={true}>
                         <div className="space-y-2">
                           {[
@@ -1726,81 +1833,59 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                 )}
 
                 {bottomTab === "appearance" && (
-                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                    <CollapsibleSection title="Kategoria i Typ" defaultOpen={true}>
-                      <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.1fr_0.9fr]">
+                    <CollapsibleSection title="Tożsamość wizualna artykułu" defaultOpen={true}>
+                      <div className="grid gap-3 md:grid-cols-2">
                         <div>
-                          <Label className="text-xs mb-1.5 block">Kategoria</Label>
-                          <Select value={form.category} onValueChange={v => set("category", v)}>
-                            <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
-                            <SelectContent>
-                              {categoryOptions.map(c => (
-                                <SelectItem key={c.value} value={c.value}>
-                                  <div className="flex items-center gap-2"><div className={`w-3 h-3 rounded-full ${c.color}`} />{c.label}</div>
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        </div>
-                        <div>
-                          <Label className="text-xs mb-1.5 block">Typ artykułu</Label>
-                          <Select value={form.articleType ?? "news"} onValueChange={v => set("articleType", v)}>
-                            <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
-                            <SelectContent>
-                              {ARTICLE_TYPES.map(t => (
-                                <SelectItem key={t.value} value={t.value}>
-                                  <div className="flex items-center gap-2"><t.icon className="w-3.5 h-3.5" />{t.label}</div>
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        </div>
-                      </div>
-                    </CollapsibleSection>
-
-                    <CollapsibleSection title="Etykiety" defaultOpen={true}>
-                      <div className="flex flex-wrap gap-1.5">
-                        {[
-                          { key: "labelUrgent", label: "PILNE", color: "bg-red-100 text-red-700 border-red-200" },
-                          { key: "labelImportant", label: "WAŻNE", color: "bg-orange-100 text-orange-700 border-orange-200" },
-                          { key: "labelOurNews", label: "NASZA", color: "bg-blue-100 text-blue-700 border-blue-200" },
-                          { key: "labelMustKnow", label: "MUSISZ WIEDZIEĆ", color: "bg-purple-100 text-purple-700 border-purple-200" },
-                          { key: "labelAuthorArticle", label: "ARTYKUŁ AUTORA", color: "bg-teal-100 text-teal-700 border-teal-200" },
-                        ].map(({ key, label, color }) => (
-                          <button key={key} type="button" onClick={() => set(key as keyof ArticleType, !(form as any)[key])}
-                            className={`px-2.5 py-1 rounded-lg text-xs font-bold border-2 transition-all ${(form as any)[key] ? color + " border-current" : "bg-muted text-muted-foreground border-border hover:border-border/80"}`}
-                          >{label}</button>
-                        ))}
-                      </div>
-                    </CollapsibleSection>
-
-                    <CollapsibleSection title="Opcje wyróżnienia" defaultOpen={true}>
-                      <div className="space-y-2">
-                        {[
-                          { key: "featured", label: "Wyróżniony", desc: "Artykuł pojawi się w sekcji wyróżnionych" },
-                          { key: "isPatronage", label: "Patronat", desc: "Artykuł z patronatem medialnym" },
-                        ].map(({ key, label, desc }) => (
-                          <div key={key} className="flex items-center justify-between gap-3 py-1">
-                            <div>
-                              <p className="text-xs font-medium">{label}</p>
-                              <p className="text-xs text-muted-foreground">{desc}</p>
-                            </div>
-                            <Switch checked={(form as any)[key] ?? false} onCheckedChange={v => set(key as keyof ArticleType, v)} />
+                          <Label className="text-xs mb-1.5 block">Styl stopki autora</Label>
+                          <div className="grid gap-2">
+                            {[
+                              { value: "graphic", label: "Stopka autora", desc: "Nowoczesna karta pod artykułem" },
+                              { value: "business", label: "Wizytówkowa", desc: "Formalny układ ekspercki" },
+                              { value: "classic", label: "Klasyczna", desc: "Mocniejsza, editorialowa stopka" },
+                              { value: "none", label: "Bez stopki", desc: "Ukryj moduł autora" },
+                            ].map(opt => {
+                              const isSelected = (form.authorFooterStyle ?? "graphic") === opt.value;
+                              return (
+                                <button
+                                  key={opt.value}
+                                  type="button"
+                                  onClick={() => set("authorFooterStyle", opt.value)}
+                                  className={`rounded-xl border p-3 text-left transition-all ${
+                                    isSelected ? "border-primary bg-primary/5" : "border-border bg-background hover:border-primary/30 hover:bg-muted/20"
+                                  }`}
+                                >
+                                  <p className={`text-xs font-semibold ${isSelected ? "text-primary" : "text-foreground"}`}>{opt.label}</p>
+                                  <p className="mt-1 text-[11px] text-muted-foreground">{opt.desc}</p>
+                                </button>
+                              );
+                            })}
                           </div>
-                        ))}
+                        </div>
+
+                        <div>
+                          <Label className="text-xs mb-1.5 block">Informacja w stopce</Label>
+                          <Textarea value={form.footerInfo ?? ""} onChange={e => set("footerInfo", e.target.value)} placeholder="Dodatkowe informacje w stopce artykułu..." className="min-h-[170px] resize-none text-sm" />
+                        </div>
                       </div>
                     </CollapsibleSection>
 
-                    <CollapsibleSection title="Tagi" defaultOpen={false}>
-                      <div className="flex gap-2 mb-2">
-                        <Input value={tagInput} onChange={e => setTagInput(e.target.value)} onKeyDown={e => e.key === "Enter" && (e.preventDefault(), addTag())} placeholder="Dodaj tag..." className="h-8 text-sm flex-1" />
-                        <Button size="sm" variant="outline" onClick={addTag} className="h-8 px-2"><Plus className="w-3.5 h-3.5" /></Button>
-                      </div>
-                      <div className="flex flex-wrap gap-1.5">
-                        {form.tags?.map(tag => (
-                          <Badge key={tag} variant="secondary" className="text-xs gap-1 cursor-pointer" onClick={() => removeTag(tag)}>#{tag}<span className="text-muted-foreground hover:text-foreground">×</span></Badge>
-                        ))}
-                      </div>
+                    <CollapsibleSection title="Podgląd stopki autora" defaultOpen={true}>
+                      {form.author && (form.authorFooterStyle ?? "graphic") !== "none" ? (
+                        <div className="pointer-events-none opacity-95">
+                          <AuthorFooterCard
+                            authorName={form.author}
+                            coauthorName={form.coauthor}
+                            coauthor2={form.coauthor2}
+                            coauthor3={form.coauthor3}
+                            style={form.authorFooterStyle as "graphic" | "business" | "classic" | "none" | undefined}
+                          />
+                        </div>
+                      ) : (
+                        <div className="rounded-xl border border-dashed border-border bg-muted/20 px-4 py-8 text-center text-xs text-muted-foreground">
+                          Dodaj autora i wybierz styl, aby zobaczyć podgląd stopki.
+                        </div>
+                      )}
                     </CollapsibleSection>
                   </div>
                 )}
@@ -1914,10 +1999,8 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                     )}
                   </div>
                 )}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+          </div>
+        </section>
       </div>
     </div>
   );
