@@ -141,110 +141,126 @@ export default function AdminChat() {
   }
 
   return (
-    <div className="min-h-[calc(100vh-3.5rem)] bg-[radial-gradient(circle_at_top_left,_rgba(59,130,246,0.12),transparent_24%),linear-gradient(180deg,#f8fafc_0%,#eef2ff_38%,#f8fafc_100%)] p-4 md:p-8">
+    <div className="min-h-[calc(100vh-3.5rem)] bg-[radial-gradient(circle_at_top_left,_rgba(14,165,233,0.10),transparent_22%),linear-gradient(180deg,#f8fafc_0%,#f1f5f9_45%,#f8fafc_100%)] p-4 md:p-8">
       <div className="mx-auto flex max-w-[1600px] flex-col gap-6">
-        <section className="overflow-hidden rounded-[32px] border border-slate-200 bg-[linear-gradient(135deg,#0f172a_0%,#1e293b_56%,#312e81_100%)] text-white shadow-[0_28px_80px_rgba(15,23,42,0.16)]">
+        <section className="overflow-hidden rounded-[32px] border border-slate-200 bg-[linear-gradient(135deg,#ffffff_0%,#f8fafc_48%,#ecfeff_100%)] text-slate-950 shadow-[0_24px_70px_rgba(15,23,42,0.08)]">
           <div className="grid gap-6 px-6 py-6 md:px-8 md:py-8 xl:grid-cols-[minmax(0,1.2fr)_360px]">
             <div className="relative">
-              <div className="absolute -left-8 top-0 h-40 w-40 rounded-full bg-sky-400/20 blur-3xl" />
+              <div className="absolute -left-8 top-0 h-40 w-40 rounded-full bg-sky-300/30 blur-3xl" />
               <div className="relative">
-                <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-black uppercase tracking-[0.22em] text-sky-100">
+                <p className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-[11px] font-black uppercase tracking-[0.22em] text-sky-700">
                   <Orbit className="h-3.5 w-3.5" />
                   System Chat
                 </p>
-                <h1 className="mt-4 max-w-3xl text-3xl font-black tracking-tight text-white md:text-4xl">Panel rozmow z agentem redakcyjnym</h1>
-                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-300 md:text-[15px]">
+                <h1 className="mt-4 max-w-3xl text-3xl font-black tracking-tight text-slate-950 md:text-4xl">Panel rozmow z agentem redakcyjnym</h1>
+                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 md:text-[15px]">
                   Jedno miejsce do szkicow artykulow, korekt tresci i zmian layoutu. Widok zostal uporzadkowany tak, zeby sesje, kontekst i sama rozmowa tworzyly jeden spójny workflow redakcyjny.
                 </p>
                 <div className="mt-6 flex flex-wrap gap-3">
-                  <div className="rounded-2xl border border-white/10 bg-white/10 px-4 py-3 backdrop-blur">
-                    <p className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-300">Stan</p>
-                    <p className="mt-1 text-sm font-semibold text-white">{isConfigured ? "Polaczenie aktywne" : "Wymaga konfiguracji"}</p>
+                  <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3">
+                    <p className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">Stan</p>
+                    <p className="mt-1 text-sm font-semibold text-slate-950">{isConfigured ? "Polaczenie aktywne" : "Wymaga konfiguracji"}</p>
                   </div>
-                  <div className="rounded-2xl border border-white/10 bg-white/10 px-4 py-3 backdrop-blur">
-                    <p className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-300">Sesje</p>
-                    <p className="mt-1 text-sm font-semibold text-white">{sessionCount}</p>
+                  <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3">
+                    <p className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">Sesje</p>
+                    <p className="mt-1 text-sm font-semibold text-slate-950">{sessionCount}</p>
                   </div>
-                  <div className="rounded-2xl border border-white/10 bg-white/10 px-4 py-3 backdrop-blur">
-                    <p className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-300">Wiadomosci</p>
-                    <p className="mt-1 text-sm font-semibold text-white">{messageCount}</p>
+                  <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3">
+                    <p className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">Wiadomosci</p>
+                    <p className="mt-1 text-sm font-semibold text-slate-950">{messageCount}</p>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="grid gap-3 rounded-[28px] border border-white/10 bg-white/8 p-4 backdrop-blur">
-              <div className="flex items-start justify-between gap-3 rounded-[24px] border border-white/10 bg-white/8 p-4">
-                <div>
-                  <p className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-300">Integracja</p>
-                  <p className="mt-1 text-lg font-black text-white">{settings?.providerLabel || "OpenAI / Codex"}</p>
-                  <p className="mt-1 text-xs text-slate-300">{settings?.model || "gpt-4.1-mini"}</p>
+            <div className="grid gap-3 rounded-[28px] border border-slate-200 bg-white p-4">
+              <div className="rounded-[24px] border border-sky-200 bg-[linear-gradient(135deg,#eff6ff_0%,#ecfeff_100%)] p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-[11px] font-black uppercase tracking-[0.18em] text-sky-700">Integracja AI</p>
+                    <p className="mt-1 text-lg font-black text-slate-950">Codex / ChatGPT</p>
+                    <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                      Tutaj podlaczasz model OpenAI. Ustaw `Base URL`, `API Key` i nazwę modelu, np. `gpt-4.1-mini`.
+                    </p>
+                  </div>
+                  <Dialog open={isSettingsOpen} onOpenChange={setIsSettingsOpen}>
+                    <DialogTrigger asChild>
+                      <Button className="rounded-2xl bg-slate-950 px-4 text-white hover:bg-slate-800">
+                        <Settings2 className="mr-2 h-4 w-4" />
+                        Polacz z Codex / ChatGPT
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-2xl rounded-[28px]">
+                      <DialogHeader>
+                        <DialogTitle>Polaczenie z Codex / ChatGPT</DialogTitle>
+                        <DialogDescription>
+                          Ustaw endpoint OpenAI-compatible, model i klucz API dla systemowego agenta redakcyjnego.
+                        </DialogDescription>
+                      </DialogHeader>
+                      <div className="grid gap-4 py-2 sm:grid-cols-2">
+                        <div className="sm:col-span-1">
+                          <label className="mb-1.5 block text-xs font-bold uppercase tracking-[0.16em] text-slate-500">Nazwa integracji</label>
+                          <Input value={settingsForm.providerLabel} onChange={(e) => setSettingsForm((prev) => ({ ...prev, providerLabel: e.target.value }))} />
+                        </div>
+                        <div className="sm:col-span-1">
+                          <label className="mb-1.5 block text-xs font-bold uppercase tracking-[0.16em] text-slate-500">Model</label>
+                          <Input value={settingsForm.model} onChange={(e) => setSettingsForm((prev) => ({ ...prev, model: e.target.value }))} />
+                        </div>
+                        <div className="sm:col-span-2">
+                          <label className="mb-1.5 block text-xs font-bold uppercase tracking-[0.16em] text-slate-500">Base URL</label>
+                          <Input value={settingsForm.baseUrl} onChange={(e) => setSettingsForm((prev) => ({ ...prev, baseUrl: e.target.value }))} />
+                        </div>
+                        <div className="sm:col-span-2">
+                          <label className="mb-1.5 block text-xs font-bold uppercase tracking-[0.16em] text-slate-500">Klucz API</label>
+                          <Input type="password" value={settingsForm.apiKey} onChange={(e) => setSettingsForm((prev) => ({ ...prev, apiKey: e.target.value }))} />
+                        </div>
+                        <div className="sm:col-span-2">
+                          <label className="mb-1.5 block text-xs font-bold uppercase tracking-[0.16em] text-slate-500">Prompt systemowy</label>
+                          <Textarea value={settingsForm.systemPrompt} onChange={(e) => setSettingsForm((prev) => ({ ...prev, systemPrompt: e.target.value }))} className="min-h-[160px] resize-none" />
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
+                        <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-700">
+                          <input
+                            type="checkbox"
+                            checked={settingsForm.isEnabled}
+                            onChange={(e) => setSettingsForm((prev) => ({ ...prev, isEnabled: e.target.checked }))}
+                            className="h-4 w-4 rounded border-slate-300"
+                          />
+                          Aktywuj połączenie
+                        </label>
+                        <Button onClick={handleSaveSettings} className="rounded-2xl px-5">Zapisz ustawienia</Button>
+                      </div>
+                    </DialogContent>
+                  </Dialog>
                 </div>
-                <Dialog open={isSettingsOpen} onOpenChange={setIsSettingsOpen}>
-                  <DialogTrigger asChild>
-                    <Button variant="outline" size="icon" className="h-11 w-11 rounded-2xl border-white/15 bg-white/10 text-white hover:bg-white/15 hover:text-white">
-                      <Settings2 className="h-4 w-4" />
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent className="max-w-2xl rounded-[28px]">
-                    <DialogHeader>
-                      <DialogTitle>Połączenie z modelem</DialogTitle>
-                      <DialogDescription>
-                        Ustaw endpoint, model i klucz API dla systemowego agenta redakcyjnego.
-                      </DialogDescription>
-                    </DialogHeader>
-                    <div className="grid gap-4 py-2 sm:grid-cols-2">
-                      <div className="sm:col-span-1">
-                        <label className="mb-1.5 block text-xs font-bold uppercase tracking-[0.16em] text-slate-500">Nazwa integracji</label>
-                        <Input value={settingsForm.providerLabel} onChange={(e) => setSettingsForm((prev) => ({ ...prev, providerLabel: e.target.value }))} />
-                      </div>
-                      <div className="sm:col-span-1">
-                        <label className="mb-1.5 block text-xs font-bold uppercase tracking-[0.16em] text-slate-500">Model</label>
-                        <Input value={settingsForm.model} onChange={(e) => setSettingsForm((prev) => ({ ...prev, model: e.target.value }))} />
-                      </div>
-                      <div className="sm:col-span-2">
-                        <label className="mb-1.5 block text-xs font-bold uppercase tracking-[0.16em] text-slate-500">Base URL</label>
-                        <Input value={settingsForm.baseUrl} onChange={(e) => setSettingsForm((prev) => ({ ...prev, baseUrl: e.target.value }))} />
-                      </div>
-                      <div className="sm:col-span-2">
-                        <label className="mb-1.5 block text-xs font-bold uppercase tracking-[0.16em] text-slate-500">Klucz API</label>
-                        <Input type="password" value={settingsForm.apiKey} onChange={(e) => setSettingsForm((prev) => ({ ...prev, apiKey: e.target.value }))} />
-                      </div>
-                      <div className="sm:col-span-2">
-                        <label className="mb-1.5 block text-xs font-bold uppercase tracking-[0.16em] text-slate-500">Prompt systemowy</label>
-                        <Textarea value={settingsForm.systemPrompt} onChange={(e) => setSettingsForm((prev) => ({ ...prev, systemPrompt: e.target.value }))} className="min-h-[160px] resize-none" />
-                      </div>
-                    </div>
-                    <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
-                      <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-700">
-                        <input
-                          type="checkbox"
-                          checked={settingsForm.isEnabled}
-                          onChange={(e) => setSettingsForm((prev) => ({ ...prev, isEnabled: e.target.checked }))}
-                          className="h-4 w-4 rounded border-slate-300"
-                        />
-                        Aktywuj połączenie
-                      </label>
-                      <Button onClick={handleSaveSettings} className="rounded-2xl px-5">Zapisz ustawienia</Button>
-                    </div>
-                  </DialogContent>
-                </Dialog>
+              </div>
+
+              <div className="flex items-start justify-between gap-3 rounded-[24px] border border-slate-200 bg-slate-50 p-4">
+                <div>
+                  <p className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">Bieżąca konfiguracja</p>
+                  <p className="mt-1 text-lg font-black text-slate-950">{settings?.providerLabel || "OpenAI / Codex"}</p>
+                  <p className="mt-1 text-xs text-slate-500">{settings?.model || "gpt-4.1-mini"}</p>
+                </div>
+                <div className={`rounded-full px-3 py-1.5 text-[11px] font-black uppercase tracking-[0.18em] ${isConfigured ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}`}>
+                  {isConfigured ? "Polaczono" : "Nieaktywne"}
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-[22px] border border-white/10 bg-slate-950/30 p-4">
-                  <div className="flex items-center gap-2 text-slate-300">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-300" />
+                <div className="rounded-[22px] border border-slate-200 bg-white p-4">
+                  <div className="flex items-center gap-2 text-slate-600">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-500" />
                     <span className="text-[11px] font-black uppercase tracking-[0.18em]">Status</span>
                   </div>
-                  <p className="mt-2 text-sm font-semibold text-white">{isConfigured ? "Gotowy do pracy" : "Skonfiguruj model"}</p>
+                  <p className="mt-2 text-sm font-semibold text-slate-950">{isConfigured ? "Gotowy do pracy" : "Skonfiguruj model"}</p>
                 </div>
-                <div className="rounded-[22px] border border-white/10 bg-slate-950/30 p-4">
-                  <div className="flex items-center gap-2 text-slate-300">
-                    <Clock3 className="h-4 w-4 text-sky-300" />
+                <div className="rounded-[22px] border border-slate-200 bg-white p-4">
+                  <div className="flex items-center gap-2 text-slate-600">
+                    <Clock3 className="h-4 w-4 text-sky-500" />
                     <span className="text-[11px] font-black uppercase tracking-[0.18em]">Aktywna sesja</span>
                   </div>
-                  <p className="mt-2 line-clamp-2 text-sm font-semibold text-white">{activeSession?.title || "Brak aktywnej sesji"}</p>
+                  <p className="mt-2 line-clamp-2 text-sm font-semibold text-slate-950">{activeSession?.title || "Brak aktywnej sesji"}</p>
                 </div>
               </div>
             </div>
@@ -276,6 +292,22 @@ export default function AdminChat() {
                     : "Otworz ustawienia i uzupelnij endpoint, model oraz klucz API."}
                 </p>
               </div>
+
+              {!isConfigured && (
+                <button
+                  onClick={() => setIsSettingsOpen(true)}
+                  className="w-full rounded-[24px] border border-sky-200 bg-sky-50 px-4 py-4 text-left transition-colors hover:bg-sky-100"
+                >
+                  <div className="flex items-center gap-2 text-sky-700">
+                    <Settings2 className="h-4 w-4" />
+                    <p className="text-[11px] font-black uppercase tracking-[0.18em]">Ustawienia polaczenia</p>
+                  </div>
+                  <p className="mt-2 text-sm font-black text-slate-950">Polacz panel z Codex / ChatGPT</p>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                    Kliknij tutaj, aby wpisac `Base URL`, `API Key` i model.
+                  </p>
+                </button>
+              )}
 
               <div className="rounded-[24px] border border-slate-200 bg-slate-50 px-4 py-4">
                 <label className="mb-2 block text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">Kontekst artykulu</label>
