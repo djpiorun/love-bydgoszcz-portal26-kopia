@@ -1,11 +1,10 @@
-import { useAction } from "convex/react";
-import { api } from "@/convex/_generated/api";
 import { useEffect, useState } from "react";
 import { Cloud, Sun, Moon, CloudRain, Wind, Droplets, Thermometer, Gauge, ArrowLeft } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router";
+import { fetchBydgoszczWeather, toWeatherDetails, type WeatherDetails } from "@/lib/weather";
 
 function WeatherIcon({ icon, isDay = true, size = "md" }: { icon: string; isDay?: boolean; size?: "sm" | "md" | "lg" | "xl" }) {
   const cls = size === "xl" ? "w-24 h-24" : size === "lg" ? "w-12 h-12" : size === "sm" ? "w-4 h-4" : "w-6 h-6";
@@ -16,63 +15,29 @@ function WeatherIcon({ icon, isDay = true, size = "md" }: { icon: string; isDay?
 }
 
 export default function WeatherPage() {
-  const getWeather = useAction(api.weather.get);
-  const [weatherData, setWeatherData] = useState<any>(null);
+  const [weatherData, setWeatherData] = useState<WeatherDetails | null>(null);
   const navigate = useNavigate();
 
   useEffect(() => {
-    async function fetchWeather() {
+    let cancelled = false;
+
+    async function loadWeather() {
       try {
-        const data = await getWeather({});
-        if (data && data.weather && data.weather.current) {
-          const code = data.weather.current.weather_code;
-          const isDay = data.weather.current.is_day === 1;
-          let icon = "cloudy";
-          let condition = "Pochmurno";
-          
-          if (code <= 1) { icon = "sunny"; condition = isDay ? "Słonecznie" : "Bezchmurnie"; }
-          else if (code <= 3) { icon = "partly-cloudy"; condition = "Częściowe zachmurzenie"; }
-          else if (code >= 51 && code <= 67) { icon = "rainy"; condition = "Deszczowo"; }
-          else if (code >= 71) { icon = "rainy"; condition = "Śnieg"; }
-
-          const forecast = data.weather.daily.time.slice(1, 7).map((time: string, i: number) => {
-            const dCode = data.weather.daily.weather_code[i + 1];
-            let dIcon = "cloudy";
-            if (dCode <= 1) dIcon = "sunny";
-            else if (dCode >= 51) dIcon = "rainy";
-            
-            const date = new Date(time);
-            const days = ["Ndz", "Pon", "Wt", "Śr", "Cz", "Pt", "Sob"];
-            
-            return {
-              day: days[date.getDay()],
-              date: date.toLocaleDateString("pl-PL", { day: "numeric", month: "short" }),
-              icon: dIcon,
-              high: Math.round(data.weather.daily.temperature_2m_max[i + 1]),
-              low: Math.round(data.weather.daily.temperature_2m_min[i + 1])
-            };
-          });
-
-          setWeatherData({
-            city: "Bydgoszcz",
-            temp: Math.round(data.weather.current.temperature_2m),
-            feelsLike: Math.round(data.weather.current.apparent_temperature),
-            condition,
-            humidity: data.weather.current.relative_humidity_2m,
-            wind: Math.round(data.weather.current.wind_speed_10m),
-            pressure: data.weather.current.surface_pressure,
-            icon,
-            isDay,
-            forecast,
-            aqi: data.aqi?.current?.european_aqi || 0,
-          });
+        const data = await fetchBydgoszczWeather();
+        const details = data ? toWeatherDetails(data) : null;
+        if (!cancelled && details) {
+          setWeatherData(details);
         }
       } catch (error) {
         console.error("Weather fetch error:", error);
       }
     }
-    fetchWeather();
-  }, [getWeather]);
+
+    loadWeather();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
@@ -110,8 +75,8 @@ export default function WeatherPage() {
                     <div className="flex items-center justify-center sm:justify-start gap-6">
                       <span className="text-7xl sm:text-8xl font-black tracking-tighter">{weatherData.temp}°</span>
                       <div className="flex flex-col gap-1 text-white/80 font-medium">
-                        <span>Odczuwalna: {weatherData.feelsLike}°</span>
-                        {weatherData.aqi > 0 && (
+                      <span>Odczuwalna: {weatherData.feelsLike}°</span>
+                      {weatherData.aqi > 0 && (
                           <span className={`inline-block px-3 py-1 rounded-lg text-xs font-bold text-white mt-1 ${weatherData.aqi < 50 ? 'bg-emerald-500/80' : weatherData.aqi < 100 ? 'bg-amber-500/80' : 'bg-rose-500/80'}`}>
                             AQI: {weatherData.aqi}
                           </span>
@@ -170,7 +135,7 @@ export default function WeatherPage() {
               <div className="bg-white rounded-3xl shadow-sm border border-slate-100 p-6 sm:p-8">
                 <h3 className="text-xl font-bold text-slate-900 mb-6">Prognoza na kolejne dni</h3>
                 <div className="grid grid-cols-2 sm:grid-cols-6 gap-4">
-                  {weatherData.forecast.map((day: any, i: number) => (
+                  {weatherData.forecast.map((day, i: number) => (
                     <div key={i} className="flex flex-col items-center p-4 rounded-2xl hover:bg-slate-50 transition-colors">
                       <span className="font-bold text-slate-900">{day.day}</span>
                       <span className="text-xs text-slate-500 mb-3">{day.date}</span>

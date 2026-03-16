@@ -1,9 +1,8 @@
 import { motion } from "framer-motion";
 import { Cloud, Sun, Moon, CloudRain, ChevronRight } from "lucide-react";
-import { useAction } from "convex/react";
-import { api } from "@/convex/_generated/api";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
+import { fetchBydgoszczWeather, toWeatherSummary, type WeatherSummary } from "@/lib/weather";
 
 function WeatherIcon({ icon, isDay = true, size = "md" }: { icon: string; isDay?: boolean; size?: "sm" | "md" | "lg" }) {
   const cls = size === "lg" ? "w-12 h-12" : size === "sm" ? "w-4 h-4" : "w-8 h-8";
@@ -14,40 +13,29 @@ function WeatherIcon({ icon, isDay = true, size = "md" }: { icon: string; isDay?
 }
 
 export default function WeatherWidget() {
-  const getWeather = useAction(api.weather.get);
-  const [weatherData, setWeatherData] = useState<any>(null);
+  const [weatherData, setWeatherData] = useState<WeatherSummary | null>(null);
   const navigate = useNavigate();
 
   useEffect(() => {
-    async function fetchWeather() {
-      try {
-        const data = await getWeather({});
-        if (data && data.weather && data.weather.current) {
-          const code = data.weather.current.weather_code;
-          const isDay = data.weather.current.is_day === 1;
-          let icon = "cloudy";
-          let condition = "Pochmurno";
-          
-          if (code <= 1) { icon = "sunny"; condition = isDay ? "Słonecznie" : "Bezchmurnie"; }
-          else if (code <= 3) { icon = "partly-cloudy"; condition = "Częściowe zachmurzenie"; }
-          else if (code >= 51 && code <= 67) { icon = "rainy"; condition = "Deszczowo"; }
-          else if (code >= 71) { icon = "rainy"; condition = "Śnieg"; }
+    let cancelled = false;
 
-          setWeatherData({
-            city: "Bydgoszcz",
-            temp: Math.round(data.weather.current.temperature_2m),
-            condition,
-            icon,
-            isDay,
-            aqi: data.aqi?.current?.european_aqi || 0,
-          });
+    async function loadWeather() {
+      try {
+        const data = await fetchBydgoszczWeather();
+        const summary = data ? toWeatherSummary(data) : null;
+        if (!cancelled && summary) {
+          setWeatherData(summary);
         }
       } catch (error) {
         console.error("Weather fetch error:", error);
       }
     }
-    fetchWeather();
-  }, [getWeather]);
+
+    loadWeather();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   if (!weatherData) {
     return (
@@ -61,11 +49,11 @@ export default function WeatherWidget() {
 
   return (
     <motion.div
-      onClick={() => navigate('/pogoda')}
+      onClick={() => navigate("/pogoda")}
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
-      className={`rounded-3xl overflow-hidden shadow-lg p-5 relative group hover:shadow-xl transition-all cursor-pointer ${w.isDay ? 'bg-blue-500 bg-gradient-to-br from-blue-400 to-blue-600 text-white' : 'bg-slate-800 bg-gradient-to-br from-slate-800 to-indigo-950 text-white'}`}
+      className={`rounded-3xl overflow-hidden shadow-lg p-5 relative group hover:shadow-xl transition-all cursor-pointer ${w.isDay ? "bg-blue-500 bg-gradient-to-br from-blue-400 to-blue-600 text-white" : "bg-slate-800 bg-gradient-to-br from-slate-800 to-indigo-950 text-white"}`}
     >
       <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-2xl -mr-10 -mt-10 pointer-events-none group-hover:scale-110 transition-transform duration-700" />
       
@@ -81,8 +69,8 @@ export default function WeatherWidget() {
             </div>
             {w.aqi > 0 && (
               <div className="mt-2">
-                <span className={`inline-block text-[10px] font-bold px-2 py-1 rounded-md text-white shadow-sm ${w.aqi < 50 ? 'bg-emerald-500' : w.aqi < 100 ? 'bg-amber-500' : 'bg-rose-500'}`}>
-                  Jakość powietrza: {w.aqi < 50 ? 'Dobra' : w.aqi < 100 ? 'Średnia' : 'Krytyczna'}
+                <span className={`inline-block text-[10px] font-bold px-2 py-1 rounded-md text-white shadow-sm ${w.aqi < 50 ? "bg-emerald-500" : w.aqi < 100 ? "bg-amber-500" : "bg-rose-500"}`}>
+                  Jakosc powietrza: {w.aqi < 50 ? "Dobra" : w.aqi < 100 ? "Srednia" : "Krytyczna"}
                 </span>
               </div>
             )}
