@@ -449,6 +449,7 @@ export const addUpdate = mutation({
     title: v.string(),
     content: v.string(),
     author: v.string(),
+    publishedAt: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
@@ -457,8 +458,24 @@ export const addUpdate = mutation({
     if (!user || (user.role !== "admin" && user.role !== "member")) throw new Error("Unauthorized");
     return await ctx.db.insert("article_updates", {
       ...args,
-      publishedAt: Date.now(),
+      publishedAt: args.publishedAt ?? Date.now(),
     });
+  },
+});
+
+export const updateArticleUpdate = mutation({
+  args: {
+    id: v.id("article_updates"),
+    content: v.optional(v.string()),
+    publishedAt: v.optional(v.number()),
+  },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Unauthorized");
+    const user = await ctx.db.get(userId);
+    if (!user || (user.role !== "admin" && user.role !== "member")) throw new Error("Unauthorized");
+    const { id, ...updates } = args;
+    await ctx.db.patch(id, updates);
   },
 });
 

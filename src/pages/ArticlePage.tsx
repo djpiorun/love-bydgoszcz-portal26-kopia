@@ -623,7 +623,7 @@ function renderElement(
       ) : null;
 
     case "updates":
-      return updates && updates.length > 0 ? (
+      return article.showUpdates !== false && updates && updates.length > 0 ? (
         <motion.section
           key="updates"
           initial={{ opacity: 0, y: 20 }}

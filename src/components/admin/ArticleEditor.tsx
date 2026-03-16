@@ -617,6 +617,12 @@ type ArticleType = {
   articleElements?: ArticleElement[];
 };
 
+type PublicationUpdateDraft = {
+  id?: Id<"article_updates">;
+  content: string;
+  publishedAt: number;
+};
+
 interface ArticleEditorProps {
   article?: ArticleType;
   onSave?: (id: Id<"articles">) => void;
@@ -742,27 +748,44 @@ function CategoryPicker({
   onChange: (value: string) => void;
   options: typeof CATEGORIES;
 }) {
+  const [open, setOpen] = useState(false);
+  const current = options.find((category) => category.value === value) ?? options[0];
+
   return (
-    <div className="space-y-2">
-      <div className="rounded-2xl border border-border bg-background">
-        {options.map((category) => {
-          const isSelected = value === category.value;
-          return (
-            <button
-              key={category.value}
-              type="button"
-              onClick={() => onChange(category.value)}
-              className={`flex w-full items-center gap-3 px-3 py-2.5 text-left transition-all ${
-                isSelected ? "bg-primary/5" : "hover:bg-muted/20"
-              }`}
-            >
-              <span className={`h-3 w-3 rounded-full ${category.color}`} />
-              <span className={`flex-1 text-xs font-semibold ${isSelected ? "text-primary" : "text-foreground"}`}>{category.label}</span>
-              <span className={`h-2.5 w-2.5 rounded-full ${isSelected ? "bg-primary" : "bg-border"}`} />
-            </button>
-          );
-        })}
-      </div>
+    <div className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((state) => !state)}
+        className="flex w-full items-center gap-3 rounded-xl border border-border bg-background px-3 py-2.5 text-left transition-colors hover:bg-muted/20"
+      >
+        <span className={`h-3 w-3 rounded-full ${current?.color}`} />
+        <span className="flex-1 text-xs font-semibold text-foreground">{current?.label ?? "Wybierz kategorię"}</span>
+        <ChevronDown className={`h-3.5 w-3.5 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && (
+        <div className="absolute left-0 right-0 z-20 mt-1 rounded-2xl border border-border bg-background p-1 shadow-xl">
+          {options.map((category) => {
+            const isSelected = value === category.value;
+            return (
+              <button
+                key={category.value}
+                type="button"
+                onClick={() => {
+                  onChange(category.value);
+                  setOpen(false);
+                }}
+                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-all ${
+                  isSelected ? "bg-primary/5" : "hover:bg-muted/20"
+                }`}
+              >
+                <span className={`h-3 w-3 rounded-full ${category.color}`} />
+                <span className={`flex-1 text-xs font-semibold ${isSelected ? "text-primary" : "text-foreground"}`}>{category.label}</span>
+                <span className={`h-2.5 w-2.5 rounded-full ${isSelected ? "bg-primary" : "bg-border"}`} />
+              </button>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
@@ -774,28 +797,50 @@ function ArticleTypePicker({
   value: string;
   onChange: (value: string) => void;
 }) {
+  const [open, setOpen] = useState(false);
+  const current = ARTICLE_TYPES.find((type) => type.value === value) ?? ARTICLE_TYPES[0];
+  const CurrentIcon = current.icon;
+
   return (
-    <div className="rounded-2xl border border-border bg-background">
-      {ARTICLE_TYPES.map((type) => {
-        const isSelected = value === type.value;
-        const Icon = type.icon;
-        return (
-          <button
-            key={type.value}
-            type="button"
-            onClick={() => onChange(type.value)}
-            className={`flex w-full items-center gap-3 px-3 py-2.5 text-left transition-all ${
-              isSelected ? "bg-primary/5" : "hover:bg-muted/20"
-            }`}
-          >
-            <span className={`flex h-7 w-7 items-center justify-center rounded-lg ${isSelected ? "bg-primary text-white" : "bg-muted text-muted-foreground"}`}>
-              <Icon className="h-3.5 w-3.5" />
-            </span>
-            <span className={`flex-1 text-xs font-semibold leading-tight ${isSelected ? "text-primary" : "text-foreground"}`}>{type.label}</span>
-            <span className={`h-2.5 w-2.5 rounded-full ${isSelected ? "bg-primary" : "bg-border"}`} />
-          </button>
-        );
-      })}
+    <div className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((state) => !state)}
+        className="flex w-full items-center gap-3 rounded-xl border border-border bg-background px-3 py-2.5 text-left transition-colors hover:bg-muted/20"
+      >
+        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+          <CurrentIcon className="h-3.5 w-3.5" />
+        </span>
+        <span className="flex-1 text-xs font-semibold text-foreground">{current.label}</span>
+        <ChevronDown className={`h-3.5 w-3.5 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && (
+        <div className="absolute left-0 right-0 z-20 mt-1 rounded-2xl border border-border bg-background p-1 shadow-xl">
+          {ARTICLE_TYPES.map((type) => {
+            const isSelected = value === type.value;
+            const Icon = type.icon;
+            return (
+              <button
+                key={type.value}
+                type="button"
+                onClick={() => {
+                  onChange(type.value);
+                  setOpen(false);
+                }}
+                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-all ${
+                  isSelected ? "bg-primary/5" : "hover:bg-muted/20"
+                }`}
+              >
+                <span className={`flex h-7 w-7 items-center justify-center rounded-lg ${isSelected ? "bg-primary text-white" : "bg-muted text-muted-foreground"}`}>
+                  <Icon className="h-3.5 w-3.5" />
+                </span>
+                <span className={`flex-1 text-xs font-semibold leading-tight ${isSelected ? "text-primary" : "text-foreground"}`}>{type.label}</span>
+                <span className={`h-2.5 w-2.5 rounded-full ${isSelected ? "bg-primary" : "bg-border"}`} />
+              </button>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
@@ -850,6 +895,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const createArticle = useMutation(api.articles.create);
   const updateArticle = useMutation(api.articles.update);
   const addUpdate = useMutation(api.articles.addUpdate);
+  const updateArticleUpdate = useMutation(api.articles.updateArticleUpdate);
   const removeUpdate = useMutation(api.articles.removeUpdate);
   const generateUploadUrl = useMutation(api.articles.generateUploadUrl);
   const getFileUrl = useMutation(api.articles.getFileUrl);
@@ -913,12 +959,14 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const [showCoauthor, setShowCoauthor] = useState(!!(article?.coauthor && article.coauthor.trim()));
   const [showCoauthor2, setShowCoauthor2] = useState(!!(article?.coauthor2 && article.coauthor2.trim()));
   const [showCoauthor3, setShowCoauthor3] = useState(!!(article?.coauthor3 && article.coauthor3.trim()));
+  const [showCorrector, setShowCorrector] = useState(!!(article?.corrector && article.corrector.trim()));
+  const [showPublisher, setShowPublisher] = useState(!!(article?.publisher && article.publisher.trim()));
   const [saving, setSaving] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [rightTab, setRightTab] = useState("basic");
   const [bottomTab, setBottomTab] = useState("settings");
   const [rightCollapsed, setRightCollapsed] = useState(false);
-  const [pendingUpdates, setPendingUpdates] = useState<string[]>([]);
+  const [publicationUpdates, setPublicationUpdates] = useState<PublicationUpdateDraft[]>([]);
   const [editorMode, setEditorMode] = useState<"visual" | "html">("visual");
   const [htmlContent, setHtmlContent] = useState(article?.content ?? "");
   const [slugCopied, setSlugCopied] = useState(false);
@@ -926,7 +974,6 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const [blocksDropdownOpen, setBlocksDropdownOpen] = useState(false);
   const bottomPanelRef = useRef<HTMLElement | null>(null);
   const publicationUpdatesRef = useRef<HTMLDivElement | null>(null);
-  const [showPublicationUpdatesEditor, setShowPublicationUpdatesEditor] = useState(false);
   const [showUpdateDateField, setShowUpdateDateField] = useState(!!article?.updatedAt);
 
   const set = (key: keyof ArticleType, value: any) => setForm(f => ({ ...f, [key]: value }));
@@ -972,6 +1019,37 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
       set("author", currentUser.name);
     }
   }, [currentUser, article]);
+
+  useEffect(() => {
+    if (updates) {
+      setPublicationUpdates(
+        [...updates]
+          .sort((a, b) => a.publishedAt - b.publishedAt)
+          .map((update) => ({
+            id: update._id,
+            content: update.content,
+            publishedAt: update.publishedAt,
+          }))
+      );
+    }
+  }, [updates]);
+
+  useEffect(() => {
+    const plainContent = form.content.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+    const autoDescription = (form.excerpt.trim() || plainContent).slice(0, 160);
+    setForm((current) => {
+      const nextSeoTitle = current.title;
+      const nextSeoDescription = autoDescription;
+      if (current.seoTitle === nextSeoTitle && current.seoDescription === nextSeoDescription) {
+        return current;
+      }
+      return {
+        ...current,
+        seoTitle: nextSeoTitle,
+        seoDescription: nextSeoDescription,
+      };
+    });
+  }, [form.title, form.excerpt, form.content]);
 
   useEffect(() => {
     if (form.publishedAt > Date.now()) {
@@ -1033,19 +1111,41 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     setTagInput("");
   };
   const removeTag = (tag: string) => set("tags", form.tags?.filter(t => t !== tag) ?? []);
-  const addPendingUpdate = () => setPendingUpdates((items) => [...items, ""]);
-  const showPublicationUpdates = () => {
-    setShowPublicationUpdatesEditor(true);
-    setPendingUpdates((items) => (items.length > 0 ? items : [""]));
+  const addPublicationUpdateDraft = () => {
+    set("showUpdates", true);
+    setPublicationUpdates((items) => [
+      ...items,
+      {
+        content: "",
+        publishedAt: Date.now(),
+      },
+    ]);
     requestAnimationFrame(() => {
       publicationUpdatesRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
     });
   };
-  const updatePendingUpdate = (index: number, value: string) => {
-    setPendingUpdates((items) => items.map((item, itemIndex) => (itemIndex === index ? value : item)));
+  const togglePublicationUpdates = () => {
+    const nextValue = !form.showUpdates;
+    set("showUpdates", nextValue);
+    if (nextValue && publicationUpdates.length === 0) {
+      setPublicationUpdates([{ content: "", publishedAt: Date.now() }]);
+    }
+    if (nextValue) {
+      requestAnimationFrame(() => {
+        publicationUpdatesRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+    }
   };
-  const removePendingUpdate = (index: number) => {
-    setPendingUpdates((items) => items.filter((_, itemIndex) => itemIndex !== index));
+  const updatePublicationUpdateDraft = (index: number, patch: Partial<PublicationUpdateDraft>) => {
+    setPublicationUpdates((items) => items.map((item, itemIndex) => (itemIndex === index ? { ...item, ...patch } : item)));
+  };
+  const removePublicationUpdateDraft = async (index: number) => {
+    const target = publicationUpdates[index];
+    if (target?.id) {
+      await removeUpdate({ id: target.id });
+      return;
+    }
+    setPublicationUpdates((items) => items.filter((_, itemIndex) => itemIndex !== index));
   };
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -1070,7 +1170,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     if (!form.author.trim()) { toast.error("Autor jest wymagany"); return; }
     setSaving(true);
     try {
-      const queuedUpdates = pendingUpdates.map((item) => item.trim()).filter(Boolean);
+      const queuedUpdates = publicationUpdates.filter((item) => item.content.trim());
       const payload = {
         ...form,
         status: (statusOverride ?? form.status ?? "draft") as any,
@@ -1116,16 +1216,23 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
 
       if (targetArticleId && queuedUpdates.length > 0) {
         for (let index = 0; index < queuedUpdates.length; index += 1) {
-          const content = queuedUpdates[index];
-          await addUpdate({
-            articleId: targetArticleId,
-            title: `Aktualizacja ${index + 1}`,
-            content,
-            author: form.author,
-          });
+          const updateItem = queuedUpdates[index];
+          if (updateItem.id) {
+            await updateArticleUpdate({
+              id: updateItem.id,
+              content: updateItem.content.trim(),
+              publishedAt: updateItem.publishedAt,
+            });
+          } else {
+            await addUpdate({
+              articleId: targetArticleId,
+              title: `Aktualizacja ${index + 1}`,
+              content: updateItem.content.trim(),
+              author: form.author,
+              publishedAt: updateItem.publishedAt,
+            });
+          }
         }
-        setPendingUpdates([]);
-        set("showUpdates", true);
       }
 
       onSave?.(targetArticleId!);
@@ -1316,39 +1423,45 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                 />
               </div>
 
-              {showPublicationUpdatesEditor && (
+              {form.showUpdates && (
                 <div ref={publicationUpdatesRef} className="mb-6 rounded-2xl border border-border bg-muted/20 p-4">
                   <div className="flex items-center justify-between gap-3">
                     <div>
                       <p className="text-xs font-semibold text-foreground">Aktualizacje publikacji</p>
                       <p className="text-xs text-muted-foreground">Ten moduł pojawia się dopiero po wybraniu akcji z dolnego menu i służy do dopisywania kolejnych zmian po publikacji artykułu.</p>
                     </div>
-                    <Button type="button" variant="outline" size="sm" onClick={addPendingUpdate}>
+                    <Button type="button" variant="outline" size="sm" onClick={addPublicationUpdateDraft}>
                       <Plus className="w-4 h-4 mr-1.5" />
                       Dodaj kolejną
                     </Button>
                   </div>
 
-                  {pendingUpdates.length > 0 && (
+                  {publicationUpdates.length > 0 && (
                     <div className="mt-4 space-y-3">
-                      {pendingUpdates.map((update, index) => (
+                      {publicationUpdates.map((update, index) => (
                         <div key={`pending-update-${index}`} className="rounded-xl border border-border bg-background p-3">
                           <div className="mb-2 flex items-center justify-between gap-2">
                             <div>
                               <p className="text-xs font-semibold text-foreground">Aktualizacja #{index + 1}</p>
-                              <p className="text-[11px] text-muted-foreground">Po zapisie otrzyma aktualną godzinę i datę.</p>
+                              <p className="text-[11px] text-muted-foreground">Możesz edytować treść oraz termin aktualizacji.</p>
                             </div>
                             <button
                               type="button"
-                              onClick={() => removePendingUpdate(index)}
+                              onClick={() => removePublicationUpdateDraft(index)}
                               className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-red-100 hover:text-red-600"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
                           </div>
+                          <input
+                            type="datetime-local"
+                            value={new Date(update.publishedAt).toISOString().slice(0, 16)}
+                            onChange={(event) => updatePublicationUpdateDraft(index, { publishedAt: new Date(event.target.value).getTime() })}
+                            className="mb-2 h-9 text-sm w-full rounded-md border border-input bg-background px-3 py-1 shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                          />
                           <Textarea
-                            value={update}
-                            onChange={(event) => updatePendingUpdate(index, event.target.value)}
+                            value={update.content}
+                            onChange={(event) => updatePublicationUpdateDraft(index, { content: event.target.value })}
                             placeholder="Treść aktualizacji dla czytelników..."
                             className="min-h-[90px] resize-none text-sm"
                           />
@@ -1687,6 +1800,19 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                           ))}
                         </div>
                       </div>
+
+                      <div className="rounded-2xl border border-border bg-background p-4 shadow-sm">
+                        <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground mb-3">Tagi</p>
+                        <div className="flex gap-2 mb-2">
+                          <Input value={tagInput} onChange={e => setTagInput(e.target.value)} onKeyDown={e => e.key === "Enter" && (e.preventDefault(), addTag())} placeholder="Dodaj tag..." className="h-8 text-sm flex-1" />
+                          <Button size="sm" variant="outline" onClick={addTag} className="h-8 px-2"><Plus className="w-3.5 h-3.5" /></Button>
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {form.tags?.map(tag => (
+                            <Badge key={tag} variant="secondary" className="text-xs gap-1 cursor-pointer" onClick={() => removeTag(tag)}>#{tag}<span className="text-muted-foreground hover:text-foreground">×</span></Badge>
+                          ))}
+                        </div>
+                      </div>
                     </div>
                   )}
                   </div>
@@ -1803,22 +1929,8 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                             <AuthorAutocomplete value={form.author} onChange={v => set("author", v)} />
                           </div>
                           <div>
-                            <Label className="text-xs mb-1.5 block">Wydawca / Redaktor prowadzący</Label>
-                            <AuthorAutocomplete value={form.publisher ?? ""} onChange={v => set("publisher", v)} placeholder="Wydawca (opcjonalnie)" />
-                          </div>
-                          <div className="md:col-span-2">
-                            <Label className="text-xs mb-1.5 block">Korektor</Label>
-                            <AuthorAutocomplete value={form.corrector ?? ""} onChange={v => set("corrector", v)} placeholder="Korektor (opcjonalnie)" />
-                          </div>
-                        </div>
-
-                        <div className="mt-3 space-y-2">
-                          <div className="flex items-center justify-between">
-                            <Label className="text-xs">Współautorzy</Label>
-                          </div>
-
-                          {showCoauthor ? (
-                            <div className="space-y-2">
+                            <Label className="text-xs mb-1.5 block">Współautor</Label>
+                            {showCoauthor ? (
                               <div className="flex gap-1">
                                 <AuthorAutocomplete value={form.coauthor ?? ""} onChange={v => set("coauthor", v)} placeholder="Współautor (opcjonalnie)" />
                                 <button type="button" onClick={() => { setShowCoauthor(false); setShowCoauthor2(false); setShowCoauthor3(false); set("coauthor", ""); set("coauthor2", ""); set("coauthor3", ""); }}
@@ -1827,52 +1939,85 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                                   <Trash2 className="w-3.5 h-3.5" />
                                 </button>
                               </div>
+                            ) : (
+                              <button type="button" onClick={() => setShowCoauthor(true)}
+                                className="w-full h-9 border border-dashed border-border rounded-md text-xs text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors flex items-center justify-center gap-1.5"
+                              >
+                                <Plus className="w-3.5 h-3.5" /> Dodaj współautora
+                              </button>
+                            )}
+                          </div>
+                        </div>
 
-                              {showCoauthor2 ? (
-                                <div className="flex gap-1">
-                                  <AuthorAutocomplete value={form.coauthor2 ?? ""} onChange={v => set("coauthor2", v)} placeholder="Współautor 2 (opcjonalnie)" />
-                                  <button type="button" onClick={() => { setShowCoauthor2(false); setShowCoauthor3(false); set("coauthor2", ""); set("coauthor3", ""); }}
-                                    className="h-9 w-9 flex items-center justify-center rounded-md hover:bg-red-100 hover:text-red-600 text-muted-foreground transition-colors flex-shrink-0"
-                                  >
-                                    <Trash2 className="w-3.5 h-3.5" />
-                                  </button>
-                                </div>
-                              ) : (
-                                <button type="button" onClick={() => setShowCoauthor2(true)}
-                                  className="w-full h-9 border border-dashed border-border rounded-md text-xs text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors flex items-center justify-center gap-1.5"
-                                >
-                                  <Plus className="w-3.5 h-3.5" /> Dodaj współautora 2
-                                </button>
-                              )}
+                        <div className="mt-3 space-y-2">
+                          <div className="flex items-center justify-between">
+                            <Label className="text-xs">Kolejni współautorzy</Label>
+                          </div>
 
-                              {showCoauthor2 && (showCoauthor3 ? (
-                                <div className="flex gap-1">
-                                  <AuthorAutocomplete value={form.coauthor3 ?? ""} onChange={v => set("coauthor3", v)} placeholder="Współautor 3 (opcjonalnie)" />
-                                  <button type="button" onClick={() => { setShowCoauthor3(false); set("coauthor3", ""); }}
-                                    className="h-9 w-9 flex items-center justify-center rounded-md hover:bg-red-100 hover:text-red-600 text-muted-foreground transition-colors flex-shrink-0"
-                                  >
-                                    <Trash2 className="w-3.5 h-3.5" />
-                                  </button>
-                                </div>
-                              ) : (
-                                <button type="button" onClick={() => setShowCoauthor3(true)}
-                                  className="w-full h-9 border border-dashed border-border rounded-md text-xs text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors flex items-center justify-center gap-1.5"
-                                >
-                                  <Plus className="w-3.5 h-3.5" /> Dodaj współautora 3
-                                </button>
-                              ))}
+                          {showCoauthor2 ? (
+                            <div className="flex gap-1">
+                              <AuthorAutocomplete value={form.coauthor2 ?? ""} onChange={v => set("coauthor2", v)} placeholder="Współautor 2 (opcjonalnie)" />
+                              <button type="button" onClick={() => { setShowCoauthor2(false); setShowCoauthor3(false); set("coauthor2", ""); set("coauthor3", ""); }}
+                                className="h-9 w-9 flex items-center justify-center rounded-md hover:bg-red-100 hover:text-red-600 text-muted-foreground transition-colors flex-shrink-0"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
                             </div>
                           ) : (
-                            <button type="button" onClick={() => setShowCoauthor(true)}
+                            <button type="button" onClick={() => setShowCoauthor2(true)}
                               className="w-full h-9 border border-dashed border-border rounded-md text-xs text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors flex items-center justify-center gap-1.5"
                             >
-                              <Plus className="w-3.5 h-3.5" /> Dodaj współautora
+                              <Plus className="w-3.5 h-3.5" /> Dodaj współautora 2
+                            </button>
+                          )}
+
+                          {showCoauthor2 && (showCoauthor3 ? (
+                            <div className="flex gap-1">
+                              <AuthorAutocomplete value={form.coauthor3 ?? ""} onChange={v => set("coauthor3", v)} placeholder="Współautor 3 (opcjonalnie)" />
+                              <button type="button" onClick={() => { setShowCoauthor3(false); set("coauthor3", ""); }}
+                                className="h-9 w-9 flex items-center justify-center rounded-md hover:bg-red-100 hover:text-red-600 text-muted-foreground transition-colors flex-shrink-0"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          ) : (
+                            <button type="button" onClick={() => setShowCoauthor3(true)}
+                              className="w-full h-9 border border-dashed border-border rounded-md text-xs text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors flex items-center justify-center gap-1.5"
+                            >
+                              <Plus className="w-3.5 h-3.5" /> Dodaj współautora 3
+                            </button>
+                          ))}
+                        </div>
+
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          {!showCorrector && (
+                            <button type="button" onClick={() => setShowCorrector(true)} className="text-[11px] text-muted-foreground transition-colors hover:text-foreground">
+                              Korekta
+                            </button>
+                          )}
+                          {!showPublisher && (
+                            <button type="button" onClick={() => setShowPublisher(true)} className="text-[11px] text-muted-foreground transition-colors hover:text-foreground">
+                              Wydawca
                             </button>
                           )}
                         </div>
+
+                        {showCorrector && (
+                          <div className="mt-2">
+                            <Label className="text-xs mb-1.5 block">Korektor</Label>
+                            <AuthorAutocomplete value={form.corrector ?? ""} onChange={v => set("corrector", v)} placeholder="Korektor (opcjonalnie)" />
+                          </div>
+                        )}
+
+                        {showPublisher && (
+                          <div className="mt-2">
+                            <Label className="text-xs mb-1.5 block">Wydawca</Label>
+                            <AuthorAutocomplete value={form.publisher ?? ""} onChange={v => set("publisher", v)} placeholder="Wydawca (opcjonalnie)" />
+                          </div>
+                        )}
                       </CollapsibleSection>
 
-                      <CollapsibleSection title="SEO i Meta Dane" defaultOpen={true}>
+                      <CollapsibleSection title="SEO i Meta Dane" defaultOpen={false}>
                         <div className="space-y-2">
                           <div>
                             <Label className="text-xs mb-1.5 block">Tytuł SEO</Label>
@@ -2116,11 +2261,11 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                     <CollapsibleSection title="Aktualizacja publikacji" defaultOpen={true}>
                       <div className="space-y-3">
                         <p className="text-xs text-muted-foreground">
-                          Ten przycisk pokazuje moduł aktualizacji nad leadem i dodaje nowy wpis do osi czasu publikacji.
+                          Tym przyciskiem włączasz lub wyłączasz moduł aktualizacji publikacji widoczny pod leadem.
                         </p>
-                        <Button type="button" variant="outline" onClick={showPublicationUpdates} className="w-full justify-center">
+                        <Button type="button" variant="outline" onClick={togglePublicationUpdates} className="w-full justify-center">
                           <Plus className="w-4 h-4 mr-1.5" />
-                          Aktualizacja publikacji
+                          {form.showUpdates ? "Aktualizacje publikacji: włączone" : "Aktualizacje publikacji"}
                         </Button>
                       </div>
                     </CollapsibleSection>
@@ -2146,31 +2291,6 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                       <p className="text-xs text-muted-foreground mt-1">Wyświetlane w artykułach kategorii Bydgoszczanie</p>
                     </CollapsibleSection>
 
-                    {article?._id && (
-                      <CollapsibleSection title="Aktualizacje artykułu" defaultOpen={true} badge={updates?.length ? String(updates.length) : undefined}>
-                        <p className="mb-3 text-xs text-muted-foreground">
-                          Nowe aktualizacje dodajesz pod leadem artykułu. Tutaj widzisz już opublikowaną oś czasu.
-                        </p>
-                        <div className="space-y-2 mb-2 max-h-32 overflow-y-auto">
-                          {updates?.map(u => (
-                            <div key={u._id} className="p-2 bg-muted/30 rounded-lg border border-border">
-                              <div className="flex items-start justify-between gap-2">
-                                <div className="flex-1 min-w-0">
-                                  <p className="text-xs font-bold truncate">Aktualizacja</p>
-                                  <p className="text-[11px] text-muted-foreground mt-0.5">
-                                    {new Date(u.publishedAt).toLocaleString("pl-PL", { dateStyle: "short", timeStyle: "short" })}
-                                  </p>
-                                  <p className="mt-1 text-xs text-muted-foreground line-clamp-2">{u.content}</p>
-                                </div>
-                                <button type="button" onClick={() => removeUpdate({ id: u._id })} className="p-0.5 rounded hover:bg-red-100 hover:text-red-600 text-muted-foreground transition-colors flex-shrink-0">
-                                  <Trash2 className="w-3 h-3" />
-                                </button>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </CollapsibleSection>
-                    )}
                   </div>
                 )}
           </div>
