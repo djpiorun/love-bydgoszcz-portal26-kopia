@@ -1,10 +1,10 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
-import { articleAnalysisValidator, articleInterviewValidator, articlePollValidator, articleQuizValidator, articleReportValidator, categoryValidator } from "./schema";
+import { articleAnalysisValidator, articleInterviewValidator, articleOpinionValidator, articlePollValidator, articleQuizValidator, articleReportValidator, categoryValidator } from "./schema";
 import { paginationOptsValidator } from "convex/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
 
-function isPublicArticle(article: { status?: string; publishedAt: number; articleType?: string; quiz?: { enabled?: boolean; isPublic?: boolean; status?: string }; interview?: { enabled?: boolean; status?: string }; analysis?: { enabled?: boolean }; report?: { enabled?: boolean } }) {
+function isPublicArticle(article: { status?: string; publishedAt: number; articleType?: string; quiz?: { enabled?: boolean; isPublic?: boolean; status?: string }; interview?: { enabled?: boolean; status?: string }; analysis?: { enabled?: boolean }; report?: { enabled?: boolean }; opinion?: { enabled?: boolean } }) {
   const articleVisible = article.status === undefined
     || article.status === "published"
     || (article.status === "scheduled" && article.publishedAt <= Date.now());
@@ -29,6 +29,9 @@ function isPublicArticle(article: { status?: string; publishedAt: number; articl
   }
   if (article.articleType === "report") {
     return article.report?.enabled !== false;
+  }
+  if (article.articleType === "opinion") {
+    return article.opinion?.enabled !== false;
   }
 
   return true;
@@ -273,6 +276,7 @@ export const create = mutation({
     interview: v.optional(articleInterviewValidator),
     analysis: v.optional(articleAnalysisValidator),
     report: v.optional(articleReportValidator),
+    opinion: v.optional(articleOpinionValidator),
     corrector: v.optional(v.string()),
     publisher: v.optional(v.string()),
     updatedAt: v.optional(v.number()),
@@ -413,6 +417,7 @@ export const update = mutation({
     interview: v.optional(articleInterviewValidator),
     analysis: v.optional(articleAnalysisValidator),
     report: v.optional(articleReportValidator),
+    opinion: v.optional(articleOpinionValidator),
     updatedAt: v.optional(v.number()),
     articleElements: v.optional(v.array(v.object({
       id: v.string(),

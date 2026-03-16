@@ -621,6 +621,7 @@ type ArticleType = {
   interview?: ArticleInterviewDraft;
   analysis?: ArticleAnalysisDraft;
   report?: ArticleReportDraft;
+  opinion?: ArticleOpinionDraft;
 };
 
 type PublicationUpdateDraft = {
@@ -872,6 +873,28 @@ type ArticleReportDraft = {
   ending?: string;
   blocks: ReportBlockDraft[];
   styleVariant: "classic" | "magazine" | "field" | "human" | "visual";
+};
+
+type OpinionBlockDraft = {
+  id: string;
+  type: "argument" | "counterpoint" | "lead_quote" | "author_note" | "summary";
+  title?: string;
+  content: string;
+  hidden?: boolean;
+};
+
+type ArticleOpinionDraft = {
+  enabled: boolean;
+  thesis?: string;
+  position?: string;
+  authorNote?: string;
+  authorBio?: string;
+  leadQuote?: string;
+  counterpoint?: string;
+  closingPoint?: string;
+  arguments: string[];
+  blocks: OpinionBlockDraft[];
+  styleVariant: "classic" | "premium" | "polemics" | "column" | "news";
 };
 
 function createDefaultPollOption(label = ""): PollOptionDraft {
@@ -1193,6 +1216,37 @@ function createDefaultReport(): ArticleReportDraft {
       createDefaultReportBlock("hero_quote", "Najmocniejsza wypowiedź bohatera, która ustawia ton materiału."),
       createDefaultReportBlock("turning_point", "Moment zwrotny, który zmienia kierunek opowieści."),
       createDefaultReportBlock("context_box", "Krótki kontekst potrzebny czytelnikowi do zrozumienia historii."),
+    ],
+    styleVariant: "classic",
+  };
+}
+
+function createDefaultOpinionBlock(type: OpinionBlockDraft["type"], content: string): OpinionBlockDraft {
+  return {
+    id: crypto.randomUUID(),
+    type,
+    title: "",
+    content,
+    hidden: false,
+  };
+}
+
+function createDefaultOpinion(): ArticleOpinionDraft {
+  return {
+    enabled: false,
+    thesis: "",
+    position: "",
+    authorNote: "",
+    authorBio: "",
+    leadQuote: "",
+    counterpoint: "",
+    closingPoint: "",
+    arguments: ["Pierwszy argument autora"],
+    blocks: [
+      createDefaultOpinionBlock("argument", "Najmocniejszy argument rozwijajacy teze autora."),
+      createDefaultOpinionBlock("lead_quote", "Przewodni cytat lub zdanie, ktore ma ustawic ton opinii."),
+      createDefaultOpinionBlock("counterpoint", "Kontrpunkt albo polemika wobec dominujacego spojrzenia."),
+      createDefaultOpinionBlock("summary", "Podsumowanie stanowiska autora."),
     ],
     styleVariant: "classic",
   };
@@ -2788,6 +2842,140 @@ function ReportEditor({
   );
 }
 
+function OpinionEditor({
+  opinion,
+  onChange,
+}: {
+  opinion: ArticleOpinionDraft;
+  onChange: (next: ArticleOpinionDraft) => void;
+}) {
+  const [tab, setTab] = useState<"thesis" | "arguments" | "author" | "summary" | "appearance">("thesis");
+  const updateOpinion = (patch: Partial<ArticleOpinionDraft>) => onChange({ ...opinion, ...patch });
+  const updateBlock = (index: number, patch: Partial<OpinionBlockDraft>) => updateOpinion({
+    blocks: opinion.blocks.map((item, itemIndex) => itemIndex === index ? { ...item, ...patch } : item),
+  });
+
+  return (
+    <div className="rounded-[28px] border border-border bg-[linear-gradient(180deg,rgba(255,255,255,1),rgba(248,250,252,0.98))] p-4 shadow-sm">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
+        <div>
+          <div className="inline-flex rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-primary">
+            TRYB OPINIA
+          </div>
+          <h3 className="mt-2 text-xl font-black text-foreground">Komentarz autorski</h3>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Budujesz tekst stanowiskowy z teza, argumentacja, polemika i mocna puenta autora.
+          </p>
+        </div>
+        <div className="rounded-2xl border border-border bg-background px-3 py-2 text-right">
+          <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Styl</p>
+          <p className="text-sm font-semibold text-foreground">{opinion.styleVariant}</p>
+        </div>
+      </div>
+
+      <div className="mt-4 flex flex-wrap gap-2">
+        {[
+          ["thesis", "Teza i stanowisko"],
+          ["arguments", "Argumentacja"],
+          ["author", "Autor i nota"],
+          ["summary", "Puenta i polemika"],
+          ["appearance", "Wyglad"],
+        ].map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => setTab(id as typeof tab)}
+            className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
+              tab === id ? "border-border bg-background text-primary shadow-sm" : "border-transparent bg-muted/30 text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === "thesis" && (
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          <div className="rounded-2xl border border-border bg-background p-4">
+            <Label className="mb-1.5 block text-xs">Teza opinii</Label>
+            <Textarea value={opinion.thesis ?? ""} onChange={(e) => updateOpinion({ thesis: e.target.value })} className="min-h-[110px] resize-none text-sm" />
+            <Label className="mb-1.5 mt-4 block text-xs">Stanowisko autora</Label>
+            <Textarea value={opinion.position ?? ""} onChange={(e) => updateOpinion({ position: e.target.value })} className="min-h-[130px] resize-none text-sm" />
+          </div>
+          <div className="rounded-2xl border border-border bg-background p-4">
+            <Label className="mb-1.5 block text-xs">Cytat przewodni</Label>
+            <Textarea value={opinion.leadQuote ?? ""} onChange={(e) => updateOpinion({ leadQuote: e.target.value })} className="min-h-[110px] resize-none text-sm" />
+            <Label className="mb-1.5 mt-4 block text-xs">Polemika / kontrpunkt</Label>
+            <Textarea value={opinion.counterpoint ?? ""} onChange={(e) => updateOpinion({ counterpoint: e.target.value })} className="min-h-[130px] resize-none text-sm" />
+          </div>
+        </div>
+      )}
+
+      {tab === "arguments" && (
+        <div className="mt-4 space-y-3">
+          {opinion.arguments.map((item, index) => (
+            <Input key={`${item}-${index}`} value={item} onChange={(e) => updateOpinion({ arguments: opinion.arguments.map((arg, argIndex) => argIndex === index ? e.target.value : arg) })} className="h-9 text-sm" />
+          ))}
+          <Button type="button" variant="outline" onClick={() => updateOpinion({ arguments: [...opinion.arguments, "Nowy argument"] })} className="w-full justify-center">
+            <Plus className="mr-1.5 h-4 w-4" />
+            Dodaj argument
+          </Button>
+          <div className="space-y-3 pt-2">
+            {opinion.blocks.map((block, index) => (
+              <div key={block.id} className="rounded-2xl border border-border bg-background p-4">
+                <div className="grid gap-3 md:grid-cols-[180px_1fr]">
+                  <select value={block.type} onChange={(e) => updateBlock(index, { type: e.target.value as OpinionBlockDraft["type"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+                    <option value="argument">Argument</option>
+                    <option value="counterpoint">Kontrpunkt</option>
+                    <option value="lead_quote">Cytat przewodni</option>
+                    <option value="author_note">Nota autora</option>
+                    <option value="summary">Podsumowanie</option>
+                  </select>
+                  <Input value={block.title ?? ""} onChange={(e) => updateBlock(index, { title: e.target.value })} className="h-9 text-sm" placeholder="Naglowek bloku" />
+                </div>
+                <Textarea value={block.content} onChange={(e) => updateBlock(index, { content: e.target.value })} className="mt-3 min-h-[100px] resize-none text-sm" />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {tab === "author" && (
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          <div className="rounded-2xl border border-border bg-background p-4">
+            <Label className="mb-1.5 block text-xs">Nota autora</Label>
+            <Textarea value={opinion.authorNote ?? ""} onChange={(e) => updateOpinion({ authorNote: e.target.value })} className="min-h-[130px] resize-none text-sm" />
+          </div>
+          <div className="rounded-2xl border border-border bg-background p-4">
+            <Label className="mb-1.5 block text-xs">Bio autora</Label>
+            <Textarea value={opinion.authorBio ?? ""} onChange={(e) => updateOpinion({ authorBio: e.target.value })} className="min-h-[130px] resize-none text-sm" />
+          </div>
+        </div>
+      )}
+
+      {tab === "summary" && (
+        <div className="mt-4 rounded-2xl border border-border bg-background p-4">
+          <Label className="mb-1.5 block text-xs">Koncowa puenta</Label>
+          <Textarea value={opinion.closingPoint ?? ""} onChange={(e) => updateOpinion({ closingPoint: e.target.value })} className="min-h-[140px] resize-none text-sm" />
+        </div>
+      )}
+
+      {tab === "appearance" && (
+        <div className="mt-4 rounded-2xl border border-border bg-background p-4">
+          <Label className="mb-1.5 block text-xs">Styl opinii</Label>
+          <select value={opinion.styleVariant} onChange={(e) => updateOpinion({ styleVariant: e.target.value as ArticleOpinionDraft["styleVariant"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+            <option value="classic">Klasyczna opinia</option>
+            <option value="premium">Premium komentarz</option>
+            <option value="polemics">Polemika</option>
+            <option value="column">Felietonowa</option>
+            <option value="news">News opinion</option>
+          </select>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function ArticleEditor({ article, onSave, onCancel }: ArticleEditorProps) {
   const createArticle = useMutation(api.articles.create);
   const updateArticle = useMutation(api.articles.update);
@@ -2855,6 +3043,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     interview: article?.interview ?? createDefaultInterview(),
     analysis: article?.analysis ?? createDefaultAnalysis(),
     report: article?.report ?? createDefaultReport(),
+    opinion: article?.opinion ?? createDefaultOpinion(),
   });
 
   const [tagInput, setTagInput] = useState("");
@@ -3016,6 +3205,21 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   }, [form.articleType]);
 
   useEffect(() => {
+    if (form.articleType === "opinion") {
+      setForm((current) => {
+        if (current.opinion?.enabled) return current;
+        return {
+          ...current,
+          opinion: {
+            ...(current.opinion ?? createDefaultOpinion()),
+            enabled: true,
+          },
+        };
+      });
+    }
+  }, [form.articleType]);
+
+  useEffect(() => {
     if (form.publishedAt > Date.now()) {
       if (form.status !== "published" && form.status !== "scheduled") {
         set("status", "scheduled");
@@ -3062,6 +3266,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const isInterviewArticle = form.articleType === "interview";
   const isAnalysisArticle = form.articleType === "analysis";
   const isReportArticle = form.articleType === "report";
+  const isOpinionArticle = form.articleType === "opinion";
   const now = Date.now();
   const isFuturePublication = form.publishedAt > now;
   const activeLabelsCount = [
@@ -3134,7 +3339,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const handleSave = async (statusOverride?: string) => {
     if (!form.title.trim()) { toast.error("Tytuł jest wymagany"); return; }
     if (!form.excerpt.trim()) { toast.error("Lead jest wymagany"); return; }
-    if (!isQuizArticle && !isInterviewArticle && !isAnalysisArticle && !isReportArticle && (!form.content.trim() || form.content === "<p></p>")) { toast.error("Treść jest wymagana"); return; }
+    if (!isQuizArticle && !isInterviewArticle && !isAnalysisArticle && !isReportArticle && !isOpinionArticle && (!form.content.trim() || form.content === "<p></p>")) { toast.error("Treść jest wymagana"); return; }
     if (!form.author.trim()) { toast.error("Autor jest wymagany"); return; }
     if (isQuizArticle) {
       if (!form.quiz?.title.trim()) { toast.error("Tytuł quizu jest wymagany"); return; }
@@ -3166,6 +3371,13 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
       if (!form.report?.intro?.trim()) { toast.error("Reportaz musi miec intro"); return; }
       if (!form.report?.blocks.some((block) => block.content.trim())) {
         toast.error("Reportaz musi miec przynajmniej jedna scene lub blok reportazowy");
+        return;
+      }
+    }
+    if (isOpinionArticle) {
+      if (!form.opinion?.thesis?.trim()) { toast.error("Opinia musi miec teze autora"); return; }
+      if (!form.opinion?.arguments.some((item) => item.trim()) && !form.opinion?.blocks.some((block) => block.content.trim())) {
+        toast.error("Opinia musi miec przynajmniej jeden argument lub blok");
         return;
       }
     }
@@ -3217,6 +3429,11 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
           || !!form.report.intro?.trim()
           || form.report.blocks.length > 0
         ) ? form.report : undefined,
+        opinion: isOpinionArticle && form.opinion && (
+          form.opinion.enabled
+          || !!form.opinion.thesis?.trim()
+          || form.opinion.blocks.length > 0
+        ) ? form.opinion : undefined,
       };
       let targetArticleId = article?._id;
 
@@ -3527,9 +3744,9 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                     className={`px-3 py-1.5 font-medium transition-colors ${editorMode === "html" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted"}`}
                   >HTML</button>
                 </div>
-                {isQuizArticle || isInterviewArticle || isAnalysisArticle || isReportArticle ? (
+                {isQuizArticle || isInterviewArticle || isAnalysisArticle || isReportArticle || isOpinionArticle ? (
                   <span className="text-xs text-muted-foreground">
-                    {isQuizArticle ? "Tryb quizowy aktywny" : isInterviewArticle ? "Tryb wywiadu aktywny" : isAnalysisArticle ? "Tryb analizy aktywny" : "Tryb reportazu aktywny"}
+                    {isQuizArticle ? "Tryb quizowy aktywny" : isInterviewArticle ? "Tryb wywiadu aktywny" : isAnalysisArticle ? "Tryb analizy aktywny" : isReportArticle ? "Tryb reportazu aktywny" : "Tryb opinii aktywny"}
                   </span>
                 ) : (
                   <>
@@ -3608,6 +3825,13 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                   <ReportEditor
                     report={form.report ?? createDefaultReport()}
                     onChange={(next) => set("report", next)}
+                  />
+                </div>
+              ) : isOpinionArticle ? (
+                <div className="mt-4">
+                  <OpinionEditor
+                    opinion={form.opinion ?? createDefaultOpinion()}
+                    onChange={(next) => set("opinion", next)}
                   />
                 </div>
               ) : (

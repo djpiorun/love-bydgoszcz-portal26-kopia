@@ -447,6 +447,40 @@ export const articleReportValidator = v.object({
   ),
 });
 
+export const opinionBlockValidator = v.object({
+  id: v.string(),
+  type: v.union(
+    v.literal("argument"),
+    v.literal("counterpoint"),
+    v.literal("lead_quote"),
+    v.literal("author_note"),
+    v.literal("summary"),
+  ),
+  title: v.optional(v.string()),
+  content: v.string(),
+  hidden: v.optional(v.boolean()),
+});
+
+export const articleOpinionValidator = v.object({
+  enabled: v.boolean(),
+  thesis: v.optional(v.string()),
+  position: v.optional(v.string()),
+  authorNote: v.optional(v.string()),
+  authorBio: v.optional(v.string()),
+  leadQuote: v.optional(v.string()),
+  counterpoint: v.optional(v.string()),
+  closingPoint: v.optional(v.string()),
+  arguments: v.array(v.string()),
+  blocks: v.array(opinionBlockValidator),
+  styleVariant: v.union(
+    v.literal("classic"),
+    v.literal("premium"),
+    v.literal("polemics"),
+    v.literal("column"),
+    v.literal("news"),
+  ),
+});
+
 const schema = defineSchema(
   {
     ...authTables,
@@ -569,6 +603,7 @@ const schema = defineSchema(
       interview: v.optional(articleInterviewValidator),
       analysis: v.optional(articleAnalysisValidator),
       report: v.optional(articleReportValidator),
+      opinion: v.optional(articleOpinionValidator),
     })
       .index("by_category", ["category"])
       .index("by_featured", ["featured"])
