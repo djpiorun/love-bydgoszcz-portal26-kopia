@@ -2,7 +2,28 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { ArrowRight, Calendar, Sparkles } from "lucide-react";
+import { ArrowRight, Calendar, Sparkles, BookOpen, Mic, BarChart2, FileText, Lightbulb, Users, Send, DollarSign } from "lucide-react";
+
+const articleTypeBadgeMap: Record<string, { label: string; icon: any; className: string }> = {
+  quiz: { label: "QUIZ", icon: BookOpen, className: "bg-fuchsia-500/90 text-white" },
+  interview: { label: "WYWIAD", icon: Mic, className: "bg-purple-500/90 text-white" },
+  analysis: { label: "ANALIZA", icon: BarChart2, className: "bg-indigo-500/90 text-white" },
+  report: { label: "REPORTAZ", icon: FileText, className: "bg-amber-500/90 text-white" },
+  opinion: { label: "OPINIA", icon: Lightbulb, className: "bg-cyan-500/90 text-white" },
+  dialog: { label: "DIALOG", icon: Users, className: "bg-violet-500/90 text-white" },
+  press_release: { label: "KOMUNIKAT", icon: Send, className: "bg-blue-500/90 text-white" },
+  sponsored: { label: "SPONSOROWANY", icon: DollarSign, className: "bg-rose-500/90 text-white" },
+};
+
+const categoryLabels: Record<string, string> = {
+  miasto: "Miasto",
+  rozrywka: "Rozrywka",
+  kultura: "Kultura",
+  biznes: "Biznes",
+  gastronomia: "Gastronomia",
+  bydgoszczanie: "Bydgoszczanie",
+  medyczna: "Medyczna",
+};
 
 function HeroCardStack() {
   const latestArticles = useQuery(api.articles.getLatest, { limit: 5 });
@@ -112,9 +133,20 @@ function HeroCardStack() {
             </div>
 
             <div className="absolute bottom-0 left-0 right-0 p-8 text-white">
-              <span className="inline-block px-3 py-1 bg-primary/90 backdrop-blur-sm text-white text-[10px] font-bold rounded-full mb-3 uppercase tracking-widest">
-                {article.category}
-              </span>
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <span className="inline-block px-3 py-1 bg-primary/90 backdrop-blur-sm text-white text-[10px] font-bold rounded-full uppercase tracking-widest">
+                  {categoryLabels[article.category] || article.category}
+                </span>
+                {article.articleType && article.articleType !== "news" && articleTypeBadgeMap[article.articleType] ? (
+                  <span className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-widest shadow-lg ${articleTypeBadgeMap[article.articleType].className}`}>
+                    {(() => {
+                      const Icon = articleTypeBadgeMap[article.articleType].icon;
+                      return <Icon className="h-3 w-3" />;
+                    })()}
+                    {articleTypeBadgeMap[article.articleType].label}
+                  </span>
+                ) : null}
+              </div>
               <h3 className="text-2xl sm:text-3xl font-bold leading-tight mb-2 line-clamp-2">
                 {article.title}
               </h3>
