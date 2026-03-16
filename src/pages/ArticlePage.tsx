@@ -637,7 +637,6 @@ function renderElement(
                 <RefreshCw className="h-4 w-4" />
               </span>
               <div>
-                <p className="text-[11px] font-black uppercase tracking-[0.22em] text-primary/70">Live Update</p>
                 <h3 className="text-base font-black text-foreground">Aktualizacje publikacji</h3>
               </div>
             </div>
@@ -658,13 +657,16 @@ function renderElement(
               });
 
               return (
-                <div key={upd._id} className="grid grid-cols-[84px_1fr] items-start gap-5 max-sm:grid-cols-[66px_1fr] max-sm:gap-4">
-                  <div className="relative pt-1 text-right">
-                    <span className="absolute right-[-20px] top-3 flex h-5 w-5 items-center justify-center rounded-full border border-primary/25 bg-white text-primary shadow-sm max-sm:right-[-17px]">
-                      <Clock className="h-2.5 w-2.5" />
+                <div key={upd._id} className="grid grid-cols-[104px_1fr] items-start gap-5 max-sm:grid-cols-[90px_1fr] max-sm:gap-4">
+                  <div className="relative flex items-center justify-end gap-2 pt-1 text-right">
+                    <span className="absolute right-[-20px] top-3 h-5 w-5 rounded-full border border-primary/25 bg-white shadow-sm max-sm:right-[-17px]" />
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-primary">
+                      <Clock className="h-3 w-3" />
                     </span>
-                    <p className="text-base font-black leading-none tracking-tight text-foreground">{timeLabel}</p>
-                    <p className="mt-1 text-[10px] leading-tight text-muted-foreground">{dateLabel}</p>
+                    <div>
+                      <p className="text-base font-black leading-none tracking-tight text-foreground">{timeLabel}</p>
+                      <p className="mt-1 text-[10px] leading-tight text-muted-foreground">{dateLabel}</p>
+                    </div>
                   </div>
                   <div className={`rounded-2xl border px-4 py-3 shadow-sm ${index === 0 ? "border-primary/20 bg-white" : "border-border bg-white/90"}`}>
                     {index === 0 && (
