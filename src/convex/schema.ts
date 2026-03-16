@@ -481,6 +481,46 @@ export const articleOpinionValidator = v.object({
   ),
 });
 
+export const dialogParticipantValidator = v.object({
+  id: v.string(),
+  name: v.string(),
+  role: v.optional(v.string()),
+  color: v.optional(v.string()),
+});
+
+export const dialogBlockValidator = v.object({
+  id: v.string(),
+  type: v.union(
+    v.literal("speaker_a"),
+    v.literal("speaker_b"),
+    v.literal("speaker_c"),
+    v.literal("narrator"),
+    v.literal("highlight_quote"),
+    v.literal("editor_note"),
+  ),
+  speakerId: v.optional(v.string()),
+  content: v.string(),
+  title: v.optional(v.string()),
+  hidden: v.optional(v.boolean()),
+});
+
+export const articleDialogValidator = v.object({
+  enabled: v.boolean(),
+  description: v.optional(v.string()),
+  context: v.optional(v.string()),
+  conversationStyle: v.union(
+    v.literal("swobodny"),
+    v.literal("dynamiczny"),
+    v.literal("formalny"),
+    v.literal("emocjonalny"),
+    v.literal("miejski"),
+  ),
+  place: v.optional(v.string()),
+  ending: v.optional(v.string()),
+  participants: v.array(dialogParticipantValidator),
+  blocks: v.array(dialogBlockValidator),
+});
+
 const schema = defineSchema(
   {
     ...authTables,
@@ -604,6 +644,7 @@ const schema = defineSchema(
       analysis: v.optional(articleAnalysisValidator),
       report: v.optional(articleReportValidator),
       opinion: v.optional(articleOpinionValidator),
+      dialog: v.optional(articleDialogValidator),
     })
       .index("by_category", ["category"])
       .index("by_featured", ["featured"])

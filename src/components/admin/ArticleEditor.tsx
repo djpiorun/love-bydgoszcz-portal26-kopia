@@ -622,6 +622,7 @@ type ArticleType = {
   analysis?: ArticleAnalysisDraft;
   report?: ArticleReportDraft;
   opinion?: ArticleOpinionDraft;
+  dialog?: ArticleDialogDraft;
 };
 
 type PublicationUpdateDraft = {
@@ -895,6 +896,33 @@ type ArticleOpinionDraft = {
   arguments: string[];
   blocks: OpinionBlockDraft[];
   styleVariant: "classic" | "premium" | "polemics" | "column" | "news";
+};
+
+type DialogParticipantDraft = {
+  id: string;
+  name: string;
+  role?: string;
+  color?: string;
+};
+
+type DialogBlockDraft = {
+  id: string;
+  type: "speaker_a" | "speaker_b" | "speaker_c" | "narrator" | "highlight_quote" | "editor_note";
+  speakerId?: string;
+  content: string;
+  title?: string;
+  hidden?: boolean;
+};
+
+type ArticleDialogDraft = {
+  enabled: boolean;
+  description?: string;
+  context?: string;
+  conversationStyle: "swobodny" | "dynamiczny" | "formalny" | "emocjonalny" | "miejski";
+  place?: string;
+  ending?: string;
+  participants: DialogParticipantDraft[];
+  blocks: DialogBlockDraft[];
 };
 
 function createDefaultPollOption(label = ""): PollOptionDraft {
@@ -1249,6 +1277,48 @@ function createDefaultOpinion(): ArticleOpinionDraft {
       createDefaultOpinionBlock("summary", "Podsumowanie stanowiska autora."),
     ],
     styleVariant: "classic",
+  };
+}
+
+function createDefaultDialogParticipant(name: string, patch?: Partial<DialogParticipantDraft>): DialogParticipantDraft {
+  return {
+    id: crypto.randomUUID(),
+    name,
+    role: "",
+    color: "#1d4ed8",
+    ...patch,
+  };
+}
+
+function createDefaultDialogBlock(type: DialogBlockDraft["type"], content: string, patch?: Partial<DialogBlockDraft>): DialogBlockDraft {
+  return {
+    id: crypto.randomUUID(),
+    type,
+    speakerId: "",
+    content,
+    title: "",
+    hidden: false,
+    ...patch,
+  };
+}
+
+function createDefaultDialog(): ArticleDialogDraft {
+  const speakerA = createDefaultDialogParticipant("Uczestnik A", { color: "#1d4ed8" });
+  const speakerB = createDefaultDialogParticipant("Uczestnik B", { color: "#b45309" });
+  return {
+    enabled: false,
+    description: "Wprowadzenie do rozmowy i zarys tego, czego dotyczy wymiana zdan.",
+    context: "",
+    conversationStyle: "swobodny",
+    place: "",
+    ending: "",
+    participants: [speakerA, speakerB],
+    blocks: [
+      createDefaultDialogBlock("speaker_a", "Pierwsza wypowiedz uczestnika A.", { speakerId: speakerA.id }),
+      createDefaultDialogBlock("speaker_b", "Odpowiedz uczestnika B.", { speakerId: speakerB.id }),
+      createDefaultDialogBlock("narrator", "Komentarz narratora, ktory porzadkuje przebieg rozmowy."),
+      createDefaultDialogBlock("highlight_quote", "Najmocniejsze zdanie, ktore warto wyroznic."),
+    ],
   };
 }
 
@@ -2976,6 +3046,148 @@ function OpinionEditor({
   );
 }
 
+function DialogEditor({
+  dialog,
+  onChange,
+}: {
+  dialog: ArticleDialogDraft;
+  onChange: (next: ArticleDialogDraft) => void;
+}) {
+  const [tab, setTab] = useState<"intro" | "participants" | "conversation" | "ending">("intro");
+  const updateDialog = (patch: Partial<ArticleDialogDraft>) => onChange({ ...dialog, ...patch });
+  const updateParticipant = (index: number, patch: Partial<DialogParticipantDraft>) => updateDialog({
+    participants: dialog.participants.map((item, itemIndex) => itemIndex === index ? { ...item, ...patch } : item),
+  });
+  const updateBlock = (index: number, patch: Partial<DialogBlockDraft>) => updateDialog({
+    blocks: dialog.blocks.map((item, itemIndex) => itemIndex === index ? { ...item, ...patch } : item),
+  });
+
+  return (
+    <div className="rounded-[28px] border border-border bg-[linear-gradient(180deg,rgba(255,255,255,1),rgba(248,250,252,0.98))] p-4 shadow-sm">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
+        <div>
+          <div className="inline-flex rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-primary">
+            TRYB DIALOG
+          </div>
+          <h3 className="mt-2 text-xl font-black text-foreground">Uklad rozmowy</h3>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Swobodna rozmowa z uczestnikami, komentarzami redakcyjnymi i logicznym przeplywem wypowiedzi.
+          </p>
+        </div>
+      </div>
+
+      <div className="mt-4 flex flex-wrap gap-2">
+        {[
+          ["intro", "Wprowadzenie"],
+          ["participants", "Uczestnicy"],
+          ["conversation", "Tresc dialogu"],
+          ["ending", "Zakonczenie"],
+        ].map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => setTab(id as typeof tab)}
+            className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
+              tab === id ? "border-border bg-background text-primary shadow-sm" : "border-transparent bg-muted/30 text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === "intro" && (
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          <div className="rounded-2xl border border-border bg-background p-4">
+            <Label className="mb-1.5 block text-xs">Opis dialogu</Label>
+            <Textarea value={dialog.description ?? ""} onChange={(e) => updateDialog({ description: e.target.value })} className="min-h-[120px] resize-none text-sm" />
+            <Label className="mb-1.5 mt-4 block text-xs">Kontekst rozmowy</Label>
+            <Textarea value={dialog.context ?? ""} onChange={(e) => updateDialog({ context: e.target.value })} className="min-h-[120px] resize-none text-sm" />
+          </div>
+          <div className="rounded-2xl border border-border bg-background p-4">
+            <Label className="mb-1.5 block text-xs">Styl rozmowy</Label>
+            <select value={dialog.conversationStyle} onChange={(e) => updateDialog({ conversationStyle: e.target.value as ArticleDialogDraft["conversationStyle"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+              <option value="swobodny">Swobodny</option>
+              <option value="dynamiczny">Dynamiczny</option>
+              <option value="formalny">Formalny</option>
+              <option value="emocjonalny">Emocjonalny</option>
+              <option value="miejski">Miejski</option>
+            </select>
+            <Label className="mb-1.5 mt-4 block text-xs">Miejsce / okolicznosci</Label>
+            <Input value={dialog.place ?? ""} onChange={(e) => updateDialog({ place: e.target.value })} className="h-9 text-sm" />
+          </div>
+        </div>
+      )}
+
+      {tab === "participants" && (
+        <div className="mt-4 space-y-3">
+          {dialog.participants.map((participant, index) => (
+            <div key={participant.id} className="rounded-2xl border border-border bg-background p-4">
+              <div className="grid gap-3 md:grid-cols-3">
+                <Input value={participant.name} onChange={(e) => updateParticipant(index, { name: e.target.value })} className="h-9 text-sm" placeholder="Nazwa uczestnika" />
+                <Input value={participant.role ?? ""} onChange={(e) => updateParticipant(index, { role: e.target.value })} className="h-9 text-sm" placeholder="Rola / opis" />
+                <Input value={participant.color ?? ""} onChange={(e) => updateParticipant(index, { color: e.target.value })} className="h-9 text-sm" placeholder="#kolor" />
+              </div>
+            </div>
+          ))}
+          <Button type="button" variant="outline" onClick={() => updateDialog({ participants: [...dialog.participants, createDefaultDialogParticipant(`Uczestnik ${String.fromCharCode(65 + dialog.participants.length)}`, { color: "#7c3aed" })] })} className="w-full justify-center">
+            <Plus className="mr-1.5 h-4 w-4" />
+            Dodaj uczestnika
+          </Button>
+        </div>
+      )}
+
+      {tab === "conversation" && (
+        <div className="mt-4 space-y-3">
+          {dialog.blocks.map((block, index) => (
+            <div key={block.id} className="rounded-2xl border border-border bg-background p-4">
+              <div className="grid gap-3 md:grid-cols-[180px_180px_1fr]">
+                <select value={block.type} onChange={(e) => updateBlock(index, { type: e.target.value as DialogBlockDraft["type"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+                  <option value="speaker_a">Wypowiedz A</option>
+                  <option value="speaker_b">Wypowiedz B</option>
+                  <option value="speaker_c">Wypowiedz C</option>
+                  <option value="narrator">Komentarz narratora</option>
+                  <option value="highlight_quote">Cytat wyrozniony</option>
+                  <option value="editor_note">Notatka redakcyjna</option>
+                </select>
+                <select value={block.speakerId ?? ""} onChange={(e) => updateBlock(index, { speakerId: e.target.value })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+                  <option value="">Bez przypisania</option>
+                  {dialog.participants.map((participant) => (
+                    <option key={participant.id} value={participant.id}>{participant.name}</option>
+                  ))}
+                </select>
+                <Input value={block.title ?? ""} onChange={(e) => updateBlock(index, { title: e.target.value })} className="h-9 text-sm" placeholder="Naglowek" />
+              </div>
+              <Textarea value={block.content} onChange={(e) => updateBlock(index, { content: e.target.value })} className="mt-3 min-h-[100px] resize-none text-sm" />
+            </div>
+          ))}
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              ["speaker_a", "Dodaj wypowiedz A"],
+              ["speaker_b", "Dodaj wypowiedz B"],
+              ["narrator", "Dodaj komentarz"],
+              ["highlight_quote", "Dodaj cytat"],
+              ["editor_note", "Dodaj note"],
+            ].map(([type, label]) => (
+              <Button key={type} type="button" variant="outline" onClick={() => updateDialog({ blocks: [...dialog.blocks, createDefaultDialogBlock(type as DialogBlockDraft["type"], "Nowa tresc dialogu")] })} className="justify-center">
+                <Plus className="mr-1.5 h-4 w-4" />
+                {label}
+              </Button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {tab === "ending" && (
+        <div className="mt-4 rounded-2xl border border-border bg-background p-4">
+          <Label className="mb-1.5 block text-xs">Zakonczenie</Label>
+          <Textarea value={dialog.ending ?? ""} onChange={(e) => updateDialog({ ending: e.target.value })} className="min-h-[140px] resize-none text-sm" />
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function ArticleEditor({ article, onSave, onCancel }: ArticleEditorProps) {
   const createArticle = useMutation(api.articles.create);
   const updateArticle = useMutation(api.articles.update);
@@ -3044,6 +3256,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     analysis: article?.analysis ?? createDefaultAnalysis(),
     report: article?.report ?? createDefaultReport(),
     opinion: article?.opinion ?? createDefaultOpinion(),
+    dialog: article?.dialog ?? createDefaultDialog(),
   });
 
   const [tagInput, setTagInput] = useState("");
@@ -3220,6 +3433,21 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   }, [form.articleType]);
 
   useEffect(() => {
+    if (form.articleType === "dialog") {
+      setForm((current) => {
+        if (current.dialog?.enabled) return current;
+        return {
+          ...current,
+          dialog: {
+            ...(current.dialog ?? createDefaultDialog()),
+            enabled: true,
+          },
+        };
+      });
+    }
+  }, [form.articleType]);
+
+  useEffect(() => {
     if (form.publishedAt > Date.now()) {
       if (form.status !== "published" && form.status !== "scheduled") {
         set("status", "scheduled");
@@ -3267,6 +3495,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const isAnalysisArticle = form.articleType === "analysis";
   const isReportArticle = form.articleType === "report";
   const isOpinionArticle = form.articleType === "opinion";
+  const isDialogArticle = form.articleType === "dialog";
   const now = Date.now();
   const isFuturePublication = form.publishedAt > now;
   const activeLabelsCount = [
@@ -3339,7 +3568,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const handleSave = async (statusOverride?: string) => {
     if (!form.title.trim()) { toast.error("Tytuł jest wymagany"); return; }
     if (!form.excerpt.trim()) { toast.error("Lead jest wymagany"); return; }
-    if (!isQuizArticle && !isInterviewArticle && !isAnalysisArticle && !isReportArticle && !isOpinionArticle && (!form.content.trim() || form.content === "<p></p>")) { toast.error("Treść jest wymagana"); return; }
+    if (!isQuizArticle && !isInterviewArticle && !isAnalysisArticle && !isReportArticle && !isOpinionArticle && !isDialogArticle && (!form.content.trim() || form.content === "<p></p>")) { toast.error("Treść jest wymagana"); return; }
     if (!form.author.trim()) { toast.error("Autor jest wymagany"); return; }
     if (isQuizArticle) {
       if (!form.quiz?.title.trim()) { toast.error("Tytuł quizu jest wymagany"); return; }
@@ -3378,6 +3607,12 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
       if (!form.opinion?.thesis?.trim()) { toast.error("Opinia musi miec teze autora"); return; }
       if (!form.opinion?.arguments.some((item) => item.trim()) && !form.opinion?.blocks.some((block) => block.content.trim())) {
         toast.error("Opinia musi miec przynajmniej jeden argument lub blok");
+        return;
+      }
+    }
+    if (isDialogArticle) {
+      if (!form.dialog?.participants.length || !form.dialog.blocks.some((block) => block.content.trim())) {
+        toast.error("Dialog musi miec uczestnikow i przynajmniej jedna wypowiedz");
         return;
       }
     }
@@ -3434,6 +3669,11 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
           || !!form.opinion.thesis?.trim()
           || form.opinion.blocks.length > 0
         ) ? form.opinion : undefined,
+        dialog: isDialogArticle && form.dialog && (
+          form.dialog.enabled
+          || !!form.dialog.description?.trim()
+          || form.dialog.blocks.length > 0
+        ) ? form.dialog : undefined,
       };
       let targetArticleId = article?._id;
 
@@ -3744,9 +3984,9 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                     className={`px-3 py-1.5 font-medium transition-colors ${editorMode === "html" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted"}`}
                   >HTML</button>
                 </div>
-                {isQuizArticle || isInterviewArticle || isAnalysisArticle || isReportArticle || isOpinionArticle ? (
+                {isQuizArticle || isInterviewArticle || isAnalysisArticle || isReportArticle || isOpinionArticle || isDialogArticle ? (
                   <span className="text-xs text-muted-foreground">
-                    {isQuizArticle ? "Tryb quizowy aktywny" : isInterviewArticle ? "Tryb wywiadu aktywny" : isAnalysisArticle ? "Tryb analizy aktywny" : isReportArticle ? "Tryb reportazu aktywny" : "Tryb opinii aktywny"}
+                    {isQuizArticle ? "Tryb quizowy aktywny" : isInterviewArticle ? "Tryb wywiadu aktywny" : isAnalysisArticle ? "Tryb analizy aktywny" : isReportArticle ? "Tryb reportazu aktywny" : isOpinionArticle ? "Tryb opinii aktywny" : "Tryb dialogu aktywny"}
                   </span>
                 ) : (
                   <>
@@ -3832,6 +4072,13 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                   <OpinionEditor
                     opinion={form.opinion ?? createDefaultOpinion()}
                     onChange={(next) => set("opinion", next)}
+                  />
+                </div>
+              ) : isDialogArticle ? (
+                <div className="mt-4">
+                  <DialogEditor
+                    dialog={form.dialog ?? createDefaultDialog()}
+                    onChange={(next) => set("dialog", next)}
                   />
                 </div>
               ) : (
