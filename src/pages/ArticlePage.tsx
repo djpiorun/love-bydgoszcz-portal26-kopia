@@ -10,6 +10,7 @@ import NotFound from "@/pages/NotFound";
 import AuthorFooterCard from "@/components/AuthorFooterCard";
 import ArticlePoll from "@/components/article/ArticlePoll";
 import ArticleQuiz from "@/components/article/ArticleQuiz";
+import ArticleInterview from "@/components/article/ArticleInterview";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Calendar, Clock, User, ArrowLeft, Share2, Heart, MessageSquare,
@@ -614,6 +615,8 @@ function renderElement(
         >
           {article.articleType === "quiz" && (article as any).quiz?.enabled ? (
             <ArticleQuiz article={article} quiz={(article as any).quiz} />
+          ) : article.articleType === "interview" && (article as any).interview?.enabled ? (
+            <ArticleInterview article={article} interview={(article as any).interview} />
           ) : (
             <ArticleContentWithEmbeds article={article} />
           )}

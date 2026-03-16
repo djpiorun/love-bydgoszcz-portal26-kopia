@@ -1,10 +1,10 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
-import { articlePollValidator, articleQuizValidator, categoryValidator } from "./schema";
+import { articleInterviewValidator, articlePollValidator, articleQuizValidator, categoryValidator } from "./schema";
 import { paginationOptsValidator } from "convex/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
 
-function isPublicArticle(article: { status?: string; publishedAt: number; articleType?: string; quiz?: { enabled?: boolean; isPublic?: boolean; status?: string } }) {
+function isPublicArticle(article: { status?: string; publishedAt: number; articleType?: string; quiz?: { enabled?: boolean; isPublic?: boolean; status?: string }; interview?: { enabled?: boolean; status?: string } }) {
   const articleVisible = article.status === undefined
     || article.status === "published"
     || (article.status === "scheduled" && article.publishedAt <= Date.now());
@@ -18,6 +18,11 @@ function isPublicArticle(article: { status?: string; publishedAt: number; articl
       && article.quiz.status !== "template"
       && article.quiz.status !== "archived"
       && article.quiz.status !== "preview";
+  }
+  if (article.articleType === "interview") {
+    return !!article.interview?.enabled
+      && article.interview.status !== "draft"
+      && article.interview.status !== "hidden";
   }
 
   return true;
@@ -259,6 +264,7 @@ export const create = mutation({
     )),
     poll: v.optional(articlePollValidator),
     quiz: v.optional(articleQuizValidator),
+    interview: v.optional(articleInterviewValidator),
     corrector: v.optional(v.string()),
     publisher: v.optional(v.string()),
     updatedAt: v.optional(v.number()),
@@ -396,6 +402,7 @@ export const update = mutation({
     )),
     poll: v.optional(articlePollValidator),
     quiz: v.optional(articleQuizValidator),
+    interview: v.optional(articleInterviewValidator),
     updatedAt: v.optional(v.number()),
     articleElements: v.optional(v.array(v.object({
       id: v.string(),

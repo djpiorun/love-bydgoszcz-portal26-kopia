@@ -255,6 +255,80 @@ export const articleQuizValidator = v.object({
   adminPreview: v.boolean(),
 });
 
+export const interviewParticipantValidator = v.object({
+  id: v.string(),
+  name: v.string(),
+  role: v.optional(v.string()),
+  imageUrl: v.optional(v.string()),
+  bio: v.optional(v.string()),
+  color: v.optional(v.string()),
+  shortLabel: v.optional(v.string()),
+  isHost: v.optional(v.boolean()),
+});
+
+export const interviewBlockValidator = v.object({
+  id: v.string(),
+  type: v.union(
+    v.literal("question"),
+    v.literal("answer"),
+    v.literal("commentary"),
+    v.literal("heading"),
+    v.literal("quote"),
+    v.literal("teaser"),
+    v.literal("info_box"),
+  ),
+  content: v.string(),
+  title: v.optional(v.string()),
+  speakerId: v.optional(v.string()),
+  hidden: v.optional(v.boolean()),
+});
+
+export const articleInterviewValidator = v.object({
+  enabled: v.boolean(),
+  status: v.union(
+    v.literal("active"),
+    v.literal("draft"),
+    v.literal("hidden"),
+  ),
+  intro: v.optional(v.string()),
+  participants: v.array(interviewParticipantValidator),
+  blocks: v.array(interviewBlockValidator),
+  styleVariant: v.union(
+    v.literal("classic"),
+    v.literal("magazine"),
+    v.literal("portal"),
+    v.literal("minimal"),
+    v.literal("lifestyle"),
+  ),
+  questionStyle: v.union(
+    v.literal("accent"),
+    v.literal("boxed"),
+    v.literal("inline"),
+  ),
+  answerStyle: v.union(
+    v.literal("plain"),
+    v.literal("boxed"),
+    v.literal("bubble"),
+  ),
+  speakerLabelStyle: v.union(
+    v.literal("pill"),
+    v.literal("minimal"),
+    v.literal("editorial"),
+  ),
+  width: v.union(
+    v.literal("narrow"),
+    v.literal("container"),
+    v.literal("wide"),
+  ),
+  showSeparators: v.boolean(),
+  quoteStyle: v.union(
+    v.literal("accent"),
+    v.literal("magazine"),
+    v.literal("minimal"),
+  ),
+  showBioPanel: v.boolean(),
+});
+
 const schema = defineSchema(
   {
     ...authTables,
@@ -374,6 +448,7 @@ const schema = defineSchema(
       )),
       poll: v.optional(articlePollValidator),
       quiz: v.optional(articleQuizValidator),
+      interview: v.optional(articleInterviewValidator),
     })
       .index("by_category", ["category"])
       .index("by_featured", ["featured"])

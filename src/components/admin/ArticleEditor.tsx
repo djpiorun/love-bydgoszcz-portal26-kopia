@@ -618,6 +618,7 @@ type ArticleType = {
   articleElements?: ArticleElement[];
   poll?: ArticlePollDraft;
   quiz?: ArticleQuizDraft;
+  interview?: ArticleInterviewDraft;
 };
 
 type PublicationUpdateDraft = {
@@ -756,6 +757,42 @@ type ArticleQuizDraft = {
   showBadge: boolean;
   isPublic: boolean;
   adminPreview: boolean;
+};
+
+type InterviewParticipantDraft = {
+  id: string;
+  name: string;
+  role?: string;
+  imageUrl?: string;
+  bio?: string;
+  color?: string;
+  shortLabel?: string;
+  isHost?: boolean;
+};
+
+type InterviewBlockDraft = {
+  id: string;
+  type: "question" | "answer" | "commentary" | "heading" | "quote" | "teaser" | "info_box";
+  content: string;
+  title?: string;
+  speakerId?: string;
+  hidden?: boolean;
+};
+
+type ArticleInterviewDraft = {
+  enabled: boolean;
+  status: "active" | "draft" | "hidden";
+  intro?: string;
+  participants: InterviewParticipantDraft[];
+  blocks: InterviewBlockDraft[];
+  styleVariant: "classic" | "magazine" | "portal" | "minimal" | "lifestyle";
+  questionStyle: "accent" | "boxed" | "inline";
+  answerStyle: "plain" | "boxed" | "bubble";
+  speakerLabelStyle: "pill" | "minimal" | "editorial";
+  width: "narrow" | "container" | "wide";
+  showSeparators: boolean;
+  quoteStyle: "accent" | "magazine" | "minimal";
+  showBioPanel: boolean;
 };
 
 function createDefaultPollOption(label = ""): PollOptionDraft {
@@ -916,6 +953,57 @@ function createDefaultQuiz(): ArticleQuizDraft {
     showBadge: true,
     isPublic: true,
     adminPreview: true,
+  };
+}
+
+function createDefaultInterviewParticipant(name: string, patch?: Partial<InterviewParticipantDraft>): InterviewParticipantDraft {
+  return {
+    id: crypto.randomUUID(),
+    name,
+    role: "",
+    imageUrl: "",
+    bio: "",
+    color: "#0f766e",
+    shortLabel: name.slice(0, 2).toUpperCase(),
+    isHost: false,
+    ...patch,
+  };
+}
+
+function createDefaultInterviewBlock(type: InterviewBlockDraft["type"], content: string, patch?: Partial<InterviewBlockDraft>): InterviewBlockDraft {
+  return {
+    id: crypto.randomUUID(),
+    type,
+    content,
+    title: "",
+    speakerId: "",
+    hidden: false,
+    ...patch,
+  };
+}
+
+function createDefaultInterview(): ArticleInterviewDraft {
+  const host = createDefaultInterviewParticipant("Prowadzący", { role: "Dziennikarz", isHost: true, shortLabel: "P" });
+  const guest = createDefaultInterviewParticipant("Rozmówca", { role: "Gość rozmowy", shortLabel: "R", color: "#c2410c" });
+  return {
+    enabled: false,
+    status: "draft",
+    intro: "Krótki wstęp do rozmowy. To miejsce na kontekst, temat i przedstawienie bohaterów wywiadu.",
+    participants: [host, guest],
+    blocks: [
+      createDefaultInterviewBlock("question", "Jak zaczęła się ta historia?", { speakerId: host.id }),
+      createDefaultInterviewBlock("answer", "To był proces, który dojrzewał od dłuższego czasu i wymagał kilku ważnych decyzji.", { speakerId: guest.id }),
+      createDefaultInterviewBlock("commentary", "Komentarz redakcyjny: w tym miejscu możesz dopisać kontekst lub doprecyzowanie dla czytelnika."),
+      createDefaultInterviewBlock("quote", "Najmocniejsze zdanie z rozmowy, które warto wyróżnić."),
+    ],
+    styleVariant: "classic",
+    questionStyle: "accent",
+    answerStyle: "boxed",
+    speakerLabelStyle: "pill",
+    width: "container",
+    showSeparators: true,
+    quoteStyle: "accent",
+    showBioPanel: true,
   };
 }
 
@@ -1820,6 +1908,253 @@ function QuizEditor({
   );
 }
 
+function InterviewEditor({
+  interview,
+  onChange,
+}: {
+  interview: ArticleInterviewDraft;
+  onChange: (next: ArticleInterviewDraft) => void;
+}) {
+  const [tab, setTab] = useState<"intro" | "participants" | "content" | "extras" | "appearance">("intro");
+  const updateInterview = (patch: Partial<ArticleInterviewDraft>) => onChange({ ...interview, ...patch });
+  const updateParticipant = (index: number, patch: Partial<InterviewParticipantDraft>) => {
+    updateInterview({
+      participants: interview.participants.map((participant, participantIndex) => participantIndex === index ? { ...participant, ...patch } : participant),
+    });
+  };
+  const addParticipant = () => updateInterview({ participants: [...interview.participants, createDefaultInterviewParticipant(`Rozmówca ${interview.participants.length + 1}`)] });
+  const removeParticipant = (index: number) => updateInterview({ participants: interview.participants.filter((_, participantIndex) => participantIndex !== index) });
+  const updateBlock = (index: number, patch: Partial<InterviewBlockDraft>) => {
+    updateInterview({
+      blocks: interview.blocks.map((block, blockIndex) => blockIndex === index ? { ...block, ...patch } : block),
+    });
+  };
+  const addBlock = (type: InterviewBlockDraft["type"]) => updateInterview({
+    blocks: [...interview.blocks, createDefaultInterviewBlock(type, type === "question" ? "Nowe pytanie..." : "Nowy blok...")],
+  });
+  const removeBlock = (index: number) => updateInterview({ blocks: interview.blocks.filter((_, blockIndex) => blockIndex !== index) });
+  const moveBlock = (index: number, direction: -1 | 1) => {
+    const nextIndex = index + direction;
+    if (nextIndex < 0 || nextIndex >= interview.blocks.length) return;
+    const next = [...interview.blocks];
+    const [moved] = next.splice(index, 1);
+    next.splice(nextIndex, 0, moved);
+    updateInterview({ blocks: next });
+  };
+
+  const tabs = [
+    { id: "intro" as const, label: "Wstęp wywiadu" },
+    { id: "participants" as const, label: "Rozmówcy" },
+    { id: "content" as const, label: "Treść wywiadu" },
+    { id: "extras" as const, label: "Dodatki redakcyjne" },
+    { id: "appearance" as const, label: "Ustawienia wyglądu" },
+  ];
+
+  return (
+    <div className="rounded-[28px] border border-border bg-[linear-gradient(180deg,rgba(255,255,255,1),rgba(248,250,252,0.96))] p-4 shadow-sm">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
+        <div>
+          <div className="inline-flex rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-primary">
+            TRYB WYWIAD
+          </div>
+          <h3 className="mt-2 text-xl font-black text-foreground">Struktura wywiadu</h3>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Wywiad zapisuje rozmówców, układ pytanie–odpowiedź i dodatkowe bloki redakcyjne jako osobny obiekt artykułu.
+          </p>
+        </div>
+        <div className="rounded-2xl border border-border bg-background px-3 py-2 text-right">
+          <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Status</p>
+          <p className="text-sm font-semibold text-foreground">{interview.status}</p>
+        </div>
+      </div>
+
+      <div className="mt-4 flex flex-wrap gap-2">
+        {tabs.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => setTab(item.id)}
+            className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
+              tab === item.id ? "border-border bg-background text-primary shadow-sm" : "border-transparent bg-muted/30 text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === "intro" && (
+        <div className="mt-4 rounded-2xl border border-border bg-background p-4">
+          <Label className="mb-1.5 block text-xs">Wstęp wywiadu</Label>
+          <Textarea value={interview.intro ?? ""} onChange={(e) => updateInterview({ intro: e.target.value })} className="min-h-[120px] resize-none text-sm" />
+          <div className="mt-4 flex items-center justify-between rounded-xl border border-border bg-muted/20 px-3 py-2.5">
+            <span className="text-xs font-semibold text-foreground">Aktywny wywiad</span>
+            <Switch checked={interview.enabled} onCheckedChange={(value) => updateInterview({ enabled: value })} />
+          </div>
+        </div>
+      )}
+
+      {tab === "participants" && (
+        <div className="mt-4 space-y-4">
+          {interview.participants.map((participant, index) => (
+            <div key={participant.id} className="rounded-2xl border border-border bg-background p-4">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-sm font-black text-foreground">Rozmówca {index + 1}</p>
+                <button type="button" onClick={() => removeParticipant(index)} className="h-8 w-8 rounded-md border border-border text-red-600">×</button>
+              </div>
+              <div className="mt-3 grid gap-3 md:grid-cols-2">
+                <Input value={participant.name} onChange={(e) => updateParticipant(index, { name: e.target.value })} className="h-9 text-sm" placeholder="Imię i nazwisko" />
+                <Input value={participant.role ?? ""} onChange={(e) => updateParticipant(index, { role: e.target.value })} className="h-9 text-sm" placeholder="Rola / opis" />
+                <Input value={participant.imageUrl ?? ""} onChange={(e) => updateParticipant(index, { imageUrl: e.target.value })} className="h-9 text-sm" placeholder="Zdjęcie" />
+                <Input value={participant.shortLabel ?? ""} onChange={(e) => updateParticipant(index, { shortLabel: e.target.value })} className="h-9 text-sm" placeholder="Skrót przy wypowiedzi" />
+                <Input value={participant.color ?? ""} onChange={(e) => updateParticipant(index, { color: e.target.value })} className="h-9 text-sm" placeholder="Kolor podpisu" />
+                <div className="flex items-center justify-between rounded-xl border border-border bg-muted/20 px-3 py-2.5">
+                  <span className="text-xs font-semibold text-foreground">Prowadzący / dziennikarz</span>
+                  <Switch checked={participant.isHost ?? false} onCheckedChange={(value) => updateParticipant(index, { isHost: value })} />
+                </div>
+              </div>
+              <Textarea value={participant.bio ?? ""} onChange={(e) => updateParticipant(index, { bio: e.target.value })} className="mt-3 min-h-[90px] resize-none text-sm" placeholder="Krótki bio opis rozmówcy" />
+            </div>
+          ))}
+          <Button type="button" variant="outline" onClick={addParticipant} className="w-full justify-center">
+            <Plus className="mr-1.5 h-4 w-4" />
+            Dodaj rozmówcę
+          </Button>
+        </div>
+      )}
+
+      {tab === "content" && (
+        <div className="mt-4 space-y-4">
+          {interview.blocks.map((block, index) => (
+            <div key={block.id} className="rounded-2xl border border-border bg-background p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-sm font-black text-foreground">{block.type}</p>
+                <div className="flex items-center gap-1">
+                  <button type="button" onClick={() => moveBlock(index, -1)} className="h-8 w-8 rounded-md border border-border text-xs">↑</button>
+                  <button type="button" onClick={() => moveBlock(index, 1)} className="h-8 w-8 rounded-md border border-border text-xs">↓</button>
+                  <button type="button" onClick={() => updateBlock(index, { hidden: !block.hidden })} className="rounded-md border border-border px-2 text-[11px]">{block.hidden ? "Pokaż" : "Ukryj"}</button>
+                  <button type="button" onClick={() => removeBlock(index)} className="h-8 w-8 rounded-md border border-border text-red-600">×</button>
+                </div>
+              </div>
+              <div className="mt-3 grid gap-3 md:grid-cols-[180px_1fr]">
+                <select value={block.type} onChange={(e) => updateBlock(index, { type: e.target.value as InterviewBlockDraft["type"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+                  <option value="question">Pytanie</option>
+                  <option value="answer">Odpowiedź</option>
+                  <option value="commentary">Komentarz redakcyjny</option>
+                  <option value="heading">Śródtytuł</option>
+                  <option value="quote">Cytat wyróżniony</option>
+                  <option value="teaser">Dodatkowa zajawka</option>
+                  <option value="info_box">Ramka informacyjna</option>
+                </select>
+                <select value={block.speakerId ?? ""} onChange={(e) => updateBlock(index, { speakerId: e.target.value })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+                  <option value="">Bez przypisanego rozmówcy</option>
+                  {interview.participants.map((participant) => (
+                    <option key={participant.id} value={participant.id}>{participant.name}</option>
+                  ))}
+                </select>
+              </div>
+              <Input value={block.title ?? ""} onChange={(e) => updateBlock(index, { title: e.target.value })} className="mt-3 h-9 text-sm" placeholder="Nagłówek / tytuł bloku (opcjonalnie)" />
+              <Textarea value={block.content} onChange={(e) => updateBlock(index, { content: e.target.value })} className="mt-3 min-h-[110px] resize-none text-sm" placeholder="Treść bloku..." />
+            </div>
+          ))}
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              ["question", "Dodaj pytanie"],
+              ["answer", "Dodaj odpowiedź"],
+              ["commentary", "Dodaj komentarz"],
+              ["quote", "Dodaj cytat"],
+            ].map(([type, label]) => (
+              <Button key={type} type="button" variant="outline" onClick={() => addBlock(type as InterviewBlockDraft["type"])} className="justify-center">
+                <Plus className="mr-1.5 h-4 w-4" />
+                {label}
+              </Button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {tab === "extras" && (
+        <div className="mt-4 rounded-2xl border border-border bg-background p-4">
+          <p className="text-sm font-semibold text-foreground">Dodatki redakcyjne</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Bloki `komentarz redakcyjny`, `śródtytuł`, `cytat wyróżniony`, `dodatkowa zajawka` i `ramka informacyjna` dodajesz bezpośrednio w sekcji treści wywiadu.
+          </p>
+        </div>
+      )}
+
+      {tab === "appearance" && (
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          <div className="rounded-2xl border border-border bg-background p-4">
+            <div className="grid gap-3 md:grid-cols-2">
+              <div>
+                <Label className="mb-1.5 block text-xs">Styl wywiadu</Label>
+                <select value={interview.styleVariant} onChange={(e) => updateInterview({ styleVariant: e.target.value as ArticleInterviewDraft["styleVariant"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+                  <option value="classic">Klasyczny redakcyjny</option>
+                  <option value="magazine">Premium magazynowy</option>
+                  <option value="portal">Nowoczesny portalowy</option>
+                  <option value="minimal">Minimalistyczny</option>
+                  <option value="lifestyle">Lifestyle</option>
+                </select>
+              </div>
+              <div>
+                <Label className="mb-1.5 block text-xs">Wyróżnienie pytań</Label>
+                <select value={interview.questionStyle} onChange={(e) => updateInterview({ questionStyle: e.target.value as ArticleInterviewDraft["questionStyle"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+                  <option value="accent">Akcent</option>
+                  <option value="boxed">Boxed</option>
+                  <option value="inline">Inline</option>
+                </select>
+              </div>
+              <div>
+                <Label className="mb-1.5 block text-xs">Wyróżnienie odpowiedzi</Label>
+                <select value={interview.answerStyle} onChange={(e) => updateInterview({ answerStyle: e.target.value as ArticleInterviewDraft["answerStyle"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+                  <option value="plain">Plain</option>
+                  <option value="boxed">Boxed</option>
+                  <option value="bubble">Bubble</option>
+                </select>
+              </div>
+              <div>
+                <Label className="mb-1.5 block text-xs">Styl podpisów rozmówców</Label>
+                <select value={interview.speakerLabelStyle} onChange={(e) => updateInterview({ speakerLabelStyle: e.target.value as ArticleInterviewDraft["speakerLabelStyle"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+                  <option value="pill">Pill</option>
+                  <option value="minimal">Minimal</option>
+                  <option value="editorial">Editorial</option>
+                </select>
+              </div>
+              <div>
+                <Label className="mb-1.5 block text-xs">Szerokość treści</Label>
+                <select value={interview.width} onChange={(e) => updateInterview({ width: e.target.value as ArticleInterviewDraft["width"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+                  <option value="narrow">Wąska</option>
+                  <option value="container">W kontenerze</option>
+                  <option value="wide">Szeroka</option>
+                </select>
+              </div>
+              <div>
+                <Label className="mb-1.5 block text-xs">Styl cytatów</Label>
+                <select value={interview.quoteStyle} onChange={(e) => updateInterview({ quoteStyle: e.target.value as ArticleInterviewDraft["quoteStyle"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+                  <option value="accent">Akcent</option>
+                  <option value="magazine">Magazynowy</option>
+                  <option value="minimal">Minimal</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div className="space-y-3">
+            {[
+              ["showSeparators", "Pokaż separatory między blokami"],
+              ["showBioPanel", "Pokaż panel bio rozmówców"],
+            ].map(([key, label]) => (
+              <div key={key} className="flex items-center justify-between rounded-2xl border border-border bg-background px-4 py-3">
+                <p className="text-sm font-semibold text-foreground">{label}</p>
+                <Switch checked={(interview as any)[key]} onCheckedChange={(value) => updateInterview({ [key]: value } as Partial<ArticleInterviewDraft>)} />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function ArticleEditor({ article, onSave, onCancel }: ArticleEditorProps) {
   const createArticle = useMutation(api.articles.create);
   const updateArticle = useMutation(api.articles.update);
@@ -1884,6 +2219,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     articleElements: article?.articleElements ?? DEFAULT_ARTICLE_ELEMENTS,
     poll: article?.poll ?? createDefaultPoll(),
     quiz: article?.quiz ?? createDefaultQuiz(),
+    interview: article?.interview ?? createDefaultInterview(),
   });
 
   const [tagInput, setTagInput] = useState("");
@@ -2000,6 +2336,21 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   }, [form.articleType, form.title, form.excerpt]);
 
   useEffect(() => {
+    if (form.articleType === "interview") {
+      setForm((current) => {
+        if (current.interview?.enabled) return current;
+        return {
+          ...current,
+          interview: {
+            ...(current.interview ?? createDefaultInterview()),
+            enabled: true,
+          },
+        };
+      });
+    }
+  }, [form.articleType]);
+
+  useEffect(() => {
     if (form.publishedAt > Date.now()) {
       if (form.status !== "published" && form.status !== "scheduled") {
         set("status", "scheduled");
@@ -2043,6 +2394,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const wordCount = form.content.replace(/<[^>]*>/g, " ").trim().split(/\s+/).filter(Boolean).length;
   const readTime = Math.max(1, Math.ceil(wordCount / 200));
   const isQuizArticle = form.articleType === "quiz";
+  const isInterviewArticle = form.articleType === "interview";
   const now = Date.now();
   const isFuturePublication = form.publishedAt > now;
   const activeLabelsCount = [
@@ -2115,13 +2467,21 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const handleSave = async (statusOverride?: string) => {
     if (!form.title.trim()) { toast.error("Tytuł jest wymagany"); return; }
     if (!form.excerpt.trim()) { toast.error("Lead jest wymagany"); return; }
-    if (!isQuizArticle && (!form.content.trim() || form.content === "<p></p>")) { toast.error("Treść jest wymagana"); return; }
+    if (!isQuizArticle && !isInterviewArticle && (!form.content.trim() || form.content === "<p></p>")) { toast.error("Treść jest wymagana"); return; }
     if (!form.author.trim()) { toast.error("Autor jest wymagany"); return; }
     if (isQuizArticle) {
       if (!form.quiz?.title.trim()) { toast.error("Tytuł quizu jest wymagany"); return; }
       if (!form.quiz?.questions.length) { toast.error("Quiz musi mieć przynajmniej jedno pytanie"); return; }
       if (form.quiz.questions.some((question) => !question.question.trim() || question.answers.length < 2)) {
         toast.error("Każde pytanie quizu musi mieć treść i minimum 2 odpowiedzi");
+        return;
+      }
+    }
+    if (isInterviewArticle) {
+      if (!form.interview?.participants.length) { toast.error("Wywiad musi mieć przynajmniej jednego rozmówcę"); return; }
+      if (!form.interview?.blocks.length) { toast.error("Wywiad musi mieć przynajmniej jeden blok rozmowy"); return; }
+      if (form.interview.blocks.some((block) => !block.content.trim())) {
+        toast.error("Każdy blok wywiadu musi mieć treść");
         return;
       }
     }
@@ -2161,6 +2521,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
         articleElements: form.articleElements?.length ? form.articleElements : undefined,
         poll: form.poll && (form.poll.enabled || form.poll.title.trim()) ? form.poll : undefined,
         quiz: isQuizArticle && form.quiz && (form.quiz.enabled || form.quiz.title.trim()) ? form.quiz : undefined,
+        interview: isInterviewArticle && form.interview && (form.interview.enabled || form.interview.blocks.length > 0) ? form.interview : undefined,
       };
       let targetArticleId = article?._id;
 
@@ -2471,8 +2832,8 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                     className={`px-3 py-1.5 font-medium transition-colors ${editorMode === "html" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted"}`}
                   >HTML</button>
                 </div>
-                {isQuizArticle ? (
-                  <span className="text-xs text-muted-foreground">Tryb quizowy aktywny</span>
+                {isQuizArticle || isInterviewArticle ? (
+                  <span className="text-xs text-muted-foreground">{isQuizArticle ? "Tryb quizowy aktywny" : "Tryb wywiadu aktywny"}</span>
                 ) : (
                   <>
                     <span className="text-xs text-muted-foreground">{wordCount} słów · {readTime} min</span>
@@ -2529,6 +2890,13 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                     articleTitle={form.title}
                     articleLead={form.excerpt}
                     onChange={(next) => set("quiz", next)}
+                  />
+                </div>
+              ) : isInterviewArticle ? (
+                <div className="mt-4">
+                  <InterviewEditor
+                    interview={form.interview ?? createDefaultInterview()}
+                    onChange={(next) => set("interview", next)}
                   />
                 </div>
               ) : (
