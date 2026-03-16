@@ -550,6 +550,31 @@ export const articleAnnouncementValidator = v.object({
   ),
 });
 
+export const articleSponsoredValidator = v.object({
+  enabled: v.boolean(),
+  sponsorLabel: v.optional(v.string()),
+  partnerName: v.optional(v.string()),
+  partnerLogo: v.optional(v.string()),
+  partnerUrl: v.optional(v.string()),
+  partnerDescription: v.optional(v.string()),
+  partnerCtaLabel: v.optional(v.string()),
+  partnerCtaUrl: v.optional(v.string()),
+  sponsorBoxTitle: v.optional(v.string()),
+  sponsorDisclaimer: v.optional(v.string()),
+  contactOffer: v.optional(v.string()),
+  sectionPlacement: v.union(
+    v.literal("start"),
+    v.literal("end"),
+  ),
+  styleVariant: v.union(
+    v.literal("classic"),
+    v.literal("premium"),
+    v.literal("lifestyle"),
+    v.literal("business"),
+    v.literal("magazine"),
+  ),
+});
+
 const schema = defineSchema(
   {
     ...authTables,
@@ -675,6 +700,7 @@ const schema = defineSchema(
       opinion: v.optional(articleOpinionValidator),
       dialog: v.optional(articleDialogValidator),
       announcement: v.optional(articleAnnouncementValidator),
+      sponsored: v.optional(articleSponsoredValidator),
     })
       .index("by_category", ["category"])
       .index("by_featured", ["featured"])

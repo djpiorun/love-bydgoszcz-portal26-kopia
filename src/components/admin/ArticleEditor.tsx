@@ -624,6 +624,7 @@ type ArticleType = {
   opinion?: ArticleOpinionDraft;
   dialog?: ArticleDialogDraft;
   announcement?: ArticleAnnouncementDraft;
+  sponsored?: ArticleSponsoredDraft;
 };
 
 type PublicationUpdateDraft = {
@@ -937,6 +938,22 @@ type ArticleAnnouncementDraft = {
   ctaUrl?: string;
   mustKnow?: string;
   styleVariant: "neutral" | "alert" | "official" | "info" | "local";
+};
+
+type ArticleSponsoredDraft = {
+  enabled: boolean;
+  sponsorLabel?: string;
+  partnerName?: string;
+  partnerLogo?: string;
+  partnerUrl?: string;
+  partnerDescription?: string;
+  partnerCtaLabel?: string;
+  partnerCtaUrl?: string;
+  sponsorBoxTitle?: string;
+  sponsorDisclaimer?: string;
+  contactOffer?: string;
+  sectionPlacement: "start" | "end";
+  styleVariant: "classic" | "premium" | "lifestyle" | "business" | "magazine";
 };
 
 function createDefaultPollOption(label = ""): PollOptionDraft {
@@ -1348,6 +1365,24 @@ function createDefaultAnnouncement(): ArticleAnnouncementDraft {
     ctaUrl: "",
     mustKnow: "",
     styleVariant: "neutral",
+  };
+}
+
+function createDefaultSponsored(): ArticleSponsoredDraft {
+  return {
+    enabled: false,
+    sponsorLabel: "Sponsorowany",
+    partnerName: "",
+    partnerLogo: "",
+    partnerUrl: "",
+    partnerDescription: "",
+    partnerCtaLabel: "",
+    partnerCtaUrl: "",
+    sponsorBoxTitle: "Partner materialu",
+    sponsorDisclaimer: "",
+    contactOffer: "",
+    sectionPlacement: "start",
+    styleVariant: "classic",
   };
 }
 
@@ -3283,6 +3318,77 @@ function AnnouncementEditor({
   );
 }
 
+function SponsoredEditor({
+  sponsored,
+  onChange,
+}: {
+  sponsored: ArticleSponsoredDraft;
+  onChange: (next: ArticleSponsoredDraft) => void;
+}) {
+  const updateSponsored = (patch: Partial<ArticleSponsoredDraft>) => onChange({ ...sponsored, ...patch });
+
+  return (
+    <div className="rounded-[28px] border border-border bg-[linear-gradient(180deg,rgba(255,255,255,1),rgba(248,250,252,0.98))] p-4 shadow-sm">
+      <div className="border-b border-border pb-4">
+        <div className="inline-flex rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-primary">
+          TRYB SPONSOROWANY
+        </div>
+        <h3 className="mt-2 text-xl font-black text-foreground">Material partnerski</h3>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Konfiguracja brandingu partnera, disclaimera, CTA i boxu sponsora dla branded content.
+        </p>
+      </div>
+
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        <div className="rounded-2xl border border-border bg-background p-4">
+          <Label className="mb-1.5 block text-xs">Etykieta sponsorowana</Label>
+          <Input value={sponsored.sponsorLabel ?? ""} onChange={(e) => updateSponsored({ sponsorLabel: e.target.value })} className="h-9 text-sm" />
+          <Label className="mb-1.5 mt-4 block text-xs">Nazwa partnera</Label>
+          <Input value={sponsored.partnerName ?? ""} onChange={(e) => updateSponsored({ partnerName: e.target.value })} className="h-9 text-sm" />
+          <Label className="mb-1.5 mt-4 block text-xs">Logo partnera</Label>
+          <Input value={sponsored.partnerLogo ?? ""} onChange={(e) => updateSponsored({ partnerLogo: e.target.value })} className="h-9 text-sm" />
+          <Label className="mb-1.5 mt-4 block text-xs">Link partnera</Label>
+          <Input value={sponsored.partnerUrl ?? ""} onChange={(e) => updateSponsored({ partnerUrl: e.target.value })} className="h-9 text-sm" />
+          <Label className="mb-1.5 mt-4 block text-xs">Opis partnera</Label>
+          <Textarea value={sponsored.partnerDescription ?? ""} onChange={(e) => updateSponsored({ partnerDescription: e.target.value })} className="min-h-[110px] resize-none text-sm" />
+        </div>
+
+        <div className="rounded-2xl border border-border bg-background p-4">
+          <Label className="mb-1.5 block text-xs">CTA partnera</Label>
+          <Input value={sponsored.partnerCtaLabel ?? ""} onChange={(e) => updateSponsored({ partnerCtaLabel: e.target.value })} className="h-9 text-sm" placeholder="Etykieta przycisku" />
+          <Label className="mb-1.5 mt-4 block text-xs">Link CTA</Label>
+          <Input value={sponsored.partnerCtaUrl ?? ""} onChange={(e) => updateSponsored({ partnerCtaUrl: e.target.value })} className="h-9 text-sm" />
+          <Label className="mb-1.5 mt-4 block text-xs">Tytul boxu sponsora</Label>
+          <Input value={sponsored.sponsorBoxTitle ?? ""} onChange={(e) => updateSponsored({ sponsorBoxTitle: e.target.value })} className="h-9 text-sm" />
+          <Label className="mb-1.5 mt-4 block text-xs">Disclaimer / wspolpraca</Label>
+          <Textarea value={sponsored.sponsorDisclaimer ?? ""} onChange={(e) => updateSponsored({ sponsorDisclaimer: e.target.value })} className="min-h-[90px] resize-none text-sm" />
+          <Label className="mb-1.5 mt-4 block text-xs">Sekcja kontakt / oferta</Label>
+          <Textarea value={sponsored.contactOffer ?? ""} onChange={(e) => updateSponsored({ contactOffer: e.target.value })} className="min-h-[90px] resize-none text-sm" />
+          <div className="mt-4 grid gap-3 md:grid-cols-2">
+            <div>
+              <Label className="mb-1.5 block text-xs">Umiejscowienie sekcji sponsora</Label>
+              <select value={sponsored.sectionPlacement} onChange={(e) => updateSponsored({ sectionPlacement: e.target.value as ArticleSponsoredDraft["sectionPlacement"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+                <option value="start">Na poczatku</option>
+                <option value="end">Na koncu</option>
+              </select>
+            </div>
+            <div>
+              <Label className="mb-1.5 block text-xs">Styl materialu</Label>
+              <select value={sponsored.styleVariant} onChange={(e) => updateSponsored({ styleVariant: e.target.value as ArticleSponsoredDraft["styleVariant"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+                <option value="classic">Partnerski klasyczny</option>
+                <option value="premium">Premium branded</option>
+                <option value="lifestyle">Lifestyle sponsorowany</option>
+                <option value="business">Biznes sponsorowany</option>
+                <option value="magazine">Magazynowy branded</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function ArticleEditor({ article, onSave, onCancel }: ArticleEditorProps) {
   const createArticle = useMutation(api.articles.create);
   const updateArticle = useMutation(api.articles.update);
@@ -3353,6 +3459,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     opinion: article?.opinion ?? createDefaultOpinion(),
     dialog: article?.dialog ?? createDefaultDialog(),
     announcement: article?.announcement ?? createDefaultAnnouncement(),
+    sponsored: article?.sponsored ?? createDefaultSponsored(),
   });
 
   const [tagInput, setTagInput] = useState("");
@@ -3559,6 +3666,21 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   }, [form.articleType]);
 
   useEffect(() => {
+    if (form.articleType === "sponsored") {
+      setForm((current) => {
+        if (current.sponsored?.enabled) return current;
+        return {
+          ...current,
+          sponsored: {
+            ...(current.sponsored ?? createDefaultSponsored()),
+            enabled: true,
+          },
+        };
+      });
+    }
+  }, [form.articleType]);
+
+  useEffect(() => {
     if (form.publishedAt > Date.now()) {
       if (form.status !== "published" && form.status !== "scheduled") {
         set("status", "scheduled");
@@ -3608,6 +3730,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const isOpinionArticle = form.articleType === "opinion";
   const isDialogArticle = form.articleType === "dialog";
   const isAnnouncementArticle = form.articleType === "press_release";
+  const isSponsoredArticle = form.articleType === "sponsored";
   const now = Date.now();
   const isFuturePublication = form.publishedAt > now;
   const activeLabelsCount = [
@@ -3680,7 +3803,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const handleSave = async (statusOverride?: string) => {
     if (!form.title.trim()) { toast.error("Tytuł jest wymagany"); return; }
     if (!form.excerpt.trim()) { toast.error("Lead jest wymagany"); return; }
-    if (!isQuizArticle && !isInterviewArticle && !isAnalysisArticle && !isReportArticle && !isOpinionArticle && !isDialogArticle && !isAnnouncementArticle && (!form.content.trim() || form.content === "<p></p>")) { toast.error("Treść jest wymagana"); return; }
+    if (!isQuizArticle && !isInterviewArticle && !isAnalysisArticle && !isReportArticle && !isOpinionArticle && !isDialogArticle && !isAnnouncementArticle && !isSponsoredArticle && (!form.content.trim() || form.content === "<p></p>")) { toast.error("Treść jest wymagana"); return; }
     if (!form.author.trim()) { toast.error("Autor jest wymagany"); return; }
     if (isQuizArticle) {
       if (!form.quiz?.title.trim()) { toast.error("Tytuł quizu jest wymagany"); return; }
@@ -3730,6 +3853,9 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     }
     if (isAnnouncementArticle) {
       if (!form.announcement?.institution?.trim()) { toast.error("Komunikat musi miec instytucje lub zrodlo"); return; }
+    }
+    if (isSponsoredArticle) {
+      if (!form.sponsored?.partnerName?.trim()) { toast.error("Material sponsorowany musi miec nazwe partnera"); return; }
     }
     setSaving(true);
     try {
@@ -3793,6 +3919,10 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
           form.announcement.enabled
           || !!form.announcement.institution?.trim()
         ) ? form.announcement : undefined,
+        sponsored: isSponsoredArticle && form.sponsored && (
+          form.sponsored.enabled
+          || !!form.sponsored.partnerName?.trim()
+        ) ? form.sponsored : undefined,
       };
       let targetArticleId = article?._id;
 
@@ -4103,9 +4233,9 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                     className={`px-3 py-1.5 font-medium transition-colors ${editorMode === "html" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted"}`}
                   >HTML</button>
                 </div>
-                {isQuizArticle || isInterviewArticle || isAnalysisArticle || isReportArticle || isOpinionArticle || isDialogArticle || isAnnouncementArticle ? (
+                {isQuizArticle || isInterviewArticle || isAnalysisArticle || isReportArticle || isOpinionArticle || isDialogArticle || isAnnouncementArticle || isSponsoredArticle ? (
                   <span className="text-xs text-muted-foreground">
-                    {isQuizArticle ? "Tryb quizowy aktywny" : isInterviewArticle ? "Tryb wywiadu aktywny" : isAnalysisArticle ? "Tryb analizy aktywny" : isReportArticle ? "Tryb reportazu aktywny" : isOpinionArticle ? "Tryb opinii aktywny" : isDialogArticle ? "Tryb dialogu aktywny" : "Tryb komunikatu aktywny"}
+                    {isQuizArticle ? "Tryb quizowy aktywny" : isInterviewArticle ? "Tryb wywiadu aktywny" : isAnalysisArticle ? "Tryb analizy aktywny" : isReportArticle ? "Tryb reportazu aktywny" : isOpinionArticle ? "Tryb opinii aktywny" : isDialogArticle ? "Tryb dialogu aktywny" : isAnnouncementArticle ? "Tryb komunikatu aktywny" : "Tryb sponsorowany aktywny"}
                   </span>
                 ) : (
                   <>
@@ -4205,6 +4335,13 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                   <AnnouncementEditor
                     announcement={form.announcement ?? createDefaultAnnouncement()}
                     onChange={(next) => set("announcement", next)}
+                  />
+                </div>
+              ) : isSponsoredArticle ? (
+                <div className="mt-4">
+                  <SponsoredEditor
+                    sponsored={form.sponsored ?? createDefaultSponsored()}
+                    onChange={(next) => set("sponsored", next)}
                   />
                 </div>
               ) : (
