@@ -266,31 +266,35 @@ function PartnerSponsorCard({ article }: { article: any }) {
   const hasLogo = !!article.partnerLogoUrl;
   const hasUrl = !!article.partnerUrl;
 
-  const content = (
-    <div className="rounded-[22px] border border-slate-200 bg-white/92 p-4 shadow-sm">
-      <p className="text-[10px] font-black uppercase tracking-[0.18em] text-muted-foreground">{label}</p>
-      <div className="mt-3 flex items-center gap-3">
-        {hasLogo ? (
-          <img src={article.partnerLogoUrl} alt={article.partnerName || "Partner"} className="max-h-12 max-w-[160px] object-contain" />
-        ) : (
-          <p className="text-sm font-bold leading-snug text-foreground">{article.partnerName}</p>
-        )}
-      </div>
-      {hasUrl && (
-        <div className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-primary">
-          Odwiedź partnera
-          <ExternalLink className="h-3 w-3" />
-        </div>
+  const linkedVisual = (
+    <div className="mt-3 flex items-center gap-3">
+      {hasLogo ? (
+        <img src={article.partnerLogoUrl} alt={article.partnerName || "Partner"} className="max-h-12 max-w-[168px] object-contain" />
+      ) : (
+        <span className="text-[15px] font-black leading-snug tracking-[-0.02em] text-slate-900 transition-colors hover:text-primary">
+          {article.partnerName}
+        </span>
       )}
     </div>
   );
 
-  if (!hasUrl) return content;
-  return (
-    <a href={article.partnerUrl} target="_blank" rel="noreferrer" className="block transition-transform hover:-translate-y-0.5">
-      {content}
-    </a>
+  const content = (
+    <div className="rounded-[24px] border border-slate-200/90 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(248,250,252,0.95))] px-4 py-4 shadow-[0_18px_40px_rgba(15,23,42,0.06)]">
+      <p className="text-[10px] font-black uppercase tracking-[0.24em] text-slate-500">{label}</p>
+      {hasUrl ? (
+        <a href={article.partnerUrl} target="_blank" rel="noreferrer" className="inline-flex">
+          {linkedVisual}
+        </a>
+      ) : (
+        linkedVisual
+      )}
+      {hasLogo && article.partnerName && (
+        <p className="mt-3 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">{article.partnerName}</p>
+      )}
+    </div>
   );
+
+  return content;
 }
 
 /** MUSISZ WIEDZIEĆ — informacyjny baner */
@@ -1156,7 +1160,7 @@ export default function ArticlePage() {
                 </div>
                 {showPartnerCard ? (
                   <div className="space-y-4">
-                    <div className="lg:ml-auto lg:w-[280px]">
+                    <div className="lg:ml-auto lg:w-[292px] lg:pt-1">
                       <PartnerSponsorCard article={article} />
                     </div>
                     <div className="rounded-[2rem] overflow-hidden shadow-2xl min-h-[280px] sm:min-h-[360px]">
@@ -1178,7 +1182,7 @@ export default function ArticlePage() {
                   {article.title}
                 </h1>
                 {showPartnerCard && (
-                  <div className="xl:justify-self-end xl:w-[280px]">
+                  <div className="xl:justify-self-end xl:w-[292px] xl:pt-1">
                     <PartnerSponsorCard article={article} />
                   </div>
                 )}

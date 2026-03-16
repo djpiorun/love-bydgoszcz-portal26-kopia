@@ -2851,49 +2851,47 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                               onChange={e => set("publishedAt", new Date(e.target.value).getTime())}
                               className="h-9 text-sm w-full rounded-md border border-input bg-background px-3 py-1 shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                             />
-                            <p className="mt-1 text-[11px] text-muted-foreground">
-                              Teraz: {new Date(now).toLocaleString("pl-PL", { dateStyle: "short", timeStyle: "short" })}
-                            </p>
                             {isFuturePublication && (
                               <div className="mt-2 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-2 text-[11px] font-semibold text-blue-700">
                                 Zaplanowana publikacja
                               </div>
                             )}
-                            {form.updatedAt && (
-                              <p className="mt-2 text-[11px] text-muted-foreground">
-                                Aktualizowano: {new Date(form.updatedAt).toLocaleString("pl-PL", { dateStyle: "short", timeStyle: "short" })}
-                              </p>
-                            )}
+                            <div className="mt-3">
+                              <Label className="text-xs mb-1.5 block">Data aktualizacji artykułu</Label>
+                              {!article?._id && (
+                                <div className="rounded-xl border border-dashed border-border bg-muted/10 px-3 py-3 text-[11px] text-muted-foreground">
+                                  Pole pojawia się po zapisaniu artykułu i służy do dodania drugiej daty aktualizacji.
+                                </div>
+                              )}
+                              {article?._id && !showUpdateDateField && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    set("updatedAt", Date.now());
+                                    setShowUpdateDateField(true);
+                                  }}
+                                  className="text-[11px] text-muted-foreground transition-colors hover:text-foreground"
+                                >
+                                  Aktualizacja daty publikacji
+                                </button>
+                              )}
+                              {article?._id && showUpdateDateField && (
+                                <div className="rounded-xl border border-border bg-muted/20 p-3">
+                                  <input
+                                    type="datetime-local"
+                                    value={new Date(form.updatedAt ?? Date.now()).toISOString().slice(0, 16)}
+                                    onChange={e => set("updatedAt", new Date(e.target.value).getTime())}
+                                    className="h-9 text-sm w-full rounded-md border border-input bg-background px-3 py-1 shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                  />
+                                </div>
+                              )}
+                            </div>
                           </div>
                           <div>
-                            <Label className="text-xs mb-1.5 block">Data aktualizacji artykułu</Label>
-                            {!article?._id && (
-                              <div className="rounded-xl border border-dashed border-border bg-muted/10 px-3 py-3 text-[11px] text-muted-foreground">
-                                Pole pojawia się po zapisaniu artykułu i służy do dodania drugiej daty aktualizacji.
-                              </div>
-                            )}
-                            {article?._id && !showUpdateDateField && (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  set("updatedAt", Date.now());
-                                  setShowUpdateDateField(true);
-                                }}
-                                className="text-[11px] text-muted-foreground transition-colors hover:text-foreground"
-                              >
-                                Aktualizacja daty publikacji
-                              </button>
-                            )}
-                            {article?._id && showUpdateDateField && (
-                              <div className="rounded-xl border border-border bg-muted/20 p-3">
-                                <input
-                                  type="datetime-local"
-                                  value={new Date(form.updatedAt ?? Date.now()).toISOString().slice(0, 16)}
-                                  onChange={e => set("updatedAt", new Date(e.target.value).getTime())}
-                                  className="h-9 text-sm w-full rounded-md border border-input bg-background px-3 py-1 shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                                />
-                              </div>
-                            )}
+                            <Label className="text-xs mb-1.5 block">Status publikacji</Label>
+                            <div className="rounded-xl border border-border bg-muted/10 px-3 py-3 text-xs text-muted-foreground">
+                              {isFuturePublication ? "Artykuł zostanie opublikowany zgodnie z ustawionym terminem." : "Publikacja korzysta z ustawionej daty i godziny artykułu."}
+                            </div>
                           </div>
                         </div>
                       </CollapsibleSection>
