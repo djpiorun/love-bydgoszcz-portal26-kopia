@@ -35,6 +35,94 @@ export const categoryValidator = v.union(
   v.literal(CATEGORIES.MEDYCZNA),
 );
 
+export const pollOptionValidator = v.object({
+  id: v.string(),
+  label: v.string(),
+  description: v.optional(v.string()),
+  icon: v.optional(v.string()),
+  imageUrl: v.optional(v.string()),
+  color: v.optional(v.string()),
+});
+
+export const articlePollValidator = v.object({
+  enabled: v.boolean(),
+  pollId: v.string(),
+  title: v.string(),
+  lead: v.optional(v.string()),
+  type: v.union(
+    v.literal("single"),
+    v.literal("multiple"),
+    v.literal("scale"),
+    v.literal("duel"),
+  ),
+  status: v.union(
+    v.literal("active"),
+    v.literal("hidden"),
+    v.literal("closed"),
+  ),
+  options: v.array(pollOptionValidator),
+  scaleMin: v.optional(v.number()),
+  scaleMax: v.optional(v.number()),
+  scaleLabels: v.optional(v.object({
+    min: v.optional(v.string()),
+    max: v.optional(v.string()),
+  })),
+  allowMultiple: v.optional(v.boolean()),
+  maxSelections: v.optional(v.number()),
+  voteLimitMode: v.union(
+    v.literal("single_device"),
+    v.literal("single_user"),
+    v.literal("revote_after_time"),
+    v.literal("none"),
+  ),
+  revoteAfterHours: v.optional(v.number()),
+  allowAnonymous: v.boolean(),
+  requireLogin: v.boolean(),
+  showResultsAfterVote: v.boolean(),
+  hideResultsUntilEnd: v.boolean(),
+  showPercentages: v.boolean(),
+  showVoteCount: v.boolean(),
+  showProgressBars: v.boolean(),
+  showWinner: v.boolean(),
+  showAverageRating: v.boolean(),
+  startDate: v.optional(v.number()),
+  endDate: v.optional(v.number()),
+  autoCloseAfterEnd: v.boolean(),
+  endMessage: v.optional(v.string()),
+  styleVariant: v.union(
+    v.literal("portal"),
+    v.literal("minimal"),
+    v.literal("featured"),
+    v.literal("editorial"),
+  ),
+  width: v.union(
+    v.literal("full"),
+    v.literal("container"),
+    v.literal("narrow"),
+  ),
+  borderRadius: v.optional(v.number()),
+  shadow: v.boolean(),
+  backgroundColor: v.optional(v.string()),
+  accentColor: v.optional(v.string()),
+  buttonColor: v.optional(v.string()),
+  resultStyle: v.union(
+    v.literal("bars"),
+    v.literal("compact"),
+    v.literal("cards"),
+  ),
+  answerCardStyle: v.union(
+    v.literal("soft"),
+    v.literal("outline"),
+    v.literal("solid"),
+  ),
+  voteButtonLabel: v.optional(v.string()),
+  afterVoteLabel: v.optional(v.string()),
+  resultsLabel: v.optional(v.string()),
+  closedLabel: v.optional(v.string()),
+  repeatVoteError: v.optional(v.string()),
+  showBelowArticleWhenNoShortcode: v.boolean(),
+});
+
 const schema = defineSchema(
   {
     ...authTables,
@@ -151,6 +239,7 @@ const schema = defineSchema(
         v.literal("none"),
         v.literal("classic"),
       )),
+      poll: v.optional(articlePollValidator),
     })
       .index("by_category", ["category"])
       .index("by_featured", ["featured"])
@@ -168,6 +257,19 @@ const schema = defineSchema(
       author: v.string(),
       publishedAt: v.number(),
     }).index("by_article", ["articleId"]),
+
+    article_poll_votes: defineTable({
+      articleId: v.id("articles"),
+      pollId: v.string(),
+      userId: v.optional(v.id("users")),
+      voterKey: v.string(),
+      selections: v.optional(v.array(v.string())),
+      rating: v.optional(v.number()),
+      createdAt: v.number(),
+    })
+      .index("by_article_poll", ["articleId", "pollId"])
+      .index("by_poll_voter", ["pollId", "voterKey"])
+      .index("by_poll_user", ["pollId", "userId"]),
 
     events: defineTable({
       title: v.string(),

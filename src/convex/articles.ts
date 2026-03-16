@@ -1,6 +1,6 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
-import { categoryValidator } from "./schema";
+import { articlePollValidator, categoryValidator } from "./schema";
 import { paginationOptsValidator } from "convex/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
 
@@ -243,6 +243,7 @@ export const create = mutation({
       v.literal("classic"),
       v.literal("none"),
     )),
+    poll: v.optional(articlePollValidator),
     corrector: v.optional(v.string()),
     publisher: v.optional(v.string()),
     updatedAt: v.optional(v.number()),
@@ -377,6 +378,7 @@ export const update = mutation({
       v.literal("classic"),
       v.literal("none"),
     )),
+    poll: v.optional(articlePollValidator),
     updatedAt: v.optional(v.number()),
     articleElements: v.optional(v.array(v.object({
       id: v.string(),
@@ -476,6 +478,159 @@ export const updateArticleUpdate = mutation({
     if (!user || (user.role !== "admin" && user.role !== "member")) throw new Error("Unauthorized");
     const { id, ...updates } = args;
     await ctx.db.patch(id, updates);
+  },
+});
+
+function getPollState(article: any) {
+  const poll = article?.poll;
+  if (!poll || !poll.enabled || poll.status === "hidden") return { poll, isAvailable: false, isClosed: true };
+
+  const now = Date.now();
+  const isBeforeStart = poll.startDate && poll.startDate > now;
+  const isAfterEnd = poll.endDate && poll.endDate < now;
+  const isClosed = poll.status === "closed" || (poll.autoCloseAfterEnd && !!poll.endDate && isAfterEnd);
+
+  return {
+    poll,
+    isAvailable: !isBeforeStart && !isClosed,
+    isClosed,
+  };
+}
+
+export const getPollResults = query({
+  args: {
+    articleId: v.id("articles"),
+  },
+  handler: async (ctx, args) => {
+    const article = await ctx.db.get(args.articleId);
+    if (!article?.poll?.enabled) return null;
+
+    const votes = await ctx.db
+      .query("article_poll_votes")
+      .withIndex("by_article_poll", (q) => q.eq("articleId", args.articleId).eq("pollId", article.poll!.pollId))
+      .collect();
+
+    const optionVotes = new Map<string, number>();
+    let ratingSum = 0;
+    let ratingCount = 0;
+
+    for (const vote of votes) {
+      for (const selection of vote.selections ?? []) {
+        optionVotes.set(selection, (optionVotes.get(selection) ?? 0) + 1);
+      }
+      if (typeof vote.rating === "number") {
+        ratingSum += vote.rating;
+        ratingCount += 1;
+      }
+    }
+
+    const totalVotes = votes.length;
+    const optionResults = article.poll.options.map((option: any) => {
+      const votesCount = optionVotes.get(option.id) ?? 0;
+      const percentage = totalVotes > 0 ? Math.round((votesCount / totalVotes) * 100) : 0;
+      return {
+        ...option,
+        votes: votesCount,
+        percentage,
+      };
+    });
+
+    const winner = optionResults.reduce<{ id?: string; votes: number }>((current, option) => {
+      if (option.votes > current.votes) {
+        return { id: option.id, votes: option.votes };
+      }
+      return current;
+    }, { votes: -1 });
+
+    return {
+      totalVotes,
+      optionResults,
+      averageRating: ratingCount > 0 ? Number((ratingSum / ratingCount).toFixed(1)) : null,
+      winnerId: winner.id,
+      isClosed: getPollState(article).isClosed,
+      poll: article.poll,
+    };
+  },
+});
+
+export const submitPollVote = mutation({
+  args: {
+    articleId: v.id("articles"),
+    voterKey: v.string(),
+    selections: v.optional(v.array(v.string())),
+    rating: v.optional(v.number()),
+  },
+  handler: async (ctx, args) => {
+    const article = await ctx.db.get(args.articleId);
+    if (!article?.poll?.enabled) throw new Error("Ankieta nie jest dostępna");
+
+    const { poll, isAvailable, isClosed } = getPollState(article);
+    if (!poll) throw new Error("Brak ankiety");
+    if (isClosed) throw new Error(poll.closedLabel || poll.endMessage || "Ankieta została zakończona");
+    if (!isAvailable) throw new Error("Ankieta nie jest jeszcze aktywna");
+
+    const userId = await getAuthUserId(ctx);
+    if (poll.requireLogin && !userId) throw new Error("Głosowanie wymaga zalogowania");
+    if (!poll.allowAnonymous && !userId) throw new Error("Głosowanie anonimowe jest wyłączone");
+
+    const selectionIds = args.selections ?? [];
+    const validOptionIds = new Set(poll.options.map((option: any) => option.id));
+
+    if (poll.type === "scale") {
+      if (typeof args.rating !== "number") throw new Error("Wybierz ocenę");
+      const min = poll.scaleMin ?? 1;
+      const max = poll.scaleMax ?? 5;
+      if (args.rating < min || args.rating > max) throw new Error("Ocena jest poza zakresem");
+    } else {
+      if (selectionIds.length === 0) throw new Error("Wybierz odpowiedź");
+      if (selectionIds.some((selectionId) => !validOptionIds.has(selectionId))) throw new Error("Wybrano nieprawidłową odpowiedź");
+      if ((poll.type === "single" || poll.type === "duel") && selectionIds.length !== 1) throw new Error("Możesz wybrać tylko jedną odpowiedź");
+      if (poll.type === "multiple") {
+        const maxSelections = poll.maxSelections ?? 2;
+        if (selectionIds.length > maxSelections) throw new Error(`Możesz wybrać maksymalnie ${maxSelections} odpowiedzi`);
+      }
+    }
+
+    let existingVote = null as any;
+    if (poll.voteLimitMode === "single_user" && userId) {
+      existingVote = await ctx.db
+        .query("article_poll_votes")
+        .withIndex("by_poll_user", (q) => q.eq("pollId", poll.pollId).eq("userId", userId))
+        .first();
+    } else if (poll.voteLimitMode !== "none") {
+      existingVote = await ctx.db
+        .query("article_poll_votes")
+        .withIndex("by_poll_voter", (q) => q.eq("pollId", poll.pollId).eq("voterKey", args.voterKey))
+        .first();
+    }
+
+    if (existingVote) {
+      if (poll.voteLimitMode === "revote_after_time") {
+        const retryAfter = (poll.revoteAfterHours ?? 24) * 60 * 60 * 1000;
+        if (existingVote.createdAt + retryAfter > Date.now()) {
+          throw new Error(poll.repeatVoteError || "Możesz zagłosować ponownie później");
+        }
+      } else if (poll.voteLimitMode !== "none") {
+        throw new Error(poll.repeatVoteError || "Ten głos został już oddany");
+      }
+
+      await ctx.db.patch(existingVote._id, {
+        selections: poll.type === "scale" ? undefined : selectionIds,
+        rating: poll.type === "scale" ? args.rating : undefined,
+        createdAt: Date.now(),
+      });
+      return existingVote._id;
+    }
+
+    return await ctx.db.insert("article_poll_votes", {
+      articleId: args.articleId,
+      pollId: poll.pollId,
+      userId: userId ?? undefined,
+      voterKey: args.voterKey,
+      selections: poll.type === "scale" ? undefined : selectionIds,
+      rating: poll.type === "scale" ? args.rating : undefined,
+      createdAt: Date.now(),
+    });
   },
 });
 

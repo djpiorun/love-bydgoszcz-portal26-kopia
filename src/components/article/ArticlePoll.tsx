@@ -1,0 +1,316 @@
+import { useEffect, useMemo, useState } from "react";
+import { useMutation, useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api";
+import { Id } from "@/convex/_generated/dataModel";
+import { BadgeCheck, BarChart3, CheckCircle2, Loader2 } from "lucide-react";
+
+type PollOption = {
+  id: string;
+  label: string;
+  description?: string;
+  icon?: string;
+  imageUrl?: string;
+  color?: string;
+};
+
+type ArticlePollConfig = {
+  enabled: boolean;
+  pollId: string;
+  title: string;
+  lead?: string;
+  type: "single" | "multiple" | "scale" | "duel";
+  status: "active" | "hidden" | "closed";
+  options: PollOption[];
+  scaleMin?: number;
+  scaleMax?: number;
+  scaleLabels?: { min?: string; max?: string };
+  allowMultiple?: boolean;
+  maxSelections?: number;
+  voteLimitMode: "single_device" | "single_user" | "revote_after_time" | "none";
+  revoteAfterHours?: number;
+  allowAnonymous: boolean;
+  requireLogin: boolean;
+  showResultsAfterVote: boolean;
+  hideResultsUntilEnd: boolean;
+  showPercentages: boolean;
+  showVoteCount: boolean;
+  showProgressBars: boolean;
+  showWinner: boolean;
+  showAverageRating: boolean;
+  startDate?: number;
+  endDate?: number;
+  autoCloseAfterEnd: boolean;
+  endMessage?: string;
+  styleVariant: "portal" | "minimal" | "featured" | "editorial";
+  width: "full" | "container" | "narrow";
+  borderRadius?: number;
+  shadow: boolean;
+  backgroundColor?: string;
+  accentColor?: string;
+  buttonColor?: string;
+  resultStyle: "bars" | "compact" | "cards";
+  answerCardStyle: "soft" | "outline" | "solid";
+  voteButtonLabel?: string;
+  afterVoteLabel?: string;
+  resultsLabel?: string;
+  closedLabel?: string;
+  repeatVoteError?: string;
+  showBelowArticleWhenNoShortcode: boolean;
+};
+
+function getClientVoteKey(pollId: string) {
+  return `article-poll:${pollId}`;
+}
+
+export default function ArticlePoll({
+  articleId,
+  poll,
+}: {
+  articleId: Id<"articles">;
+  poll: ArticlePollConfig;
+}) {
+  const results = useQuery(api.articles.getPollResults, { articleId });
+  const submitVote = useMutation(api.articles.submitPollVote);
+  const currentUser = useQuery(api.users.currentUser);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [rating, setRating] = useState<number | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [localVoted, setLocalVoted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const voteStorageKey = useMemo(() => getClientVoteKey(poll.pollId), [poll.pollId]);
+
+  useEffect(() => {
+    const raw = window.localStorage.getItem(voteStorageKey);
+    if (!raw) return;
+    try {
+      const parsed = JSON.parse(raw) as { votedAt: number };
+      if (poll.voteLimitMode === "revote_after_time") {
+        const expiresAt = parsed.votedAt + (poll.revoteAfterHours ?? 24) * 60 * 60 * 1000;
+        setLocalVoted(expiresAt > Date.now());
+        return;
+      }
+      if (poll.voteLimitMode !== "none") {
+        setLocalVoted(true);
+      }
+    } catch {
+      window.localStorage.removeItem(voteStorageKey);
+    }
+  }, [voteStorageKey, poll.voteLimitMode, poll.revoteAfterHours]);
+
+  const canVote = poll.status === "active" && !submitting;
+  const maxSelections = poll.maxSelections ?? 2;
+  const hasVoted = localVoted && poll.voteLimitMode !== "none";
+  const showResults = !!results && (poll.hideResultsUntilEnd ? results.isClosed || hasVoted : poll.showResultsAfterVote ? hasVoted || results.isClosed : true);
+  const widthClass = poll.width === "narrow" ? "max-w-2xl" : poll.width === "container" ? "max-w-4xl" : "max-w-none";
+
+  const variantClass = {
+    portal: "border-border bg-white",
+    minimal: "border-border bg-background",
+    featured: "border-primary/20 bg-primary/5",
+    editorial: "border-slate-200 bg-[linear-gradient(180deg,rgba(255,255,255,1),rgba(248,250,252,0.96))]",
+  }[poll.styleVariant];
+
+  const answerClass = {
+    soft: "border-transparent bg-muted/40 hover:bg-muted/60",
+    outline: "border-border bg-white hover:border-primary/30",
+    solid: "border-transparent bg-slate-100 hover:bg-slate-200",
+  }[poll.answerCardStyle];
+
+  const accent = poll.accentColor || "#d97706";
+  const buttonColor = poll.buttonColor || accent;
+  const radius = poll.borderRadius ?? 24;
+
+  const handleToggleSelection = (optionId: string) => {
+    setError(null);
+    if (poll.type === "single" || poll.type === "duel") {
+      setSelected([optionId]);
+      return;
+    }
+
+    setSelected((current) => {
+      if (current.includes(optionId)) {
+        return current.filter((item) => item !== optionId);
+      }
+      if (current.length >= maxSelections) {
+        return current;
+      }
+      return [...current, optionId];
+    });
+  };
+
+  const handleVote = async () => {
+    if (poll.type === "scale" && rating === null) {
+      setError("Wybierz ocenę");
+      return;
+    }
+    if (poll.type !== "scale" && selected.length === 0) {
+      setError("Wybierz odpowiedź");
+      return;
+    }
+
+    setSubmitting(true);
+    setError(null);
+    try {
+      await submitVote({
+        articleId,
+        voterKey: currentUser?._id ?? voteStorageKey,
+        selections: poll.type === "scale" ? undefined : selected,
+        rating: poll.type === "scale" ? rating ?? undefined : undefined,
+      });
+      window.localStorage.setItem(voteStorageKey, JSON.stringify({ votedAt: Date.now() }));
+      setLocalVoted(true);
+    } catch (err: any) {
+      setError(err?.message || "Nie udało się oddać głosu");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <section
+      className={`my-8 ${widthClass}`}
+      style={{ maxWidth: poll.width === "full" ? undefined : undefined }}
+    >
+      <div
+        className={`border p-5 sm:p-6 ${variantClass} ${poll.shadow ? "shadow-xl shadow-slate-200/50" : ""}`}
+        style={{ borderRadius: `${radius}px`, backgroundColor: poll.backgroundColor || undefined }}
+      >
+        <div className="mb-4 flex items-center gap-2">
+          <span className="inline-flex rounded-full px-2.5 py-1 text-[11px] font-black uppercase tracking-[0.22em]" style={{ backgroundColor: `${accent}1A`, color: accent }}>
+            Ankieta
+          </span>
+          <span className="text-xs text-muted-foreground">{poll.status === "closed" ? (poll.closedLabel || "Zakończona") : "Aktywna"}</span>
+        </div>
+
+        <h3 className="text-2xl font-black text-foreground">{poll.title}</h3>
+        {poll.lead && <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{poll.lead}</p>}
+
+        {poll.type === "scale" ? (
+          <div className="mt-5">
+            <div className="flex flex-wrap gap-2">
+              {Array.from({ length: (poll.scaleMax ?? 5) - (poll.scaleMin ?? 1) + 1 }, (_, index) => (poll.scaleMin ?? 1) + index).map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => setRating(value)}
+                  className={`flex h-12 w-12 items-center justify-center rounded-2xl border text-sm font-black transition-all ${rating === value ? "border-transparent text-white" : "border-border bg-white text-foreground"}`}
+                  style={rating === value ? { backgroundColor: accent } : undefined}
+                >
+                  {value}
+                </button>
+              ))}
+            </div>
+            <div className="mt-2 flex justify-between text-[11px] text-muted-foreground">
+              <span>{poll.scaleLabels?.min}</span>
+              <span>{poll.scaleLabels?.max}</span>
+            </div>
+          </div>
+        ) : poll.type === "duel" ? (
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            {poll.options.slice(0, 2).map((option) => {
+              const isSelected = selected.includes(option.id);
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  onClick={() => handleToggleSelection(option.id)}
+                  className={`rounded-[20px] border p-5 text-left transition-all ${isSelected ? "border-transparent text-white shadow-lg" : `${answerClass}`}`}
+                  style={isSelected ? { backgroundColor: option.color || accent } : undefined}
+                >
+                  <div className="flex items-center gap-3">
+                    {option.imageUrl ? <img src={option.imageUrl} alt="" className="h-14 w-14 rounded-2xl object-cover" /> : null}
+                    <div>
+                      <p className="text-lg font-black">{option.icon ? `${option.icon} ` : ""}{option.label}</p>
+                      {option.description && <p className={`mt-1 text-sm ${isSelected ? "text-white/85" : "text-muted-foreground"}`}>{option.description}</p>}
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="mt-5 space-y-2.5">
+            {poll.options.map((option) => {
+              const isSelected = selected.includes(option.id);
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  onClick={() => handleToggleSelection(option.id)}
+                  className={`flex w-full items-center gap-3 rounded-[18px] border px-4 py-3 text-left transition-all ${isSelected ? "border-transparent text-white shadow-md" : answerClass}`}
+                  style={isSelected ? { backgroundColor: option.color || accent } : undefined}
+                >
+                  <span className={`flex h-5 w-5 items-center justify-center rounded-full border ${isSelected ? "border-white bg-white/20" : "border-border bg-white"}`}>
+                    {isSelected ? <CheckCircle2 className="h-3.5 w-3.5" /> : null}
+                  </span>
+                  <div className="flex-1">
+                    <p className="font-semibold">{option.icon ? `${option.icon} ` : ""}{option.label}</p>
+                    {option.description && <p className={`text-xs ${isSelected ? "text-white/80" : "text-muted-foreground"}`}>{option.description}</p>}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {error && <p className="mt-3 text-sm font-medium text-red-600">{error}</p>}
+
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={handleVote}
+            disabled={!canVote || hasVoted}
+            className="inline-flex items-center justify-center rounded-2xl px-5 py-3 text-sm font-black text-white disabled:cursor-not-allowed disabled:opacity-60"
+            style={{ backgroundColor: buttonColor }}
+          >
+            {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : (poll.voteButtonLabel || "Głosuj")}
+          </button>
+          {hasVoted && <span className="text-sm text-muted-foreground">{poll.afterVoteLabel || "Dziękujemy za oddanie głosu."}</span>}
+          {poll.type === "multiple" && (
+            <span className="text-xs text-muted-foreground">Maksymalnie: {maxSelections}</span>
+          )}
+        </div>
+
+        {showResults && results && (
+          <div className="mt-6 border-t border-border pt-5">
+            <div className="mb-3 flex items-center gap-2">
+              <BarChart3 className="h-4 w-4 text-primary" />
+              <p className="text-sm font-black text-foreground">{poll.resultsLabel || "Wyniki ankiety"}</p>
+              {poll.showVoteCount && <span className="text-xs text-muted-foreground">{results.totalVotes} głosów</span>}
+              {poll.type === "scale" && poll.showAverageRating && results.averageRating !== null && (
+                <span className="text-xs text-muted-foreground">Średnia: {results.averageRating}</span>
+              )}
+            </div>
+
+            {poll.type !== "scale" && (
+              <div className="space-y-2.5">
+                {results.optionResults.map((option) => (
+                  <div key={option.id} className={`rounded-2xl border p-3 ${poll.resultStyle === "cards" ? "bg-white" : "bg-muted/20"}`}>
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="text-sm font-semibold text-foreground">{option.icon ? `${option.icon} ` : ""}{option.label}</p>
+                      <div className="flex items-center gap-2">
+                        {poll.showPercentages && <span className="text-xs font-bold text-foreground">{option.percentage}%</span>}
+                        {poll.showVoteCount && <span className="text-xs text-muted-foreground">{option.votes}</span>}
+                        {poll.showWinner && results.winnerId === option.id && <BadgeCheck className="h-4 w-4 text-primary" />}
+                      </div>
+                    </div>
+                    {poll.showProgressBars && (
+                      <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted/40">
+                        <div className="h-full rounded-full" style={{ width: `${option.percentage}%`, backgroundColor: option.color || accent }} />
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {results.isClosed && poll.endMessage && (
+              <p className="mt-4 text-sm text-muted-foreground">{poll.endMessage}</p>
+            )}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

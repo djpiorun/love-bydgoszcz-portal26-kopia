@@ -8,6 +8,7 @@ import SEO from "@/components/SEO";
 import Comments from "@/components/Comments";
 import NotFound from "@/pages/NotFound";
 import AuthorFooterCard from "@/components/AuthorFooterCard";
+import ArticlePoll from "@/components/article/ArticlePoll";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Calendar, Clock, User, ArrowLeft, Share2, Heart, MessageSquare,
@@ -469,6 +470,46 @@ function CategoryLayoutWrapper({
   return <>{children}</>;
 }
 
+function ArticleContentWithEmbeds({ article }: { article: any }) {
+  const poll = article.poll;
+  const content = article.content ?? "";
+  const shortcodePattern = /\[ankieta(?:\s+id="([^"]+)")?\]/g;
+  const segments: Array<{ type: "html" | "poll"; value?: string }> = [];
+  let lastIndex = 0;
+  let match;
+
+  while ((match = shortcodePattern.exec(content)) !== null) {
+    if (match.index > lastIndex) {
+      segments.push({ type: "html", value: content.slice(lastIndex, match.index) });
+    }
+    segments.push({ type: "poll" });
+    lastIndex = shortcodePattern.lastIndex;
+  }
+
+  if (lastIndex < content.length) {
+    segments.push({ type: "html", value: content.slice(lastIndex) });
+  }
+
+  const shortcodeUsed = content.includes("[ankieta]");
+
+  return (
+    <div className="text-foreground leading-relaxed article-content">
+      {segments.map((segment, index) => {
+        if (segment.type === "poll" && poll?.enabled) {
+          return <ArticlePoll key={`poll-${index}`} articleId={article._id} poll={poll} />;
+        }
+
+        if (!segment.value) return null;
+        return <div key={`content-${index}`} dangerouslySetInnerHTML={{ __html: segment.value }} />;
+      })}
+
+      {!shortcodeUsed && poll?.enabled && poll.showBelowArticleWhenNoShortcode && (
+        <ArticlePoll articleId={article._id} poll={poll} />
+      )}
+    </div>
+  );
+}
+
 // ─── Element renderer ─────────────────────────────────────────────────────────
 function renderElement(
   id: string,
@@ -522,10 +563,7 @@ function renderElement(
           transition={{ duration: 0.5, delay: 0.4 }}
           className="prose prose-lg dark:prose-invert max-w-none"
         >
-          <div
-            className="text-foreground leading-relaxed article-content"
-            dangerouslySetInnerHTML={{ __html: article.content }}
-          />
+          <ArticleContentWithEmbeds article={article} />
         </motion.div>
       );
 

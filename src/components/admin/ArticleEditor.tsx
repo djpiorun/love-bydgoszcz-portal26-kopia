@@ -615,6 +615,7 @@ type ArticleType = {
   categoryLayout?: string;
   authorFooterStyle?: "graphic" | "business" | "classic" | "none";
   articleElements?: ArticleElement[];
+  poll?: ArticlePollDraft;
 };
 
 type PublicationUpdateDraft = {
@@ -622,6 +623,122 @@ type PublicationUpdateDraft = {
   content: string;
   publishedAt: number;
 };
+
+type PollOptionDraft = {
+  id: string;
+  label: string;
+  description?: string;
+  icon?: string;
+  imageUrl?: string;
+  color?: string;
+};
+
+type ArticlePollDraft = {
+  enabled: boolean;
+  pollId: string;
+  title: string;
+  lead?: string;
+  type: "single" | "multiple" | "scale" | "duel";
+  status: "active" | "hidden" | "closed";
+  options: PollOptionDraft[];
+  scaleMin?: number;
+  scaleMax?: number;
+  scaleLabels?: { min?: string; max?: string };
+  allowMultiple?: boolean;
+  maxSelections?: number;
+  voteLimitMode: "single_device" | "single_user" | "revote_after_time" | "none";
+  revoteAfterHours?: number;
+  allowAnonymous: boolean;
+  requireLogin: boolean;
+  showResultsAfterVote: boolean;
+  hideResultsUntilEnd: boolean;
+  showPercentages: boolean;
+  showVoteCount: boolean;
+  showProgressBars: boolean;
+  showWinner: boolean;
+  showAverageRating: boolean;
+  startDate?: number;
+  endDate?: number;
+  autoCloseAfterEnd: boolean;
+  endMessage?: string;
+  styleVariant: "portal" | "minimal" | "featured" | "editorial";
+  width: "full" | "container" | "narrow";
+  borderRadius?: number;
+  shadow: boolean;
+  backgroundColor?: string;
+  accentColor?: string;
+  buttonColor?: string;
+  resultStyle: "bars" | "compact" | "cards";
+  answerCardStyle: "soft" | "outline" | "solid";
+  voteButtonLabel?: string;
+  afterVoteLabel?: string;
+  resultsLabel?: string;
+  closedLabel?: string;
+  repeatVoteError?: string;
+  showBelowArticleWhenNoShortcode: boolean;
+};
+
+function createDefaultPollOption(label = ""): PollOptionDraft {
+  return {
+    id: crypto.randomUUID(),
+    label,
+    description: "",
+    icon: "",
+    imageUrl: "",
+    color: "#f59e0b",
+  };
+}
+
+function createDefaultPoll(): ArticlePollDraft {
+  return {
+    enabled: false,
+    pollId: `ankieta-${Date.now()}`,
+    title: "",
+    lead: "",
+    type: "single",
+    status: "active",
+    options: [
+      createDefaultPollOption("Tak"),
+      createDefaultPollOption("Nie"),
+      createDefaultPollOption("Nie wiem"),
+    ],
+    scaleMin: 1,
+    scaleMax: 5,
+    scaleLabels: { min: "Bardzo źle", max: "Świetnie" },
+    allowMultiple: false,
+    maxSelections: 2,
+    voteLimitMode: "single_device",
+    revoteAfterHours: 24,
+    allowAnonymous: true,
+    requireLogin: false,
+    showResultsAfterVote: true,
+    hideResultsUntilEnd: false,
+    showPercentages: true,
+    showVoteCount: true,
+    showProgressBars: true,
+    showWinner: true,
+    showAverageRating: true,
+    startDate: undefined,
+    endDate: undefined,
+    autoCloseAfterEnd: true,
+    endMessage: "Ankieta została zakończona.",
+    styleVariant: "portal",
+    width: "container",
+    borderRadius: 24,
+    shadow: true,
+    backgroundColor: "#ffffff",
+    accentColor: "#f59e0b",
+    buttonColor: "#f59e0b",
+    resultStyle: "bars",
+    answerCardStyle: "soft",
+    voteButtonLabel: "Głosuj",
+    afterVoteLabel: "Dziękujemy za oddanie głosu.",
+    resultsLabel: "Wyniki ankiety",
+    closedLabel: "Ankieta zakończona",
+    repeatVoteError: "Ten głos został już oddany.",
+    showBelowArticleWhenNoShortcode: true,
+  };
+}
 
 interface ArticleEditorProps {
   article?: ArticleType;
@@ -891,6 +1008,236 @@ function WysiwygToolbar({ editor }: { editor: any }) {
   );
 }
 
+function PollEditor({
+  poll,
+  articleContent,
+  onChange,
+}: {
+  poll: ArticlePollDraft;
+  articleContent: string;
+  onChange: (next: ArticlePollDraft) => void;
+}) {
+  const shortcodeUsed = articleContent.includes("[ankieta]");
+
+  const updatePoll = (patch: Partial<ArticlePollDraft>) => onChange({ ...poll, ...patch });
+  const updateOption = (index: number, patch: Partial<PollOptionDraft>) => {
+    onChange({
+      ...poll,
+      options: poll.options.map((option, optionIndex) => optionIndex === index ? { ...option, ...patch } : option),
+    });
+  };
+  const moveOption = (index: number, direction: -1 | 1) => {
+    const nextIndex = index + direction;
+    if (nextIndex < 0 || nextIndex >= poll.options.length) return;
+    const next = [...poll.options];
+    const [moved] = next.splice(index, 1);
+    next.splice(nextIndex, 0, moved);
+    updatePoll({ options: next });
+  };
+  const addOption = () => updatePoll({ options: [...poll.options, createDefaultPollOption(`Opcja ${poll.options.length + 1}`)] });
+  const removeOption = (index: number) => updatePoll({ options: poll.options.filter((_, optionIndex) => optionIndex !== index) });
+
+  return (
+    <div className="space-y-4">
+      <div className="rounded-2xl border border-border bg-background p-4">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-sm font-black text-foreground">ANKIETA</p>
+            <p className="text-xs text-muted-foreground">Moduł zapisuje się razem z artykułem i może być osadzony shortcode `[ankieta]`.</p>
+          </div>
+          <div className={`rounded-full px-3 py-1 text-[11px] font-bold ${poll.enabled ? "bg-emerald-100 text-emerald-700" : "bg-muted text-muted-foreground"}`}>
+            {poll.enabled ? "Aktywna" : "Wyłączona"}
+          </div>
+        </div>
+      </div>
+
+      <CollapsibleSection title="Podstawowe" defaultOpen={true}>
+        <div className="space-y-3">
+          <div className="grid gap-3 md:grid-cols-2">
+            <div>
+              <Label className="text-xs mb-1.5 block">Tytuł ankiety</Label>
+              <Input value={poll.title} onChange={e => updatePoll({ title: e.target.value })} placeholder="Np. Jak oceniasz tę zmianę?" className="h-9 text-sm" />
+            </div>
+            <div>
+              <Label className="text-xs mb-1.5 block">Typ ankiety</Label>
+              <select value={poll.type} onChange={e => updatePoll({ type: e.target.value as ArticlePollDraft["type"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+                <option value="single">Jednokrotnego wyboru</option>
+                <option value="multiple">Wielokrotnego wyboru</option>
+                <option value="scale">Ocena / skala</option>
+                <option value="duel">Pojedynek</option>
+              </select>
+            </div>
+          </div>
+          <div className="grid gap-3 md:grid-cols-2">
+            <div>
+              <Label className="text-xs mb-1.5 block">Lead ankiety</Label>
+              <Textarea value={poll.lead ?? ""} onChange={e => updatePoll({ lead: e.target.value })} placeholder="Krótki opis ankiety..." className="min-h-[80px] resize-none text-sm" />
+            </div>
+            <div className="space-y-3">
+              <div>
+                <Label className="text-xs mb-1.5 block">Status</Label>
+                <select value={poll.status} onChange={e => updatePoll({ status: e.target.value as ArticlePollDraft["status"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+                  <option value="active">Aktywna</option>
+                  <option value="hidden">Ukryta</option>
+                  <option value="closed">Zakończona</option>
+                </select>
+              </div>
+              <div>
+                <Label className="text-xs mb-1.5 block">ID techniczne</Label>
+                <Input value={poll.pollId} onChange={e => updatePoll({ pollId: e.target.value })} className="h-9 text-sm font-mono" />
+              </div>
+              <div className="flex items-center justify-between rounded-xl border border-border bg-muted/20 px-3 py-2.5">
+                <div>
+                  <p className="text-xs font-semibold text-foreground">Pokaż automatycznie pod treścią</p>
+                  <p className="text-[11px] text-muted-foreground">Używane, gdy shortcode nie występuje w treści.</p>
+                </div>
+                <Switch checked={poll.showBelowArticleWhenNoShortcode} onCheckedChange={value => updatePoll({ showBelowArticleWhenNoShortcode: value })} />
+              </div>
+            </div>
+          </div>
+          <div className="rounded-xl border border-border bg-muted/20 px-3 py-2 text-xs text-muted-foreground">
+            Shortcode w treści: {shortcodeUsed ? <strong className="text-foreground">wykryty</strong> : <strong className="text-foreground">brak</strong>}
+          </div>
+        </div>
+      </CollapsibleSection>
+
+      <CollapsibleSection title="Opcje odpowiedzi" defaultOpen={true} badge={String(poll.options.length)}>
+        <div className="space-y-3">
+          {poll.options.map((option, index) => (
+            <div key={option.id} className="rounded-2xl border border-border bg-background p-3">
+              <div className="grid gap-2 md:grid-cols-[1.2fr_0.9fr_0.7fr_0.7fr_auto]">
+                <Input value={option.label} onChange={e => updateOption(index, { label: e.target.value })} placeholder="Treść odpowiedzi" className="h-9 text-sm" />
+                <Input value={option.description ?? ""} onChange={e => updateOption(index, { description: e.target.value })} placeholder="Krótki opis" className="h-9 text-sm" />
+                <Input value={option.icon ?? ""} onChange={e => updateOption(index, { icon: e.target.value })} placeholder="Emoji / ikonka" className="h-9 text-sm" />
+                <Input value={option.color ?? ""} onChange={e => updateOption(index, { color: e.target.value })} placeholder="#f59e0b" className="h-9 text-sm" />
+                <div className="flex items-center gap-1">
+                  <button type="button" onClick={() => moveOption(index, -1)} className="h-9 w-9 rounded-md border border-border text-xs">↑</button>
+                  <button type="button" onClick={() => moveOption(index, 1)} className="h-9 w-9 rounded-md border border-border text-xs">↓</button>
+                  <button type="button" onClick={() => removeOption(index)} className="h-9 w-9 rounded-md border border-border text-red-600">×</button>
+                </div>
+              </div>
+              <Input value={option.imageUrl ?? ""} onChange={e => updateOption(index, { imageUrl: e.target.value })} placeholder="URL obrazka przy odpowiedzi (opcjonalnie)" className="mt-2 h-9 text-sm" />
+            </div>
+          ))}
+          <Button type="button" variant="outline" onClick={addOption} className="w-full justify-center">
+            <Plus className="w-4 h-4 mr-1.5" />
+            Dodaj odpowiedź
+          </Button>
+        </div>
+      </CollapsibleSection>
+
+      <CollapsibleSection title="Zasady głosowania" defaultOpen={false}>
+        <div className="grid gap-3 md:grid-cols-2">
+          <div>
+            <Label className="text-xs mb-1.5 block">Tryb limitu głosu</Label>
+            <select value={poll.voteLimitMode} onChange={e => updatePoll({ voteLimitMode: e.target.value as ArticlePollDraft["voteLimitMode"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+              <option value="single_device">Jeden głos na urządzenie</option>
+              <option value="single_user">Jeden głos na użytkownika</option>
+              <option value="revote_after_time">Ponowne głosowanie po czasie</option>
+              <option value="none">Bez limitu</option>
+            </select>
+          </div>
+          <div>
+            <Label className="text-xs mb-1.5 block">Maksymalna liczba odpowiedzi</Label>
+            <Input type="number" value={poll.maxSelections ?? 2} onChange={e => updatePoll({ maxSelections: Number(e.target.value) || 1 })} className="h-9 text-sm" />
+          </div>
+          <div className="flex items-center justify-between rounded-xl border border-border bg-muted/20 px-3 py-2.5">
+            <div>
+              <p className="text-xs font-semibold text-foreground">Głosowanie bez logowania</p>
+            </div>
+            <Switch checked={poll.allowAnonymous} onCheckedChange={value => updatePoll({ allowAnonymous: value })} />
+          </div>
+          <div className="flex items-center justify-between rounded-xl border border-border bg-muted/20 px-3 py-2.5">
+            <div>
+              <p className="text-xs font-semibold text-foreground">Tylko dla zalogowanych</p>
+            </div>
+            <Switch checked={poll.requireLogin} onCheckedChange={value => updatePoll({ requireLogin: value })} />
+          </div>
+        </div>
+      </CollapsibleSection>
+
+      <CollapsibleSection title="Wyniki i czas trwania" defaultOpen={false}>
+        <div className="grid gap-3 md:grid-cols-2">
+          <div className="space-y-2">
+            {[
+              ["showResultsAfterVote", "Pokaż wyniki po głosie"],
+              ["hideResultsUntilEnd", "Ukryj wyniki do końca"],
+              ["showPercentages", "Pokaż procenty"],
+              ["showVoteCount", "Pokaż liczbę głosów"],
+              ["showProgressBars", "Pokaż paski postępu"],
+              ["showWinner", "Pokaż zwycięską odpowiedź"],
+              ["showAverageRating", "Pokaż średnią ocenę"],
+            ].map(([key, label]) => (
+              <div key={key} className="flex items-center justify-between rounded-xl border border-border bg-muted/20 px-3 py-2.5">
+                <p className="text-xs font-semibold text-foreground">{label}</p>
+                <Switch checked={(poll as any)[key]} onCheckedChange={value => updatePoll({ [key]: value } as Partial<ArticlePollDraft>)} />
+              </div>
+            ))}
+          </div>
+          <div className="space-y-3">
+            <div>
+              <Label className="text-xs mb-1.5 block">Data rozpoczęcia</Label>
+              <input type="datetime-local" value={poll.startDate ? new Date(poll.startDate).toISOString().slice(0, 16) : ""} onChange={e => updatePoll({ startDate: e.target.value ? new Date(e.target.value).getTime() : undefined })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" />
+            </div>
+            <div>
+              <Label className="text-xs mb-1.5 block">Data zakończenia</Label>
+              <input type="datetime-local" value={poll.endDate ? new Date(poll.endDate).toISOString().slice(0, 16) : ""} onChange={e => updatePoll({ endDate: e.target.value ? new Date(e.target.value).getTime() : undefined })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" />
+            </div>
+            <Textarea value={poll.endMessage ?? ""} onChange={e => updatePoll({ endMessage: e.target.value })} placeholder="Komunikat po zakończeniu ankiety" className="min-h-[80px] resize-none text-sm" />
+          </div>
+        </div>
+      </CollapsibleSection>
+
+      <CollapsibleSection title="Wygląd i teksty" defaultOpen={false}>
+        <div className="grid gap-3 md:grid-cols-2">
+          <div>
+            <Label className="text-xs mb-1.5 block">Styl ankiety</Label>
+            <select value={poll.styleVariant} onChange={e => updatePoll({ styleVariant: e.target.value as ArticlePollDraft["styleVariant"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+              <option value="portal">Nowoczesny portalowy</option>
+              <option value="minimal">Minimalistyczny</option>
+              <option value="featured">Wyróżniony / kolorowy</option>
+              <option value="editorial">Premium / editorial</option>
+            </select>
+          </div>
+          <div>
+            <Label className="text-xs mb-1.5 block">Szerokość</Label>
+            <select value={poll.width} onChange={e => updatePoll({ width: e.target.value as ArticlePollDraft["width"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+              <option value="full">Pełna</option>
+              <option value="container">W kontenerze</option>
+              <option value="narrow">Wąska</option>
+            </select>
+          </div>
+          <Input value={poll.backgroundColor ?? ""} onChange={e => updatePoll({ backgroundColor: e.target.value })} placeholder="Kolor tła" className="h-9 text-sm" />
+          <Input value={poll.accentColor ?? ""} onChange={e => updatePoll({ accentColor: e.target.value })} placeholder="Kolor akcentu" className="h-9 text-sm" />
+          <Input value={poll.buttonColor ?? ""} onChange={e => updatePoll({ buttonColor: e.target.value })} placeholder="Kolor przycisku głosowania" className="h-9 text-sm" />
+          <Input value={poll.voteButtonLabel ?? ""} onChange={e => updatePoll({ voteButtonLabel: e.target.value })} placeholder="Napis przycisku głosowania" className="h-9 text-sm" />
+          <Input value={poll.afterVoteLabel ?? ""} onChange={e => updatePoll({ afterVoteLabel: e.target.value })} placeholder="Napis po oddaniu głosu" className="h-9 text-sm" />
+          <Input value={poll.resultsLabel ?? ""} onChange={e => updatePoll({ resultsLabel: e.target.value })} placeholder="Napis przy wynikach" className="h-9 text-sm" />
+        </div>
+      </CollapsibleSection>
+
+      <div className="rounded-2xl border border-border bg-background p-4">
+        <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground mb-3">Podgląd ankiety w panelu</p>
+        <div className="rounded-2xl border border-border bg-muted/20 p-4">
+          <span className="inline-flex rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-black uppercase tracking-[0.18em] text-primary">ANKIETA</span>
+          <p className="mt-3 text-lg font-black text-foreground">{poll.title || "Tytuł ankiety"}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{poll.lead || "Krótki opis ankiety wyświetlany na froncie."}</p>
+          <div className="mt-4 space-y-2">
+            {poll.options.slice(0, poll.type === "duel" ? 2 : 4).map((option) => (
+              <div key={option.id} className="rounded-xl border border-border bg-background px-3 py-2 text-sm">
+                {option.icon ? `${option.icon} ` : ""}{option.label || "Opcja odpowiedzi"}
+              </div>
+            ))}
+          </div>
+          <p className="mt-4 text-[11px] text-muted-foreground">
+            {shortcodeUsed ? "Shortcode [ankieta] został użyty w treści." : "Shortcode [ankieta] nie został użyty. Ankieta może pojawić się pod treścią, jeśli włączono tę opcję."}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function ArticleEditor({ article, onSave, onCancel }: ArticleEditorProps) {
   const createArticle = useMutation(api.articles.create);
   const updateArticle = useMutation(api.articles.update);
@@ -953,6 +1300,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     categoryLayout: article?.categoryLayout ?? "default",
     authorFooterStyle: article?.authorFooterStyle ?? "graphic",
     articleElements: article?.articleElements ?? DEFAULT_ARTICLE_ELEMENTS,
+    poll: article?.poll ?? createDefaultPoll(),
   });
 
   const [tagInput, setTagInput] = useState("");
@@ -1202,6 +1550,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
         categoryLayout: form.categoryLayout || undefined,
         authorFooterStyle: form.authorFooterStyle || undefined,
         articleElements: form.articleElements?.length ? form.articleElements : undefined,
+        poll: form.poll && (form.poll.enabled || form.poll.title.trim()) ? form.poll : undefined,
       };
       let targetArticleId = article?._id;
 
@@ -2257,6 +2606,29 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                 )}
 
                 {bottomTab === "additional" && (
+                  <div className="grid grid-cols-1 gap-4">
+                    <CollapsibleSection title="Ankieta" defaultOpen={true}>
+                      <div className="space-y-3">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => set("poll", form.poll?.enabled ? { ...form.poll, enabled: false } : { ...(form.poll ?? createDefaultPoll()), enabled: true })}
+                          className={`w-full justify-center ${form.poll?.enabled ? "border-primary/30 bg-primary/5 text-primary hover:bg-primary/10" : ""}`}
+                        >
+                          <Plus className="w-4 h-4 mr-1.5" />
+                          {form.poll?.enabled ? "Ankieta: Włączona" : "Ankieta: Dodaj"}
+                        </Button>
+
+                        {(form.poll?.enabled || form.poll?.title) && form.poll && (
+                          <PollEditor
+                            poll={form.poll}
+                            articleContent={form.content}
+                            onChange={(next) => set("poll", next)}
+                          />
+                        )}
+                      </div>
+                    </CollapsibleSection>
+
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                     <CollapsibleSection title="Aktualizacja publikacji" defaultOpen={true}>
                       <div>
@@ -2267,7 +2639,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                           className={`w-full justify-center ${form.showUpdates ? "border-primary/30 bg-primary/5 text-primary hover:bg-primary/10" : ""}`}
                         >
                           <Plus className="w-4 h-4 mr-1.5" />
-                          {form.showUpdates ? "Aktualizacje publikacji: Włączone" : "Aktualizacje publikacji: Wyłączone"}
+                          {form.showUpdates ? "Aktualizacje publikacji: Wyłącz" : "Aktualizacje publikacji: Włącz"}
                         </Button>
                       </div>
                     </CollapsibleSection>
@@ -2293,6 +2665,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                       <p className="text-xs text-muted-foreground mt-1">Wyświetlane w artykułach kategorii Bydgoszczanie</p>
                     </CollapsibleSection>
 
+                  </div>
                   </div>
                 )}
           </div>
