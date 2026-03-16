@@ -1,13 +1,26 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
-import { articlePollValidator, categoryValidator } from "./schema";
+import { articlePollValidator, articleQuizValidator, categoryValidator } from "./schema";
 import { paginationOptsValidator } from "convex/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
 
-function isPublicArticle(article: { status?: string; publishedAt: number }) {
-  return article.status === undefined
+function isPublicArticle(article: { status?: string; publishedAt: number; articleType?: string; quiz?: { enabled?: boolean; isPublic?: boolean; status?: string } }) {
+  const articleVisible = article.status === undefined
     || article.status === "published"
     || (article.status === "scheduled" && article.publishedAt <= Date.now());
+
+  if (!articleVisible) return false;
+  if (article.articleType === "quiz") {
+    return !!article.quiz?.enabled
+      && article.quiz.isPublic !== false
+      && article.quiz.status !== "draft"
+      && article.quiz.status !== "hidden"
+      && article.quiz.status !== "template"
+      && article.quiz.status !== "archived"
+      && article.quiz.status !== "preview";
+  }
+
+  return true;
 }
 
 export const get = query({
@@ -199,6 +212,7 @@ export const create = mutation({
       v.literal("press_release"),
       v.literal("opinion"),
       v.literal("sponsored"),
+      v.literal("quiz"),
     )),
     status: v.optional(v.union(
       v.literal("draft"),
@@ -244,6 +258,7 @@ export const create = mutation({
       v.literal("none"),
     )),
     poll: v.optional(articlePollValidator),
+    quiz: v.optional(articleQuizValidator),
     corrector: v.optional(v.string()),
     publisher: v.optional(v.string()),
     updatedAt: v.optional(v.number()),
@@ -334,6 +349,7 @@ export const update = mutation({
       v.literal("press_release"),
       v.literal("opinion"),
       v.literal("sponsored"),
+      v.literal("quiz"),
     )),
     status: v.optional(v.union(
       v.literal("draft"),
@@ -379,6 +395,7 @@ export const update = mutation({
       v.literal("none"),
     )),
     poll: v.optional(articlePollValidator),
+    quiz: v.optional(articleQuizValidator),
     updatedAt: v.optional(v.number()),
     articleElements: v.optional(v.array(v.object({
       id: v.string(),

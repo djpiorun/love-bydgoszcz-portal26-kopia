@@ -123,6 +123,138 @@ export const articlePollValidator = v.object({
   showBelowArticleWhenNoShortcode: v.boolean(),
 });
 
+export const quizAnswerValidator = v.object({
+  id: v.string(),
+  label: v.string(),
+  description: v.optional(v.string()),
+  icon: v.optional(v.string()),
+  imageUrl: v.optional(v.string()),
+  color: v.optional(v.string()),
+  isCorrect: v.optional(v.boolean()),
+  points: v.optional(v.number()),
+  resultKey: v.optional(v.string()),
+});
+
+export const quizQuestionValidator = v.object({
+  id: v.string(),
+  question: v.string(),
+  description: v.optional(v.string()),
+  imageUrl: v.optional(v.string()),
+  answerType: v.union(
+    v.literal("single"),
+    v.literal("multiple"),
+    v.literal("image"),
+    v.literal("yes_no"),
+    v.literal("choices"),
+  ),
+  maxSelections: v.optional(v.number()),
+  answers: v.array(quizAnswerValidator),
+});
+
+export const quizResultValidator = v.object({
+  id: v.string(),
+  key: v.string(),
+  title: v.string(),
+  description: v.string(),
+  imageUrl: v.optional(v.string()),
+  ctaLabel: v.optional(v.string()),
+  ctaUrl: v.optional(v.string()),
+  minScore: v.optional(v.number()),
+  maxScore: v.optional(v.number()),
+  minPercent: v.optional(v.number()),
+  maxPercent: v.optional(v.number()),
+});
+
+export const articleQuizValidator = v.object({
+  enabled: v.boolean(),
+  quizId: v.string(),
+  status: v.union(
+    v.literal("active"),
+    v.literal("draft"),
+    v.literal("hidden"),
+    v.literal("template"),
+    v.literal("archived"),
+    v.literal("preview"),
+  ),
+  type: v.union(
+    v.literal("single"),
+    v.literal("multiple"),
+    v.literal("image"),
+    v.literal("personality"),
+    v.literal("scored"),
+    v.literal("yes_no"),
+    v.literal("choices"),
+  ),
+  title: v.string(),
+  description: v.optional(v.string()),
+  badgeLabel: v.optional(v.string()),
+  subtitle: v.optional(v.string()),
+  intro: v.optional(v.string()),
+  startButtonLabel: v.optional(v.string()),
+  showQuestionNumbers: v.boolean(),
+  showProgress: v.boolean(),
+  showQuestionCount: v.boolean(),
+  randomizeQuestions: v.boolean(),
+  randomizeAnswers: v.boolean(),
+  allowBack: v.boolean(),
+  singlePage: v.boolean(),
+  autoAdvance: v.boolean(),
+  showResultImmediately: v.boolean(),
+  questions: v.array(quizQuestionValidator),
+  results: v.array(quizResultValidator),
+  styleVariant: v.union(
+    v.literal("lifestyle"),
+    v.literal("editorial"),
+    v.literal("magazine"),
+    v.literal("news"),
+    v.literal("soft"),
+    v.literal("urban"),
+  ),
+  answerCardStyle: v.union(
+    v.literal("soft"),
+    v.literal("outline"),
+    v.literal("solid"),
+    v.literal("glass"),
+  ),
+  width: v.union(
+    v.literal("narrow"),
+    v.literal("container"),
+    v.literal("full"),
+  ),
+  layout: v.union(
+    v.literal("column"),
+    v.literal("grid"),
+    v.literal("two_column"),
+    v.literal("full_width"),
+  ),
+  borderRadius: v.optional(v.number()),
+  shadow: v.boolean(),
+  accentColor: v.optional(v.string()),
+  buttonColor: v.optional(v.string()),
+  backgroundColor: v.optional(v.string()),
+  progressStyle: v.union(
+    v.literal("line"),
+    v.literal("steps"),
+    v.literal("minimal"),
+  ),
+  headerStyle: v.union(
+    v.literal("classic"),
+    v.literal("hero"),
+    v.literal("split"),
+  ),
+  resultStyle: v.union(
+    v.literal("card"),
+    v.literal("editorial"),
+    v.literal("minimal"),
+  ),
+  headerImageUrl: v.optional(v.string()),
+  headerGradient: v.optional(v.string()),
+  showCoverImage: v.boolean(),
+  showBadge: v.boolean(),
+  isPublic: v.boolean(),
+  adminPreview: v.boolean(),
+});
+
 const schema = defineSchema(
   {
     ...authTables,
@@ -192,6 +324,7 @@ const schema = defineSchema(
         v.literal("press_release"),
         v.literal("opinion"),
         v.literal("sponsored"),
+        v.literal("quiz"),
       )),
       articleTemplate: v.optional(v.string()),
       status: v.optional(v.union(
@@ -240,6 +373,7 @@ const schema = defineSchema(
         v.literal("classic"),
       )),
       poll: v.optional(articlePollValidator),
+      quiz: v.optional(articleQuizValidator),
     })
       .index("by_category", ["category"])
       .index("by_featured", ["featured"])

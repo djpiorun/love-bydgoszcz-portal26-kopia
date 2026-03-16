@@ -9,6 +9,7 @@ import Comments from "@/components/Comments";
 import NotFound from "@/pages/NotFound";
 import AuthorFooterCard from "@/components/AuthorFooterCard";
 import ArticlePoll from "@/components/article/ArticlePoll";
+import ArticleQuiz from "@/components/article/ArticleQuiz";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Calendar, Clock, User, ArrowLeft, Share2, Heart, MessageSquare,
@@ -113,6 +114,7 @@ const articleTypeLabels: Record<string, { label: string; icon: any; color: strin
   dialog: { label: "Dialog", icon: Users, color: "bg-pink-100 text-pink-700 dark:bg-pink-900/30 dark:text-pink-300" },
   press_release: { label: "Komunikat prasowy", icon: Send, color: "bg-cyan-100 text-cyan-800 dark:bg-cyan-900/30 dark:text-cyan-300 border border-cyan-300 dark:border-cyan-700" },
   sponsored: { label: "Sponsorowany", icon: DollarSign, color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300" },
+  quiz: { label: "QUIZ", icon: BookOpen, color: "bg-fuchsia-100 text-fuchsia-700 dark:bg-fuchsia-900/30 dark:text-fuchsia-300" },
 };
 
 function formatDate(ts: number) {
@@ -574,7 +576,11 @@ function renderElement(
           transition={{ duration: 0.5, delay: 0.4 }}
           className="prose prose-lg dark:prose-invert max-w-none"
         >
-          <ArticleContentWithEmbeds article={article} />
+          {article.articleType === "quiz" && (article as any).quiz?.enabled ? (
+            <ArticleQuiz article={article} quiz={(article as any).quiz} />
+          ) : (
+            <ArticleContentWithEmbeds article={article} />
+          )}
         </motion.div>
       );
 

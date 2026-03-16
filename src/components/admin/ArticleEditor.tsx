@@ -57,6 +57,7 @@ const ARTICLE_TYPES = [
   { value: "report", label: "Reportaż", icon: FileText },
   { value: "opinion", label: "Opinia", icon: Lightbulb },
   { value: "dialog", label: "Dialog", icon: Users },
+  { value: "quiz", label: "Quiz", icon: BookMarked },
   { value: "press_release", label: "Komunikat", icon: Send },
   { value: "sponsored", label: "Sponsorowany", icon: DollarSign },
 ];
@@ -616,6 +617,7 @@ type ArticleType = {
   authorFooterStyle?: "graphic" | "business" | "classic" | "none";
   articleElements?: ArticleElement[];
   poll?: ArticlePollDraft;
+  quiz?: ArticleQuizDraft;
 };
 
 type PublicationUpdateDraft = {
@@ -678,6 +680,84 @@ type ArticlePollDraft = {
   showBelowArticleWhenNoShortcode: boolean;
 };
 
+type QuizAnswerDraft = {
+  id: string;
+  label: string;
+  description?: string;
+  icon?: string;
+  imageUrl?: string;
+  color?: string;
+  isCorrect?: boolean;
+  points?: number;
+  resultKey?: string;
+};
+
+type QuizQuestionDraft = {
+  id: string;
+  question: string;
+  description?: string;
+  imageUrl?: string;
+  answerType: "single" | "multiple" | "image" | "yes_no" | "choices";
+  maxSelections?: number;
+  answers: QuizAnswerDraft[];
+};
+
+type QuizResultDraft = {
+  id: string;
+  key: string;
+  title: string;
+  description: string;
+  imageUrl?: string;
+  ctaLabel?: string;
+  ctaUrl?: string;
+  minScore?: number;
+  maxScore?: number;
+  minPercent?: number;
+  maxPercent?: number;
+};
+
+type ArticleQuizDraft = {
+  enabled: boolean;
+  quizId: string;
+  status: "active" | "draft" | "hidden" | "template" | "archived" | "preview";
+  type: "single" | "multiple" | "image" | "personality" | "scored" | "yes_no" | "choices";
+  title: string;
+  description?: string;
+  badgeLabel?: string;
+  subtitle?: string;
+  intro?: string;
+  startButtonLabel?: string;
+  showQuestionNumbers: boolean;
+  showProgress: boolean;
+  showQuestionCount: boolean;
+  randomizeQuestions: boolean;
+  randomizeAnswers: boolean;
+  allowBack: boolean;
+  singlePage: boolean;
+  autoAdvance: boolean;
+  showResultImmediately: boolean;
+  questions: QuizQuestionDraft[];
+  results: QuizResultDraft[];
+  styleVariant: "lifestyle" | "editorial" | "magazine" | "news" | "soft" | "urban";
+  answerCardStyle: "soft" | "outline" | "solid" | "glass";
+  width: "narrow" | "container" | "full";
+  layout: "column" | "grid" | "two_column" | "full_width";
+  borderRadius?: number;
+  shadow: boolean;
+  accentColor?: string;
+  buttonColor?: string;
+  backgroundColor?: string;
+  progressStyle: "line" | "steps" | "minimal";
+  headerStyle: "classic" | "hero" | "split";
+  resultStyle: "card" | "editorial" | "minimal";
+  headerImageUrl?: string;
+  headerGradient?: string;
+  showCoverImage: boolean;
+  showBadge: boolean;
+  isPublic: boolean;
+  adminPreview: boolean;
+};
+
 function createDefaultPollOption(label = ""): PollOptionDraft {
   return {
     id: crypto.randomUUID(),
@@ -737,6 +817,105 @@ function createDefaultPoll(): ArticlePollDraft {
     closedLabel: "Ankieta zakończona",
     repeatVoteError: "Ten głos został już oddany.",
     showBelowArticleWhenNoShortcode: true,
+  };
+}
+
+function createDefaultQuizAnswer(label = "", patch?: Partial<QuizAnswerDraft>): QuizAnswerDraft {
+  return {
+    id: crypto.randomUUID(),
+    label,
+    description: "",
+    icon: "",
+    imageUrl: "",
+    color: "#f97316",
+    isCorrect: false,
+    points: 0,
+    resultKey: "",
+    ...patch,
+  };
+}
+
+function createDefaultQuizQuestion(index = 1): QuizQuestionDraft {
+  return {
+    id: crypto.randomUUID(),
+    question: `Pytanie ${index}`,
+    description: "",
+    imageUrl: "",
+    answerType: "single",
+    maxSelections: 2,
+    answers: [
+      createDefaultQuizAnswer("Odpowiedź A", { isCorrect: true, points: 2, resultKey: "miejski" }),
+      createDefaultQuizAnswer("Odpowiedź B", { points: 1, resultKey: "slow" }),
+      createDefaultQuizAnswer("Odpowiedź C", { points: 0, resultKey: "soft" }),
+    ],
+  };
+}
+
+function createDefaultQuizResult(key: string, title: string, patch?: Partial<QuizResultDraft>): QuizResultDraft {
+  return {
+    id: crypto.randomUUID(),
+    key,
+    title,
+    description: "Opis wyniku quizu. Możesz tutaj rozwinąć charakter wyniku i dodać redakcyjny komentarz.",
+    imageUrl: "",
+    ctaLabel: "Czytaj więcej",
+    ctaUrl: "",
+    minScore: undefined,
+    maxScore: undefined,
+    minPercent: undefined,
+    maxPercent: undefined,
+    ...patch,
+  };
+}
+
+function createDefaultQuiz(): ArticleQuizDraft {
+  return {
+    enabled: false,
+    quizId: `quiz-${Date.now()}`,
+    status: "draft",
+    type: "single",
+    title: "",
+    description: "",
+    badgeLabel: "QUIZ",
+    subtitle: "",
+    intro: "Sprawdź swój wynik w lekkim, lifestylowym quizie przygotowanym przez redakcję.",
+    startButtonLabel: "Rozpocznij quiz",
+    showQuestionNumbers: true,
+    showProgress: true,
+    showQuestionCount: true,
+    randomizeQuestions: false,
+    randomizeAnswers: false,
+    allowBack: true,
+    singlePage: false,
+    autoAdvance: false,
+    showResultImmediately: true,
+    questions: [createDefaultQuizQuestion(1), createDefaultQuizQuestion(2)],
+    results: [
+      createDefaultQuizResult("wynik-a", "Masz miejski lifestyle", { minPercent: 0, maxPercent: 49, minScore: 0, maxScore: 3 }),
+      createDefaultQuizResult("wynik-b", "Masz wyczucie trendów", { minPercent: 50, maxPercent: 79, minScore: 4, maxScore: 7 }),
+      createDefaultQuizResult("wynik-c", "Jesteś mistrzem quizu", { minPercent: 80, maxPercent: 100, minScore: 8, maxScore: 999 }),
+      createDefaultQuizResult("miejski", "Pasuje do Ciebie miejski lifestyle"),
+      createDefaultQuizResult("slow", "Jesteś typem slow life"),
+      createDefaultQuizResult("soft", "Masz miękki, kobiecy styl"),
+    ],
+    styleVariant: "lifestyle",
+    answerCardStyle: "soft",
+    width: "container",
+    layout: "column",
+    borderRadius: 28,
+    shadow: true,
+    accentColor: "#f97316",
+    buttonColor: "#ea580c",
+    backgroundColor: "#fff7ed",
+    progressStyle: "line",
+    headerStyle: "hero",
+    resultStyle: "card",
+    headerImageUrl: "",
+    headerGradient: "linear-gradient(135deg, rgba(249,115,22,0.14), rgba(236,72,153,0.12))",
+    showCoverImage: true,
+    showBadge: true,
+    isPublic: true,
+    adminPreview: true,
   };
 }
 
@@ -1238,6 +1417,409 @@ function PollEditor({
   );
 }
 
+function QuizEditor({
+  quiz,
+  articleTitle,
+  articleLead,
+  onChange,
+}: {
+  quiz: ArticleQuizDraft;
+  articleTitle: string;
+  articleLead: string;
+  onChange: (next: ArticleQuizDraft) => void;
+}) {
+  const [tab, setTab] = useState<"settings" | "questions" | "results" | "appearance" | "publication">("settings");
+  const updateQuiz = (patch: Partial<ArticleQuizDraft>) => onChange({ ...quiz, ...patch });
+  const updateQuestion = (index: number, patch: Partial<QuizQuestionDraft>) => {
+    updateQuiz({
+      questions: quiz.questions.map((question, questionIndex) => questionIndex === index ? { ...question, ...patch } : question),
+    });
+  };
+  const updateAnswer = (questionIndex: number, answerIndex: number, patch: Partial<QuizAnswerDraft>) => {
+    updateQuestion(questionIndex, {
+      answers: quiz.questions[questionIndex].answers.map((answer, currentIndex) => currentIndex === answerIndex ? { ...answer, ...patch } : answer),
+    });
+  };
+  const addQuestion = () => updateQuiz({ questions: [...quiz.questions, createDefaultQuizQuestion(quiz.questions.length + 1)] });
+  const removeQuestion = (index: number) => updateQuiz({ questions: quiz.questions.filter((_, questionIndex) => questionIndex !== index) });
+  const moveQuestion = (index: number, direction: -1 | 1) => {
+    const nextIndex = index + direction;
+    if (nextIndex < 0 || nextIndex >= quiz.questions.length) return;
+    const next = [...quiz.questions];
+    const [moved] = next.splice(index, 1);
+    next.splice(nextIndex, 0, moved);
+    updateQuiz({ questions: next });
+  };
+  const addAnswer = (questionIndex: number) => {
+    const question = quiz.questions[questionIndex];
+    updateQuestion(questionIndex, {
+      answers: [...question.answers, createDefaultQuizAnswer(`Odpowiedź ${String.fromCharCode(65 + question.answers.length)}`)],
+    });
+  };
+  const removeAnswer = (questionIndex: number, answerIndex: number) => {
+    updateQuestion(questionIndex, {
+      answers: quiz.questions[questionIndex].answers.filter((_, currentIndex) => currentIndex !== answerIndex),
+    });
+  };
+  const addResult = () => updateQuiz({ results: [...quiz.results, createDefaultQuizResult(`wynik-${quiz.results.length + 1}`, `Wynik ${quiz.results.length + 1}`)] });
+  const updateResult = (index: number, patch: Partial<QuizResultDraft>) => {
+    updateQuiz({
+      results: quiz.results.map((result, resultIndex) => resultIndex === index ? { ...result, ...patch } : result),
+    });
+  };
+  const removeResult = (index: number) => updateQuiz({ results: quiz.results.filter((_, resultIndex) => resultIndex !== index) });
+
+  useEffect(() => {
+    if (!quiz.title.trim() && articleTitle.trim()) {
+      updateQuiz({ title: articleTitle });
+    }
+  }, [articleTitle]);
+
+  const quizTabs = [
+    { id: "settings" as const, label: "Ustawienia quizu" },
+    { id: "questions" as const, label: "Pytania" },
+    { id: "results" as const, label: "Wyniki" },
+    { id: "appearance" as const, label: "Wygląd quizu" },
+    { id: "publication" as const, label: "Publikacja / zachowanie" },
+  ];
+
+  return (
+    <div className="rounded-[28px] border border-border bg-[linear-gradient(180deg,rgba(255,255,255,1),rgba(248,250,252,0.95))] p-4 shadow-sm">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
+        <div>
+          <div className="inline-flex rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-primary">
+            TRYB QUIZ
+          </div>
+          <h3 className="mt-2 text-xl font-black text-foreground">{quiz.title || articleTitle || "Nowy quiz"}</h3>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Typ artykułu `QUIZ` zapisuje pełny obiekt quizu i renderuje go publicznie jako interaktywny materiał.
+          </p>
+        </div>
+        <div className="rounded-2xl border border-border bg-background px-3 py-2 text-right">
+          <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Stan quizu</p>
+          <p className="text-sm font-semibold text-foreground">{quiz.status}</p>
+          <p className="mt-1 text-[11px] font-mono text-muted-foreground">{quiz.quizId}</p>
+        </div>
+      </div>
+
+      <div className="mt-4 flex flex-wrap gap-2">
+        {quizTabs.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => setTab(item.id)}
+            className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
+              tab === item.id ? "border-border bg-background text-primary shadow-sm" : "border-transparent bg-muted/30 text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === "settings" && (
+        <div className="mt-4 grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
+          <div className="space-y-4">
+            <div className="rounded-2xl border border-border bg-background p-4">
+              <div className="grid gap-3 md:grid-cols-2">
+                <div>
+                  <Label className="mb-1.5 block text-xs">Typ quizu</Label>
+                  <select value={quiz.type} onChange={(e) => updateQuiz({ type: e.target.value as ArticleQuizDraft["type"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+                    <option value="single">Jednokrotnego wyboru</option>
+                    <option value="multiple">Wielokrotnego wyboru</option>
+                    <option value="image">Obrazkowy / lifestyle</option>
+                    <option value="personality">Osobowościowy / wynikowy</option>
+                    <option value="scored">Punktowy</option>
+                    <option value="yes_no">Tak / Nie</option>
+                    <option value="choices">Co wybierasz?</option>
+                  </select>
+                </div>
+                <div>
+                  <Label className="mb-1.5 block text-xs">Tytuł quizu</Label>
+                  <Input value={quiz.title} onChange={(e) => updateQuiz({ title: e.target.value })} className="h-9 text-sm" />
+                </div>
+                <div>
+                  <Label className="mb-1.5 block text-xs">Etykieta nad tytułem</Label>
+                  <Input value={quiz.badgeLabel ?? ""} onChange={(e) => updateQuiz({ badgeLabel: e.target.value })} className="h-9 text-sm" placeholder="QUIZ" />
+                </div>
+                <div>
+                  <Label className="mb-1.5 block text-xs">Podtytuł quizu</Label>
+                  <Input value={quiz.subtitle ?? ""} onChange={(e) => updateQuiz({ subtitle: e.target.value })} className="h-9 text-sm" placeholder="Krótki podtytuł lub kicker" />
+                </div>
+              </div>
+              <div className="mt-3">
+                <Label className="mb-1.5 block text-xs">Opis quizu / intro</Label>
+                <Textarea value={quiz.description ?? ""} onChange={(e) => updateQuiz({ description: e.target.value })} className="min-h-[90px] resize-none text-sm" placeholder={articleLead || "Opis lifestylowego quizu widoczny na froncie."} />
+              </div>
+              <div className="mt-3 grid gap-3 md:grid-cols-2">
+                <div>
+                  <Label className="mb-1.5 block text-xs">Tekst startowy</Label>
+                  <Textarea value={quiz.intro ?? ""} onChange={(e) => updateQuiz({ intro: e.target.value })} className="min-h-[80px] resize-none text-sm" />
+                </div>
+                <div>
+                  <Label className="mb-1.5 block text-xs">Tekst przycisku start</Label>
+                  <Input value={quiz.startButtonLabel ?? ""} onChange={(e) => updateQuiz({ startButtonLabel: e.target.value })} className="h-9 text-sm" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            {[
+              ["showQuestionNumbers", "Pokazuj numer pytania"],
+              ["showProgress", "Pokazuj pasek postępu"],
+              ["showQuestionCount", "Pokazuj liczbę pytań"],
+              ["randomizeQuestions", "Losuj kolejność pytań"],
+              ["randomizeAnswers", "Losuj kolejność odpowiedzi"],
+              ["allowBack", "Pozwalaj wrócić do poprzedniego pytania"],
+              ["singlePage", "Quiz jednostronicowy"],
+              ["autoAdvance", "Po odpowiedzi przechodź dalej"],
+              ["showResultImmediately", "Pokaż wynik od razu po zakończeniu"],
+            ].map(([key, label]) => (
+              <div key={key} className="flex items-center justify-between rounded-2xl border border-border bg-background px-4 py-3">
+                <p className="text-sm font-semibold text-foreground">{label}</p>
+                <Switch checked={(quiz as any)[key]} onCheckedChange={(value) => updateQuiz({ [key]: value } as Partial<ArticleQuizDraft>)} />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {tab === "questions" && (
+        <div className="mt-4 space-y-4">
+          {quiz.questions.map((question, questionIndex) => (
+            <div key={question.id} className="rounded-2xl border border-border bg-background p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-sm font-black text-foreground">Pytanie {questionIndex + 1}</p>
+                <div className="flex items-center gap-1">
+                  <button type="button" onClick={() => moveQuestion(questionIndex, -1)} className="h-8 w-8 rounded-md border border-border text-xs">↑</button>
+                  <button type="button" onClick={() => moveQuestion(questionIndex, 1)} className="h-8 w-8 rounded-md border border-border text-xs">↓</button>
+                  <button type="button" onClick={() => removeQuestion(questionIndex)} className="h-8 w-8 rounded-md border border-border text-red-600">×</button>
+                </div>
+              </div>
+              <div className="mt-3 grid gap-3 md:grid-cols-[1.2fr_0.8fr]">
+                <div>
+                  <Label className="mb-1.5 block text-xs">Treść pytania</Label>
+                  <Input value={question.question} onChange={(e) => updateQuestion(questionIndex, { question: e.target.value })} className="h-9 text-sm" />
+                </div>
+                <div>
+                  <Label className="mb-1.5 block text-xs">Typ odpowiedzi</Label>
+                  <select value={question.answerType} onChange={(e) => updateQuestion(questionIndex, { answerType: e.target.value as QuizQuestionDraft["answerType"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+                    <option value="single">Jedna odpowiedź</option>
+                    <option value="multiple">Wiele odpowiedzi</option>
+                    <option value="image">Obrazkowe kafle</option>
+                    <option value="yes_no">Tak / Nie</option>
+                    <option value="choices">Co wybierasz?</option>
+                  </select>
+                </div>
+              </div>
+              <div className="mt-3 grid gap-3 md:grid-cols-[1fr_1fr]">
+                <Textarea value={question.description ?? ""} onChange={(e) => updateQuestion(questionIndex, { description: e.target.value })} className="min-h-[72px] resize-none text-sm" placeholder="Opis lub doprecyzowanie pytania" />
+                <div className="space-y-3">
+                  <Input value={question.imageUrl ?? ""} onChange={(e) => updateQuestion(questionIndex, { imageUrl: e.target.value })} className="h-9 text-sm" placeholder="URL grafiki pytania" />
+                  <Input type="number" value={question.maxSelections ?? 2} onChange={(e) => updateQuestion(questionIndex, { maxSelections: Number(e.target.value) || 1 })} className="h-9 text-sm" placeholder="Maks. zaznaczeń" />
+                </div>
+              </div>
+              <div className="mt-4 space-y-3">
+                {question.answers.map((answer, answerIndex) => (
+                  <div key={answer.id} className="rounded-2xl border border-border bg-muted/20 p-3">
+                    <div className="grid gap-2 md:grid-cols-[1.1fr_0.8fr_0.6fr_0.5fr_0.7fr_auto]">
+                      <Input value={answer.label} onChange={(e) => updateAnswer(questionIndex, answerIndex, { label: e.target.value })} className="h-9 text-sm" placeholder="Treść odpowiedzi" />
+                      <Input value={answer.description ?? ""} onChange={(e) => updateAnswer(questionIndex, answerIndex, { description: e.target.value })} className="h-9 text-sm" placeholder="Opis" />
+                      <Input value={answer.icon ?? ""} onChange={(e) => updateAnswer(questionIndex, answerIndex, { icon: e.target.value })} className="h-9 text-sm" placeholder="Emoji" />
+                      <Input value={answer.color ?? ""} onChange={(e) => updateAnswer(questionIndex, answerIndex, { color: e.target.value })} className="h-9 text-sm" placeholder="#f97316" />
+                      <Input value={answer.resultKey ?? ""} onChange={(e) => updateAnswer(questionIndex, answerIndex, { resultKey: e.target.value })} className="h-9 text-sm" placeholder="Klucz wyniku" />
+                      <button type="button" onClick={() => removeAnswer(questionIndex, answerIndex)} className="h-9 w-9 rounded-md border border-border text-red-600">×</button>
+                    </div>
+                    <div className="mt-2 grid gap-2 md:grid-cols-[1fr_120px_120px]">
+                      <Input value={answer.imageUrl ?? ""} onChange={(e) => updateAnswer(questionIndex, answerIndex, { imageUrl: e.target.value })} className="h-9 text-sm" placeholder="URL obrazka odpowiedzi" />
+                      <Input type="number" value={answer.points ?? 0} onChange={(e) => updateAnswer(questionIndex, answerIndex, { points: Number(e.target.value) || 0 })} className="h-9 text-sm" placeholder="Punkty" />
+                      <div className="flex items-center justify-between rounded-xl border border-border bg-background px-3">
+                        <span className="text-xs font-semibold text-foreground">Poprawna</span>
+                        <Switch checked={answer.isCorrect ?? false} onCheckedChange={(value) => updateAnswer(questionIndex, answerIndex, { isCorrect: value })} />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                <Button type="button" variant="outline" onClick={() => addAnswer(questionIndex)} className="w-full justify-center">
+                  <Plus className="mr-1.5 h-4 w-4" />
+                  Dodaj odpowiedź
+                </Button>
+              </div>
+            </div>
+          ))}
+          <Button type="button" onClick={addQuestion} className="w-full justify-center rounded-2xl">
+            <Plus className="mr-1.5 h-4 w-4" />
+            Dodaj pytanie
+          </Button>
+        </div>
+      )}
+
+      {tab === "results" && (
+        <div className="mt-4 space-y-4">
+          {quiz.results.map((result, resultIndex) => (
+            <div key={result.id} className="rounded-2xl border border-border bg-background p-4">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-sm font-black text-foreground">Wynik {resultIndex + 1}</p>
+                <button type="button" onClick={() => removeResult(resultIndex)} className="h-8 w-8 rounded-md border border-border text-red-600">×</button>
+              </div>
+              <div className="mt-3 grid gap-3 md:grid-cols-2">
+                <Input value={result.key} onChange={(e) => updateResult(resultIndex, { key: e.target.value })} className="h-9 text-sm font-mono" placeholder="Klucz wyniku" />
+                <Input value={result.title} onChange={(e) => updateResult(resultIndex, { title: e.target.value })} className="h-9 text-sm" placeholder="Tytuł wyniku" />
+                <Textarea value={result.description} onChange={(e) => updateResult(resultIndex, { description: e.target.value })} className="min-h-[90px] resize-none text-sm" placeholder="Opis wyniku" />
+                <div className="space-y-3">
+                  <Input value={result.imageUrl ?? ""} onChange={(e) => updateResult(resultIndex, { imageUrl: e.target.value })} className="h-9 text-sm" placeholder="URL grafiki wyniku" />
+                  <div className="grid grid-cols-2 gap-2">
+                    <Input type="number" value={result.minScore ?? ""} onChange={(e) => updateResult(resultIndex, { minScore: e.target.value ? Number(e.target.value) : undefined })} className="h-9 text-sm" placeholder="Min pkt" />
+                    <Input type="number" value={result.maxScore ?? ""} onChange={(e) => updateResult(resultIndex, { maxScore: e.target.value ? Number(e.target.value) : undefined })} className="h-9 text-sm" placeholder="Max pkt" />
+                    <Input type="number" value={result.minPercent ?? ""} onChange={(e) => updateResult(resultIndex, { minPercent: e.target.value ? Number(e.target.value) : undefined })} className="h-9 text-sm" placeholder="Min %" />
+                    <Input type="number" value={result.maxPercent ?? ""} onChange={(e) => updateResult(resultIndex, { maxPercent: e.target.value ? Number(e.target.value) : undefined })} className="h-9 text-sm" placeholder="Max %" />
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Input value={result.ctaLabel ?? ""} onChange={(e) => updateResult(resultIndex, { ctaLabel: e.target.value })} className="h-9 text-sm" placeholder="CTA label" />
+                    <Input value={result.ctaUrl ?? ""} onChange={(e) => updateResult(resultIndex, { ctaUrl: e.target.value })} className="h-9 text-sm" placeholder="CTA URL" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+          <Button type="button" variant="outline" onClick={addResult} className="w-full justify-center">
+            <Plus className="mr-1.5 h-4 w-4" />
+            Dodaj wynik
+          </Button>
+        </div>
+      )}
+
+      {tab === "appearance" && (
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          <div className="rounded-2xl border border-border bg-background p-4">
+            <div className="grid gap-3 md:grid-cols-2">
+              <div>
+                <Label className="mb-1.5 block text-xs">Styl quizu</Label>
+                <select value={quiz.styleVariant} onChange={(e) => updateQuiz({ styleVariant: e.target.value as ArticleQuizDraft["styleVariant"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+                  <option value="lifestyle">Nowoczesny lifestyle</option>
+                  <option value="editorial">Premium editorial</option>
+                  <option value="magazine">Magazynowy</option>
+                  <option value="news">Newsowy light</option>
+                  <option value="soft">Kobiecy / soft lifestyle</option>
+                  <option value="urban">Miejski / modern</option>
+                </select>
+              </div>
+              <div>
+                <Label className="mb-1.5 block text-xs">Styl kafli odpowiedzi</Label>
+                <select value={quiz.answerCardStyle} onChange={(e) => updateQuiz({ answerCardStyle: e.target.value as ArticleQuizDraft["answerCardStyle"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+                  <option value="soft">Soft</option>
+                  <option value="outline">Outline</option>
+                  <option value="solid">Solid</option>
+                  <option value="glass">Glass</option>
+                </select>
+              </div>
+              <div>
+                <Label className="mb-1.5 block text-xs">Szerokość</Label>
+                <select value={quiz.width} onChange={(e) => updateQuiz({ width: e.target.value as ArticleQuizDraft["width"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+                  <option value="narrow">Wąska</option>
+                  <option value="container">W kontenerze</option>
+                  <option value="full">Pełna szerokość</option>
+                </select>
+              </div>
+              <div>
+                <Label className="mb-1.5 block text-xs">Układ</Label>
+                <select value={quiz.layout} onChange={(e) => updateQuiz({ layout: e.target.value as ArticleQuizDraft["layout"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+                  <option value="column">Kolumna</option>
+                  <option value="grid">Siatka</option>
+                  <option value="two_column">Kafle 2 kolumny</option>
+                  <option value="full_width">Pełna szerokość</option>
+                </select>
+              </div>
+              <div>
+                <Label className="mb-1.5 block text-xs">Styl paska postępu</Label>
+                <select value={quiz.progressStyle} onChange={(e) => updateQuiz({ progressStyle: e.target.value as ArticleQuizDraft["progressStyle"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+                  <option value="line">Linia</option>
+                  <option value="steps">Kroki</option>
+                  <option value="minimal">Minimal</option>
+                </select>
+              </div>
+              <div>
+                <Label className="mb-1.5 block text-xs">Styl nagłówka</Label>
+                <select value={quiz.headerStyle} onChange={(e) => updateQuiz({ headerStyle: e.target.value as ArticleQuizDraft["headerStyle"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+                  <option value="classic">Classic</option>
+                  <option value="hero">Hero</option>
+                  <option value="split">Split</option>
+                </select>
+              </div>
+            </div>
+            <div className="mt-3 grid gap-3 md:grid-cols-2">
+              <Input type="number" value={quiz.borderRadius ?? 28} onChange={(e) => updateQuiz({ borderRadius: Number(e.target.value) || 0 })} className="h-9 text-sm" placeholder="Zaokrąglenia" />
+              <div className="flex items-center justify-between rounded-xl border border-border bg-muted/20 px-3 py-2.5">
+                <span className="text-xs font-semibold text-foreground">Cienie</span>
+                <Switch checked={quiz.shadow} onCheckedChange={(value) => updateQuiz({ shadow: value })} />
+              </div>
+              <Input value={quiz.accentColor ?? ""} onChange={(e) => updateQuiz({ accentColor: e.target.value })} className="h-9 text-sm" placeholder="Kolor akcentu" />
+              <Input value={quiz.buttonColor ?? ""} onChange={(e) => updateQuiz({ buttonColor: e.target.value })} className="h-9 text-sm" placeholder="Kolor przycisku" />
+              <Input value={quiz.backgroundColor ?? ""} onChange={(e) => updateQuiz({ backgroundColor: e.target.value })} className="h-9 text-sm" placeholder="Kolor tła sekcji" />
+              <Input value={quiz.headerGradient ?? ""} onChange={(e) => updateQuiz({ headerGradient: e.target.value })} className="h-9 text-sm" placeholder="Gradient nagłówka" />
+              <Input value={quiz.headerImageUrl ?? ""} onChange={(e) => updateQuiz({ headerImageUrl: e.target.value })} className="h-9 text-sm md:col-span-2" placeholder="Zdjęcie w tle nagłówka quizu" />
+            </div>
+          </div>
+          <div className="space-y-3">
+            {[
+              ["showCoverImage", "Pokaż grafikę główną quizu"],
+              ["showBadge", "Pokaż badge QUIZ"],
+            ].map(([key, label]) => (
+              <div key={key} className="flex items-center justify-between rounded-2xl border border-border bg-background px-4 py-3">
+                <p className="text-sm font-semibold text-foreground">{label}</p>
+                <Switch checked={(quiz as any)[key]} onCheckedChange={(value) => updateQuiz({ [key]: value } as Partial<ArticleQuizDraft>)} />
+              </div>
+            ))}
+            <div className="rounded-[28px] border border-border bg-background p-4">
+              <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Podgląd stylu</p>
+              <div className="mt-3 rounded-[24px] border border-border p-4" style={{ background: quiz.headerGradient || quiz.backgroundColor || "#fff7ed" }}>
+                {quiz.showBadge && <span className="inline-flex rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-black uppercase tracking-[0.18em] text-foreground">{quiz.badgeLabel || "QUIZ"}</span>}
+                <p className="mt-3 text-lg font-black text-foreground">{quiz.title || articleTitle || "Tytuł quizu"}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{quiz.description || articleLead || "Opis quizu widoczny na froncie."}</p>
+                <button type="button" className="mt-4 rounded-xl px-4 py-2 text-sm font-bold text-white" style={{ backgroundColor: quiz.buttonColor || "#ea580c" }}>
+                  {quiz.startButtonLabel || "Rozpocznij quiz"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {tab === "publication" && (
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          <div className="rounded-2xl border border-border bg-background p-4">
+            <Label className="mb-1.5 block text-xs">Status quizu</Label>
+            <select value={quiz.status} onChange={(e) => updateQuiz({ status: e.target.value as ArticleQuizDraft["status"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+              <option value="active">Aktywny</option>
+              <option value="draft">Roboczy</option>
+              <option value="hidden">Ukryty</option>
+              <option value="preview">Podgląd admina</option>
+              <option value="template">Szablon quizu</option>
+              <option value="archived">Archiwizacja</option>
+            </select>
+            <p className="mt-2 text-[11px] text-muted-foreground">
+              `template`, `draft`, `hidden` i `archived` nie powinny być używane jako publiczna publikacja quizu.
+            </p>
+          </div>
+          <div className="space-y-3">
+            {[
+              ["enabled", "Quiz włączony w artykule"],
+              ["isPublic", "Publikacja publiczna"],
+              ["adminPreview", "Podgląd tylko dla admina"],
+            ].map(([key, label]) => (
+              <div key={key} className="flex items-center justify-between rounded-2xl border border-border bg-background px-4 py-3">
+                <p className="text-sm font-semibold text-foreground">{label}</p>
+                <Switch checked={(quiz as any)[key]} onCheckedChange={(value) => updateQuiz({ [key]: value } as Partial<ArticleQuizDraft>)} />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function ArticleEditor({ article, onSave, onCancel }: ArticleEditorProps) {
   const createArticle = useMutation(api.articles.create);
   const updateArticle = useMutation(api.articles.update);
@@ -1301,6 +1883,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     authorFooterStyle: article?.authorFooterStyle ?? "graphic",
     articleElements: article?.articleElements ?? DEFAULT_ARTICLE_ELEMENTS,
     poll: article?.poll ?? createDefaultPoll(),
+    quiz: article?.quiz ?? createDefaultQuiz(),
   });
 
   const [tagInput, setTagInput] = useState("");
@@ -1400,6 +1983,23 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   }, [form.title, form.excerpt, form.content]);
 
   useEffect(() => {
+    if (form.articleType === "quiz") {
+      setForm((current) => {
+        if (current.quiz?.enabled && current.quiz.title) return current;
+        return {
+          ...current,
+          quiz: {
+            ...(current.quiz ?? createDefaultQuiz()),
+            enabled: true,
+            title: current.quiz?.title || current.title,
+            description: current.quiz?.description || current.excerpt,
+          },
+        };
+      });
+    }
+  }, [form.articleType, form.title, form.excerpt]);
+
+  useEffect(() => {
     if (form.publishedAt > Date.now()) {
       if (form.status !== "published" && form.status !== "scheduled") {
         set("status", "scheduled");
@@ -1442,6 +2042,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
 
   const wordCount = form.content.replace(/<[^>]*>/g, " ").trim().split(/\s+/).filter(Boolean).length;
   const readTime = Math.max(1, Math.ceil(wordCount / 200));
+  const isQuizArticle = form.articleType === "quiz";
   const now = Date.now();
   const isFuturePublication = form.publishedAt > now;
   const activeLabelsCount = [
@@ -1514,8 +2115,16 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const handleSave = async (statusOverride?: string) => {
     if (!form.title.trim()) { toast.error("Tytuł jest wymagany"); return; }
     if (!form.excerpt.trim()) { toast.error("Lead jest wymagany"); return; }
-    if (!form.content.trim() || form.content === "<p></p>") { toast.error("Treść jest wymagana"); return; }
+    if (!isQuizArticle && (!form.content.trim() || form.content === "<p></p>")) { toast.error("Treść jest wymagana"); return; }
     if (!form.author.trim()) { toast.error("Autor jest wymagany"); return; }
+    if (isQuizArticle) {
+      if (!form.quiz?.title.trim()) { toast.error("Tytuł quizu jest wymagany"); return; }
+      if (!form.quiz?.questions.length) { toast.error("Quiz musi mieć przynajmniej jedno pytanie"); return; }
+      if (form.quiz.questions.some((question) => !question.question.trim() || question.answers.length < 2)) {
+        toast.error("Każde pytanie quizu musi mieć treść i minimum 2 odpowiedzi");
+        return;
+      }
+    }
     setSaving(true);
     try {
       const queuedUpdates = publicationUpdates.filter((item) => item.content.trim());
@@ -1551,6 +2160,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
         authorFooterStyle: form.authorFooterStyle || undefined,
         articleElements: form.articleElements?.length ? form.articleElements : undefined,
         poll: form.poll && (form.poll.enabled || form.poll.title.trim()) ? form.poll : undefined,
+        quiz: isQuizArticle && form.quiz && (form.quiz.enabled || form.quiz.title.trim()) ? form.quiz : undefined,
       };
       let targetArticleId = article?._id;
 
@@ -1861,87 +2471,104 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                     className={`px-3 py-1.5 font-medium transition-colors ${editorMode === "html" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted"}`}
                   >HTML</button>
                 </div>
-                <span className="text-xs text-muted-foreground">{wordCount} słów · {readTime} min</span>
-                <div className="ml-auto relative">
-                  <button
-                    type="button"
-                    onClick={() => setBlocksDropdownOpen(o => !o)}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    Wstaw blok
-                    <ChevronDown className="w-3 h-3" />
-                  </button>
-                  <AnimatePresence>
-                    {blocksDropdownOpen && (
-                      <motion.div
-                        initial={{ opacity: 0, y: -4, scale: 0.97 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: -4, scale: 0.97 }}
-                        transition={{ duration: 0.15 }}
-                        className="absolute right-0 top-full mt-1 z-50 bg-popover border border-border rounded-xl shadow-xl overflow-hidden w-64"
+                {isQuizArticle ? (
+                  <span className="text-xs text-muted-foreground">Tryb quizowy aktywny</span>
+                ) : (
+                  <>
+                    <span className="text-xs text-muted-foreground">{wordCount} słów · {readTime} min</span>
+                    <div className="ml-auto relative">
+                      <button
+                        type="button"
+                        onClick={() => setBlocksDropdownOpen(o => !o)}
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
                       >
-                        <div className="p-1.5 grid grid-cols-2 gap-0.5">
-                          {CONTENT_BLOCKS.map(block => {
-                            const Icon = block.icon;
-                            return (
-                              <button
-                                key={block.type}
-                                type="button"
-                                onClick={() => insertBlock(block.type)}
-                                className="flex items-center gap-2 px-2.5 py-2 rounded-lg hover:bg-muted transition-colors text-left"
-                              >
-                                <Icon className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-                                <div className="min-w-0">
-                                  <div className="text-xs font-medium truncate">{block.label}</div>
-                                  <div className="text-xs text-muted-foreground/70 truncate">{block.desc}</div>
-                                </div>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
+                        <Plus className="w-3.5 h-3.5" />
+                        Wstaw blok
+                        <ChevronDown className="w-3 h-3" />
+                      </button>
+                      <AnimatePresence>
+                        {blocksDropdownOpen && (
+                          <motion.div
+                            initial={{ opacity: 0, y: -4, scale: 0.97 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={{ opacity: 0, y: -4, scale: 0.97 }}
+                            transition={{ duration: 0.15 }}
+                            className="absolute right-0 top-full mt-1 z-50 bg-popover border border-border rounded-xl shadow-xl overflow-hidden w-64"
+                          >
+                            <div className="p-1.5 grid grid-cols-2 gap-0.5">
+                              {CONTENT_BLOCKS.map(block => {
+                                const Icon = block.icon;
+                                return (
+                                  <button
+                                    key={block.type}
+                                    type="button"
+                                    onClick={() => insertBlock(block.type)}
+                                    className="flex items-center gap-2 px-2.5 py-2 rounded-lg hover:bg-muted transition-colors text-left"
+                                  >
+                                    <Icon className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                                    <div className="min-w-0">
+                                      <div className="text-xs font-medium truncate">{block.label}</div>
+                                      <div className="text-xs text-muted-foreground/70 truncate">{block.desc}</div>
+                                    </div>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  </>
+                )}
               </div>
 
-              {/* WYSIWYG Editor */}
-              {editorMode === "visual" ? (
-                <div className="rounded-b-xl border border-border overflow-hidden">
-                  <WysiwygToolbar editor={editor} />
-                  <div className="bg-background">
-                    <EditorContent
-                      editor={editor}
-                      className="article-content prose prose-sm max-w-none min-h-[400px] p-4 focus:outline-none [&_.ProseMirror]:outline-none [&_.ProseMirror]:min-h-[380px] [&_.ProseMirror_p.is-editor-empty:first-child::before]:content-[attr(data-placeholder)] [&_.ProseMirror_p.is-editor-empty:first-child::before]:text-muted-foreground/50 [&_.ProseMirror_p.is-editor-empty:first-child::before]:pointer-events-none [&_.ProseMirror_p.is-editor-empty:first-child::before]:float-left [&_.ProseMirror_p.is-editor-empty:first-child::before]:h-0"
-                    />
-                  </div>
-                </div>
-              ) : (
-                <div className="rounded-b-xl border border-border overflow-hidden">
-                  <div className="bg-muted/30 px-3 py-2 border-b border-border flex items-center justify-between">
-                    <span className="text-xs font-mono text-muted-foreground">HTML</span>
-                    <button type="button" onClick={syncHtmlToEditor} className="text-xs text-primary hover:underline">Zastosuj w edytorze wizualnym</button>
-                  </div>
-                  <Textarea
-                    value={htmlContent}
-                    onChange={e => handleHtmlChange(e.target.value)}
-                    className="min-h-[400px] font-mono text-xs resize-none border-none rounded-none focus-visible:ring-0"
-                    placeholder="<p>Treść artykułu w HTML...</p>"
+              {isQuizArticle ? (
+                <div className="mt-4">
+                  <QuizEditor
+                    quiz={form.quiz ?? createDefaultQuiz()}
+                    articleTitle={form.title}
+                    articleLead={form.excerpt}
+                    onChange={(next) => set("quiz", next)}
                   />
                 </div>
-              )}
+              ) : (
+                <>
+                  {editorMode === "visual" ? (
+                    <div className="rounded-b-xl border border-border overflow-hidden">
+                      <WysiwygToolbar editor={editor} />
+                      <div className="bg-background">
+                        <EditorContent
+                          editor={editor}
+                          className="article-content prose prose-sm max-w-none min-h-[400px] p-4 focus:outline-none [&_.ProseMirror]:outline-none [&_.ProseMirror]:min-h-[380px] [&_.ProseMirror_p.is-editor-empty:first-child::before]:content-[attr(data-placeholder)] [&_.ProseMirror_p.is-editor-empty:first-child::before]:text-muted-foreground/50 [&_.ProseMirror_p.is-editor-empty:first-child::before]:pointer-events-none [&_.ProseMirror_p.is-editor-empty:first-child::before]:float-left [&_.ProseMirror_p.is-editor-empty:first-child::before]:h-0"
+                        />
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="rounded-b-xl border border-border overflow-hidden">
+                      <div className="bg-muted/30 px-3 py-2 border-b border-border flex items-center justify-between">
+                        <span className="text-xs font-mono text-muted-foreground">HTML</span>
+                        <button type="button" onClick={syncHtmlToEditor} className="text-xs text-primary hover:underline">Zastosuj w edytorze wizualnym</button>
+                      </div>
+                      <Textarea
+                        value={htmlContent}
+                        onChange={e => handleHtmlChange(e.target.value)}
+                        className="min-h-[400px] font-mono text-xs resize-none border-none rounded-none focus-visible:ring-0"
+                        placeholder="<p>Treść artykułu w HTML...</p>"
+                      />
+                    </div>
+                  )}
 
-              {/* Expert Quote */}
-              <div className="mt-4 mb-2">
-                <Label className="text-xs text-muted-foreground mb-1.5 block">Cytat eksperta (opcjonalnie)</Label>
-                <Textarea
-                  placeholder="Cytat eksperta lub ważna wypowiedź..."
-                  value={form.expertQuote ?? ""}
-                  onChange={e => set("expertQuote", e.target.value)}
-                  className="min-h-[80px] resize-none text-sm"
-                />
-              </div>
+                  <div className="mt-4 mb-2">
+                    <Label className="text-xs text-muted-foreground mb-1.5 block">Cytat eksperta (opcjonalnie)</Label>
+                    <Textarea
+                      placeholder="Cytat eksperta lub ważna wypowiedź..."
+                      value={form.expertQuote ?? ""}
+                      onChange={e => set("expertQuote", e.target.value)}
+                      className="min-h-[80px] resize-none text-sm"
+                    />
+                  </div>
+                </>
+              )}
             </div>
           </div>
 
