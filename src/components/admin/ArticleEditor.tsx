@@ -2259,13 +2259,15 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                 {bottomTab === "additional" && (
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                     <CollapsibleSection title="Aktualizacja publikacji" defaultOpen={true}>
-                      <div className="space-y-3">
-                        <p className="text-xs text-muted-foreground">
-                          Tym przyciskiem włączasz lub wyłączasz moduł aktualizacji publikacji widoczny pod leadem.
-                        </p>
-                        <Button type="button" variant="outline" onClick={togglePublicationUpdates} className="w-full justify-center">
+                      <div>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={togglePublicationUpdates}
+                          className={`w-full justify-center ${form.showUpdates ? "border-primary/30 bg-primary/5 text-primary hover:bg-primary/10" : ""}`}
+                        >
                           <Plus className="w-4 h-4 mr-1.5" />
-                          {form.showUpdates ? "Aktualizacje publikacji: włączone" : "Aktualizacje publikacji"}
+                          {form.showUpdates ? "Aktualizacje publikacji: Włączone" : "Aktualizacje publikacji: Wyłączone"}
                         </Button>
                       </div>
                     </CollapsibleSection>
