@@ -1,7 +1,7 @@
 import { Outlet, Link, useLocation, Navigate } from "react-router";
 import { 
   LayoutDashboard, FileText, Image as ImageIcon, Calendar, Settings, 
-  Users, MessageSquare, LogOut, Menu, X, Megaphone, BookOpen, Zap, 
+  Users, MessageSquare, LogOut, Menu, X, Megaphone, Zap, Bot,
   ChevronLeft, ChevronRight, Newspaper, Heart
 } from "lucide-react";
 import { useState } from "react";
@@ -56,6 +56,7 @@ export default function AdminLayout() {
     {
       label: "System",
       items: [
+        { path: "/panel/chat", icon: Bot, label: "Chat" },
         { path: "/panel/ustawienia", icon: Settings, label: "Ustawienia" },
       ]
     }

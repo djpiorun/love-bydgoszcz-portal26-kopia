@@ -30,6 +30,7 @@ import AdminUsers from "./pages/admin/AdminUsers.tsx";
 import AdminSettings from "./pages/admin/AdminSettings.tsx";
 import AdminAds from "./pages/admin/AdminAds.tsx";
 import AdminObituaries from "./pages/admin/AdminObituaries.tsx";
+import AdminChat from "./pages/admin/AdminChat.tsx";
 import WeatherPage from "./pages/WeatherPage";
 import TimetablePage from "./pages/TimetablePage";
 import RoutePage from "./pages/RoutePage";
@@ -107,6 +108,7 @@ createRoot(document.getElementById("root")!).render(
                 <Route path="reklama" element={<AdminAds />} />
                 <Route path="nekrologi" element={<AdminObituaries />} />
                 <Route path="aktualizacje" element={<AdminUpdates />} />
+                <Route path="chat" element={<AdminChat />} />
                 <Route path="ustawienia" element={<AdminSettings />} />
               </Route>
               <Route path="/logowanie" element={<AuthPage redirectAfterAuth="/panel" />} />

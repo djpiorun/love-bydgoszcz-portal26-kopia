@@ -795,6 +795,39 @@ const schema = defineSchema(
       twitterUrl: v.string(),
     }),
 
+    ai_chat_settings: defineTable({
+      providerLabel: v.optional(v.string()),
+      baseUrl: v.string(),
+      apiKey: v.optional(v.string()),
+      model: v.string(),
+      systemPrompt: v.optional(v.string()),
+      isEnabled: v.boolean(),
+      updatedAt: v.number(),
+      updatedBy: v.optional(v.id("users")),
+    }),
+
+    ai_chat_sessions: defineTable({
+      title: v.string(),
+      userId: v.optional(v.id("users")),
+      contextArticleId: v.optional(v.id("articles")),
+      createdAt: v.number(),
+      updatedAt: v.number(),
+      lastMessagePreview: v.optional(v.string()),
+    })
+      .index("by_updatedAt", ["updatedAt"])
+      .index("by_user_updatedAt", ["userId", "updatedAt"]),
+
+    ai_chat_messages: defineTable({
+      sessionId: v.id("ai_chat_sessions"),
+      role: v.union(
+        v.literal("user"),
+        v.literal("assistant"),
+        v.literal("system"),
+      ),
+      content: v.string(),
+      createdAt: v.number(),
+    }).index("by_session", ["sessionId"]),
+
     category_settings: defineTable({
       key: v.string(),
       label: v.string(),
