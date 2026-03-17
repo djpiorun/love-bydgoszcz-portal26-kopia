@@ -1157,11 +1157,11 @@ export default function ArticlePage() {
               <AuthorArticleBanner author={article.author} />
             )}
 
-            <div className="mb-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-              <div className="flex flex-wrap items-center gap-3">
+            <div className="mb-4 flex flex-col gap-3 lg:mb-5 lg:flex-row lg:items-center lg:justify-between">
+              <div className="flex flex-wrap items-center gap-3 lg:pl-0">
                 <button
                   onClick={() => navigate(-1)}
-                  className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors"
+                  className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground lg:-ml-24 xl:-ml-28"
                 >
                   <ArrowLeft className="w-4 h-4" /> Wróć
                 </button>
@@ -1195,7 +1195,7 @@ export default function ArticlePage() {
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground lg:justify-end">
+              <div className="flex flex-wrap items-center gap-3 rounded-full border border-border/70 bg-background/85 px-4 py-2 text-sm text-muted-foreground lg:justify-end">
                 <span className="flex items-center gap-1.5">
                   <User className="w-4 h-4" />
                   Autor {article.author}
@@ -1211,7 +1211,7 @@ export default function ArticlePage() {
                   </span>
                 )}
                 {article.allowComments !== false && commentCount !== undefined && commentCount > 0 && (
-                  <a href="#comments" className="flex items-center gap-1.5 hover:text-primary transition-colors">
+                  <a href="#comments" className="flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-foreground transition-colors hover:bg-primary/10 hover:text-primary">
                     <MessageSquare className="w-4 h-4" />
                     {commentCount} {commentCount === 1 ? "komentarz" : commentCount < 5 ? "komentarze" : "komentarzy"}
                   </a>
@@ -1246,7 +1246,7 @@ export default function ArticlePage() {
                 )}
               </div>
             ) : (
-              <div className="mb-6">
+              <div className="mb-4">
                 <h1 className="text-4xl sm:text-5xl md:text-6xl font-black leading-tight text-foreground">
                   {article.category === 'bydgoszczanie' && article.personName && (
                     <span className="block text-rose-600 text-2xl sm:text-3xl mb-2 uppercase tracking-widest">{article.personName}</span>
