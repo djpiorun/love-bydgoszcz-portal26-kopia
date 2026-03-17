@@ -318,21 +318,25 @@ function BydgoszczanieCoverHeader({ article }: { article: any }) {
   }
 
   return (
-    <div className="mb-6 overflow-hidden rounded-[2.35rem] border border-rose-100/80 shadow-[0_28px_90px_rgba(244,63,94,0.14)]">
-      <InteractiveArticleImage
-        imageUrl={article.imageUrl}
-        title={article.title}
-        className="relative h-[300px] overflow-hidden sm:h-[380px] lg:h-[460px]"
-      />
-      <div className="pointer-events-none relative -mt-[200px] bg-gradient-to-t from-slate-950 via-slate-950/78 to-transparent px-5 pb-5 pt-16 sm:-mt-[220px] sm:px-7 sm:pb-6 sm:pt-24">
-        {profile.displayName && (
-          <span className="mb-4 inline-flex rounded-full border border-white/20 bg-white/14 px-3 py-1 text-[11px] font-black uppercase tracking-[0.2em] text-white backdrop-blur-md shadow-sm">
-            {profile.displayName}
-          </span>
-        )}
-        <h1 className={`max-w-4xl ${getBydgoszczanieTitleClasses(article.title)}`}>
-          {article.title}
-        </h1>
+    <div className="mb-6 overflow-hidden rounded-[2.35rem] border border-rose-100/80 bg-white shadow-[0_28px_90px_rgba(244,63,94,0.14)]">
+      <div className="relative overflow-hidden rounded-[2rem]">
+        <InteractiveArticleImage
+          imageUrl={article.imageUrl}
+          title={article.title}
+          className="aspect-[16/10] w-full overflow-hidden sm:aspect-[16/9] lg:aspect-[18/8]"
+        />
+        <div className="pointer-events-none absolute inset-0 flex items-end bg-gradient-to-t from-slate-950 via-slate-950/55 to-transparent px-5 pb-5 pt-16 sm:px-7 sm:pb-6 sm:pt-24">
+          <div className="max-w-4xl">
+            {profile.displayName && (
+              <span className="mb-4 inline-flex rounded-full border border-white/20 bg-white/14 px-3 py-1 text-[11px] font-black uppercase tracking-[0.2em] text-white backdrop-blur-md shadow-sm">
+                {profile.displayName}
+              </span>
+            )}
+            <h1 className={getBydgoszczanieTitleClasses(article.title)}>
+              {article.title}
+            </h1>
+          </div>
+        </div>
       </div>
       <div className="bg-white px-5 pb-3 pt-2 sm:px-7">
         <ImageCredit credit={(article as any).imageAuthor} />
