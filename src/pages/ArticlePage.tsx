@@ -142,6 +142,25 @@ function formatDate(ts: number) {
   });
 }
 
+function formatDateTime(ts: number) {
+  return new Date(ts).toLocaleString("pl-PL", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function ImageCredit({ credit }: { credit?: string }) {
+  if (!credit?.trim()) return null;
+  return (
+    <p className="mt-2 text-left text-[11px] font-medium tracking-[0.01em] text-muted-foreground">
+      Fot. {credit}
+    </p>
+  );
+}
+
 function AuthorAvatar({ name, image, slug }: { name: string; image?: string; slug?: string }) {
   const authorSlug = slug || name.toLowerCase().replace(/\s+/g, "-");
   return (
@@ -394,25 +413,30 @@ function ArticleImage({
   imageUrl,
   title,
   graphicsLayout,
+  imageAuthor,
 }: {
   imageUrl: string;
   title: string;
   graphicsLayout?: string;
+  imageAuthor?: string;
 }) {
   if (graphicsLayout === "none") return null;
 
   if (graphicsLayout === "background" || graphicsLayout === "background_blur") {
     return (
-      <div
-        className={`w-full rounded-[2rem] overflow-hidden mb-12 shadow-2xl relative ${graphicsLayout === "background_blur" ? "h-[420px] sm:h-[520px]" : "h-[400px] sm:h-[500px]"}`}
-        style={{
-          backgroundImage: `url(${imageUrl})`,
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          filter: graphicsLayout === "background_blur" ? "saturate(1.08)" : undefined,
-        }}
-      >
-        <div className={`absolute inset-0 rounded-[2rem] ${graphicsLayout === "background_blur" ? "backdrop-blur-[2px] bg-slate-950/35" : "bg-gradient-to-t from-black/70 via-black/20 to-transparent"}`} />
+      <div className="mb-8">
+        <div
+          className={`w-full rounded-[2rem] overflow-hidden shadow-2xl relative ${graphicsLayout === "background_blur" ? "h-[420px] sm:h-[520px]" : "h-[400px] sm:h-[500px]"}`}
+          style={{
+            backgroundImage: `url(${imageUrl})`,
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+            filter: graphicsLayout === "background_blur" ? "saturate(1.08)" : undefined,
+          }}
+        >
+          <div className={`absolute inset-0 rounded-[2rem] ${graphicsLayout === "background_blur" ? "backdrop-blur-[2px] bg-slate-950/35" : "bg-gradient-to-t from-black/70 via-black/20 to-transparent"}`} />
+        </div>
+        <ImageCredit credit={imageAuthor} />
       </div>
     );
   }
@@ -435,20 +459,23 @@ function ArticleImage({
   const containerClass = variantClassMap[graphicsLayout ?? "default"] ?? variantClassMap.default;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, scale: 0.95 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.6, delay: 0.2 }}
-      className={`${containerClass} rounded-[2rem] overflow-hidden mb-12 shadow-2xl relative`}
-    >
-      <img src={imageUrl} alt={title} className="w-full h-full object-cover" />
-      {graphicsLayout === "gallery_cover" && (
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent px-6 py-8 text-white">
-          <p className="text-xs font-black uppercase tracking-[0.25em] text-white/75">Galeria / Foto cover</p>
-          <p className="mt-2 max-w-md text-sm text-white/90">Ten wariant eksponuje duże otwarcie wizualne i przygotowuje miejsce pod rozwinięcie zdjęć w treści artykułu.</p>
-        </div>
-      )}
-    </motion.div>
+    <div className="mb-8">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.6, delay: 0.2 }}
+        className={`${containerClass} rounded-[2rem] overflow-hidden shadow-2xl relative`}
+      >
+        <img src={imageUrl} alt={title} className="w-full h-full object-cover" />
+        {graphicsLayout === "gallery_cover" && (
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent px-6 py-8 text-white">
+            <p className="text-xs font-black uppercase tracking-[0.25em] text-white/75">Galeria / Foto cover</p>
+            <p className="mt-2 max-w-md text-sm text-white/90">Ten wariant eksponuje duże otwarcie wizualne i przygotowuje miejsce pod rozwinięcie zdjęć w treści artykułu.</p>
+          </div>
+        )}
+      </motion.div>
+      <ImageCredit credit={imageAuthor} />
+    </div>
   );
 }
 
@@ -469,7 +496,7 @@ function ArticleContentArea({
       transition={{ duration: 0.5, delay: 0.4 }}
       className="prose prose-lg dark:prose-invert max-w-none"
     >
-      <p className="text-xl sm:text-2xl font-medium text-muted-foreground leading-relaxed mb-8">
+      <p className="text-xl sm:text-2xl font-medium text-muted-foreground leading-relaxed mb-5">
         {article.excerpt}
       </p>
       <div
@@ -488,8 +515,11 @@ function ArticleContentArea({
 
   return (
     <div className={`flex gap-8 items-start mb-8 max-lg:flex-col ${graphicsLayout === "right" ? "flex-row-reverse" : "flex-row"}`}>
-      <div className={`${sideImageClass} flex-shrink-0 rounded-2xl overflow-hidden shadow-xl`}>
-        <img src={article.imageUrl} alt={article.title} className="w-full h-auto object-cover" />
+      <div className={`${sideImageClass} flex-shrink-0`}>
+        <div className="rounded-2xl overflow-hidden shadow-xl">
+          <img src={article.imageUrl} alt={article.title} className="w-full h-auto object-cover" />
+        </div>
+        <ImageCredit credit={(article as any).imageAuthor} />
       </div>
       <div className="flex-1 min-w-0">{contentBlock}</div>
     </div>
@@ -619,6 +649,7 @@ function renderElement(
           imageUrl={article.imageUrl}
           title={article.title}
           graphicsLayout={graphicsLayout}
+          imageAuthor={(article as any).imageAuthor}
         />
       ) : null;
 
@@ -643,7 +674,7 @@ function renderElement(
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 0.35 }}
-          className="text-xl sm:text-2xl font-medium text-muted-foreground leading-relaxed mb-8"
+          className="text-xl sm:text-2xl font-medium text-muted-foreground leading-relaxed mb-5"
         >
           {article.excerpt}
         </motion.p>
@@ -683,39 +714,7 @@ function renderElement(
       );
 
     case "author":
-      return (
-        <motion.div
-          key="author"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.4, delay: 0.3 }}
-          className="flex flex-wrap items-center gap-6 mb-10 pb-10 border-b border-border"
-        >
-          <AuthorAvatar name={article.author} />
-          {article.coauthor && (
-            <>
-              <span className="text-muted-foreground text-sm">i</span>
-              <AuthorAvatar name={article.coauthor} />
-            </>
-          )}
-          {((article as any).corrector || (article as any).publisher) && (
-            <div className="flex flex-wrap items-center gap-4 ml-auto text-xs text-muted-foreground">
-              {(article as any).corrector && (
-                <span className="flex items-center gap-1">
-                  <span className="font-semibold text-foreground/70">Korektor:</span>
-                  <span>{(article as any).corrector}</span>
-                </span>
-              )}
-              {(article as any).publisher && (
-                <span className="flex items-center gap-1">
-                  <span className="font-semibold text-foreground/70">Wydawca:</span>
-                  <span>{(article as any).publisher}</span>
-                </span>
-              )}
-            </div>
-          )}
-        </motion.div>
-      );
+      return null;
 
     case "author_footer": {
       const footerStyle = (article as any).authorFooterStyle ?? "graphic";
@@ -739,9 +738,12 @@ function renderElement(
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.5, delay: 0.6 }}
-          className="mt-12 pt-8 border-t border-border flex flex-wrap gap-2 items-center"
+          className="mt-3 pt-0 flex flex-wrap gap-2 items-center"
         >
-          <Tag className="w-5 h-5 text-muted-foreground mr-2" />
+          <span className="mr-1 inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-[0.22em] text-muted-foreground">
+            <Tag className="w-3.5 h-3.5" />
+            Tagi
+          </span>
           {article.tags.map((tag: string) => (
             <Link
               key={tag}
@@ -1129,21 +1131,9 @@ export default function ArticlePage() {
 	      <main className={`flex-1 ${article.isPatronage ? 'pt-8' : 'pt-24'} pb-16 ${pageThemeClass}`}>
 	        <article className={articleLayout === "hero" ? "w-full" : articleContainerClass}>
           {articleLayout === "hero" ? (
-            <div className={articleContainerClass}>
-              <button
-                onClick={() => navigate(-1)}
-                className="flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground mb-8 transition-colors"
-              >
-                <ArrowLeft className="w-4 h-4" /> Wróć
-              </button>
-            </div>
+            <div className={articleContainerClass} />
           ) : (
-	            <button
-	              onClick={() => navigate(-1)}
-	              className="flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground mb-8 transition-colors"
-	            >
-	              <ArrowLeft className="w-4 h-4" /> Wróć
-	            </button>
+	            <div className="h-0" />
 	          )}
 
               {showPartnerCard && (
@@ -1167,51 +1157,66 @@ export default function ArticlePage() {
               <AuthorArticleBanner author={article.author} />
             )}
 
-            <div className="flex flex-wrap items-center gap-3 mb-6">
-              <span className={`text-xs font-bold px-3 py-1 rounded-full text-white ${categoryColors[article.category]} uppercase tracking-wider`}>
-                {categoryLabels[article.category]}
-              </span>
-              {article.labelUrgent && (
-                <span className="inline-flex items-center gap-1 text-xs font-black px-2.5 py-1 rounded-full bg-red-600 text-white uppercase tracking-wide">
-                  <Zap className="w-3 h-3 fill-white" /> Pilne
+            <div className="mb-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  onClick={() => navigate(-1)}
+                  className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  <ArrowLeft className="w-4 h-4" /> Wróć
+                </button>
+                <span className={`text-xs font-bold px-3 py-1 rounded-full text-white ${categoryColors[article.category]} uppercase tracking-wider`}>
+                  {categoryLabels[article.category]}
                 </span>
-              )}
-              {article.labelImportant && (
-                <span className="inline-flex items-center gap-1 text-xs font-black px-2.5 py-1 rounded-full bg-amber-400 text-amber-900 uppercase tracking-wide">
-                  <AlertTriangle className="w-3 h-3" /> Ważne
+                {article.labelUrgent && (
+                  <span className="inline-flex items-center gap-1 text-xs font-black px-2.5 py-1 rounded-full bg-red-600 text-white uppercase tracking-wide">
+                    <Zap className="w-3 h-3 fill-white" /> Pilne
+                  </span>
+                )}
+                {article.labelImportant && (
+                  <span className="inline-flex items-center gap-1 text-xs font-black px-2.5 py-1 rounded-full bg-amber-400 text-amber-900 uppercase tracking-wide">
+                    <AlertTriangle className="w-3 h-3" /> Ważne
+                  </span>
+                )}
+                {article.labelOurNews && (
+                  <span className="inline-flex items-center gap-1 text-xs font-black px-2.5 py-1 rounded-full bg-blue-600 text-white uppercase tracking-wide">
+                    <ShieldCheck className="w-3 h-3" /> Nasz tekst
+                  </span>
+                )}
+                {article.labelMustKnow && (
+                  <span className="inline-flex items-center gap-1 text-xs font-black px-2.5 py-1 rounded-full bg-violet-600 text-white uppercase tracking-wide">
+                    <BookmarkPlus className="w-3 h-3" /> Musisz wiedzieć
+                  </span>
+                )}
+                {article.labelAuthorArticle && (
+                  <span className="inline-flex items-center gap-1 text-xs font-black px-2.5 py-1 rounded-full bg-teal-600 text-white uppercase tracking-wide">
+                    <PenTool className="w-3 h-3" /> Artykuł autora
+                  </span>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground lg:justify-end">
+                <span className="flex items-center gap-1.5">
+                  <User className="w-4 h-4" />
+                  Autor {article.author}
                 </span>
-              )}
-              {article.labelOurNews && (
-                <span className="inline-flex items-center gap-1 text-xs font-black px-2.5 py-1 rounded-full bg-blue-600 text-white uppercase tracking-wide">
-                  <ShieldCheck className="w-3 h-3" /> Nasz tekst
+                <span className="flex items-center gap-1.5">
+                  <Calendar className="w-4 h-4" />
+                  {formatDateTime(article.publishedAt)}
                 </span>
-              )}
-              {article.labelMustKnow && (
-                <span className="inline-flex items-center gap-1 text-xs font-black px-2.5 py-1 rounded-full bg-violet-600 text-white uppercase tracking-wide">
-                  <BookmarkPlus className="w-3 h-3" /> Musisz wiedzieć
-                </span>
-              )}
-              {article.labelAuthorArticle && (
-                <span className="inline-flex items-center gap-1 text-xs font-black px-2.5 py-1 rounded-full bg-teal-600 text-white uppercase tracking-wide">
-                  <PenTool className="w-3 h-3" /> Artykuł autora
-                </span>
-              )}
-              <span className="text-sm text-muted-foreground flex items-center gap-1.5">
-                <Calendar className="w-4 h-4" />
-                {formatDate(article.publishedAt)}
-              </span>
-              {article.updatedAt && (
-                <span className="text-sm text-muted-foreground flex items-center gap-1.5">
-                  <Clock className="w-4 h-4" />
-                  Aktualizowano: {formatDate(article.updatedAt)}
-                </span>
-              )}
-              {article.allowComments !== false && commentCount !== undefined && commentCount > 0 && (
-                <a href="#comments" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary transition-colors">
-                  <MessageSquare className="w-4 h-4" />
-                  {commentCount} {commentCount === 1 ? "komentarz" : commentCount < 5 ? "komentarze" : "komentarzy"}
-                </a>
-              )}
+                {article.updatedAt && (
+                  <span className="flex items-center gap-1.5">
+                    <Clock className="w-4 h-4" />
+                    Aktualizacja {formatDateTime(article.updatedAt)}
+                  </span>
+                )}
+                {article.allowComments !== false && commentCount !== undefined && commentCount > 0 && (
+                  <a href="#comments" className="flex items-center gap-1.5 hover:text-primary transition-colors">
+                    <MessageSquare className="w-4 h-4" />
+                    {commentCount} {commentCount === 1 ? "komentarz" : commentCount < 5 ? "komentarze" : "komentarzy"}
+                  </a>
+                )}
+              </div>
             </div>
 
             {hasSplitLayout ? (
@@ -1225,12 +1230,18 @@ export default function ArticlePage() {
                   </h1>
                 </div>
                 {showPartnerCard ? (
-                  <div className="rounded-[2rem] overflow-hidden shadow-2xl min-h-[280px] sm:min-h-[360px]">
-                    <img src={article.imageUrl} alt={article.title} className="w-full h-full object-cover" />
+                  <div>
+                    <div className="rounded-[2rem] overflow-hidden shadow-2xl min-h-[280px] sm:min-h-[360px]">
+                      <img src={article.imageUrl} alt={article.title} className="w-full h-full object-cover" />
+                    </div>
+                    <ImageCredit credit={(article as any).imageAuthor} />
                   </div>
                 ) : (
-                  <div className="rounded-[2rem] overflow-hidden shadow-2xl min-h-[280px] sm:min-h-[360px]">
-                    <img src={article.imageUrl} alt={article.title} className="w-full h-full object-cover" />
+                  <div>
+                    <div className="rounded-[2rem] overflow-hidden shadow-2xl min-h-[280px] sm:min-h-[360px]">
+                      <img src={article.imageUrl} alt={article.title} className="w-full h-full object-cover" />
+                    </div>
+                    <ImageCredit credit={(article as any).imageAuthor} />
                   </div>
                 )}
               </div>

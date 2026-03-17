@@ -606,6 +606,7 @@ const schema = defineSchema(
       content: v.string(),
       category: categoryValidator,
       imageUrl: v.optional(v.string()),
+      imageAuthor: v.optional(v.string()),
       author: v.string(),
       authorUserId: v.optional(v.id("users")),
       coauthor: v.optional(v.string()),

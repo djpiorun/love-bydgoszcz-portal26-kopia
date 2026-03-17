@@ -575,6 +575,7 @@ type ArticleType = {
   content: string;
   category: string;
   imageUrl?: string;
+  imageAuthor?: string;
   author: string;
   coauthor?: string;
   coauthor2?: string;
@@ -3413,6 +3414,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     content: article?.content ?? "",
     category: article?.category ?? "miasto",
     imageUrl: article?.imageUrl ?? "",
+    imageAuthor: (article as any)?.imageAuthor ?? "",
     author: article?.author ?? "",
     coauthor: article?.coauthor ?? "",
     coauthor2: article?.coauthor2 ?? "",
@@ -3913,6 +3915,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
         articleType: form.articleType as any,
         layout: form.layout as any,
         imageUrl: form.imageUrl || undefined,
+        imageAuthor: form.imageAuthor || undefined,
         coauthor: form.coauthor || undefined,
         coauthor2: form.coauthor2 || undefined,
         coauthor3: form.coauthor3 || undefined,
@@ -4272,6 +4275,12 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                     Biblioteka mediow
                   </Button>
                 </div>
+                <Input
+                  placeholder="Autor zdjecia / grafiki, np. Jan Kowalski"
+                  value={form.imageAuthor ?? ""}
+                  onChange={e => set("imageAuthor", e.target.value)}
+                  className="mt-2 text-sm"
+                />
               </div>
 
               <MediaLibraryPicker
