@@ -41,6 +41,7 @@ import ObituaryPage from "./pages/ObituaryPage.tsx";
 import AuthorsListPage from "./pages/AuthorsListPage.tsx";
 import UpdatesPage from "./pages/UpdatesPage.tsx";
 import AdminUpdates from "./pages/admin/AdminUpdates.tsx";
+import ProfilePage from "./pages/ProfilePage.tsx";
 
 function RouteLoading() {
   return (
@@ -98,6 +99,7 @@ createRoot(document.getElementById("root")!).render(
               <Route path="/autor" element={<AuthorsListPage />} />
               <Route path="/autor/:name" element={<AuthorPage />} />
               <Route path="/aktualizacje" element={<UpdatesPage />} />
+              <Route path="/profil" element={<ProfilePage />} />
               <Route path="/:slug" element={<DynamicRoute />} />
               <Route path="/panel" element={<AdminLayout />}>
                 <Route index element={<AdminDashboard />} />

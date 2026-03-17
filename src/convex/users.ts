@@ -1,6 +1,7 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { query, mutation, QueryCtx } from "./_generated/server";
 import { v } from "convex/values";
+import { Id } from "./_generated/dataModel";
 
 export const currentUser = query({
   args: {},
@@ -24,6 +25,28 @@ function slugify(value: string) {
     .replace(/[ąćęłńóśźż]/g, (char) => ({ ą: "a", ć: "c", ę: "e", ł: "l", ń: "n", ó: "o", ś: "s", ź: "z", ż: "z" }[char] ?? char))
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
+}
+
+async function syncDisplayNameAcrossContent(ctx: QueryCtx | any, previousName: string, nextName: string) {
+  if (!previousName || previousName === nextName) return;
+
+  const [articles, stories, updates] = await Promise.all([
+    ctx.db.query("articles").withIndex("by_author", (q: any) => q.eq("author", previousName)).collect(),
+    ctx.db.query("stories").collect(),
+    ctx.db.query("updates").collect(),
+  ]);
+
+  for (const article of articles) {
+    await ctx.db.patch(article._id, { author: nextName });
+  }
+
+  for (const story of stories.filter((item: any) => item.author === previousName)) {
+    await ctx.db.patch(story._id, { author: nextName });
+  }
+
+  for (const update of updates.filter((item: any) => item.author === previousName)) {
+    await ctx.db.patch(update._id, { author: nextName });
+  }
 }
 
 export const getAll = query({
@@ -73,7 +96,62 @@ export const update = mutation({
     const user = await ctx.db.get(userId);
     if (!user || user.role !== "admin") throw new Error("Unauthorized");
     const { id, ...updates } = args;
-    await ctx.db.patch(id, updates);
+    const existingUser = await ctx.db.get(id);
+    if (!existingUser) throw new Error("User not found");
+
+    const nextName = updates.name?.trim() || existingUser.name;
+    const nextSlug = updates.slug?.trim() || (nextName ? slugify(nextName) : existingUser.slug);
+
+    await ctx.db.patch(id, {
+      ...updates,
+      name: nextName,
+      slug: nextSlug,
+    });
+
+    if (existingUser.name && nextName && existingUser.name !== nextName) {
+      await syncDisplayNameAcrossContent(ctx, existingUser.name, nextName);
+    }
+  },
+});
+
+export const updateCurrentProfile = mutation({
+  args: {
+    name: v.string(),
+    subtitle: v.optional(v.string()),
+    status: v.optional(v.string()),
+    description: v.optional(v.string()),
+    contactEmail: v.optional(v.string()),
+    contactPhone: v.optional(v.string()),
+    facebookUrl: v.optional(v.string()),
+    instagramUrl: v.optional(v.string()),
+    twitterUrl: v.optional(v.string()),
+    websiteUrl: v.optional(v.string()),
+    image: v.optional(v.string()),
+    coverImage: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Unauthorized");
+
+    const existingUser = await ctx.db.get(userId);
+    if (!existingUser) throw new Error("User not found");
+
+    const nextName = args.name.trim();
+    if (!nextName) throw new Error("Imie i nazwisko jest wymagane");
+
+    const nextSlug = slugify(nextName);
+
+    await ctx.db.patch(userId, {
+      ...args,
+      name: nextName,
+      slug: nextSlug,
+    });
+
+    if (existingUser.name && existingUser.name !== nextName) {
+      await syncDisplayNameAcrossContent(ctx, existingUser.name, nextName);
+    }
+
+    return await ctx.db.get(userId);
   },
 });
 
@@ -115,6 +193,24 @@ export const getAuthors = query({
     const users = await ctx.db.query("users").take(200);
     return users.filter(u => u.name);
   }
+});
+
+export const generateUploadUrl = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Unauthorized");
+    return await ctx.storage.generateUploadUrl();
+  },
+});
+
+export const getFileUrl = mutation({
+  args: { storageId: v.id("_storage") },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Unauthorized");
+    return await ctx.storage.getUrl(args.storageId as Id<"_storage">);
+  },
 });
 
 export const ensureCurrentUserProfile = mutation({

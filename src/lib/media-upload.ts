@@ -1,4 +1,4 @@
-export type MediaKind = "article" | "story" | "event";
+export type MediaKind = "article" | "story" | "event" | "profile";
 
 type MediaConfig = {
   r2Enabled?: boolean;
@@ -31,6 +31,7 @@ const DEFAULT_WIDTHS: Record<MediaKind, number> = {
   article: 1600,
   story: 1080,
   event: 1600,
+  profile: 1400,
 };
 
 function renameFile(fileName: string, extension: string) {
