@@ -222,7 +222,6 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
             <span className={`text-[9px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider transition-colors duration-300 border bg-transparent ${categoryBorderColors[article.category] || "border-slate-400 text-slate-600"} ${categoryGroupHoverBg[article.category] || "group-hover:bg-slate-600 group-hover:text-white"}`}>
               {categoryLabels[article.category] || article.category}
             </span>
-            <ArticleTypeBadge article={article} />
             <span className="text-[10px] text-slate-500 font-medium flex items-center gap-1">
               <Clock className="w-3 h-3" />
               {timeAgo(article.publishedAt)}
@@ -295,7 +294,6 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
           {/* Labels row */}
           <div className="flex flex-wrap gap-1.5 mb-2">
             <ArticleLabels article={article} />
-            <ArticleTypeBadge article={article} />
           </div>
 
           {article.personName && (
@@ -439,7 +437,6 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
           </div>
           <div className="flex flex-wrap gap-1 mb-2">
             <ArticleLabels article={article} />
-            <ArticleTypeBadge article={article} />
           </div>
           {article.personName && (
             <span className="text-[10px] font-black text-rose-500 uppercase tracking-wider mb-1 block">
