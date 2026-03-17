@@ -4,7 +4,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Check, X, Trash2, Eye, Edit } from "lucide-react";
+import { Check, X, Trash2, Eye, Edit, Heart, Clock3, ShieldCheck, Ban } from "lucide-react";
 import { toast } from "sonner";
 import { useState } from "react";
 import { Label } from "@/components/ui/label";
@@ -27,6 +27,10 @@ export default function AdminObituaries() {
     if (activeTab === "all") return true;
     return ob.status === activeTab;
   });
+
+  const pendingCount = obituaries.filter((o) => o.status === "pending").length;
+  const approvedCount = obituaries.filter((o) => o.status === "approved").length;
+  const rejectedCount = obituaries.filter((o) => o.status === "rejected").length;
 
   const handleStatusChange = async (id: any, status: "approved" | "rejected") => {
     try {
@@ -83,19 +87,41 @@ export default function AdminObituaries() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-bold text-slate-900">Zarządzanie Strefą Pamięci</h1>
+    <div className="max-w-7xl p-4 md:p-8">
+      <div className="rounded-[32px] border border-slate-200 bg-white p-6 shadow-sm md:p-8">
+        <p className="text-[11px] font-black uppercase tracking-[0.24em] text-rose-500">Panel nekrologii</p>
+        <div className="mt-3 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <h1 className="text-3xl font-black text-slate-900">Zarzadzanie Strefa Pamieci</h1>
+            <p className="mt-2 max-w-3xl text-sm text-slate-500">
+              Moderuj zgloszenia, pilnuj statusow i podejmuj decyzje tylko raz. Po zaakceptowaniu albo odrzuceniu wpis jest zamykany i znika z obiegu moderacyjnego.
+            </p>
+          </div>
+          <div className="grid grid-cols-3 gap-3">
+            <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-center">
+              <p className="text-2xl font-black text-amber-700">{pendingCount}</p>
+              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-amber-700/80">Oczekujace</p>
+            </div>
+            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-center">
+              <p className="text-2xl font-black text-emerald-700">{approvedCount}</p>
+              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-emerald-700/80">Zaakceptowane</p>
+            </div>
+            <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-center">
+              <p className="text-2xl font-black text-rose-700">{rejectedCount}</p>
+              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-rose-700/80">Odrzucone</p>
+            </div>
+          </div>
+        </div>
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="mb-4">
+        <TabsList className="mb-4 mt-6 h-auto flex-wrap justify-start gap-1 rounded-2xl border border-slate-200 bg-white p-1 shadow-sm">
           <TabsTrigger value="all">Wszystkie</TabsTrigger>
           <TabsTrigger value="pending">
             Oczekujące 
-            {obituaries.filter(o => o.status === 'pending').length > 0 && (
+            {pendingCount > 0 && (
               <span className="ml-2 bg-amber-100 text-amber-700 py-0.5 px-2 rounded-full text-xs font-bold">
-                {obituaries.filter(o => o.status === 'pending').length}
+                {pendingCount}
               </span>
             )}
           </TabsTrigger>
@@ -103,7 +129,12 @@ export default function AdminObituaries() {
           <TabsTrigger value="rejected">Odrzucone</TabsTrigger>
         </TabsList>
 
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div className="overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-sm">
+          <div className="border-b border-slate-200 bg-slate-50/80 px-5 py-4">
+            <p className="text-sm font-semibold text-slate-700">Lista wpisow</p>
+            <p className="mt-1 text-xs text-slate-500">Akcje moderacyjne sa aktywne tylko dla wpisow oczekujacych. Zatwierdzone i odrzucone pozostaja tylko do podgladu.</p>
+          </div>
+          <div className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
@@ -119,14 +150,27 @@ export default function AdminObituaries() {
               {filteredObituaries.map((obituary) => (
                 <TableRow key={obituary._id}>
                   <TableCell className="font-medium">
-                    {obituary.firstName} {obituary.lastName}
+                    <div className="flex items-start gap-3">
+                      <div className="mt-0.5 rounded-full bg-slate-100 p-2 text-slate-500">
+                        <Heart className="h-4 w-4" />
+                      </div>
+                      <div>
+                        <p className="font-semibold text-slate-900">{`${obituary.firstName || ""} ${obituary.lastName || ""}`.trim() || obituary.title || "Bez imienia i nazwiska"}</p>
+                        <p className="text-xs text-slate-500">{obituary.age || obituary.deathDate || "Bez dodatkowych danych"}</p>
+                      </div>
+                    </div>
                   </TableCell>
                   <TableCell className="capitalize">{obituary.type}</TableCell>
                   <TableCell>
                     <div className="text-sm">{obituary.submitterName || "Brak danych"}</div>
                     <div className="text-xs text-slate-500">{obituary.submitterEmail || "Bez e-maila"}</div>
                   </TableCell>
-                  <TableCell>{new Date(obituary.createdAt).toLocaleDateString('pl-PL')}</TableCell>
+                  <TableCell>
+                    <div className="inline-flex items-center gap-2 text-sm text-slate-600">
+                      <Clock3 className="h-4 w-4" />
+                      {new Date(obituary.createdAt).toLocaleDateString('pl-PL')}
+                    </div>
+                  </TableCell>
                   <TableCell>
                     <Badge variant={obituary.status === "approved" ? "default" : obituary.status === "rejected" ? "destructive" : "secondary"}>
                       {obituary.status === "approved" ? "Zatwierdzony" : obituary.status === "rejected" ? "Odrzucony" : "Oczekujący"}
@@ -142,13 +186,6 @@ export default function AdminObituaries() {
                           <Button size="icon" variant="outline" className="text-red-600 hover:text-red-700 hover:bg-red-50" onClick={() => handleStatusChange(obituary._id, "rejected")}>
                             <X className="w-4 h-4" />
                           </Button>
-                        </>
-                      )}
-                      <Button size="icon" variant="outline" className="text-slate-600 hover:text-slate-900" onClick={() => window.open(`/nekrolog/${obituary.slug}`, '_blank')}>
-                        <Eye className="w-4 h-4" />
-                      </Button>
-                      {obituary.status !== "rejected" && (
-                        <>
                           <Button size="icon" variant="outline" className="text-blue-600 hover:text-blue-700 hover:bg-blue-50" onClick={() => setEditingObituary(obituary)}>
                             <Edit className="w-4 h-4" />
                           </Button>
@@ -156,6 +193,15 @@ export default function AdminObituaries() {
                             <Trash2 className="w-4 h-4" />
                           </Button>
                         </>
+                      )}
+                      <Button size="icon" variant="outline" className="text-slate-600 hover:text-slate-900" onClick={() => window.open(`/nekrolog/${obituary.slug}`, '_blank')}>
+                        <Eye className="w-4 h-4" />
+                      </Button>
+                      {obituary.status !== "pending" && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">
+                          {obituary.status === "approved" ? <ShieldCheck className="h-3.5 w-3.5" /> : <Ban className="h-3.5 w-3.5" />}
+                          Zamkniete
+                        </span>
                       )}
                     </div>
                   </TableCell>
@@ -170,6 +216,7 @@ export default function AdminObituaries() {
               )}
             </TableBody>
           </Table>
+          </div>
         </div>
       </Tabs>
 
@@ -180,15 +227,18 @@ export default function AdminObituaries() {
             if (e.currentTarget === e.target) setEditingObituary(null);
           }}
         >
-          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-white rounded-2xl shadow-xl">
+          <div className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-[28px] bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-200 p-5">
-              <h2 className="text-lg font-bold">Edytuj wpis</h2>
+              <div>
+                <p className="text-[11px] font-black uppercase tracking-[0.22em] text-sky-600">Moderacja wpisu</p>
+                <h2 className="mt-1 text-lg font-bold">Edytuj nekrolog przed decyzja</h2>
+              </div>
               <Button variant="ghost" size="sm" onClick={() => setEditingObituary(null)}>
                 Zamknij
               </Button>
             </div>
             <div className="p-5">
-              <form onSubmit={handleEditSubmit} className="space-y-4">
+              <form onSubmit={handleEditSubmit} className="space-y-5">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label>Imię</Label>
@@ -209,7 +259,7 @@ export default function AdminObituaries() {
                 </div>
                 <div className="space-y-2">
                   <Label>Treść</Label>
-                  <Textarea value={editingObituary.content} onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setEditingObituary({...editingObituary, content: e.target.value})} rows={6} required />
+                  <Textarea value={editingObituary.content} onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setEditingObituary({...editingObituary, content: e.target.value})} rows={6} />
                 </div>
                 <div className="flex justify-end gap-2 pt-4">
                   <Button type="button" variant="outline" onClick={() => setEditingObituary(null)}>Anuluj</Button>

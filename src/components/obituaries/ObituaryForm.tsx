@@ -65,12 +65,16 @@ export default function ObituaryForm({ onSuccess }: { onSuccess: () => void }) {
 
   if (step === 1) {
     return (
-      <div className="space-y-8 font-serif py-6 px-2">
+      <div className="space-y-8 px-2 py-6 font-serif">
         <div className="text-center mb-8">
           <h3 className="text-2xl font-bold uppercase tracking-widest mb-3">Wybierz rodzaj wpisu</h3>
           <p className="text-muted-foreground text-sm max-w-md mx-auto font-sans">
             Wybierz odpowiedni format publikacji, aby przejść do dedykowanego formularza.
           </p>
+        </div>
+
+        <div className="rounded-[26px] border border-amber-200 bg-[linear-gradient(180deg,#fffaf0_0%,#ffffff_100%)] p-4 text-sm text-slate-600 shadow-sm">
+          Formularz jest uproszczony: mozesz dodac sam podstawowy wpis, a tresc glowna oraz dane osoby zglaszajacej pozostawic puste, jesli nie sa potrzebne.
         </div>
         
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
@@ -84,10 +88,10 @@ export default function ObituaryForm({ onSuccess }: { onSuccess: () => void }) {
             return (
               <label 
                 key={type.id} 
-                className={`cursor-pointer border-2 p-6 text-center transition-all duration-300 flex flex-col items-center justify-center gap-4 relative ${
+                className={`relative flex cursor-pointer flex-col items-center justify-center gap-4 rounded-[28px] border-2 p-6 text-center transition-all duration-300 ${
                   isSelected 
-                    ? 'border-primary bg-primary/5 shadow-md scale-105' 
-                    : 'border-border hover:border-primary/50 hover:bg-accent'
+                    ? 'scale-[1.03] border-primary bg-primary/5 shadow-md' 
+                    : 'border-border bg-white hover:border-primary/50 hover:bg-accent'
                 }`}
               >
                 <Icon className={`w-8 h-8 ${isSelected ? 'text-primary' : 'text-muted-foreground'}`} />
@@ -121,7 +125,7 @@ export default function ObituaryForm({ onSuccess }: { onSuccess: () => void }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-7 font-sans py-4 px-2">
+    <form onSubmit={handleSubmit} className="space-y-7 px-2 py-4 font-sans">
       <div className="mb-6 flex items-center justify-between border-b border-border/70 pb-4">
         <Button type="button" onClick={() => setStep(1)} variant="ghost" className="font-serif tracking-widest uppercase text-xs">
           <ArrowLeft className="w-4 h-4 mr-2" /> Wróć
@@ -130,6 +134,10 @@ export default function ObituaryForm({ onSuccess }: { onSuccess: () => void }) {
           <span className="text-xs text-muted-foreground uppercase tracking-widest block mb-1">Wybrany format</span>
           <h3 className="text-lg font-serif font-bold uppercase tracking-widest text-primary">{formData.type}</h3>
         </div>
+      </div>
+
+      <div className="rounded-[26px] border border-slate-200 bg-slate-50/80 px-4 py-3 text-sm text-slate-600 shadow-sm">
+        Wypelnij tylko to, co chcesz opublikowac. Wpis moze byc bardzo prosty: imie i nazwisko, wiek, kilka slow od bliskich i ewentualnie informacje o pogrzebie.
       </div>
 
       <div className="space-y-5 rounded-[28px] border border-slate-200 bg-[linear-gradient(180deg,#ffffff_0%,#fafaf9_100%)] p-6 shadow-sm">
