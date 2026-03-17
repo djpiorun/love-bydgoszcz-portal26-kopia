@@ -3820,7 +3820,11 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
         height: upload.height,
       });
       if (upload.url) set("imageUrl", upload.url);
-      toast.success("Zdjęcie przesłane");
+      if (upload.storageProvider === "r2") {
+        toast.success("Zdjecie przeslane do Cloudflare R2");
+      } else {
+        toast.warning("R2 nie odpowiedzialo. Uzyto zapasowego storage Convex.");
+      }
     } catch (error: any) {
       toast.error(error?.message || "Błąd przesyłania zdjęcia");
     } finally {

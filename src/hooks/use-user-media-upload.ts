@@ -1,6 +1,7 @@
 import { useAction, useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { uploadMediaAsset } from "@/lib/media-upload";
+import { toast } from "sonner";
 
 export function useUserMediaUpload() {
   const mediaConfig = useQuery((api as any).settings.getMediaConfig);
@@ -17,6 +18,10 @@ export function useUserMediaUpload() {
       fallbackGenerateUploadUrl: generateUploadUrl,
       fallbackGetFileUrl: getFileUrl,
     });
+
+    if (result.storageProvider !== "r2") {
+      toast.warning("R2 nie odpowiedzialo. Uzyto zapasowego storage Convex.");
+    }
 
     return result.url;
   };

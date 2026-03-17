@@ -107,6 +107,10 @@ export async function uploadMediaAsset({
   fallbackGenerateUploadUrl,
   fallbackGetFileUrl,
 }: UploadParams): Promise<UploadResult> {
+  if (mediaConfig === undefined) {
+    throw new Error("Ustawienia mediow wciaz sie laduja. Sprobuj ponownie za chwile.");
+  }
+
   const processedFile = await optimizeImage(file, kind, mediaConfig);
   const dimensions = await getImageDimensions(processedFile);
 

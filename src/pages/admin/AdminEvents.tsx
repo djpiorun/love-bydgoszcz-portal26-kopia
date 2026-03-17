@@ -101,7 +101,11 @@ export default function AdminEvents() {
         width: upload.width,
         height: upload.height,
       });
-      toast.success("Zdjęcie wgrane pomyślnie", { id: toastId });
+      if (upload.storageProvider === "r2") {
+        toast.success("Zdjecie wgrane do Cloudflare R2", { id: toastId });
+      } else {
+        toast.warning("R2 nie odpowiedzialo. Uzyto zapasowego storage Convex.", { id: toastId });
+      }
       return upload.url;
     } catch (error) {
       toast.error("Wystąpił błąd podczas wgrywania zdjęcia", { id: toastId });
