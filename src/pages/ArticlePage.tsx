@@ -190,36 +190,38 @@ function BydgoszczanieHeroSection({ article }: { article: any }) {
   if (!hasProfile) return null;
 
   return (
-    <div className="mb-8">
+    <div className="mb-6">
       <section className="overflow-hidden rounded-[2rem] border border-rose-200/70 bg-[linear-gradient(180deg,rgba(255,246,249,1),rgba(255,255,255,0.98))] shadow-[0_24px_70px_rgba(244,63,94,0.10)]">
-        <div className="grid gap-0 lg:grid-cols-[280px_minmax(0,1fr)]">
-          <div className="flex items-center justify-center border-b border-rose-200/60 bg-[radial-gradient(circle_at_top,rgba(244,63,94,0.18),transparent_58%),linear-gradient(180deg,rgba(255,255,255,0.94),rgba(255,244,247,0.92))] px-6 py-8 lg:border-b-0 lg:border-r">
+        <div className="grid gap-0 lg:grid-cols-[190px_minmax(0,1fr)]">
+          <div className="flex items-center justify-center border-b border-rose-200/60 bg-[radial-gradient(circle_at_top,rgba(244,63,94,0.18),transparent_58%),linear-gradient(180deg,rgba(255,255,255,0.94),rgba(255,244,247,0.92))] px-4 py-5 lg:border-b-0 lg:border-r">
             {profile.portraitUrl ? (
-              <div className="h-44 w-44 overflow-hidden rounded-full border-[6px] border-white shadow-[0_20px_60px_rgba(244,63,94,0.22)]">
+              <div className="h-28 w-28 overflow-hidden rounded-full border-[5px] border-white shadow-[0_18px_50px_rgba(244,63,94,0.18)] sm:h-32 sm:w-32">
                 <img src={profile.portraitUrl} alt={profile.displayName || article.title} className="h-full w-full object-cover" />
               </div>
             ) : (
-              <div className="flex h-44 w-44 items-center justify-center rounded-full border border-dashed border-rose-200 bg-white text-center text-sm font-medium text-rose-300">
+              <div className="flex h-28 w-28 items-center justify-center rounded-full border border-dashed border-rose-200 bg-white text-center text-sm font-medium text-rose-300 sm:h-32 sm:w-32">
                 Bohater historii
               </div>
             )}
           </div>
 
-          <div className="space-y-5 px-6 py-6 sm:px-8">
+          <div className="space-y-4 px-5 py-5 sm:px-6">
             {profile.displayName && (
               <div>
-                <p className="text-[11px] font-black uppercase tracking-[0.24em] text-rose-500">Bydgoszczanie</p>
-                <h2 className="mt-2 text-3xl font-black tracking-tight text-slate-950 sm:text-[2.2rem]">
+                <span className="inline-flex rounded-full bg-rose-500 px-3 py-1 text-[11px] font-black uppercase tracking-[0.2em] text-white shadow-sm">
+                  {profile.displayName}
+                </span>
+                <h2 className="mt-3 text-2xl font-black tracking-tight text-slate-950 sm:text-[2rem]">
                   {profile.displayName}
                 </h2>
               </div>
             )}
 
             {profile.aboutHero && (
-              <div className="rounded-[1.5rem] border border-white/80 bg-white/90 p-5 shadow-sm">
+              <div className="rounded-[1.5rem] border border-white/80 bg-white/90 p-4 shadow-sm">
                 <p className="text-[11px] font-black uppercase tracking-[0.22em] text-rose-500">Dzisiaj o naszym bohaterze...</p>
                 <div
-                  className="article-content prose prose-lg mt-3 max-w-none text-slate-600"
+                  className="article-content prose prose-lg mt-2 max-w-none text-slate-600"
                   dangerouslySetInnerHTML={{ __html: profile.aboutHero }}
                 />
               </div>
@@ -239,12 +241,11 @@ function BydgoszczanieAfterContent({ article }: { article: any }) {
   if (!hasExtraSection && !hasGallery) return null;
 
   return (
-    <div className="mt-8 space-y-5">
+    <div className="mt-6 space-y-4">
       {hasExtraSection && (
-        <section className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
-          <p className="text-[11px] font-black uppercase tracking-[0.22em] text-slate-400">Dodatkowa sekcja</p>
+        <section className="rounded-[2rem] border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
           {profile.storyTitle && (
-            <h3 className="mt-2 text-2xl font-black tracking-tight text-slate-950 sm:text-[2rem]">
+            <h3 className="text-2xl font-black tracking-tight text-slate-950 sm:text-[2rem]">
               {profile.storyTitle}
             </h3>
           )}
@@ -259,9 +260,9 @@ function BydgoszczanieAfterContent({ article }: { article: any }) {
 
       {hasGallery && (
         <section className="rounded-[2rem] border border-rose-100 bg-[linear-gradient(180deg,rgba(255,247,250,0.92),rgba(255,255,255,1))] p-5 shadow-sm sm:p-6">
-          <div className="mb-5">
-            <p className="text-[11px] font-black uppercase tracking-[0.22em] text-rose-500">Galeria</p>
-            <h3 className="mt-2 text-2xl font-black tracking-tight text-slate-950">Zdjęcia i kadry bohatera</h3>
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <h3 className="text-2xl font-black tracking-tight text-slate-950">Zdjęcia i kadry bohatera</h3>
+            <div className="h-px flex-1 bg-gradient-to-r from-rose-200 via-rose-100 to-transparent" />
           </div>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {profile.gallery.map((imageUrl: string, index: number) => (
@@ -277,6 +278,41 @@ function BydgoszczanieAfterContent({ article }: { article: any }) {
       )}
     </div>
   )
+}
+
+function BydgoszczanieCoverHeader({ article }: { article: any }) {
+  const profile = getBydgoszczanieProfile(article);
+
+  if (!article.imageUrl) {
+    return (
+      <div className="mb-5">
+        <h1 className={getTitleClasses(article.title)}>{article.title}</h1>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mb-6 overflow-hidden rounded-[2.35rem] border border-rose-100/80 shadow-[0_28px_90px_rgba(244,63,94,0.14)]">
+      <InteractiveArticleImage
+        imageUrl={article.imageUrl}
+        title={article.title}
+        className="relative min-h-[360px] overflow-hidden sm:min-h-[440px] lg:min-h-[520px]"
+      />
+      <div className="pointer-events-none relative -mt-[220px] bg-gradient-to-t from-slate-950 via-slate-950/72 to-transparent px-5 pb-6 pt-20 sm:-mt-[250px] sm:px-7 sm:pb-7 sm:pt-28">
+        {profile.displayName && (
+          <span className="mb-4 inline-flex rounded-full border border-white/20 bg-white/14 px-3 py-1 text-[11px] font-black uppercase tracking-[0.2em] text-white backdrop-blur-md shadow-sm">
+            {profile.displayName}
+          </span>
+        )}
+        <h1 className="max-w-4xl text-4xl font-black leading-[0.96] tracking-tight text-white sm:text-5xl lg:text-[4.4rem]">
+          {article.title}
+        </h1>
+      </div>
+      <div className="bg-white px-5 pb-3 pt-2 sm:px-7">
+        <ImageCredit credit={(article as any).imageAuthor} />
+      </div>
+    </div>
+  );
 }
 
 function InteractiveArticleImage({
@@ -832,7 +868,7 @@ function renderElement(
 
   switch (id) {
     case "image":
-      return article.articleType === "quiz" ? null : article.imageUrl ? (
+      return article.articleType === "quiz" || article.category === "bydgoszczanie" ? null : article.imageUrl ? (
         <ArticleImage
           key="image"
           imageUrl={article.imageUrl}
@@ -1302,7 +1338,7 @@ export default function ArticlePage() {
 
   const showAgeGate = !!(article as any).label18Plus && !ageVerified;
   const pageThemeClass = article.category === "bydgoszczanie"
-    ? "bg-[radial-gradient(circle_at_top_left,rgba(244,63,94,0.10),transparent_26%),radial-gradient(circle_at_top_right,rgba(251,191,36,0.07),transparent_22%),linear-gradient(180deg,#fff7fb_0%,#ffffff_42%)]"
+    ? "bg-[radial-gradient(circle_at_top_left,rgba(244,63,94,0.14),transparent_24%),radial-gradient(circle_at_top_right,rgba(251,191,36,0.10),transparent_18%),radial-gradient(circle_at_bottom_right,rgba(236,72,153,0.08),transparent_22%),linear-gradient(180deg,#fff4f8_0%,#ffffff_38%)]"
     : articleTypePageThemes[article.articleType ?? ""] ?? "bg-background";
 
   return (
@@ -1421,7 +1457,9 @@ export default function ArticlePage() {
               </div>
             </div>
 
-            {hasSplitLayout ? (
+            {article.category === "bydgoszczanie" ? (
+              <BydgoszczanieCoverHeader article={article} />
+            ) : hasSplitLayout ? (
               <div className="mb-8 grid gap-6 lg:grid-cols-2 lg:items-start">
                 <div>
                   <h1 className={getTitleClasses(article.title)}>
