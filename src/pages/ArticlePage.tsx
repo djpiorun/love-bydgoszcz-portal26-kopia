@@ -1235,7 +1235,7 @@ export default function ArticlePage() {
               <AuthorArticleBanner author={article.author} />
             )}
 
-            <div className="relative mb-3 flex flex-col gap-3 lg:mb-4 lg:min-h-[58px]">
+            <div className="mb-4 flex flex-col gap-3 lg:mb-5 lg:flex-row lg:items-center lg:justify-between">
               <div className="flex flex-wrap items-center gap-3 lg:pl-0">
                 <button
                   onClick={() => navigate(-1)}
@@ -1273,7 +1273,7 @@ export default function ArticlePage() {
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 rounded-full border border-border/70 bg-background/90 px-4 py-2 text-sm text-muted-foreground lg:absolute lg:right-0 lg:top-0 lg:translate-x-[72%] xl:translate-x-[82%] 2xl:translate-x-[92%] lg:justify-end">
+              <div className="flex flex-wrap items-center gap-3 rounded-full border border-border/70 bg-background/90 px-4 py-2 text-sm text-muted-foreground lg:ml-auto lg:mr-[-6rem] xl:mr-[-8rem] 2xl:mr-[-9rem] lg:justify-end">
                 <span className="flex items-center gap-1.5">
                   <User className="w-4 h-4" />
                   Autor {article.author}

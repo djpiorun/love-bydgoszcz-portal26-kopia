@@ -54,7 +54,7 @@ function HeroCardStack() {
 
   return (
     <div className="relative w-full h-[450px] flex items-center justify-center perspective-[1000px]">
-      <div className="pointer-events-none absolute inset-x-7 top-8 bottom-8 overflow-hidden rounded-[2.25rem] bg-[linear-gradient(145deg,rgba(250,245,255,0.88),rgba(255,255,255,0.95)_42%,rgba(253,242,248,0.88))] shadow-[0_24px_80px_rgba(168,85,247,0.12)]">
+      <div className="pointer-events-none absolute inset-x-7 top-8 bottom-0 overflow-hidden rounded-[2.25rem] bg-[linear-gradient(145deg,rgba(250,245,255,0.88),rgba(255,255,255,0.95)_42%,rgba(253,242,248,0.88))] shadow-[0_24px_80px_rgba(168,85,247,0.12)]">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(217,70,239,0.12),transparent_26%),radial-gradient(circle_at_bottom_right,rgba(59,130,246,0.10),transparent_30%)]" />
         <div className="absolute right-10 top-8 h-40 w-40 rounded-full bg-fuchsia-200/35 blur-3xl" />
         <div className="absolute bottom-4 left-8 h-28 w-28 rounded-full bg-sky-200/28 blur-3xl" />
