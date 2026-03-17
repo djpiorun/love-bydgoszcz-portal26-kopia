@@ -1189,3 +1189,85 @@ export const seedBydgoszczanie = mutation({
     }
   }
 });
+
+export const backfillBydgoszczanieProfiles = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const articles = await ctx.db
+      .query("articles")
+      .withIndex("by_category", (q) => q.eq("category", "bydgoszczanie"))
+      .collect();
+
+    const portraitFallbacks = [
+      "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=800&q=80",
+      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=800&q=80",
+      "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=800&q=80",
+      "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=800&q=80",
+      "https://images.unsplash.com/photo-1502685104226-ee32379fefbe?w=800&q=80",
+    ];
+
+    const galleryFallbacks = [
+      [
+        "https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=1200&q=80",
+        "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=1200&q=80",
+      ],
+      [
+        "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=1200&q=80",
+        "https://images.unsplash.com/photo-1551836022-d5d88e9218df?w=1200&q=80",
+      ],
+      [
+        "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1200&q=80",
+        "https://images.unsplash.com/photo-1559339352-11d035aa65de?w=1200&q=80",
+      ],
+      [
+        "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=1200&q=80",
+        "https://images.unsplash.com/photo-1551076805-e1869033e561?w=1200&q=80",
+      ],
+      [
+        "https://images.unsplash.com/photo-1516321497487-e288fb19713f?w=1200&q=80",
+        "https://images.unsplash.com/photo-1521737604893-d14cc237f11d?w=1200&q=80",
+      ],
+    ];
+
+    const asHtml = (value?: string, fallback?: string) => {
+      const source = (value || fallback || "").trim();
+      if (!source) return undefined;
+      return source
+        .split(/\n+/)
+        .map((paragraph) => paragraph.trim())
+        .filter(Boolean)
+        .map((paragraph) => `<p>${paragraph}</p>`)
+        .join("");
+    };
+
+    for (let index = 0; index < articles.length; index += 1) {
+      const article = articles[index];
+      const portraitUrl = article.bydgoszczanie?.portraitUrl || portraitFallbacks[index % portraitFallbacks.length];
+      const fallbackGallery = galleryFallbacks[index % galleryFallbacks.length];
+      const gallery = [
+        article.imageUrl,
+        ...fallbackGallery,
+      ].filter(Boolean) as string[];
+
+      await ctx.db.patch(article._id, {
+        personName: article.personName || article.bydgoszczanie?.displayName || article.title.split(":")[0],
+        bydgoszczanie: {
+          displayName: article.bydgoszczanie?.displayName || article.personName || article.title.split(":")[0],
+          portraitUrl,
+          aboutHero: article.bydgoszczanie?.aboutHero || asHtml(
+            article.excerpt,
+            "To bohater z Bydgoszczy, ktory wyroznia sie pasja, konsekwencja i wlasna droga. W tej sekcji pokazujemy, kim jest, czym sie zajmuje i dlaczego warto poznac jego historie."
+          ),
+          storyTitle: article.bydgoszczanie?.storyTitle || "Ciekawostki, osiagniecia i kontekst",
+          storyDescription: article.bydgoszczanie?.storyDescription || asHtml(
+            article.content,
+            "Tutaj pojawia sie dodatkowy kontekst: osiagniecia, wazne etapy drogi, ciekawostki i najwazniejsze momenty z zycia bohatera."
+          ),
+          gallery: article.bydgoszczanie?.gallery?.length ? article.bydgoszczanie.gallery : gallery,
+        },
+      });
+    }
+
+    return { updated: articles.length };
+  },
+});
