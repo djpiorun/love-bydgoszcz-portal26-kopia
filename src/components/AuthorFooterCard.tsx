@@ -71,6 +71,7 @@ function SingleAuthorSlot({ authorName, label }: { authorName: string; label?: s
 
   const authorSlug = author?.slug || authorName.toLowerCase().replace(/\s+/g, "-");
   const displayName = author?.name || authorName;
+  const hasLinks = !!(author?.facebookUrl || author?.instagramUrl || author?.twitterUrl || author?.websiteUrl || author?.contactEmail);
 
   return (
     <div
@@ -83,15 +84,20 @@ function SingleAuthorSlot({ authorName, label }: { authorName: string; label?: s
       <div
         className="absolute inset-0 rounded-2xl"
         style={{
-          background: "linear-gradient(135deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%)",
-          boxShadow: "0 8px 32px rgba(0,0,0,0.35)",
+          background: "linear-gradient(135deg, #8b5cf6 0%, #d946ef 46%, #ec4899 100%)",
+          boxShadow: "0 14px 34px rgba(217,70,239,0.28)",
         }}
       />
+      {author?.coverImage && (
+        <div className="absolute inset-0 rounded-2xl overflow-hidden opacity-30">
+          <img src={author.coverImage} alt={displayName} className="h-full w-full object-cover" />
+        </div>
+      )}
       {/* Subtle accent glow */}
       <div
         className="absolute inset-0 rounded-2xl pointer-events-none"
         style={{
-          background: "linear-gradient(135deg, rgba(124,58,237,0.18) 0%, transparent 60%)",
+          background: "linear-gradient(135deg, rgba(255,255,255,0.18) 0%, transparent 62%)",
         }}
       />
 
@@ -102,7 +108,7 @@ function SingleAuthorSlot({ authorName, label }: { authorName: string; label?: s
         style={{ width: "100px", marginBottom: "-2px", marginLeft: "12px" }}
       >
         <div
-          className="rounded-xl overflow-hidden ring-2 ring-purple-500/40 group-hover:ring-purple-400 transition-all duration-300"
+          className="rounded-xl overflow-hidden ring-2 ring-white/45 group-hover:ring-white/70 transition-all duration-300"
           style={{
             width: "96px",
             height: "128px",
@@ -128,15 +134,24 @@ function SingleAuthorSlot({ authorName, label }: { authorName: string; label?: s
       {/* Name, label, subtitle */}
       <div className="relative z-10 flex flex-col justify-center gap-0.5 min-w-0 px-4 pb-4 flex-1">
         {label && (
-          <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-purple-300/80">{label}</p>
+          <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-white/75">{label}</p>
         )}
         <Link to={`/autor/${authorSlug}`} className="group">
-          <p className="font-black text-base leading-tight text-white group-hover:text-purple-200 transition-colors">
+          <p className="font-black text-base leading-tight text-white group-hover:text-white/90 transition-colors">
             {displayName}
           </p>
         </Link>
         {author?.subtitle && (
-          <p className="text-[11px] font-medium text-white/50 truncate">{author.subtitle}</p>
+          <p className="text-[11px] font-medium text-white/75 truncate">{author.subtitle}</p>
+        )}
+        {hasLinks && (
+          <div className="mt-2 flex items-center gap-1.5">
+            {author?.facebookUrl && <a href={author.facebookUrl} target="_blank" rel="noreferrer" className="flex h-6 w-6 items-center justify-center rounded-full bg-white/16 text-white transition-colors hover:bg-white/28"><Facebook className="h-3.5 w-3.5" /></a>}
+            {author?.instagramUrl && <a href={author.instagramUrl} target="_blank" rel="noreferrer" className="flex h-6 w-6 items-center justify-center rounded-full bg-white/16 text-white transition-colors hover:bg-white/28"><Instagram className="h-3.5 w-3.5" /></a>}
+            {author?.twitterUrl && <a href={author.twitterUrl} target="_blank" rel="noreferrer" className="flex h-6 w-6 items-center justify-center rounded-full bg-white/16 text-white transition-colors hover:bg-white/28"><Twitter className="h-3.5 w-3.5" /></a>}
+            {author?.websiteUrl && <a href={author.websiteUrl} target="_blank" rel="noreferrer" className="flex h-6 w-6 items-center justify-center rounded-full bg-white/16 text-white transition-colors hover:bg-white/28"><Globe className="h-3.5 w-3.5" /></a>}
+            {author?.contactEmail && <a href={`mailto:${author.contactEmail}`} className="flex h-6 w-6 items-center justify-center rounded-full bg-white/16 text-white transition-colors hover:bg-white/28"><Mail className="h-3.5 w-3.5" /></a>}
+          </div>
         )}
       </div>
     </div>

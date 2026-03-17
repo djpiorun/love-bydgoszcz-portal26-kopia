@@ -23,9 +23,9 @@ import {
   BookmarkPlus, Star, Tag, Zap, AlertTriangle, Info, PenTool,
   Newspaper, Mic, BarChart2, FileText, Lightbulb, Users, Send,
   DollarSign, ExternalLink, BookOpen,
-  RefreshCw, Link2, ShieldCheck, Flame, Home
+  RefreshCw, Link2, ShieldCheck, Flame, Home, ZoomIn, X
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 // AgeGate overlay component
 function AgeGate({ onConfirm }: { onConfirm: () => void }) {
@@ -155,9 +155,90 @@ function formatDateTime(ts: number) {
 function ImageCredit({ credit }: { credit?: string }) {
   if (!credit?.trim()) return null;
   return (
-    <p className="mt-2 text-left text-[11px] font-medium tracking-[0.01em] text-muted-foreground">
+    <p className="mt-2 text-right text-[11px] font-medium tracking-[0.01em] text-muted-foreground">
       Fot. {credit}
     </p>
+  );
+}
+
+function getTitleClasses(title: string) {
+  const base = "font-black text-foreground tracking-[-0.04em]";
+  if (title.length > 90) return `${base} text-[clamp(2.15rem,4.4vw,4rem)] leading-[0.92]`;
+  if (title.length > 55) return `${base} text-[clamp(2.45rem,4.9vw,4.35rem)] leading-[0.93]`;
+  return `${base} text-[clamp(2.75rem,5.4vw,4.8rem)] leading-[0.9]`;
+}
+
+function InteractiveArticleImage({
+  imageUrl,
+  title,
+  className,
+  imageClassName,
+}: {
+  imageUrl: string;
+  title: string;
+  className: string;
+  imageClassName?: string;
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isOpen]);
+
+  return (
+    <>
+      <motion.button
+        type="button"
+        whileHover={{ scale: 1.01 }}
+        onClick={() => setIsOpen(true)}
+        className={`${className} group relative cursor-zoom-in text-left`}
+      >
+        <img src={imageUrl} alt={title} className={`h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] ${imageClassName || ""}`} />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/30 via-black/5 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition-all duration-300 group-hover:opacity-100">
+          <span className="inline-flex items-center gap-2 rounded-full bg-white/92 px-4 py-2 text-sm font-black text-slate-900 shadow-xl">
+            <ZoomIn className="h-4 w-4" />
+            Powieksz
+          </span>
+        </div>
+      </motion.button>
+
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[70] flex items-center justify-center bg-black/88 px-4 py-8 backdrop-blur-md"
+            onClick={() => setIsOpen(false)}
+          >
+            <button
+              type="button"
+              onClick={() => setIsOpen(false)}
+              className="absolute right-4 top-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
+              aria-label="Zamknij podglad zdjecia"
+            >
+              <X className="h-5 w-5" />
+            </button>
+            <motion.img
+              initial={{ scale: 0.94, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.97, opacity: 0 }}
+              transition={{ duration: 0.22 }}
+              src={imageUrl}
+              alt={title}
+              className="max-h-full max-w-full rounded-[2rem] object-contain shadow-[0_30px_80px_rgba(0,0,0,0.45)]"
+              onClick={(event) => event.stopPropagation()}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }
 
@@ -464,11 +545,11 @@ function ArticleImage({
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.6, delay: 0.2 }}
-        className={`${containerClass} rounded-[2rem] overflow-hidden shadow-2xl relative`}
+        className="relative"
       >
-        <img src={imageUrl} alt={title} className="w-full h-full object-cover" />
+        <InteractiveArticleImage imageUrl={imageUrl} title={title} className={`${containerClass} rounded-[2rem] overflow-hidden shadow-2xl relative`} />
         {graphicsLayout === "gallery_cover" && (
-          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent px-6 py-8 text-white">
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent px-6 py-8 text-white">
             <p className="text-xs font-black uppercase tracking-[0.25em] text-white/75">Galeria / Foto cover</p>
             <p className="mt-2 max-w-md text-sm text-white/90">Ten wariant eksponuje duże otwarcie wizualne i przygotowuje miejsce pod rozwinięcie zdjęć w treści artykułu.</p>
           </div>
@@ -516,9 +597,7 @@ function ArticleContentArea({
   return (
     <div className={`flex gap-8 items-start mb-8 max-lg:flex-col ${graphicsLayout === "right" ? "flex-row-reverse" : "flex-row"}`}>
       <div className={`${sideImageClass} flex-shrink-0`}>
-        <div className="rounded-2xl overflow-hidden shadow-xl">
-          <img src={article.imageUrl} alt={article.title} className="w-full h-auto object-cover" />
-        </div>
+        <InteractiveArticleImage imageUrl={article.imageUrl} title={article.title} className="rounded-2xl overflow-hidden shadow-xl" imageClassName="h-auto" />
         <ImageCredit credit={(article as any).imageAuthor} />
       </div>
       <div className="flex-1 min-w-0">{contentBlock}</div>
@@ -738,7 +817,7 @@ function renderElement(
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.5, delay: 0.6 }}
-          className="mt-3 pt-0 flex flex-wrap gap-2 items-center"
+          className="mt-4 pt-0 flex flex-wrap gap-2 items-center"
         >
           <span className="mr-1 inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-[0.22em] text-muted-foreground">
             <Tag className="w-3.5 h-3.5" />
@@ -764,9 +843,9 @@ function renderElement(
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.7 }}
-          className="mt-12 pt-8 border-t border-border"
+          className="mt-6 pt-5 border-t border-border"
         >
-          <h3 className="flex items-center gap-2 text-xl font-black text-foreground mb-6">
+          <h3 className="mb-5 flex items-center gap-2 text-xl font-black text-foreground">
             <MessageSquare className="w-5 h-5 text-primary" />
             Komentarze
             {commentCount !== undefined && commentCount > 0 && (
@@ -1157,7 +1236,7 @@ export default function ArticlePage() {
               <AuthorArticleBanner author={article.author} />
             )}
 
-            <div className="mb-4 flex flex-col gap-3 lg:mb-5 lg:flex-row lg:items-center lg:justify-between">
+            <div className="mb-3 flex flex-col gap-3 lg:mb-4 lg:flex-row lg:items-start lg:justify-between">
               <div className="flex flex-wrap items-center gap-3 lg:pl-0">
                 <button
                   onClick={() => navigate(-1)}
@@ -1195,7 +1274,7 @@ export default function ArticlePage() {
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 rounded-full border border-border/70 bg-background/85 px-4 py-2 text-sm text-muted-foreground lg:justify-end">
+              <div className="flex flex-wrap items-center gap-3 rounded-full border border-border/70 bg-background/90 px-4 py-2 text-sm text-muted-foreground lg:mr-[-4.5rem] xl:mr-[-6rem] 2xl:mr-[-7rem] lg:justify-end">
                 <span className="flex items-center gap-1.5">
                   <User className="w-4 h-4" />
                   Autor {article.author}
@@ -1222,34 +1301,30 @@ export default function ArticlePage() {
             {hasSplitLayout ? (
               <div className="mb-8 grid gap-6 lg:grid-cols-2 lg:items-start">
                 <div>
-                  <h1 className="text-4xl sm:text-5xl md:text-6xl font-black leading-tight text-foreground">
+                  <h1 className={getTitleClasses(article.title)}>
                     {article.category === 'bydgoszczanie' && article.personName && (
-                      <span className="block text-rose-600 text-2xl sm:text-3xl mb-2 uppercase tracking-widest">{article.personName}</span>
+                      <span className="mb-1.5 block text-rose-600 text-2xl sm:text-3xl uppercase tracking-widest">{article.personName}</span>
                     )}
                     {article.title}
                   </h1>
                 </div>
                 {showPartnerCard ? (
                   <div>
-                    <div className="rounded-[2rem] overflow-hidden shadow-2xl min-h-[280px] sm:min-h-[360px]">
-                      <img src={article.imageUrl} alt={article.title} className="w-full h-full object-cover" />
-                    </div>
+                    <InteractiveArticleImage imageUrl={article.imageUrl!} title={article.title} className="rounded-[2rem] overflow-hidden shadow-2xl min-h-[280px] sm:min-h-[360px]" />
                     <ImageCredit credit={(article as any).imageAuthor} />
                   </div>
                 ) : (
                   <div>
-                    <div className="rounded-[2rem] overflow-hidden shadow-2xl min-h-[280px] sm:min-h-[360px]">
-                      <img src={article.imageUrl} alt={article.title} className="w-full h-full object-cover" />
-                    </div>
+                    <InteractiveArticleImage imageUrl={article.imageUrl!} title={article.title} className="rounded-[2rem] overflow-hidden shadow-2xl min-h-[280px] sm:min-h-[360px]" />
                     <ImageCredit credit={(article as any).imageAuthor} />
                   </div>
                 )}
               </div>
             ) : (
-              <div className="mb-4">
-                <h1 className="text-4xl sm:text-5xl md:text-6xl font-black leading-tight text-foreground">
+              <div className="mb-3">
+                <h1 className={getTitleClasses(article.title)}>
                   {article.category === 'bydgoszczanie' && article.personName && (
-                    <span className="block text-rose-600 text-2xl sm:text-3xl mb-2 uppercase tracking-widest">{article.personName}</span>
+                    <span className="mb-1.5 block text-rose-600 text-2xl sm:text-3xl uppercase tracking-widest">{article.personName}</span>
                   )}
                   {article.title}
                 </h1>
