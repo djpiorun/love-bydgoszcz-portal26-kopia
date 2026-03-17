@@ -134,19 +134,25 @@ function SingleAuthorSlot({ authorName }: { authorName: string }) {
       </Link>
 
       <div className="relative z-10 flex min-w-0 flex-1 items-start gap-4 px-4 pb-4 pt-3 pr-5">
-        <div className="min-w-0 flex-1 self-center pt-1">
+        <div className="min-w-[168px] max-w-[220px] self-center pt-1">
           <Link to={`/autor/${authorSlug}`} className="group block">
-            <p className="font-black text-base leading-tight text-white transition-colors group-hover:text-white/90">
+            <p className="font-black text-lg leading-tight text-white transition-colors group-hover:text-white/90">
               {displayName}
             </p>
           </Link>
           {author?.subtitle && (
-            <p className="mt-1 text-[11px] font-medium text-white/75">{author.subtitle}</p>
+            <p className="mt-1 text-[13px] font-semibold text-white/78">{author.subtitle}</p>
           )}
+        </div>
+        <div className="min-w-0 flex-1 self-center">
           {hasDescription && (
-            <p className="mt-2 line-clamp-2 max-w-md text-[12px] leading-5 text-white/85">
-              {author?.description}
-            </p>
+            <div className="mx-auto max-w-sm text-center">
+              <span className="block text-3xl leading-none text-white/35">"</span>
+              <p className="-mt-1 line-clamp-2 text-[12px] leading-5 text-white/88">
+                {author?.description}
+              </p>
+              <span className="mt-1 block text-3xl leading-none text-white/35">"</span>
+            </div>
           )}
         </div>
         {(hasLinks || hasStatus) && (
