@@ -12,7 +12,7 @@ export default function StoriesSection() {
   if (!stories || stories.length === 0) return null;
 
   return (
-    <section className="py-6 bg-background border-b border-border overflow-hidden">
+    <section className="py-6 bg-transparent border-b border-border overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-2 mb-4">
           <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center">
