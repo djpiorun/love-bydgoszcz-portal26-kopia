@@ -9,7 +9,7 @@ import StatsBanner from "@/components/landing/StatsBanner";
 import SidebarWidgets from "@/components/landing/SidebarWidgets";
 import BydgoszczanieSlider from "@/components/landing/BydgoszczanieSlider";
 import SEO from "@/components/SEO";
-import { Building2, Music, Palette, Briefcase, UtensilsCrossed, Users, Zap, MapPin, ChevronRight, Radio, BadgeCheck, MessagesSquare } from "lucide-react";
+import { Building2, Music, Palette, Briefcase, UtensilsCrossed, Users, Zap, MapPin, ChevronRight } from "lucide-react";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Link } from "react-router";
@@ -172,75 +172,6 @@ function HomepageUpdatesStrip() {
   );
 }
 
-function UpdatesSourcesHighlight() {
-  return (
-    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.45 }}
-        className="relative overflow-hidden rounded-[2rem] border border-slate-200 bg-slate-950 text-white shadow-2xl shadow-slate-300/30"
-      >
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(251,191,36,0.28),transparent_32%),radial-gradient(circle_at_bottom_right,rgba(14,165,233,0.22),transparent_30%)]" />
-        <div className="relative grid gap-6 px-6 py-7 md:grid-cols-[1.3fr_0.9fr] md:px-8 md:py-8">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.24em] text-amber-300">
-              <Radio className="h-3.5 w-3.5" />
-              Nowe zrodla aktualizacji
-            </div>
-            <h2 className="mt-4 max-w-2xl text-2xl font-black leading-tight text-white md:text-3xl">
-              Aktualizacje moga pokazywac oznaczone zrodlo publikacji, np. kanal „Metropolia”.
-            </h2>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300 md:text-base">
-              Przy wpisie mozna wyswietlic logo zrodla oraz podpis w stylu „Podaje informacje: Metropolia”.
-              To przygotowuje sekcje pod integracje partnerskich kanalow i zewnetrznych feedow.
-            </p>
-            <div className="mt-5 flex flex-wrap gap-3">
-              <Link
-                to="/aktualizacje"
-                className="inline-flex items-center gap-2 rounded-2xl bg-amber-400 px-4 py-2 text-sm font-black text-slate-950 transition-transform hover:-translate-y-0.5 hover:bg-amber-300"
-              >
-                Zobacz aktualizacje
-                <ChevronRight className="h-4 w-4" />
-              </Link>
-              <div className="inline-flex items-center gap-2 rounded-2xl border border-white/15 bg-white/10 px-4 py-2 text-sm font-semibold text-slate-200">
-                <BadgeCheck className="h-4 w-4 text-emerald-300" />
-                Gotowe pod oznaczanie zrodel
-              </div>
-            </div>
-          </div>
-
-          <div className="rounded-[1.75rem] border border-white/10 bg-white/8 p-4 backdrop-blur-sm">
-            <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-slate-900/80 p-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-500 text-lg font-black text-white shadow-lg shadow-cyan-500/20">
-                M
-              </div>
-              <div className="min-w-0">
-                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-cyan-300">Podaje informacje</p>
-                <p className="truncate text-base font-black text-white">Metropolia</p>
-              </div>
-            </div>
-
-            <div className="mt-4 rounded-2xl bg-white px-4 py-3 text-slate-900 shadow-lg">
-              <div className="mb-2 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500">
-                <MessagesSquare className="h-3.5 w-3.5 text-amber-500" />
-                Przykladowy wpis
-              </div>
-              <p className="text-sm font-black leading-snug">
-                Utrudnienia na glownym skrzyzowaniu. Sluzby kieruja ruch objazdami.
-              </p>
-              <p className="mt-2 text-xs leading-5 text-slate-500">
-                Obok wpisu mozna pokazac logo kanalu, nazwe zrodla i link do oryginalnej publikacji.
-              </p>
-            </div>
-          </div>
-        </div>
-      </motion.div>
-    </section>
-  );
-}
-
 export default function Landing() {
   return (
     <div className="min-h-screen bg-background">
@@ -253,7 +184,6 @@ export default function Landing() {
       <StoriesSection />
 
       <HomepageUpdatesStrip />
-      <UpdatesSourcesHighlight />
 
       {/* Main content with sidebar */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-8">
