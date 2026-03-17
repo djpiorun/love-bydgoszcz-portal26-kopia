@@ -1,6 +1,6 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
-import { articleAnalysisValidator, articleAnnouncementValidator, articleDialogValidator, articleInterviewValidator, articleOpinionValidator, articlePollValidator, articleQuizValidator, articleReportValidator, articleSponsoredValidator, categoryValidator } from "./schema";
+import { articleAnalysisValidator, articleAnnouncementValidator, articleBydgoszczanieValidator, articleDialogValidator, articleInterviewValidator, articleOpinionValidator, articlePollValidator, articleQuizValidator, articleReportValidator, articleSponsoredValidator, categoryValidator } from "./schema";
 import { paginationOptsValidator } from "convex/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
 
@@ -222,6 +222,7 @@ export const create = mutation({
     tags: v.optional(v.array(v.string())),
     hideInReels: v.optional(v.boolean()),
     personName: v.optional(v.string()),
+    bydgoszczanie: v.optional(articleBydgoszczanieValidator),
     sourceName: v.optional(v.string()),
     sourceUrl: v.optional(v.string()),
     expertQuote: v.optional(v.string()),
@@ -367,6 +368,7 @@ export const update = mutation({
     hideInReels: v.optional(v.boolean()),
     likes: v.optional(v.number()),
     personName: v.optional(v.string()),
+    bydgoszczanie: v.optional(articleBydgoszczanieValidator),
     sourceName: v.optional(v.string()),
     sourceUrl: v.optional(v.string()),
     expertQuote: v.optional(v.string()),

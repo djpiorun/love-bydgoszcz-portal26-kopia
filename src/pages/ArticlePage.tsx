@@ -168,6 +168,85 @@ function getTitleClasses(title: string) {
   return `${base} text-5xl sm:text-6xl lg:text-[5.35rem] leading-[0.94]`;
 }
 
+function getBydgoszczanieProfile(article: any) {
+  const profile = article?.bydgoszczanie ?? {};
+  return {
+    displayName: profile.displayName || article?.personName || "",
+    aboutHero: profile.aboutHero || "",
+    portraitUrl: profile.portraitUrl || "",
+    storyTitle: profile.storyTitle || "",
+    storyDescription: profile.storyDescription || "",
+  };
+}
+
+function BydgoszczanieStoryIntro({ article }: { article: any }) {
+  const profile = getBydgoszczanieProfile(article);
+  const hasProfile =
+    !!profile.displayName ||
+    !!profile.aboutHero ||
+    !!profile.portraitUrl ||
+    !!profile.storyTitle ||
+    !!profile.storyDescription;
+
+  if (!hasProfile) return null;
+
+  return (
+    <div className="mb-8 space-y-5">
+      <section className="overflow-hidden rounded-[2rem] border border-rose-200/70 bg-[linear-gradient(180deg,rgba(255,246,249,1),rgba(255,255,255,0.98))] shadow-[0_24px_70px_rgba(244,63,94,0.10)]">
+        <div className="grid gap-0 lg:grid-cols-[280px_minmax(0,1fr)]">
+          <div className="flex items-center justify-center border-b border-rose-200/60 bg-[radial-gradient(circle_at_top,rgba(244,63,94,0.18),transparent_58%),linear-gradient(180deg,rgba(255,255,255,0.94),rgba(255,244,247,0.92))] px-6 py-8 lg:border-b-0 lg:border-r">
+            {profile.portraitUrl ? (
+              <div className="h-44 w-44 overflow-hidden rounded-full border-[6px] border-white shadow-[0_20px_60px_rgba(244,63,94,0.22)]">
+                <img src={profile.portraitUrl} alt={profile.displayName || article.title} className="h-full w-full object-cover" />
+              </div>
+            ) : (
+              <div className="flex h-44 w-44 items-center justify-center rounded-full border border-dashed border-rose-200 bg-white text-center text-sm font-medium text-rose-300">
+                Bohater historii
+              </div>
+            )}
+          </div>
+
+          <div className="space-y-5 px-6 py-6 sm:px-8">
+            {profile.displayName && (
+              <div>
+                <p className="text-[11px] font-black uppercase tracking-[0.24em] text-rose-500">Bydgoszczanie</p>
+                <h2 className="mt-2 text-3xl font-black tracking-tight text-slate-950 sm:text-[2.2rem]">
+                  {profile.displayName}
+                </h2>
+              </div>
+            )}
+
+            {profile.aboutHero && (
+              <div className="rounded-[1.5rem] border border-white/80 bg-white/90 p-5 shadow-sm">
+                <p className="text-[11px] font-black uppercase tracking-[0.22em] text-rose-500">O naszym Bohaterze</p>
+                <p className="mt-3 text-base leading-7 text-slate-600 sm:text-[1.05rem]">
+                  {profile.aboutHero}
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {(profile.storyTitle || profile.storyDescription) && (
+        <section className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
+          <p className="text-[11px] font-black uppercase tracking-[0.22em] text-slate-400">Dzisiejsza historia</p>
+          {profile.storyTitle && (
+            <h3 className="mt-2 text-2xl font-black tracking-tight text-slate-950 sm:text-[2rem]">
+              {profile.storyTitle}
+            </h3>
+          )}
+          {profile.storyDescription && (
+            <p className="mt-3 max-w-3xl text-base leading-7 text-slate-600 sm:text-[1.05rem]">
+              {profile.storyDescription}
+            </p>
+          )}
+        </section>
+      )}
+    </div>
+  );
+}
+
 function InteractiveArticleImage({
   imageUrl,
   title,
@@ -765,29 +844,36 @@ function renderElement(
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.4 }}
-          className="prose prose-lg dark:prose-invert max-w-none"
+          className="max-w-none"
         >
-          {article.articleType === "quiz" && (article as any).quiz?.enabled ? (
-            <div id="article-quiz">
-              <ArticleQuiz article={article} quiz={(article as any).quiz} />
-            </div>
-          ) : article.articleType === "interview" && (article as any).interview?.enabled ? (
-            <ArticleInterview article={article} interview={(article as any).interview} />
-          ) : article.articleType === "analysis" && (article as any).analysis?.enabled ? (
-            <ArticleAnalysis analysis={(article as any).analysis} />
-          ) : article.articleType === "report" && (article as any).report?.enabled ? (
-            <ArticleReport report={(article as any).report} />
-          ) : article.articleType === "opinion" && (article as any).opinion?.enabled ? (
-            <ArticleOpinion article={article} opinion={(article as any).opinion} />
-          ) : article.articleType === "dialog" && (article as any).dialog?.enabled ? (
-            <ArticleDialog dialog={(article as any).dialog} />
-          ) : article.articleType === "press_release" && (article as any).announcement?.enabled ? (
-            <ArticleAnnouncement article={article} announcement={(article as any).announcement} />
-          ) : article.articleType === "sponsored" && (article as any).sponsored?.enabled ? (
-            <ArticleSponsored article={article} sponsored={(article as any).sponsored} />
-          ) : (
-            <ArticleContentWithEmbeds article={article} />
-          )}
+          {article.category === "bydgoszczanie" && <BydgoszczanieStoryIntro article={article} />}
+          <div className="prose prose-lg dark:prose-invert max-w-none">
+            {article.articleType === "quiz" && (article as any).quiz?.enabled ? (
+              <div id="article-quiz">
+                <ArticleQuiz article={article} quiz={(article as any).quiz} />
+              </div>
+            ) : article.articleType === "interview" && (article as any).interview?.enabled ? (
+              <ArticleInterview article={article} interview={(article as any).interview} />
+            ) : article.articleType === "analysis" && (article as any).analysis?.enabled ? (
+              <ArticleAnalysis analysis={(article as any).analysis} />
+            ) : article.articleType === "report" && (article as any).report?.enabled ? (
+              <ArticleReport report={(article as any).report} />
+            ) : article.articleType === "opinion" && (article as any).opinion?.enabled ? (
+              <ArticleOpinion article={article} opinion={(article as any).opinion} />
+            ) : article.articleType === "dialog" && (article as any).dialog?.enabled ? (
+              <ArticleDialog dialog={(article as any).dialog} />
+            ) : article.articleType === "press_release" && (article as any).announcement?.enabled ? (
+              <ArticleAnnouncement article={article} announcement={(article as any).announcement} />
+            ) : article.articleType === "sponsored" && (article as any).sponsored?.enabled ? (
+              <ArticleSponsored article={article} sponsored={(article as any).sponsored} />
+            ) : article.category === "bydgoszczanie" ? (
+              <div className="rounded-[2rem] border border-slate-200 bg-white px-5 py-6 shadow-sm sm:px-8 sm:py-8">
+                <ArticleContentWithEmbeds article={article} />
+              </div>
+            ) : (
+              <ArticleContentWithEmbeds article={article} />
+            )}
+          </div>
         </motion.div>
       );
 
@@ -1301,8 +1387,10 @@ export default function ArticlePage() {
               <div className="mb-8 grid gap-6 lg:grid-cols-2 lg:items-start">
                 <div>
                   <h1 className={getTitleClasses(article.title)}>
-                    {article.category === 'bydgoszczanie' && article.personName && (
-                      <span className="mb-1.5 block text-rose-600 text-2xl sm:text-3xl uppercase tracking-widest">{article.personName}</span>
+                    {article.category === "bydgoszczanie" && getBydgoszczanieProfile(article).displayName && (
+                      <span className="mb-1.5 block text-rose-600 text-2xl sm:text-3xl uppercase tracking-widest">
+                        {getBydgoszczanieProfile(article).displayName}
+                      </span>
                     )}
                     {article.title}
                   </h1>
@@ -1322,8 +1410,10 @@ export default function ArticlePage() {
             ) : (
               <div className="mb-3">
                 <h1 className={getTitleClasses(article.title)}>
-                  {article.category === 'bydgoszczanie' && article.personName && (
-                    <span className="mb-1.5 block text-rose-600 text-2xl sm:text-3xl uppercase tracking-widest">{article.personName}</span>
+                  {article.category === "bydgoszczanie" && getBydgoszczanieProfile(article).displayName && (
+                    <span className="mb-1.5 block text-rose-600 text-2xl sm:text-3xl uppercase tracking-widest">
+                      {getBydgoszczanieProfile(article).displayName}
+                    </span>
                   )}
                   {article.title}
                 </h1>

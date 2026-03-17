@@ -123,6 +123,14 @@ export const articlePollValidator = v.object({
   showBelowArticleWhenNoShortcode: v.boolean(),
 });
 
+export const articleBydgoszczanieValidator = v.object({
+  displayName: v.optional(v.string()),
+  aboutHero: v.optional(v.string()),
+  portraitUrl: v.optional(v.string()),
+  storyTitle: v.optional(v.string()),
+  storyDescription: v.optional(v.string()),
+});
+
 export const quizAnswerValidator = v.object({
   id: v.string(),
   label: v.string(),
@@ -619,6 +627,7 @@ const schema = defineSchema(
       skipHomepage: v.optional(v.boolean()),
       likes: v.optional(v.number()),
       personName: v.optional(v.string()),
+      bydgoszczanie: v.optional(articleBydgoszczanieValidator),
       sourceName: v.optional(v.string()),
       sourceUrl: v.optional(v.string()),
       expertQuote: v.optional(v.string()),

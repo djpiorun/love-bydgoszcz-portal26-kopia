@@ -590,6 +590,7 @@ type ArticleType = {
   hideInReels?: boolean;
   skipHomepage?: boolean;
   personName?: string;
+  bydgoszczanie?: ArticleBydgoszczanieDraft;
   sourceName?: string;
   sourceUrl?: string;
   expertQuote?: string;
@@ -634,6 +635,14 @@ type PublicationUpdateDraft = {
   id?: Id<"article_updates">;
   content: string;
   publishedAt: number;
+};
+
+type ArticleBydgoszczanieDraft = {
+  displayName?: string;
+  aboutHero?: string;
+  portraitUrl?: string;
+  storyTitle?: string;
+  storyDescription?: string;
 };
 
 type PollOptionDraft = {
@@ -1386,6 +1395,16 @@ function createDefaultSponsored(): ArticleSponsoredDraft {
     contactOffer: "",
     sectionPlacement: "start",
     styleVariant: "classic",
+  };
+}
+
+function createDefaultBydgoszczanie(): ArticleBydgoszczanieDraft {
+  return {
+    displayName: "",
+    aboutHero: "",
+    portraitUrl: "",
+    storyTitle: "",
+    storyDescription: "",
   };
 }
 
@@ -3429,6 +3448,10 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     hideInReels: article?.hideInReels ?? false,
     skipHomepage: article?.skipHomepage ?? false,
     personName: article?.personName ?? "",
+    bydgoszczanie: (article as any)?.bydgoszczanie ?? {
+      ...createDefaultBydgoszczanie(),
+      displayName: article?.personName ?? "",
+    },
     sourceName: article?.sourceName ?? "",
     sourceUrl: article?.sourceUrl ?? "",
     expertQuote: article?.expertQuote ?? "",
@@ -3477,7 +3500,9 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const [showPublisher, setShowPublisher] = useState(!!(article?.publisher && article.publisher.trim()));
   const [saving, setSaving] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [isPortraitUploading, setIsPortraitUploading] = useState(false);
   const [isMediaPickerOpen, setIsMediaPickerOpen] = useState(false);
+  const [isPortraitMediaPickerOpen, setIsPortraitMediaPickerOpen] = useState(false);
   const [rightTab, setRightTab] = useState("basic");
   const [bottomTab, setBottomTab] = useState("settings");
   const [rightCollapsed, setRightCollapsed] = useState(false);
@@ -3492,6 +3517,14 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const [showUpdateDateField, setShowUpdateDateField] = useState(!!article?.updatedAt);
 
   const set = (key: keyof ArticleType, value: any) => setForm(f => ({ ...f, [key]: value }));
+  const updateBydgoszczanie = (patch: Partial<ArticleBydgoszczanieDraft>) =>
+    setForm((current) => ({
+      ...current,
+      bydgoszczanie: {
+        ...(current.bydgoszczanie ?? createDefaultBydgoszczanie()),
+        ...patch,
+      },
+    }));
 
   const categoryOptions = useMemo(() => {
     const activeCategories = dbCategories?.filter((category) => category.isActive !== false) ?? [];
@@ -3527,6 +3560,13 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
       set("slug", generateSlug(form.title));
     }
   }, [form.title, slugManuallyEdited]);
+
+  useEffect(() => {
+    if (form.category !== "bydgoszczanie") return;
+    const displayName = form.bydgoszczanie?.displayName?.trim() ?? "";
+    if (displayName === (form.personName ?? "").trim()) return;
+    set("personName", displayName);
+  }, [form.category, form.bydgoszczanie?.displayName]);
 
   // Auto-assign logged-in user as author for new articles
   useEffect(() => {
@@ -3739,6 +3779,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const isDialogArticle = form.articleType === "dialog";
   const isAnnouncementArticle = form.articleType === "press_release";
   const isSponsoredArticle = form.articleType === "sponsored";
+  const isBydgoszczanieCategory = form.category === "bydgoszczanie";
   const now = Date.now();
   const isFuturePublication = form.publishedAt > now;
   const activeLabelsCount = [
@@ -3833,11 +3874,52 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     }
   };
 
+  const handlePortraitUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsPortraitUploading(true);
+    try {
+      const upload = await uploadMediaAsset({
+        file,
+        kind: "article",
+        mediaConfig,
+        createR2Upload: createR2UploadUrl,
+        fallbackGenerateUploadUrl: generateUploadUrl,
+        fallbackGetFileUrl: getFileUrl,
+      });
+      await saveMediaAsset({
+        name: upload.file.name,
+        originalFileName: file.name,
+        url: upload.url,
+        storageProvider: upload.storageProvider,
+        mediaType: "image",
+        sourceKind: "article",
+        folder: "Artykuly / Bydgoszczanie / portrety",
+        mimeType: upload.file.type,
+        size: upload.file.size,
+        width: upload.width,
+        height: upload.height,
+      });
+      if (upload.url) updateBydgoszczanie({ portraitUrl: upload.url });
+      if (upload.storageProvider === "r2") {
+        toast.success("Portret bohatera przeslany do Cloudflare R2");
+      } else {
+        toast.warning("R2 nie odpowiedzialo. Uzyto zapasowego storage Convex.");
+      }
+    } catch (error: any) {
+      toast.error(error?.message || "Blad przesylania portretu");
+    } finally {
+      e.target.value = "";
+      setIsPortraitUploading(false);
+    }
+  };
+
   const handleSave = async (statusOverride?: string) => {
     if (!form.title.trim()) { toast.error("Tytuł jest wymagany"); return; }
     if (!form.excerpt.trim()) { toast.error("Lead jest wymagany"); return; }
     if (!isQuizArticle && !isInterviewArticle && !isAnalysisArticle && !isReportArticle && !isOpinionArticle && !isDialogArticle && !isAnnouncementArticle && !isSponsoredArticle && (!form.content.trim() || form.content === "<p></p>")) { toast.error("Treść jest wymagana"); return; }
     if (!form.author.trim()) { toast.error("Autor jest wymagany"); return; }
+    if (isBydgoszczanieCategory && !form.bydgoszczanie?.displayName?.trim()) { toast.error("W kategorii Bydgoszczanie podaj imie i nazwisko lub pseudonim"); return; }
     if (isQuizArticle) {
       if (!form.quiz?.title.trim()) { toast.error("Tytuł quizu jest wymagany"); return; }
       if (!form.quiz?.questions.length) { toast.error("Quiz musi mieć przynajmniej jedno pytanie"); return; }
@@ -3912,6 +3994,19 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
               : form.interview.status,
           }
         : undefined;
+      const normalizedBydgoszczanie = isBydgoszczanieCategory && form.bydgoszczanie && (
+        form.bydgoszczanie.displayName?.trim()
+        || form.bydgoszczanie.aboutHero?.trim()
+        || form.bydgoszczanie.portraitUrl?.trim()
+        || form.bydgoszczanie.storyTitle?.trim()
+        || form.bydgoszczanie.storyDescription?.trim()
+      ) ? {
+        displayName: form.bydgoszczanie.displayName?.trim() || undefined,
+        aboutHero: form.bydgoszczanie.aboutHero?.trim() || undefined,
+        portraitUrl: form.bydgoszczanie.portraitUrl?.trim() || undefined,
+        storyTitle: form.bydgoszczanie.storyTitle?.trim() || undefined,
+        storyDescription: form.bydgoszczanie.storyDescription?.trim() || undefined,
+      } : undefined;
       const payload = {
         ...form,
         status: finalStatus,
@@ -3924,7 +4019,8 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
         coauthor2: form.coauthor2 || undefined,
         coauthor3: form.coauthor3 || undefined,
         updatedAt: form.updatedAt || undefined,
-        personName: form.personName || undefined,
+        personName: (isBydgoszczanieCategory ? normalizedBydgoszczanie?.displayName : form.personName)?.trim() || undefined,
+        bydgoszczanie: normalizedBydgoszczanie,
         sourceName: form.sourceName || undefined,
         sourceUrl: form.sourceUrl || undefined,
         expertQuote: form.expertQuote || undefined,
@@ -4298,6 +4394,127 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                 accept="image"
                 title="Wybierz zdjecie glowne artykulu"
               />
+
+              {isBydgoszczanieCategory && (
+                <>
+                  <div className="mb-6 rounded-[28px] border border-rose-200 bg-[linear-gradient(180deg,rgba(255,247,250,1),rgba(255,255,255,0.98))] p-4 shadow-sm sm:p-5">
+                    <div className="mb-4 flex items-start justify-between gap-4">
+                      <div>
+                        <p className="text-[11px] font-black uppercase tracking-[0.22em] text-rose-600">Tryb Bydgoszczanie</p>
+                        <h3 className="mt-1 text-xl font-black text-slate-900">Bohater publikacji</h3>
+                        <p className="mt-1 max-w-2xl text-sm leading-relaxed text-slate-500">
+                          Ten układ dodaje osobny portret, sekcję o bohaterze i wyróżnioną zapowiedź historii dla kategorii Bydgoszczanie.
+                        </p>
+                      </div>
+                      <div className="rounded-full border border-rose-200 bg-white/90 px-3 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-rose-500">
+                        Specjalny layout
+                      </div>
+                    </div>
+
+                    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_260px]">
+                      <div className="space-y-4">
+                        <div>
+                          <Label className="mb-1.5 block text-xs">Imie i nazwisko lub pseudonim</Label>
+                          <Input
+                            value={form.bydgoszczanie?.displayName ?? ""}
+                            onChange={(e) => updateBydgoszczanie({ displayName: e.target.value })}
+                            placeholder="Np. Katarzyna Nowak lub DJ Metro"
+                            className="h-10 text-sm"
+                          />
+                        </div>
+
+                        <div>
+                          <Label className="mb-1.5 block text-xs">O naszym Bohaterze</Label>
+                          <Textarea
+                            value={form.bydgoszczanie?.aboutHero ?? ""}
+                            onChange={(e) => updateBydgoszczanie({ aboutHero: e.target.value })}
+                            placeholder="Kim jest, czym sie zajmuje, skad pochodzi, ile ma lat, co go wyroznia..."
+                            className="min-h-[120px] resize-none text-sm"
+                          />
+                        </div>
+
+                        <div className="grid gap-4 md:grid-cols-2">
+                          <div>
+                            <Label className="mb-1.5 block text-xs">Tytul sekcji historii</Label>
+                            <Input
+                              value={form.bydgoszczanie?.storyTitle ?? ""}
+                              onChange={(e) => updateBydgoszczanie({ storyTitle: e.target.value })}
+                              placeholder="Np. Dzisiejsza historia"
+                              className="h-10 text-sm"
+                            />
+                          </div>
+                          <div>
+                            <Label className="mb-1.5 block text-xs">Opis historii</Label>
+                            <Textarea
+                              value={form.bydgoszczanie?.storyDescription ?? ""}
+                              onChange={(e) => updateBydgoszczanie({ storyDescription: e.target.value })}
+                              placeholder="Krotki opis tego, czego czytelnik dowie sie z tej historii."
+                              className="min-h-[86px] resize-none text-sm"
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="space-y-3">
+                        <Label className="mb-1.5 block text-xs">Zdjecie osoby</Label>
+                        {form.bydgoszczanie?.portraitUrl ? (
+                          <div className="relative mx-auto h-52 w-52 overflow-hidden rounded-full border-4 border-white shadow-[0_24px_60px_rgba(244,63,94,0.18)]">
+                            <img src={form.bydgoszczanie.portraitUrl} alt="" className="h-full w-full object-cover" />
+                            <div className="absolute inset-0 flex items-center justify-center gap-2 bg-black/35 opacity-0 transition-opacity hover:opacity-100">
+                              <label className="cursor-pointer rounded-full bg-white/92 px-3 py-2 text-xs font-bold text-slate-900 transition-colors hover:bg-white">
+                                Zmien
+                                <input type="file" accept="image/*" className="hidden" onChange={handlePortraitUpload} />
+                              </label>
+                              <button
+                                type="button"
+                                onClick={() => updateBydgoszczanie({ portraitUrl: "" })}
+                                className="rounded-full bg-red-500/90 px-3 py-2 text-xs font-bold text-white transition-colors hover:bg-red-500"
+                              >
+                                Usun
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <label className="flex h-52 cursor-pointer flex-col items-center justify-center rounded-full border-2 border-dashed border-rose-200 bg-white text-center transition-all hover:border-rose-300 hover:bg-rose-50/70">
+                            {isPortraitUploading ? (
+                              <span className="text-sm text-slate-500">Przesylanie...</span>
+                            ) : (
+                              <>
+                                <User className="mb-2 h-8 w-8 text-rose-300" />
+                                <span className="text-sm font-medium text-slate-600">Dodaj portret osoby</span>
+                                <span className="mt-1 text-xs text-slate-400">Upload lub link ponizej</span>
+                              </>
+                            )}
+                            <input type="file" accept="image/*" className="hidden" onChange={handlePortraitUpload} />
+                          </label>
+                        )}
+
+                        <Input
+                          value={form.bydgoszczanie?.portraitUrl ?? ""}
+                          onChange={(e) => updateBydgoszczanie({ portraitUrl: e.target.value })}
+                          placeholder="lub wklej URL portretu"
+                          className="text-sm"
+                        />
+                        <Button type="button" variant="outline" onClick={() => setIsPortraitMediaPickerOpen(true)} className="w-full">
+                          Biblioteka mediow
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <MediaLibraryPicker
+                    open={isPortraitMediaPickerOpen}
+                    onClose={() => setIsPortraitMediaPickerOpen(false)}
+                    onSelect={(asset) => {
+                      updateBydgoszczanie({ portraitUrl: asset.url });
+                      setIsPortraitMediaPickerOpen(false);
+                    }}
+                    sourceKind="article"
+                    accept="image"
+                    title="Wybierz portret bohatera"
+                  />
+                </>
+              )}
 
               {/* Editor Mode Toggle + Blocks Dropdown */}
               <div className="flex items-center gap-2 mb-0">
@@ -5191,10 +5408,12 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                       </div>
                     </CollapsibleSection>
 
-                    <CollapsibleSection title="Osoba / Bohater artykułu" defaultOpen={true}>
-                      <Input value={form.personName ?? ""} onChange={e => set("personName", e.target.value)} placeholder="Imię i nazwisko osoby" className="h-8 text-sm" />
-                      <p className="text-xs text-muted-foreground mt-1">Wyświetlane w artykułach kategorii Bydgoszczanie</p>
-                    </CollapsibleSection>
+                    {!isBydgoszczanieCategory && (
+                      <CollapsibleSection title="Osoba / Bohater artykułu" defaultOpen={true}>
+                        <Input value={form.personName ?? ""} onChange={e => set("personName", e.target.value)} placeholder="Imię i nazwisko osoby" className="h-8 text-sm" />
+                        <p className="text-xs text-muted-foreground mt-1">Wyświetlane w artykułach kategorii Bydgoszczanie</p>
+                      </CollapsibleSection>
+                    )}
 
                   </div>
                   </div>
