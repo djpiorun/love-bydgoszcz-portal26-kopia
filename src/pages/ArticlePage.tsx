@@ -278,18 +278,33 @@ function OurNewsFooterBlock({ title }: { title: string }) {
   );
 }
 
+function getPartnerSponsorData(article: any) {
+  const sponsored = (article as any).sponsored;
+
+  return {
+    label:
+      article.partnerLabel ||
+      sponsored?.sponsorBoxTitle ||
+      sponsored?.sponsorLabel ||
+      "Partner / Sponsor artykulu",
+    name: article.partnerName || sponsored?.partnerName,
+    logoUrl: article.partnerLogoUrl || sponsored?.partnerLogo,
+    url: article.partnerUrl || sponsored?.partnerUrl,
+  };
+}
+
 function PartnerSponsorCard({ article }: { article: any }) {
-  const label = article.partnerLabel || "Partner / Sponsor artykułu";
-  const hasLogo = !!article.partnerLogoUrl;
-  const hasUrl = !!article.partnerUrl;
+  const partner = getPartnerSponsorData(article);
+  const hasLogo = !!partner.logoUrl;
+  const hasUrl = !!partner.url;
 
   const linkedVisual = (
-    <div className="mt-3 flex items-center gap-3">
+    <div className="mt-3 flex min-h-12 items-center gap-3">
       {hasLogo ? (
-        <img src={article.partnerLogoUrl} alt={article.partnerName || "Partner"} className="max-h-12 max-w-[168px] object-contain" />
+        <img src={partner.logoUrl} alt={partner.name || "Partner"} className="max-h-12 max-w-[168px] object-contain" />
       ) : (
         <span className="text-[15px] font-black leading-snug tracking-[-0.02em] text-slate-900 transition-colors hover:text-primary">
-          {article.partnerName}
+          {partner.name}
         </span>
       )}
     </div>
@@ -297,16 +312,16 @@ function PartnerSponsorCard({ article }: { article: any }) {
 
   const content = (
     <div className="rounded-[24px] border border-slate-200/90 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(248,250,252,0.95))] px-4 py-4 shadow-[0_18px_40px_rgba(15,23,42,0.06)]">
-      <p className="text-[10px] font-black uppercase tracking-[0.24em] text-slate-500">{label}</p>
+      <p className="text-[10px] font-black uppercase tracking-[0.24em] text-slate-500">{partner.label}</p>
       {hasUrl ? (
-        <a href={article.partnerUrl} target="_blank" rel="noreferrer" className="inline-flex">
+        <a href={partner.url} target="_blank" rel="noreferrer" className="inline-flex">
           {linkedVisual}
         </a>
       ) : (
         linkedVisual
       )}
-      {hasLogo && article.partnerName && (
-        <p className="mt-3 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">{article.partnerName}</p>
+      {hasLogo && partner.name && (
+        <p className="mt-3 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">{partner.name}</p>
       )}
     </div>
   );
@@ -1003,7 +1018,8 @@ export default function ArticlePage() {
   })() as Array<{ name?: string; url?: string }>;
   const validExtraSources = extraSources.filter((source) => source?.name || source?.url);
   const hasSource = !!(article.sourceName || article.sourceUrl || validExtraSources.length);
-  const hasPartner = !!(article.partnerName || article.partnerLogoUrl);
+  const partnerData = getPartnerSponsorData(article);
+  const hasPartner = !!(partnerData.name || partnerData.logoUrl || partnerData.url);
   const hasFooter = !!(article.bibliography || article.sources || article.footerInfo || validExtraSources.length);
 
   // Resolve layout settings from saved article data
@@ -1094,8 +1110,8 @@ export default function ArticlePage() {
         </div>
       )}
 
-      <main className={`flex-1 ${article.isPatronage ? 'pt-8' : 'pt-24'} pb-16 ${pageThemeClass}`}>
-        <article className={articleLayout === "hero" ? "w-full" : articleContainerClass}>
+	      <main className={`flex-1 ${article.isPatronage ? 'pt-8' : 'pt-24'} pb-16 ${pageThemeClass}`}>
+	        <article className={articleLayout === "hero" ? "w-full" : articleContainerClass}>
           {articleLayout === "hero" ? (
             <div className={articleContainerClass}>
               <button
@@ -1106,16 +1122,24 @@ export default function ArticlePage() {
               </button>
             </div>
           ) : (
-            <button
-              onClick={() => navigate(-1)}
-              className="flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground mb-8 transition-colors"
-            >
-              <ArrowLeft className="w-4 h-4" /> Wróć
-            </button>
-          )}
+	            <button
+	              onClick={() => navigate(-1)}
+	              className="flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground mb-8 transition-colors"
+	            >
+	              <ArrowLeft className="w-4 h-4" /> Wróć
+	            </button>
+	          )}
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
+              {showPartnerCard && (
+                <div className="mb-6 flex justify-end">
+                  <div className="w-full sm:max-w-[320px]">
+                    <PartnerSponsorCard article={article} />
+                  </div>
+                </div>
+              )}
+
+	          <motion.div
+	            initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
           >
@@ -1191,13 +1215,8 @@ export default function ArticlePage() {
                   </h1>
                 </div>
                 {showPartnerCard ? (
-                  <div className="space-y-4">
-                    <div className="lg:ml-auto lg:w-[292px] lg:pt-1">
-                      <PartnerSponsorCard article={article} />
-                    </div>
-                    <div className="rounded-[2rem] overflow-hidden shadow-2xl min-h-[280px] sm:min-h-[360px]">
-                      <img src={article.imageUrl} alt={article.title} className="w-full h-full object-cover" />
-                    </div>
+                  <div className="rounded-[2rem] overflow-hidden shadow-2xl min-h-[280px] sm:min-h-[360px]">
+                    <img src={article.imageUrl} alt={article.title} className="w-full h-full object-cover" />
                   </div>
                 ) : (
                   <div className="rounded-[2rem] overflow-hidden shadow-2xl min-h-[280px] sm:min-h-[360px]">
@@ -1206,18 +1225,13 @@ export default function ArticlePage() {
                 )}
               </div>
             ) : (
-              <div className={`mb-6 ${showPartnerCard ? "grid gap-5 xl:grid-cols-[minmax(0,1fr)_280px] xl:items-start" : ""}`}>
+              <div className="mb-6">
                 <h1 className="text-4xl sm:text-5xl md:text-6xl font-black leading-tight text-foreground">
                   {article.category === 'bydgoszczanie' && article.personName && (
                     <span className="block text-rose-600 text-2xl sm:text-3xl mb-2 uppercase tracking-widest">{article.personName}</span>
                   )}
                   {article.title}
                 </h1>
-                {showPartnerCard && (
-                  <div className="xl:justify-self-end xl:w-[292px] xl:pt-1">
-                    <PartnerSponsorCard article={article} />
-                  </div>
-                )}
               </div>
             )}
           </motion.div>
