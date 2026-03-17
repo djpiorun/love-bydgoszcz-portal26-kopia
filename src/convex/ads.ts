@@ -725,6 +725,227 @@ export const seedAds = mutation({
   }
 });
 
+export const createPortalDemoAds = mutation({
+  handler: async (ctx) => {
+    const now = Date.now();
+    const placements = await ctx.db.query("ad_placements").take(100);
+    const creatives = await ctx.db.query("ad_creatives").take(200);
+    const partners = await ctx.db.query("ad_partners").take(100);
+    const campaigns = await ctx.db.query("ad_campaigns").take(100);
+
+    const ensurePlacement = async (systemName: string, data: {
+      name: string;
+      dimensions: string;
+      description: string;
+      type: string;
+      location: string;
+      maxAds: number;
+    }) => {
+      const existing = placements.find((placement) => placement.systemName === systemName);
+      if (existing) return existing._id;
+      return await ctx.db.insert("ad_placements", {
+        systemName,
+        name: data.name,
+        dimensions: data.dimensions,
+        description: data.description,
+        type: data.type,
+        location: data.location,
+        maxAds: data.maxAds,
+        isActive: true,
+        rotationEnabled: true,
+      });
+    };
+
+    const homeTopPlacement = await ensurePlacement("home_top_banner", {
+      name: "Strona Główna - Top Banner",
+      dimensions: "1140x200",
+      description: "Duży baner pod nawigacją na stronie głównej",
+      type: "banner",
+      location: "Strona główna",
+      maxAds: 3,
+    });
+    const sidebarPlacement = await ensurePlacement("sidebar_square", {
+      name: "Sidebar - Square",
+      dimensions: "300x250",
+      description: "Kwadratowa reklama w prawym sidebarze",
+      type: "banner",
+      location: "Sidebar",
+      maxAds: 5,
+    });
+    const articlePlacement = await ensurePlacement("below_article", {
+      name: "Pod artykułem",
+      dimensions: "728x90",
+      description: "Emisja reklamy pomiędzy treścią a stopką autora",
+      type: "banner",
+      location: "Artykuł",
+      maxAds: 2,
+    });
+
+    const ensurePartner = async (name: string, data: {
+      website: string;
+      logoUrl: string;
+      contactEmail?: string;
+      description?: string;
+      type: "local" | "strategic" | "media" | "sponsor" | "advertiser";
+      sliderOrder: number;
+    }) => {
+      const existing = partners.find((partner) => partner.name === name);
+      if (existing) {
+        await ctx.db.patch(existing._id, {
+          website: data.website,
+          logoUrl: data.logoUrl,
+          contactEmail: data.contactEmail,
+          description: data.description,
+          status: "active",
+          showInSlider: true,
+          sliderOrder: data.sliderOrder,
+          type: data.type,
+        });
+        return existing._id;
+      }
+      return await ctx.db.insert("ad_partners", {
+        name,
+        website: data.website,
+        logoUrl: data.logoUrl,
+        contactEmail: data.contactEmail,
+        description: data.description,
+        status: "active",
+        showInSlider: true,
+        sliderOrder: data.sliderOrder,
+        type: data.type,
+      });
+    };
+
+    const partnerIds = {
+      helios: await ensurePartner("Kino Helios", {
+        website: "https://helios.pl",
+        logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Helios_logo.svg/320px-Helios_logo.svg.png",
+        contactEmail: "reklama@helios.pl",
+        description: "Premiery filmowe i wydarzenia specjalne.",
+        type: "advertiser",
+        sliderOrder: 1,
+      }),
+      sowa: await ensurePartner("Restauracja Sowa", {
+        website: "https://sowa.pl",
+        logoUrl: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=420&q=80",
+        contactEmail: "kontakt@sowa.pl",
+        description: "Kuchnia, spotkania i sezonowe menu.",
+        type: "local",
+        sliderOrder: 2,
+      }),
+      opera: await ensurePartner("Opera Nova", {
+        website: "https://operanova.pl",
+        logoUrl: "https://images.unsplash.com/photo-1503095396549-807759245b35?auto=format&fit=crop&w=420&q=80",
+        contactEmail: "partnerzy@operanova.pl",
+        description: "Wydarzenia kulturalne i premiery sezonu.",
+        type: "strategic",
+        sliderOrder: 0,
+      }),
+    };
+
+    const ensureCampaign = async (name: string, partnerId: any, priority: number) => {
+      const existing = campaigns.find((campaign) => campaign.name === name);
+      if (existing) {
+        await ctx.db.patch(existing._id, {
+          partnerId,
+          status: "active",
+          startDate: now - 1000 * 60 * 60 * 24,
+          endDate: now + 1000 * 60 * 60 * 24 * 60,
+          priority,
+        });
+        return existing._id;
+      }
+      return await ctx.db.insert("ad_campaigns", {
+        name,
+        partnerId,
+        description: "Kampania demonstracyjna widoczna w publicznym portalu.",
+        startDate: now - 1000 * 60 * 60 * 24,
+        endDate: now + 1000 * 60 * 60 * 24 * 60,
+        budget: 0,
+        status: "active",
+        priority,
+      });
+    };
+
+    const campaignIds = {
+      helios: await ensureCampaign("Demo - Helios Top Banner", partnerIds.helios, 0),
+      sowa: await ensureCampaign("Demo - Sowa Sidebar", partnerIds.sowa, 1),
+      opera: await ensureCampaign("Demo - Opera Artykul", partnerIds.opera, 2),
+    };
+
+    const demoCreatives = [
+      {
+        name: "Demo Top Banner - Helios",
+        type: "banner",
+        campaignId: campaignIds.helios,
+        placements: [homeTopPlacement],
+        targetUrl: "https://helios.pl",
+        desktopImageUrl: "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1600&q=80",
+        mobileImageUrl: "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=900&q=80",
+        content: "Premiery tygodnia i seanse specjalne w Bydgoszczy",
+        tags: ["demo_public_ad", "home_top_banner"],
+      },
+      {
+        name: "Demo Sidebar - Restauracja Sowa",
+        type: "banner",
+        campaignId: campaignIds.sowa,
+        placements: [sidebarPlacement],
+        targetUrl: "https://sowa.pl",
+        desktopImageUrl: "https://images.unsplash.com/photo-1552566626-52f8b828add9?auto=format&fit=crop&w=800&q=80",
+        mobileImageUrl: "https://images.unsplash.com/photo-1552566626-52f8b828add9?auto=format&fit=crop&w=800&q=80",
+        content: "Kolacje, śniadania i spotkania w centrum miasta",
+        tags: ["demo_public_ad", "sidebar_square"],
+      },
+      {
+        name: "Demo Pod Artykulem - Opera Nova",
+        type: "banner",
+        campaignId: campaignIds.opera,
+        placements: [articlePlacement],
+        targetUrl: "https://operanova.pl",
+        desktopImageUrl: "https://images.unsplash.com/photo-1503095396549-807759245b35?auto=format&fit=crop&w=1400&q=80",
+        mobileImageUrl: "https://images.unsplash.com/photo-1503095396549-807759245b35?auto=format&fit=crop&w=900&q=80",
+        content: "Repertuar i wydarzenia sezonu",
+        tags: ["demo_public_ad", "below_article"],
+      },
+    ];
+
+    let created = 0;
+    let updated = 0;
+
+    for (const demoCreative of demoCreatives) {
+      const existing = creatives.find((creative) => creative.name === demoCreative.name);
+      if (existing) {
+        await ctx.db.patch(existing._id, {
+          type: demoCreative.type,
+          campaignId: demoCreative.campaignId,
+          placements: demoCreative.placements,
+          targetUrl: demoCreative.targetUrl,
+          desktopImageUrl: demoCreative.desktopImageUrl,
+          mobileImageUrl: demoCreative.mobileImageUrl,
+          content: demoCreative.content,
+          tags: demoCreative.tags,
+          isActive: true,
+          startDate: now - 1000 * 60 * 60,
+          endDate: now + 1000 * 60 * 60 * 24 * 60,
+        });
+        updated += 1;
+      } else {
+        await ctx.db.insert("ad_creatives", {
+          ...demoCreative,
+          isActive: true,
+          startDate: now - 1000 * 60 * 60,
+          endDate: now + 1000 * 60 * 60 * 24 * 60,
+          views: 0,
+          clicks: 0,
+        });
+        created += 1;
+      }
+    }
+
+    return { created, updated };
+  },
+});
+
 // ─── AD SERVING ───────────────────────────────────────────────────────────────
 
 export const getAdsByPlacement = query({
