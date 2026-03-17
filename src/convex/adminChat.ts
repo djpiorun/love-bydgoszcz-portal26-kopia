@@ -75,12 +75,13 @@ async function requireEditor(ctx: { db: any; auth?: any }) {
 }
 
 function slugify(value: string) {
-  return value
+  const normalized = value
     .toLowerCase()
     .replace(/[ąćęłńóśźż]/g, (c) => ({ ą: "a", ć: "c", ę: "e", ł: "l", ń: "n", ó: "o", ś: "s", ź: "z", ż: "z" }[c] ?? c))
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 80);
+    .replace(/^-+|-+$/g, "");
+
+  return normalized.slice(0, 72).replace(/-+$/g, "") || "artykul";
 }
 
 async function generateUniqueSlug(ctx: any, desired: string) {

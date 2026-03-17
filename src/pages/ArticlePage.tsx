@@ -1329,9 +1329,12 @@ export default function ArticlePage() {
                 >
                   <ArrowLeft className="w-4 h-4" /> Wróć
                 </button>
-                <span className={`text-xs font-bold px-3 py-1 rounded-full text-white ${categoryColors[article.category]} uppercase tracking-wider`}>
+                <Link
+                  to={`/${article.category}`}
+                  className={`text-xs font-bold px-3 py-1 rounded-full text-white ${categoryColors[article.category]} uppercase tracking-wider transition-transform hover:scale-[1.03] hover:shadow-sm`}
+                >
                   {categoryLabels[article.category]}
-                </span>
+                </Link>
                 {article.labelUrgent && (
                   <span className="inline-flex items-center gap-1 text-xs font-black px-2.5 py-1 rounded-full bg-red-600 text-white uppercase tracking-wide">
                     <Zap className="w-3 h-3 fill-white" /> Pilne

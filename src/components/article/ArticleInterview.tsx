@@ -77,16 +77,18 @@ export default function ArticleInterview({
     <section className={`my-8 ${widthClass}`}>
       <div className={`overflow-hidden rounded-[34px] border shadow-[0_24px_80px_rgba(15,23,42,0.08)] ${styleClass}`}>
         <div className="relative border-b border-border px-5 py-6 sm:px-7">
-          <div className="absolute inset-x-0 top-0 h-24 bg-[radial-gradient(circle_at_top_left,rgba(14,165,233,0.14),transparent_55%),radial-gradient(circle_at_top_right,rgba(249,115,22,0.14),transparent_45%)]" />
-          <div className="flex items-start justify-between gap-4">
-            <div className="relative z-10">
+          <div className="absolute inset-x-0 top-0 h-36 bg-[radial-gradient(circle_at_top_left,rgba(14,165,233,0.16),transparent_56%),radial-gradient(circle_at_top_right,rgba(249,115,22,0.14),transparent_48%)]" />
+          <div className="relative z-10 rounded-[30px] border border-white/75 bg-white/72 px-4 py-5 backdrop-blur-sm sm:px-6">
+            <div className="flex items-start justify-between gap-4">
               <span className="inline-flex items-center gap-1 rounded-full bg-foreground px-3 py-1 text-[10px] font-black uppercase tracking-[0.22em] text-background shadow-sm">
                 <MessageSquareQuote className="h-3 w-3" />
                 WYWIAD
               </span>
-              <h2 className="mt-4 text-3xl font-black leading-tight text-foreground sm:text-[2.35rem]">{article.title}</h2>
-              {article.excerpt && <p className="mt-4 max-w-3xl text-lg leading-relaxed text-muted-foreground">{article.excerpt}</p>}
             </div>
+            <h2 className="mt-4 max-w-4xl text-3xl font-black leading-[1.02] tracking-tight text-foreground sm:text-[2.35rem]">
+              {article.title}
+            </h2>
+            {article.excerpt && <p className="mt-4 max-w-3xl text-lg leading-relaxed text-muted-foreground">{article.excerpt}</p>}
           </div>
           {interview.intro && (
             <div className="relative z-10 mt-6 rounded-[28px] border border-white/70 bg-white/90 px-5 py-5 shadow-[0_18px_50px_rgba(15,23,42,0.08)]">
@@ -100,18 +102,36 @@ export default function ArticleInterview({
             <h3 className="text-sm font-black uppercase tracking-[0.18em] text-muted-foreground">Rozmówcy</h3>
             <div className="mt-4 grid gap-4 md:grid-cols-2">
               {interview.participants.map((participant) => (
-                <div key={participant.id} className="rounded-[28px] border border-white/80 bg-white/95 p-4 shadow-[0_18px_40px_rgba(15,23,42,0.06)]">
+                <div
+                  key={participant.id}
+                  className={`rounded-[28px] border p-4 shadow-[0_18px_40px_rgba(15,23,42,0.06)] ${
+                    participant.isHost
+                      ? "border-sky-200 bg-[linear-gradient(180deg,rgba(239,246,255,0.95),rgba(255,255,255,0.98))]"
+                      : "border-white/80 bg-white/95"
+                  }`}
+                >
                   <div className="flex items-center gap-3">
                     {participant.imageUrl ? (
-                      <img src={participant.imageUrl} alt={participant.name} className="h-14 w-14 rounded-2xl object-cover" />
+                      <img
+                        src={participant.imageUrl}
+                        alt={participant.name}
+                        className={`h-14 w-14 object-cover ${participant.isHost ? "rounded-full ring-4 ring-sky-100" : "rounded-2xl"}`}
+                      />
                     ) : (
-                      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
+                      <div className={`flex h-14 w-14 items-center justify-center text-muted-foreground ${participant.isHost ? "rounded-full bg-sky-100 text-sky-700" : "rounded-2xl bg-muted"}`}>
                         <UserRound className="h-6 w-6" />
                       </div>
                     )}
                     <div>
-                      <div className={`inline-flex ${interview.speakerLabelStyle === "editorial" ? "text-[10px] uppercase tracking-[0.2em] text-muted-foreground" : interview.speakerLabelStyle === "minimal" ? "text-xs font-semibold text-muted-foreground" : "rounded-full px-2 py-0.5 text-[10px] font-black uppercase tracking-[0.16em] text-white"}`} style={interview.speakerLabelStyle === "pill" ? { backgroundColor: participant.color || "#0f766e" } : undefined}>
-                        {participant.shortLabel || participant.name.slice(0, 2)}
+                      <div className="flex flex-wrap items-center gap-2">
+                        <div className={`inline-flex ${interview.speakerLabelStyle === "editorial" ? "text-[10px] uppercase tracking-[0.2em] text-muted-foreground" : interview.speakerLabelStyle === "minimal" ? "text-xs font-semibold text-muted-foreground" : "rounded-full px-2 py-0.5 text-[10px] font-black uppercase tracking-[0.16em] text-white"}`} style={interview.speakerLabelStyle === "pill" ? { backgroundColor: participant.color || "#0f766e" } : undefined}>
+                          {participant.shortLabel || participant.name.slice(0, 2)}
+                        </div>
+                        {participant.isHost && (
+                          <span className="rounded-full border border-sky-200 bg-white px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-sky-700">
+                            Prowadzacy
+                          </span>
+                        )}
                       </div>
                       <p className="mt-1 text-lg font-black text-foreground">{participant.name}</p>
                       {participant.role && <p className="text-sm text-muted-foreground">{participant.role}</p>}

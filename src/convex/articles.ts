@@ -45,6 +45,16 @@ function isPublicArticle(article: { status?: string; publishedAt: number; articl
   return true;
 }
 
+function buildArticleSlug(title: string) {
+  const normalized = title
+    .toLowerCase()
+    .replace(/[ąćęłńóśźż]/g, (c) => ({ ą: "a", ć: "c", ę: "e", ł: "l", ń: "n", ó: "o", ś: "s", ź: "z", ż: "z" }[c] ?? c))
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+  return normalized.slice(0, 72).replace(/-+$/g, "") || "artykul";
+}
+
 async function hydrateInterviewBlocks(ctx: any, article: any) {
   if (!article || article.articleType !== "interview") return article;
 
@@ -340,12 +350,7 @@ export const create = mutation({
     // Auto-generate slug from title if not provided
     let slug = args.slug;
     if (!slug && args.title) {
-      slug = args.title
-        .toLowerCase()
-        .replace(/[ąćęłńóśźż]/g, (c) => ({ ą: "a", ć: "c", ę: "e", ł: "l", ń: "n", ó: "o", ś: "s", ź: "z", ż: "z" }[c] ?? c))
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "")
-        .slice(0, 80);
+      slug = buildArticleSlug(args.title);
       // Ensure uniqueness with counter
       let counter = 2;
       let candidateSlug = slug!;
@@ -900,12 +905,7 @@ export const backfillSlugs = mutation({
     let count = 0;
     for (const article of articles) {
       if (!article.slug) {
-        let slug = article.title
-          .toLowerCase()
-          .replace(/[ąćęłńóśźż]/g, (c: string) => ({ ą: "a", ć: "c", ę: "e", ł: "l", ń: "n", ó: "o", ś: "s", ź: "z", ż: "z" }[c] ?? c))
-          .replace(/[^a-z0-9]+/g, "-")
-          .replace(/^-+|-+$/g, "")
-          .slice(0, 80);
+        let slug = buildArticleSlug(article.title);
         let counter = 2;
         let candidateSlug = slug;
         while (true) {

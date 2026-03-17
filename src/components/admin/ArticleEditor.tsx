@@ -1446,12 +1446,13 @@ interface ArticleEditorProps {
 }
 
 function generateSlug(title: string): string {
-  return title
+  const normalized = title
     .toLowerCase()
     .replace(/[ąćęłńóśźż]/g, (c) => ({ ą: "a", ć: "c", ę: "e", ł: "l", ń: "n", ó: "o", ś: "s", ź: "z", ż: "z" }[c] ?? c))
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 80);
+    .replace(/^-+|-+$/g, "");
+
+  return normalized.slice(0, 72).replace(/-+$/g, "") || "artykul";
 }
 
 function AuthorAutocomplete({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder?: string }) {
