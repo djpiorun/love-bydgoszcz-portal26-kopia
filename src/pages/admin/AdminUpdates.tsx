@@ -46,6 +46,12 @@ type FormState = {
   publishedAt: string;
 };
 
+function toDateTimeLocalValue(timestamp: number) {
+  const date = new Date(timestamp);
+  const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+  return localDate.toISOString().slice(0, 16);
+}
+
 const createEmptyForm = (): FormState => ({
   title: "",
   description: "",
@@ -55,7 +61,7 @@ const createEmptyForm = (): FormState => ({
   linkLabel: "Zobacz więcej",
   location: "",
   category: "",
-  publishedAt: new Date().toISOString().slice(0, 16),
+  publishedAt: toDateTimeLocalValue(Date.now()),
 });
 
 function UpdateForm({
@@ -386,7 +392,7 @@ export default function AdminUpdates() {
     linkLabel: upd.linkLabel || "Zobacz więcej",
     location: upd.location || "",
     category: upd.category || "",
-    publishedAt: new Date(upd.publishedAt).toISOString().slice(0, 16),
+    publishedAt: toDateTimeLocalValue(upd.publishedAt),
   });
 
   const editingUpdate = editingId ? updates?.find((u) => u._id === editingId) : null;
