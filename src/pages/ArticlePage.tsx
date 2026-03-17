@@ -163,9 +163,9 @@ function ImageCredit({ credit }: { credit?: string }) {
 
 function getTitleClasses(title: string) {
   const base = "font-black text-foreground tracking-[-0.04em]";
-  if (title.length > 100) return `${base} text-balance text-[clamp(2.95rem,5.1vw,5rem)] leading-[0.94]`;
-  if (title.length > 60) return `${base} text-balance text-[clamp(3.15rem,5.6vw,5.45rem)] leading-[0.93]`;
-  return `${base} text-balance text-[clamp(3.45rem,6vw,5.9rem)] leading-[0.9]`;
+  if (title.length > 110) return `${base} text-balance text-[clamp(3.1rem,5.5vw,5.35rem)] leading-[0.96]`;
+  if (title.length > 65) return `${base} text-balance text-[clamp(3.45rem,5.9vw,5.8rem)] leading-[0.94]`;
+  return `${base} text-balance text-[clamp(3.7rem,6.3vw,6.1rem)] leading-[0.92]`;
 }
 
 function InteractiveArticleImage({
@@ -1235,7 +1235,7 @@ export default function ArticlePage() {
               <AuthorArticleBanner author={article.author} />
             )}
 
-            <div className="mb-3 flex flex-col gap-3 lg:mb-4 lg:flex-row lg:items-start lg:justify-between">
+            <div className="relative mb-3 flex flex-col gap-3 lg:mb-4 lg:min-h-[58px]">
               <div className="flex flex-wrap items-center gap-3 lg:pl-0">
                 <button
                   onClick={() => navigate(-1)}
@@ -1273,7 +1273,7 @@ export default function ArticlePage() {
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 rounded-full border border-border/70 bg-background/90 px-4 py-2 text-sm text-muted-foreground lg:translate-x-20 xl:translate-x-28 2xl:translate-x-36 lg:justify-end">
+              <div className="flex flex-wrap items-center gap-3 rounded-full border border-border/70 bg-background/90 px-4 py-2 text-sm text-muted-foreground lg:absolute lg:right-[-7.5rem] lg:top-0 xl:right-[-9.5rem] 2xl:right-[-11rem] lg:justify-end">
                 <span className="flex items-center gap-1.5">
                   <User className="w-4 h-4" />
                   Autor {article.author}

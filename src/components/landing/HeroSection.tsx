@@ -63,17 +63,6 @@ function HeroCardStack() {
         <div className="absolute inset-[18px] rounded-[2.2rem] border border-white/70" />
         <div className="absolute inset-x-12 bottom-6 h-20 rounded-full bg-fuchsia-900/12 blur-3xl" />
       </div>
-
-      <div className="absolute left-6 right-6 top-6 z-10 flex items-center justify-between">
-        <div>
-          <p className="text-[10px] font-black uppercase tracking-[0.28em] text-fuchsia-500">Aktualnie czytane</p>
-          <p className="mt-2 text-sm font-semibold text-slate-600">Przesuwaj karty lub kliknij, aby otworzyć materiał.</p>
-        </div>
-        <div className="rounded-full border border-white/80 bg-white/70 px-4 py-2 text-[11px] font-black uppercase tracking-[0.2em] text-slate-500 shadow-sm">
-          {latestArticles.length} kart
-        </div>
-      </div>
-
       <div className="relative z-20 flex h-full items-center justify-center">
       {order.map((articleIndex, visualIndex) => {
         const article = latestArticles[articleIndex];
@@ -185,12 +174,7 @@ function HeroCardStack() {
 
 export default function HeroSection() {
   return (
-    <section className="relative min-h-[70vh] overflow-hidden bg-[linear-gradient(180deg,#fff8fc_0%,#ffffff_45%,#faf7ff_100%)] pt-16">
-      <div className="pointer-events-none absolute inset-0">
-        <div className="absolute left-[-8%] top-20 h-72 w-72 rounded-full bg-fuchsia-200/35 blur-3xl" />
-        <div className="absolute right-[-6%] top-24 h-80 w-80 rounded-full bg-sky-200/30 blur-3xl" />
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-fuchsia-300/70 to-transparent" />
-      </div>
+    <section className="relative min-h-[70vh] flex items-center pt-16 overflow-hidden bg-background">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full grid grid-cols-1 lg:grid-cols-2 gap-8 items-center relative z-10">
         
         <motion.div
@@ -240,7 +224,7 @@ export default function HeroSection() {
           </div>
         </motion.div>
 
-        <div className="relative hidden lg:block lg:pl-6">
+        <div className="relative hidden lg:block">
           <HeroCardStack />
         </div>
       </div>

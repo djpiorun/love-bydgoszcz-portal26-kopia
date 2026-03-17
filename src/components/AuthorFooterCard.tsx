@@ -66,7 +66,7 @@ export function AuthorFooterCardBusiness({ authorName }: { authorName: string })
 }
 
 // ─── SINGLE AUTHOR SLOT (graphic style — dark card, overflowing photo) ──
-function SingleAuthorSlot({ authorName, label }: { authorName: string; label?: string }) {
+function SingleAuthorSlot({ authorName, label, expanded = false }: { authorName: string; label?: string; expanded?: boolean }) {
   const author = useQuery(api.users.getBySlugOrName, { identifier: authorName });
 
   const authorSlug = author?.slug || authorName.toLowerCase().replace(/\s+/g, "-");
@@ -75,9 +75,9 @@ function SingleAuthorSlot({ authorName, label }: { authorName: string; label?: s
 
   return (
     <div
-      className="relative flex items-end flex-1 min-w-[200px] rounded-2xl overflow-visible"
+      className={`relative flex rounded-2xl overflow-visible ${expanded ? "min-h-[170px] w-full items-center" : "min-h-[96px] flex-1 items-end min-w-[200px]"}`}
       style={{
-        minHeight: "96px",
+        minHeight: expanded ? "170px" : "96px",
       }}
     >
       {/* Dark card background */}
@@ -105,15 +105,15 @@ function SingleAuthorSlot({ authorName, label }: { authorName: string; label?: s
       <Link
         to={`/autor/${authorSlug}`}
         className="group relative shrink-0 z-10"
-        style={{ width: "100px", marginBottom: "-2px", marginLeft: "12px" }}
+        style={{ width: expanded ? "112px" : "100px", marginBottom: "-2px", marginLeft: "12px" }}
       >
         <div
           className="rounded-xl overflow-hidden ring-2 ring-white/45 group-hover:ring-white/70 transition-all duration-300"
           style={{
-            width: "96px",
-            height: "128px",
+            width: expanded ? "108px" : "96px",
+            height: expanded ? "140px" : "128px",
             marginBottom: "0",
-            transform: "translateY(-20px)",
+            transform: `translateY(${expanded ? "-12px" : "-20px"})`,
             boxShadow: "0 8px 24px rgba(0,0,0,0.4)",
           }}
         >
@@ -132,7 +132,8 @@ function SingleAuthorSlot({ authorName, label }: { authorName: string; label?: s
       </Link>
 
       {/* Name, label, subtitle */}
-      <div className="relative z-10 flex flex-col justify-center gap-0.5 min-w-0 px-4 pb-4 flex-1">
+      <div className={`relative z-10 flex min-w-0 flex-1 ${expanded ? "items-center justify-between gap-4 px-4 py-5 pr-5" : "flex-col justify-center gap-0.5 px-4 pb-4"}`}>
+        <div className={`min-w-0 ${expanded ? "flex-1 text-center" : ""}`}>
         {label && (
           <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-white/75">{label}</p>
         )}
@@ -144,8 +145,14 @@ function SingleAuthorSlot({ authorName, label }: { authorName: string; label?: s
         {author?.subtitle && (
           <p className="text-[11px] font-medium text-white/75 truncate">{author.subtitle}</p>
         )}
+        {expanded && author?.description && (
+          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-white/82 line-clamp-3">
+            {author.description}
+          </p>
+        )}
+        </div>
         {hasLinks && (
-          <div className="mt-2 flex items-center gap-1.5">
+          <div className={`flex items-center gap-1.5 ${expanded ? "shrink-0 self-center" : "mt-2"}`}>
             {author?.facebookUrl && <a href={author.facebookUrl} target="_blank" rel="noreferrer" className="flex h-6 w-6 items-center justify-center rounded-full bg-white/16 text-white transition-colors hover:bg-white/28"><Facebook className="h-3.5 w-3.5" /></a>}
             {author?.instagramUrl && <a href={author.instagramUrl} target="_blank" rel="noreferrer" className="flex h-6 w-6 items-center justify-center rounded-full bg-white/16 text-white transition-colors hover:bg-white/28"><Instagram className="h-3.5 w-3.5" /></a>}
             {author?.twitterUrl && <a href={author.twitterUrl} target="_blank" rel="noreferrer" className="flex h-6 w-6 items-center justify-center rounded-full bg-white/16 text-white transition-colors hover:bg-white/28"><Twitter className="h-3.5 w-3.5" /></a>}
@@ -173,10 +180,6 @@ function GraphicFooter({
   const authors = [authorName, coauthorName, coauthor2, coauthor3].filter(Boolean) as string[];
   const isMulti = authors.length > 1;
 
-  if (!isMulti) {
-    return <SpotlightAuthorFooter authorName={authorName} />;
-  }
-
   const labels =
     authors.length === 1
       ? ["Autor artykułu"]
@@ -202,103 +205,11 @@ function GraphicFooter({
 
       {/* Author cards — each in its own purple-pink frame, side by side */}
       <div className="flex flex-wrap gap-3 justify-start">
-        {authors.map((name, i) => (
-          <SingleAuthorSlot key={name} authorName={name} label={isMulti ? labels[i] : undefined} />
-        ))}
-      </div>
-    </motion.div>
-  );
-}
-
-function SpotlightAuthorFooter({ authorName }: { authorName: string }) {
-  const author = useQuery(api.users.getBySlugOrName, { identifier: authorName });
-  const displayName = author?.name || authorName;
-  const authorSlug = author?.slug || authorName.toLowerCase().replace(/\s+/g, "-");
-  const contactItems = [
-    author?.contactEmail ? { href: `mailto:${author.contactEmail}`, icon: Mail, label: "Email" } : null,
-    author?.websiteUrl ? { href: author.websiteUrl, icon: Globe, label: "WWW" } : null,
-    author?.facebookUrl ? { href: author.facebookUrl, icon: Facebook, label: "Facebook" } : null,
-    author?.instagramUrl ? { href: author.instagramUrl, icon: Instagram, label: "Instagram" } : null,
-    author?.twitterUrl ? { href: author.twitterUrl, icon: Twitter, label: "X" } : null,
-  ].filter(Boolean) as Array<{ href: string; icon: any; label: string }>;
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4 }}
-      className="relative overflow-hidden rounded-[2rem] border border-fuchsia-200/70 shadow-[0_20px_48px_rgba(217,70,239,0.16)]"
-      style={{ background: "linear-gradient(135deg, rgba(139,92,246,0.96) 0%, rgba(217,70,239,0.96) 46%, rgba(236,72,153,0.95) 100%)" }}
-    >
-      {author?.coverImage && (
-        <div className="absolute inset-0 opacity-20">
-          <img src={author.coverImage} alt={displayName} className="h-full w-full object-cover" />
-        </div>
-      )}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.24),transparent_32%)]" />
-
-      <div className="relative grid gap-6 px-6 py-6 lg:grid-cols-[120px_minmax(0,1fr)_220px] lg:items-center">
-        <Link to={`/autor/${authorSlug}`} className="group mx-auto lg:mx-0">
-          <div className="h-28 w-28 overflow-hidden rounded-[1.75rem] border border-white/35 bg-white/12 shadow-lg">
-            {author?.image ? (
-              <img src={author.image} alt={displayName} className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105" />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center text-white/80">
-                <User className="h-9 w-9" />
-              </div>
-            )}
-          </div>
-        </Link>
-
-        <div className="text-center lg:px-3">
-          <p className="text-[10px] font-black uppercase tracking-[0.24em] text-white/70">Autor artykułu</p>
-          <Link to={`/autor/${authorSlug}`} className="group inline-block">
-            <h3 className="mt-2 text-3xl font-black leading-none text-white transition-colors group-hover:text-white/90">
-              {displayName}
-            </h3>
-          </Link>
-          {author?.subtitle ? (
-            <p className="mt-2 text-sm font-semibold text-white/82">{author.subtitle}</p>
-          ) : null}
-          {author?.description ? (
-            <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-white/88">
-              {author.description}
-            </p>
-          ) : (
-            <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-white/72">
-              Profil autora jest powiązany z publikacjami redakcyjnymi i pokazuje bieżące dane kontaktowe oraz kanały społecznościowe.
-            </p>
-          )}
-        </div>
-
-        <div className="flex flex-col items-center gap-2 lg:items-end">
-          {contactItems.length > 0 ? (
-            <>
-              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/70">Kontakt i social media</p>
-              <div className="flex flex-wrap justify-center gap-2 lg:justify-end">
-                {contactItems.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <a
-                      key={`${item.label}-${item.href}`}
-                      href={item.href}
-                      target={item.href.startsWith("http") ? "_blank" : undefined}
-                      rel={item.href.startsWith("http") ? "noreferrer" : undefined}
-                      className="flex h-10 w-10 items-center justify-center rounded-full bg-white/14 text-white transition-colors hover:bg-white/24"
-                      aria-label={item.label}
-                    >
-                      <Icon className="h-4 w-4" />
-                    </a>
-                  );
-                })}
-              </div>
-            </>
-          ) : (
-            <p className="max-w-[180px] text-center text-sm leading-relaxed text-white/72 lg:text-right">
-              Autor nie dodał jeszcze publicznych kanałów kontaktu.
-            </p>
-          )}
-        </div>
+        {isMulti ? authors.map((name, i) => (
+          <SingleAuthorSlot key={name} authorName={name} label={labels[i]} />
+        )) : (
+          <SingleAuthorSlot authorName={authorName} label="Autor artykułu" expanded />
+        )}
       </div>
     </motion.div>
   );
