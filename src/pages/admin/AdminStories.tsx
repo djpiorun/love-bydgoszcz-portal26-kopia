@@ -68,9 +68,9 @@ export default function AdminStories() {
   };
 
   const validateForm = () => {
-    if (!formData.title.trim()) return "Tytuł jest wymagany";
+    if (!formData.title.trim()) return "Tytul jest wymagany";
     if (!formData.author.trim()) return "Autor jest wymagany";
-    if (!formData.coverImage.trim()) return "Okładka jest wymagana";
+    if (!formData.coverImage.trim()) return "Okladka jest wymagana";
     if (formData.items.length === 0) return "Relacja musi mieć co najmniej jeden slajd";
     for (let i = 0; i < formData.items.length; i++) {
       if (!formData.items[i].url.trim()) return `Slajd ${i + 1} musi mieć plik (URL)`;
@@ -124,17 +124,31 @@ export default function AdminStories() {
       return;
     }
 
+    const payload = {
+      title: formData.title.trim(),
+      coverImage: formData.coverImage.trim(),
+      author: formData.author.trim(),
+      isActive: formData.isActive,
+      items: formData.items.map((item) => ({
+        type: item.type,
+        url: item.url.trim(),
+        duration: typeof item.duration === "number" && Number.isFinite(item.duration) && item.duration > 0 ? item.duration : 5,
+        text: item.text?.trim() || undefined,
+        link: item.link?.trim() || undefined,
+      })),
+    };
+
     try {
       if (editingId === "new") {
-        await createStory(formData);
+        await createStory(payload);
         toast.success("Relacja została utworzona");
       } else if (editingId) {
-        await updateStory({ id: editingId, ...formData });
+        await updateStory({ id: editingId, ...payload });
         toast.success("Relacja została zaktualizowana");
       }
       setEditingId(null);
-    } catch (error) {
-      toast.error("Wystąpił błąd podczas zapisywania");
+    } catch (error: any) {
+      toast.error(error?.message || "Wystapil blad podczas zapisywania relacji");
     }
   };
 
