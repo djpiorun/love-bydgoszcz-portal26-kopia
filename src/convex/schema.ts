@@ -793,6 +793,15 @@ const schema = defineSchema(
       instagramUrl: v.string(),
       youtubeUrl: v.string(),
       twitterUrl: v.string(),
+      r2Enabled: v.optional(v.boolean()),
+      r2AccountId: v.optional(v.string()),
+      r2AccessKeyId: v.optional(v.string()),
+      r2SecretAccessKey: v.optional(v.string()),
+      r2BucketName: v.optional(v.string()),
+      r2PublicBaseUrl: v.optional(v.string()),
+      mediaMaxWidth: v.optional(v.number()),
+      mediaQuality: v.optional(v.number()),
+      mediaConvertToWebp: v.optional(v.boolean()),
     }),
 
     ai_chat_settings: defineTable({

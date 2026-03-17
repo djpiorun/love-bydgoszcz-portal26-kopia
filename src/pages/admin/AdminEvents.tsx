@@ -1,11 +1,12 @@
 import { useState, useMemo } from "react";
-import { useQuery, useMutation } from "convex/react";
+import { useQuery, useMutation, useAction } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Id } from "@/convex/_generated/dataModel";
 import EventForm from "@/components/admin/EventForm";
 import EventList from "@/components/admin/EventList";
+import { uploadMediaAsset } from "@/lib/media-upload";
 
 export default function AdminEvents() {
   const events = useQuery(api.events.getAll);
@@ -14,6 +15,8 @@ export default function AdminEvents() {
   const removeEvent = useMutation(api.events.remove);
   const generateUploadUrl = useMutation(api.events.generateUploadUrl);
   const getFileUrl = useMutation(api.events.getFileUrl);
+  const createR2UploadUrl = useAction((api as any).media.createUploadUrl);
+  const mediaConfig = useQuery((api as any).settings.getMediaConfig, {}) as any;
 
   const [editingId, setEditingId] = useState<Id<"events"> | "new" | null>(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -76,14 +79,14 @@ export default function AdminEvents() {
     setIsUploading(true);
     const toastId = toast.loading("Wgrywanie zdjęcia...");
     try {
-      const postUrl = await generateUploadUrl();
-      const result = await fetch(postUrl, {
-        method: "POST",
-        headers: { "Content-Type": file.type },
-        body: file,
+      const url = await uploadMediaAsset({
+        file,
+        kind: "event",
+        mediaConfig,
+        createR2Upload: createR2UploadUrl,
+        fallbackGenerateUploadUrl: generateUploadUrl,
+        fallbackGetFileUrl: getFileUrl,
       });
-      const { storageId } = await result.json();
-      const url = await getFileUrl({ storageId });
       toast.success("Zdjęcie wgrane pomyślnie", { id: toastId });
       return url;
     } catch (error) {

@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { useQuery, useMutation } from "convex/react";
+import { useQuery, useMutation, useAction } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Plus, Trash2, Edit, Save, Image as ImageIcon, ArrowLeft, Upload, Eye } from "lucide-react";
 import { toast } from "sonner";
 import { Id } from "@/convex/_generated/dataModel";
 import StoryViewer from "@/components/StoryViewer";
+import { uploadMediaAsset } from "@/lib/media-upload";
 
 type StoryItem = {
   type: "image" | "video";
@@ -21,6 +22,8 @@ export default function AdminStories() {
   const removeStory = useMutation(api.stories.remove);
   const generateUploadUrl = useMutation(api.stories.generateUploadUrl);
   const getFileUrl = useMutation(api.stories.getFileUrl);
+  const createR2UploadUrl = useAction((api as any).media.createUploadUrl);
+  const mediaConfig = useQuery((api as any).settings.getMediaConfig, {}) as any;
 
   const [editingId, setEditingId] = useState<Id<"stories"> | "new" | null>(null);
   const [previewStory, setPreviewStory] = useState<boolean>(false);
@@ -76,14 +79,14 @@ export default function AdminStories() {
     setIsUploading(true);
     const toastId = toast.loading("Wgrywanie pliku...");
     try {
-      const postUrl = await generateUploadUrl();
-      const result = await fetch(postUrl, {
-        method: "POST",
-        headers: { "Content-Type": file.type },
-        body: file,
+      const url = await uploadMediaAsset({
+        file,
+        kind: "story",
+        mediaConfig,
+        createR2Upload: createR2UploadUrl,
+        fallbackGenerateUploadUrl: generateUploadUrl,
+        fallbackGetFileUrl: getFileUrl,
       });
-      const { storageId } = await result.json();
-      const url = await getFileUrl({ storageId });
       toast.success("Plik wgrany pomyślnie", { id: toastId });
       return url;
     } catch (error) {

@@ -19,6 +19,15 @@ export const save = mutation({
     instagramUrl: v.string(),
     youtubeUrl: v.string(),
     twitterUrl: v.string(),
+    r2Enabled: v.optional(v.boolean()),
+    r2AccountId: v.optional(v.string()),
+    r2AccessKeyId: v.optional(v.string()),
+    r2SecretAccessKey: v.optional(v.string()),
+    r2BucketName: v.optional(v.string()),
+    r2PublicBaseUrl: v.optional(v.string()),
+    mediaMaxWidth: v.optional(v.number()),
+    mediaQuality: v.optional(v.number()),
+    mediaConvertToWebp: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
     const existing = await ctx.db.query("settings").first();
@@ -27,6 +36,19 @@ export const save = mutation({
     } else {
       await ctx.db.insert("settings", args);
     }
+  },
+});
+
+export const getMediaConfig = query({
+  args: {},
+  handler: async (ctx) => {
+    const settings = await ctx.db.query("settings").first();
+    return {
+      r2Enabled: !!settings?.r2Enabled,
+      mediaMaxWidth: settings?.mediaMaxWidth ?? 1600,
+      mediaQuality: settings?.mediaQuality ?? 82,
+      mediaConvertToWebp: settings?.mediaConvertToWebp ?? true,
+    };
   },
 });
 

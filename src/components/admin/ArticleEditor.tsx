@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
-import { useMutation, useQuery } from "convex/react";
+import { useAction, useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { toast } from "sonner";
@@ -30,6 +30,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Separator } from "@/components/ui/separator";
 import { motion, AnimatePresence } from "framer-motion";
 import AuthorFooterCard from "@/components/AuthorFooterCard";
+import { uploadMediaAsset } from "@/lib/media-upload";
 
 // Tiptap
 import { useEditor, EditorContent } from "@tiptap/react";
@@ -3397,10 +3398,12 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const removeUpdate = useMutation(api.articles.removeUpdate);
   const generateUploadUrl = useMutation(api.articles.generateUploadUrl);
   const getFileUrl = useMutation(api.articles.getFileUrl);
+  const createR2UploadUrl = useAction((api as any).media.createUploadUrl);
 
   const updates = useQuery(api.articles.getUpdates, article?._id ? { articleId: article._id } : "skip");
   const currentUser = useQuery(api.users.currentUser);
   const dbCategories = useQuery(api.settings.getCategories);
+  const mediaConfig = useQuery((api as any).settings.getMediaConfig, {}) as any;
 
   const [form, setForm] = useState<ArticleType>({
     title: article?.title ?? "",
@@ -3790,10 +3793,14 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     if (!file) return;
     setIsUploading(true);
     try {
-      const uploadUrl = await generateUploadUrl();
-      const result = await fetch(uploadUrl, { method: "POST", headers: { "Content-Type": file.type }, body: file });
-      const { storageId } = await result.json();
-      const url = await getFileUrl({ storageId });
+      const url = await uploadMediaAsset({
+        file,
+        kind: "article",
+        mediaConfig,
+        createR2Upload: createR2UploadUrl,
+        fallbackGenerateUploadUrl: generateUploadUrl,
+        fallbackGetFileUrl: getFileUrl,
+      });
       if (url) set("imageUrl", url);
       toast.success("Zdjęcie przesłane");
     } catch { toast.error("Błąd przesyłania zdjęcia"); }

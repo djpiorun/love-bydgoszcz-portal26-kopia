@@ -6,8 +6,8 @@ import { useState, useEffect } from "react";
 import CategorySettingsSection from "@/components/admin/CategorySettingsSection";
 
 export default function AdminSettings() {
-  const settings = useQuery(api.settings.get);
-  const saveSettings = useMutation(api.settings.save);
+  const settings = useQuery(api.settings.get) as any;
+  const saveSettings = useMutation(api.settings.save as any);
   const gtfsMetadata = useQuery(api.gtfs.getMetadata);
   const updateGtfs = useAction(api.gtfsActions.updateGtfsData);
 
@@ -23,6 +23,15 @@ export default function AdminSettings() {
     instagramUrl: "https://instagram.com/lovebydgoszcz",
     youtubeUrl: "https://youtube.com/lovebydgoszcz",
     twitterUrl: "https://twitter.com/lovebydgoszcz",
+    r2Enabled: false,
+    r2AccountId: "",
+    r2AccessKeyId: "",
+    r2SecretAccessKey: "",
+    r2BucketName: "",
+    r2PublicBaseUrl: "",
+    mediaMaxWidth: "1600",
+    mediaQuality: "82",
+    mediaConvertToWebp: true,
   });
 
   useEffect(() => {
@@ -37,6 +46,15 @@ export default function AdminSettings() {
         instagramUrl: settings.instagramUrl || "",
         youtubeUrl: settings.youtubeUrl || "",
         twitterUrl: settings.twitterUrl || "",
+        r2Enabled: !!settings.r2Enabled,
+        r2AccountId: settings.r2AccountId || "",
+        r2AccessKeyId: settings.r2AccessKeyId || "",
+        r2SecretAccessKey: settings.r2SecretAccessKey || "",
+        r2BucketName: settings.r2BucketName || "",
+        r2PublicBaseUrl: settings.r2PublicBaseUrl || "",
+        mediaMaxWidth: String(settings.mediaMaxWidth ?? 1600),
+        mediaQuality: String(settings.mediaQuality ?? 82),
+        mediaConvertToWebp: settings.mediaConvertToWebp ?? true,
       });
     }
   }, [settings]);
@@ -67,17 +85,35 @@ export default function AdminSettings() {
       { key: 'twitterUrl', label: 'Twitter' }
     ];
     urlFields.forEach(field => {
-      const url = formData[field.key as keyof typeof formData];
+      const url = String(formData[field.key as keyof typeof formData] || "");
       if (url && !/^https?:\/\/.*/.test(url)) {
         errors.push(`Niepoprawny format URL dla ${field.label} (musi zaczynać się od http:// lub https://)`);
       }
     });
+    if (formData.r2Enabled) {
+      if (!formData.r2AccountId.trim()) errors.push("Cloudflare Account ID jest wymagane");
+      if (!formData.r2AccessKeyId.trim()) errors.push("R2 Access Key ID jest wymagane");
+      if (!formData.r2SecretAccessKey.trim()) errors.push("R2 Secret Access Key jest wymagane");
+      if (!formData.r2BucketName.trim()) errors.push("Nazwa bucketa R2 jest wymagana");
+      if (!/^https?:\/\/.*/.test(formData.r2PublicBaseUrl)) {
+        errors.push("Public Base URL dla R2 musi zaczynać się od http:// lub https://");
+      }
+    }
     if (errors.length > 0) {
       errors.forEach(err => toast.error(err));
       return;
     }
     try {
-      await saveSettings(formData);
+      await saveSettings({
+        ...formData,
+        r2AccountId: formData.r2AccountId.trim(),
+        r2AccessKeyId: formData.r2AccessKeyId.trim(),
+        r2SecretAccessKey: formData.r2SecretAccessKey.trim(),
+        r2BucketName: formData.r2BucketName.trim(),
+        r2PublicBaseUrl: formData.r2PublicBaseUrl.trim(),
+        mediaMaxWidth: Number(formData.mediaMaxWidth) || 1600,
+        mediaQuality: Number(formData.mediaQuality) || 82,
+      });
       toast.success("Ustawienia zostały zapisane");
     } catch (error) {
       toast.error("Wystąpił błąd podczas zapisywania ustawień");
@@ -87,6 +123,11 @@ export default function AdminSettings() {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
+  };
+
+  const handleCheckboxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, checked } = e.target;
+    setFormData(prev => ({ ...prev, [name]: checked }));
   };
 
   return (
@@ -165,6 +206,77 @@ export default function AdminSettings() {
 
         {/* Kategorie artykułów - wydzielony komponent */}
         <CategorySettingsSection />
+
+        <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm">
+          <h2 className="text-xl font-bold mb-6 flex items-center gap-2">
+            <Database className="w-5 h-5 text-primary" />
+            Media i Cloudflare R2
+          </h2>
+          <div className="space-y-6">
+            <div className="rounded-2xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-800">
+              Uploady obrazow dla artykulow, stories i wydarzen moga isc bezposrednio do R2. Dla oszczednosci system moze zmniejszac szerokosc oraz konwertowac pliki do WebP jeszcze przed uploadem.
+            </div>
+
+            <label className="inline-flex items-center gap-3 text-sm font-semibold text-slate-800">
+              <input
+                type="checkbox"
+                name="r2Enabled"
+                checked={formData.r2Enabled}
+                onChange={handleCheckboxChange}
+                className="h-4 w-4 rounded border-slate-300"
+              />
+              Wlacz upload mediow przez Cloudflare R2
+            </label>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label className="block text-sm font-semibold mb-2">Cloudflare Account ID</label>
+                <input type="text" name="r2AccountId" value={formData.r2AccountId} onChange={handleChange} className="w-full px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none" />
+              </div>
+              <div>
+                <label className="block text-sm font-semibold mb-2">Bucket R2</label>
+                <input type="text" name="r2BucketName" value={formData.r2BucketName} onChange={handleChange} className="w-full px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none" />
+              </div>
+              <div>
+                <label className="block text-sm font-semibold mb-2">R2 Access Key ID</label>
+                <input type="text" name="r2AccessKeyId" value={formData.r2AccessKeyId} onChange={handleChange} className="w-full px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none" />
+              </div>
+              <div>
+                <label className="block text-sm font-semibold mb-2">R2 Secret Access Key</label>
+                <input type="password" name="r2SecretAccessKey" value={formData.r2SecretAccessKey} onChange={handleChange} className="w-full px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none" />
+              </div>
+              <div className="md:col-span-2">
+                <label className="block text-sm font-semibold mb-2">Public Base URL</label>
+                <input type="text" name="r2PublicBaseUrl" value={formData.r2PublicBaseUrl} onChange={handleChange} placeholder="https://cdn.twojadomena.pl" className="w-full px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none" />
+                <p className="mt-2 text-xs text-slate-500">To powinien byc publiczny adres bucketa lub custom domain przypiety do R2.</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label className="block text-sm font-semibold mb-2">Maksymalna szerokosc obrazow</label>
+                <input type="number" name="mediaMaxWidth" value={formData.mediaMaxWidth} onChange={handleChange} className="w-full px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none" />
+                <p className="mt-2 text-xs text-slate-500">Rekomendacja: 1600 px dla artykulow, stories i wydarzen.</p>
+              </div>
+              <div>
+                <label className="block text-sm font-semibold mb-2">Jakosc kompresji</label>
+                <input type="number" name="mediaQuality" min="40" max="95" value={formData.mediaQuality} onChange={handleChange} className="w-full px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none" />
+                <p className="mt-2 text-xs text-slate-500">Rekomendacja: 80-85 dla dobrego balansu jakosc / koszt.</p>
+              </div>
+            </div>
+
+            <label className="inline-flex items-center gap-3 text-sm font-semibold text-slate-800">
+              <input
+                type="checkbox"
+                name="mediaConvertToWebp"
+                checked={formData.mediaConvertToWebp}
+                onChange={handleCheckboxChange}
+                className="h-4 w-4 rounded border-slate-300"
+              />
+              Konwertuj obrazy do WebP przy uploadzie, gdy to mozliwe
+            </label>
+          </div>
+        </div>
 
         {/* GTFS Management */}
         <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm">
