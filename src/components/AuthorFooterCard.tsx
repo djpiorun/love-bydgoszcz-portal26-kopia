@@ -2,7 +2,7 @@ import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Link } from "react-router";
 import { motion } from "framer-motion";
-import { User, Facebook, Instagram, Twitter, Globe, Mail } from "lucide-react";
+import { User, Facebook, Instagram, Twitter, Globe, Mail, Phone } from "lucide-react";
 
 interface AuthorFooterCardProps {
   authorName: string;
@@ -66,18 +66,20 @@ export function AuthorFooterCardBusiness({ authorName }: { authorName: string })
 }
 
 // ─── SINGLE AUTHOR SLOT (graphic style — dark card, overflowing photo) ──
-function SingleAuthorSlot({ authorName, label }: { authorName: string; label?: string }) {
+function SingleAuthorSlot({ authorName }: { authorName: string }) {
   const author = useQuery(api.users.getBySlugOrName, { identifier: authorName });
 
   const authorSlug = author?.slug || authorName.toLowerCase().replace(/\s+/g, "-");
   const displayName = author?.name || authorName;
-  const hasLinks = !!(author?.facebookUrl || author?.instagramUrl || author?.twitterUrl || author?.websiteUrl || author?.contactEmail);
+  const hasLinks = !!(author?.facebookUrl || author?.instagramUrl || author?.twitterUrl || author?.websiteUrl || author?.contactEmail || author?.contactPhone);
+  const hasDescription = !!author?.description?.trim();
+  const hasStatus = !!author?.status?.trim();
 
   return (
     <div
-      className="relative flex items-end flex-1 min-w-[200px] rounded-2xl overflow-visible"
+      className="relative flex flex-1 items-stretch rounded-2xl overflow-visible"
       style={{
-        minHeight: "96px",
+        minHeight: "118px",
       }}
     >
       {/* Dark card background */}
@@ -131,28 +133,39 @@ function SingleAuthorSlot({ authorName, label }: { authorName: string; label?: s
         </div>
       </Link>
 
-      {/* Name, label, subtitle */}
-      <div className="relative z-10 flex flex-col justify-center gap-0.5 min-w-0 px-4 pb-4 flex-1">
-        <div className="min-w-0">
-        {label && (
-          <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-white/75">{label}</p>
-        )}
-        <Link to={`/autor/${authorSlug}`} className="group">
-          <p className="font-black text-base leading-tight text-white group-hover:text-white/90 transition-colors">
-            {displayName}
-          </p>
-        </Link>
-        {author?.subtitle && (
-          <p className="text-[11px] font-medium text-white/75 truncate">{author.subtitle}</p>
-        )}
+      <div className="relative z-10 flex min-w-0 flex-1 items-start gap-4 px-4 pb-4 pt-3 pr-5">
+        <div className="min-w-0 flex-1 self-center pt-1">
+          <Link to={`/autor/${authorSlug}`} className="group block">
+            <p className="font-black text-base leading-tight text-white transition-colors group-hover:text-white/90">
+              {displayName}
+            </p>
+          </Link>
+          {author?.subtitle && (
+            <p className="mt-1 text-[11px] font-medium text-white/75">{author.subtitle}</p>
+          )}
+          {hasDescription && (
+            <p className="mt-2 line-clamp-2 max-w-md text-[12px] leading-5 text-white/85">
+              {author?.description}
+            </p>
+          )}
         </div>
-        {hasLinks && (
-          <div className="mt-2 flex items-center gap-1.5">
-            {author?.facebookUrl && <a href={author.facebookUrl} target="_blank" rel="noreferrer" className="flex h-6 w-6 items-center justify-center rounded-full bg-white/16 text-white transition-colors hover:bg-white/28"><Facebook className="h-3.5 w-3.5" /></a>}
-            {author?.instagramUrl && <a href={author.instagramUrl} target="_blank" rel="noreferrer" className="flex h-6 w-6 items-center justify-center rounded-full bg-white/16 text-white transition-colors hover:bg-white/28"><Instagram className="h-3.5 w-3.5" /></a>}
-            {author?.twitterUrl && <a href={author.twitterUrl} target="_blank" rel="noreferrer" className="flex h-6 w-6 items-center justify-center rounded-full bg-white/16 text-white transition-colors hover:bg-white/28"><Twitter className="h-3.5 w-3.5" /></a>}
-            {author?.websiteUrl && <a href={author.websiteUrl} target="_blank" rel="noreferrer" className="flex h-6 w-6 items-center justify-center rounded-full bg-white/16 text-white transition-colors hover:bg-white/28"><Globe className="h-3.5 w-3.5" /></a>}
-            {author?.contactEmail && <a href={`mailto:${author.contactEmail}`} className="flex h-6 w-6 items-center justify-center rounded-full bg-white/16 text-white transition-colors hover:bg-white/28"><Mail className="h-3.5 w-3.5" /></a>}
+        {(hasLinks || hasStatus) && (
+          <div className="flex shrink-0 flex-col items-end justify-start gap-2 pt-1">
+            {hasStatus && (
+              <span className="inline-flex items-center rounded-full border border-white/22 bg-white/14 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.18em] text-white shadow-sm backdrop-blur-sm">
+                {author?.status}
+              </span>
+            )}
+            {hasLinks && (
+              <div className="flex items-center gap-1.5">
+                {author?.facebookUrl && <a href={author.facebookUrl} target="_blank" rel="noreferrer" className="flex h-7 w-7 items-center justify-center rounded-full bg-white/16 text-white transition-colors hover:bg-white/28"><Facebook className="h-3.5 w-3.5" /></a>}
+                {author?.instagramUrl && <a href={author.instagramUrl} target="_blank" rel="noreferrer" className="flex h-7 w-7 items-center justify-center rounded-full bg-white/16 text-white transition-colors hover:bg-white/28"><Instagram className="h-3.5 w-3.5" /></a>}
+                {author?.twitterUrl && <a href={author.twitterUrl} target="_blank" rel="noreferrer" className="flex h-7 w-7 items-center justify-center rounded-full bg-white/16 text-white transition-colors hover:bg-white/28"><Twitter className="h-3.5 w-3.5" /></a>}
+                {author?.websiteUrl && <a href={author.websiteUrl} target="_blank" rel="noreferrer" className="flex h-7 w-7 items-center justify-center rounded-full bg-white/16 text-white transition-colors hover:bg-white/28"><Globe className="h-3.5 w-3.5" /></a>}
+                {author?.contactEmail && <a href={`mailto:${author.contactEmail}`} className="flex h-7 w-7 items-center justify-center rounded-full bg-white/16 text-white transition-colors hover:bg-white/28"><Mail className="h-3.5 w-3.5" /></a>}
+                {author?.contactPhone && <a href={`tel:${author.contactPhone}`} className="flex h-7 w-7 items-center justify-center rounded-full bg-white/16 text-white transition-colors hover:bg-white/28"><Phone className="h-3.5 w-3.5" /></a>}
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -175,15 +188,6 @@ function GraphicFooter({
   const authors = [authorName, coauthorName, coauthor2, coauthor3].filter(Boolean) as string[];
   const isMulti = authors.length > 1;
 
-  const labels =
-    authors.length === 1
-      ? ["Autor artykułu"]
-      : authors.length === 2
-      ? ["Autor", "Współautor"]
-      : authors.length === 3
-      ? ["Autor", "Współautor", "Współautor"]
-      : ["Autor", "Współautor", "Współautor", "Współautor"];
-
   return (
     <motion.div
       initial={{ opacity: 0, y: 16 }}
@@ -191,17 +195,10 @@ function GraphicFooter({
       transition={{ duration: 0.4 }}
       className="relative"
     >
-      {/* Centered label above */}
-      <div className="flex justify-center mb-3">
-        <p className="text-[10px] font-black uppercase tracking-[0.22em] text-muted-foreground">
-          {isMulti ? "Autorzy artykułu" : "Autor artykułu"}
-        </p>
-      </div>
-
       {/* Author cards — each in its own purple-pink frame, side by side */}
       <div className="flex flex-wrap gap-3 justify-start">
-        {authors.map((name, i) => (
-          <SingleAuthorSlot key={name} authorName={name} label={labels[i]} />
+        {authors.map((name) => (
+          <SingleAuthorSlot key={name} authorName={name} />
         ))}
       </div>
     </motion.div>
