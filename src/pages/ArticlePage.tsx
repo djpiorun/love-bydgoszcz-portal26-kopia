@@ -191,8 +191,13 @@ function BydgoszczanieHeroSection({ article }: { article: any }) {
 
   return (
     <div className="mb-6">
-      <section className="overflow-hidden rounded-[2rem] border border-rose-200/70 bg-[linear-gradient(180deg,rgba(255,246,249,1),rgba(255,255,255,0.98))] shadow-[0_24px_70px_rgba(244,63,94,0.10)]">
-        <div className="grid gap-0 lg:grid-cols-[190px_minmax(0,1fr)]">
+      <section className="relative overflow-hidden rounded-[2rem] border border-rose-200/70 bg-[linear-gradient(180deg,rgba(255,244,248,1),rgba(255,255,255,0.98))] shadow-[0_24px_70px_rgba(244,63,94,0.10)]">
+        <div className="pointer-events-none absolute inset-0">
+          <div className="absolute -left-10 top-6 h-28 w-28 rounded-full bg-rose-200/45 blur-3xl" />
+          <div className="absolute right-0 top-0 h-24 w-24 rounded-bl-[2rem] bg-white/40" />
+          <div className="absolute bottom-0 right-10 h-32 w-32 rounded-full bg-amber-100/35 blur-3xl" />
+        </div>
+        <div className="relative grid gap-0 lg:grid-cols-[180px_minmax(0,1fr)]">
           <div className="flex items-center justify-center border-b border-rose-200/60 bg-[radial-gradient(circle_at_top,rgba(244,63,94,0.18),transparent_58%),linear-gradient(180deg,rgba(255,255,255,0.94),rgba(255,244,247,0.92))] px-4 py-5 lg:border-b-0 lg:border-r">
             {profile.portraitUrl ? (
               <div className="h-28 w-28 overflow-hidden rounded-full border-[5px] border-white shadow-[0_18px_50px_rgba(244,63,94,0.18)] sm:h-32 sm:w-32">
@@ -208,20 +213,20 @@ function BydgoszczanieHeroSection({ article }: { article: any }) {
           <div className="space-y-4 px-5 py-5 sm:px-6">
             {profile.displayName && (
               <div>
-                <span className="inline-flex rounded-full bg-rose-500 px-3 py-1 text-[11px] font-black uppercase tracking-[0.2em] text-white shadow-sm">
+                <span className="inline-flex rounded-full border border-rose-300 bg-rose-500 px-3 py-1 text-[11px] font-black uppercase tracking-[0.2em] text-white shadow-sm shadow-rose-500/20">
                   {profile.displayName}
                 </span>
-                <h2 className="mt-3 text-2xl font-black tracking-tight text-slate-950 sm:text-[2rem]">
-                  {profile.displayName}
-                </h2>
               </div>
             )}
 
             {profile.aboutHero && (
-              <div className="rounded-[1.5rem] border border-white/80 bg-white/90 p-4 shadow-sm">
-                <p className="text-[11px] font-black uppercase tracking-[0.22em] text-rose-500">Dzisiaj o naszym bohaterze...</p>
+              <div className="rounded-[1.5rem] border border-white/80 bg-white/92 p-4 shadow-sm">
+                <div className="flex items-center gap-3">
+                  <div className="h-px flex-1 bg-gradient-to-r from-rose-300 via-rose-200 to-transparent" />
+                  <p className="text-[11px] font-black uppercase tracking-[0.22em] text-rose-500">Dzisiaj o naszym bohaterze...</p>
+                </div>
                 <div
-                  className="article-content prose prose-lg mt-2 max-w-none text-slate-600"
+                  className="article-content prose prose-lg mt-3 max-w-none text-slate-600"
                   dangerouslySetInnerHTML={{ __html: profile.aboutHero }}
                 />
               </div>
@@ -243,11 +248,15 @@ function BydgoszczanieAfterContent({ article }: { article: any }) {
   return (
     <div className="mt-6 space-y-4">
       {hasExtraSection && (
-        <section className="rounded-[2rem] border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <section className="rounded-[2rem] border border-slate-200 bg-[linear-gradient(180deg,rgba(255,255,255,1),rgba(255,249,251,0.96))] p-5 shadow-sm sm:p-6">
           {profile.storyTitle && (
-            <h3 className="text-2xl font-black tracking-tight text-slate-950 sm:text-[2rem]">
-              {profile.storyTitle}
-            </h3>
+            <div className="mb-4 flex items-center gap-3">
+              <div className="h-px flex-1 bg-gradient-to-r from-rose-200 via-rose-100 to-transparent" />
+              <h3 className="text-2xl font-black tracking-tight text-slate-950 sm:text-[2rem]">
+                {profile.storyTitle}
+              </h3>
+            </div>
+            
           )}
           {profile.storyDescription && (
             <div
@@ -893,6 +902,24 @@ function renderElement(
             </p>
           </div>
         </motion.div>
+      ) : article.category === "bydgoszczanie" ? (
+        <motion.div
+          key="excerpt"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.35 }}
+          className="mb-4 flex justify-center"
+        >
+          <div className="w-full rounded-[1.9rem] border border-rose-200 bg-[linear-gradient(180deg,rgba(255,247,250,0.98),rgba(255,255,255,1))] px-5 py-5 shadow-[0_18px_50px_rgba(244,63,94,0.08)] sm:px-6">
+            <div className="flex items-center gap-3">
+              <div className="h-px flex-1 bg-gradient-to-r from-rose-300 via-rose-200 to-transparent" />
+              <p className="text-[11px] font-black uppercase tracking-[0.22em] text-rose-500">Wprowadzenie</p>
+            </div>
+            <p className="mt-3 text-lg font-medium leading-relaxed text-slate-600 sm:text-[1.35rem]">
+              {article.excerpt}
+            </p>
+          </div>
+        </motion.div>
       ) : (
         <motion.p
           key="excerpt"
@@ -935,7 +962,7 @@ function renderElement(
             ) : article.articleType === "sponsored" && (article as any).sponsored?.enabled ? (
               <ArticleSponsored article={article} sponsored={(article as any).sponsored} />
             ) : article.category === "bydgoszczanie" ? (
-              <div className="rounded-[2rem] border border-slate-200 bg-white px-5 py-6 shadow-sm sm:px-8 sm:py-8">
+              <div className="rounded-[2rem] border border-rose-100 bg-[linear-gradient(180deg,rgba(255,255,255,1),rgba(255,249,251,0.96))] px-5 py-5 shadow-[0_18px_54px_rgba(244,63,94,0.06)] sm:px-7 sm:py-6">
                 <ArticleContentWithEmbeds article={article} />
                 <BydgoszczanieAfterContent article={article} />
               </div>
