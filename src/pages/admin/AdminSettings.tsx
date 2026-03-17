@@ -1,4 +1,4 @@
-import { Save, Globe, Mail, Phone, MapPin, Facebook, Instagram, Youtube, Twitter, RefreshCw, Database, CheckCircle, AlertCircle, Clock } from "lucide-react";
+import { Save, Globe, Mail, Phone, MapPin, Facebook, Instagram, Youtube, Twitter, RefreshCw, Database, CheckCircle, AlertCircle, Clock, PanelsTopLeft, Image as ImageIcon, FolderKanban } from "lucide-react";
 import { toast } from "sonner";
 import { useQuery, useMutation, useAction } from "convex/react";
 import { api } from "@/convex/_generated/api";
@@ -12,6 +12,7 @@ export default function AdminSettings() {
   const updateGtfs = useAction(api.gtfsActions.updateGtfsData);
 
   const [isUpdatingGtfs, setIsUpdatingGtfs] = useState(false);
+  const [activeTab, setActiveTab] = useState<"portal" | "footer" | "categories" | "media" | "gtfs">("portal");
 
   const [formData, setFormData] = useState({
     portalName: "Love Bydgoszcz",
@@ -19,6 +20,10 @@ export default function AdminSettings() {
     contactEmail: "redakcja@lovebydgoszcz.pl",
     contactPhone: "+48 123 456 789",
     contactAddress: "ul. Długa 12, 85-034 Bydgoszcz",
+    footerDescription: "Twój codzienny przewodnik po Bydgoszczy. Odkrywaj z nami najlepsze miejsca, wydarzenia i historie z życia miasta.",
+    footerLocationLine1: "Bydgoszcz, Polska",
+    footerLocationLine2: "Kujawsko-Pomorskie",
+    footerBottomNote: "Stworzone z sercem w Bydgoszczy",
     facebookUrl: "https://facebook.com/lovebydgoszcz",
     instagramUrl: "https://instagram.com/lovebydgoszcz",
     youtubeUrl: "https://youtube.com/lovebydgoszcz",
@@ -42,6 +47,10 @@ export default function AdminSettings() {
         contactEmail: settings.contactEmail || "",
         contactPhone: settings.contactPhone || "",
         contactAddress: settings.contactAddress || "",
+        footerDescription: settings.footerDescription || "",
+        footerLocationLine1: settings.footerLocationLine1 || "",
+        footerLocationLine2: settings.footerLocationLine2 || "",
+        footerBottomNote: settings.footerBottomNote || "",
         facebookUrl: settings.facebookUrl || "",
         instagramUrl: settings.instagramUrl || "",
         youtubeUrl: settings.youtubeUrl || "",
@@ -137,8 +146,37 @@ export default function AdminSettings() {
         <p className="text-slate-500 mt-1">Globalna konfiguracja portalu.</p>
       </div>
 
+      <div className="mb-8 flex flex-wrap gap-2 rounded-3xl border border-slate-200 bg-white p-2 shadow-sm">
+        {[
+          { id: "portal", label: "Portal", icon: PanelsTopLeft },
+          { id: "footer", label: "Stopka", icon: FolderKanban },
+          { id: "categories", label: "Kategorie", icon: Globe },
+          { id: "media", label: "Media", icon: ImageIcon },
+          { id: "gtfs", label: "GTFS", icon: Database },
+        ].map((tab) => {
+          const Icon = tab.icon;
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id as typeof activeTab)}
+              className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-bold transition-all ${
+                isActive
+                  ? "bg-slate-900 text-white shadow-md"
+                  : "text-slate-600 hover:bg-slate-50"
+              }`}
+            >
+              <Icon className="h-4 w-4" />
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+
       <div className="space-y-8">
-        {/* Informacje podstawowe */}
+        {activeTab === "portal" && (
+          <>
         <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm">
           <h2 className="text-xl font-bold mb-6 flex items-center gap-2">
             <Globe className="w-5 h-5 text-primary" />
@@ -155,58 +193,94 @@ export default function AdminSettings() {
             </div>
           </div>
         </div>
+          </>
+        )}
 
-        {/* Kontakt */}
-        <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm">
-          <h2 className="text-xl font-bold mb-6 flex items-center gap-2">
-            <Mail className="w-5 h-5 text-primary" />
-            Dane kontaktowe
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label className="block text-sm font-semibold mb-2 flex items-center gap-2"><Mail className="w-4 h-4 text-slate-400"/> Email redakcji</label>
-              <input type="email" name="contactEmail" value={formData.contactEmail} onChange={handleChange} className="w-full px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none" />
-            </div>
-            <div>
-              <label className="block text-sm font-semibold mb-2 flex items-center gap-2"><Phone className="w-4 h-4 text-slate-400"/> Telefon</label>
-              <input type="text" name="contactPhone" value={formData.contactPhone} onChange={handleChange} className="w-full px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none" />
-            </div>
-            <div className="md:col-span-2">
-              <label className="block text-sm font-semibold mb-2 flex items-center gap-2"><MapPin className="w-4 h-4 text-slate-400"/> Adres redakcji</label>
-              <input type="text" name="contactAddress" value={formData.contactAddress} onChange={handleChange} className="w-full px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none" />
+        {activeTab === "footer" && (
+          <>
+          <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm">
+            <h2 className="text-xl font-bold mb-6 flex items-center gap-2">
+              <Mail className="w-5 h-5 text-primary" />
+              Kontakt i social media
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label className="block text-sm font-semibold mb-2 flex items-center gap-2"><Mail className="w-4 h-4 text-slate-400"/> Email redakcji</label>
+                <input type="email" name="contactEmail" value={formData.contactEmail} onChange={handleChange} className="w-full px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none" />
+              </div>
+              <div>
+                <label className="block text-sm font-semibold mb-2 flex items-center gap-2"><Phone className="w-4 h-4 text-slate-400"/> Telefon</label>
+                <input type="text" name="contactPhone" value={formData.contactPhone} onChange={handleChange} className="w-full px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none" />
+              </div>
+              <div className="md:col-span-2">
+                <label className="block text-sm font-semibold mb-2 flex items-center gap-2"><MapPin className="w-4 h-4 text-slate-400"/> Wewnętrzny adres redakcji</label>
+                <input type="text" name="contactAddress" value={formData.contactAddress} onChange={handleChange} className="w-full px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none" />
+              </div>
+              <div>
+                <label className="block text-sm font-semibold mb-2 flex items-center gap-2"><Facebook className="w-4 h-4 text-blue-600"/> Facebook URL</label>
+                <input type="text" name="facebookUrl" value={formData.facebookUrl} onChange={handleChange} className="w-full px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none" />
+              </div>
+              <div>
+                <label className="block text-sm font-semibold mb-2 flex items-center gap-2"><Instagram className="w-4 h-4 text-pink-600"/> Instagram URL</label>
+                <input type="text" name="instagramUrl" value={formData.instagramUrl} onChange={handleChange} className="w-full px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none" />
+              </div>
+              <div>
+                <label className="block text-sm font-semibold mb-2 flex items-center gap-2"><Youtube className="w-4 h-4 text-red-600"/> YouTube URL</label>
+                <input type="text" name="youtubeUrl" value={formData.youtubeUrl} onChange={handleChange} className="w-full px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none" />
+              </div>
+              <div>
+                <label className="block text-sm font-semibold mb-2 flex items-center gap-2"><Twitter className="w-4 h-4 text-sky-500"/> Twitter (X) URL</label>
+                <input type="text" name="twitterUrl" value={formData.twitterUrl} onChange={handleChange} className="w-full px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none" />
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* Social Media */}
-        <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm">
-          <h2 className="text-xl font-bold mb-6 flex items-center gap-2">
-            <Facebook className="w-5 h-5 text-primary" />
-            Media Społecznościowe
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label className="block text-sm font-semibold mb-2 flex items-center gap-2"><Facebook className="w-4 h-4 text-blue-600"/> Facebook URL</label>
-              <input type="text" name="facebookUrl" value={formData.facebookUrl} onChange={handleChange} className="w-full px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none" />
-            </div>
-            <div>
-              <label className="block text-sm font-semibold mb-2 flex items-center gap-2"><Instagram className="w-4 h-4 text-pink-600"/> Instagram URL</label>
-              <input type="text" name="instagramUrl" value={formData.instagramUrl} onChange={handleChange} className="w-full px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none" />
-            </div>
-            <div>
-              <label className="block text-sm font-semibold mb-2 flex items-center gap-2"><Youtube className="w-4 h-4 text-red-600"/> YouTube URL</label>
-              <input type="text" name="youtubeUrl" value={formData.youtubeUrl} onChange={handleChange} className="w-full px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none" />
-            </div>
-            <div>
-              <label className="block text-sm font-semibold mb-2 flex items-center gap-2"><Twitter className="w-4 h-4 text-sky-500"/> Twitter (X) URL</label>
-              <input type="text" name="twitterUrl" value={formData.twitterUrl} onChange={handleChange} className="w-full px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none" />
+          <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm">
+            <h2 className="text-xl font-bold mb-2 flex items-center gap-2">
+              <FolderKanban className="w-5 h-5 text-primary" />
+              Stopka
+            </h2>
+            <p className="text-sm text-slate-500 mb-6">
+              Tu ustawisz opis, lokalizację i dolny podpis widoczne na każdej stronie portalu.
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="md:col-span-2">
+                <label className="block text-sm font-semibold mb-2">Opis stopki</label>
+                <textarea name="footerDescription" value={formData.footerDescription} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none min-h-[96px]" />
+              </div>
+              <div>
+                <label className="block text-sm font-semibold mb-2">Lokalizacja - linia 1</label>
+                <input type="text" name="footerLocationLine1" value={formData.footerLocationLine1} onChange={handleChange} className="w-full px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none" />
+              </div>
+              <div>
+                <label className="block text-sm font-semibold mb-2">Lokalizacja - linia 2</label>
+                <input type="text" name="footerLocationLine2" value={formData.footerLocationLine2} onChange={handleChange} className="w-full px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none" />
+              </div>
+              <div className="md:col-span-2">
+                <label className="block text-sm font-semibold mb-2">Dolny podpis stopki</label>
+                <input type="text" name="footerBottomNote" value={formData.footerBottomNote} onChange={handleChange} className="w-full px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none" />
+              </div>
+              <div className="md:col-span-2 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <p className="text-xs font-black uppercase tracking-[0.18em] text-slate-500 mb-3">Podglad stopki</p>
+                <div className="rounded-2xl bg-slate-950 px-5 py-6 text-slate-200">
+                  <p className="text-lg font-black text-white">{formData.portalName || "Love Bydgoszcz"}</p>
+                  <p className="mt-2 max-w-2xl text-sm text-slate-400">{formData.footerDescription || "Opis stopki"}</p>
+                  <div className="mt-4 space-y-1 text-sm">
+                    <p>{formData.footerLocationLine1 || "Bydgoszcz, Polska"}</p>
+                    <p className="text-slate-400">{formData.footerLocationLine2 || "Kujawsko-Pomorskie"}</p>
+                    <p className="text-slate-400">{formData.contactPhone || "tel. 52 335 30 00"}</p>
+                    <p className="text-slate-400">{formData.contactEmail || "mail info@lovebydgoszcz.pl"}</p>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
+          </>
+        )}
 
-        {/* Kategorie artykułów - wydzielony komponent */}
-        <CategorySettingsSection />
+        {activeTab === "categories" && <CategorySettingsSection />}
 
+        {activeTab === "media" && (
         <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm">
           <h2 className="text-xl font-bold mb-6 flex items-center gap-2">
             <Database className="w-5 h-5 text-primary" />
@@ -277,8 +351,9 @@ export default function AdminSettings() {
             </label>
           </div>
         </div>
+        )}
 
-        {/* GTFS Management */}
+        {activeTab === "gtfs" && (
         <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm">
           <h2 className="text-xl font-bold mb-6 flex items-center gap-2">
             <Database className="w-5 h-5 text-primary" />
@@ -326,6 +401,7 @@ export default function AdminSettings() {
             </div>
           </div>
         </div>
+        )}
 
         <div className="flex justify-end">
           <button

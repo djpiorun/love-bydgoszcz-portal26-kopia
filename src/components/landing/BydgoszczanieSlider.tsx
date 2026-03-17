@@ -32,14 +32,17 @@ export default function BydgoszczanieSlider() {
   const currentArticle = articles[currentIndex];
 
   return (
-    <section className="py-16 bg-rose-50/30 border-y border-rose-100 overflow-hidden relative">
-      {/* Decorative background elements */}
-      <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
-        <div className="absolute -top-24 -left-24 w-96 h-96 bg-rose-200/40 rounded-full blur-3xl" />
-        <div className="absolute bottom-0 right-0 w-[40rem] h-[40rem] bg-pink-200/30 rounded-full blur-3xl translate-x-1/3 translate-y-1/3" />
-      </div>
-
+    <section className="relative py-14">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div className="relative overflow-hidden rounded-[2.75rem] border border-rose-100/80 bg-[linear-gradient(135deg,rgba(255,241,242,0.96),rgba(255,255,255,0.98)_48%,rgba(255,247,250,0.94))] px-5 py-7 shadow-[0_24px_80px_rgba(190,24,93,0.08)] sm:px-7 sm:py-9">
+          <div className="pointer-events-none absolute inset-0">
+            <div className="absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-rose-300/70 to-transparent" />
+            <div className="absolute -left-10 top-10 h-48 w-48 rounded-full bg-rose-200/45 blur-3xl" />
+            <div className="absolute right-8 top-8 h-32 w-32 rounded-full border border-white/70 bg-white/40" />
+            <div className="absolute bottom-6 right-12 h-56 w-56 rounded-full bg-pink-200/35 blur-3xl" />
+            <div className="absolute inset-y-8 right-[24%] w-px bg-gradient-to-b from-transparent via-rose-200/60 to-transparent" />
+          </div>
+
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
           <div className="flex items-center gap-4">
             <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 flex items-center justify-center text-white shadow-lg shadow-rose-500/20 transform -rotate-3">
@@ -71,7 +74,7 @@ export default function BydgoszczanieSlider() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
               transition={{ duration: 0.5, ease: "easeOut" }}
-              className="bg-white rounded-[2.5rem] border border-rose-100 shadow-xl shadow-rose-900/5 overflow-hidden flex flex-col md:flex-row cursor-pointer group p-3 sm:p-4"
+              className="bg-white/92 backdrop-blur rounded-[2.5rem] border border-white/90 shadow-[0_18px_60px_rgba(15,23,42,0.08)] overflow-hidden flex flex-col md:flex-row cursor-pointer group p-3 sm:p-4"
               onClick={() => navigate(`/${(currentArticle as any).slug || currentArticle._id}`)}
             >
               <div className="md:w-2/5 relative h-72 md:h-auto overflow-hidden shrink-0 rounded-3xl">
@@ -98,8 +101,9 @@ export default function BydgoszczanieSlider() {
                 </div>
               </div>
               
-              <div className="p-6 md:p-10 flex flex-col justify-center flex-1 relative hidden md:flex bg-white rounded-3xl">
-                <div className="absolute top-0 right-0 w-64 h-64 bg-rose-50 rounded-full blur-3xl -mr-32 -mt-32 opacity-50 pointer-events-none" />
+              <div className="p-6 md:p-10 flex flex-col justify-center flex-1 relative hidden md:flex bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(255,247,250,0.94))] rounded-3xl">
+                <div className="absolute top-0 right-0 w-64 h-64 bg-rose-50 rounded-full blur-3xl -mr-32 -mt-32 opacity-60 pointer-events-none" />
+                <div className="absolute bottom-8 right-8 h-20 w-20 rounded-[1.75rem] border border-rose-100 bg-white/70 shadow-sm pointer-events-none" />
                 
                 {currentArticle.personName && (
                   <div className="mb-6 inline-block">
@@ -125,8 +129,8 @@ export default function BydgoszczanieSlider() {
           </AnimatePresence>
           
           {/* Indicators */}
-          {articles.length > 1 && (
-            <div className="flex justify-center gap-2 mt-6">
+        {articles.length > 1 && (
+            <div className="flex justify-center gap-2 mt-7">
               {articles.map((_, idx) => (
                 <button
                   key={idx}
@@ -137,6 +141,7 @@ export default function BydgoszczanieSlider() {
               ))}
             </div>
           )}
+        </div>
         </div>
       </div>
     </section>

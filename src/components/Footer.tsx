@@ -1,7 +1,24 @@
 import { Link } from "react-router";
+import { useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api";
 import { Heart, Instagram, Facebook, Youtube, Twitter, Mail, MapPin, Phone } from "lucide-react";
 
 export default function Footer() {
+  const settings = useQuery(api.settings.get);
+  const portalName = settings?.portalName || "Love Bydgoszcz";
+  const footerDescription =
+    settings?.footerDescription ||
+    "Twój codzienny przewodnik po Bydgoszczy. Odkrywaj z nami najlepsze miejsca, wydarzenia i historie z życia miasta.";
+  const footerLocationLine1 = settings?.footerLocationLine1 || "Bydgoszcz, Polska";
+  const footerLocationLine2 = settings?.footerLocationLine2 || "Kujawsko-Pomorskie";
+  const footerBottomNote = settings?.footerBottomNote || "Stworzone z sercem w Bydgoszczy";
+  const contactEmail = settings?.contactEmail || "redakcja@lovebydgoszcz.pl";
+  const contactPhone = settings?.contactPhone || "+48 123 456 789";
+  const facebookUrl = settings?.facebookUrl || "#";
+  const instagramUrl = settings?.instagramUrl || "#";
+  const youtubeUrl = settings?.youtubeUrl || "#";
+  const twitterUrl = settings?.twitterUrl || "#";
+
   return (
     <footer className="bg-slate-950 text-slate-300 pt-16 pb-8 border-t border-slate-800 mt-20">
       <div className="container mx-auto px-4">
@@ -12,22 +29,22 @@ export default function Footer() {
               <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center">
                 <Heart className="w-6 h-6 text-white fill-white" />
               </div>
-              <span className="text-2xl font-black tracking-tight">Love Bydgoszcz</span>
+              <span className="text-2xl font-black tracking-tight">{portalName}</span>
             </Link>
             <p className="text-sm text-slate-400 leading-relaxed">
-              Twój codzienny przewodnik po Bydgoszczy. Odkrywaj z nami najlepsze miejsca, wydarzenia i historie z życia miasta.
+              {footerDescription}
             </p>
             <div className="flex items-center gap-3 pt-2">
-              <a href="#" className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center hover:bg-blue-600 hover:text-white transition-colors">
+              <a href={facebookUrl} target="_blank" rel="noreferrer" className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center hover:bg-blue-600 hover:text-white transition-colors">
                 <Facebook className="w-4 h-4" />
               </a>
-              <a href="#" className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center hover:bg-pink-600 hover:text-white transition-colors">
+              <a href={instagramUrl} target="_blank" rel="noreferrer" className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center hover:bg-pink-600 hover:text-white transition-colors">
                 <Instagram className="w-4 h-4" />
               </a>
-              <a href="#" className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center hover:bg-red-600 hover:text-white transition-colors">
+              <a href={youtubeUrl} target="_blank" rel="noreferrer" className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center hover:bg-red-600 hover:text-white transition-colors">
                 <Youtube className="w-4 h-4" />
               </a>
-              <a href="#" className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center hover:bg-sky-500 hover:text-white transition-colors">
+              <a href={twitterUrl} target="_blank" rel="noreferrer" className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center hover:bg-sky-500 hover:text-white transition-colors">
                 <Twitter className="w-4 h-4" />
               </a>
             </div>
@@ -63,24 +80,25 @@ export default function Footer() {
             <ul className="space-y-4 text-sm">
               <li className="flex items-start gap-3">
                 <MapPin className="w-5 h-5 text-primary shrink-0" />
-                <span>ul. Długa 12<br/>85-034 Bydgoszcz</span>
+                <span>{footerLocationLine1}<br/>{footerLocationLine2}</span>
               </li>
               <li className="flex items-center gap-3">
                 <Mail className="w-5 h-5 text-primary shrink-0" />
-                <a href="mailto:redakcja@lovebydgoszcz.pl" className="hover:text-primary transition-colors">redakcja@lovebydgoszcz.pl</a>
+                <a href={`mailto:${contactEmail}`} className="hover:text-primary transition-colors">{contactEmail}</a>
               </li>
               <li className="flex items-center gap-3">
                 <Phone className="w-5 h-5 text-primary shrink-0" />
-                <a href="tel:+48123456789" className="hover:text-primary transition-colors">+48 123 456 789</a>
+                <a href={`tel:${contactPhone.replace(/\s+/g, "")}`} className="hover:text-primary transition-colors">{contactPhone}</a>
               </li>
             </ul>
           </div>
         </div>
 
         <div className="pt-8 border-t border-slate-800 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-          <p>© {new Date().getFullYear()} Love Bydgoszcz. Wszelkie prawa zastrzeżone.</p>
-          <p className="flex items-center gap-1">
-            Stworzone z <Heart className="w-3 h-3 text-primary fill-primary" /> w Bydgoszczy
+          <p>© {new Date().getFullYear()} {portalName}. Wszelkie prawa zastrzeżone.</p>
+          <p className="flex items-center gap-1.5">
+            <Heart className="w-3 h-3 text-primary fill-primary" />
+            {footerBottomNote}
           </p>
         </div>
       </div>

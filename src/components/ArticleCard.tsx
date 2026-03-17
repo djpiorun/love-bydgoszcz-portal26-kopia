@@ -1,4 +1,6 @@
 import { motion } from "framer-motion";
+import { useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api";
 import { User, ArrowRight, Clock, Star, AlertCircle, AlertTriangle, Newspaper, Info, PenLine, BookOpen, Mic, BarChart2, FileText, Lightbulb, Users, Send, DollarSign } from "lucide-react";
 import { useNavigate } from "react-router";
 
@@ -183,6 +185,61 @@ function ArticleTypeBadge({ article }: { article: ArticleCardProps["article"] })
   );
 }
 
+function buildAuthorHref(authorName: string, authorSlug?: string) {
+  return `/autor/${authorSlug || authorName.toLowerCase().replace(/\s+/g, "-")}`;
+}
+
+function ArticleAuthorMeta({ authorName, publishedAt }: { authorName: string; publishedAt: number }) {
+  const author = useQuery(api.users.getBySlugOrName, { identifier: authorName });
+  const navigate = useNavigate();
+  const displayName = author?.name || authorName;
+  const authorHref = buildAuthorHref(authorName, author?.slug);
+  const initials = displayName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("");
+
+  return (
+    <div className="flex items-center gap-3.5 min-w-0">
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          navigate(authorHref);
+        }}
+        className="w-10 h-10 rounded-full bg-slate-100 overflow-hidden flex items-center justify-center shrink-0 border border-slate-200 shadow-sm"
+        aria-label={`Przejdz do autora ${displayName}`}
+      >
+        {author?.image ? (
+          <img src={author.image} alt={displayName} className="w-full h-full object-cover" />
+        ) : initials ? (
+          <span className="text-xs font-black text-slate-700">{initials}</span>
+        ) : (
+          <User className="w-4 h-4 text-slate-500" />
+        )}
+      </button>
+      <div className="flex flex-col min-w-0">
+        <button
+          type="button"
+          className="text-sm font-bold text-slate-900 hover:text-primary transition-colors cursor-pointer text-left truncate"
+          onClick={(e) => {
+            e.stopPropagation();
+            navigate(authorHref);
+          }}
+        >
+          {displayName}
+        </button>
+        <div className="flex items-center gap-1.5 text-[11px] text-slate-500 font-medium">
+          <Clock className="w-3 h-3" />
+          {formatDateTime(publishedAt)}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function ArticleCard({ article, featured = false, index = 0, large = false, compact = false, list = false }: ArticleCardProps) {
   const navigate = useNavigate();
 
@@ -290,51 +347,31 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
         </div>
 
         {/* Content Section */}
-        <div className="px-5 pb-4 pt-4 flex flex-col flex-1 relative">
+        <div className="px-5 pb-3 pt-3 flex flex-col flex-1 relative">
           {/* Labels row */}
-          <div className="flex flex-wrap gap-1.5 mb-2">
+          <div className="flex flex-wrap gap-1.5 mb-1.5">
             <ArticleLabels article={article} />
           </div>
 
           {article.personName && (
-            <span className="text-xs font-black text-rose-500 uppercase tracking-wider mb-1 block">
+            <span className="text-xs font-black text-rose-500 uppercase tracking-wider mb-0.5 block">
               {article.personName}
             </span>
           )}
-          <h3 className={`font-extrabold text-xl sm:text-2xl text-slate-900 leading-tight mb-2 transition-colors line-clamp-2 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
+          <h3 className={`font-extrabold text-xl sm:text-2xl text-slate-900 leading-tight mb-1.5 transition-colors line-clamp-2 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
             {article.title}
           </h3>
 
-          <p className="text-slate-700 text-base mb-3 leading-relaxed relative z-10">
+          <p className="text-slate-700 text-[15px] mb-2.5 leading-relaxed relative z-10">
             {article.excerpt.length > 600 ? article.excerpt.substring(0, 600) + '...' : article.excerpt}
           </p>
           
           <div className="absolute bottom-0 right-0 w-32 h-32 opacity-[0.03] pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle, #000 1px, transparent 1px)', backgroundSize: '8px 8px' }} />
           
-          <div className="pt-2 border-t border-slate-200 flex flex-row items-center justify-between gap-2 mt-auto relative z-10">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-full bg-slate-100 overflow-hidden flex items-center justify-center shrink-0 border border-slate-200">
-                <User className="w-4 h-4 text-slate-500" />
-              </div>
-              <div className="flex flex-col">
-                <span 
-                  className="text-sm font-bold text-slate-900 hover:text-primary transition-colors cursor-pointer"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    const slug = article.author.toLowerCase().replace(/\s+/g, '-');
-                    navigate(`/autor/${slug}`);
-                  }}
-                >
-                  {article.author}
-                </span>
-                <div className="flex items-center gap-1.5 text-[11px] text-slate-500 font-medium">
-                  <Clock className="w-3 h-3" />
-                  {formatDateTime(article.publishedAt)}
-                </div>
-              </div>
-            </div>
+          <div className="pt-3 border-t border-slate-200 flex flex-row items-end justify-between gap-3 mt-auto relative z-10">
+            <ArticleAuthorMeta authorName={article.author} publishedAt={article.publishedAt} />
             
-            <div className={`flex items-center gap-2 text-slate-600 transition-all duration-300 bg-white px-4 py-2 rounded-full border border-slate-200 ${categoryHoverBg[article.category] || "group-hover:border-primary group-hover:text-primary"}`}>
+            <div className={`mb-0.5 flex items-center gap-2 text-slate-600 transition-all duration-300 bg-white px-4 py-2 rounded-full border border-slate-200 ${categoryHoverBg[article.category] || "group-hover:border-primary group-hover:text-primary"}`}>
               <span className="text-xs font-bold uppercase tracking-wider transition-colors">
                 Czytaj
               </span>
