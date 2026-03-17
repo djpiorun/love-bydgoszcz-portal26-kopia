@@ -92,30 +92,35 @@ interface ArticleCardProps {
   list?: boolean;
 }
 
-function timeAgo(ts: number) {
+function formatPublicationLabel(ts: number) {
   const diff = Date.now() - ts;
-  const hours = Math.floor(diff / 3600000);
-  if (hours < 1) return "przed chwilą";
-  if (hours < 24) return `${hours}h temu`;
-  const days = Math.floor(hours / 24);
-  return `${days}d temu`;
+  const date = new Date(ts);
+  const minutes = Math.floor(diff / 60000);
+  const timeString = date.toLocaleTimeString("pl-PL", { hour: '2-digit', minute: '2-digit' });
+
+  if (minutes < 15) {
+    return "Przed chwilą dodano";
+  }
+
+  if (minutes < 60) {
+    return `${minutes} minut temu`;
+  }
+
+  const dateString = date.toLocaleDateString("pl-PL", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+
+  return `${dateString} o ${timeString}`;
+}
+
+function timeAgo(ts: number) {
+  return formatPublicationLabel(ts);
 }
 
 function formatDateTime(ts: number) {
-  const date = new Date(ts);
-  const diff = Date.now() - ts;
-  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-  const timeString = date.toLocaleTimeString("pl-PL", { hour: '2-digit', minute: '2-digit' });
-  if (days === 0) {
-    const hours = Math.floor(diff / 3600000);
-    if (hours < 1) return `przed chwilą`;
-    return `${hours}h temu o ${timeString}`;
-  }
-  if (days < 7) {
-    if (days === 1) return `wczoraj o ${timeString}`;
-    return `${days} dni temu o ${timeString}`;
-  }
-  return `${date.toLocaleDateString("pl-PL", { day: "numeric", month: "short" })} o ${timeString}`;
+  return formatPublicationLabel(ts);
 }
 
 function ArticleLabels({ article }: { article: ArticleCardProps["article"] }) {
