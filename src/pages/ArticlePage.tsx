@@ -389,6 +389,24 @@ function AuthorArticleBanner({ author }: { author: string }) {
   );
 }
 
+function QuizIntroCta() {
+  return (
+    <div className="not-prose mb-8 flex justify-center">
+      <div className="w-full max-w-2xl rounded-[28px] border border-fuchsia-200 bg-[linear-gradient(180deg,#fff7fb_0%,#ffffff_100%)] px-6 py-8 text-center shadow-[0_18px_44px_rgba(217,70,239,0.10)]">
+        <p className="mx-auto max-w-xl text-base font-medium leading-relaxed text-slate-600 sm:text-lg">
+          Sprawdz swoj wynik w lekkim, lifestylowym quizie przygotowanym przez redakcje.
+        </p>
+        <a
+          href="#article-quiz"
+          className="mt-5 inline-flex items-center justify-center rounded-full bg-fuchsia-600 px-6 py-3 text-sm font-black uppercase tracking-[0.18em] text-white transition-colors hover:bg-fuchsia-500"
+        >
+          Rozpocznij quiz
+        </a>
+      </div>
+    </div>
+  );
+}
+
 // ─── Graphics Layout: renders image in different positions ───────────────────
 function ArticleImage({
   imageUrl,
@@ -645,7 +663,12 @@ function renderElement(
           className="prose prose-lg dark:prose-invert max-w-none"
         >
           {article.articleType === "quiz" && (article as any).quiz?.enabled ? (
-            <ArticleQuiz article={article} quiz={(article as any).quiz} />
+            <>
+              <QuizIntroCta />
+              <div id="article-quiz">
+                <ArticleQuiz article={article} quiz={(article as any).quiz} />
+              </div>
+            </>
           ) : article.articleType === "interview" && (article as any).interview?.enabled ? (
             <ArticleInterview article={article} interview={(article as any).interview} />
           ) : article.articleType === "analysis" && (article as any).analysis?.enabled ? (
@@ -1155,12 +1178,6 @@ export default function ArticlePage() {
               <span className={`text-xs font-bold px-3 py-1 rounded-full text-white ${categoryColors[article.category]} uppercase tracking-wider`}>
                 {categoryLabels[article.category]}
               </span>
-              {articleTypeInfo && (
-                <span className={`inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full ${articleTypeInfo.color}`}>
-                  <articleTypeInfo.icon className="w-3 h-3" />
-                  {articleTypeInfo.label}
-                </span>
-              )}
               {article.labelUrgent && (
                 <span className="inline-flex items-center gap-1 text-xs font-black px-2.5 py-1 rounded-full bg-red-600 text-white uppercase tracking-wide">
                   <Zap className="w-3 h-3 fill-white" /> Pilne

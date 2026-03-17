@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Heart, MessageCircle, Share2, ArrowRight } from "lucide-react";
+import { Heart, MessageCircle, Share2, ArrowRight, BookOpen, Mic, BarChart2, FileText, Lightbulb, Users, Send, DollarSign } from "lucide-react";
 import { useNavigate } from "react-router";
 
 const categoryLabels: Record<string, string> = {
@@ -10,6 +10,17 @@ const categoryLabels: Record<string, string> = {
   gastronomia: "Gastronomia",
 };
 
+const articleTypeLabels: Record<string, { label: string; icon: any; className: string }> = {
+  quiz: { label: "QUIZ", icon: BookOpen, className: "bg-fuchsia-500/80 text-white border-fuchsia-300/40" },
+  interview: { label: "WYWIAD", icon: Mic, className: "bg-purple-500/80 text-white border-purple-300/40" },
+  analysis: { label: "ANALIZA", icon: BarChart2, className: "bg-indigo-500/80 text-white border-indigo-300/40" },
+  report: { label: "REPORTAZ", icon: FileText, className: "bg-amber-500/80 text-white border-amber-300/40" },
+  opinion: { label: "OPINIA", icon: Lightbulb, className: "bg-cyan-500/80 text-white border-cyan-300/40" },
+  dialog: { label: "DIALOG", icon: Users, className: "bg-violet-500/80 text-white border-violet-300/40" },
+  press_release: { label: "KOMUNIKAT", icon: Send, className: "bg-blue-500/80 text-white border-blue-300/40" },
+  sponsored: { label: "SPONSOROWANY", icon: DollarSign, className: "bg-rose-500/80 text-white border-rose-300/40" },
+};
+
 interface ReelItemProps {
   article: {
     _id: string;
@@ -17,6 +28,7 @@ interface ReelItemProps {
     title: string;
     excerpt: string;
     category: string;
+    articleType?: string;
     imageUrl?: string;
     author: string;
     publishedAt: number;
@@ -92,11 +104,20 @@ export default function ReelItem({
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: isActive ? 1 : 0, y: isActive ? 0 : 20 }}
             transition={{ duration: 0.5, delay: 0.1 }}
-            className="mb-3"
+            className="mb-3 flex flex-wrap items-center gap-2"
           >
             <span className="px-3 py-1 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white text-[10px] md:text-xs font-bold uppercase tracking-wider shadow-lg">
               {categoryLabels[article.category] || article.category}
             </span>
+            {article.articleType && article.articleType !== "news" && articleTypeLabels[article.articleType] ? (
+              <span className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-[10px] md:text-xs font-black uppercase tracking-wider shadow-lg backdrop-blur-md ${articleTypeLabels[article.articleType].className}`}>
+                {(() => {
+                  const Icon = articleTypeLabels[article.articleType].icon;
+                  return <Icon className="h-3 w-3" />;
+                })()}
+                {articleTypeLabels[article.articleType].label}
+              </span>
+            ) : null}
           </motion.div>
 
           {/* Title */}
