@@ -258,12 +258,9 @@ function BydgoszczanieAfterContent({ article }: { article: any }) {
         <section className="rounded-[2rem] border border-slate-200 bg-[linear-gradient(180deg,rgba(255,255,255,1),rgba(255,249,251,0.96))] p-5 shadow-sm sm:p-6">
           {profile.storyTitle && (
             <div className="mb-4">
-              <span className="inline-flex rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[11px] font-black uppercase tracking-[0.2em] text-amber-700">
-                Ciekawostki
-              </span>
-              <div className="mt-3 flex items-center gap-3">
+              <div className="flex items-center gap-3">
                 <div className="h-px flex-1 bg-gradient-to-r from-amber-300 via-rose-100 to-transparent" />
-                <h3 className="text-2xl font-black tracking-tight text-slate-950 sm:text-[2rem]">
+                <h3 className="text-2xl font-black tracking-tight text-amber-700 sm:text-[2rem]">
                   {profile.storyTitle}
                 </h3>
               </div>
@@ -281,14 +278,9 @@ function BydgoszczanieAfterContent({ article }: { article: any }) {
 
       {hasGallery && (
         <section className="rounded-[2rem] border border-rose-100 bg-[linear-gradient(180deg,rgba(255,247,250,0.92),rgba(255,255,255,1))] p-5 shadow-sm sm:p-6">
-          <div className="mb-4">
-            <span className="inline-flex rounded-full border border-rose-200 bg-white px-3 py-1 text-[11px] font-black uppercase tracking-[0.2em] text-rose-600 shadow-sm">
-              Foto Story
-            </span>
-            <div className="mt-3 flex items-center justify-between gap-3">
-              <h3 className="text-2xl font-black tracking-tight text-slate-950">Zdjęcia i kadry bohatera</h3>
-              <div className="h-px flex-1 bg-gradient-to-r from-rose-200 via-rose-100 to-transparent" />
-            </div>
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <h3 className="text-2xl font-black tracking-tight text-rose-700">Zdjęcia i kadry bohatera</h3>
+            <div className="h-px flex-1 bg-gradient-to-r from-rose-200 via-rose-100 to-transparent" />
           </div>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {profile.gallery.map((imageUrl: string, index: number) => (
