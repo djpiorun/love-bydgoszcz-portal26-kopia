@@ -192,7 +192,6 @@ function GraphicFooter({
   coauthor3?: string;
 }) {
   const authors = [authorName, coauthorName, coauthor2, coauthor3].filter(Boolean) as string[];
-  const isMulti = authors.length > 1;
 
   return (
     <motion.div
@@ -201,11 +200,6 @@ function GraphicFooter({
       transition={{ duration: 0.4 }}
       className="relative"
     >
-      <div className="mb-3 flex justify-center">
-        <p className="text-[10px] font-black uppercase tracking-[0.22em] text-muted-foreground">
-          {isMulti ? "Autorzy artykułu" : "Autor artykułu"}
-        </p>
-      </div>
       {/* Author cards — each in its own purple-pink frame, side by side */}
       <div className="flex flex-wrap gap-3 justify-start">
         {authors.map((name) => (
