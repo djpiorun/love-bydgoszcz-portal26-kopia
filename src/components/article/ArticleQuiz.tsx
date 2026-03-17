@@ -331,10 +331,9 @@ export default function ArticleQuiz({
             </div>
             {quiz.subtitle && <p className="mt-3 text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">{quiz.subtitle}</p>}
             <h2 className="mt-2 text-3xl font-black leading-tight text-foreground sm:text-4xl">{quiz.title || article.title}</h2>
-            {article.excerpt && <p className="mt-3 text-lg leading-relaxed text-muted-foreground">{article.excerpt}</p>}
             {quiz.description && <p className="mt-3 max-w-3xl text-sm leading-relaxed text-foreground/80">{quiz.description}</p>}
             {!started && !result && (
-              <div className="mt-5 max-w-2xl rounded-[28px] border border-white/75 bg-white/82 p-4 shadow-sm backdrop-blur sm:p-5">
+              <div className="mx-auto mt-5 max-w-2xl rounded-[28px] border border-white/75 bg-white/82 p-4 text-center shadow-sm backdrop-blur sm:p-5">
                 <p className="text-sm leading-relaxed text-foreground/80">{quiz.intro}</p>
                 <button
                   type="button"
