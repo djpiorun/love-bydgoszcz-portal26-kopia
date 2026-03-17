@@ -7,10 +7,13 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   Bot,
   Check,
+  ChevronDown,
+  ChevronUp,
   Copy,
   FileText,
   LayoutPanelLeft,
   Newspaper,
+  RotateCcw,
   Send,
   Sparkles,
   Wand2,
@@ -75,6 +78,36 @@ const DEFAULT_FORM: DraftForm = {
   cta: "",
   selectedArticleId: "",
   includeSeo: true,
+};
+
+const SAMPLE_PRESETS: Record<AssistantMode, Partial<DraftForm>> = {
+  news: {
+    topic: "Miasto uruchamia nowy punkt konsultacyjny dla mieszkancow",
+    rawNotes: "Uruchomienie punktu w centrum miasta.\nObsluga od poniedzialku do piatku.\nMieszkancy moga zalatwic sprawy urzedowe i konsultacyjne w jednym miejscu.",
+    keyFacts: "- punkt startuje od przyszlego tygodnia\n- lokalizacja: centrum miasta\n- obsluga od 8:00 do 16:00\n- uproszczenie kontaktu z mieszkancami",
+  },
+  sponsored: {
+    topic: "Nowa inwestycja mieszkaniowa otwiera pokazowe apartamenty",
+    rawNotes: "Partner zaprasza na dni otwarte.\nNa miejscu beda doradcy i prezentacja standardu wykonania.\nOferta promocyjna dla pierwszych klientow.",
+    keyFacts: "- dni otwarte w weekend\n- pokazowe mieszkania do obejrzenia\n- doradcy finansowi na miejscu\n- promocja dla pierwszych rezerwacji",
+    partnerName: "Partner materialu",
+    cta: "Sprawdz szczegoly oferty i umow spotkanie.",
+  },
+  press_release: {
+    topic: "Instytucja publikuje harmonogram wydarzen na najblizszy miesiac",
+    rawNotes: "Program obejmuje wydarzenia edukacyjne i kulturalne.\nOrganizator podkresla bezplatny charakter czesci spotkan.\nZapisy ruszaja online.",
+    keyFacts: "- program na caly miesiac\n- wydarzenia edukacyjne i kulturalne\n- czesc spotkan bezplatna\n- rejestracja przez formularz online",
+  },
+  quiz: {
+    topic: "Bydgoszcz w 10 pytaniach",
+    rawNotes: "Lekki material lifestyle.\nQuiz ma byc szybki, miejski i przyjazny.\nDobrze, by pasowal do sociali i rolek.",
+    keyFacts: "- miejski klimat\n- lekki ton\n- szybki format\n- zachęta do dzielenia sie wynikiem",
+  },
+  updates: {
+    topic: "Trwa utrudnienie w ruchu przy glownej arterii miasta",
+    rawNotes: "Zwężenie jednego pasa.\nSluzby pracuja na miejscu.\nKierowcy proszeni o omijanie odcinka.",
+    keyFacts: "- utrudnienie drogowe\n- sluzby na miejscu\n- mozliwe opoznienia\n- zalecany objazd",
+  },
 };
 
 function cleanText(value: string) {
@@ -209,6 +242,11 @@ function buildSocial(title: string, lead: string) {
   return trimTo(`${title}\n\n${lead}\n\nCzytaj wiecej na Love Bydgoszcz.`, 260);
 }
 
+function extractFactsFromNotes(rawNotes: string) {
+  const notes = splitLines(rawNotes);
+  return notes.slice(0, 4).map((line) => `- ${line}`).join("\n");
+}
+
 function generateDraft(form: DraftForm, contextTitle?: string): DraftResult {
   const title = buildTitle(form, contextTitle);
   const lead = buildLead(form, contextTitle);
@@ -262,8 +300,8 @@ export default function AdminChat() {
   const recentArticles = useQuery(api.articles.getLatest, { limit: 20 }) || [];
 
   const [form, setForm] = useState<DraftForm>(DEFAULT_FORM);
-  const [result, setResult] = useState<DraftResult | null>(null);
   const [copiedField, setCopiedField] = useState<string | null>(null);
+  const [showAdvanced, setShowAdvanced] = useState(false);
 
   const selectedArticle = useMemo(
     () => recentArticles.find((article: any) => article._id === form.selectedArticleId),
@@ -271,13 +309,35 @@ export default function AdminChat() {
   );
 
   const activeMode = MODE_OPTIONS.find((mode) => mode.id === form.mode) || MODE_OPTIONS[0];
+  const hasInput = Boolean(cleanText(form.topic) || cleanText(form.rawNotes) || cleanText(form.keyFacts));
+  const result = useMemo(
+    () => (hasInput ? generateDraft(form, selectedArticle?.title) : null),
+    [form, hasInput, selectedArticle?.title],
+  );
 
   function updateForm<K extends keyof DraftForm>(key: K, value: DraftForm[K]) {
     setForm((prev) => ({ ...prev, [key]: value }));
   }
 
-  function handleGenerate() {
-    setResult(generateDraft(form, selectedArticle?.title));
+  function handleApplySample() {
+    setForm((prev) => ({
+      ...prev,
+      ...SAMPLE_PRESETS[prev.mode],
+    }));
+  }
+
+  function handleReset() {
+    setForm((prev) => ({
+      ...DEFAULT_FORM,
+      mode: prev.mode,
+      tone: prev.tone,
+      selectedArticleId: prev.selectedArticleId,
+    }));
+  }
+
+  function handleExtractFacts() {
+    if (!form.rawNotes.trim()) return;
+    updateForm("keyFacts", extractFactsFromNotes(form.rawNotes));
   }
 
   async function handleCopy(field: keyof DraftResult) {
@@ -285,6 +345,25 @@ export default function AdminChat() {
     await navigator.clipboard.writeText(result[field]);
     setCopiedField(field);
     window.setTimeout(() => setCopiedField((current) => (current === field ? null : current)), 1400);
+  }
+
+  async function handleCopyPackage() {
+    if (!result) return;
+    const payload = [
+      `TYTUL:\n${result.title}`,
+      `LEAD:\n${result.lead}`,
+      result.seoTitle ? `SEO TITLE:\n${result.seoTitle}` : "",
+      result.seoDescription ? `SEO DESCRIPTION:\n${result.seoDescription}` : "",
+      `DRAFT TRESCI:\n${result.body}`,
+      `AKTUALIZACJA:\n${result.update}`,
+      `SOCIAL:\n${result.social}`,
+    ]
+      .filter(Boolean)
+      .join("\n\n");
+
+    await navigator.clipboard.writeText(payload);
+    setCopiedField("package");
+    window.setTimeout(() => setCopiedField((current) => (current === "package" ? null : current)), 1400);
   }
 
   return (
@@ -329,9 +408,11 @@ export default function AdminChat() {
 
             <div className="grid gap-3 rounded-[28px] border border-slate-200 bg-white p-4">
               <div className="rounded-[24px] border border-slate-200 bg-slate-50 p-4">
-                <p className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">Tryb aktywny</p>
-                <p className="mt-1 text-lg font-black text-slate-950">{activeMode.label}</p>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">{activeMode.description}</p>
+                <p className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">Praca na zywo</p>
+                <p className="mt-1 text-lg font-black text-slate-950">{hasInput ? "Preview aktualizuje sie automatycznie" : "Wklej material, aby ruszyc"}</p>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                  Bez klikania generatora. Edytujesz wejscie, a pakiet po prawej odswieza sie na biezaco.
+                </p>
               </div>
               <div className="rounded-[24px] border border-slate-200 bg-white p-4">
                 <p className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">Kontekst tekstu</p>
@@ -354,7 +435,7 @@ export default function AdminChat() {
                 </p>
               </div>
               <div className="rounded-[24px] border border-slate-200 bg-white p-4">
-                <p className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">Ton</p>
+                <p className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">Ton i akcje</p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {TONE_OPTIONS.map((tone) => (
                     <button
@@ -370,6 +451,16 @@ export default function AdminChat() {
                       {tone.label}
                     </button>
                   ))}
+                </div>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <Button variant="outline" size="sm" onClick={handleApplySample} className="rounded-xl">
+                    <Sparkles className="mr-2 h-4 w-4" />
+                    Wstaw sample
+                  </Button>
+                  <Button variant="outline" size="sm" onClick={handleReset} className="rounded-xl">
+                    <RotateCcw className="mr-2 h-4 w-4" />
+                    Wyczysc
+                  </Button>
                 </div>
               </div>
             </div>
@@ -405,7 +496,16 @@ export default function AdminChat() {
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-bold uppercase tracking-[0.16em] text-slate-500">Najwazniejsze fakty</label>
+                <div className="mb-1.5 flex items-center justify-between gap-3">
+                  <label className="block text-xs font-bold uppercase tracking-[0.16em] text-slate-500">Najwazniejsze fakty</label>
+                  <button
+                    type="button"
+                    onClick={handleExtractFacts}
+                    className="text-[11px] font-bold uppercase tracking-[0.16em] text-sky-700 transition-colors hover:text-sky-900"
+                  >
+                    Uzupelnij z notatek
+                  </button>
+                </div>
                 <Textarea
                   value={form.keyFacts}
                   onChange={(e) => updateForm("keyFacts", e.target.value)}
@@ -414,41 +514,54 @@ export default function AdminChat() {
                 />
               </div>
 
-              <div>
-                <label className="mb-1.5 block text-xs font-bold uppercase tracking-[0.16em] text-slate-500">Cytat / wypowiedz</label>
-                <Textarea
-                  value={form.quote}
-                  onChange={(e) => updateForm("quote", e.target.value)}
-                  placeholder="Opcjonalnie: cytat do osadzenia w tresci."
-                  className="min-h-[90px] resize-none"
-                />
+              <div className="rounded-[24px] border border-slate-200 bg-slate-50">
+                <button
+                  type="button"
+                  onClick={() => setShowAdvanced((current) => !current)}
+                  className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
+                >
+                  <div>
+                    <p className="text-[11px] font-black uppercase tracking-[0.16em] text-slate-500">Opcjonalne dodatki</p>
+                    <p className="mt-1 text-sm font-semibold text-slate-900">Cytat, partner, CTA i SEO</p>
+                  </div>
+                  {showAdvanced ? <ChevronUp className="h-4 w-4 text-slate-500" /> : <ChevronDown className="h-4 w-4 text-slate-500" />}
+                </button>
+
+                {showAdvanced && (
+                  <div className="grid gap-4 border-t border-slate-200 px-4 py-4">
+                    <div>
+                      <label className="mb-1.5 block text-xs font-bold uppercase tracking-[0.16em] text-slate-500">Cytat / wypowiedz</label>
+                      <Textarea
+                        value={form.quote}
+                        onChange={(e) => updateForm("quote", e.target.value)}
+                        placeholder="Opcjonalnie: cytat do osadzenia w tresci."
+                        className="min-h-[90px] resize-none bg-white"
+                      />
+                    </div>
+
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div>
+                        <label className="mb-1.5 block text-xs font-bold uppercase tracking-[0.16em] text-slate-500">Partner / Sponsor</label>
+                        <Input value={form.partnerName} onChange={(e) => updateForm("partnerName", e.target.value)} placeholder="Np. Partner materialu" className="bg-white" />
+                      </div>
+                      <div>
+                        <label className="mb-1.5 block text-xs font-bold uppercase tracking-[0.16em] text-slate-500">CTA</label>
+                        <Input value={form.cta} onChange={(e) => updateForm("cta", e.target.value)} placeholder="Np. Sprawdz oferte partnera" className="bg-white" />
+                      </div>
+                    </div>
+
+                    <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-700">
+                      <input
+                        type="checkbox"
+                        checked={form.includeSeo}
+                        onChange={(e) => updateForm("includeSeo", e.target.checked)}
+                        className="h-4 w-4 rounded border-slate-300"
+                      />
+                      Generuj rowniez SEO title i SEO description
+                    </label>
+                  </div>
+                )}
               </div>
-
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1.5 block text-xs font-bold uppercase tracking-[0.16em] text-slate-500">Partner / Sponsor</label>
-                  <Input value={form.partnerName} onChange={(e) => updateForm("partnerName", e.target.value)} placeholder="Np. Partner materialu" />
-                </div>
-                <div>
-                  <label className="mb-1.5 block text-xs font-bold uppercase tracking-[0.16em] text-slate-500">CTA</label>
-                  <Input value={form.cta} onChange={(e) => updateForm("cta", e.target.value)} placeholder="Np. Sprawdz oferte partnera" />
-                </div>
-              </div>
-
-              <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-700">
-                <input
-                  type="checkbox"
-                  checked={form.includeSeo}
-                  onChange={(e) => updateForm("includeSeo", e.target.checked)}
-                  className="h-4 w-4 rounded border-slate-300"
-                />
-                Generuj rowniez SEO title i SEO description
-              </label>
-
-              <Button onClick={handleGenerate} className="mt-2 rounded-2xl bg-slate-950 py-6 text-white hover:bg-slate-800">
-                <Sparkles className="mr-2 h-4 w-4" />
-                Wygeneruj draft
-              </Button>
             </div>
           </aside>
 
@@ -461,12 +574,18 @@ export default function AdminChat() {
                 </p>
                 <h2 className="mt-3 text-2xl font-black text-slate-950">Pakiet gotowy do wklejenia</h2>
                 <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-500">
-                  Skopiuj osobno tytul, lead, tresc, SEO albo krotka aktualizacje. To nie jest AI, ale praktyczny generator redakcyjny, ktory porzadkuje material szybciej niz reczne skladanie od zera.
+                  Skopiuj osobno tytul, lead, tresc, SEO albo krotka aktualizacje. Ekran zostal uproszczony pod szybkie klejenie materialu do edytora, bez zbednego przeklikiwania.
                 </p>
               </div>
-              <div className="rounded-[22px] border border-slate-200 bg-slate-50 px-4 py-3">
-                <p className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">Tryb</p>
-                <p className="mt-1 text-sm font-semibold text-slate-900">{activeMode.label}</p>
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="rounded-[22px] border border-slate-200 bg-slate-50 px-4 py-3">
+                  <p className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">Tryb</p>
+                  <p className="mt-1 text-sm font-semibold text-slate-900">{activeMode.label}</p>
+                </div>
+                <Button onClick={handleCopyPackage} disabled={!result} className="rounded-2xl bg-slate-950 text-white hover:bg-slate-800">
+                  {copiedField === "package" ? <Check className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />}
+                  {copiedField === "package" ? "Skopiowano calosc" : "Kopiuj caly pakiet"}
+                </Button>
               </div>
             </div>
 
