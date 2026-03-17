@@ -816,7 +816,7 @@ function renderElement(
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.5, delay: 0.6 }}
-          className="mt-4 pt-0 flex flex-wrap gap-2 items-center"
+          className="mt-2 pt-0 flex flex-wrap gap-2 items-center"
         >
           <span className="mr-1 inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-[0.22em] text-muted-foreground">
             <Tag className="w-3.5 h-3.5" />

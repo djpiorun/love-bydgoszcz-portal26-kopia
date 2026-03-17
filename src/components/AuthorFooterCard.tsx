@@ -134,25 +134,25 @@ function SingleAuthorSlot({ authorName }: { authorName: string }) {
 
       <div className="relative z-10 flex min-w-0 flex-1 items-start gap-4 px-4 pb-4 pt-3 pr-5">
         <div className="min-w-[168px] max-w-[220px] self-center pt-3">
-          <Link to={`/autor/${authorSlug}`} className="group block">
-            <p className="text-lg font-black leading-tight text-white transition-colors group-hover:text-white/90">
+          <Link to={`/autor/${authorSlug}`} className="group block origin-left">
+            <p className="text-lg font-black leading-tight text-white transition-all duration-300 group-hover:scale-[1.03] group-hover:text-white/90">
               {displayName}
             </p>
           </Link>
           {author?.subtitle && (
-            <p className="mt-1 text-[13px] font-semibold text-white">{author.subtitle}</p>
+            <p className="mt-0.5 text-[13px] font-semibold text-white">{author.subtitle}</p>
           )}
         </div>
         <div className="min-w-0 flex-1 self-center">
           {hasDescription ? (
-            <div className="relative mx-auto max-w-sm text-center">
-              <span className="pointer-events-none absolute -left-2 -top-5 text-6xl font-black leading-none text-white/12">
+            <div className="relative mx-auto flex min-h-[76px] max-w-sm items-center justify-center text-center">
+              <span className="pointer-events-none absolute -left-1 top-1/2 -translate-y-1/2 text-4xl font-black leading-none text-white/14">
                 "
               </span>
-              <span className="pointer-events-none absolute -bottom-7 right-0 text-6xl font-black leading-none text-white/12">
+              <span className="pointer-events-none absolute -right-1 top-1/2 -translate-y-1/2 text-4xl font-black leading-none text-white/14">
                 "
               </span>
-              <p className="relative z-10 line-clamp-2 text-[12px] leading-5 text-white">
+              <p className="relative z-10 line-clamp-2 px-7 text-[11px] leading-5 text-white">
                 {author?.description}
               </p>
             </div>
@@ -172,18 +172,18 @@ function SingleAuthorSlot({ authorName }: { authorName: string }) {
         {(hasLinks || hasStatus) && (
           <div className="flex shrink-0 flex-col items-end justify-start gap-3 pt-1.5">
             {hasStatus && (
-              <span className="inline-flex items-center rounded-full border border-white/24 bg-gradient-to-r from-white/20 to-white/10 px-3.5 py-1.5 text-[9px] font-black uppercase tracking-[0.2em] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] backdrop-blur-sm">
+              <span className="inline-flex items-center rounded-full border border-white/22 bg-gradient-to-r from-white/22 to-white/10 px-3.5 py-1.5 text-[9px] font-black uppercase tracking-[0.2em] text-white shadow-[0_6px_18px_rgba(0,0,0,0.12),inset_0_1px_0_rgba(255,255,255,0.18)] backdrop-blur-sm">
                 {author?.status}
               </span>
             )}
             {hasLinks && (
               <div className="flex items-center gap-1.5">
-                {author?.facebookUrl && <a href={author.facebookUrl} target="_blank" rel="noreferrer" className="flex h-7 w-7 items-center justify-center rounded-full border border-white/14 bg-white/16 text-white transition-colors hover:bg-white/28"><Facebook className="h-3.5 w-3.5" /></a>}
-                {author?.instagramUrl && <a href={author.instagramUrl} target="_blank" rel="noreferrer" className="flex h-7 w-7 items-center justify-center rounded-full border border-white/14 bg-white/16 text-white transition-colors hover:bg-white/28"><Instagram className="h-3.5 w-3.5" /></a>}
-                {author?.twitterUrl && <a href={author.twitterUrl} target="_blank" rel="noreferrer" className="flex h-7 w-7 items-center justify-center rounded-full border border-white/14 bg-white/16 text-white transition-colors hover:bg-white/28"><Twitter className="h-3.5 w-3.5" /></a>}
-                {author?.websiteUrl && <a href={author.websiteUrl} target="_blank" rel="noreferrer" className="flex h-7 w-7 items-center justify-center rounded-full border border-white/14 bg-white/16 text-white transition-colors hover:bg-white/28"><Globe className="h-3.5 w-3.5" /></a>}
-                {author?.contactEmail && <a href={`mailto:${author.contactEmail}`} className="flex h-7 w-7 items-center justify-center rounded-full border border-white/14 bg-white/16 text-white transition-colors hover:bg-white/28"><Mail className="h-3.5 w-3.5" /></a>}
-                {author?.contactPhone && <a href={`tel:${author.contactPhone}`} className="flex h-7 w-7 items-center justify-center rounded-full border border-white/14 bg-white/16 text-white transition-colors hover:bg-white/28"><Phone className="h-3.5 w-3.5" /></a>}
+                {author?.facebookUrl && <a href={author.facebookUrl} target="_blank" rel="noreferrer" className="flex h-7 w-7 items-center justify-center rounded-full border border-white/14 bg-white/16 text-white transition-all duration-300 hover:-translate-y-0.5 hover:scale-105 hover:bg-white/28 hover:shadow-[0_8px_18px_rgba(0,0,0,0.18)]"><Facebook className="h-3.5 w-3.5" /></a>}
+                {author?.instagramUrl && <a href={author.instagramUrl} target="_blank" rel="noreferrer" className="flex h-7 w-7 items-center justify-center rounded-full border border-white/14 bg-white/16 text-white transition-all duration-300 hover:-translate-y-0.5 hover:scale-105 hover:bg-white/28 hover:shadow-[0_8px_18px_rgba(0,0,0,0.18)]"><Instagram className="h-3.5 w-3.5" /></a>}
+                {author?.twitterUrl && <a href={author.twitterUrl} target="_blank" rel="noreferrer" className="flex h-7 w-7 items-center justify-center rounded-full border border-white/14 bg-white/16 text-white transition-all duration-300 hover:-translate-y-0.5 hover:scale-105 hover:bg-white/28 hover:shadow-[0_8px_18px_rgba(0,0,0,0.18)]"><Twitter className="h-3.5 w-3.5" /></a>}
+                {author?.websiteUrl && <a href={author.websiteUrl} target="_blank" rel="noreferrer" className="flex h-7 w-7 items-center justify-center rounded-full border border-white/14 bg-white/16 text-white transition-all duration-300 hover:-translate-y-0.5 hover:scale-105 hover:bg-white/28 hover:shadow-[0_8px_18px_rgba(0,0,0,0.18)]"><Globe className="h-3.5 w-3.5" /></a>}
+                {author?.contactEmail && <a href={`mailto:${author.contactEmail}`} className="flex h-7 w-7 items-center justify-center rounded-full border border-white/14 bg-white/16 text-white transition-all duration-300 hover:-translate-y-0.5 hover:scale-105 hover:bg-white/28 hover:shadow-[0_8px_18px_rgba(0,0,0,0.18)]"><Mail className="h-3.5 w-3.5" /></a>}
+                {author?.contactPhone && <a href={`tel:${author.contactPhone}`} className="flex h-7 w-7 items-center justify-center rounded-full border border-white/14 bg-white/16 text-white transition-all duration-300 hover:-translate-y-0.5 hover:scale-105 hover:bg-white/28 hover:shadow-[0_8px_18px_rgba(0,0,0,0.18)]"><Phone className="h-3.5 w-3.5" /></a>}
               </div>
             )}
           </div>
@@ -214,6 +214,11 @@ function GraphicFooter({
       transition={{ duration: 0.4 }}
       className="relative"
     >
+      <div className="mb-2 flex justify-center">
+        <p className="text-[10px] font-black uppercase tracking-[0.22em] text-muted-foreground">
+          {authors.length > 1 ? "Autorzy artykułu" : "Autor artykułu"}
+        </p>
+      </div>
       {/* Author cards — each in its own purple-pink frame, side by side */}
       <div className="flex flex-wrap gap-3 justify-start">
         {authors.map((name) => (
@@ -330,11 +335,11 @@ export default function AuthorFooterCard({ authorName, coauthorName, coauthor2, 
 
   // default / graphic
   return (
-    <div className="mt-10 mb-6">
-      <GraphicFooter
-        authorName={authorName}
-        coauthorName={coauthorName}
-        coauthor2={coauthor2}
+      <div className="mt-8 mb-3">
+        <GraphicFooter
+          authorName={authorName}
+          coauthorName={coauthorName}
+          coauthor2={coauthor2}
         coauthor3={coauthor3}
       />
     </div>
