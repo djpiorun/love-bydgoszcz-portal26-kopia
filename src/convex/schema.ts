@@ -129,6 +129,7 @@ export const articleBydgoszczanieValidator = v.object({
   portraitUrl: v.optional(v.string()),
   storyTitle: v.optional(v.string()),
   storyDescription: v.optional(v.string()),
+  gallery: v.optional(v.array(v.string())),
 });
 
 export const quizAnswerValidator = v.object({

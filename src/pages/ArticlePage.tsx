@@ -176,22 +176,21 @@ function getBydgoszczanieProfile(article: any) {
     portraitUrl: profile.portraitUrl || "",
     storyTitle: profile.storyTitle || "",
     storyDescription: profile.storyDescription || "",
+    gallery: Array.isArray(profile.gallery) ? profile.gallery.filter(Boolean) : [],
   };
 }
 
-function BydgoszczanieStoryIntro({ article }: { article: any }) {
+function BydgoszczanieHeroSection({ article }: { article: any }) {
   const profile = getBydgoszczanieProfile(article);
   const hasProfile =
     !!profile.displayName ||
     !!profile.aboutHero ||
-    !!profile.portraitUrl ||
-    !!profile.storyTitle ||
-    !!profile.storyDescription;
+    !!profile.portraitUrl;
 
   if (!hasProfile) return null;
 
   return (
-    <div className="mb-8 space-y-5">
+    <div className="mb-8">
       <section className="overflow-hidden rounded-[2rem] border border-rose-200/70 bg-[linear-gradient(180deg,rgba(255,246,249,1),rgba(255,255,255,0.98))] shadow-[0_24px_70px_rgba(244,63,94,0.10)]">
         <div className="grid gap-0 lg:grid-cols-[280px_minmax(0,1fr)]">
           <div className="flex items-center justify-center border-b border-rose-200/60 bg-[radial-gradient(circle_at_top,rgba(244,63,94,0.18),transparent_58%),linear-gradient(180deg,rgba(255,255,255,0.94),rgba(255,244,247,0.92))] px-6 py-8 lg:border-b-0 lg:border-r">
@@ -218,33 +217,66 @@ function BydgoszczanieStoryIntro({ article }: { article: any }) {
 
             {profile.aboutHero && (
               <div className="rounded-[1.5rem] border border-white/80 bg-white/90 p-5 shadow-sm">
-                <p className="text-[11px] font-black uppercase tracking-[0.22em] text-rose-500">O naszym Bohaterze</p>
-                <p className="mt-3 text-base leading-7 text-slate-600 sm:text-[1.05rem]">
-                  {profile.aboutHero}
-                </p>
+                <p className="text-[11px] font-black uppercase tracking-[0.22em] text-rose-500">Dzisiaj o naszym bohaterze...</p>
+                <div
+                  className="article-content prose prose-lg mt-3 max-w-none text-slate-600"
+                  dangerouslySetInnerHTML={{ __html: profile.aboutHero }}
+                />
               </div>
             )}
           </div>
         </div>
       </section>
+    </div>
+  );
+}
 
-      {(profile.storyTitle || profile.storyDescription) && (
+function BydgoszczanieAfterContent({ article }: { article: any }) {
+  const profile = getBydgoszczanieProfile(article);
+  const hasExtraSection = !!profile.storyTitle || !!profile.storyDescription;
+  const hasGallery = profile.gallery.length > 0;
+
+  if (!hasExtraSection && !hasGallery) return null;
+
+  return (
+    <div className="mt-8 space-y-5">
+      {hasExtraSection && (
         <section className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
-          <p className="text-[11px] font-black uppercase tracking-[0.22em] text-slate-400">Dzisiejsza historia</p>
+          <p className="text-[11px] font-black uppercase tracking-[0.22em] text-slate-400">Dodatkowa sekcja</p>
           {profile.storyTitle && (
             <h3 className="mt-2 text-2xl font-black tracking-tight text-slate-950 sm:text-[2rem]">
               {profile.storyTitle}
             </h3>
           )}
           {profile.storyDescription && (
-            <p className="mt-3 max-w-3xl text-base leading-7 text-slate-600 sm:text-[1.05rem]">
-              {profile.storyDescription}
-            </p>
+            <div
+              className="article-content prose prose-lg mt-4 max-w-none text-slate-600"
+              dangerouslySetInnerHTML={{ __html: profile.storyDescription }}
+            />
           )}
         </section>
       )}
+
+      {hasGallery && (
+        <section className="rounded-[2rem] border border-rose-100 bg-[linear-gradient(180deg,rgba(255,247,250,0.92),rgba(255,255,255,1))] p-5 shadow-sm sm:p-6">
+          <div className="mb-5">
+            <p className="text-[11px] font-black uppercase tracking-[0.22em] text-rose-500">Galeria</p>
+            <h3 className="mt-2 text-2xl font-black tracking-tight text-slate-950">Zdjęcia i kadry bohatera</h3>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {profile.gallery.map((imageUrl: string, index: number) => (
+              <InteractiveArticleImage
+                key={`${imageUrl}-${index}`}
+                imageUrl={imageUrl}
+                title={`${article.title} - galeria ${index + 1}`}
+                className="h-64 overflow-hidden rounded-[1.6rem] shadow-[0_12px_34px_rgba(244,63,94,0.12)]"
+              />
+            ))}
+          </div>
+        </section>
+      )}
     </div>
-  );
+  )
 }
 
 function InteractiveArticleImage({
@@ -846,7 +878,7 @@ function renderElement(
           transition={{ duration: 0.5, delay: 0.4 }}
           className="max-w-none"
         >
-          {article.category === "bydgoszczanie" && <BydgoszczanieStoryIntro article={article} />}
+          {article.category === "bydgoszczanie" && <BydgoszczanieHeroSection article={article} />}
           <div className="prose prose-lg dark:prose-invert max-w-none">
             {article.articleType === "quiz" && (article as any).quiz?.enabled ? (
               <div id="article-quiz">
@@ -869,6 +901,7 @@ function renderElement(
             ) : article.category === "bydgoszczanie" ? (
               <div className="rounded-[2rem] border border-slate-200 bg-white px-5 py-6 shadow-sm sm:px-8 sm:py-8">
                 <ArticleContentWithEmbeds article={article} />
+                <BydgoszczanieAfterContent article={article} />
               </div>
             ) : (
               <ArticleContentWithEmbeds article={article} />
@@ -1268,7 +1301,9 @@ export default function ArticlePage() {
   }
 
   const showAgeGate = !!(article as any).label18Plus && !ageVerified;
-  const pageThemeClass = articleTypePageThemes[article.articleType ?? ""] ?? "bg-background";
+  const pageThemeClass = article.category === "bydgoszczanie"
+    ? "bg-[radial-gradient(circle_at_top_left,rgba(244,63,94,0.10),transparent_26%),radial-gradient(circle_at_top_right,rgba(251,191,36,0.07),transparent_22%),linear-gradient(180deg,#fff7fb_0%,#ffffff_42%)]"
+    : articleTypePageThemes[article.articleType ?? ""] ?? "bg-background";
 
   return (
     <div className="min-h-screen bg-background flex flex-col">

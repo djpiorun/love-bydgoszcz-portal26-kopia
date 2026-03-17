@@ -643,6 +643,7 @@ type ArticleBydgoszczanieDraft = {
   portraitUrl?: string;
   storyTitle?: string;
   storyDescription?: string;
+  gallery?: string[];
 };
 
 type PollOptionDraft = {
@@ -1405,6 +1406,7 @@ function createDefaultBydgoszczanie(): ArticleBydgoszczanieDraft {
     portraitUrl: "",
     storyTitle: "",
     storyDescription: "",
+    gallery: [],
   };
 }
 
@@ -3535,8 +3537,10 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const [saving, setSaving] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [isPortraitUploading, setIsPortraitUploading] = useState(false);
+  const [isGalleryUploading, setIsGalleryUploading] = useState(false);
   const [isMediaPickerOpen, setIsMediaPickerOpen] = useState(false);
   const [isPortraitMediaPickerOpen, setIsPortraitMediaPickerOpen] = useState(false);
+  const [isGalleryMediaPickerOpen, setIsGalleryMediaPickerOpen] = useState(false);
   const [rightTab, setRightTab] = useState("basic");
   const [bottomTab, setBottomTab] = useState("settings");
   const [rightCollapsed, setRightCollapsed] = useState(false);
@@ -3792,6 +3796,30 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     },
   });
 
+  const bydgoszczanieAboutEditor = useEditor({
+    extensions: [
+      StarterKit,
+      UnderlineExtension,
+      LinkExtension.configure({ openOnClick: false }),
+      TextAlign.configure({ types: ["heading", "paragraph"] }),
+      Placeholder.configure({ placeholder: "Opisz bohatera: kim jest, czym sie zajmuje, skad pochodzi, co go wyroznia..." }),
+    ],
+    content: form.bydgoszczanie?.aboutHero ?? "",
+    onUpdate: ({ editor }) => updateBydgoszczanie({ aboutHero: editor.getHTML() }),
+  });
+
+  const bydgoszczanieStoryEditor = useEditor({
+    extensions: [
+      StarterKit,
+      UnderlineExtension,
+      LinkExtension.configure({ openOnClick: false }),
+      TextAlign.configure({ types: ["heading", "paragraph"] }),
+      Placeholder.configure({ placeholder: "Dodaj ciekawostki, osiagniecia, biografie lub inna dodatkowa sekcje..." }),
+    ],
+    content: form.bydgoszczanie?.storyDescription ?? "",
+    onUpdate: ({ editor }) => updateBydgoszczanie({ storyDescription: editor.getHTML() }),
+  });
+
   const handleHtmlChange = useCallback((val: string) => {
     setHtmlContent(val);
     setForm(f => ({ ...f, content: val }));
@@ -3802,6 +3830,20 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
       editor.commands.setContent(htmlContent);
     }
   }, [editor, htmlContent]);
+
+  useEffect(() => {
+    const nextContent = form.bydgoszczanie?.aboutHero ?? "";
+    if (bydgoszczanieAboutEditor && bydgoszczanieAboutEditor.getHTML() !== nextContent) {
+      bydgoszczanieAboutEditor.commands.setContent(nextContent || "<p></p>");
+    }
+  }, [bydgoszczanieAboutEditor, form.bydgoszczanie?.aboutHero]);
+
+  useEffect(() => {
+    const nextContent = form.bydgoszczanie?.storyDescription ?? "";
+    if (bydgoszczanieStoryEditor && bydgoszczanieStoryEditor.getHTML() !== nextContent) {
+      bydgoszczanieStoryEditor.commands.setContent(nextContent || "<p></p>");
+    }
+  }, [bydgoszczanieStoryEditor, form.bydgoszczanie?.storyDescription]);
 
   const wordCount = form.content.replace(/<[^>]*>/g, " ").trim().split(/\s+/).filter(Boolean).length;
   const readTime = Math.max(1, Math.ceil(wordCount / 200));
@@ -3948,6 +3990,50 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     }
   };
 
+  const handleBydgoszczanieGalleryUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? []);
+    if (!files.length) return;
+    setIsGalleryUploading(true);
+    try {
+      const uploadedUrls: string[] = [];
+      for (const file of files) {
+        const upload = await uploadMediaAsset({
+          file,
+          kind: "article",
+          mediaConfig,
+          createR2Upload: createR2UploadUrl,
+          fallbackGenerateUploadUrl: generateUploadUrl,
+          fallbackGetFileUrl: getFileUrl,
+        });
+        await saveMediaAsset({
+          name: upload.file.name,
+          originalFileName: file.name,
+          url: upload.url,
+          storageProvider: upload.storageProvider,
+          mediaType: "image",
+          sourceKind: "article",
+          folder: "Artykuly / Bydgoszczanie / galeria",
+          mimeType: upload.file.type,
+          size: upload.file.size,
+          width: upload.width,
+          height: upload.height,
+        });
+        if (upload.url) uploadedUrls.push(upload.url);
+      }
+      if (uploadedUrls.length) {
+        updateBydgoszczanie({
+          gallery: [...(form.bydgoszczanie?.gallery ?? []), ...uploadedUrls],
+        });
+        toast.success(uploadedUrls.length === 1 ? "Zdjecie dodane do galerii" : `Dodano ${uploadedUrls.length} zdjec do galerii`);
+      }
+    } catch (error: any) {
+      toast.error(error?.message || "Blad przesylania galerii");
+    } finally {
+      e.target.value = "";
+      setIsGalleryUploading(false);
+    }
+  };
+
   const handleSave = async (statusOverride?: string) => {
     const normalizedInterviewDraft = isInterviewArticle ? normalizeInterviewDraft(form.interview) : undefined;
     if (!form.title.trim()) { toast.error("Tytuł jest wymagany"); return; }
@@ -4032,12 +4118,14 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
         || form.bydgoszczanie.portraitUrl?.trim()
         || form.bydgoszczanie.storyTitle?.trim()
         || form.bydgoszczanie.storyDescription?.trim()
+        || form.bydgoszczanie.gallery?.length
       ) ? {
         displayName: form.bydgoszczanie.displayName?.trim() || undefined,
         aboutHero: form.bydgoszczanie.aboutHero?.trim() || undefined,
         portraitUrl: form.bydgoszczanie.portraitUrl?.trim() || undefined,
         storyTitle: form.bydgoszczanie.storyTitle?.trim() || undefined,
         storyDescription: form.bydgoszczanie.storyDescription?.trim() || undefined,
+        gallery: form.bydgoszczanie.gallery?.filter((item) => item.trim()) || undefined,
       } : undefined;
       const normalizedContent = isInterviewArticle ? "<p>[interview]</p>" : form.content;
       const payload = {
@@ -4494,32 +4582,33 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                         </div>
 
                         <div>
-                          <Label className="mb-1.5 block text-xs">O naszym Bohaterze</Label>
-                          <Textarea
-                            value={form.bydgoszczanie?.aboutHero ?? ""}
-                            onChange={(e) => updateBydgoszczanie({ aboutHero: e.target.value })}
-                            placeholder="Kim jest, czym sie zajmuje, skad pochodzi, ile ma lat, co go wyroznia..."
-                            className="min-h-[120px] resize-none text-sm"
-                          />
-                        </div>
-
-                        <div className="grid gap-4 md:grid-cols-2">
-                          <div>
-                            <Label className="mb-1.5 block text-xs">Tytul sekcji historii</Label>
-                            <Input
-                              value={form.bydgoszczanie?.storyTitle ?? ""}
-                              onChange={(e) => updateBydgoszczanie({ storyTitle: e.target.value })}
-                              placeholder="Np. Dzisiejsza historia"
-                              className="h-10 text-sm"
+                          <Label className="mb-1.5 block text-xs">Dzisiaj o naszym bohaterze</Label>
+                          <div className="overflow-hidden rounded-[24px] border border-rose-100 bg-white shadow-sm">
+                            <WysiwygToolbar editor={bydgoszczanieAboutEditor} />
+                            <EditorContent
+                              editor={bydgoszczanieAboutEditor}
+                              className="article-content prose prose-sm max-w-none min-h-[220px] p-4 focus:outline-none [&_.ProseMirror]:outline-none [&_.ProseMirror]:min-h-[200px]"
                             />
                           </div>
-                          <div>
-                            <Label className="mb-1.5 block text-xs">Opis historii</Label>
-                            <Textarea
-                              value={form.bydgoszczanie?.storyDescription ?? ""}
-                              onChange={(e) => updateBydgoszczanie({ storyDescription: e.target.value })}
-                              placeholder="Krotki opis tego, czego czytelnik dowie sie z tej historii."
-                              className="min-h-[86px] resize-none text-sm"
+                          <p className="mt-2 text-xs leading-relaxed text-slate-500">
+                            Ta sekcja jest osobnym wprowadzeniem do bohatera: kim jest, co robi, ile ma lat, skad pochodzi i dlaczego jest wazny dla czytelnika.
+                          </p>
+                        </div>
+
+                        <div className="rounded-[24px] border border-rose-100 bg-white p-4 shadow-sm">
+                          <Label className="mb-1.5 block text-xs">Dodatkowa sekcja: tytul</Label>
+                          <Input
+                            value={form.bydgoszczanie?.storyTitle ?? ""}
+                            onChange={(e) => updateBydgoszczanie({ storyTitle: e.target.value })}
+                            placeholder="Np. Ciekawostki, Osiagniecia, Biografia"
+                            className="h-10 text-sm"
+                          />
+                          <Label className="mb-3 mt-4 block text-xs">Dodatkowa sekcja: opis</Label>
+                          <div className="overflow-hidden rounded-[20px] border border-slate-100 bg-slate-50/40">
+                            <WysiwygToolbar editor={bydgoszczanieStoryEditor} />
+                            <EditorContent
+                              editor={bydgoszczanieStoryEditor}
+                              className="article-content prose prose-sm max-w-none min-h-[180px] p-4 focus:outline-none [&_.ProseMirror]:outline-none [&_.ProseMirror]:min-h-[160px]"
                             />
                           </div>
                         </div>
@@ -4570,6 +4659,61 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                         </Button>
                       </div>
                     </div>
+
+                    <div className="mt-5 rounded-[24px] border border-rose-100 bg-white p-4 shadow-sm">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                          <p className="text-[11px] font-black uppercase tracking-[0.22em] text-rose-500">Galeria zdjec</p>
+                          <p className="mt-1 text-sm text-slate-500">Dodaj dodatkowe fotografie bohatera lub materialy do sekcji galerii na koncu artykulu.</p>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-700 transition-colors hover:bg-rose-100">
+                            <Upload className="h-4 w-4" />
+                            {isGalleryUploading ? "Przesylanie..." : "Dodaj zdjecia"}
+                            <input type="file" accept="image/*" multiple className="hidden" onChange={handleBydgoszczanieGalleryUpload} />
+                          </label>
+                          <Button type="button" variant="outline" onClick={() => setIsGalleryMediaPickerOpen(true)}>
+                            Biblioteka mediow
+                          </Button>
+                        </div>
+                      </div>
+
+                      <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                        {(form.bydgoszczanie?.gallery ?? []).map((imageUrl, index) => (
+                          <div key={`${imageUrl}-${index}`} className="overflow-hidden rounded-[22px] border border-slate-200 bg-slate-50">
+                            <div className="relative h-44">
+                              <img src={imageUrl} alt="" className="h-full w-full object-cover" />
+                              <button
+                                type="button"
+                                onClick={() => updateBydgoszczanie({ gallery: (form.bydgoszczanie?.gallery ?? []).filter((_, imageIndex) => imageIndex !== index) })}
+                                className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-black/65 text-white transition-colors hover:bg-red-500"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </button>
+                            </div>
+                            <div className="p-3">
+                              <Input
+                                value={imageUrl}
+                                onChange={(e) => updateBydgoszczanie({
+                                  gallery: (form.bydgoszczanie?.gallery ?? []).map((item, imageIndex) => imageIndex === index ? e.target.value : item),
+                                })}
+                                className="text-xs"
+                              />
+                            </div>
+                          </div>
+                        ))}
+
+                        <button
+                          type="button"
+                          onClick={() => updateBydgoszczanie({ gallery: [...(form.bydgoszczanie?.gallery ?? []), ""] })}
+                          className="flex min-h-[220px] flex-col items-center justify-center rounded-[22px] border-2 border-dashed border-rose-200 bg-rose-50/50 text-center transition-colors hover:border-rose-300 hover:bg-rose-50"
+                        >
+                          <Image className="mb-2 h-7 w-7 text-rose-300" />
+                          <span className="text-sm font-semibold text-slate-700">Dodaj puste pole URL</span>
+                          <span className="mt-1 text-xs text-slate-400">Mozesz tez wkleić link recznie</span>
+                        </button>
+                      </div>
+                    </div>
                   </div>
 
                   <MediaLibraryPicker
@@ -4582,6 +4726,18 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                     sourceKind="article"
                     accept="image"
                     title="Wybierz portret bohatera"
+                  />
+
+                  <MediaLibraryPicker
+                    open={isGalleryMediaPickerOpen}
+                    onClose={() => setIsGalleryMediaPickerOpen(false)}
+                    onSelect={(asset) => {
+                      updateBydgoszczanie({ gallery: [...(form.bydgoszczanie?.gallery ?? []), asset.url] });
+                      setIsGalleryMediaPickerOpen(false);
+                    }}
+                    sourceKind="article"
+                    accept="image"
+                    title="Wybierz zdjecie do galerii Bydgoszczanie"
                   />
                 </>
               )}
