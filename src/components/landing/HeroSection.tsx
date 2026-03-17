@@ -53,14 +53,14 @@ function HeroCardStack() {
   }
 
   return (
-    <div className="relative w-full h-[450px] flex items-center justify-center perspective-[1000px]">
-      <div className="pointer-events-none absolute inset-x-7 top-8 -bottom-8">
+    <div className="relative w-full h-[520px] flex items-center justify-center perspective-[1000px]">
+      <div className="pointer-events-none absolute inset-x-7 top-8 -bottom-12">
         <div className="absolute inset-0 overflow-hidden rounded-[2.25rem] bg-[linear-gradient(145deg,rgba(250,245,255,0.88),rgba(255,255,255,0.95)_42%,rgba(253,242,248,0.88))] shadow-[0_24px_80px_rgba(168,85,247,0.12)]">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(217,70,239,0.12),transparent_26%),radial-gradient(circle_at_bottom_right,rgba(59,130,246,0.10),transparent_30%)]" />
           <div className="absolute right-10 top-8 h-40 w-40 rounded-full bg-fuchsia-200/35 blur-3xl" />
           <div className="absolute bottom-6 left-8 h-28 w-28 rounded-full bg-sky-200/28 blur-3xl" />
         </div>
-        <div className="absolute inset-x-10 bottom-2 h-24 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(49,46,129,0.2),rgba(168,85,247,0.12)_38%,rgba(255,255,255,0)_74%)] blur-2xl" />
+        <div className="absolute inset-x-10 -bottom-8 h-32 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(49,46,129,0.24),rgba(168,85,247,0.15)_38%,rgba(255,255,255,0)_74%)] blur-3xl" />
       </div>
       {order.map((articleIndex, visualIndex) => {
         const article = latestArticles[articleIndex];
