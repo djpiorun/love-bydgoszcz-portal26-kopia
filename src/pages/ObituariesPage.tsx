@@ -43,7 +43,7 @@ function ObituaryCard({ obituary }: { obituary: any }) {
               </h3>
               {(obituary.age || obituary.birthDate || obituary.deathDate) && (
                 <div className="text-xs text-gray-800 mb-2 font-bold tracking-widest">
-                  {obituary.age || `${obituary.birthDate ? new Date(obituary.birthDate).getFullYear() : '*'} - ${obituary.deathDate ? new Date(obituary.deathDate).getFullYear() : '†'}`}
+                  {obituary.age ? `${obituary.age} lat` : `${obituary.birthDate ? new Date(obituary.birthDate).getFullYear() : '*'} - ${obituary.deathDate ? new Date(obituary.deathDate).getFullYear() : '†'}`}
                 </div>
               )}
               <p className="text-gray-700 text-xs italic leading-relaxed font-light line-clamp-3 mb-4">
@@ -85,7 +85,7 @@ function ObituaryCard({ obituary }: { obituary: any }) {
             </h3>
             {(obituary.age || obituary.birthDate || obituary.deathDate) && (
               <div className="text-xs text-slate-400 mb-3 font-bold tracking-widest">
-                {obituary.age || `${obituary.birthDate ? new Date(obituary.birthDate).getFullYear() : '*'} - ${obituary.deathDate ? new Date(obituary.deathDate).getFullYear() : '†'}`}
+                {obituary.age ? `${obituary.age} lat` : `${obituary.birthDate ? new Date(obituary.birthDate).getFullYear() : '*'} - ${obituary.deathDate ? new Date(obituary.deathDate).getFullYear() : '†'}`}
               </div>
             )}
             <p className="text-slate-400 text-sm italic leading-relaxed font-light line-clamp-3 mb-4 w-full">
