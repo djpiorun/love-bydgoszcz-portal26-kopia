@@ -21,7 +21,6 @@ function isPublicArticle(article: { status?: string; publishedAt: number; articl
   }
   if (article.articleType === "interview") {
     return !!article.interview?.enabled
-      && article.interview.status !== "draft"
       && article.interview.status !== "hidden";
   }
   if (article.articleType === "analysis") {

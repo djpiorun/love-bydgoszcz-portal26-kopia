@@ -3887,9 +3887,28 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     setSaving(true);
     try {
       const queuedUpdates = publicationUpdates.filter((item) => item.content.trim());
+      const finalStatus = (statusOverride ?? form.status ?? "draft") as any;
+      const normalizedQuiz = isQuizArticle && form.quiz && (form.quiz.enabled || form.quiz.title.trim())
+        ? {
+            ...form.quiz,
+            enabled: true,
+            status: finalStatus === "published" || finalStatus === "scheduled"
+              ? "active"
+              : form.quiz.status,
+          }
+        : undefined;
+      const normalizedInterview = isInterviewArticle && form.interview && (form.interview.enabled || form.interview.blocks.length > 0)
+        ? {
+            ...form.interview,
+            enabled: true,
+            status: finalStatus === "published" || finalStatus === "scheduled"
+              ? "active"
+              : form.interview.status,
+          }
+        : undefined;
       const payload = {
         ...form,
-        status: (statusOverride ?? form.status ?? "draft") as any,
+        status: finalStatus,
         category: form.category as any,
         articleType: form.articleType as any,
         layout: form.layout as any,
@@ -3919,8 +3938,8 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
         authorFooterStyle: form.authorFooterStyle || undefined,
         articleElements: form.articleElements?.length ? form.articleElements : undefined,
         poll: form.poll && (form.poll.enabled || form.poll.title.trim()) ? form.poll : undefined,
-        quiz: isQuizArticle && form.quiz && (form.quiz.enabled || form.quiz.title.trim()) ? form.quiz : undefined,
-        interview: isInterviewArticle && form.interview && (form.interview.enabled || form.interview.blocks.length > 0) ? form.interview : undefined,
+        quiz: normalizedQuiz,
+        interview: normalizedInterview,
         analysis: isAnalysisArticle && form.analysis && (
           form.analysis.enabled
           || !!form.analysis.thesis?.trim()
