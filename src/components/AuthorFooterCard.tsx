@@ -74,6 +74,8 @@ function SingleAuthorSlot({ authorName }: { authorName: string }) {
   const hasLinks = !!(author?.facebookUrl || author?.instagramUrl || author?.twitterUrl || author?.websiteUrl || author?.contactEmail || author?.contactPhone);
   const hasDescription = !!author?.description?.trim();
   const hasStatus = !!author?.status?.trim();
+  const hasSubtitle = !!author?.subtitle?.trim();
+  const hasProfileData = !!(hasSubtitle || hasDescription || hasStatus || hasLinks || author?.image || author?.coverImage);
 
   return (
     <div
@@ -131,7 +133,7 @@ function SingleAuthorSlot({ authorName }: { authorName: string }) {
       </Link>
 
       <div className="relative z-10 flex min-w-0 flex-1 items-start gap-4 px-4 pb-4 pt-3 pr-5">
-        <div className="min-w-[168px] max-w-[220px] self-center pt-1">
+        <div className="min-w-[168px] max-w-[220px] self-center pt-3">
           <Link to={`/autor/${authorSlug}`} className="group block">
             <p className="text-lg font-black leading-tight text-white transition-colors group-hover:text-white/90">
               {displayName}
@@ -142,34 +144,49 @@ function SingleAuthorSlot({ authorName }: { authorName: string }) {
           )}
         </div>
         <div className="min-w-0 flex-1 self-center">
-          {hasDescription && (
-            <div className="mx-auto max-w-sm text-center">
-              <span className="block text-3xl leading-none text-white/35">"</span>
-              <p className="-mt-1 line-clamp-2 text-[12px] leading-5 text-white">
+          {hasDescription ? (
+            <div className="relative mx-auto max-w-sm text-center">
+              <span className="pointer-events-none absolute -left-2 -top-5 text-6xl font-black leading-none text-white/12">
+                "
+              </span>
+              <span className="pointer-events-none absolute -bottom-7 right-0 text-6xl font-black leading-none text-white/12">
+                "
+              </span>
+              <p className="relative z-10 line-clamp-2 text-[12px] leading-5 text-white">
                 {author?.description}
               </p>
-              <span className="mt-1 block text-3xl leading-none text-white/35">"</span>
+            </div>
+          ) : (
+            <div className="mx-auto max-w-sm rounded-2xl border border-white/12 bg-white/[0.06] px-4 py-3 text-center backdrop-blur-sm">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/70">
+                {hasProfileData ? "Profil autora" : "Profil w przygotowaniu"}
+              </p>
+              <p className="mt-1 text-[12px] leading-5 text-white/82">
+                {hasProfileData
+                  ? "Autor nie dodał jeszcze krótkiego opisu."
+                  : "Ten profil zostanie wkrótce uzupełniony o opis i kanały kontaktu."}
+              </p>
             </div>
           )}
         </div>
         {(hasLinks || hasStatus) && (
-          <div className="flex shrink-0 flex-col items-end justify-start gap-2 pt-1">
-          {hasStatus && (
-            <span className="inline-flex items-center rounded-full border border-white/22 bg-white/14 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.18em] text-white shadow-sm backdrop-blur-sm">
-              {author?.status}
-            </span>
-          )}
-          {hasLinks && (
-            <div className="flex items-center gap-1.5">
-              {author?.facebookUrl && <a href={author.facebookUrl} target="_blank" rel="noreferrer" className="flex h-7 w-7 items-center justify-center rounded-full bg-white/16 text-white transition-colors hover:bg-white/28"><Facebook className="h-3.5 w-3.5" /></a>}
-              {author?.instagramUrl && <a href={author.instagramUrl} target="_blank" rel="noreferrer" className="flex h-7 w-7 items-center justify-center rounded-full bg-white/16 text-white transition-colors hover:bg-white/28"><Instagram className="h-3.5 w-3.5" /></a>}
-              {author?.twitterUrl && <a href={author.twitterUrl} target="_blank" rel="noreferrer" className="flex h-7 w-7 items-center justify-center rounded-full bg-white/16 text-white transition-colors hover:bg-white/28"><Twitter className="h-3.5 w-3.5" /></a>}
-              {author?.websiteUrl && <a href={author.websiteUrl} target="_blank" rel="noreferrer" className="flex h-7 w-7 items-center justify-center rounded-full bg-white/16 text-white transition-colors hover:bg-white/28"><Globe className="h-3.5 w-3.5" /></a>}
-              {author?.contactEmail && <a href={`mailto:${author.contactEmail}`} className="flex h-7 w-7 items-center justify-center rounded-full bg-white/16 text-white transition-colors hover:bg-white/28"><Mail className="h-3.5 w-3.5" /></a>}
-              {author?.contactPhone && <a href={`tel:${author.contactPhone}`} className="flex h-7 w-7 items-center justify-center rounded-full bg-white/16 text-white transition-colors hover:bg-white/28"><Phone className="h-3.5 w-3.5" /></a>}
-            </div>
-          )}
-        </div>
+          <div className="flex shrink-0 flex-col items-end justify-start gap-3 pt-1.5">
+            {hasStatus && (
+              <span className="inline-flex items-center rounded-full border border-white/24 bg-gradient-to-r from-white/20 to-white/10 px-3.5 py-1.5 text-[9px] font-black uppercase tracking-[0.2em] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] backdrop-blur-sm">
+                {author?.status}
+              </span>
+            )}
+            {hasLinks && (
+              <div className="flex items-center gap-1.5">
+                {author?.facebookUrl && <a href={author.facebookUrl} target="_blank" rel="noreferrer" className="flex h-7 w-7 items-center justify-center rounded-full border border-white/14 bg-white/16 text-white transition-colors hover:bg-white/28"><Facebook className="h-3.5 w-3.5" /></a>}
+                {author?.instagramUrl && <a href={author.instagramUrl} target="_blank" rel="noreferrer" className="flex h-7 w-7 items-center justify-center rounded-full border border-white/14 bg-white/16 text-white transition-colors hover:bg-white/28"><Instagram className="h-3.5 w-3.5" /></a>}
+                {author?.twitterUrl && <a href={author.twitterUrl} target="_blank" rel="noreferrer" className="flex h-7 w-7 items-center justify-center rounded-full border border-white/14 bg-white/16 text-white transition-colors hover:bg-white/28"><Twitter className="h-3.5 w-3.5" /></a>}
+                {author?.websiteUrl && <a href={author.websiteUrl} target="_blank" rel="noreferrer" className="flex h-7 w-7 items-center justify-center rounded-full border border-white/14 bg-white/16 text-white transition-colors hover:bg-white/28"><Globe className="h-3.5 w-3.5" /></a>}
+                {author?.contactEmail && <a href={`mailto:${author.contactEmail}`} className="flex h-7 w-7 items-center justify-center rounded-full border border-white/14 bg-white/16 text-white transition-colors hover:bg-white/28"><Mail className="h-3.5 w-3.5" /></a>}
+                {author?.contactPhone && <a href={`tel:${author.contactPhone}`} className="flex h-7 w-7 items-center justify-center rounded-full border border-white/14 bg-white/16 text-white transition-colors hover:bg-white/28"><Phone className="h-3.5 w-3.5" /></a>}
+              </div>
+            )}
+          </div>
         )}
       </div>
     </div>
