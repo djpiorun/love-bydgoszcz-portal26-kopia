@@ -4,7 +4,6 @@ import { api } from "@/convex/_generated/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Bot, Loader2, MessageSquarePlus, Settings2, Sparkles, Wand2, FileText, PenSquare, LayoutPanelLeft, Activity, Orbit, Clock3, ArrowUpRight, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
@@ -142,6 +141,69 @@ export default function AdminChat() {
 
   return (
     <div className="min-h-[calc(100vh-3.5rem)] bg-[radial-gradient(circle_at_top_left,_rgba(14,165,233,0.10),transparent_22%),linear-gradient(180deg,#f8fafc_0%,#f1f5f9_45%,#f8fafc_100%)] p-4 md:p-8">
+      {isSettingsOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 px-4 py-8 backdrop-blur-sm">
+          <div className="w-full max-w-2xl rounded-[28px] border border-slate-200 bg-white p-6 shadow-[0_24px_70px_rgba(15,23,42,0.24)]">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h2 className="text-2xl font-black text-slate-950">Polaczenie z Codex / ChatGPT</h2>
+                <p className="mt-2 text-sm leading-relaxed text-slate-500">
+                  Ustaw endpoint OpenAI-compatible, model i klucz API dla systemowego agenta redakcyjnego.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsSettingsOpen(false)}
+                className="rounded-2xl border border-slate-200 px-3 py-2 text-sm font-bold text-slate-600 transition-colors hover:bg-slate-50"
+              >
+                Zamknij
+              </button>
+            </div>
+
+            <div className="mt-6 grid gap-4 sm:grid-cols-2">
+              <div className="sm:col-span-1">
+                <label className="mb-1.5 block text-xs font-bold uppercase tracking-[0.16em] text-slate-500">Nazwa integracji</label>
+                <Input value={settingsForm.providerLabel} onChange={(e) => setSettingsForm((prev) => ({ ...prev, providerLabel: e.target.value }))} />
+              </div>
+              <div className="sm:col-span-1">
+                <label className="mb-1.5 block text-xs font-bold uppercase tracking-[0.16em] text-slate-500">Model</label>
+                <Input value={settingsForm.model} onChange={(e) => setSettingsForm((prev) => ({ ...prev, model: e.target.value }))} />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="mb-1.5 block text-xs font-bold uppercase tracking-[0.16em] text-slate-500">Base URL</label>
+                <Input value={settingsForm.baseUrl} onChange={(e) => setSettingsForm((prev) => ({ ...prev, baseUrl: e.target.value }))} />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="mb-1.5 block text-xs font-bold uppercase tracking-[0.16em] text-slate-500">Klucz API</label>
+                <Input type="password" value={settingsForm.apiKey} onChange={(e) => setSettingsForm((prev) => ({ ...prev, apiKey: e.target.value }))} />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="mb-1.5 block text-xs font-bold uppercase tracking-[0.16em] text-slate-500">Prompt systemowy</label>
+                <Textarea value={settingsForm.systemPrompt} onChange={(e) => setSettingsForm((prev) => ({ ...prev, systemPrompt: e.target.value }))} className="min-h-[160px] resize-none" />
+              </div>
+            </div>
+
+            <div className="mt-6 flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
+              <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-700">
+                <input
+                  type="checkbox"
+                  checked={settingsForm.isEnabled}
+                  onChange={(e) => setSettingsForm((prev) => ({ ...prev, isEnabled: e.target.checked }))}
+                  className="h-4 w-4 rounded border-slate-300"
+                />
+                Aktywuj połączenie
+              </label>
+              <div className="flex items-center gap-2">
+                <Button variant="outline" onClick={() => setIsSettingsOpen(false)} className="rounded-2xl px-5">
+                  Anuluj
+                </Button>
+                <Button onClick={handleSaveSettings} className="rounded-2xl px-5">Zapisz ustawienia</Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="mx-auto flex max-w-[1600px] flex-col gap-6">
         <section className="overflow-hidden rounded-[32px] border border-slate-200 bg-[linear-gradient(135deg,#ffffff_0%,#f8fafc_48%,#ecfeff_100%)] text-slate-950 shadow-[0_24px_70px_rgba(15,23,42,0.08)]">
           <div className="grid gap-6 px-6 py-6 md:px-8 md:py-8 xl:grid-cols-[minmax(0,1.2fr)_360px]">
@@ -183,56 +245,10 @@ export default function AdminChat() {
                       Tutaj podlaczasz model OpenAI. Ustaw `Base URL`, `API Key` i nazwę modelu, np. `gpt-4.1-mini`.
                     </p>
                   </div>
-                  <Dialog open={isSettingsOpen} onOpenChange={setIsSettingsOpen}>
-                    <DialogTrigger asChild>
-                      <Button className="rounded-2xl bg-slate-950 px-4 text-white hover:bg-slate-800">
-                        <Settings2 className="mr-2 h-4 w-4" />
-                        Polacz z Codex / ChatGPT
-                      </Button>
-                    </DialogTrigger>
-                    <DialogContent className="max-w-2xl rounded-[28px]">
-                      <DialogHeader>
-                        <DialogTitle>Polaczenie z Codex / ChatGPT</DialogTitle>
-                        <DialogDescription>
-                          Ustaw endpoint OpenAI-compatible, model i klucz API dla systemowego agenta redakcyjnego.
-                        </DialogDescription>
-                      </DialogHeader>
-                      <div className="grid gap-4 py-2 sm:grid-cols-2">
-                        <div className="sm:col-span-1">
-                          <label className="mb-1.5 block text-xs font-bold uppercase tracking-[0.16em] text-slate-500">Nazwa integracji</label>
-                          <Input value={settingsForm.providerLabel} onChange={(e) => setSettingsForm((prev) => ({ ...prev, providerLabel: e.target.value }))} />
-                        </div>
-                        <div className="sm:col-span-1">
-                          <label className="mb-1.5 block text-xs font-bold uppercase tracking-[0.16em] text-slate-500">Model</label>
-                          <Input value={settingsForm.model} onChange={(e) => setSettingsForm((prev) => ({ ...prev, model: e.target.value }))} />
-                        </div>
-                        <div className="sm:col-span-2">
-                          <label className="mb-1.5 block text-xs font-bold uppercase tracking-[0.16em] text-slate-500">Base URL</label>
-                          <Input value={settingsForm.baseUrl} onChange={(e) => setSettingsForm((prev) => ({ ...prev, baseUrl: e.target.value }))} />
-                        </div>
-                        <div className="sm:col-span-2">
-                          <label className="mb-1.5 block text-xs font-bold uppercase tracking-[0.16em] text-slate-500">Klucz API</label>
-                          <Input type="password" value={settingsForm.apiKey} onChange={(e) => setSettingsForm((prev) => ({ ...prev, apiKey: e.target.value }))} />
-                        </div>
-                        <div className="sm:col-span-2">
-                          <label className="mb-1.5 block text-xs font-bold uppercase tracking-[0.16em] text-slate-500">Prompt systemowy</label>
-                          <Textarea value={settingsForm.systemPrompt} onChange={(e) => setSettingsForm((prev) => ({ ...prev, systemPrompt: e.target.value }))} className="min-h-[160px] resize-none" />
-                        </div>
-                      </div>
-                      <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
-                        <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-700">
-                          <input
-                            type="checkbox"
-                            checked={settingsForm.isEnabled}
-                            onChange={(e) => setSettingsForm((prev) => ({ ...prev, isEnabled: e.target.checked }))}
-                            className="h-4 w-4 rounded border-slate-300"
-                          />
-                          Aktywuj połączenie
-                        </label>
-                        <Button onClick={handleSaveSettings} className="rounded-2xl px-5">Zapisz ustawienia</Button>
-                      </div>
-                    </DialogContent>
-                  </Dialog>
+                  <Button onClick={() => setIsSettingsOpen(true)} className="rounded-2xl bg-slate-950 px-4 text-white hover:bg-slate-800">
+                    <Settings2 className="mr-2 h-4 w-4" />
+                    Polacz z Codex / ChatGPT
+                  </Button>
                 </div>
               </div>
 
