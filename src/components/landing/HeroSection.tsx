@@ -59,13 +59,8 @@ function HeroCardStack() {
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center_top,rgba(49,46,129,0.32),rgba(168,85,247,0.22)_28%,rgba(147,51,234,0.12)_45%,rgba(126,34,206,0.06)_60%,rgba(255,255,255,0)_75%)] blur-[80px]" />
       </div>
 
-      <div className="pointer-events-none absolute inset-x-7 top-8 -bottom-4">
-        <div className="absolute inset-0 overflow-hidden rounded-[2.25rem] bg-[linear-gradient(145deg,rgba(250,245,255,0.88),rgba(255,255,255,0.95)_42%,rgba(253,242,248,0.88))] shadow-[0_24px_80px_rgba(168,85,247,0.12)]">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(217,70,239,0.12),transparent_26%),radial-gradient(circle_at_bottom_right,rgba(59,130,246,0.10),transparent_30%)]" />
-          <div className="absolute right-10 top-8 h-40 w-40 rounded-full bg-fuchsia-200/35 blur-3xl" />
-          <div className="absolute bottom-6 left-8 h-28 w-28 rounded-full bg-sky-200/28 blur-3xl" />
-        </div>
-      </div>
+      <div className="pointer-events-none absolute right-8 top-10 h-16 w-16 rounded-full bg-violet-400/12 blur-3xl" />
+      <div className="pointer-events-none absolute bottom-16 left-10 h-20 w-20 rounded-full bg-fuchsia-400/10 blur-3xl" />
       {order.map((articleIndex, visualIndex) => {
         const article = latestArticles[articleIndex];
         if (!article) return null;
