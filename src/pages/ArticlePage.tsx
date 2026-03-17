@@ -162,10 +162,10 @@ function ImageCredit({ credit }: { credit?: string }) {
 }
 
 function getTitleClasses(title: string) {
-  const base = "font-black text-foreground tracking-[-0.04em]";
-  if (title.length > 110) return `${base} text-balance text-[clamp(3.1rem,5.5vw,5.35rem)] leading-[0.96]`;
-  if (title.length > 65) return `${base} text-balance text-[clamp(3.45rem,5.9vw,5.8rem)] leading-[0.94]`;
-  return `${base} text-balance text-[clamp(3.7rem,6.3vw,6.1rem)] leading-[0.92]`;
+  const base = "font-black text-foreground tracking-tight";
+  if (title.length > 110) return `${base} text-4xl sm:text-5xl lg:text-6xl leading-[0.98]`;
+  if (title.length > 65) return `${base} text-5xl sm:text-6xl lg:text-7xl leading-[0.96]`;
+  return `${base} text-5xl sm:text-6xl lg:text-[5.35rem] leading-[0.94]`;
 }
 
 function InteractiveArticleImage({
@@ -1273,7 +1273,7 @@ export default function ArticlePage() {
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 rounded-full border border-border/70 bg-background/90 px-4 py-2 text-sm text-muted-foreground lg:absolute lg:right-[-7.5rem] lg:top-0 xl:right-[-9.5rem] 2xl:right-[-11rem] lg:justify-end">
+              <div className="flex flex-wrap items-center gap-3 rounded-full border border-border/70 bg-background/90 px-4 py-2 text-sm text-muted-foreground lg:absolute lg:right-0 lg:top-0 lg:translate-x-[72%] xl:translate-x-[82%] 2xl:translate-x-[92%] lg:justify-end">
                 <span className="flex items-center gap-1.5">
                   <User className="w-4 h-4" />
                   Autor {article.author}

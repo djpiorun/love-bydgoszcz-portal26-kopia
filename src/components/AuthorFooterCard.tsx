@@ -132,18 +132,18 @@ function SingleAuthorSlot({ authorName, label, expanded = false }: { authorName:
       </Link>
 
       {/* Name, label, subtitle */}
-      <div className={`relative z-10 flex min-w-0 flex-1 ${expanded ? "items-center justify-between gap-4 px-4 py-5 pr-5" : "flex-col justify-center gap-0.5 px-4 pb-4"}`}>
-        <div className={`min-w-0 ${expanded ? "flex-1 text-center" : ""}`}>
+      <div className={`relative z-10 flex min-w-0 flex-1 ${expanded ? "items-start justify-between gap-4 px-4 py-4 pr-5" : "flex-col justify-center gap-0.5 px-4 pb-4"}`}>
+        <div className={`min-w-0 ${expanded ? "flex-1 pt-1 text-center" : ""}`}>
         {label && (
           <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-white/75">{label}</p>
         )}
         <Link to={`/autor/${authorSlug}`} className="group">
-          <p className="font-black text-base leading-tight text-white group-hover:text-white/90 transition-colors">
+          <p className={`font-black leading-tight text-white group-hover:text-white/90 transition-colors ${expanded ? "text-xl" : "text-base"}`}>
             {displayName}
           </p>
         </Link>
         {author?.subtitle && (
-          <p className="text-[11px] font-medium text-white/75 truncate">{author.subtitle}</p>
+          <p className={`font-medium text-white/75 ${expanded ? "mt-1 text-sm" : "text-[11px] truncate"}`}>{author.subtitle}</p>
         )}
         {expanded && author?.description && (
           <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-white/82 line-clamp-3">
@@ -152,7 +152,7 @@ function SingleAuthorSlot({ authorName, label, expanded = false }: { authorName:
         )}
         </div>
         {hasLinks && (
-          <div className={`flex items-center gap-1.5 ${expanded ? "shrink-0 self-center" : "mt-2"}`}>
+          <div className={`flex items-center gap-1.5 ${expanded ? "shrink-0 self-start pt-1" : "mt-2"}`}>
             {author?.facebookUrl && <a href={author.facebookUrl} target="_blank" rel="noreferrer" className="flex h-6 w-6 items-center justify-center rounded-full bg-white/16 text-white transition-colors hover:bg-white/28"><Facebook className="h-3.5 w-3.5" /></a>}
             {author?.instagramUrl && <a href={author.instagramUrl} target="_blank" rel="noreferrer" className="flex h-6 w-6 items-center justify-center rounded-full bg-white/16 text-white transition-colors hover:bg-white/28"><Instagram className="h-3.5 w-3.5" /></a>}
             {author?.twitterUrl && <a href={author.twitterUrl} target="_blank" rel="noreferrer" className="flex h-6 w-6 items-center justify-center rounded-full bg-white/16 text-white transition-colors hover:bg-white/28"><Twitter className="h-3.5 w-3.5" /></a>}
