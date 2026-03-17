@@ -3803,8 +3803,12 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
       });
       if (url) set("imageUrl", url);
       toast.success("Zdjęcie przesłane");
-    } catch { toast.error("Błąd przesyłania zdjęcia"); }
-    finally { setIsUploading(false); }
+    } catch (error: any) {
+      toast.error(error?.message || "Błąd przesyłania zdjęcia");
+    } finally {
+      e.target.value = "";
+      setIsUploading(false);
+    }
   };
 
   const handleSave = async (statusOverride?: string) => {

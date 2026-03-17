@@ -92,23 +92,27 @@ export async function uploadMediaAsset({
   const processedFile = await optimizeImage(file, kind, mediaConfig);
 
   if (mediaConfig?.r2Enabled) {
-    const upload = await createR2Upload({
-      fileName: processedFile.name,
-      contentType: processedFile.type,
-      folder: kind,
-    });
+    try {
+      const upload = await createR2Upload({
+        fileName: processedFile.name,
+        contentType: processedFile.type,
+        folder: kind,
+      });
 
-    const response = await fetch(upload.uploadUrl, {
-      method: "PUT",
-      headers: { "Content-Type": processedFile.type },
-      body: processedFile,
-    });
+      const response = await fetch(upload.uploadUrl, {
+        method: "PUT",
+        headers: { "Content-Type": processedFile.type },
+        body: processedFile,
+      });
 
-    if (!response.ok) {
-      throw new Error("R2 upload failed");
+      if (!response.ok) {
+        throw new Error(`R2 upload failed (${response.status})`);
+      }
+
+      return upload.fileUrl;
+    } catch (error) {
+      console.error("R2 upload failed, falling back to default storage", error);
     }
-
-    return upload.fileUrl;
   }
 
   const uploadUrl = await fallbackGenerateUploadUrl();
@@ -117,6 +121,13 @@ export async function uploadMediaAsset({
     headers: { "Content-Type": processedFile.type },
     body: processedFile,
   });
+  if (!response.ok) {
+    throw new Error(`Upload failed (${response.status})`);
+  }
   const { storageId } = await response.json();
-  return await fallbackGetFileUrl({ storageId });
+  const fileUrl = await fallbackGetFileUrl({ storageId });
+  if (!fileUrl) {
+    throw new Error("Upload completed, but file URL could not be resolved");
+  }
+  return fileUrl;
 }
