@@ -5,6 +5,7 @@ import PatronageSlider from "@/components/PatronageSlider";
 import NewsletterSection from "@/components/NewsletterSection";
 import SocialWidget from "@/components/SocialWidget";
 import ArticleCard from "@/components/ArticleCard";
+import SidebarAd from "@/components/ads/SidebarAd";
 import { Sparkles, Activity, Music, UtensilsCrossed, ChevronRight, Star, Bus, Flame } from "lucide-react";
 import { useNavigate } from "react-router";
 import { Link } from "react-router";
@@ -16,6 +17,8 @@ export default function SidebarWidgets() {
   return (
     <aside className="space-y-6 flex flex-col">
       <WeatherWidget />
+
+      <SidebarAd placement="sidebar_square" label="Reklama partnera" />
       
       <SocialWidget />
       

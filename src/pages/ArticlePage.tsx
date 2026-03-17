@@ -17,6 +17,7 @@ import ArticleOpinion from "@/components/article/ArticleOpinion";
 import ArticleDialog from "@/components/article/ArticleDialog";
 import ArticleAnnouncement from "@/components/article/ArticleAnnouncement";
 import ArticleSponsored from "@/components/article/ArticleSponsored";
+import ArticleInlineAd from "@/components/ads/ArticleInlineAd";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Calendar, Clock, User, ArrowLeft, Share2, Heart, MessageSquare,
@@ -1612,6 +1613,10 @@ export default function ArticlePage() {
           )}
 
           {/* OurNews footer block — always after content if label set */}
+          <div className={articleLayout === "hero" || articleLayout === "magazine" ? articleContainerClass : ""}>
+            <ArticleInlineAd placement="below_article" />
+          </div>
+
           {article.labelOurNews && (
             articleLayout === "hero" || articleLayout === "magazine" ? (
               <div className={articleContainerClass}>

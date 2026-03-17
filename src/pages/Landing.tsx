@@ -8,6 +8,8 @@ import EventsSection from "@/components/landing/EventsSection";
 import StatsBanner from "@/components/landing/StatsBanner";
 import SidebarWidgets from "@/components/landing/SidebarWidgets";
 import BydgoszczanieSlider from "@/components/landing/BydgoszczanieSlider";
+import HomepageHeroAd from "@/components/ads/HomepageHeroAd";
+import PartnerLogosStrip from "@/components/ads/PartnerLogosStrip";
 import SEO from "@/components/SEO";
 import { Building2, Music, Palette, Briefcase, UtensilsCrossed, Users, Zap, MapPin, ChevronRight } from "lucide-react";
 import { useQuery } from "convex/react";
@@ -180,6 +182,7 @@ export default function Landing() {
         description="Love Bydgoszcz - Najlepszy portal informacyjny o Bydgoszczy. Wiadomości, wydarzenia, kultura i biznes."
       />
       <Navbar />
+      <HomepageHeroAd />
       <HeroSection />
       <StoriesSection />
 
@@ -202,6 +205,10 @@ export default function Landing() {
       <BydgoszczanieSlider />
 
       <EventsSection />
+
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-4">
+        <PartnerLogosStrip className="pt-2" />
+      </section>
 
       {categorySections.map((section) => (
         <CategorySection key={section.id} {...section} />

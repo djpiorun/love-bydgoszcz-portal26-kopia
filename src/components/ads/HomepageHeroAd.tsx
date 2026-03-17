@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 
 export default function HomepageHeroAd() {
-  const ads = useQuery(api.ads.getAdsByPlacement, { placementSystemName: "homepage_top_banner" });
+  const ads = useQuery(api.ads.getAdsByPlacement, { placementSystemName: "home_top_banner" });
   const trackImpression = useMutation(api.ads.trackImpression);
   const trackClick = useMutation(api.ads.trackClick);
   const ref = useRef<HTMLDivElement>(null);
