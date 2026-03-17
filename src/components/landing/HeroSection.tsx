@@ -53,17 +53,12 @@ function HeroCardStack() {
   }
 
   return (
-    <div className="relative w-full h-[500px] perspective-[1200px]">
-      <div className="absolute inset-0 overflow-hidden rounded-[2.75rem] border border-fuchsia-200/70 bg-[linear-gradient(145deg,rgba(253,242,248,0.95),rgba(255,255,255,0.98)_44%,rgba(245,243,255,0.96))] shadow-[0_30px_90px_rgba(168,85,247,0.14)]">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(217,70,239,0.14),transparent_28%),radial-gradient(circle_at_bottom_right,rgba(59,130,246,0.10),transparent_32%)]" />
-        <div className="absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-fuchsia-300/80 to-transparent" />
-        <div className="absolute left-6 top-6 h-28 w-28 rounded-[2rem] border border-white/70 bg-white/45 shadow-sm" />
-        <div className="absolute right-8 top-10 h-44 w-44 rounded-full bg-fuchsia-200/40 blur-3xl" />
-        <div className="absolute bottom-8 left-8 h-36 w-36 rounded-full bg-sky-200/35 blur-3xl" />
-        <div className="absolute inset-[18px] rounded-[2.2rem] border border-white/70" />
-        <div className="absolute inset-x-12 bottom-6 h-20 rounded-full bg-fuchsia-900/12 blur-3xl" />
+    <div className="relative w-full h-[450px] flex items-center justify-center perspective-[1000px]">
+      <div className="pointer-events-none absolute inset-x-7 top-8 bottom-8 overflow-hidden rounded-[2.25rem] bg-[linear-gradient(145deg,rgba(250,245,255,0.88),rgba(255,255,255,0.95)_42%,rgba(253,242,248,0.88))] shadow-[0_24px_80px_rgba(168,85,247,0.12)]">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(217,70,239,0.12),transparent_26%),radial-gradient(circle_at_bottom_right,rgba(59,130,246,0.10),transparent_30%)]" />
+        <div className="absolute right-10 top-8 h-40 w-40 rounded-full bg-fuchsia-200/35 blur-3xl" />
+        <div className="absolute bottom-4 left-8 h-28 w-28 rounded-full bg-sky-200/28 blur-3xl" />
       </div>
-      <div className="relative z-20 flex h-full items-center justify-center">
       {order.map((articleIndex, visualIndex) => {
         const article = latestArticles[articleIndex];
         if (!article) return null;
@@ -114,7 +109,7 @@ function HeroCardStack() {
               }
             }}
             transition={{ duration: 0.6, type: "spring", bounce: 0.3 }}
-            className="absolute h-[360px] w-[82%] origin-bottom cursor-pointer overflow-hidden rounded-[2rem] border border-white/70 bg-card shadow-[0_24px_60px_-18px_rgba(15,23,42,0.48)]"
+            className="absolute w-[85%] h-[360px] rounded-[2rem] overflow-hidden shadow-[0_20px_50px_-12px_rgba(0,0,0,0.5)] bg-card cursor-pointer origin-bottom"
             onClick={(e) => {
               if (isFront) {
                 window.location.href = `/${(article as any).slug || article._id}`;
@@ -167,7 +162,6 @@ function HeroCardStack() {
           </motion.div>
         );
       })}
-      </div>
     </div>
   );
 }
