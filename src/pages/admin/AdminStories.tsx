@@ -26,11 +26,13 @@ export default function AdminStories() {
   const createR2UploadUrl = useAction((api as any).media.createUploadUrl);
   const mediaConfig = useQuery((api as any).settings.getMediaConfig, {}) as any;
   const saveMediaAsset = useMutation((api as any).mediaLibrary.saveAsset);
+  const currentUser = useQuery(api.users.currentUser);
 
   const [editingId, setEditingId] = useState<Id<"stories"> | "new" | null>(null);
   const [previewStory, setPreviewStory] = useState<boolean>(false);
   const [isUploading, setIsUploading] = useState<boolean>(false);
   const [pickerTarget, setPickerTarget] = useState<"cover" | number | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
   const [formData, setFormData] = useState<{
     title: string;
     coverImage: string;
@@ -60,17 +62,23 @@ export default function AdminStories() {
     setFormData({
       title: "",
       coverImage: "",
-      author: "",
+      author: currentUser?.name || "",
       isActive: true,
       items: [],
     });
     setEditingId("new");
+    setFormError(null);
   };
+
+  const getDerivedCoverImage = () =>
+    formData.coverImage.trim() ||
+    formData.items.find((item) => item.type === "image" && item.url.trim())?.url.trim() ||
+    "";
 
   const validateForm = () => {
     if (!formData.title.trim()) return "Tytul jest wymagany";
     if (!formData.author.trim()) return "Autor jest wymagany";
-    if (!formData.coverImage.trim()) return "Okladka jest wymagana";
+    if (!getDerivedCoverImage()) return "Okladka jest wymagana lub pierwszy slajd musi byc obrazem";
     if (formData.items.length === 0) return "Relacja musi mieć co najmniej jeden slajd";
     for (let i = 0; i < formData.items.length; i++) {
       if (!formData.items[i].url.trim()) return `Slajd ${i + 1} musi mieć plik (URL)`;
@@ -120,13 +128,14 @@ export default function AdminStories() {
   const handleSave = async () => {
     const error = validateForm();
     if (error) {
+      setFormError(error);
       toast.error(error);
       return;
     }
 
     const payload = {
       title: formData.title.trim(),
-      coverImage: formData.coverImage.trim(),
+      coverImage: getDerivedCoverImage(),
       author: formData.author.trim(),
       isActive: formData.isActive,
       items: formData.items.map((item) => ({
@@ -139,6 +148,7 @@ export default function AdminStories() {
     };
 
     try {
+      setFormError(null);
       if (editingId === "new") {
         await createStory(payload);
         toast.success("Relacja została utworzona");
@@ -215,7 +225,10 @@ export default function AdminStories() {
               <input
                 type="text"
                 value={formData.title}
-                onChange={e => setFormData({...formData, title: e.target.value})}
+                onChange={e => {
+                  setFormError(null);
+                  setFormData({...formData, title: e.target.value});
+                }}
                 className="w-full px-4 py-2 rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-primary/20 outline-none"
                 placeholder="np. Koncert nad Brdą"
               />
@@ -225,7 +238,10 @@ export default function AdminStories() {
               <input
                 type="text"
                 value={formData.author}
-                onChange={e => setFormData({...formData, author: e.target.value})}
+                onChange={e => {
+                  setFormError(null);
+                  setFormData({...formData, author: e.target.value});
+                }}
                 className="w-full px-4 py-2 rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-primary/20 outline-none"
                 placeholder="np. Kultura Bydgoszcz"
               />
@@ -236,7 +252,10 @@ export default function AdminStories() {
                 <input
                   type="text"
                   value={formData.coverImage}
-                  onChange={e => setFormData({...formData, coverImage: e.target.value})}
+                  onChange={e => {
+                    setFormError(null);
+                    setFormData({...formData, coverImage: e.target.value});
+                  }}
                   className="flex-1 px-4 py-2 rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-primary/20 outline-none"
                   placeholder="https://... lub wgraj plik"
                 />
@@ -328,7 +347,10 @@ export default function AdminStories() {
                         <input
                           type="text"
                           value={item.url}
-                          onChange={e => updateItem(index, "url", e.target.value)}
+                          onChange={e => {
+                            setFormError(null);
+                            updateItem(index, "url", e.target.value);
+                          }}
                           className="flex-1 px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm outline-none"
                           placeholder="https://... lub wgraj plik"
                         />
@@ -392,14 +414,26 @@ export default function AdminStories() {
             </div>
           </div>
 
+          {formError && (
+            <div className="mb-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
+              {formError}
+            </div>
+          )}
+
           <div className="flex justify-end gap-3 pt-6 border-t border-slate-200">
             <button
               type="button"
               onClick={() => {
                 const error = validateForm();
                 if (error) {
+                  setFormError(error);
                   toast.error("Uzupełnij formularz, aby zobaczyć podgląd: " + error);
                   return;
+                }
+                setFormError(null);
+                const derivedCoverImage = getDerivedCoverImage();
+                if (derivedCoverImage !== formData.coverImage) {
+                  setFormData((prev) => ({ ...prev, coverImage: derivedCoverImage }));
                 }
                 setPreviewStory(true);
               }}
@@ -504,7 +538,7 @@ export default function AdminStories() {
 
       {previewStory && (
         <StoryViewer
-          stories={[{ _id: "preview", ...formData } as any]}
+          stories={[{ _id: "preview", ...formData, coverImage: getDerivedCoverImage() } as any]}
           initialStoryIndex={0}
           onClose={() => setPreviewStory(false)}
         />
