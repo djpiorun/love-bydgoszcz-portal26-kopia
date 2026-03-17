@@ -270,7 +270,7 @@ export default function AdminStories() {
           <div className="mb-8">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-bold">Slajdy (Elementy relacji)</h3>
-              <button onClick={addItem} className="text-sm bg-slate-100 hover:bg-slate-200 text-slate-900 px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1">
+              <button type="button" onClick={addItem} className="text-sm bg-slate-100 hover:bg-slate-200 text-slate-900 px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1">
                 <Plus className="w-4 h-4" /> Dodaj slajd
               </button>
             </div>
@@ -278,7 +278,8 @@ export default function AdminStories() {
             <div className="space-y-4">
               {formData.items.map((item, index) => (
                 <div key={index} className="p-4 rounded-2xl border border-slate-200 bg-slate-50 relative group">
-                  <button 
+                  <button
+                    type="button"
                     onClick={() => removeItem(index)}
                     className="absolute top-4 right-4 text-slate-400 hover:text-red-500 transition-colors"
                   >
@@ -379,6 +380,7 @@ export default function AdminStories() {
 
           <div className="flex justify-end gap-3 pt-6 border-t border-slate-200">
             <button
+              type="button"
               onClick={() => {
                 const error = validateForm();
                 if (error) {
@@ -393,12 +395,14 @@ export default function AdminStories() {
               Podgląd
             </button>
             <button
+              type="button"
               onClick={() => setEditingId(null)}
               className="px-6 py-2.5 rounded-xl font-bold text-slate-500 hover:bg-slate-100 transition-colors"
             >
               Anuluj
             </button>
             <button
+              type="button"
               onClick={handleSave}
               disabled={isUploading}
               className={`bg-primary text-primary-foreground px-8 py-2.5 rounded-xl font-bold flex items-center gap-2 hover:bg-primary/90 transition-colors shadow-lg shadow-primary/20 ${isUploading ? 'opacity-50 cursor-not-allowed' : ''}`}
@@ -444,12 +448,14 @@ export default function AdminStories() {
 
                   <div className="mt-auto flex items-center gap-2 pt-4 border-t border-slate-100">
                     <button
+                      type="button"
                       onClick={() => handleEdit(story)}
                       className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-900 py-2 rounded-xl font-semibold flex items-center justify-center gap-2 transition-colors"
                     >
                       <Edit className="w-4 h-4" /> Edytuj
                     </button>
                     <button
+                      type="button"
                       onClick={() => handleDelete(story._id)}
                       className="w-10 h-10 flex items-center justify-center rounded-xl bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
                     >
