@@ -183,13 +183,24 @@ export const getByName = query({
 export const getBySlugOrName = query({
   args: { identifier: v.string() },
   handler: async (ctx, args) => {
+    const identifier = args.identifier.trim();
+    const decoded = decodeURIComponent(identifier);
+    const normalizedSlug = slugify(decoded);
+
     const bySlug = await ctx.db
       .query("users")
-      .withIndex("slug", (q) => q.eq("slug", args.identifier))
+      .withIndex("slug", (q) => q.eq("slug", identifier))
       .first();
     if (bySlug) return bySlug;
 
-    const decoded = decodeURIComponent(args.identifier);
+    if (normalizedSlug && normalizedSlug !== identifier) {
+      const byNormalizedSlug = await ctx.db
+        .query("users")
+        .withIndex("slug", (q) => q.eq("slug", normalizedSlug))
+        .first();
+      if (byNormalizedSlug) return byNormalizedSlug;
+    }
+
     const byName = await ctx.db
       .query("users")
       .withIndex("name", (q) => q.eq("name", decoded))
@@ -197,8 +208,17 @@ export const getBySlugOrName = query({
     if (byName) return byName;
 
     const allUsers = await ctx.db.query("users").take(200);
-    const targetName = decoded.toLowerCase().replace(/-/g, ' ');
-    return allUsers.find(u => u.name?.toLowerCase() === targetName) || null;
+    const targetName = decoded.toLowerCase().replace(/-/g, " ");
+    return allUsers.find((user) => {
+      const userName = user.name?.toLowerCase();
+      const userSlug = user.slug?.toLowerCase();
+      const normalizedUserName = user.name ? slugify(user.name) : "";
+      return (
+        userName === targetName ||
+        userSlug === identifier.toLowerCase() ||
+        (!!normalizedSlug && normalizedUserName === normalizedSlug)
+      );
+    }) || null;
   },
 });
 
