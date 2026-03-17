@@ -50,14 +50,29 @@ export default function ObituaryForm({ onSuccess }: { onSuccess: () => void }) {
     try {
       const { firstName, lastName } = splitFullName(formData.fullName);
       await submitObituary({
-        ...formData,
+        type: formData.type,
         firstName,
         lastName,
+        age: formData.age || undefined,
+        deathDate: formData.deathDate || undefined,
+        city: formData.city || undefined,
+        profession: formData.profession || undefined,
+        shortDescription: formData.shortDescription || undefined,
+        title: formData.title || undefined,
+        content: formData.content || undefined,
+        funeralDate: formData.funeralDate || undefined,
+        funeralTime: formData.funeralTime || undefined,
+        funeralPlace: formData.funeralPlace || undefined,
+        cemeteryPlace: formData.cemeteryPlace || undefined,
+        submitterName: formData.submitterName || undefined,
+        submitterEmail: formData.submitterEmail || undefined,
+        submitterPhone: formData.submitterPhone || undefined,
+        submitterRelation: formData.submitterRelation || undefined,
       });
       toast.success("Wpis został dodany i oczekuje na moderację.");
       onSuccess();
-    } catch (error) {
-      toast.error("Wystąpił błąd podczas dodawania wpisu.");
+    } catch (error: any) {
+      toast.error(error?.message || "Wystąpił błąd podczas dodawania wpisu.");
     } finally {
       setIsSubmitting(false);
     }
