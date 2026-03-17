@@ -163,9 +163,9 @@ function ImageCredit({ credit }: { credit?: string }) {
 
 function getTitleClasses(title: string) {
   const base = "font-black text-foreground tracking-[-0.04em]";
-  if (title.length > 90) return `${base} text-[clamp(2.15rem,4.4vw,4rem)] leading-[0.92]`;
-  if (title.length > 55) return `${base} text-[clamp(2.45rem,4.9vw,4.35rem)] leading-[0.93]`;
-  return `${base} text-[clamp(2.75rem,5.4vw,4.8rem)] leading-[0.9]`;
+  if (title.length > 100) return `${base} text-balance text-[clamp(2.95rem,5.1vw,5rem)] leading-[0.94]`;
+  if (title.length > 60) return `${base} text-balance text-[clamp(3.15rem,5.6vw,5.45rem)] leading-[0.93]`;
+  return `${base} text-balance text-[clamp(3.45rem,6vw,5.9rem)] leading-[0.9]`;
 }
 
 function InteractiveArticleImage({
@@ -201,10 +201,9 @@ function InteractiveArticleImage({
         <img src={imageUrl} alt={title} className={`h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] ${imageClassName || ""}`} />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/30 via-black/5 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition-all duration-300 group-hover:opacity-100">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/92 px-4 py-2 text-sm font-black text-slate-900 shadow-xl">
-            <ZoomIn className="h-4 w-4" />
-            Powieksz
-          </span>
+          <div className="flex h-24 w-24 items-center justify-center rounded-full border border-white/70 bg-white/18 text-white shadow-[0_18px_50px_rgba(0,0,0,0.22)] backdrop-blur-md transition-all duration-300 group-hover:scale-110">
+            <ZoomIn className="h-11 w-11 transition-transform duration-300 group-hover:scale-110" />
+          </div>
         </div>
       </motion.button>
 
@@ -1274,7 +1273,7 @@ export default function ArticlePage() {
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 rounded-full border border-border/70 bg-background/90 px-4 py-2 text-sm text-muted-foreground lg:mr-[-4.5rem] xl:mr-[-6rem] 2xl:mr-[-7rem] lg:justify-end">
+              <div className="flex flex-wrap items-center gap-3 rounded-full border border-border/70 bg-background/90 px-4 py-2 text-sm text-muted-foreground lg:translate-x-20 xl:translate-x-28 2xl:translate-x-36 lg:justify-end">
                 <span className="flex items-center gap-1.5">
                   <User className="w-4 h-4" />
                   Autor {article.author}

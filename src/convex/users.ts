@@ -27,6 +27,11 @@ function slugify(value: string) {
     .replace(/^-+|-+$/g, "");
 }
 
+function normalizeOptionalString(value?: string) {
+  const trimmed = value?.trim();
+  return trimmed ? trimmed : undefined;
+}
+
 async function syncDisplayNameAcrossContent(ctx: QueryCtx | any, previousName: string, nextName: string) {
   if (!previousName || previousName === nextName) return;
 
@@ -142,9 +147,19 @@ export const updateCurrentProfile = mutation({
     const nextSlug = slugify(nextName);
 
     await ctx.db.patch(userId, {
-      ...args,
       name: nextName,
       slug: nextSlug,
+      subtitle: normalizeOptionalString(args.subtitle),
+      status: normalizeOptionalString(args.status),
+      description: normalizeOptionalString(args.description),
+      contactEmail: normalizeOptionalString(args.contactEmail),
+      contactPhone: normalizeOptionalString(args.contactPhone),
+      facebookUrl: normalizeOptionalString(args.facebookUrl),
+      instagramUrl: normalizeOptionalString(args.instagramUrl),
+      twitterUrl: normalizeOptionalString(args.twitterUrl),
+      websiteUrl: normalizeOptionalString(args.websiteUrl),
+      image: normalizeOptionalString(args.image),
+      coverImage: normalizeOptionalString(args.coverImage),
     });
 
     if (existingUser.name && existingUser.name !== nextName) {

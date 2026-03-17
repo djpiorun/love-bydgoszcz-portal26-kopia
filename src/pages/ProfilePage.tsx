@@ -78,20 +78,22 @@ export default function ProfilePage() {
 
     try {
       setIsSaving(true);
-      await updateCurrentProfile({
+      const payload = {
         name: form.name.trim(),
-        subtitle: form.subtitle || undefined,
-        status: form.status || undefined,
-        description: form.description || undefined,
-        contactEmail: form.contactEmail || undefined,
-        contactPhone: form.contactPhone || undefined,
-        facebookUrl: form.facebookUrl || undefined,
-        instagramUrl: form.instagramUrl || undefined,
-        twitterUrl: form.twitterUrl || undefined,
-        websiteUrl: form.websiteUrl || undefined,
-        image: form.image || undefined,
-        coverImage: form.coverImage || undefined,
-      });
+        subtitle: form.subtitle,
+        status: form.status,
+        description: form.description,
+        contactEmail: form.contactEmail,
+        contactPhone: form.contactPhone,
+        facebookUrl: form.facebookUrl,
+        instagramUrl: form.instagramUrl,
+        twitterUrl: form.twitterUrl,
+        websiteUrl: form.websiteUrl,
+        image: form.image,
+        coverImage: form.coverImage,
+      };
+
+      await updateCurrentProfile(payload);
       toast.success("Profil został zapisany");
     } catch (error: any) {
       toast.error(error?.message || "Nie udało się zapisać profilu");

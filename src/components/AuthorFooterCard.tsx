@@ -173,6 +173,10 @@ function GraphicFooter({
   const authors = [authorName, coauthorName, coauthor2, coauthor3].filter(Boolean) as string[];
   const isMulti = authors.length > 1;
 
+  if (!isMulti) {
+    return <SpotlightAuthorFooter authorName={authorName} />;
+  }
+
   const labels =
     authors.length === 1
       ? ["Autor artykułu"]
@@ -201,6 +205,100 @@ function GraphicFooter({
         {authors.map((name, i) => (
           <SingleAuthorSlot key={name} authorName={name} label={isMulti ? labels[i] : undefined} />
         ))}
+      </div>
+    </motion.div>
+  );
+}
+
+function SpotlightAuthorFooter({ authorName }: { authorName: string }) {
+  const author = useQuery(api.users.getBySlugOrName, { identifier: authorName });
+  const displayName = author?.name || authorName;
+  const authorSlug = author?.slug || authorName.toLowerCase().replace(/\s+/g, "-");
+  const contactItems = [
+    author?.contactEmail ? { href: `mailto:${author.contactEmail}`, icon: Mail, label: "Email" } : null,
+    author?.websiteUrl ? { href: author.websiteUrl, icon: Globe, label: "WWW" } : null,
+    author?.facebookUrl ? { href: author.facebookUrl, icon: Facebook, label: "Facebook" } : null,
+    author?.instagramUrl ? { href: author.instagramUrl, icon: Instagram, label: "Instagram" } : null,
+    author?.twitterUrl ? { href: author.twitterUrl, icon: Twitter, label: "X" } : null,
+  ].filter(Boolean) as Array<{ href: string; icon: any; label: string }>;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4 }}
+      className="relative overflow-hidden rounded-[2rem] border border-fuchsia-200/70 shadow-[0_20px_48px_rgba(217,70,239,0.16)]"
+      style={{ background: "linear-gradient(135deg, rgba(139,92,246,0.96) 0%, rgba(217,70,239,0.96) 46%, rgba(236,72,153,0.95) 100%)" }}
+    >
+      {author?.coverImage && (
+        <div className="absolute inset-0 opacity-20">
+          <img src={author.coverImage} alt={displayName} className="h-full w-full object-cover" />
+        </div>
+      )}
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.24),transparent_32%)]" />
+
+      <div className="relative grid gap-6 px-6 py-6 lg:grid-cols-[120px_minmax(0,1fr)_220px] lg:items-center">
+        <Link to={`/autor/${authorSlug}`} className="group mx-auto lg:mx-0">
+          <div className="h-28 w-28 overflow-hidden rounded-[1.75rem] border border-white/35 bg-white/12 shadow-lg">
+            {author?.image ? (
+              <img src={author.image} alt={displayName} className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105" />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center text-white/80">
+                <User className="h-9 w-9" />
+              </div>
+            )}
+          </div>
+        </Link>
+
+        <div className="text-center lg:px-3">
+          <p className="text-[10px] font-black uppercase tracking-[0.24em] text-white/70">Autor artykułu</p>
+          <Link to={`/autor/${authorSlug}`} className="group inline-block">
+            <h3 className="mt-2 text-3xl font-black leading-none text-white transition-colors group-hover:text-white/90">
+              {displayName}
+            </h3>
+          </Link>
+          {author?.subtitle ? (
+            <p className="mt-2 text-sm font-semibold text-white/82">{author.subtitle}</p>
+          ) : null}
+          {author?.description ? (
+            <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-white/88">
+              {author.description}
+            </p>
+          ) : (
+            <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-white/72">
+              Profil autora jest powiązany z publikacjami redakcyjnymi i pokazuje bieżące dane kontaktowe oraz kanały społecznościowe.
+            </p>
+          )}
+        </div>
+
+        <div className="flex flex-col items-center gap-2 lg:items-end">
+          {contactItems.length > 0 ? (
+            <>
+              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/70">Kontakt i social media</p>
+              <div className="flex flex-wrap justify-center gap-2 lg:justify-end">
+                {contactItems.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <a
+                      key={`${item.label}-${item.href}`}
+                      href={item.href}
+                      target={item.href.startsWith("http") ? "_blank" : undefined}
+                      rel={item.href.startsWith("http") ? "noreferrer" : undefined}
+                      className="flex h-10 w-10 items-center justify-center rounded-full bg-white/14 text-white transition-colors hover:bg-white/24"
+                      aria-label={item.label}
+                    >
+                      <Icon className="h-4 w-4" />
+                    </a>
+                  );
+                })}
+              </div>
+            </>
+          ) : (
+            <p className="max-w-[180px] text-center text-sm leading-relaxed text-white/72 lg:text-right">
+              Autor nie dodał jeszcze publicznych kanałów kontaktu.
+            </p>
+          )}
+        </div>
       </div>
     </motion.div>
   );
