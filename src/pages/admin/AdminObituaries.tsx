@@ -57,6 +57,7 @@ export default function AdminObituaries() {
         type: editingObituary.type,
         firstName: editingObituary.firstName,
         lastName: editingObituary.lastName,
+        age: editingObituary.age,
         image: editingObituary.image,
         birthDate: editingObituary.birthDate,
         deathDate: editingObituary.deathDate,
@@ -122,8 +123,8 @@ export default function AdminObituaries() {
                   </TableCell>
                   <TableCell className="capitalize">{obituary.type}</TableCell>
                   <TableCell>
-                    <div className="text-sm">{obituary.submitterName}</div>
-                    <div className="text-xs text-slate-500">{obituary.submitterEmail}</div>
+                    <div className="text-sm">{obituary.submitterName || "Brak danych"}</div>
+                    <div className="text-xs text-slate-500">{obituary.submitterEmail || "Bez e-maila"}</div>
                   </TableCell>
                   <TableCell>{new Date(obituary.createdAt).toLocaleDateString('pl-PL')}</TableCell>
                   <TableCell>
@@ -146,12 +147,16 @@ export default function AdminObituaries() {
                       <Button size="icon" variant="outline" className="text-slate-600 hover:text-slate-900" onClick={() => window.open(`/nekrolog/${obituary.slug}`, '_blank')}>
                         <Eye className="w-4 h-4" />
                       </Button>
-                      <Button size="icon" variant="outline" className="text-blue-600 hover:text-blue-700 hover:bg-blue-50" onClick={() => setEditingObituary(obituary)}>
-                        <Edit className="w-4 h-4" />
-                      </Button>
-                      <Button size="icon" variant="outline" className="text-red-600 hover:text-red-700 hover:bg-red-50" onClick={() => handleDelete(obituary._id)}>
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
+                      {obituary.status !== "rejected" && (
+                        <>
+                          <Button size="icon" variant="outline" className="text-blue-600 hover:text-blue-700 hover:bg-blue-50" onClick={() => setEditingObituary(obituary)}>
+                            <Edit className="w-4 h-4" />
+                          </Button>
+                          <Button size="icon" variant="outline" className="text-red-600 hover:text-red-700 hover:bg-red-50" onClick={() => handleDelete(obituary._id)}>
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </>
+                      )}
                     </div>
                   </TableCell>
                 </TableRow>
@@ -194,8 +199,8 @@ export default function AdminObituaries() {
                     <Input value={editingObituary.lastName} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditingObituary({...editingObituary, lastName: e.target.value})} required />
                   </div>
                   <div className="space-y-2">
-                    <Label>Data urodzenia</Label>
-                    <Input type="date" value={editingObituary.birthDate || ''} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditingObituary({...editingObituary, birthDate: e.target.value})} />
+                    <Label>Wiek</Label>
+                    <Input value={editingObituary.age || ''} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditingObituary({...editingObituary, age: e.target.value})} />
                   </div>
                   <div className="space-y-2">
                     <Label>Data śmierci</Label>

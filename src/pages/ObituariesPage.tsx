@@ -41,11 +41,9 @@ function ObituaryCard({ obituary }: { obituary: any }) {
               <h3 className="text-lg font-bold text-black mb-1.5 uppercase tracking-wider leading-tight group-hover:text-gray-700 transition-colors">
                 Śp. {obituary.firstName} {obituary.lastName}
               </h3>
-              {(obituary.birthDate || obituary.deathDate) && (
+              {(obituary.age || obituary.birthDate || obituary.deathDate) && (
                 <div className="text-xs text-gray-800 mb-2 font-bold tracking-widest">
-                  {obituary.birthDate ? new Date(obituary.birthDate).getFullYear() : '*'}
-                  <span className="mx-1.5">-</span>
-                  {obituary.deathDate ? new Date(obituary.deathDate).getFullYear() : '†'}
+                  {obituary.age || `${obituary.birthDate ? new Date(obituary.birthDate).getFullYear() : '*'} - ${obituary.deathDate ? new Date(obituary.deathDate).getFullYear() : '†'}`}
                 </div>
               )}
               <p className="text-gray-700 text-xs italic leading-relaxed font-light line-clamp-3 mb-4">
@@ -85,11 +83,9 @@ function ObituaryCard({ obituary }: { obituary: any }) {
             <h3 className="text-xl font-bold text-slate-200 mb-2 uppercase tracking-wider leading-tight group-hover:text-amber-400 transition-colors w-full">
               Śp. {obituary.firstName} {obituary.lastName}
             </h3>
-            {(obituary.birthDate || obituary.deathDate) && (
+            {(obituary.age || obituary.birthDate || obituary.deathDate) && (
               <div className="text-xs text-slate-400 mb-3 font-bold tracking-widest">
-                {obituary.birthDate ? new Date(obituary.birthDate).getFullYear() : '*'}
-                <span className="mx-2 text-amber-500/50">-</span>
-                {obituary.deathDate ? new Date(obituary.deathDate).getFullYear() : '†'}
+                {obituary.age || `${obituary.birthDate ? new Date(obituary.birthDate).getFullYear() : '*'} - ${obituary.deathDate ? new Date(obituary.deathDate).getFullYear() : '†'}`}
               </div>
             )}
             <p className="text-slate-400 text-sm italic leading-relaxed font-light line-clamp-3 mb-4 w-full">

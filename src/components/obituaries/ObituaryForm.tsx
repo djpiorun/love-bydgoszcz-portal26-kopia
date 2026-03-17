@@ -8,6 +8,17 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { ArrowRight, ArrowLeft, BookOpen, Feather, Flower2 } from "lucide-react";
 
+function splitFullName(fullName: string) {
+  const normalized = fullName.trim().replace(/\s+/g, " ");
+  if (!normalized) return { firstName: "", lastName: "" };
+  const parts = normalized.split(" ");
+  if (parts.length === 1) return { firstName: parts[0], lastName: "" };
+  return {
+    firstName: parts.slice(0, -1).join(" "),
+    lastName: parts[parts.length - 1],
+  };
+}
+
 export default function ObituaryForm({ onSuccess }: { onSuccess: () => void }) {
   const submitObituary = useMutation(api.obituaries.submitObituary);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -15,9 +26,8 @@ export default function ObituaryForm({ onSuccess }: { onSuccess: () => void }) {
 
   const [formData, setFormData] = useState({
     type: "nekrolog" as "nekrolog" | "wspomnienie" | "pozegnanie",
-    firstName: "",
-    lastName: "",
-    birthDate: "",
+    fullName: "",
+    age: "",
     deathDate: "",
     city: "",
     profession: "",
@@ -38,7 +48,12 @@ export default function ObituaryForm({ onSuccess }: { onSuccess: () => void }) {
     e.preventDefault();
     setIsSubmitting(true);
     try {
-      await submitObituary(formData);
+      const { firstName, lastName } = splitFullName(formData.fullName);
+      await submitObituary({
+        ...formData,
+        firstName,
+        lastName,
+      });
       toast.success("Wpis został dodany i oczekuje na moderację.");
       onSuccess();
     } catch (error) {
@@ -106,8 +121,8 @@ export default function ObituaryForm({ onSuccess }: { onSuccess: () => void }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-8 font-sans py-4 px-2">
-      <div className="flex items-center justify-between border-b border-border pb-4 mb-6">
+    <form onSubmit={handleSubmit} className="space-y-7 font-sans py-4 px-2">
+      <div className="mb-6 flex items-center justify-between border-b border-border/70 pb-4">
         <Button type="button" onClick={() => setStep(1)} variant="ghost" className="font-serif tracking-widest uppercase text-xs">
           <ArrowLeft className="w-4 h-4 mr-2" /> Wróć
         </Button>
@@ -117,23 +132,19 @@ export default function ObituaryForm({ onSuccess }: { onSuccess: () => void }) {
         </div>
       </div>
 
-      <div className="space-y-6 bg-accent/50 p-6 border border-border rounded-lg">
-        <h3 className="text-lg font-serif font-bold uppercase tracking-widest flex items-center gap-3 border-b border-border pb-3">
+      <div className="space-y-5 rounded-[28px] border border-slate-200 bg-[linear-gradient(180deg,#ffffff_0%,#fafaf9_100%)] p-6 shadow-sm">
+        <h3 className="flex items-center gap-3 border-b border-border/70 pb-3 text-lg font-serif font-bold uppercase tracking-widest">
           <span className="w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs">1</span>
           Dane osoby zmarłej
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2">
-          <div className="space-y-2">
-            <Label className="font-bold text-xs uppercase tracking-wider">Imię *</Label>
-            <Input required value={formData.firstName} onChange={(e) => setFormData({ ...formData, firstName: e.target.value })} placeholder="Wpisz imię..." />
+          <div className="space-y-2 sm:col-span-2">
+            <Label className="font-bold text-xs uppercase tracking-wider">Imię i nazwisko</Label>
+            <Input value={formData.fullName} onChange={(e) => setFormData({ ...formData, fullName: e.target.value })} placeholder="Np. Jan Kowalski" />
           </div>
           <div className="space-y-2">
-            <Label className="font-bold text-xs uppercase tracking-wider">Nazwisko *</Label>
-            <Input required value={formData.lastName} onChange={(e) => setFormData({ ...formData, lastName: e.target.value })} placeholder="Wpisz nazwisko..." />
-          </div>
-          <div className="space-y-2">
-            <Label className="font-bold text-xs uppercase tracking-wider">Data urodzenia</Label>
-            <Input type="date" value={formData.birthDate} onChange={(e) => setFormData({ ...formData, birthDate: e.target.value })} />
+            <Label className="font-bold text-xs uppercase tracking-wider">Wiek</Label>
+            <Input value={formData.age} onChange={(e) => setFormData({ ...formData, age: e.target.value })} placeholder="Np. 78 lat" />
           </div>
           <div className="space-y-2">
             <Label className="font-bold text-xs uppercase tracking-wider">Data śmierci</Label>
@@ -150,8 +161,8 @@ export default function ObituaryForm({ onSuccess }: { onSuccess: () => void }) {
         </div>
       </div>
 
-      <div className="space-y-6 bg-accent/50 p-6 border border-border rounded-lg">
-        <h3 className="text-lg font-serif font-bold uppercase tracking-widest flex items-center gap-3 border-b border-border pb-3">
+      <div className="space-y-5 rounded-[28px] border border-slate-200 bg-[linear-gradient(180deg,#ffffff_0%,#fafaf9_100%)] p-6 shadow-sm">
+        <h3 className="flex items-center gap-3 border-b border-border/70 pb-3 text-lg font-serif font-bold uppercase tracking-widest">
           <span className="w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs">2</span>
           Treść wpisu
         </h3>
@@ -167,15 +178,15 @@ export default function ObituaryForm({ onSuccess }: { onSuccess: () => void }) {
           <Textarea value={formData.shortDescription} onChange={(e) => setFormData({ ...formData, shortDescription: e.target.value })} rows={2} className="resize-none" placeholder="Krótkie zdanie wprowadzające..." />
         </div>
         <div className="space-y-2">
-          <Label className="font-bold text-xs uppercase tracking-wider">Główna treść *</Label>
-          <Textarea required value={formData.content} onChange={(e) => setFormData({ ...formData, content: e.target.value })} rows={6} className="resize-none font-serif text-base leading-relaxed" placeholder="Wpisz pełną treść..." />
+          <Label className="font-bold text-xs uppercase tracking-wider">Główna treść</Label>
+          <Textarea value={formData.content} onChange={(e) => setFormData({ ...formData, content: e.target.value })} rows={6} className="resize-none font-serif text-base leading-relaxed" placeholder="Opisz historie zmarłego lub napisz informacje od najbliższych." />
         </div>
         </div>
       </div>
 
       {formData.type === "nekrolog" && (
-        <div className="space-y-6 bg-accent/50 p-6 border border-border rounded-lg">
-          <h3 className="text-lg font-serif font-bold uppercase tracking-widest flex items-center gap-3 border-b border-border pb-3">
+        <div className="space-y-5 rounded-[28px] border border-slate-200 bg-[linear-gradient(180deg,#ffffff_0%,#fafaf9_100%)] p-6 shadow-sm">
+          <h3 className="flex items-center gap-3 border-b border-border/70 pb-3 text-lg font-serif font-bold uppercase tracking-widest">
             <span className="w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs">3</span>
             Informacje o pogrzebie
           </h3>
@@ -200,19 +211,19 @@ export default function ObituaryForm({ onSuccess }: { onSuccess: () => void }) {
         </div>
       )}
 
-      <div className="space-y-6 bg-accent/50 p-6 border border-border rounded-lg">
-        <h3 className="text-lg font-serif font-bold uppercase tracking-widest flex items-center gap-3 border-b border-border pb-3">
+      <div className="space-y-5 rounded-[28px] border border-slate-200 bg-[linear-gradient(180deg,#ffffff_0%,#fafaf9_100%)] p-6 shadow-sm">
+        <h3 className="flex items-center gap-3 border-b border-border/70 pb-3 text-lg font-serif font-bold uppercase tracking-widest">
           <span className="w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs">{formData.type === "nekrolog" ? "4" : "3"}</span>
           Dane osoby zgłaszającej
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2">
           <div className="space-y-2">
-            <Label className="font-bold text-xs uppercase tracking-wider">Imię i nazwisko *</Label>
-            <Input required value={formData.submitterName} onChange={(e) => setFormData({ ...formData, submitterName: e.target.value })} placeholder="Twoje dane..." />
+            <Label className="font-bold text-xs uppercase tracking-wider">Imię i nazwisko</Label>
+            <Input value={formData.submitterName} onChange={(e) => setFormData({ ...formData, submitterName: e.target.value })} placeholder="Twoje dane..." />
           </div>
           <div className="space-y-2">
-            <Label className="font-bold text-xs uppercase tracking-wider">E-mail *</Label>
-            <Input type="email" required value={formData.submitterEmail} onChange={(e) => setFormData({ ...formData, submitterEmail: e.target.value })} placeholder="adres@email.com" />
+            <Label className="font-bold text-xs uppercase tracking-wider">E-mail</Label>
+            <Input type="email" value={formData.submitterEmail} onChange={(e) => setFormData({ ...formData, submitterEmail: e.target.value })} placeholder="adres@email.com" />
           </div>
           <div className="space-y-2">
             <Label className="font-bold text-xs uppercase tracking-wider">Telefon</Label>

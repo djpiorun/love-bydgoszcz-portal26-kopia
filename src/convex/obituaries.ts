@@ -55,6 +55,7 @@ export const submitObituary = mutation({
     type: v.union(v.literal("nekrolog"), v.literal("wspomnienie"), v.literal("pozegnanie")),
     firstName: v.string(),
     lastName: v.string(),
+    age: v.optional(v.string()),
     image: v.optional(v.string()),
     birthDate: v.optional(v.string()),
     deathDate: v.optional(v.string()),
@@ -62,21 +63,23 @@ export const submitObituary = mutation({
     profession: v.optional(v.string()),
     shortDescription: v.optional(v.string()),
     title: v.optional(v.string()),
-    content: v.string(),
+    content: v.optional(v.string()),
     funeralDate: v.optional(v.string()),
     funeralTime: v.optional(v.string()),
     funeralPlace: v.optional(v.string()),
     cemeteryPlace: v.optional(v.string()),
-    submitterName: v.string(),
-    submitterEmail: v.string(),
+    submitterName: v.optional(v.string()),
+    submitterEmail: v.optional(v.string()),
     submitterPhone: v.optional(v.string()),
     submitterRelation: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    const slug = `${args.firstName.toLowerCase()}-${args.lastName.toLowerCase()}-${Date.now()}`.replace(/[^a-z0-9-]/g, '-');
+    const slugBase = [args.firstName, args.lastName].join(" ").trim() || args.title?.trim() || args.type;
+    const slug = `${slugBase.toLowerCase()}-${Date.now()}`.replace(/[^a-z0-9-]/g, '-');
     
     return await ctx.db.insert("obituaries", {
       ...args,
+      content: args.content?.trim() || "",
       status: "pending",
       createdAt: Date.now(),
       slug,
@@ -110,6 +113,7 @@ export const updateObituary = mutation({
     type: v.union(v.literal("nekrolog"), v.literal("wspomnienie"), v.literal("pozegnanie")),
     firstName: v.string(),
     lastName: v.string(),
+    age: v.optional(v.string()),
     image: v.optional(v.string()),
     birthDate: v.optional(v.string()),
     deathDate: v.optional(v.string()),
@@ -117,19 +121,22 @@ export const updateObituary = mutation({
     profession: v.optional(v.string()),
     shortDescription: v.optional(v.string()),
     title: v.optional(v.string()),
-    content: v.string(),
+    content: v.optional(v.string()),
     funeralDate: v.optional(v.string()),
     funeralTime: v.optional(v.string()),
     funeralPlace: v.optional(v.string()),
     cemeteryPlace: v.optional(v.string()),
-    submitterName: v.string(),
-    submitterEmail: v.string(),
+    submitterName: v.optional(v.string()),
+    submitterEmail: v.optional(v.string()),
     submitterPhone: v.optional(v.string()),
     submitterRelation: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const { id, ...rest } = args;
-    return await ctx.db.patch(id, rest);
+    return await ctx.db.patch(id, {
+      ...rest,
+      content: rest.content?.trim() || "",
+    });
   },
 });
 

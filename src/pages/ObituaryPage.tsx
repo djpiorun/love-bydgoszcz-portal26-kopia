@@ -100,9 +100,9 @@ export default function ObituaryPage() {
             Śp.<br />{obituary.firstName} {obituary.lastName}
           </h1>
 
-          {(obituary.birthDate || obituary.deathDate) && (
+          {(obituary.age || obituary.birthDate || obituary.deathDate) && (
             <p className="text-xl font-serif mb-10 text-gray-800">
-              przeżywszy {obituary.birthDate && obituary.deathDate ? Math.floor((Number(new Date(obituary.deathDate)) - Number(new Date(obituary.birthDate))) / (1000 * 60 * 60 * 24 * 365.25)) : '...'} lat
+              przeżywszy {obituary.age || (obituary.birthDate && obituary.deathDate ? Math.floor((Number(new Date(obituary.deathDate)) - Number(new Date(obituary.birthDate))) / (1000 * 60 * 60 * 24 * 365.25)) : '...')} lat
             </p>
           )}
 
@@ -190,7 +190,7 @@ export default function ObituaryPage() {
               <p className="text-slate-500 text-xs font-sans">Dodano: {addedDate}</p>
               <div className="text-right">
                 <p className="text-amber-500/60 text-xs uppercase tracking-widest mb-2">Wspomina</p>
-                <p className="text-xl font-bold text-amber-400">{obituary.submitterName}</p>
+                <p className="text-xl font-bold text-amber-400">{obituary.submitterName || obituary.submitterRelation || "Bliscy"}</p>
               </div>
             </div>
           </div>
@@ -266,7 +266,7 @@ export default function ObituaryPage() {
           <p className="text-slate-500 text-xs font-sans">Dodano: {addedDate}</p>
           <div className="text-right">
             <p className="mb-2 text-slate-400 italic font-light text-sm">Z wyrazami głębokiego współczucia</p>
-            <p className="text-2xl font-bold text-amber-400">{obituary.submitterName}</p>
+            <p className="text-2xl font-bold text-amber-400">{obituary.submitterName || obituary.submitterRelation || "Bliscy"}</p>
           </div>
         </div>
 
@@ -295,7 +295,7 @@ export default function ObituaryPage() {
 
       <SEO
         title={`${obituary.firstName} ${obituary.lastName} - ${obituary.type === 'nekrolog' ? 'Nekrolog' : obituary.type === 'wspomnienie' ? 'Wspomnienie' : 'Pożegnanie'} | Love Bydgoszcz`}
-        description={obituary.shortDescription || obituary.content.substring(0, 150) + '...'}
+        description={obituary.shortDescription || ((obituary.content || "").substring(0, 150) + '...')}
         image={obituary.image}
       />
       <Navbar />
