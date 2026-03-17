@@ -168,6 +168,13 @@ function getTitleClasses(title: string) {
   return `${base} text-5xl sm:text-6xl lg:text-[5.35rem] leading-[0.94]`;
 }
 
+function getBydgoszczanieTitleClasses(title: string) {
+  const base = "font-black tracking-tight text-white";
+  if (title.length > 125) return `${base} text-3xl sm:text-4xl lg:text-[3.6rem] leading-[1.02]`;
+  if (title.length > 80) return `${base} text-4xl sm:text-[2.9rem] lg:text-[4.2rem] leading-[1]`;
+  return `${base} text-4xl sm:text-5xl lg:text-[4.8rem] leading-[0.96]`;
+}
+
 function getBydgoszczanieProfile(article: any) {
   const profile = article?.bydgoszczanie ?? {};
   return {
@@ -250,11 +257,16 @@ function BydgoszczanieAfterContent({ article }: { article: any }) {
       {hasExtraSection && (
         <section className="rounded-[2rem] border border-slate-200 bg-[linear-gradient(180deg,rgba(255,255,255,1),rgba(255,249,251,0.96))] p-5 shadow-sm sm:p-6">
           {profile.storyTitle && (
-            <div className="mb-4 flex items-center gap-3">
-              <div className="h-px flex-1 bg-gradient-to-r from-rose-200 via-rose-100 to-transparent" />
-              <h3 className="text-2xl font-black tracking-tight text-slate-950 sm:text-[2rem]">
-                {profile.storyTitle}
-              </h3>
+            <div className="mb-4">
+              <span className="inline-flex rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[11px] font-black uppercase tracking-[0.2em] text-amber-700">
+                Ciekawostki
+              </span>
+              <div className="mt-3 flex items-center gap-3">
+                <div className="h-px flex-1 bg-gradient-to-r from-amber-300 via-rose-100 to-transparent" />
+                <h3 className="text-2xl font-black tracking-tight text-slate-950 sm:text-[2rem]">
+                  {profile.storyTitle}
+                </h3>
+              </div>
             </div>
             
           )}
@@ -269,9 +281,14 @@ function BydgoszczanieAfterContent({ article }: { article: any }) {
 
       {hasGallery && (
         <section className="rounded-[2rem] border border-rose-100 bg-[linear-gradient(180deg,rgba(255,247,250,0.92),rgba(255,255,255,1))] p-5 shadow-sm sm:p-6">
-          <div className="mb-4 flex items-center justify-between gap-3">
-            <h3 className="text-2xl font-black tracking-tight text-slate-950">Zdjęcia i kadry bohatera</h3>
-            <div className="h-px flex-1 bg-gradient-to-r from-rose-200 via-rose-100 to-transparent" />
+          <div className="mb-4">
+            <span className="inline-flex rounded-full border border-rose-200 bg-white px-3 py-1 text-[11px] font-black uppercase tracking-[0.2em] text-rose-600 shadow-sm">
+              Foto Story
+            </span>
+            <div className="mt-3 flex items-center justify-between gap-3">
+              <h3 className="text-2xl font-black tracking-tight text-slate-950">Zdjęcia i kadry bohatera</h3>
+              <div className="h-px flex-1 bg-gradient-to-r from-rose-200 via-rose-100 to-transparent" />
+            </div>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {profile.gallery.map((imageUrl: string, index: number) => (
@@ -305,15 +322,15 @@ function BydgoszczanieCoverHeader({ article }: { article: any }) {
       <InteractiveArticleImage
         imageUrl={article.imageUrl}
         title={article.title}
-        className="relative min-h-[360px] overflow-hidden sm:min-h-[440px] lg:min-h-[520px]"
+        className="relative h-[300px] overflow-hidden sm:h-[380px] lg:h-[460px]"
       />
-      <div className="pointer-events-none relative -mt-[220px] bg-gradient-to-t from-slate-950 via-slate-950/72 to-transparent px-5 pb-6 pt-20 sm:-mt-[250px] sm:px-7 sm:pb-7 sm:pt-28">
+      <div className="pointer-events-none relative -mt-[200px] bg-gradient-to-t from-slate-950 via-slate-950/78 to-transparent px-5 pb-5 pt-16 sm:-mt-[220px] sm:px-7 sm:pb-6 sm:pt-24">
         {profile.displayName && (
           <span className="mb-4 inline-flex rounded-full border border-white/20 bg-white/14 px-3 py-1 text-[11px] font-black uppercase tracking-[0.2em] text-white backdrop-blur-md shadow-sm">
             {profile.displayName}
           </span>
         )}
-        <h1 className="max-w-4xl text-4xl font-black leading-[0.96] tracking-tight text-white sm:text-5xl lg:text-[4.4rem]">
+        <h1 className={`max-w-4xl ${getBydgoszczanieTitleClasses(article.title)}`}>
           {article.title}
         </h1>
       </div>
