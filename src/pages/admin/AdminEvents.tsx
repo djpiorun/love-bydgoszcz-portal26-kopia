@@ -17,6 +17,7 @@ export default function AdminEvents() {
   const getFileUrl = useMutation(api.events.getFileUrl);
   const createR2UploadUrl = useAction((api as any).media.createUploadUrl);
   const mediaConfig = useQuery((api as any).settings.getMediaConfig, {}) as any;
+  const saveMediaAsset = useMutation((api as any).mediaLibrary.saveAsset);
 
   const [editingId, setEditingId] = useState<Id<"events"> | "new" | null>(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -79,7 +80,7 @@ export default function AdminEvents() {
     setIsUploading(true);
     const toastId = toast.loading("Wgrywanie zdjęcia...");
     try {
-      const url = await uploadMediaAsset({
+      const upload = await uploadMediaAsset({
         file,
         kind: "event",
         mediaConfig,
@@ -87,8 +88,21 @@ export default function AdminEvents() {
         fallbackGenerateUploadUrl: generateUploadUrl,
         fallbackGetFileUrl: getFileUrl,
       });
+      await saveMediaAsset({
+        name: upload.file.name,
+        originalFileName: file.name,
+        url: upload.url,
+        storageProvider: upload.storageProvider,
+        mediaType: "image",
+        sourceKind: "event",
+        folder: "Wydarzenia / glowne",
+        mimeType: upload.file.type,
+        size: upload.file.size,
+        width: upload.width,
+        height: upload.height,
+      });
       toast.success("Zdjęcie wgrane pomyślnie", { id: toastId });
-      return url;
+      return upload.url;
     } catch (error) {
       toast.error("Wystąpił błąd podczas wgrywania zdjęcia", { id: toastId });
       return null;

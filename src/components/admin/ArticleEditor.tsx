@@ -31,6 +31,7 @@ import { Separator } from "@/components/ui/separator";
 import { motion, AnimatePresence } from "framer-motion";
 import AuthorFooterCard from "@/components/AuthorFooterCard";
 import { uploadMediaAsset } from "@/lib/media-upload";
+import MediaLibraryPicker from "@/components/admin/MediaLibraryPicker";
 
 // Tiptap
 import { useEditor, EditorContent } from "@tiptap/react";
@@ -3399,6 +3400,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const generateUploadUrl = useMutation(api.articles.generateUploadUrl);
   const getFileUrl = useMutation(api.articles.getFileUrl);
   const createR2UploadUrl = useAction((api as any).media.createUploadUrl);
+  const saveMediaAsset = useMutation((api as any).mediaLibrary.saveAsset);
 
   const updates = useQuery(api.articles.getUpdates, article?._id ? { articleId: article._id } : "skip");
   const currentUser = useQuery(api.users.currentUser);
@@ -3473,6 +3475,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const [showPublisher, setShowPublisher] = useState(!!(article?.publisher && article.publisher.trim()));
   const [saving, setSaving] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [isMediaPickerOpen, setIsMediaPickerOpen] = useState(false);
   const [rightTab, setRightTab] = useState("basic");
   const [bottomTab, setBottomTab] = useState("settings");
   const [rightCollapsed, setRightCollapsed] = useState(false);
@@ -3793,7 +3796,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     if (!file) return;
     setIsUploading(true);
     try {
-      const url = await uploadMediaAsset({
+      const upload = await uploadMediaAsset({
         file,
         kind: "article",
         mediaConfig,
@@ -3801,7 +3804,20 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
         fallbackGenerateUploadUrl: generateUploadUrl,
         fallbackGetFileUrl: getFileUrl,
       });
-      if (url) set("imageUrl", url);
+      await saveMediaAsset({
+        name: upload.file.name,
+        originalFileName: file.name,
+        url: upload.url,
+        storageProvider: upload.storageProvider,
+        mediaType: "image",
+        sourceKind: "article",
+        folder: form.category ? `Artykuly / ${form.category}` : "Artykuly / glowny",
+        mimeType: upload.file.type,
+        size: upload.file.size,
+        width: upload.width,
+        height: upload.height,
+      });
+      if (upload.url) set("imageUrl", upload.url);
       toast.success("Zdjęcie przesłane");
     } catch (error: any) {
       toast.error(error?.message || "Błąd przesyłania zdjęcia");
@@ -4231,8 +4247,25 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                     <input type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
                   </label>
                 )}
-                <Input placeholder="lub wklej URL zdjęcia..." value={form.imageUrl ?? ""} onChange={e => set("imageUrl", e.target.value)} className="mt-2 text-sm" />
+                <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+                  <Input placeholder="lub wklej URL zdjęcia..." value={form.imageUrl ?? ""} onChange={e => set("imageUrl", e.target.value)} className="text-sm" />
+                  <Button type="button" variant="outline" onClick={() => setIsMediaPickerOpen(true)} className="shrink-0">
+                    Biblioteka mediow
+                  </Button>
+                </div>
               </div>
+
+              <MediaLibraryPicker
+                open={isMediaPickerOpen}
+                onClose={() => setIsMediaPickerOpen(false)}
+                onSelect={(asset) => {
+                  set("imageUrl", asset.url);
+                  setIsMediaPickerOpen(false);
+                }}
+                sourceKind="article"
+                accept="image"
+                title="Wybierz zdjecie glowne artykulu"
+              />
 
               {/* Editor Mode Toggle + Blocks Dropdown */}
               <div className="flex items-center gap-2 mb-0">

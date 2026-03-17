@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ArrowLeft, Save, Upload } from "lucide-react";
 import { toast } from "sonner";
+import MediaLibraryPicker from "@/components/admin/MediaLibraryPicker";
 
 export default function EventForm({ 
   initialData, 
@@ -10,6 +11,7 @@ export default function EventForm({
   onFileUpload 
 }: any) {
   const [formData, setFormData] = useState(initialData);
+  const [isMediaPickerOpen, setIsMediaPickerOpen] = useState(false);
 
   const validateForm = () => {
     if (!formData.title.trim()) return "Tytuł jest wymagany";
@@ -157,12 +159,30 @@ export default function EventForm({
             >
               <Upload className="w-4 h-4" /> Wgraj
             </label>
+            <button
+              type="button"
+              onClick={() => setIsMediaPickerOpen(true)}
+              className="bg-white hover:bg-slate-100 text-slate-700 px-4 py-2 rounded-xl font-semibold border border-slate-200 transition-colors"
+            >
+              Biblioteka
+            </button>
           </div>
           {formData.imageUrl && (
             <div className="mt-4 relative rounded-xl overflow-hidden h-48 bg-slate-100 border border-slate-200">
               <img src={formData.imageUrl} alt="Podgląd" className="w-full h-full object-cover" />
             </div>
           )}
+          <MediaLibraryPicker
+            open={isMediaPickerOpen}
+            onClose={() => setIsMediaPickerOpen(false)}
+            onSelect={(asset) => {
+              setFormData({ ...formData, imageUrl: asset.url });
+              setIsMediaPickerOpen(false);
+            }}
+            sourceKind="event"
+            accept="image"
+            title="Wybierz grafike wydarzenia"
+          />
         </div>
 
         <div className="md:col-span-2 flex items-center gap-3 p-4 bg-slate-50 rounded-xl border border-slate-200">

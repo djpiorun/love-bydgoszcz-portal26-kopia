@@ -31,6 +31,7 @@ import AdminSettings from "./pages/admin/AdminSettings.tsx";
 import AdminAds from "./pages/admin/AdminAds.tsx";
 import AdminObituaries from "./pages/admin/AdminObituaries.tsx";
 import AdminChat from "./pages/admin/AdminChat.tsx";
+import AdminMedia from "./pages/admin/AdminMedia.tsx";
 import WeatherPage from "./pages/WeatherPage";
 import TimetablePage from "./pages/TimetablePage";
 import RoutePage from "./pages/RoutePage";
@@ -103,6 +104,7 @@ createRoot(document.getElementById("root")!).render(
                 <Route path="artykuly" element={<AdminArticles />} />
                 <Route path="stories" element={<AdminStories />} />
                 <Route path="wydarzenia" element={<AdminEvents />} />
+                <Route path="media" element={<AdminMedia />} />
                 <Route path="komentarze" element={<AdminComments />} />
                 <Route path="uzytkownicy" element={<AdminUsers />} />
                 <Route path="reklama" element={<AdminAds />} />

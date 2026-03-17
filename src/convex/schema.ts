@@ -1001,6 +1001,29 @@ const schema = defineSchema(
       tags: v.optional(v.array(v.string())),
     }),
 
+    media_assets: defineTable({
+      name: v.string(),
+      originalFileName: v.optional(v.string()),
+      url: v.string(),
+      storageProvider: v.union(v.literal("r2"), v.literal("convex")),
+      mediaType: v.union(v.literal("image"), v.literal("video"), v.literal("document")),
+      sourceKind: v.union(v.literal("article"), v.literal("story"), v.literal("event")),
+      sourceEntityId: v.optional(v.string()),
+      folder: v.optional(v.string()),
+      tags: v.optional(v.array(v.string())),
+      mimeType: v.optional(v.string()),
+      size: v.optional(v.number()),
+      width: v.optional(v.number()),
+      height: v.optional(v.number()),
+      createdAt: v.number(),
+      updatedAt: v.number(),
+      lastUsedAt: v.optional(v.number()),
+    })
+      .index("by_createdAt", ["createdAt"])
+      .index("by_folder", ["folder"])
+      .index("by_sourceKind", ["sourceKind"])
+      .index("by_url", ["url"]),
+
     ad_settings: defineTable({
       isModuleEnabled: v.boolean(),
       autoRotation: v.boolean(),

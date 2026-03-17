@@ -19,6 +19,14 @@ type UploadParams = {
   fallbackGetFileUrl: (args: any) => Promise<string | null>;
 };
 
+type UploadResult = {
+  url: string;
+  file: File;
+  storageProvider: "r2" | "convex";
+  width?: number;
+  height?: number;
+};
+
 const DEFAULT_WIDTHS: Record<MediaKind, number> = {
   article: 1600,
   story: 1080,
@@ -81,6 +89,15 @@ async function optimizeImage(file: File, kind: MediaKind, mediaConfig?: MediaCon
   });
 }
 
+async function getImageDimensions(file: File) {
+  if (!file.type.startsWith("image/")) return {};
+  const image = await loadImage(file);
+  return {
+    width: image.width,
+    height: image.height,
+  };
+}
+
 export async function uploadMediaAsset({
   file,
   kind,
@@ -88,8 +105,9 @@ export async function uploadMediaAsset({
   createR2Upload,
   fallbackGenerateUploadUrl,
   fallbackGetFileUrl,
-}: UploadParams) {
+}: UploadParams): Promise<UploadResult> {
   const processedFile = await optimizeImage(file, kind, mediaConfig);
+  const dimensions = await getImageDimensions(processedFile);
 
   if (mediaConfig?.r2Enabled) {
     try {
@@ -109,7 +127,12 @@ export async function uploadMediaAsset({
         throw new Error(`R2 upload failed (${response.status})`);
       }
 
-      return upload.fileUrl;
+      return {
+        url: upload.fileUrl,
+        file: processedFile,
+        storageProvider: "r2",
+        ...dimensions,
+      };
     } catch (error) {
       console.error("R2 upload failed, falling back to default storage", error);
     }
@@ -129,5 +152,10 @@ export async function uploadMediaAsset({
   if (!fileUrl) {
     throw new Error("Upload completed, but file URL could not be resolved");
   }
-  return fileUrl;
+  return {
+    url: fileUrl,
+    file: processedFile,
+    storageProvider: "convex",
+    ...dimensions,
+  };
 }

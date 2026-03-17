@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Id } from "@/convex/_generated/dataModel";
 import StoryViewer from "@/components/StoryViewer";
 import { uploadMediaAsset } from "@/lib/media-upload";
+import MediaLibraryPicker from "@/components/admin/MediaLibraryPicker";
 
 type StoryItem = {
   type: "image" | "video";
@@ -24,10 +25,12 @@ export default function AdminStories() {
   const getFileUrl = useMutation(api.stories.getFileUrl);
   const createR2UploadUrl = useAction((api as any).media.createUploadUrl);
   const mediaConfig = useQuery((api as any).settings.getMediaConfig, {}) as any;
+  const saveMediaAsset = useMutation((api as any).mediaLibrary.saveAsset);
 
   const [editingId, setEditingId] = useState<Id<"stories"> | "new" | null>(null);
   const [previewStory, setPreviewStory] = useState<boolean>(false);
   const [isUploading, setIsUploading] = useState<boolean>(false);
+  const [pickerTarget, setPickerTarget] = useState<"cover" | number | null>(null);
   const [formData, setFormData] = useState<{
     title: string;
     coverImage: string;
@@ -79,7 +82,7 @@ export default function AdminStories() {
     setIsUploading(true);
     const toastId = toast.loading("Wgrywanie pliku...");
     try {
-      const url = await uploadMediaAsset({
+      const upload = await uploadMediaAsset({
         file,
         kind: "story",
         mediaConfig,
@@ -87,8 +90,21 @@ export default function AdminStories() {
         fallbackGenerateUploadUrl: generateUploadUrl,
         fallbackGetFileUrl: getFileUrl,
       });
+      await saveMediaAsset({
+        name: upload.file.name,
+        originalFileName: file.name,
+        url: upload.url,
+        storageProvider: upload.storageProvider,
+        mediaType: file.type.startsWith("video/") ? "video" : "image",
+        sourceKind: "story",
+        folder: "Stories / materialy",
+        mimeType: upload.file.type,
+        size: upload.file.size,
+        width: upload.width,
+        height: upload.height,
+      });
       toast.success("Plik wgrany pomyślnie", { id: toastId });
-      return url;
+      return upload.url;
     } catch (error) {
       toast.error("Wystąpił błąd podczas wgrywania pliku", { id: toastId });
       return null;
@@ -226,6 +242,13 @@ export default function AdminStories() {
                 >
                   <Upload className="w-4 h-4" /> Wgraj
                 </label>
+                <button
+                  type="button"
+                  onClick={() => setPickerTarget("cover")}
+                  className="bg-white hover:bg-slate-100 text-slate-900 px-4 py-2 rounded-xl font-semibold border border-slate-200 transition-colors"
+                >
+                  Biblioteka
+                </button>
               </div>
             </div>
             <div className="md:col-span-2 flex items-center gap-3">
@@ -310,6 +333,13 @@ export default function AdminStories() {
                         >
                           <Upload className="w-4 h-4" /> Wgraj
                         </label>
+                        <button
+                          type="button"
+                          onClick={() => setPickerTarget(index)}
+                          className="bg-white hover:bg-slate-100 text-slate-900 px-3 py-2 rounded-lg text-sm font-semibold border border-slate-200 transition-colors"
+                        >
+                          Biblioteka
+                        </button>
                       </div>
                     </div>
                     <div className="sm:col-span-2">
@@ -428,6 +458,25 @@ export default function AdminStories() {
           )}
         </div>
       )}
+
+      <MediaLibraryPicker
+        open={pickerTarget !== null}
+        onClose={() => setPickerTarget(null)}
+        onSelect={(asset) => {
+          if (pickerTarget === "cover") {
+            setFormData((prev) => ({ ...prev, coverImage: asset.url }));
+          } else if (typeof pickerTarget === "number") {
+            updateItem(pickerTarget, "url", asset.url);
+            if (asset.mediaType === "video") {
+              updateItem(pickerTarget, "type", "video");
+            }
+          }
+          setPickerTarget(null);
+        }}
+        sourceKind="story"
+        accept="all"
+        title="Wybierz material do stories"
+      />
 
       {previewStory && (
         <StoryViewer
