@@ -45,13 +45,41 @@ function isPublicArticle(article: { status?: string; publishedAt: number; articl
   return true;
 }
 
+async function hydrateInterviewBlocks(ctx: any, article: any) {
+  if (!article || article.articleType !== "interview") return article;
+
+  const blocks = await ctx.db
+    .query("article_interview_blocks")
+    .withIndex("by_article_order", (q: any) => q.eq("articleId", article._id))
+    .order("asc")
+    .collect();
+
+  return {
+    ...article,
+    interview: article.interview
+      ? {
+          ...article.interview,
+          blocks: blocks.map((block: any) => ({
+            id: `${article._id}-${block.order}`,
+            type: block.type,
+            content: block.content,
+            title: block.title,
+            speakerId: block.speakerId,
+            hidden: block.hidden,
+          })),
+        }
+      : article.interview,
+  };
+}
+
 export const get = query({
   args: { id: v.string() },
   handler: async (ctx, args) => {
     const normalizedId = ctx.db.normalizeId("articles", args.id);
     if (!normalizedId) return null;
     const article = await ctx.db.get(normalizedId);
-    return article && isPublicArticle(article) ? article : null;
+    if (!article || !isPublicArticle(article)) return null;
+    return await hydrateInterviewBlocks(ctx, article);
   },
 });
 
@@ -189,7 +217,8 @@ export const getByAuthor = query({
 export const getAll = query({
   args: {},
   handler: async (ctx) => {
-    return await ctx.db.query("articles").order("desc").collect();
+    const articles = await ctx.db.query("articles").order("desc").collect();
+    return await Promise.all(articles.map((article) => hydrateInterviewBlocks(ctx, article)));
   },
 });
 
@@ -200,7 +229,8 @@ export const getBySlug = query({
       .query("articles")
       .withIndex("by_slug", (q) => q.eq("slug", args.slug))
       .first();
-    return article && isPublicArticle(article) ? article : null;
+    if (!article || !isPublicArticle(article)) return null;
+    return await hydrateInterviewBlocks(ctx, article);
   },
 });
 
@@ -462,7 +492,74 @@ export const remove = mutation({
     if (!userId) throw new Error("Unauthorized");
     const user = await ctx.db.get(userId);
     if (!user || (user.role !== "admin" && user.role !== "member")) throw new Error("Unauthorized");
+    const blocks = await ctx.db
+      .query("article_interview_blocks")
+      .withIndex("by_article", (q) => q.eq("articleId", args.id))
+      .collect();
+    for (const block of blocks) {
+      await ctx.db.delete(block._id);
+    }
     await ctx.db.delete(args.id);
+  },
+});
+
+export const clearInterviewBlocks = mutation({
+  args: { articleId: v.id("articles") },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Unauthorized");
+    const user = await ctx.db.get(userId);
+    if (!user || (user.role !== "admin" && user.role !== "member")) throw new Error("Unauthorized");
+
+    const blocks = await ctx.db
+      .query("article_interview_blocks")
+      .withIndex("by_article", (q) => q.eq("articleId", args.articleId))
+      .collect();
+
+    for (const block of blocks) {
+      await ctx.db.delete(block._id);
+    }
+  },
+});
+
+export const addInterviewBlocksBatch = mutation({
+  args: {
+    articleId: v.id("articles"),
+    startOrder: v.number(),
+    blocks: v.array(v.object({
+      type: v.union(
+        v.literal("question"),
+        v.literal("answer"),
+        v.literal("commentary"),
+        v.literal("heading"),
+        v.literal("quote"),
+        v.literal("teaser"),
+        v.literal("info_box"),
+      ),
+      content: v.string(),
+      title: v.optional(v.string()),
+      speakerId: v.optional(v.string()),
+      hidden: v.optional(v.boolean()),
+    })),
+  },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Unauthorized");
+    const user = await ctx.db.get(userId);
+    if (!user || (user.role !== "admin" && user.role !== "member")) throw new Error("Unauthorized");
+
+    for (let index = 0; index < args.blocks.length; index += 1) {
+      const block = args.blocks[index];
+      await ctx.db.insert("article_interview_blocks", {
+        articleId: args.articleId,
+        order: args.startOrder + index,
+        type: block.type,
+        content: block.content,
+        title: block.title,
+        speakerId: block.speakerId,
+        hidden: block.hidden,
+      });
+    }
   },
 });
 

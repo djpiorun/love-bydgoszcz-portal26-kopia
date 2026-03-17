@@ -729,6 +729,26 @@ const schema = defineSchema(
       publishedAt: v.number(),
     }).index("by_article", ["articleId"]),
 
+    article_interview_blocks: defineTable({
+      articleId: v.id("articles"),
+      order: v.number(),
+      type: v.union(
+        v.literal("question"),
+        v.literal("answer"),
+        v.literal("commentary"),
+        v.literal("heading"),
+        v.literal("quote"),
+        v.literal("teaser"),
+        v.literal("info_box"),
+      ),
+      content: v.string(),
+      title: v.optional(v.string()),
+      speakerId: v.optional(v.string()),
+      hidden: v.optional(v.boolean()),
+    })
+      .index("by_article", ["articleId"])
+      .index("by_article_order", ["articleId", "order"]),
+
     article_poll_votes: defineTable({
       articleId: v.id("articles"),
       pollId: v.string(),

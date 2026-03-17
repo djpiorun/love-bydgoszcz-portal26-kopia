@@ -3448,6 +3448,8 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const addUpdate = useMutation(api.articles.addUpdate);
   const updateArticleUpdate = useMutation(api.articles.updateArticleUpdate);
   const removeUpdate = useMutation(api.articles.removeUpdate);
+  const clearInterviewBlocks = useMutation((api as any).articles.clearInterviewBlocks);
+  const addInterviewBlocksBatch = useMutation((api as any).articles.addInterviewBlocksBatch);
   const generateUploadUrl = useMutation(api.articles.generateUploadUrl);
   const getFileUrl = useMutation(api.articles.getFileUrl);
   const createR2UploadUrl = useAction((api as any).media.createUploadUrl);
@@ -4016,6 +4018,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
       const normalizedInterview = isInterviewArticle && normalizedInterviewDraft && (normalizedInterviewDraft.enabled || normalizedInterviewDraft.blocks.length > 0)
         ? {
             ...normalizedInterviewDraft,
+            blocks: [],
             enabled: true,
             status: finalStatus === "published" || finalStatus === "scheduled"
               ? "active"
@@ -4149,6 +4152,25 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
               publishedAt: updateItem.publishedAt,
             });
           }
+        }
+      }
+
+      if (targetArticleId && isInterviewArticle && normalizedInterviewDraft) {
+        await clearInterviewBlocks({ articleId: targetArticleId });
+        const blocks = normalizedInterviewDraft.blocks.map(({ type, content, title, speakerId, hidden }) => ({
+          type,
+          content,
+          title,
+          speakerId,
+          hidden,
+        }));
+        const batchSize = 20;
+        for (let index = 0; index < blocks.length; index += batchSize) {
+          await addInterviewBlocksBatch({
+            articleId: targetArticleId,
+            startOrder: index,
+            blocks: blocks.slice(index, index + batchSize),
+          });
         }
       }
 
