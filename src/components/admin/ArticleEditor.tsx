@@ -1408,6 +1408,37 @@ function createDefaultBydgoszczanie(): ArticleBydgoszczanieDraft {
   };
 }
 
+function normalizeInterviewDraft(interview?: ArticleInterviewDraft) {
+  if (!interview) return undefined;
+
+  return {
+    ...interview,
+    intro: interview.intro?.trim() || undefined,
+    participants: interview.participants
+      .map((participant) => ({
+        id: participant.id,
+        name: participant.name.trim(),
+        role: participant.role?.trim() || undefined,
+        imageUrl: participant.imageUrl?.trim() || undefined,
+        bio: participant.bio?.trim() || undefined,
+        color: participant.color?.trim() || undefined,
+        shortLabel: participant.shortLabel?.trim() || undefined,
+        isHost: participant.isHost || undefined,
+      }))
+      .filter((participant) => participant.name),
+    blocks: interview.blocks
+      .map((block) => ({
+        id: block.id,
+        type: block.type,
+        content: block.content.trim(),
+        title: block.title?.trim() || undefined,
+        speakerId: block.speakerId?.trim() || undefined,
+        hidden: block.hidden || undefined,
+      }))
+      .filter((block) => block.content),
+  };
+}
+
 interface ArticleEditorProps {
   article?: ArticleType;
   onSave?: (id: Id<"articles">) => void;
@@ -3915,6 +3946,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   };
 
   const handleSave = async (statusOverride?: string) => {
+    const normalizedInterviewDraft = isInterviewArticle ? normalizeInterviewDraft(form.interview) : undefined;
     if (!form.title.trim()) { toast.error("Tytuł jest wymagany"); return; }
     if (!form.excerpt.trim()) { toast.error("Lead jest wymagany"); return; }
     if (!isQuizArticle && !isInterviewArticle && !isAnalysisArticle && !isReportArticle && !isOpinionArticle && !isDialogArticle && !isAnnouncementArticle && !isSponsoredArticle && (!form.content.trim() || form.content === "<p></p>")) { toast.error("Treść jest wymagana"); return; }
@@ -3929,12 +3961,8 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
       }
     }
     if (isInterviewArticle) {
-      if (!form.interview?.participants.length) { toast.error("Wywiad musi mieć przynajmniej jednego rozmówcę"); return; }
-      if (!form.interview?.blocks.length) { toast.error("Wywiad musi mieć przynajmniej jeden blok rozmowy"); return; }
-      if (form.interview.blocks.some((block) => !block.content.trim())) {
-        toast.error("Każdy blok wywiadu musi mieć treść");
-        return;
-      }
+      if (!normalizedInterviewDraft?.participants.length) { toast.error("Wywiad musi mieć przynajmniej jednego rozmowce"); return; }
+      if (!normalizedInterviewDraft?.blocks.length) { toast.error("Wywiad musi miec przynajmniej jeden blok rozmowy"); return; }
     }
     if (isAnalysisArticle) {
       if (!form.analysis?.thesis?.trim() && !form.analysis?.mainQuestion?.trim()) {
@@ -3985,13 +4013,13 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
               : form.quiz.status,
           }
         : undefined;
-      const normalizedInterview = isInterviewArticle && form.interview && (form.interview.enabled || form.interview.blocks.length > 0)
+      const normalizedInterview = isInterviewArticle && normalizedInterviewDraft && (normalizedInterviewDraft.enabled || normalizedInterviewDraft.blocks.length > 0)
         ? {
-            ...form.interview,
+            ...normalizedInterviewDraft,
             enabled: true,
             status: finalStatus === "published" || finalStatus === "scheduled"
               ? "active"
-              : form.interview.status,
+              : normalizedInterviewDraft.status,
           }
         : undefined;
       const normalizedBydgoszczanie = isBydgoszczanieCategory && form.bydgoszczanie && (
@@ -4205,7 +4233,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     <div className="flex flex-col h-full min-h-screen bg-background">
       {/* Top Bar */}
       <div className="sticky top-0 z-20 bg-background/95 backdrop-blur border-b border-border px-4 py-3 flex items-center gap-3">
-        <button onClick={onCancel} className="p-2 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors">
+        <button type="button" onClick={onCancel} className="p-2 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors">
           <ArrowLeft className="w-5 h-5" />
         </button>
         <div className="flex-1 min-w-0">
@@ -4234,10 +4262,10 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
               ))}
             </SelectContent>
           </Select>
-          <Button variant="outline" size="sm" onClick={() => handleSave()} disabled={saving}>
+          <Button type="button" variant="outline" size="sm" onClick={() => handleSave()} disabled={saving}>
             <Save className="w-4 h-4 mr-1.5" />Zapisz
           </Button>
-          <Button size="sm" onClick={() => handleSave("published")} disabled={saving}>
+          <Button type="button" size="sm" onClick={() => handleSave("published")} disabled={saving}>
             <Send className="w-4 h-4 mr-1.5" />Opublikuj
           </Button>
         </div>
