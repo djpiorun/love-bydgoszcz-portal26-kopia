@@ -74,12 +74,10 @@ function SingleAuthorSlot({ authorName }: { authorName: string }) {
   const hasLinks = !!(author?.facebookUrl || author?.instagramUrl || author?.twitterUrl || author?.websiteUrl || author?.contactEmail || author?.contactPhone);
   const hasDescription = !!author?.description?.trim();
   const hasStatus = !!author?.status?.trim();
-  const hasSubtitle = !!author?.subtitle?.trim();
-  const hasProfileData = !!(hasSubtitle || hasDescription || hasStatus || hasLinks || author?.image || author?.coverImage);
 
   return (
     <div
-      className="relative flex flex-1 items-stretch rounded-2xl overflow-visible"
+      className="group relative flex flex-1 items-stretch rounded-2xl overflow-visible"
       style={{
         minHeight: "118px",
       }}
@@ -132,45 +130,32 @@ function SingleAuthorSlot({ authorName }: { authorName: string }) {
         </div>
       </Link>
 
-      <div className="relative z-10 flex min-w-0 flex-1 items-start gap-4 px-4 pb-4 pt-3 pr-5">
-        <div className="min-w-[168px] max-w-[220px] self-center pt-3">
-          <Link to={`/autor/${authorSlug}`} className="group block origin-left">
+      <div className="relative z-10 flex min-w-0 flex-1 items-center gap-4 px-4 pb-4 pt-3 pr-5">
+        <div className="min-w-[168px] max-w-[220px] self-center translate-y-2">
+          <Link to={`/autor/${authorSlug}`} className="block origin-left">
             <p className="text-lg font-black leading-tight text-white transition-all duration-300 group-hover:scale-[1.03] group-hover:text-white/90">
               {displayName}
             </p>
           </Link>
           {author?.subtitle && (
-            <p className="mt-0.5 text-[13px] font-semibold text-white">{author.subtitle}</p>
+            <p className="mt-0.5 text-[13px] font-semibold text-white transition-all duration-300 group-hover:scale-[1.03] group-hover:text-white/90">{author.subtitle}</p>
           )}
         </div>
-        <div className="min-w-0 flex-1 self-center">
+        <div className="min-w-0 flex-1 self-center translate-y-2">
           {hasDescription ? (
-            <div className="relative mx-auto flex min-h-[76px] max-w-sm items-center justify-center text-center">
-              <span className="pointer-events-none absolute -left-1 top-1/2 -translate-y-1/2 text-4xl font-black leading-none text-white/14">
-                "
-              </span>
-              <span className="pointer-events-none absolute -right-1 top-1/2 -translate-y-1/2 text-4xl font-black leading-none text-white/14">
-                "
-              </span>
-              <p className="relative z-10 line-clamp-2 px-7 text-[11px] leading-5 text-white">
-                {author?.description}
-              </p>
+            <div className="mx-auto flex min-h-[76px] max-w-sm items-center justify-center text-center">
+              <div className="flex items-center gap-2 px-2">
+                <span className="shrink-0 text-sm font-black leading-none text-white/90">"</span>
+                <p className="line-clamp-2 text-[11px] leading-5 text-white">
+                  {author?.description}
+                </p>
+                <span className="shrink-0 text-sm font-black leading-none text-white/90">"</span>
+              </div>
             </div>
-          ) : (
-            <div className="mx-auto max-w-sm rounded-2xl border border-white/12 bg-white/[0.06] px-4 py-3 text-center backdrop-blur-sm">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/70">
-                {hasProfileData ? "Profil autora" : "Profil w przygotowaniu"}
-              </p>
-              <p className="mt-1 text-[12px] leading-5 text-white/82">
-                {hasProfileData
-                  ? "Autor nie dodał jeszcze krótkiego opisu."
-                  : "Ten profil zostanie wkrótce uzupełniony o opis i kanały kontaktu."}
-              </p>
-            </div>
-          )}
+          ) : null}
         </div>
         {(hasLinks || hasStatus) && (
-          <div className="flex shrink-0 flex-col items-end justify-start gap-3 pt-1.5">
+          <div className="flex shrink-0 flex-col items-end justify-center gap-3 pt-1.5">
             {hasStatus && (
               <span className="inline-flex items-center rounded-full border border-white/22 bg-gradient-to-r from-white/22 to-white/10 px-3.5 py-1.5 text-[9px] font-black uppercase tracking-[0.2em] text-white shadow-[0_6px_18px_rgba(0,0,0,0.12),inset_0_1px_0_rgba(255,255,255,0.18)] backdrop-blur-sm">
                 {author?.status}
@@ -178,12 +163,12 @@ function SingleAuthorSlot({ authorName }: { authorName: string }) {
             )}
             {hasLinks && (
               <div className="flex items-center gap-1.5">
-                {author?.facebookUrl && <a href={author.facebookUrl} target="_blank" rel="noreferrer" className="flex h-7 w-7 items-center justify-center rounded-full border border-white/14 bg-white/16 text-white transition-all duration-300 hover:-translate-y-0.5 hover:scale-105 hover:bg-white/28 hover:shadow-[0_8px_18px_rgba(0,0,0,0.18)]"><Facebook className="h-3.5 w-3.5" /></a>}
-                {author?.instagramUrl && <a href={author.instagramUrl} target="_blank" rel="noreferrer" className="flex h-7 w-7 items-center justify-center rounded-full border border-white/14 bg-white/16 text-white transition-all duration-300 hover:-translate-y-0.5 hover:scale-105 hover:bg-white/28 hover:shadow-[0_8px_18px_rgba(0,0,0,0.18)]"><Instagram className="h-3.5 w-3.5" /></a>}
-                {author?.twitterUrl && <a href={author.twitterUrl} target="_blank" rel="noreferrer" className="flex h-7 w-7 items-center justify-center rounded-full border border-white/14 bg-white/16 text-white transition-all duration-300 hover:-translate-y-0.5 hover:scale-105 hover:bg-white/28 hover:shadow-[0_8px_18px_rgba(0,0,0,0.18)]"><Twitter className="h-3.5 w-3.5" /></a>}
-                {author?.websiteUrl && <a href={author.websiteUrl} target="_blank" rel="noreferrer" className="flex h-7 w-7 items-center justify-center rounded-full border border-white/14 bg-white/16 text-white transition-all duration-300 hover:-translate-y-0.5 hover:scale-105 hover:bg-white/28 hover:shadow-[0_8px_18px_rgba(0,0,0,0.18)]"><Globe className="h-3.5 w-3.5" /></a>}
-                {author?.contactEmail && <a href={`mailto:${author.contactEmail}`} className="flex h-7 w-7 items-center justify-center rounded-full border border-white/14 bg-white/16 text-white transition-all duration-300 hover:-translate-y-0.5 hover:scale-105 hover:bg-white/28 hover:shadow-[0_8px_18px_rgba(0,0,0,0.18)]"><Mail className="h-3.5 w-3.5" /></a>}
-                {author?.contactPhone && <a href={`tel:${author.contactPhone}`} className="flex h-7 w-7 items-center justify-center rounded-full border border-white/14 bg-white/16 text-white transition-all duration-300 hover:-translate-y-0.5 hover:scale-105 hover:bg-white/28 hover:shadow-[0_8px_18px_rgba(0,0,0,0.18)]"><Phone className="h-3.5 w-3.5" /></a>}
+                {author?.facebookUrl && <a href={author.facebookUrl} target="_blank" rel="noreferrer" className="flex h-7 w-7 items-center justify-center rounded-full border border-white/14 bg-white/16 text-white transition-all duration-300 hover:-translate-y-0.5 hover:scale-105 hover:border-blue-400 hover:bg-blue-500 hover:shadow-[0_8px_18px_rgba(59,130,246,0.28)]"><Facebook className="h-3.5 w-3.5" /></a>}
+                {author?.instagramUrl && <a href={author.instagramUrl} target="_blank" rel="noreferrer" className="flex h-7 w-7 items-center justify-center rounded-full border border-white/14 bg-white/16 text-white transition-all duration-300 hover:-translate-y-0.5 hover:scale-105 hover:border-pink-400 hover:bg-pink-500 hover:shadow-[0_8px_18px_rgba(236,72,153,0.28)]"><Instagram className="h-3.5 w-3.5" /></a>}
+                {author?.twitterUrl && <a href={author.twitterUrl} target="_blank" rel="noreferrer" className="flex h-7 w-7 items-center justify-center rounded-full border border-white/14 bg-white/16 text-white transition-all duration-300 hover:-translate-y-0.5 hover:scale-105 hover:border-sky-400 hover:bg-sky-500 hover:shadow-[0_8px_18px_rgba(14,165,233,0.28)]"><Twitter className="h-3.5 w-3.5" /></a>}
+                {author?.websiteUrl && <a href={author.websiteUrl} target="_blank" rel="noreferrer" className="flex h-7 w-7 items-center justify-center rounded-full border border-white/14 bg-white/16 text-white transition-all duration-300 hover:-translate-y-0.5 hover:scale-105 hover:border-emerald-400 hover:bg-emerald-500 hover:shadow-[0_8px_18px_rgba(16,185,129,0.28)]"><Globe className="h-3.5 w-3.5" /></a>}
+                {author?.contactEmail && <a href={`mailto:${author.contactEmail}`} className="flex h-7 w-7 items-center justify-center rounded-full border border-white/14 bg-white/16 text-white transition-all duration-300 hover:-translate-y-0.5 hover:scale-105 hover:border-amber-300 hover:bg-amber-400 hover:shadow-[0_8px_18px_rgba(251,191,36,0.28)]"><Mail className="h-3.5 w-3.5" /></a>}
+                {author?.contactPhone && <a href={`tel:${author.contactPhone}`} className="flex h-7 w-7 items-center justify-center rounded-full border border-white/14 bg-white/16 text-white transition-all duration-300 hover:-translate-y-0.5 hover:scale-105 hover:border-cyan-300 hover:bg-cyan-400 hover:shadow-[0_8px_18px_rgba(34,211,238,0.28)]"><Phone className="h-3.5 w-3.5" /></a>}
               </div>
             )}
           </div>
