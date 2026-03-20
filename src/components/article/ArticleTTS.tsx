@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AudioLines, Pause, Play, Square, Volume2 } from "lucide-react";
+import { AudioLines, Pause, Play, Square, Volume2, Headphones, User } from "lucide-react";
 
 function stripHtml(html?: string) {
   if (!html) return "";
@@ -203,35 +203,71 @@ export default function ArticleTTS({ article }: { article: any }) {
 
   if (!isSupported) return null;
 
-  const polishVoices = voices.filter((v) => v.lang?.toLowerCase().startsWith("pl"));
+  // Filtruj tylko polskie głosy i posortuj: najpierw Google, potem Microsoft, reszta na końcu
+  const polishVoices = voices
+    .filter((v) => v.lang?.toLowerCase().startsWith("pl"))
+    .sort((a, b) => {
+      const aScore = a.name.includes("Google") ? 2 : a.name.includes("Microsoft") ? 1 : 0;
+      const bScore = b.name.includes("Google") ? 2 : b.name.includes("Microsoft") ? 1 : 0;
+      return bScore - aScore;
+    });
+
   const hasPolishVoice = polishVoices.length > 0;
 
+  // Funkcja do ekstrakcji imienia lektora
+  const getVoiceLabel = (voice: SpeechSynthesisVoice) => {
+    const name = voice.name;
+    // Google Chrome - np. "Google polski"
+    if (name.includes("Google")) {
+      return "Zofia (Google Natural)";
+    }
+    // Microsoft - np. "Microsoft Zofia Online"
+    if (name.includes("Microsoft") || name.includes("Zofia")) {
+      return "Zofia (Microsoft)";
+    }
+    if (name.includes("Paulina")) {
+      return "Paulina";
+    }
+    // Inne - użyj oryginalnej nazwy
+    return name.replace(/\(.*?\)/g, "").trim();
+  };
+
   return (
-    <div className="mb-6 border-y border-border/50 bg-muted/20 transition-colors duration-200">
-      <div className="mx-auto max-w-3xl px-4 py-3 sm:px-6">
+    <div className="group relative my-8 overflow-hidden rounded-lg border border-border/40 bg-gradient-to-br from-muted/30 via-background to-muted/20 shadow-sm transition-all duration-300 hover:shadow-md">
+      {/* Subtle backdrop pattern */}
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_120%,rgba(120,119,198,0.05),transparent_50%)]" />
+
+      <div className="relative mx-auto max-w-3xl px-5 py-4 sm:px-6">
         <div className="flex items-center justify-between gap-4">
-          {/* Left: Icon + Title + Status */}
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary/10 transition-colors duration-200">
-              <Volume2 className="h-4 w-4 text-primary" />
+          {/* Left: Badge + Title */}
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary/20 to-primary/5 shadow-sm transition-all duration-300 group-hover:from-primary/30 group-hover:to-primary/10">
+              <Headphones className="h-4.5 w-4.5 text-primary" />
             </div>
             <div className="min-w-0">
-              <h3 className="text-sm font-semibold text-foreground">Posłuchaj artykułu</h3>
-              <p className="text-xs text-muted-foreground truncate">{status}</p>
+              <div className="flex items-center gap-2">
+                <h3 className="text-[13px] font-semibold tracking-tight text-foreground sm:text-sm">
+                  Audio Edition
+                </h3>
+                <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-primary">
+                  PL
+                </span>
+              </div>
+              <p className="mt-0.5 text-[11px] text-muted-foreground/90 truncate">{status}</p>
             </div>
           </div>
 
-          {/* Right: Compact Controls */}
+          {/* Right: Playback Controls */}
           <div className="flex items-center gap-1.5 shrink-0">
             {!isPlaying ? (
               <button
                 type="button"
                 onClick={start}
                 disabled={!speechText}
-                className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground transition-all duration-200 hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="group/btn inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-medium text-primary-foreground shadow-sm transition-all duration-200 hover:bg-primary/90 hover:shadow disabled:opacity-50 disabled:cursor-not-allowed"
                 title="Odtwórz artykuł"
               >
-                <Play className="h-3.5 w-3.5" />
+                <Play className="h-3.5 w-3.5 transition-transform duration-200 group-hover/btn:scale-110" />
                 <span className="hidden sm:inline">Odtwórz</span>
               </button>
             ) : (
@@ -239,7 +275,7 @@ export default function ArticleTTS({ article }: { article: any }) {
                 <button
                   type="button"
                   onClick={togglePause}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-all duration-200 hover:bg-muted"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background/80 backdrop-blur-sm px-3.5 py-2 text-xs font-medium text-foreground transition-all duration-200 hover:bg-muted/80"
                   title={isPaused ? "Wznów" : "Pauza"}
                 >
                   {isPaused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
@@ -248,7 +284,7 @@ export default function ArticleTTS({ article }: { article: any }) {
                 <button
                   type="button"
                   onClick={stop}
-                  className="inline-flex items-center justify-center rounded-md border border-border bg-background p-1.5 text-muted-foreground transition-all duration-200 hover:bg-muted hover:text-foreground"
+                  className="inline-flex items-center justify-center rounded-full border border-border bg-background/80 backdrop-blur-sm p-2 text-muted-foreground transition-all duration-200 hover:bg-muted/80 hover:text-foreground"
                   title="Zatrzymaj"
                 >
                   <Square className="h-3.5 w-3.5" />
@@ -259,65 +295,79 @@ export default function ArticleTTS({ article }: { article: any }) {
             <button
               type="button"
               onClick={() => setShowSettings(!showSettings)}
-              className={`inline-flex items-center justify-center rounded-md border border-border p-1.5 transition-all duration-200 ${
+              className={`inline-flex items-center justify-center rounded-full border p-2 transition-all duration-200 ${
                 showSettings
-                  ? "bg-primary/10 text-primary"
-                  : "bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
+                  ? "border-primary/50 bg-primary/10 text-primary shadow-sm"
+                  : "border-border bg-background/80 backdrop-blur-sm text-muted-foreground hover:bg-muted/80 hover:text-foreground"
               }`}
-              title="Ustawienia lektora"
+              title="Ustawienia"
             >
               <AudioLines className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>
 
-        {/* Settings Panel - Collapsible */}
+        {/* Settings Panel */}
         {showSettings && (
-          <div className="mt-3 space-y-3 border-t border-border/50 pt-3 animate-in fade-in slide-in-from-top-2 duration-200">
-            {hasPolishVoice && polishVoices.length > 1 && (
-              <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
-                <label className="text-xs font-medium text-muted-foreground">
-                  Głos lektora
+          <div className="mt-4 space-y-4 border-t border-border/40 pt-4 animate-in fade-in slide-in-from-top-1 duration-300">
+            {hasPolishVoice && polishVoices.length > 0 && (
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <label className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                  <User className="h-3.5 w-3.5" />
+                  Lektor
                 </label>
-                <select
-                  value={selectedVoice}
-                  onChange={(event) => setSelectedVoice(event.target.value)}
-                  className="max-w-[280px] rounded-md border border-border bg-background px-2.5 py-1.5 text-xs text-foreground outline-none transition-colors duration-200 focus:border-primary focus:ring-1 focus:ring-primary/20"
-                >
-                  {polishVoices.map((voice) => (
-                    <option key={`${voice.name}-${voice.lang}`} value={voice.name}>
-                      {voice.name}
-                    </option>
-                  ))}
-                </select>
+                <div className="relative">
+                  <select
+                    value={selectedVoice}
+                    onChange={(event) => setSelectedVoice(event.target.value)}
+                    className="w-full appearance-none rounded-lg border border-border/60 bg-background/50 pl-3 pr-9 py-2 text-xs font-medium text-foreground outline-none backdrop-blur-sm transition-all duration-200 focus:border-primary/60 focus:bg-background focus:ring-2 focus:ring-primary/10 sm:w-[240px]"
+                  >
+                    {polishVoices.length > 0 ? (
+                      polishVoices.map((voice) => (
+                        <option key={`${voice.name}-${voice.lang}`} value={voice.name}>
+                          {getVoiceLabel(voice)}
+                        </option>
+                      ))
+                    ) : (
+                      <option value="">Domyślny głos</option>
+                    )}
+                  </select>
+                  <Volume2 className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground/50" />
+                </div>
               </div>
             )}
 
-            <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <label className="text-xs font-medium text-muted-foreground">
-                Tempo odczytu
+                Szybkość
               </label>
-              <div className="flex items-center gap-2.5">
-                <input
-                  type="range"
-                  min="0.75"
-                  max="1.5"
-                  step="0.05"
-                  value={rate}
-                  onChange={(event) => setRate(Number(event.target.value))}
-                  className="h-1.5 w-32 cursor-pointer accent-primary"
-                />
-                <span className="min-w-[45px] rounded-md bg-muted px-2 py-1 text-xs font-medium text-foreground">
-                  {rate.toFixed(2)}x
+              <div className="flex items-center gap-3">
+                <div className="relative flex-1 sm:w-40">
+                  <input
+                    type="range"
+                    min="0.7"
+                    max="1.8"
+                    step="0.1"
+                    value={rate}
+                    onChange={(event) => setRate(Number(event.target.value))}
+                    className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-muted accent-primary transition-all duration-200 hover:accent-primary/80"
+                    style={{
+                      background: `linear-gradient(to right, hsl(var(--primary)) 0%, hsl(var(--primary)) ${((rate - 0.7) / (1.8 - 0.7)) * 100}%, hsl(var(--muted)) ${((rate - 0.7) / (1.8 - 0.7)) * 100}%, hsl(var(--muted)) 100%)`
+                    }}
+                  />
+                </div>
+                <span className="flex min-w-[52px] items-center justify-center rounded-lg bg-muted/50 px-2.5 py-1.5 text-xs font-semibold tabular-nums text-foreground backdrop-blur-sm">
+                  {rate.toFixed(1)}×
                 </span>
               </div>
             </div>
 
-            {hasPolishVoice && (
-              <p className="text-[11px] text-muted-foreground/80">
-                Lektor działa lokalnie w Twojej przeglądarce i nie generuje kosztów serwerowych.
+            <div className="flex items-start gap-2 rounded-lg bg-primary/5 px-3 py-2.5 backdrop-blur-sm">
+              <Volume2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary/70" />
+              <p className="text-[11px] leading-relaxed text-muted-foreground/90">
+                Lektor generowany lokalnie w przeglądarce. Bez kosztów API, bez limitu wykorzystania, ochrona prywatności.
               </p>
-            )}
+            </div>
           </div>
         )}
       </div>
