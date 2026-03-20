@@ -70,14 +70,80 @@ function splitIntoChunks(text: string, size = 1100) {
   return chunks;
 }
 
+// Voice presets with different characteristics
+type VoicePreset = {
+  id: string;
+  name: string;
+  emoji: string;
+  description: string;
+  pitch: number;
+  rate: number;
+  preferredVoice?: string;
+};
+
+const voicePresets: VoicePreset[] = [
+  {
+    id: "natural",
+    name: "Naturalny",
+    emoji: "🎙️",
+    description: "Najbardziej naturalnie brzmiący głos",
+    pitch: 1.05,
+    rate: 1.0,
+    preferredVoice: "Google",
+  },
+  {
+    id: "professional",
+    name: "Profesjonalny",
+    emoji: "💼",
+    description: "Spokojny, rzeczowy ton newsowy",
+    pitch: 1.0,
+    rate: 0.95,
+    preferredVoice: "Zofia",
+  },
+  {
+    id: "energetic",
+    name: "Energiczny",
+    emoji: "⚡",
+    description: "Żywy, dynamiczny głos",
+    pitch: 1.15,
+    rate: 1.1,
+  },
+  {
+    id: "calm",
+    name: "Spokojny",
+    emoji: "🧘",
+    description: "Relaksujący, łagodny głos",
+    pitch: 0.95,
+    rate: 0.85,
+  },
+  {
+    id: "deep",
+    name: "Głęboki",
+    emoji: "🎭",
+    description: "Niski, męski głos",
+    pitch: 0.85,
+    rate: 0.9,
+  },
+  {
+    id: "bright",
+    name: "Jasny",
+    emoji: "✨",
+    description: "Wysoki, przyjazny głos",
+    pitch: 1.2,
+    rate: 1.05,
+  },
+];
+
 export default function ArticleTTS({ article }: { article: any }) {
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [selectedVoice, setSelectedVoice] = useState("");
+  const [selectedPreset, setSelectedPreset] = useState<string>("natural");
   const [isPlaying, setIsPlaying] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [isSupported, setIsSupported] = useState(false);
   const [status, setStatus] = useState("Lektor PL gotowy");
   const [rate, setRate] = useState(1);
+  const [customPitch, setCustomPitch] = useState(1.05);
   const queueRef = useRef<string[]>([]);
   const currentVoiceRef = useRef<SpeechSynthesisVoice | null>(null);
 
@@ -120,6 +186,26 @@ export default function ArticleTTS({ article }: { article: any }) {
     if (voice) currentVoiceRef.current = voice;
   }, [selectedVoice, voices]);
 
+  // Handle preset change
+  const handlePresetChange = (presetId: string) => {
+    const preset = voicePresets.find((p) => p.id === presetId);
+    if (!preset) return;
+
+    setSelectedPreset(presetId);
+    setCustomPitch(preset.pitch);
+    setRate(preset.rate);
+
+    // Optionally switch to preferred voice if available
+    if (preset.preferredVoice) {
+      const preferredVoice = voices.find((v) =>
+        v.name.includes(preset.preferredVoice!) && v.lang?.toLowerCase().startsWith("pl")
+      );
+      if (preferredVoice) {
+        setSelectedVoice(preferredVoice.name);
+      }
+    }
+  };
+
   const stop = () => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
@@ -146,7 +232,7 @@ export default function ArticleTTS({ article }: { article: any }) {
     utterance.lang = currentVoiceRef.current?.lang || "pl-PL";
     utterance.voice = currentVoiceRef.current || null;
     utterance.rate = rate;
-    utterance.pitch = 1.05; // Slightly higher pitch for more natural, lively sound
+    utterance.pitch = customPitch;
 
     utterance.onend = () => {
       if (queueRef.current.length > 0) {
@@ -217,28 +303,65 @@ export default function ArticleTTS({ article }: { article: any }) {
   // Funkcja do ekstrakcji imienia lektora - bardziej ludzkie, żywe nazwy
   const getVoiceLabel = (voice: SpeechSynthesisVoice) => {
     const name = voice.name;
-    // Google Chrome - naturalny głos
+    const nameLower = name.toLowerCase();
+
+    // Google voices - HD quality
     if (name.includes("Google")) {
-      return "🎙️ Zofia – Naturalny głos HD";
+      if (nameLower.includes("pl-pl")) {
+        return "🎙️ Zofia (Google HD)";
+      }
+      return "🎙️ Google Naturalny";
     }
-    // Microsoft - profesjonalny
-    if (name.includes("Microsoft") && name.includes("Zofia")) {
-      return "🎧 Zofia – Profesjonalny";
+
+    // Microsoft voices
+    if (name.includes("Microsoft")) {
+      if (name.includes("Zofia")) {
+        return "👩 Zofia (Microsoft)";
+      }
+      if (name.includes("Paulina")) {
+        return "✨ Paulina (Microsoft)";
+      }
+      if (name.includes("Marek")) {
+        return "👨 Marek (Microsoft)";
+      }
+      if (nameLower.includes("adam")) {
+        return "🗣️ Adam (Microsoft)";
+      }
     }
-    if (name.includes("Paulina")) {
-      return "✨ Paulina – Przyjazny";
+
+    // Generic Polish voices
+    if (nameLower.includes("paulina")) {
+      return "✨ Paulina";
     }
-    if (name.includes("Marek")) {
-      return "🗣️ Marek – Męski głos";
+    if (nameLower.includes("zofia")) {
+      return "👩 Zofia";
     }
-    if (name.toLowerCase().includes("female")) {
-      return "👤 Damski głos";
+    if (nameLower.includes("marek")) {
+      return "👨 Marek";
     }
-    if (name.toLowerCase().includes("male")) {
-      return "👤 Męski głos";
+    if (nameLower.includes("jacek")) {
+      return "🗣️ Jacek";
     }
-    // Inne - użyj oryginalnej nazwy z emoji
-    return "🔊 " + name.replace(/\(.*?\)/g, "").replace(/Microsoft|Google/gi, "").trim();
+    if (nameLower.includes("jan")) {
+      return "👨 Jan";
+    }
+    if (nameLower.includes("ewa")) {
+      return "👩 Ewa";
+    }
+    if (nameLower.includes("maja")) {
+      return "👩 Maja";
+    }
+
+    // Gender-based fallback
+    if (nameLower.includes("female") || nameLower.includes("kobieta")) {
+      return "👩 Damski głos";
+    }
+    if (nameLower.includes("male") || nameLower.includes("męski")) {
+      return "👨 Męski głos";
+    }
+
+    // Default - clean up the name
+    return "🔊 " + name.replace(/\(.*?\)/g, "").replace(/Microsoft|Google|Online|Natural/gi, "").trim();
   };
 
   return (
@@ -318,6 +441,50 @@ export default function ArticleTTS({ article }: { article: any }) {
         {/* Settings Panel */}
         {showSettings && (
           <div className="mt-5 space-y-5 border-t-2 border-primary/20 pt-5 animate-in fade-in slide-in-from-top-2 duration-300">
+            {/* Voice Character Presets */}
+            <div className="space-y-3">
+              <label className="flex items-center gap-2.5 text-sm font-semibold text-foreground">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
+                  <AudioLines className="h-4 w-4 text-primary" />
+                </div>
+                Charakter głosu
+              </label>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {voicePresets.map((preset) => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() => handlePresetChange(preset.id)}
+                    className={`group relative overflow-hidden rounded-xl border-2 p-3 text-left transition-all duration-200 hover:scale-[1.02] hover:shadow-md ${
+                      selectedPreset === preset.id
+                        ? "border-primary bg-primary/10 shadow-sm"
+                        : "border-border bg-background/50 hover:border-primary/40 hover:bg-primary/5"
+                    }`}
+                    title={preset.description}
+                  >
+                    <div className="flex items-start gap-2">
+                      <span className="text-xl">{preset.emoji}</span>
+                      <div className="min-w-0 flex-1">
+                        <p className={`text-sm font-semibold transition-colors ${
+                          selectedPreset === preset.id ? "text-primary" : "text-foreground"
+                        }`}>
+                          {preset.name}
+                        </p>
+                        <p className="mt-0.5 text-[10px] leading-tight text-muted-foreground line-clamp-2">
+                          {preset.description}
+                        </p>
+                      </div>
+                    </div>
+                    {selectedPreset === preset.id && (
+                      <div className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-primary">
+                        <div className="h-2 w-2 rounded-full bg-primary-foreground" />
+                      </div>
+                    )}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             {hasPolishVoice && polishVoices.length > 0 && (
               <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
                 <label className="flex items-center gap-2.5 text-sm font-semibold text-foreground">
@@ -347,28 +514,55 @@ export default function ArticleTTS({ article }: { article: any }) {
               </div>
             )}
 
-            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-              <label className="text-sm font-semibold text-foreground">
-                ⚡ Szybkość odczytu
-              </label>
-              <div className="flex items-center gap-3">
-                <div className="relative flex-1 sm:w-48">
-                  <input
-                    type="range"
-                    min="0.7"
-                    max="1.8"
-                    step="0.1"
-                    value={rate}
-                    onChange={(event) => setRate(Number(event.target.value))}
-                    className="h-2 w-full cursor-pointer appearance-none rounded-full bg-muted accent-primary transition-all duration-200 hover:accent-primary/80"
-                    style={{
-                      background: `linear-gradient(to right, hsl(var(--primary)) 0%, hsl(var(--primary)) ${((rate - 0.7) / (1.8 - 0.7)) * 100}%, hsl(var(--muted)) ${((rate - 0.7) / (1.8 - 0.7)) * 100}%, hsl(var(--muted)) 100%)`
-                    }}
-                  />
+            <div className="space-y-3.5">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <label className="text-sm font-semibold text-foreground">
+                  ⚡ Szybkość
+                </label>
+                <div className="flex items-center gap-3">
+                  <div className="relative flex-1 sm:w-44">
+                    <input
+                      type="range"
+                      min="0.7"
+                      max="1.8"
+                      step="0.05"
+                      value={rate}
+                      onChange={(event) => setRate(Number(event.target.value))}
+                      className="h-2 w-full cursor-pointer appearance-none rounded-full bg-muted accent-primary transition-all duration-200 hover:accent-primary/80"
+                      style={{
+                        background: `linear-gradient(to right, hsl(var(--primary)) 0%, hsl(var(--primary)) ${((rate - 0.7) / (1.8 - 0.7)) * 100}%, hsl(var(--muted)) ${((rate - 0.7) / (1.8 - 0.7)) * 100}%, hsl(var(--muted)) 100%)`
+                      }}
+                    />
+                  </div>
+                  <span className="flex min-w-[58px] items-center justify-center rounded-xl bg-gradient-to-br from-primary/20 to-primary/10 px-3 py-2 text-sm font-bold tabular-nums text-foreground shadow-sm backdrop-blur-sm">
+                    {rate.toFixed(2)}×
+                  </span>
                 </div>
-                <span className="flex min-w-[60px] items-center justify-center rounded-xl bg-gradient-to-br from-primary/20 to-primary/10 px-3 py-2 text-sm font-bold tabular-nums text-foreground shadow-sm backdrop-blur-sm">
-                  {rate.toFixed(1)}×
-                </span>
+              </div>
+
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <label className="text-sm font-semibold text-foreground">
+                  🎵 Wysokość tonu
+                </label>
+                <div className="flex items-center gap-3">
+                  <div className="relative flex-1 sm:w-44">
+                    <input
+                      type="range"
+                      min="0.8"
+                      max="1.3"
+                      step="0.05"
+                      value={customPitch}
+                      onChange={(event) => setCustomPitch(Number(event.target.value))}
+                      className="h-2 w-full cursor-pointer appearance-none rounded-full bg-muted accent-primary transition-all duration-200 hover:accent-primary/80"
+                      style={{
+                        background: `linear-gradient(to right, hsl(var(--primary)) 0%, hsl(var(--primary)) ${((customPitch - 0.8) / (1.3 - 0.8)) * 100}%, hsl(var(--muted)) ${((customPitch - 0.8) / (1.3 - 0.8)) * 100}%, hsl(var(--muted)) 100%)`
+                      }}
+                    />
+                  </div>
+                  <span className="flex min-w-[58px] items-center justify-center rounded-xl bg-gradient-to-br from-primary/20 to-primary/10 px-3 py-2 text-sm font-bold tabular-nums text-foreground shadow-sm backdrop-blur-sm">
+                    {customPitch.toFixed(2)}
+                  </span>
+                </div>
               </div>
             </div>
 
