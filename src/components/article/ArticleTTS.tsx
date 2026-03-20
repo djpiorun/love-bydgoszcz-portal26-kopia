@@ -199,87 +199,127 @@ export default function ArticleTTS({ article }: { article: any }) {
     }
   };
 
+  const [showSettings, setShowSettings] = useState(false);
+
   if (!isSupported) return null;
 
+  const polishVoices = voices.filter((v) => v.lang?.toLowerCase().startsWith("pl"));
+  const hasPolishVoice = polishVoices.length > 0;
+
   return (
-    <div className="mb-5 rounded-[1.8rem] border border-sky-200/70 bg-[linear-gradient(135deg,rgba(239,246,255,0.94),rgba(255,255,255,0.98))] p-4 shadow-[0_16px_45px_rgba(14,165,233,0.10)] sm:p-5">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex items-start gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sky-500 text-white shadow-lg shadow-sky-500/20">
-            <AudioLines className="h-5 w-5" />
-          </div>
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h3 className="text-sm font-black uppercase tracking-[0.18em] text-sky-700">Posłuchaj artykułu</h3>
-              <span className="rounded-full border border-sky-200 bg-white/85 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-sky-600">
-                Tani TTS
-              </span>
+    <div className="mb-6 border-y border-border/50 bg-muted/20 transition-colors duration-200">
+      <div className="mx-auto max-w-3xl px-4 py-3 sm:px-6">
+        <div className="flex items-center justify-between gap-4">
+          {/* Left: Icon + Title + Status */}
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary/10 transition-colors duration-200">
+              <Volume2 className="h-4 w-4 text-primary" />
             </div>
-            <p className="mt-1 text-sm text-slate-600">
-              Lektor działa lokalnie w przeglądarce po polsku, bez kosztów serwerowych i zewnętrznej subskrypcji.
-            </p>
-            <p className="mt-2 text-xs font-semibold text-slate-500">{status}</p>
+            <div className="min-w-0">
+              <h3 className="text-sm font-semibold text-foreground">Posłuchaj artykułu</h3>
+              <p className="text-xs text-muted-foreground truncate">{status}</p>
+            </div>
+          </div>
+
+          {/* Right: Compact Controls */}
+          <div className="flex items-center gap-1.5 shrink-0">
+            {!isPlaying ? (
+              <button
+                type="button"
+                onClick={start}
+                disabled={!speechText}
+                className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground transition-all duration-200 hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
+                title="Odtwórz artykuł"
+              >
+                <Play className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Odtwórz</span>
+              </button>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={togglePause}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-all duration-200 hover:bg-muted"
+                  title={isPaused ? "Wznów" : "Pauza"}
+                >
+                  {isPaused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
+                  <span className="hidden sm:inline">{isPaused ? "Wznów" : "Pauza"}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={stop}
+                  className="inline-flex items-center justify-center rounded-md border border-border bg-background p-1.5 text-muted-foreground transition-all duration-200 hover:bg-muted hover:text-foreground"
+                  title="Zatrzymaj"
+                >
+                  <Square className="h-3.5 w-3.5" />
+                </button>
+              </>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setShowSettings(!showSettings)}
+              className={`inline-flex items-center justify-center rounded-md border border-border p-1.5 transition-all duration-200 ${
+                showSettings
+                  ? "bg-primary/10 text-primary"
+                  : "bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
+              }`}
+              title="Ustawienia lektora"
+            >
+              <AudioLines className="h-3.5 w-3.5" />
+            </button>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={start}
-            className="inline-flex items-center gap-2 rounded-full bg-sky-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-sky-700"
-          >
-            <Play className="h-4 w-4" />
-            Odtwórz
-          </button>
-          <button
-            type="button"
-            onClick={togglePause}
-            className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-white px-4 py-2.5 text-sm font-bold text-sky-700 transition-all hover:-translate-y-0.5 hover:border-sky-300 hover:bg-sky-50"
-          >
-            {isPaused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
-            {isPaused ? "Wznów" : "Pauza"}
-          </button>
-          <button
-            type="button"
-            onClick={stop}
-            className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition-all hover:-translate-y-0.5 hover:border-slate-300 hover:bg-slate-50"
-          >
-            <Square className="h-4 w-4" />
-            Stop
-          </button>
-        </div>
-      </div>
+        {/* Settings Panel - Collapsible */}
+        {showSettings && (
+          <div className="mt-3 space-y-3 border-t border-border/50 pt-3 animate-in fade-in slide-in-from-top-2 duration-200">
+            {hasPolishVoice && polishVoices.length > 1 && (
+              <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
+                <label className="text-xs font-medium text-muted-foreground">
+                  Głos lektora
+                </label>
+                <select
+                  value={selectedVoice}
+                  onChange={(event) => setSelectedVoice(event.target.value)}
+                  className="max-w-[280px] rounded-md border border-border bg-background px-2.5 py-1.5 text-xs text-foreground outline-none transition-colors duration-200 focus:border-primary focus:ring-1 focus:ring-primary/20"
+                >
+                  {polishVoices.map((voice) => (
+                    <option key={`${voice.name}-${voice.lang}`} value={voice.name}>
+                      {voice.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
-      <div className="mt-4 flex flex-col gap-3 border-t border-sky-100/80 pt-4 sm:flex-row sm:items-center sm:justify-between">
-        <label className="flex min-w-0 items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-slate-500">
-          <Volume2 className="h-4 w-4 text-sky-600" />
-          Głos
-          <select
-            value={selectedVoice}
-            onChange={(event) => setSelectedVoice(event.target.value)}
-            className="max-w-[280px] rounded-full border border-sky-200 bg-white px-3 py-2 text-xs font-semibold normal-case tracking-normal text-slate-700 outline-none transition focus:border-sky-400"
-          >
-            {voices.map((voice) => (
-              <option key={`${voice.name}-${voice.lang}`} value={voice.name}>
-                {voice.name} ({voice.lang})
-              </option>
-            ))}
-          </select>
-        </label>
+            <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
+              <label className="text-xs font-medium text-muted-foreground">
+                Tempo odczytu
+              </label>
+              <div className="flex items-center gap-2.5">
+                <input
+                  type="range"
+                  min="0.75"
+                  max="1.5"
+                  step="0.05"
+                  value={rate}
+                  onChange={(event) => setRate(Number(event.target.value))}
+                  className="h-1.5 w-32 cursor-pointer accent-primary"
+                />
+                <span className="min-w-[45px] rounded-md bg-muted px-2 py-1 text-xs font-medium text-foreground">
+                  {rate.toFixed(2)}x
+                </span>
+              </div>
+            </div>
 
-        <label className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.18em] text-slate-500">
-          Tempo
-          <input
-            type="range"
-            min="0.8"
-            max="1.2"
-            step="0.05"
-            value={rate}
-            onChange={(event) => setRate(Number(event.target.value))}
-            className="h-2 w-28 accent-sky-600"
-          />
-          <span className="rounded-full bg-white px-2 py-1 text-[11px] font-black text-sky-700">{rate.toFixed(2)}x</span>
-        </label>
+            {hasPolishVoice && (
+              <p className="text-[11px] text-muted-foreground/80">
+                Lektor działa lokalnie w Twojej przeglądarce i nie generuje kosztów serwerowych.
+              </p>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
