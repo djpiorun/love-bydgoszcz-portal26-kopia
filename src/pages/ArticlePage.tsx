@@ -18,6 +18,7 @@ import ArticleDialog from "@/components/article/ArticleDialog";
 import ArticleAnnouncement from "@/components/article/ArticleAnnouncement";
 import ArticleSponsored from "@/components/article/ArticleSponsored";
 import ArticleInlineAd from "@/components/ads/ArticleInlineAd";
+import ArticleTTS from "@/components/article/ArticleTTS";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Calendar, Clock, User, ArrowLeft, Share2, Heart, MessageSquare,
@@ -1499,10 +1500,14 @@ export default function ArticlePage() {
             </div>
 
             {article.category === "bydgoszczanie" ? (
-              <BydgoszczanieCoverHeader article={article} />
+              <>
+                <ArticleTTS article={article} />
+                <BydgoszczanieCoverHeader article={article} />
+              </>
             ) : hasSplitLayout ? (
               <div className="mb-8 grid gap-6 lg:grid-cols-2 lg:items-start">
                 <div>
+                  <ArticleTTS article={article} />
                   <h1 className={getTitleClasses(article.title)}>
                     {article.category === "bydgoszczanie" && getBydgoszczanieProfile(article).displayName && (
                       <span className="mb-1.5 block text-rose-600 text-2xl sm:text-3xl uppercase tracking-widest">
@@ -1526,6 +1531,7 @@ export default function ArticlePage() {
               </div>
             ) : (
               <div className="mb-3">
+                <ArticleTTS article={article} />
                 <h1 className={getTitleClasses(article.title)}>
                   {article.category === "bydgoszczanie" && getBydgoszczanieProfile(article).displayName && (
                     <span className="mb-1.5 block text-rose-600 text-2xl sm:text-3xl uppercase tracking-widest">
