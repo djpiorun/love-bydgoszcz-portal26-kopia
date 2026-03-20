@@ -146,7 +146,7 @@ export default function ArticleTTS({ article }: { article: any }) {
     utterance.lang = currentVoiceRef.current?.lang || "pl-PL";
     utterance.voice = currentVoiceRef.current || null;
     utterance.rate = rate;
-    utterance.pitch = 1;
+    utterance.pitch = 1.05; // Slightly higher pitch for more natural, lively sound
 
     utterance.onend = () => {
       if (queueRef.current.length > 0) {
@@ -214,60 +214,68 @@ export default function ArticleTTS({ article }: { article: any }) {
 
   const hasPolishVoice = polishVoices.length > 0;
 
-  // Funkcja do ekstrakcji imienia lektora
+  // Funkcja do ekstrakcji imienia lektora - bardziej ludzkie, żywe nazwy
   const getVoiceLabel = (voice: SpeechSynthesisVoice) => {
     const name = voice.name;
-    // Google Chrome - np. "Google polski"
+    // Google Chrome - naturalny głos
     if (name.includes("Google")) {
-      return "Zofia (Google Natural)";
+      return "🎙️ Zofia – Naturalny głos HD";
     }
-    // Microsoft - np. "Microsoft Zofia Online"
-    if (name.includes("Microsoft") || name.includes("Zofia")) {
-      return "Zofia (Microsoft)";
+    // Microsoft - profesjonalny
+    if (name.includes("Microsoft") && name.includes("Zofia")) {
+      return "🎧 Zofia – Profesjonalny";
     }
     if (name.includes("Paulina")) {
-      return "Paulina";
+      return "✨ Paulina – Przyjazny";
     }
-    // Inne - użyj oryginalnej nazwy
-    return name.replace(/\(.*?\)/g, "").trim();
+    if (name.includes("Marek")) {
+      return "🗣️ Marek – Męski głos";
+    }
+    if (name.toLowerCase().includes("female")) {
+      return "👤 Damski głos";
+    }
+    if (name.toLowerCase().includes("male")) {
+      return "👤 Męski głos";
+    }
+    // Inne - użyj oryginalnej nazwy z emoji
+    return "🔊 " + name.replace(/\(.*?\)/g, "").replace(/Microsoft|Google/gi, "").trim();
   };
 
   return (
-    <div className="group relative my-8 overflow-hidden rounded-lg border border-border/40 bg-gradient-to-br from-muted/30 via-background to-muted/20 shadow-sm transition-all duration-300 hover:shadow-md">
-      {/* Subtle backdrop pattern */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_120%,rgba(120,119,198,0.05),transparent_50%)]" />
+    <div className="group relative my-10 overflow-hidden rounded-2xl border-2 border-primary/20 bg-gradient-to-br from-primary/5 via-background to-primary/10 shadow-lg transition-all duration-300 hover:border-primary/30 hover:shadow-xl">
+      {/* Animated backdrop pattern */}
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(120,119,198,0.1),transparent_70%)] opacity-50 transition-opacity duration-500 group-hover:opacity-70" />
+      <div className="pointer-events-none absolute -right-20 -top-20 h-40 w-40 rounded-full bg-primary/5 blur-3xl transition-all duration-500 group-hover:bg-primary/10" />
 
-      <div className="relative mx-auto max-w-3xl px-5 py-4 sm:px-6">
-        <div className="flex items-center justify-between gap-4">
+      <div className="relative mx-auto max-w-3xl px-6 py-5 sm:px-8 sm:py-6">
+        <div className="flex items-center justify-between gap-4 sm:gap-6">
           {/* Left: Badge + Title */}
-          <div className="flex items-center gap-3.5 min-w-0">
-            <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary/20 to-primary/5 shadow-sm transition-all duration-300 group-hover:from-primary/30 group-hover:to-primary/10">
-              <Headphones className="h-4.5 w-4.5 text-primary" />
+          <div className="flex items-center gap-4 min-w-0">
+            <div className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary/30 to-primary/10 shadow-lg ring-2 ring-primary/20 transition-all duration-300 group-hover:scale-105 group-hover:shadow-xl group-hover:ring-primary/40">
+              <Headphones className="h-6 w-6 text-primary" />
+              <div className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[9px] font-bold text-primary-foreground shadow-md">
+                PL
+              </div>
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h3 className="text-[13px] font-semibold tracking-tight text-foreground sm:text-sm">
-                  Audio Edition
-                </h3>
-                <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-primary">
-                  PL
-                </span>
-              </div>
-              <p className="mt-0.5 text-[11px] text-muted-foreground/90 truncate">{status}</p>
+              <h3 className="text-base font-bold tracking-tight text-foreground sm:text-lg">
+                🎧 Audio Edition
+              </h3>
+              <p className="mt-1 text-xs font-medium text-muted-foreground/90 truncate sm:text-sm">{status}</p>
             </div>
           </div>
 
           {/* Right: Playback Controls */}
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             {!isPlaying ? (
               <button
                 type="button"
                 onClick={start}
                 disabled={!speechText}
-                className="group/btn inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-medium text-primary-foreground shadow-sm transition-all duration-200 hover:bg-primary/90 hover:shadow disabled:opacity-50 disabled:cursor-not-allowed"
+                className="group/btn inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-primary to-primary/90 px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-lg transition-all duration-200 hover:scale-105 hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
                 title="Odtwórz artykuł"
               >
-                <Play className="h-3.5 w-3.5 transition-transform duration-200 group-hover/btn:scale-110" />
+                <Play className="h-4 w-4 transition-transform duration-200 group-hover/btn:scale-110" />
                 <span className="hidden sm:inline">Odtwórz</span>
               </button>
             ) : (
@@ -275,19 +283,19 @@ export default function ArticleTTS({ article }: { article: any }) {
                 <button
                   type="button"
                   onClick={togglePause}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background/80 backdrop-blur-sm px-3.5 py-2 text-xs font-medium text-foreground transition-all duration-200 hover:bg-muted/80"
+                  className="inline-flex items-center gap-2 rounded-full border-2 border-primary/30 bg-background/90 backdrop-blur-sm px-4 py-2.5 text-sm font-semibold text-foreground shadow-md transition-all duration-200 hover:scale-105 hover:border-primary/50 hover:bg-primary/5 hover:shadow-lg"
                   title={isPaused ? "Wznów" : "Pauza"}
                 >
-                  {isPaused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
+                  {isPaused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
                   <span className="hidden sm:inline">{isPaused ? "Wznów" : "Pauza"}</span>
                 </button>
                 <button
                   type="button"
                   onClick={stop}
-                  className="inline-flex items-center justify-center rounded-full border border-border bg-background/80 backdrop-blur-sm p-2 text-muted-foreground transition-all duration-200 hover:bg-muted/80 hover:text-foreground"
+                  className="inline-flex items-center justify-center rounded-full border-2 border-border bg-background/90 backdrop-blur-sm p-2.5 text-muted-foreground shadow-md transition-all duration-200 hover:scale-105 hover:border-primary/30 hover:bg-primary/5 hover:text-foreground hover:shadow-lg"
                   title="Zatrzymaj"
                 >
-                  <Square className="h-3.5 w-3.5" />
+                  <Square className="h-4 w-4" />
                 </button>
               </>
             )}
@@ -295,32 +303,34 @@ export default function ArticleTTS({ article }: { article: any }) {
             <button
               type="button"
               onClick={() => setShowSettings(!showSettings)}
-              className={`inline-flex items-center justify-center rounded-full border p-2 transition-all duration-200 ${
+              className={`inline-flex items-center justify-center rounded-full border-2 p-2.5 shadow-md transition-all duration-200 hover:scale-105 hover:shadow-lg ${
                 showSettings
-                  ? "border-primary/50 bg-primary/10 text-primary shadow-sm"
-                  : "border-border bg-background/80 backdrop-blur-sm text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                  ? "border-primary/50 bg-primary/15 text-primary shadow-primary/20"
+                  : "border-border bg-background/90 backdrop-blur-sm text-muted-foreground hover:border-primary/30 hover:bg-primary/5 hover:text-foreground"
               }`}
               title="Ustawienia"
             >
-              <AudioLines className="h-3.5 w-3.5" />
+              <AudioLines className="h-4 w-4" />
             </button>
           </div>
         </div>
 
         {/* Settings Panel */}
         {showSettings && (
-          <div className="mt-4 space-y-4 border-t border-border/40 pt-4 animate-in fade-in slide-in-from-top-1 duration-300">
+          <div className="mt-5 space-y-5 border-t-2 border-primary/20 pt-5 animate-in fade-in slide-in-from-top-2 duration-300">
             {hasPolishVoice && polishVoices.length > 0 && (
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <label className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                  <User className="h-3.5 w-3.5" />
-                  Lektor
+              <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+                <label className="flex items-center gap-2.5 text-sm font-semibold text-foreground">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
+                    <User className="h-4 w-4 text-primary" />
+                  </div>
+                  Wybierz lektora
                 </label>
                 <div className="relative">
                   <select
                     value={selectedVoice}
                     onChange={(event) => setSelectedVoice(event.target.value)}
-                    className="w-full appearance-none rounded-lg border border-border/60 bg-background/50 pl-3 pr-9 py-2 text-xs font-medium text-foreground outline-none backdrop-blur-sm transition-all duration-200 focus:border-primary/60 focus:bg-background focus:ring-2 focus:ring-primary/10 sm:w-[240px]"
+                    className="w-full appearance-none rounded-xl border-2 border-primary/20 bg-background/80 pl-4 pr-10 py-3 text-sm font-medium text-foreground shadow-sm outline-none backdrop-blur-sm transition-all duration-200 hover:border-primary/40 focus:border-primary focus:bg-background focus:shadow-md focus:ring-2 focus:ring-primary/20 sm:w-[280px]"
                   >
                     {polishVoices.length > 0 ? (
                       polishVoices.map((voice) => (
@@ -329,20 +339,20 @@ export default function ArticleTTS({ article }: { article: any }) {
                         </option>
                       ))
                     ) : (
-                      <option value="">Domyślny głos</option>
+                      <option value="">🔊 Domyślny głos</option>
                     )}
                   </select>
-                  <Volume2 className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground/50" />
+                  <Volume2 className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary/60" />
                 </div>
               </div>
             )}
 
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <label className="text-xs font-medium text-muted-foreground">
-                Szybkość
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+              <label className="text-sm font-semibold text-foreground">
+                ⚡ Szybkość odczytu
               </label>
               <div className="flex items-center gap-3">
-                <div className="relative flex-1 sm:w-40">
+                <div className="relative flex-1 sm:w-48">
                   <input
                     type="range"
                     min="0.7"
@@ -350,23 +360,28 @@ export default function ArticleTTS({ article }: { article: any }) {
                     step="0.1"
                     value={rate}
                     onChange={(event) => setRate(Number(event.target.value))}
-                    className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-muted accent-primary transition-all duration-200 hover:accent-primary/80"
+                    className="h-2 w-full cursor-pointer appearance-none rounded-full bg-muted accent-primary transition-all duration-200 hover:accent-primary/80"
                     style={{
                       background: `linear-gradient(to right, hsl(var(--primary)) 0%, hsl(var(--primary)) ${((rate - 0.7) / (1.8 - 0.7)) * 100}%, hsl(var(--muted)) ${((rate - 0.7) / (1.8 - 0.7)) * 100}%, hsl(var(--muted)) 100%)`
                     }}
                   />
                 </div>
-                <span className="flex min-w-[52px] items-center justify-center rounded-lg bg-muted/50 px-2.5 py-1.5 text-xs font-semibold tabular-nums text-foreground backdrop-blur-sm">
+                <span className="flex min-w-[60px] items-center justify-center rounded-xl bg-gradient-to-br from-primary/20 to-primary/10 px-3 py-2 text-sm font-bold tabular-nums text-foreground shadow-sm backdrop-blur-sm">
                   {rate.toFixed(1)}×
                 </span>
               </div>
             </div>
 
-            <div className="flex items-start gap-2 rounded-lg bg-primary/5 px-3 py-2.5 backdrop-blur-sm">
-              <Volume2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary/70" />
-              <p className="text-[11px] leading-relaxed text-muted-foreground/90">
-                Lektor generowany lokalnie w przeglądarce. Bez kosztów API, bez limitu wykorzystania, ochrona prywatności.
-              </p>
+            <div className="flex items-start gap-3 rounded-xl bg-gradient-to-br from-primary/10 to-primary/5 p-4 shadow-sm backdrop-blur-sm">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/20">
+                <Volume2 className="h-4 w-4 text-primary" />
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-foreground">Lokalny lektor AI</p>
+                <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+                  Działa w przeglądarce • Zero kosztów API • Bez limitów • Prywatność gwarantowana
+                </p>
+              </div>
             </div>
           </div>
         )}
