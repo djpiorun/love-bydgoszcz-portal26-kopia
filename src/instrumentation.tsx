@@ -4,13 +4,6 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
-import {
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Dialog } from "@radix-ui/react-dialog";
 import { ChevronDown, ExternalLink } from "lucide-react";
 import React, { useEffect, useState } from "react";
 
@@ -62,33 +55,38 @@ function ErrorDialog({
   setError: (error: GenericError | null) => void;
 }) {
   return (
-    <Dialog
-      defaultOpen={true}
-      onOpenChange={() => {
-        setError(null);
-      }}
-    >
-      <DialogContent className="bg-red-700 text-white max-w-4xl">
-        <DialogHeader>
-          <DialogTitle>Runtime Error</DialogTitle>
-        </DialogHeader>
-        A runtime error occurred. Open the vly editor to automatically debug the
-        error.
+    <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/70 p-4">
+      <div className="w-full max-w-4xl rounded-3xl border border-red-500/50 bg-red-700 p-6 text-white shadow-2xl">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h2 className="text-lg font-bold">Runtime Error</h2>
+            <p className="mt-2 text-sm text-red-50/90">
+              A runtime error occurred. Open the vly editor to automatically debug the error.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setError(null)}
+            className="rounded-full bg-white/10 px-3 py-1 text-sm font-semibold transition-colors hover:bg-white/20"
+          >
+            Zamknij
+          </button>
+        </div>
         <div className="mt-4">
           <Collapsible>
             <CollapsibleTrigger>
-              <div className="flex items-center font-bold cursor-pointer">
+              <div className="flex cursor-pointer items-center font-bold">
                 See error details <ChevronDown />
               </div>
             </CollapsibleTrigger>
             <CollapsibleContent className="max-w-[460px]">
-              <div className="mt-2 p-3 bg-neutral-800 rounded text-white text-sm overflow-x-auto max-h-60 max-w-full [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+              <div className="mt-2 max-h-60 max-w-full overflow-x-auto rounded bg-neutral-800 p-3 text-sm text-white [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                 <pre className="whitespace-pre">{error.stack}</pre>
               </div>
             </CollapsibleContent>
           </Collapsible>
         </div>
-        <DialogFooter>
+        <div className="mt-5 flex flex-wrap justify-end gap-3">
           <a
             href={`https://vly.ai/project/${import.meta.env.VITE_VLY_APP_ID}`}
             target="_blank"
@@ -97,9 +95,9 @@ function ErrorDialog({
               <ExternalLink /> Open editor
             </Button>
           </a>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </div>
+      </div>
+    </div>
   );
 }
 
