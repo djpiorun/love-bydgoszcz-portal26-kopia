@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { BarChart3, Megaphone, Image as ImageIcon, LayoutTemplate, Users, MessageSquare, Image, LineChart, CalendarDays, DollarSign, Settings, ImagePlus, ChevronRight, Activity, MousePointer, Eye } from "lucide-react";
+import { useMemo, useState, type ComponentType } from "react";
+import { BarChart3, Megaphone, Image as ImageIcon, LayoutTemplate, Users, MessageSquare, Image, LineChart, CalendarDays, DollarSign, Settings, ImagePlus, ChevronRight, Activity, MousePointer, Eye, BookOpenText } from "lucide-react";
 import { DashboardTab } from "@/components/admin/ads/DashboardTab";
 import { CampaignsTab } from "@/components/admin/ads/CampaignsTab";
 import { CreativesTab } from "@/components/admin/ads/CreativesTab";
@@ -12,13 +12,38 @@ import { ReservationsTab } from "@/components/admin/ads/ReservationsTab";
 import { PricingTab } from "@/components/admin/ads/PricingTab";
 import { GraphicsLibraryTab } from "@/components/admin/ads/GraphicsLibraryTab";
 import { SettingsTab } from "@/components/admin/ads/SettingsTab";
+import { InstructionsTab } from "@/components/admin/ads/InstructionsTab";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 
-const TAB_ITEMS = [
+type AdminAdsTab =
+  | "dashboard"
+  | "instrukcje"
+  | "kampanie"
+  | "reklamy"
+  | "miejsca"
+  | "partnerzy"
+  | "logotypy"
+  | "statystyki"
+  | "rezerwacje"
+  | "zapytania"
+  | "cennik"
+  | "biblioteka"
+  | "ustawienia";
+
+type StandardTabComponent = ComponentType<Record<string, never>>;
+
+const TAB_ITEMS: {
+  value: AdminAdsTab;
+  label: string;
+  shortLabel: string;
+  icon: typeof BarChart3;
+  component?: StandardTabComponent;
+}[] = [
   { value: "dashboard", label: "Dashboard", shortLabel: "Start", icon: BarChart3, component: DashboardTab },
+  { value: "instrukcje", label: "Instrukcje", shortLabel: "Info", icon: BookOpenText },
   { value: "kampanie", label: "Kampanie", shortLabel: "Kampanie", icon: Megaphone, component: CampaignsTab },
   { value: "reklamy", label: "Reklamy / Kreacje", shortLabel: "Reklamy", icon: ImageIcon, component: CreativesTab },
   { value: "miejsca", label: "Miejsca reklamowe", shortLabel: "Miejsca", icon: LayoutTemplate, component: PlacementsTab },
@@ -30,10 +55,10 @@ const TAB_ITEMS = [
   { value: "cennik", label: "Cennik", shortLabel: "Cennik", icon: DollarSign, component: PricingTab },
   { value: "biblioteka", label: "Biblioteka grafik", shortLabel: "Grafiki", icon: ImagePlus, component: GraphicsLibraryTab },
   { value: "ustawienia", label: "Ustawienia", shortLabel: "Ustawienia", icon: Settings, component: SettingsTab },
-] as const;
+];
 
 export default function AdminAds() {
-  const [activeTab, setActiveTab] = useState<(typeof TAB_ITEMS)[number]["value"]>("dashboard");
+  const [activeTab, setActiveTab] = useState<AdminAdsTab>("dashboard");
   const stats = useQuery(api.ads.getDashboardStats);
 
   const activeItem = useMemo(
@@ -62,9 +87,9 @@ export default function AdminAds() {
   const ActiveComponent = activeItem.component;
 
   return (
-    <div className="space-y-6">
-      <div className="rounded-3xl border border-border bg-card p-5 sm:p-6">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+    <div className="space-y-4 lg:space-y-6">
+      <div className="rounded-3xl border border-border bg-card p-4 sm:p-5 xl:p-6">
+        <div className="grid gap-5 xl:grid-cols-[minmax(0,1.15fr)_minmax(320px,0.85fr)] xl:items-end">
           <div className="space-y-2">
             <Badge variant="outline" className="rounded-full px-3 py-1 text-[11px] tracking-wide">
               Moduł monetyzacji
@@ -77,7 +102,7 @@ export default function AdminAds() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-3">
             {overview.map((item) => (
               <Card key={item.label} className="min-w-0 border-border/70 shadow-none">
                 <CardContent className="flex items-center gap-3 p-4">
@@ -95,7 +120,7 @@ export default function AdminAds() {
         </div>
       </div>
 
-      <div className="rounded-3xl border border-border bg-card">
+      <div className="overflow-hidden rounded-3xl border border-border bg-card">
         <div className="border-b border-border px-3 py-3 sm:px-4">
           <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
             {TAB_ITEMS.map((item) => {
@@ -120,15 +145,19 @@ export default function AdminAds() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2 border-b border-border px-4 py-3 text-sm text-muted-foreground sm:px-6">
+        <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-3 text-sm text-muted-foreground sm:px-6">
           <span>Reklama</span>
           <ChevronRight className="h-4 w-4" />
           <span className="font-medium text-foreground">{activeItem.label}</span>
         </div>
 
-        <div className="p-3 sm:p-4 lg:p-6">
+        <div className="p-3 sm:p-4 xl:p-6">
           <div className="min-w-0">
-            <ActiveComponent />
+            {activeItem.value === "instrukcje" ? (
+              <InstructionsTab onSelectTab={setActiveTab} />
+            ) : ActiveComponent ? (
+              <ActiveComponent />
+            ) : null}
           </div>
         </div>
       </div>
