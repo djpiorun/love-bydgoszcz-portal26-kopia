@@ -41,8 +41,6 @@ export default function AdminAds() {
     [activeTab],
   );
 
-  const ActiveComponent = activeItem.component;
-
   const overview = [
     {
       label: "Aktywne kampanie",
@@ -127,9 +125,20 @@ export default function AdminAds() {
         </div>
 
         <div className="p-3 sm:p-4 lg:p-6">
-          <div key={activeTab} className="min-w-0">
-            <ActiveComponent />
-          </div>
+          {TAB_ITEMS.map((item) => {
+            const Component = item.component;
+            const isActive = item.value === activeTab;
+
+            return (
+              <div
+                key={item.value}
+                className={isActive ? "min-w-0" : "hidden"}
+                aria-hidden={!isActive}
+              >
+                <Component />
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>
