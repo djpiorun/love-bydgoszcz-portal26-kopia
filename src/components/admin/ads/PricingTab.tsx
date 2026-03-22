@@ -4,7 +4,7 @@ import { Plus, Edit, Trash2 } from "lucide-react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
@@ -69,16 +69,16 @@ export function PricingTab() {
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
+      <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <CardTitle>Cennik reklam</CardTitle>
           <CardDescription>Zarządzanie ofertą reklamową i pakietami.</CardDescription>
         </div>
+        <Button className="gap-2 sm:w-auto" onClick={() => handleOpenDialog()}>
+          <Plus className="w-4 h-4" /> Dodaj pozycję
+        </Button>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <DialogTrigger asChild>
-            <Button className="gap-2" onClick={() => handleOpenDialog()}><Plus className="w-4 h-4" /> Dodaj pozycję</Button>
-          </DialogTrigger>
-          <DialogContent>
+          <DialogContent className="max-w-lg">
             <DialogHeader>
               <DialogTitle>{editingId ? "Edytuj pozycję" : "Dodaj nową pozycję"}</DialogTitle>
             </DialogHeader>
@@ -87,7 +87,7 @@ export function PricingTab() {
                 <Label>Nazwa usługi / pakietu</Label>
                 <Input required value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} />
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label>Cena netto</Label>
                   <Input required value={formData.price} onChange={e => setFormData({...formData, price: e.target.value})} placeholder="np. 500 zł" />
@@ -107,8 +107,8 @@ export function PricingTab() {
         </Dialog>
       </CardHeader>
       <CardContent>
-        <div className="rounded-md border">
-          <table className="w-full text-sm text-left">
+        <div className="rounded-xl border overflow-x-auto">
+          <table className="w-full min-w-[680px] text-sm text-left">
             <thead className="bg-slate-50 text-slate-500 font-medium border-b">
               <tr>
                 <th className="px-4 py-3">Nazwa usługi / pakietu</th>

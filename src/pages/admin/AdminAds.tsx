@@ -1,6 +1,5 @@
-import { useState } from "react";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BarChart3, Megaphone, Image as ImageIcon, LayoutTemplate, Users, MessageSquare, Image, LineChart, CalendarDays, DollarSign, Settings, ImagePlus } from "lucide-react";
+import { useMemo, useState } from "react";
+import { BarChart3, Megaphone, Image as ImageIcon, LayoutTemplate, Users, MessageSquare, Image, LineChart, CalendarDays, DollarSign, Settings, ImagePlus, ChevronRight, Activity, MousePointer, Eye } from "lucide-react";
 import { DashboardTab } from "@/components/admin/ads/DashboardTab";
 import { CampaignsTab } from "@/components/admin/ads/CampaignsTab";
 import { CreativesTab } from "@/components/admin/ads/CreativesTab";
@@ -13,46 +12,126 @@ import { ReservationsTab } from "@/components/admin/ads/ReservationsTab";
 import { PricingTab } from "@/components/admin/ads/PricingTab";
 import { GraphicsLibraryTab } from "@/components/admin/ads/GraphicsLibraryTab";
 import { SettingsTab } from "@/components/admin/ads/SettingsTab";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api";
+
+const TAB_ITEMS = [
+  { value: "dashboard", label: "Dashboard", shortLabel: "Start", icon: BarChart3, component: DashboardTab },
+  { value: "kampanie", label: "Kampanie", shortLabel: "Kampanie", icon: Megaphone, component: CampaignsTab },
+  { value: "reklamy", label: "Reklamy / Kreacje", shortLabel: "Reklamy", icon: ImageIcon, component: CreativesTab },
+  { value: "miejsca", label: "Miejsca reklamowe", shortLabel: "Miejsca", icon: LayoutTemplate, component: PlacementsTab },
+  { value: "partnerzy", label: "Partnerzy", shortLabel: "Partnerzy", icon: Users, component: PartnersTab },
+  { value: "logotypy", label: "Logotypy partnerów", shortLabel: "Logotypy", icon: Image, component: PartnerLogosTab },
+  { value: "statystyki", label: "Statystyki", shortLabel: "Statystyki", icon: LineChart, component: StatisticsTab },
+  { value: "rezerwacje", label: "Rezerwacje", shortLabel: "Rezerwacje", icon: CalendarDays, component: ReservationsTab },
+  { value: "zapytania", label: "Zapytania", shortLabel: "Zapytania", icon: MessageSquare, component: InquiriesTab },
+  { value: "cennik", label: "Cennik", shortLabel: "Cennik", icon: DollarSign, component: PricingTab },
+  { value: "biblioteka", label: "Biblioteka grafik", shortLabel: "Grafiki", icon: ImagePlus, component: GraphicsLibraryTab },
+  { value: "ustawienia", label: "Ustawienia", shortLabel: "Ustawienia", icon: Settings, component: SettingsTab },
+] as const;
 
 export default function AdminAds() {
-  const [activeTab, setActiveTab] = useState("dashboard");
+  const [activeTab, setActiveTab] = useState<(typeof TAB_ITEMS)[number]["value"]>("dashboard");
+  const stats = useQuery(api.ads.getDashboardStats);
+
+  const activeItem = useMemo(
+    () => TAB_ITEMS.find((item) => item.value === activeTab) ?? TAB_ITEMS[0],
+    [activeTab],
+  );
+
+  const ActiveComponent = activeItem.component;
+
+  const overview = [
+    {
+      label: "Aktywne kampanie",
+      value: stats?.activeCampaigns ?? 0,
+      icon: Activity,
+    },
+    {
+      label: "Wyświetlenia",
+      value: (stats?.totalViews ?? 0).toLocaleString(),
+      icon: Eye,
+    },
+    {
+      label: "Kliknięcia",
+      value: (stats?.totalClicks ?? 0).toLocaleString(),
+      icon: MousePointer,
+    },
+  ];
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Centrum Reklamy</h1>
-        <p className="text-muted-foreground">Zarządzaj kampaniami, przestrzenią reklamową i partnerami.</p>
+      <div className="rounded-3xl border border-border bg-card p-5 sm:p-6">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div className="space-y-2">
+            <Badge variant="outline" className="rounded-full px-3 py-1 text-[11px] tracking-wide">
+              Moduł monetyzacji
+            </Badge>
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Centrum Reklamy</h1>
+              <p className="max-w-2xl text-sm text-muted-foreground sm:text-base">
+                Jeden spójny widok do kampanii, kreacji, miejsc reklamowych, partnerów i raportów.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {overview.map((item) => (
+              <Card key={item.label} className="min-w-0 border-border/70 shadow-none">
+                <CardContent className="flex items-center gap-3 p-4">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <item.icon className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs text-muted-foreground">{item.label}</p>
+                    <p className="truncate text-lg font-semibold">{item.value}</p>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
       </div>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="bg-white border border-slate-200 p-1 h-auto flex-wrap gap-1 justify-start">
-          <TabsTrigger value="dashboard" className="gap-2 data-[state=active]:bg-blue-50 data-[state=active]:text-blue-700"><BarChart3 className="w-4 h-4" /> Dashboard</TabsTrigger>
-          <TabsTrigger value="kampanie" className="gap-2 data-[state=active]:bg-blue-50 data-[state=active]:text-blue-700"><Megaphone className="w-4 h-4" /> Kampanie</TabsTrigger>
-          <TabsTrigger value="reklamy" className="gap-2 data-[state=active]:bg-blue-50 data-[state=active]:text-blue-700"><ImageIcon className="w-4 h-4" /> Reklamy / Kreacje</TabsTrigger>
-          <TabsTrigger value="miejsca" className="gap-2 data-[state=active]:bg-blue-50 data-[state=active]:text-blue-700"><LayoutTemplate className="w-4 h-4" /> Miejsca reklamowe</TabsTrigger>
-          <TabsTrigger value="partnerzy" className="gap-2 data-[state=active]:bg-blue-50 data-[state=active]:text-blue-700"><Users className="w-4 h-4" /> Partnerzy</TabsTrigger>
-          <TabsTrigger value="logotypy" className="gap-2 data-[state=active]:bg-blue-50 data-[state=active]:text-blue-700"><Image className="w-4 h-4" /> Logotypy partnerów</TabsTrigger>
-          <TabsTrigger value="statystyki" className="gap-2 data-[state=active]:bg-blue-50 data-[state=active]:text-blue-700"><LineChart className="w-4 h-4" /> Statystyki</TabsTrigger>
-          <TabsTrigger value="rezerwacje" className="gap-2 data-[state=active]:bg-blue-50 data-[state=active]:text-blue-700"><CalendarDays className="w-4 h-4" /> Rezerwacje</TabsTrigger>
-          <TabsTrigger value="zapytania" className="gap-2 data-[state=active]:bg-blue-50 data-[state=active]:text-blue-700"><MessageSquare className="w-4 h-4" /> Zapytania</TabsTrigger>
-          <TabsTrigger value="cennik" className="gap-2 data-[state=active]:bg-blue-50 data-[state=active]:text-blue-700"><DollarSign className="w-4 h-4" /> Cennik</TabsTrigger>
-          <TabsTrigger value="biblioteka" className="gap-2 data-[state=active]:bg-blue-50 data-[state=active]:text-blue-700"><ImagePlus className="w-4 h-4" /> Biblioteka grafik</TabsTrigger>
-          <TabsTrigger value="ustawienia" className="gap-2 data-[state=active]:bg-blue-50 data-[state=active]:text-blue-700"><Settings className="w-4 h-4" /> Ustawienia</TabsTrigger>
-        </TabsList>
+      <div className="rounded-3xl border border-border bg-card">
+        <div className="border-b border-border px-3 py-3 sm:px-4">
+          <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
+            {TAB_ITEMS.map((item) => {
+              const isActive = item.value === activeTab;
+              return (
+                <button
+                  key={item.value}
+                  type="button"
+                  onClick={() => setActiveTab(item.value)}
+                  className={`flex min-h-11 shrink-0 items-center gap-2 rounded-2xl border px-3 py-2 text-sm font-medium transition-colors ${
+                    isActive
+                      ? "border-primary/30 bg-primary/10 text-primary"
+                      : "border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
+                  }`}
+                >
+                  <item.icon className="h-4 w-4" />
+                  <span className="sm:hidden">{item.shortLabel}</span>
+                  <span className="hidden sm:inline">{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
-        <TabsContent forceMount value="dashboard" className="data-[state=inactive]:hidden"><DashboardTab /></TabsContent>
-        <TabsContent forceMount value="kampanie" className="data-[state=inactive]:hidden"><CampaignsTab /></TabsContent>
-        <TabsContent forceMount value="reklamy" className="data-[state=inactive]:hidden"><CreativesTab /></TabsContent>
-        <TabsContent forceMount value="miejsca" className="data-[state=inactive]:hidden"><PlacementsTab /></TabsContent>
-        <TabsContent forceMount value="partnerzy" className="data-[state=inactive]:hidden"><PartnersTab /></TabsContent>
-        <TabsContent forceMount value="logotypy" className="data-[state=inactive]:hidden"><PartnerLogosTab /></TabsContent>
-        <TabsContent forceMount value="statystyki" className="data-[state=inactive]:hidden"><StatisticsTab /></TabsContent>
-        <TabsContent forceMount value="rezerwacje" className="data-[state=inactive]:hidden"><ReservationsTab /></TabsContent>
-        <TabsContent forceMount value="zapytania" className="data-[state=inactive]:hidden"><InquiriesTab /></TabsContent>
-        <TabsContent forceMount value="cennik" className="data-[state=inactive]:hidden"><PricingTab /></TabsContent>
-        <TabsContent forceMount value="biblioteka" className="data-[state=inactive]:hidden"><GraphicsLibraryTab /></TabsContent>
-        <TabsContent forceMount value="ustawienia" className="data-[state=inactive]:hidden"><SettingsTab /></TabsContent>
-      </Tabs>
+        <div className="flex items-center gap-2 border-b border-border px-4 py-3 text-sm text-muted-foreground sm:px-6">
+          <span>Reklama</span>
+          <ChevronRight className="h-4 w-4" />
+          <span className="font-medium text-foreground">{activeItem.label}</span>
+        </div>
+
+        <div className="p-3 sm:p-4 lg:p-6">
+          <div key={activeTab} className="min-w-0">
+            <ActiveComponent />
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

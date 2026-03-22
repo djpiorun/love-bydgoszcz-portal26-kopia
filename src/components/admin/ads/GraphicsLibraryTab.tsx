@@ -64,12 +64,12 @@ export function GraphicsLibraryTab() {
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
+      <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <CardTitle>Biblioteka grafik</CardTitle>
           <CardDescription>Centralne repozytorium materiałów reklamowych.</CardDescription>
         </div>
-        <div>
+        <div className="w-full sm:w-auto">
           <input 
             type="file" 
             ref={fileInputRef} 
@@ -78,7 +78,7 @@ export function GraphicsLibraryTab() {
             accept="image/*,.pdf"
           />
           <Button 
-            className="gap-2" 
+            className="w-full gap-2 sm:w-auto" 
             onClick={() => fileInputRef.current?.click()}
             disabled={isUploading}
           >
@@ -88,18 +88,18 @@ export function GraphicsLibraryTab() {
         </div>
       </CardHeader>
       <CardContent>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {graphics.map((f: any) => (
-            <div key={f._id} className="border rounded-lg p-4 flex flex-col items-center text-center gap-3 hover:bg-slate-50 transition-colors group relative">
-              <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center text-slate-400 overflow-hidden">
+            <div key={f._id} className="group relative flex flex-col gap-3 rounded-xl border p-4 text-center transition-colors hover:bg-slate-50">
+              <div className="mx-auto flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-slate-100 text-slate-400">
                 {f.type === 'image' ? (
-                  <img src={f.url} alt={f.name} className="w-full h-full object-cover" />
+                  <img src={f.url} alt={f.name} className="h-full w-full object-cover" />
                 ) : (
                   <FileText className="w-8 h-8" />
                 )}
               </div>
-              <div className="w-full">
-                <p className="text-sm font-medium truncate" title={f.name}>{f.name}</p>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium" title={f.name}>{f.name}</p>
                 <p className="text-xs text-muted-foreground">
                   {formatSize(f.size)} • {new Date(f.createdAt).toLocaleDateString()}
                 </p>
@@ -107,7 +107,7 @@ export function GraphicsLibraryTab() {
               <Button 
                 variant="destructive" 
                 size="icon" 
-                className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 h-8 w-8 transition-opacity"
+                className="absolute right-2 top-2 h-8 w-8 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100"
                 onClick={() => handleDelete(f._id, f.storageId)}
               >
                 <Trash2 className="w-4 h-4" />
@@ -115,7 +115,7 @@ export function GraphicsLibraryTab() {
             </div>
           ))}
           {graphics.length === 0 && !isUploading && (
-            <div className="col-span-full text-center py-8 text-muted-foreground">
+            <div className="col-span-full py-8 text-center text-muted-foreground">
               Brak plików w bibliotece.
             </div>
           )}

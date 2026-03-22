@@ -59,9 +59,9 @@ export function InquiriesTab() {
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <CardTitle className="flex items-center gap-2">
+            <CardTitle className="flex flex-wrap items-center gap-2">
               Zapytania reklamowe
               {newCount > 0 && (
                 <Badge className="bg-blue-600 text-white">{newCount} nowych</Badge>
@@ -70,7 +70,7 @@ export function InquiriesTab() {
             <CardDescription>Wiadomości z formularza "Reklamuj się u nas".</CardDescription>
           </div>
         </div>
-        <div className="flex gap-3 mt-4">
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
@@ -81,7 +81,7 @@ export function InquiriesTab() {
             />
           </div>
           <Select value={filterStatus} onValueChange={setFilterStatus}>
-            <SelectTrigger className="w-[160px]">
+            <SelectTrigger className="w-full sm:w-[190px]">
               <SelectValue placeholder="Wszystkie statusy" />
             </SelectTrigger>
             <SelectContent>
@@ -98,11 +98,11 @@ export function InquiriesTab() {
       <CardContent>
         <div className="space-y-4">
           {filtered.length > 0 ? filtered.map((i: any) => (
-            <div key={i._id} className={`border rounded-lg p-4 hover:bg-slate-50 transition-colors ${i.status === 'new' ? 'border-blue-200 bg-blue-50/30' : ''}`}>
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
-                    <h4 className="font-semibold text-sm">{i.companyName}</h4>
+            <div key={i._id} className={`rounded-xl border p-4 transition-colors hover:bg-slate-50 ${i.status === 'new' ? 'border-blue-200 bg-blue-50/30' : ''}`}>
+              <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                <div className="min-w-0 flex-1">
+                  <div className="mb-1 flex flex-wrap items-center gap-2">
+                    <h4 className="text-sm font-semibold">{i.companyName}</h4>
                     {i.adType && (
                       <Badge variant="outline" className="text-xs">{i.adType}</Badge>
                     )}
@@ -111,44 +111,35 @@ export function InquiriesTab() {
                     )}
                   </div>
                   {i.contactPerson && (
-                    <p className="text-xs text-muted-foreground mb-1">{i.contactPerson}</p>
+                    <p className="mb-1 text-xs text-muted-foreground">{i.contactPerson}</p>
                   )}
-                  <div className="flex items-center gap-4 text-xs text-muted-foreground mb-2">
+                  <div className="mb-3 flex flex-col gap-1 text-xs text-muted-foreground sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
                     <span className="flex items-center gap-1"><Mail className="w-3 h-3" />{i.email}</span>
                     {i.phone && <span className="flex items-center gap-1"><Phone className="w-3 h-3" />{i.phone}</span>}
                     <span>{new Date(i.createdAt).toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
                   </div>
-                  <p className="text-sm text-slate-700 bg-white border rounded p-2">{i.message}</p>
+                  <p className="rounded-lg border bg-white p-3 text-sm text-slate-700">{i.message}</p>
                 </div>
-                <div className="flex flex-col items-end gap-2 shrink-0">
+                <div className="flex w-full flex-col gap-2 lg:w-[180px] lg:items-end">
                   <Select value={i.status} onValueChange={(v) => handleStatusChange(i._id, v)}>
-                    <SelectTrigger className="w-[150px] h-8 text-xs">
+                    <SelectTrigger className="w-full lg:w-[170px]">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="new">Nowe</SelectItem>
-                      <SelectItem value="in_progress">W trakcie</SelectItem>
-                      <SelectItem value="offer_sent">Oferta wysłana</SelectItem>
-                      <SelectItem value="finished">Zakończone</SelectItem>
-                      <SelectItem value="rejected">Odrzucone</SelectItem>
+                      {Object.entries(STATUS_LABELS).map(([value, config]) => (
+                        <SelectItem key={value} value={value}>{config.label}</SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8 text-red-500 hover:text-red-700 hover:bg-red-50"
-                    onClick={() => handleDelete(i._id)}
-                  >
-                    <Trash2 className="w-4 h-4" />
+                  <Button variant="outline" size="sm" className="w-full lg:w-[170px]" onClick={() => handleDelete(i._id)}>
+                    <Trash2 className="mr-2 h-4 w-4" />
+                    Usuń
                   </Button>
                 </div>
               </div>
             </div>
           )) : (
-            <div className="text-center py-12 text-muted-foreground">
-              <Mail className="w-10 h-10 mx-auto mb-3 opacity-30" />
-              <p>Brak zapytań spełniających kryteria.</p>
-            </div>
+            <div className="py-8 text-center text-muted-foreground">Brak zapytań.</div>
           )}
         </div>
       </CardContent>
