@@ -59,6 +59,8 @@ export default function AdminAds() {
     },
   ];
 
+  const ActiveComponent = activeItem.component;
+
   return (
     <div className="space-y-6">
       <div className="rounded-3xl border border-border bg-card p-5 sm:p-6">
@@ -125,20 +127,9 @@ export default function AdminAds() {
         </div>
 
         <div className="p-3 sm:p-4 lg:p-6">
-          {TAB_ITEMS.map((item) => {
-            const Component = item.component;
-            const isActive = item.value === activeTab;
-
-            return (
-              <div
-                key={item.value}
-                className={isActive ? "min-w-0" : "hidden"}
-                aria-hidden={!isActive}
-              >
-                <Component />
-              </div>
-            );
-          })}
+          <div className="min-w-0">
+            <ActiveComponent />
+          </div>
         </div>
       </div>
     </div>
