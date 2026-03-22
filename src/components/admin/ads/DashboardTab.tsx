@@ -1,9 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { BarChart3, Megaphone, Image as ImageIcon, Calendar, DollarSign, Users, MousePointer, Eye, TrendingUp, AlertTriangle } from "lucide-react";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from "recharts";
 
 function StatCard({ title, value, icon: Icon, color = "blue", sub }: { title: string; value: string | number; icon: any; color?: string; sub?: string }) {
   const colors: Record<string, string> = {
@@ -38,20 +36,24 @@ export function DashboardTab() {
   if (!stats) return <div className="py-8 text-center text-muted-foreground">Ładowanie statystyk...</div>;
 
   const chartData = stats.topCampaigns.map(c => ({
+    _id: c._id,
     name: c.name.length > 12 ? c.name.substring(0, 12) + "…" : c.name,
-    views: c.views,
-    clicks: c.clicks,
+    views: c.views ?? 0,
+    clicks: c.clicks ?? 0,
   }));
+
+  const maxViews = Math.max(...chartData.map((item) => item.views), 1);
+  const maxClicks = Math.max(...chartData.map((item) => item.clicks), 1);
 
   return (
     <div className="space-y-6">
-      {/* KPI Cards */}
       <div className="grid gap-4 grid-cols-2 md:grid-cols-4">
         <StatCard title="Aktywne kampanie" value={stats.activeCampaigns} icon={Megaphone} color="blue" sub={`${stats.plannedCampaigns} zaplanowanych`} />
         <StatCard title="Aktywne reklamy" value={stats.activeCreatives} icon={ImageIcon} color="green" />
         <StatCard title="Partnerzy" value={stats.activePartners} icon={Users} color="purple" />
         <StatCard title="Przychód (szac.)" value={`${(stats.estimatedRevenue || 0).toLocaleString()} zł`} icon={DollarSign} color="amber" />
       </div>
+
       <div className="grid gap-4 grid-cols-2 md:grid-cols-3">
         <StatCard title="Wyświetlenia" value={(stats.totalViews || 0).toLocaleString()} icon={Eye} color="teal" />
         <StatCard title="Kliknięcia" value={(stats.totalClicks || 0).toLocaleString()} icon={MousePointer} color="rose" />
@@ -59,31 +61,43 @@ export function DashboardTab() {
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-7">
-        {/* Chart */}
         <Card className="col-span-4">
           <CardHeader>
             <CardTitle className="text-base">Wyświetlenia i kliknięcia – top kampanie</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="h-[220px] w-full">
-              {chartData.length > 0 ? (
-                <ResponsiveContainer key="dashboard-chart" width="100%" height="100%">
-                  <BarChart data={chartData} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                    <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: "#64748b", fontSize: 11 }} />
-                    <YAxis axisLine={false} tickLine={false} tick={{ fill: "#64748b", fontSize: 11 }} />
-                    <Bar dataKey="views" name="Wyświetlenia" fill="#3b82f6" radius={[4, 4, 0, 0]} isAnimationActive={false} />
-                    <Bar dataKey="clicks" name="Kliknięcia" fill="#10b981" radius={[4, 4, 0, 0]} isAnimationActive={false} />
-                  </BarChart>
-                </ResponsiveContainer>
-              ) : (
-                <div className="h-full flex items-center justify-center text-muted-foreground text-sm">Brak danych kampanii</div>
+            <div className="space-y-4">
+              {chartData.length > 0 ? chartData.map((item) => (
+                <div key={item._id} className="space-y-2">
+                  <div className="flex items-center justify-between gap-3 text-sm">
+                    <span className="font-medium truncate">{item.name}</span>
+                    <div className="flex items-center gap-3 text-xs text-muted-foreground shrink-0">
+                      <span>{item.views.toLocaleString()} wyśw.</span>
+                      <span>{item.clicks.toLocaleString()} klik.</span>
+                    </div>
+                  </div>
+                  <div className="space-y-1.5">
+                    <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-blue-500 transition-[width] duration-300"
+                        style={{ width: `${Math.max((item.views / maxViews) * 100, 6)}%` }}
+                      />
+                    </div>
+                    <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-emerald-500 transition-[width] duration-300"
+                        style={{ width: `${Math.max((item.clicks / maxClicks) * 100, 6)}%` }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              )) : (
+                <div className="h-[220px] flex items-center justify-center text-muted-foreground text-sm">Brak danych kampanii</div>
               )}
             </div>
           </CardContent>
         </Card>
 
-        {/* Ending soon */}
         <Card className="col-span-3">
           <CardHeader>
             <CardTitle className="text-base flex items-center gap-2">
@@ -112,7 +126,6 @@ export function DashboardTab() {
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
-        {/* Top campaigns */}
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Najlepsze kampanie</CardTitle>
@@ -141,7 +154,6 @@ export function DashboardTab() {
           </CardContent>
         </Card>
 
-        {/* Placement occupancy */}
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Zajętość miejsc reklamowych</CardTitle>
@@ -159,7 +171,7 @@ export function DashboardTab() {
                     </div>
                     <div className="w-full bg-slate-100 rounded-full h-2">
                       <div
-                        className={`h-2 rounded-full transition-all ${pct >= 100 ? "bg-red-500" : pct >= 70 ? "bg-amber-500" : "bg-green-500"}`}
+                        className={`h-2 rounded-full transition-[width] duration-300 ${pct >= 100 ? "bg-red-500" : pct >= 70 ? "bg-amber-500" : "bg-green-500"}`}
                         style={{ width: `${pct}%` }}
                       />
                     </div>

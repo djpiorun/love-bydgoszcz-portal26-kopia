@@ -1,15 +1,13 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, ResponsiveContainer, LineChart, Line } from 'recharts';
 import { TrendingUp, Eye, MousePointer, DollarSign } from "lucide-react";
-
-const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
 
 export function StatisticsTab() {
   const stats = useQuery(api.ads.getDashboardStats);
 
   const campaignData = stats?.topCampaigns.map((c: any) => ({
+    _id: c._id,
     name: c.name.length > 12 ? c.name.substring(0, 12) + '…' : c.name,
     views: c.views ?? 0,
     clicks: c.clicks ?? 0,
@@ -17,10 +15,15 @@ export function StatisticsTab() {
   })) || [];
 
   const placementData = stats?.placementOccupancy.map((p: any) => ({
+    _id: p._id,
     name: p.name.length > 15 ? p.name.substring(0, 15) + '…' : p.name,
     used: p.used ?? 0,
     available: p.available ?? 0,
+    maxAds: p.maxAds ?? 0,
   })) || [];
+
+  const maxViews = Math.max(...campaignData.map((item) => item.views), 1);
+  const maxCtr = Math.max(...campaignData.map((item) => item.ctr), 1);
 
   const kpis = [
     {
@@ -80,19 +83,33 @@ export function StatisticsTab() {
             <CardDescription>Top 5 kampanii według wyświetleń</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="h-[280px] w-full">
-              {campaignData.length > 0 ? (
-                <ResponsiveContainer key="stats-campaign-chart" width="100%" height="100%">
-                  <BarChart data={campaignData} margin={{ top: 10, right: 10, left: -10, bottom: 5 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                    <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 11 }} />
-                    <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 11 }} />
-                    <Bar dataKey="views" name="Wyświetlenia" fill="#3b82f6" radius={[4, 4, 0, 0]} isAnimationActive={false} />
-                    <Bar dataKey="clicks" name="Kliknięcia" fill="#10b981" radius={[4, 4, 0, 0]} isAnimationActive={false} />
-                  </BarChart>
-                </ResponsiveContainer>
-              ) : (
-                <div className="h-full flex items-center justify-center text-muted-foreground text-sm">
+            <div className="space-y-4">
+              {campaignData.length > 0 ? campaignData.map((item) => (
+                <div key={item._id} className="space-y-2">
+                  <div className="flex items-center justify-between gap-3 text-sm">
+                    <span className="font-medium truncate">{item.name}</span>
+                    <div className="flex gap-3 text-xs text-muted-foreground shrink-0">
+                      <span>{item.views.toLocaleString()} wyśw.</span>
+                      <span>{item.clicks.toLocaleString()} klik.</span>
+                    </div>
+                  </div>
+                  <div className="space-y-1.5">
+                    <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-blue-500 transition-[width] duration-300"
+                        style={{ width: `${Math.max((item.views / maxViews) * 100, 6)}%` }}
+                      />
+                    </div>
+                    <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-emerald-500 transition-[width] duration-300"
+                        style={{ width: `${Math.max((item.clicks / Math.max(...campaignData.map((entry) => entry.clicks), 1)) * 100, 6)}%` }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              )) : (
+                <div className="h-[280px] flex items-center justify-center text-muted-foreground text-sm">
                   Brak danych do wyświetlenia
                 </div>
               )}
@@ -106,19 +123,32 @@ export function StatisticsTab() {
             <CardDescription>Liczba przypisanych reklam do miejsc</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="h-[280px] w-full">
-              {placementData.length > 0 ? (
-                <ResponsiveContainer key="stats-placement-chart" width="100%" height="100%">
-                  <BarChart data={placementData} layout="vertical" margin={{ top: 5, right: 20, left: 10, bottom: 5 }}>
-                    <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#e2e8f0" />
-                    <XAxis type="number" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 11 }} />
-                    <YAxis dataKey="name" type="category" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 11 }} width={100} />
-                    <Bar dataKey="used" name="Zajęte" fill="#3b82f6" radius={[0, 4, 4, 0]} stackId="a" isAnimationActive={false} />
-                    <Bar dataKey="available" name="Wolne" fill="#e2e8f0" radius={[0, 4, 4, 0]} stackId="a" isAnimationActive={false} />
-                  </BarChart>
-                </ResponsiveContainer>
-              ) : (
-                <div className="h-full flex items-center justify-center text-muted-foreground text-sm">
+            <div className="space-y-4">
+              {placementData.length > 0 ? placementData.map((item) => {
+                const total = Math.max(item.used + item.available, item.maxAds, 1);
+                const usedPct = Math.round((item.used / total) * 100);
+                return (
+                  <div key={item._id} className="space-y-2">
+                    <div className="flex items-center justify-between gap-3 text-sm">
+                      <span className="font-medium truncate">{item.name}</span>
+                      <span className="text-xs text-muted-foreground shrink-0">
+                        {item.used} / {total}
+                      </span>
+                    </div>
+                    <div className="h-2 rounded-full bg-slate-100 overflow-hidden flex">
+                      <div
+                        className="h-full bg-blue-500 transition-[width] duration-300"
+                        style={{ width: `${usedPct}%` }}
+                      />
+                      <div
+                        className="h-full bg-slate-200 transition-[width] duration-300"
+                        style={{ width: `${100 - usedPct}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              }) : (
+                <div className="h-[280px] flex items-center justify-center text-muted-foreground text-sm">
                   Brak danych do wyświetlenia
                 </div>
               )}
@@ -134,15 +164,21 @@ export function StatisticsTab() {
             <CardDescription>Współczynnik klikalności dla każdej kampanii</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="h-[200px] w-full">
-              <ResponsiveContainer key="stats-ctr-chart" width="100%" height="100%">
-                <LineChart data={campaignData} margin={{ top: 10, right: 20, left: -10, bottom: 5 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 11 }} />
-                  <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 11 }} />
-                  <Line type="monotone" dataKey="ctr" name="CTR %" stroke="#8b5cf6" strokeWidth={2} dot={{ fill: '#8b5cf6', r: 4 }} isAnimationActive={false} />
-                </LineChart>
-              </ResponsiveContainer>
+            <div className="space-y-4">
+              {campaignData.map((item) => (
+                <div key={item._id} className="space-y-2">
+                  <div className="flex items-center justify-between gap-3 text-sm">
+                    <span className="font-medium truncate">{item.name}</span>
+                    <span className="text-xs font-semibold text-purple-600 shrink-0">{item.ctr}%</span>
+                  </div>
+                  <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-purple-500 transition-[width] duration-300"
+                      style={{ width: `${Math.max((item.ctr / maxCtr) * 100, 6)}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
             </div>
           </CardContent>
         </Card>
