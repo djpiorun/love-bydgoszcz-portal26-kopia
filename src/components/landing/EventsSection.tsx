@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import EventCard from "@/components/EventCard";
@@ -87,20 +87,16 @@ export default function EventsSection() {
             <p className="text-xs mt-1">Sprawdź inne filtry</p>
           </motion.div>
         ) : (
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeFilter}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.3 }}
-              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
-            >
-              {(filteredEvents ?? events ?? []).map((event, i) => (
-                <EventCard key={event._id} event={event} index={i} />
-              ))}
-            </motion.div>
-          </AnimatePresence>
+          <motion.div
+            layout
+            initial={false}
+            transition={{ duration: 0.22 }}
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+          >
+            {(filteredEvents ?? events ?? []).map((event, i) => (
+              <EventCard key={event._id} event={event} index={i} />
+            ))}
+          </motion.div>
         )}
       </div>
     </section>

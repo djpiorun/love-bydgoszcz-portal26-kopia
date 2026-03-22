@@ -218,6 +218,23 @@ export default function HeroSection() {
               Wydarzenia
             </motion.button>
           </div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.35 }}
+            className="mt-6 flex flex-wrap gap-2"
+          >
+            <span className="rounded-full border border-border bg-background/80 px-4 py-2 text-[11px] font-black uppercase tracking-[0.2em] text-foreground shadow-sm backdrop-blur-sm">
+              Aktualizacje na zywo
+            </span>
+            <span className="rounded-full border border-sky-200 bg-sky-50 px-4 py-2 text-[11px] font-black uppercase tracking-[0.2em] text-sky-700 shadow-sm">
+              Wydarzenia i kultura
+            </span>
+            <span className="rounded-full border border-amber-200 bg-amber-50 px-4 py-2 text-[11px] font-black uppercase tracking-[0.2em] text-amber-700 shadow-sm">
+              Miasto bez przeladowan
+            </span>
+          </motion.div>
         </motion.div>
 
         <div className="relative hidden lg:block">
