@@ -60,7 +60,7 @@ function CampaignForm({ formData, setFormData, partners, onSubmit, isEditing }: 
         <Label>Partner / Reklamodawca</Label>
         <Select value={formData.partnerId} onValueChange={(v) => setFormData({ ...formData, partnerId: v })}>
           <SelectTrigger><SelectValue placeholder="Wybierz partnera" /></SelectTrigger>
-          <SelectContent>
+          <SelectContent portal={false}>
             <SelectItem value="none">— Brak —</SelectItem>
             {partners.map((p: any) => (
               <SelectItem key={p._id} value={p._id}>{p.name}</SelectItem>
@@ -102,7 +102,7 @@ function CampaignForm({ formData, setFormData, partners, onSubmit, isEditing }: 
         <Label>Status</Label>
         <Select value={formData.status} onValueChange={(v: any) => setFormData({ ...formData, status: v })}>
           <SelectTrigger><SelectValue /></SelectTrigger>
-          <SelectContent>
+          <SelectContent portal={false}>
             {Object.entries(STATUS_LABELS).map(([val, { label }]) => (
               <SelectItem key={val} value={val}>{label}</SelectItem>
             ))}
@@ -231,7 +231,7 @@ export function CampaignsTab() {
           </div>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
             <SelectTrigger className="w-[180px]"><SelectValue placeholder="Wszystkie statusy" /></SelectTrigger>
-            <SelectContent>
+            <SelectContent portal={false}>
               <SelectItem value="all">Wszystkie statusy</SelectItem>
               {Object.entries(STATUS_LABELS).map(([val, { label }]) => (
                 <SelectItem key={val} value={val}>{label}</SelectItem>
@@ -276,10 +276,8 @@ export function CampaignsTab() {
                     <td className="px-4 py-3 font-medium">{c.budget ? `${c.budget.toLocaleString()} zł` : "—"}</td>
                     <td className="px-4 py-3">
                       <Select value={c.status} onValueChange={(v) => handleStatusChange(c._id, v)}>
-                        <SelectTrigger className="w-[140px] h-8 text-xs">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
+                        <SelectTrigger className="w-[150px]"><SelectValue /></SelectTrigger>
+                        <SelectContent portal={false}>
                           {Object.entries(STATUS_LABELS).map(([val, { label }]) => (
                             <SelectItem key={val} value={val}>{label}</SelectItem>
                           ))}
@@ -307,7 +305,7 @@ export function CampaignsTab() {
       </CardContent>
 
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <DialogContent className="max-w-lg">
+        <DialogContent portal={false} className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>{editingId ? "Edytuj kampanię" : "Nowa kampania"}</DialogTitle>
           </DialogHeader>

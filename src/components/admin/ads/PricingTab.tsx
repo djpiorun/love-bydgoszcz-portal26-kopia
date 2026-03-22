@@ -78,7 +78,7 @@ export function PricingTab() {
           <Plus className="w-4 h-4" /> Dodaj pozycję
         </Button>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <DialogContent className="max-w-lg">
+          <DialogContent portal={false} className="max-w-lg">
             <DialogHeader>
               <DialogTitle>{editingId ? "Edytuj pozycję" : "Dodaj nową pozycję"}</DialogTitle>
             </DialogHeader>

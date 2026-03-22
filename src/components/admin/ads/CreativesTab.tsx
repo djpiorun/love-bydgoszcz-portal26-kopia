@@ -58,7 +58,7 @@ function CreativeForm({ formData, setFormData, campaigns, onSubmit, isEditing }:
         <Label>Typ reklamy *</Label>
         <Select value={formData.type} onValueChange={(v) => setFormData({ ...formData, type: v })}>
           <SelectTrigger><SelectValue /></SelectTrigger>
-          <SelectContent>
+          <SelectContent portal={false}>
             {AD_TYPES.map(t => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
           </SelectContent>
         </Select>
@@ -67,7 +67,7 @@ function CreativeForm({ formData, setFormData, campaigns, onSubmit, isEditing }:
         <Label>Kampania</Label>
         <Select value={formData.campaignId} onValueChange={(v) => setFormData({ ...formData, campaignId: v })}>
           <SelectTrigger><SelectValue placeholder="Wybierz kampanię" /></SelectTrigger>
-          <SelectContent>
+          <SelectContent portal={false}>
             <SelectItem value="none">— Brak —</SelectItem>
             {campaigns.map((c: any) => <SelectItem key={c._id} value={c._id}>{c.name}</SelectItem>)}
           </SelectContent>
@@ -223,7 +223,7 @@ export function CreativesTab() {
           </div>
           <Select value={typeFilter} onValueChange={setTypeFilter}>
             <SelectTrigger className="w-[180px]"><SelectValue placeholder="Wszystkie typy" /></SelectTrigger>
-            <SelectContent>
+            <SelectContent portal={false}>
               <SelectItem value="all">Wszystkie typy</SelectItem>
               {AD_TYPES.map(t => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
             </SelectContent>
@@ -281,7 +281,7 @@ export function CreativesTab() {
       </CardContent>
 
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <DialogContent className="max-w-lg">
+        <DialogContent portal={false} className="max-w-lg">
           <DialogHeader>
             <DialogTitle>{editingId ? "Edytuj kreację" : "Nowa kreacja"}</DialogTitle>
           </DialogHeader>

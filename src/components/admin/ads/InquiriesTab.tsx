@@ -81,10 +81,10 @@ export function InquiriesTab() {
             />
           </div>
           <Select value={filterStatus} onValueChange={setFilterStatus}>
-            <SelectTrigger className="w-full sm:w-[190px]">
+            <SelectTrigger className="w-[160px]">
               <SelectValue placeholder="Wszystkie statusy" />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent portal={false}>
               <SelectItem value="all">Wszystkie</SelectItem>
               <SelectItem value="new">Nowe</SelectItem>
               <SelectItem value="in_progress">W trakcie</SelectItem>
@@ -125,7 +125,7 @@ export function InquiriesTab() {
                     <SelectTrigger className="w-full lg:w-[170px]">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent portal={false}>
                       {Object.entries(STATUS_LABELS).map(([value, config]) => (
                         <SelectItem key={value} value={value}>{config.label}</SelectItem>
                       ))}

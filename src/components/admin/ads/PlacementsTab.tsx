@@ -59,7 +59,7 @@ function PlacementForm({ formData, setFormData, onSubmit, isEditing }: Placement
         <Label>Typ miejsca</Label>
         <Select value={formData.type} onValueChange={(v) => setFormData({ ...formData, type: v })}>
           <SelectTrigger><SelectValue /></SelectTrigger>
-          <SelectContent>
+          <SelectContent portal={false}>
             {PLACEMENT_TYPES.map(t => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
           </SelectContent>
         </Select>
@@ -231,7 +231,7 @@ export function PlacementsTab() {
       </CardContent>
 
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <DialogContent className="max-w-lg">
+        <DialogContent portal={false} className="max-w-lg">
           <DialogHeader>
             <DialogTitle>{editingId ? "Edytuj miejsce reklamowe" : "Nowe miejsce reklamowe"}</DialogTitle>
           </DialogHeader>
