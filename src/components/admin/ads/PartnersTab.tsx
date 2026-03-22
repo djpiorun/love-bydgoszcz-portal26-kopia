@@ -62,7 +62,7 @@ function PartnerForm({ formData, setFormData, onSubmit, isEditing }: PartnerForm
           <Label>Typ partnera</Label>
           <Select value={formData.type} onValueChange={(v: any) => setFormData({ ...formData, type: v })}>
             <SelectTrigger><SelectValue /></SelectTrigger>
-            <SelectContent portal={false}>
+            <SelectContent>
               {PARTNER_TYPES.map(t => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
             </SelectContent>
           </Select>
@@ -71,7 +71,7 @@ function PartnerForm({ formData, setFormData, onSubmit, isEditing }: PartnerForm
           <Label>Status</Label>
           <Select value={formData.status} onValueChange={(v: any) => setFormData({ ...formData, status: v })}>
             <SelectTrigger><SelectValue /></SelectTrigger>
-            <SelectContent portal={false}>
+            <SelectContent>
               {PARTNER_STATUSES.map(s => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
             </SelectContent>
           </Select>
@@ -224,7 +224,7 @@ export function PartnersTab() {
           </div>
           <Select value={typeFilter} onValueChange={setTypeFilter}>
             <SelectTrigger className="w-[200px]"><SelectValue placeholder="Wszystkie typy" /></SelectTrigger>
-            <SelectContent portal={false}>
+            <SelectContent>
               <SelectItem value="all">Wszystkie typy</SelectItem>
               {PARTNER_TYPES.map(t => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
             </SelectContent>
@@ -290,7 +290,7 @@ export function PartnersTab() {
       </CardContent>
 
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <DialogContent portal={false} className="max-w-lg">
+        <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle>{editingId ? "Edytuj partnera" : "Nowy partner"}</DialogTitle>
           </DialogHeader>
