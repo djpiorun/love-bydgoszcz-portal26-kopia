@@ -84,11 +84,11 @@ type VoicePreset = {
 const voicePresets: VoicePreset[] = [
   {
     id: "natural",
-    name: "Naturalny",
+    name: "Naturalny HD",
     emoji: "🎙️",
-    description: "Najbardziej naturalnie brzmiący głos",
-    pitch: 1.05,
-    rate: 1.0,
+    description: "Najbardziej naturalne brzmienie",
+    pitch: 1.0,
+    rate: 0.98,
     preferredVoice: "Google",
   },
   {
@@ -96,8 +96,8 @@ const voicePresets: VoicePreset[] = [
     name: "Profesjonalny",
     emoji: "💼",
     description: "Spokojny, rzeczowy ton newsowy",
-    pitch: 1.0,
-    rate: 0.95,
+    pitch: 0.98,
+    rate: 0.92,
     preferredVoice: "Zofia",
   },
   {
@@ -105,8 +105,8 @@ const voicePresets: VoicePreset[] = [
     name: "Energiczny",
     emoji: "⚡",
     description: "Żywy, dynamiczny głos",
-    pitch: 1.15,
-    rate: 1.1,
+    pitch: 1.08,
+    rate: 1.05,
   },
   {
     id: "calm",
@@ -114,23 +114,23 @@ const voicePresets: VoicePreset[] = [
     emoji: "🧘",
     description: "Relaksujący, łagodny głos",
     pitch: 0.95,
-    rate: 0.85,
+    rate: 0.88,
   },
   {
     id: "deep",
     name: "Głęboki",
     emoji: "🎭",
     description: "Niski, męski głos",
-    pitch: 0.85,
-    rate: 0.9,
+    pitch: 0.88,
+    rate: 0.93,
   },
   {
-    id: "bright",
-    name: "Jasny",
-    emoji: "✨",
-    description: "Wysoki, przyjazny głos",
-    pitch: 1.2,
-    rate: 1.05,
+    id: "clear",
+    name: "Wyraźny",
+    emoji: "💎",
+    description: "Czysta dykcja, idealna artykulacja",
+    pitch: 1.02,
+    rate: 0.90,
   },
 ];
 
@@ -142,8 +142,8 @@ export default function ArticleTTS({ article }: { article: any }) {
   const [isPaused, setIsPaused] = useState(false);
   const [isSupported, setIsSupported] = useState(false);
   const [status, setStatus] = useState("Lektor PL gotowy");
-  const [rate, setRate] = useState(1);
-  const [customPitch, setCustomPitch] = useState(1.05);
+  const [rate, setRate] = useState(0.98);
+  const [customPitch, setCustomPitch] = useState(1.0);
   const queueRef = useRef<string[]>([]);
   const currentVoiceRef = useRef<SpeechSynthesisVoice | null>(null);
 
@@ -162,10 +162,27 @@ export default function ArticleTTS({ article }: { article: any }) {
     const loadVoices = () => {
       const available = synth.getVoices();
       setVoices(available);
+
+      // Priorytetyzuj najlepsze polskie głosy
+      const polishVoices = available.filter((v) => v.lang?.toLowerCase().startsWith("pl"));
+
       const preferred =
-        available.find((voice) => voice.lang?.toLowerCase().startsWith("pl")) ||
-        available.find((voice) => voice.lang?.toLowerCase().includes("pl-pl")) ||
+        // Najpierw szukaj Google Neural/HD
+        polishVoices.find((v) => v.name.toLowerCase().includes("google") && v.name.toLowerCase().includes("pl-pl")) ||
+        polishVoices.find((v) => v.name.toLowerCase().includes("wavenet")) ||
+        polishVoices.find((v) => v.name.toLowerCase().includes("neural")) ||
+        // Potem Microsoft Neural
+        polishVoices.find((v) => v.name.includes("Microsoft") && v.name.toLowerCase().includes("online")) ||
+        polishVoices.find((v) => v.name.includes("Microsoft") && v.name.includes("Zofia")) ||
+        // Potem Google ogólny
+        polishVoices.find((v) => v.name.includes("Google")) ||
+        // Potem Microsoft ogólny
+        polishVoices.find((v) => v.name.includes("Microsoft")) ||
+        // Jakikolwiek polski
+        polishVoices[0] ||
+        // Fallback na pierwszy dostępny
         available[0];
+
       if (preferred) {
         currentVoiceRef.current = preferred;
         setSelectedVoice(preferred.name);
@@ -289,79 +306,110 @@ export default function ArticleTTS({ article }: { article: any }) {
 
   if (!isSupported) return null;
 
-  // Filtruj tylko polskie głosy i posortuj: najpierw Google, potem Microsoft, reszta na końcu
+  // Filtruj tylko polskie głosy i posortuj: najwyższa jakość najpierw
   const polishVoices = voices
     .filter((v) => v.lang?.toLowerCase().startsWith("pl"))
     .sort((a, b) => {
-      const aScore = a.name.includes("Google") ? 2 : a.name.includes("Microsoft") ? 1 : 0;
-      const bScore = b.name.includes("Google") ? 2 : b.name.includes("Microsoft") ? 1 : 0;
-      return bScore - aScore;
+      // Priorytet: Neural/HD/Premium > Google > Microsoft > reszta
+      const getQualityScore = (voice: SpeechSynthesisVoice) => {
+        const name = voice.name.toLowerCase();
+        if (name.includes("neural") || name.includes("premium") || name.includes("hd")) return 10;
+        if (name.includes("google") && name.includes("pl-pl")) return 8;
+        if (name.includes("google")) return 7;
+        if (name.includes("microsoft") && name.includes("online")) return 6;
+        if (name.includes("microsoft")) return 5;
+        if (name.includes("wavenet") || name.includes("studio")) return 9;
+        return 3;
+      };
+      return getQualityScore(b) - getQualityScore(a);
     });
 
   const hasPolishVoice = polishVoices.length > 0;
 
-  // Funkcja do ekstrakcji imienia lektora - bardziej ludzkie, żywe nazwy
+  // Sprawdź czy są dostępne wysokiej jakości głosy
+  const hasHighQualityVoice = polishVoices.some((v) => {
+    const name = v.name.toLowerCase();
+    return name.includes("neural") ||
+           name.includes("premium") ||
+           name.includes("hd") ||
+           name.includes("wavenet") ||
+           name.includes("online") ||
+           (name.includes("google") && name.includes("pl-pl"));
+  });
+
+  // Funkcja do ekstrakcji imienia lektora z oznaczeniem jakości
   const getVoiceLabel = (voice: SpeechSynthesisVoice) => {
     const name = voice.name;
     const nameLower = name.toLowerCase();
 
-    // Google voices - HD quality
+    // Oznaczenie jakości
+    const isHighQuality = nameLower.includes("neural") ||
+                          nameLower.includes("premium") ||
+                          nameLower.includes("hd") ||
+                          nameLower.includes("wavenet") ||
+                          nameLower.includes("studio");
+
+    const qualityBadge = isHighQuality ? " ⭐" : "";
+    const onlineBadge = nameLower.includes("online") ? " 🌐" : "";
+
+    // Google voices - najwyższa jakość
     if (name.includes("Google")) {
-      if (nameLower.includes("pl-pl")) {
-        return "🎙️ Zofia (Google HD)";
+      if (nameLower.includes("pl-pl") || nameLower.includes("wavenet") || nameLower.includes("neural")) {
+        return "🎙️ Zofia (Google Premium)" + qualityBadge;
       }
-      return "🎙️ Google Naturalny";
+      return "🎙️ Google Naturalny" + qualityBadge;
     }
 
-    // Microsoft voices
+    // Microsoft voices - dobre głosy neural
     if (name.includes("Microsoft")) {
       if (name.includes("Zofia")) {
-        return "👩 Zofia (Microsoft)";
+        return "👩 Zofia (Microsoft Neural)" + qualityBadge + onlineBadge;
       }
       if (name.includes("Paulina")) {
-        return "✨ Paulina (Microsoft)";
+        return "✨ Paulina (Microsoft)" + qualityBadge + onlineBadge;
       }
       if (name.includes("Marek")) {
-        return "👨 Marek (Microsoft)";
+        return "👨 Marek (Microsoft)" + qualityBadge + onlineBadge;
       }
       if (nameLower.includes("adam")) {
-        return "🗣️ Adam (Microsoft)";
+        return "🗣️ Adam (Microsoft)" + qualityBadge + onlineBadge;
       }
     }
 
     // Generic Polish voices
     if (nameLower.includes("paulina")) {
-      return "✨ Paulina";
+      return "✨ Paulina" + qualityBadge;
     }
     if (nameLower.includes("zofia")) {
-      return "👩 Zofia";
+      return "👩 Zofia" + qualityBadge;
     }
     if (nameLower.includes("marek")) {
-      return "👨 Marek";
+      return "👨 Marek" + qualityBadge;
     }
     if (nameLower.includes("jacek")) {
-      return "🗣️ Jacek";
+      return "🗣️ Jacek" + qualityBadge;
     }
     if (nameLower.includes("jan")) {
-      return "👨 Jan";
+      return "👨 Jan" + qualityBadge;
     }
     if (nameLower.includes("ewa")) {
-      return "👩 Ewa";
+      return "👩 Ewa" + qualityBadge;
     }
     if (nameLower.includes("maja")) {
-      return "👩 Maja";
+      return "👩 Maja" + qualityBadge;
     }
 
     // Gender-based fallback
     if (nameLower.includes("female") || nameLower.includes("kobieta")) {
-      return "👩 Damski głos";
+      return "👩 Damski głos" + qualityBadge;
     }
     if (nameLower.includes("male") || nameLower.includes("męski")) {
-      return "👨 Męski głos";
+      return "👨 Męski głos" + qualityBadge;
     }
 
     // Default - clean up the name
-    return "🔊 " + name.replace(/\(.*?\)/g, "").replace(/Microsoft|Google|Online|Natural/gi, "").trim();
+    const cleanName = name.replace(/\(.*?\)/g, "").replace(/Microsoft|Google|Online|Natural/gi, "").trim();
+    return "🔊 " + cleanName + qualityBadge;
   };
 
   return (
@@ -566,16 +614,47 @@ export default function ArticleTTS({ article }: { article: any }) {
               </div>
             </div>
 
-            <div className="flex items-start gap-3 rounded-xl bg-gradient-to-br from-primary/10 to-primary/5 p-4 shadow-sm backdrop-blur-sm">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/20">
-                <Volume2 className="h-4 w-4 text-primary" />
+            <div className="space-y-3">
+              <div className="flex items-start gap-3 rounded-xl bg-gradient-to-br from-primary/10 to-primary/5 p-4 shadow-sm backdrop-blur-sm">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/20">
+                  <Volume2 className="h-4 w-4 text-primary" />
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-foreground">Lokalny lektor AI</p>
+                  <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+                    Działa w przeglądarce • Zero kosztów API • Bez limitów • Prywatność gwarantowana
+                  </p>
+                </div>
               </div>
-              <div>
-                <p className="text-xs font-semibold text-foreground">Lokalny lektor AI</p>
-                <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-                  Działa w przeglądarce • Zero kosztów API • Bez limitów • Prywatność gwarantowana
-                </p>
-              </div>
+
+              {!hasHighQualityVoice && hasPolishVoice && (
+                <div className="flex items-start gap-3 rounded-xl border-2 border-amber-500/20 bg-amber-500/5 p-4 shadow-sm backdrop-blur-sm">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500/20">
+                    <span className="text-base">💡</span>
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold text-foreground">Chcesz lepszą jakość głosu?</p>
+                    <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+                      <strong>Windows:</strong> Ustawienia → Czas i język → Mowa → Dodaj głosy → Zainstaluj "Polski (Zofia)" lub "Polski (Marek)"
+                      <br />
+                      <strong>Chrome:</strong> Użyj przeglądarki Chrome - ma najlepsze wbudowane głosy Google
+                      <br />
+                      <strong>Edge:</strong> Ma dostęp do neural voices Microsoft (najlepsza jakość)
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {hasHighQualityVoice && (
+                <div className="flex items-start gap-3 rounded-xl border-2 border-green-500/20 bg-green-500/5 p-3 shadow-sm backdrop-blur-sm">
+                  <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-green-500/20">
+                    <span className="text-sm">✅</span>
+                  </div>
+                  <p className="text-[11px] leading-relaxed text-muted-foreground">
+                    Wykryto głosy wysokiej jakości (⭐) - najlepsza dostępna jakość audio!
+                  </p>
+                </div>
+              )}
             </div>
           </div>
         )}
