@@ -12,8 +12,8 @@ export default function StoriesSection() {
   if (!stories || stories.length === 0) return null;
 
   return (
-    <section className="relative z-10 -mt-14 overflow-visible border-b border-border bg-transparent pb-6 pt-14">
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="relative z-10 -mt-20 overflow-visible border-b border-border bg-transparent pb-6 pt-10">
+      <div className="relative z-10 mx-auto max-w-7xl -translate-y-2 px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-2 mb-4">
           <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center">
             <Play className="w-3 h-3 text-primary ml-0.5" />

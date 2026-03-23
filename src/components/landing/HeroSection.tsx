@@ -157,7 +157,7 @@ function HeroCardStack() {
 
 export default function HeroSection() {
   return (
-    <section className="relative flex min-h-[46vh] items-start overflow-visible bg-transparent pt-0">
+    <section className="relative flex min-h-[40vh] items-start overflow-visible bg-transparent pt-0">
       <div className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 items-start gap-4 px-4 pt-2 sm:px-6 sm:pt-3 lg:grid-cols-2 lg:gap-8 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 40 }}
