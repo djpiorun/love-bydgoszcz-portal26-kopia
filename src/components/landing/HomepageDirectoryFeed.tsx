@@ -161,23 +161,23 @@ function SectionIntro() {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.45 }}
-      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4"
+      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3"
     >
-      <div className="overflow-hidden rounded-[2rem] border border-slate-200/80 bg-[linear-gradient(135deg,rgba(255,255,255,0.98),rgba(255,248,240,0.98)_52%,rgba(240,249,255,0.98))] p-6 shadow-[0_20px_70px_-42px_rgba(15,23,42,0.45)]">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      <div className="overflow-hidden rounded-[1.25rem] border border-slate-200 bg-white p-4 shadow-[0_10px_24px_-20px_rgba(15,23,42,0.16)]">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[11px] font-black uppercase tracking-[0.18em] text-amber-700">
-              <Sparkles className="h-3.5 w-3.5" />
-              Nowość na homepage
+            <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-slate-600">
+              <Sparkles className="h-3 w-3" />
+              Feed katalogu
             </div>
-            <h2 className="text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">
+            <h2 className="text-lg font-black tracking-tight text-slate-950 sm:text-xl">
               Katalog miasta zasila portal bez dublowania danych.
             </h2>
-            <p className="mt-3 max-w-xl text-sm leading-6 text-slate-600 sm:text-base">
+            <p className="mt-2 max-w-xl text-sm leading-5 text-slate-600">
               Pokazujemy najbliższe wydarzenia, polecane miejsca i nowe firmy bez kopiowania rekordów. Portal zapowiada, katalog pozostaje jedynym źródłem prawdy.
             </p>
           </div>
-          <div className="rounded-[1.5rem] border border-slate-200/70 bg-white/80 px-4 py-3 text-sm text-slate-600 backdrop-blur">
+          <div className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-600">
             Kliknięcie w kartę zawsze prowadzi do katalogu z parametrem <span className="font-bold text-slate-900">portalReturn</span>.
           </div>
         </div>
@@ -301,7 +301,7 @@ export function HomepageEventCard({ event }: { event: HomepageFeedEvent }) {
           <FeedCta
             href={href}
             label="Zobacz wydarzenie"
-            className="bg-gradient-to-r from-blue-500 to-indigo-600 text-white hover:from-blue-500/95 hover:to-indigo-600/95"
+            className="bg-slate-900 text-white hover:bg-slate-800"
           />
         </div>
       </div>
@@ -345,7 +345,7 @@ export function HomepagePlaceCard({ place }: { place: HomepageFeedPlace }) {
           <FeedCta
             href={href}
             label="Zobacz miejsce"
-            className="bg-gradient-to-r from-emerald-500 to-teal-600 text-white hover:from-emerald-500/95 hover:to-teal-600/95"
+            className="bg-slate-900 text-white hover:bg-slate-800"
           />
         </div>
       </div>
@@ -402,7 +402,7 @@ export function HomepageBusinessCard({ business }: { business: HomepageFeedBusin
           <FeedCta
             href={href}
             label="Zobacz firmę"
-            className="h-7 bg-gradient-to-r from-fuchsia-500 to-rose-600 px-2.5 text-[11px] text-white hover:from-fuchsia-500/95 hover:to-rose-600/95"
+            className="h-7 bg-slate-900 px-2.5 text-[11px] text-white hover:bg-slate-800"
           />
         </div>
       </div>
