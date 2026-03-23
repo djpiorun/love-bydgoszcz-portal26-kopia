@@ -194,24 +194,21 @@ function SectionShell({
   eyebrow,
   title,
   description,
-  actions,
   children,
 }: {
   eyebrow: string;
   title: string;
   description: string;
-  actions?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
     <section className="mx-auto max-w-7xl px-4 py-2.5 sm:px-6 lg:px-8">
-      <div className="mb-2 flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between">
+      <div className="mb-2 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-[9px] font-black uppercase tracking-[0.18em] text-slate-400">{eyebrow}</p>
           <h3 className="mt-1 text-[17px] font-black tracking-tight text-slate-950">{title}</h3>
           <p className="mt-1 max-w-2xl text-xs leading-5 text-slate-500">{description}</p>
         </div>
-        {actions ? <div className="lg:flex lg:justify-end">{actions}</div> : null}
       </div>
       {children}
     </section>
@@ -475,11 +472,11 @@ function SectionFilters({
   query: string;
   onQueryChange: (value: string) => void;
 }) {
-  const allCategories = ["Wszystkie", ...categories];
+  const allCategories = Array.from(new Set(["Wszystkie", ...categories.filter(Boolean)]));
   const [searchOpen, setSearchOpen] = useState(false);
 
   return (
-    <div className="flex flex-col gap-2 lg:items-end">
+    <div className="mb-4 flex flex-col gap-2">
       <div className="flex max-w-full items-center gap-2 self-start overflow-x-auto pb-1 lg:self-auto [&::-webkit-scrollbar]:hidden">
         {allCategories.map((category) => (
           <button
@@ -650,8 +647,13 @@ export default function HomepageDirectoryFeed() {
         eyebrow="Automatycznie z katalogu"
         title="Najbliższe wydarzenia"
         description="Najbliższe publiczne wydarzenia z katalogu. Portal pokazuje tylko zajawkę i przekazuje użytkownika dalej."
-        actions={
-          state.status === "success" ? (
+      >
+        {state.status === "loading" ? (
+          <SectionSkeleton cards={4} />
+        ) : errorMessage ? (
+          <FeedErrorState error={errorMessage} />
+        ) : (
+          <>
             <SectionFilters
               categories={feed?.filters.eventCategories ?? []}
               activeCategory={eventCategory}
@@ -659,15 +661,8 @@ export default function HomepageDirectoryFeed() {
               query={eventQuery}
               onQueryChange={setEventQuery}
             />
-          ) : undefined
-        }
-      >
-        {state.status === "loading" ? (
-          <SectionSkeleton cards={4} />
-        ) : errorMessage ? (
-          <FeedErrorState error={errorMessage} />
-        ) : (
-          <EventsGrid items={filteredEvents} />
+            <EventsGrid items={filteredEvents} />
+          </>
         )}
       </SectionShell>
 
@@ -675,8 +670,13 @@ export default function HomepageDirectoryFeed() {
         eyebrow="Ręcznie wybrane"
         title="Polecane miejsca"
         description="Wybrane miejsca z katalogu pokazane bez duplikowania rekordów i bez lokalnych szczegółów."
-        actions={
-          state.status === "success" ? (
+      >
+        {state.status === "loading" ? (
+          <SectionSkeleton cards={4} />
+        ) : errorMessage ? (
+          <FeedErrorState error={errorMessage} />
+        ) : (
+          <>
             <SectionFilters
               categories={feed?.filters.placeCategories ?? []}
               activeCategory={placeCategory}
@@ -684,15 +684,8 @@ export default function HomepageDirectoryFeed() {
               query={placeQuery}
               onQueryChange={setPlaceQuery}
             />
-          ) : undefined
-        }
-      >
-        {state.status === "loading" ? (
-          <SectionSkeleton cards={4} />
-        ) : errorMessage ? (
-          <FeedErrorState error={errorMessage} />
-        ) : (
-          <PlacesGrid items={filteredPlaces} />
+            <PlacesGrid items={filteredPlaces} />
+          </>
         )}
       </SectionShell>
 
@@ -700,8 +693,13 @@ export default function HomepageDirectoryFeed() {
         eyebrow="Automatycznie z katalogu"
         title="Nowe firmy w bazie"
         description="Automatyczna lista najnowszych, aktywnych firm z katalogu. Portal pozostaje tylko warstwą prezentacji."
-        actions={
-          state.status === "success" ? (
+      >
+        {state.status === "loading" ? (
+          <SectionSkeleton cards={6} />
+        ) : errorMessage ? (
+          <FeedErrorState error={errorMessage} />
+        ) : (
+          <>
             <SectionFilters
               categories={feed?.filters.businessCategories ?? []}
               activeCategory={businessCategory}
@@ -709,15 +707,8 @@ export default function HomepageDirectoryFeed() {
               query={businessQuery}
               onQueryChange={setBusinessQuery}
             />
-          ) : undefined
-        }
-      >
-        {state.status === "loading" ? (
-          <SectionSkeleton cards={6} />
-        ) : errorMessage ? (
-          <FeedErrorState error={errorMessage} />
-        ) : (
-          <BusinessesGrid items={filteredBusinesses} />
+            <BusinessesGrid items={filteredBusinesses} />
+          </>
         )}
       </SectionShell>
     </div>
