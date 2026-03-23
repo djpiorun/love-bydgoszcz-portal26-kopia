@@ -143,17 +143,32 @@ function getPlaceCategoryTone(category?: string) {
 
 function getEventCategoryStyle(category?: string) {
   const styles: Record<string, string> = {
-    Koncerty: "text-purple-600 bg-purple-500/10",
-    Teatr: "text-red-600 bg-red-500/10",
-    Sport: "text-orange-600 bg-orange-500/10",
-    "Dla dzieci": "text-pink-600 bg-pink-500/10",
-    Kino: "text-blue-600 bg-blue-500/10",
-    Kultura: "text-green-600 bg-green-500/10",
-    Rozrywka: "text-yellow-700 bg-yellow-500/10",
-    Inne: "text-gray-600 bg-gray-500/10",
+    Koncerty: "bg-violet-50 text-violet-700",
+    Teatr: "bg-rose-50 text-rose-700",
+    Sport: "bg-emerald-50 text-emerald-700",
+    "Dla dzieci": "bg-pink-50 text-pink-700",
+    Kino: "bg-blue-50 text-blue-700",
+    Kultura: "bg-purple-50 text-purple-700",
+    Rozrywka: "bg-amber-50 text-amber-700",
+    Inne: "bg-slate-100 text-slate-700",
   };
 
-  return styles[category || ""] ?? "text-muted-foreground bg-muted";
+  return styles[category || ""] ?? "bg-slate-100 text-slate-700";
+}
+
+function getBusinessCategoryStyle(category?: string) {
+  const styles: Record<string, string> = {
+    Gastronomia: "bg-orange-50 text-orange-700",
+    Usługi: "bg-blue-50 text-blue-700",
+    Zdrowie: "bg-emerald-50 text-emerald-700",
+    Handel: "bg-violet-50 text-violet-700",
+    Rozrywka: "bg-pink-50 text-pink-700",
+    Sport: "bg-green-50 text-green-700",
+    Kultura: "bg-purple-50 text-purple-700",
+    Inne: "bg-slate-100 text-slate-700",
+  };
+
+  return styles[category || ""] ?? "bg-slate-100 text-slate-700";
 }
 
 function DirectoryPlaceholder({
@@ -179,21 +194,24 @@ function SectionShell({
   eyebrow,
   title,
   description,
+  actions,
   children,
 }: {
   eyebrow: string;
   title: string;
   description: string;
+  actions?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
     <section className="mx-auto max-w-7xl px-4 py-2.5 sm:px-6 lg:px-8">
-      <div className="mb-2 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+      <div className="mb-2 flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <p className="text-[9px] font-black uppercase tracking-[0.18em] text-slate-400">{eyebrow}</p>
           <h3 className="mt-1 text-[17px] font-black tracking-tight text-slate-950">{title}</h3>
           <p className="mt-1 max-w-2xl text-xs leading-5 text-slate-500">{description}</p>
         </div>
+        {actions ? <div className="lg:flex lg:justify-end">{actions}</div> : null}
       </div>
       {children}
     </section>
@@ -232,7 +250,7 @@ export function HomepageEventCard({ event }: { event: HomepageFeedEvent }) {
             <DirectoryPlaceholder icon={CalendarDays} label="Wydarzenie" />
           )}
           <div className="absolute left-3 top-3 z-20 overflow-hidden rounded-xl border border-red-100 bg-white text-center shadow-md">
-            <div className="bg-[#ef4444] px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-white">
+            <div className="bg-[#0066B3] px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-white">
               {formatMonthShort(event.startDate)}
             </div>
             <div className="px-2 py-1 text-xl font-black leading-none text-slate-900">{formatDay(event.startDate)}</div>
@@ -254,7 +272,7 @@ export function HomepageEventCard({ event }: { event: HomepageFeedEvent }) {
             <h4 className="line-clamp-2 text-[15px] font-black leading-[1.25] text-slate-900 transition-colors group-hover:text-[#0066B3]">
               {event.title}
             </h4>
-            <div className="mt-2.5 flex flex-col gap-1.5 rounded-xl border border-blue-100 bg-blue-50/40 p-2.5">
+            <div className="mt-2.5 flex flex-col gap-1.5 rounded-xl border border-blue-100 bg-blue-50/50 p-2.5">
               <div className="flex items-center gap-2">
                 <Clock3 className="h-3.5 w-3.5 shrink-0 text-[#0066B3]" />
                 <span className="text-[11px] font-medium text-slate-600">{formatDate(event.startDate)}{` • ${formatTime(event.startDate)}`}</span>
@@ -272,12 +290,6 @@ export function HomepageEventCard({ event }: { event: HomepageFeedEvent }) {
             </div>
             <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${getEventCategoryStyle(event.category)}`}>
               {event.category || "Wydarzenie"}
-            </span>
-          </div>
-          <div className="mt-2 flex justify-end">
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0066B3]">
-              Zobacz wydarzenie
-              <ExternalLink className="h-3.5 w-3.5" />
             </span>
           </div>
         </div>
@@ -351,7 +363,7 @@ export function HomepageBusinessCard({ business }: { business: HomepageFeedBusin
             <DirectoryPlaceholder icon={Store} label="Firma" />
           )}
           <div className="absolute right-3 top-3">
-            <span className="rounded-full bg-white/90 px-2 py-1 text-[10px] font-semibold text-slate-700 shadow-sm backdrop-blur-sm">
+            <span className={`rounded-full px-2 py-1 text-[10px] font-semibold shadow-sm backdrop-blur-sm ${getBusinessCategoryStyle(business.category)}`}>
               {business.category || "Firma"}
             </span>
           </div>
@@ -365,15 +377,11 @@ export function HomepageBusinessCard({ business }: { business: HomepageFeedBusin
                 <Store className="h-5 w-5 text-slate-400" />
               )}
             </div>
-            <div className="mb-1 flex items-center gap-1 rounded bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-700">
-              <Store className="h-3 w-3" />
-              Nowa
-            </div>
-          </div>
-          <div className="space-y-1.5">
             <h4 className="line-clamp-1 text-[14px] font-black leading-tight text-slate-900 transition-colors group-hover:text-[#0066B3]">
               {business.brandName || business.name}
             </h4>
+          </div>
+          <div className="space-y-1.5">
             <div className="flex min-w-0 items-center text-[11px] text-slate-500">
               <MapPin className="mr-1 h-3 w-3 shrink-0 text-[#0066B3]" />
               <span className="truncate">{business.address || "Adres w katalogu"}</span>
@@ -381,7 +389,13 @@ export function HomepageBusinessCard({ business }: { business: HomepageFeedBusin
             <p className="line-clamp-2 text-[11px] leading-[1.45] text-slate-600">{subtitle}</p>
           </div>
           <div className="mt-auto flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-xs">
-            <span className="text-[10px] text-slate-400">Profil w katalogu</span>
+            <div className="flex items-center gap-1.5">
+              <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-700">
+                <Store className="h-3 w-3" />
+                Nowa
+              </span>
+              <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">%</span>
+            </div>
             <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-[#0066B3]">
               Zobacz firmę
               <ExternalLink className="h-3.5 w-3.5" />
@@ -462,19 +476,16 @@ function SectionFilters({
   onQueryChange: (value: string) => void;
 }) {
   const allCategories = ["Wszystkie", ...categories];
+  const [searchOpen, setSearchOpen] = useState(false);
 
   return (
-    <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-      <div className="flex w-full gap-2 overflow-x-auto pb-1 lg:w-auto lg:pb-0 [&::-webkit-scrollbar]:hidden">
-        <div className="mr-1 flex shrink-0 items-center gap-2 text-slate-500">
-          <Search className="h-4 w-4" />
-          <span className="text-xs font-medium">Filtruj:</span>
-        </div>
+    <div className="flex flex-col gap-2 lg:items-end">
+      <div className="flex max-w-full items-center gap-2 self-start overflow-x-auto pb-1 lg:self-auto [&::-webkit-scrollbar]:hidden">
         {allCategories.map((category) => (
           <button
             key={category}
             onClick={() => onCategoryChange(category)}
-            className={`h-9 shrink-0 whitespace-nowrap rounded-full px-4 text-xs font-medium transition-all ${
+            className={`h-9 shrink-0 whitespace-nowrap rounded-full px-4 text-xs font-black tracking-[0.02em] transition-all ${
               activeCategory === category
                 ? "bg-blue-600 text-white shadow-md shadow-blue-600/20 hover:bg-blue-700"
                 : "border border-slate-200 bg-white text-slate-600 hover:bg-blue-50 hover:text-blue-700"
@@ -483,17 +494,30 @@ function SectionFilters({
             {category}
           </button>
         ))}
+        <button
+          type="button"
+          onClick={() => setSearchOpen((current) => !current)}
+          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-all duration-300 ${
+            searchOpen
+              ? "border-blue-200 bg-blue-50 text-[#0066B3]"
+              : "border-slate-200 bg-white text-slate-500 hover:border-blue-200 hover:text-[#0066B3]"
+          }`}
+          aria-label={searchOpen ? "Zamknij wyszukiwanie" : "Otwórz wyszukiwanie"}
+        >
+          <Search className={`h-4 w-4 transition-transform duration-300 ${searchOpen ? "scale-110 rotate-[-6deg]" : "hover:scale-110"}`} />
+        </button>
       </div>
-
-      <label className="relative block w-full lg:max-w-xs">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-        <input
-          value={query}
-          onChange={(event) => onQueryChange(event.target.value)}
-          placeholder="Filtruj"
-          className="h-10 w-full rounded-full border border-slate-200 bg-white pl-9 pr-3 text-sm outline-none transition-colors placeholder:text-slate-400 focus-visible:ring-1 focus-visible:ring-[#0066B3]"
-        />
-      </label>
+      <div className={`overflow-hidden transition-all duration-300 ${searchOpen ? "max-h-12 opacity-100" : "max-h-0 opacity-0"}`}>
+        <label className="relative block w-full min-w-[220px] lg:w-[260px]">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+          <input
+            value={query}
+            onChange={(event) => onQueryChange(event.target.value)}
+            placeholder="Filtruj"
+            className="h-10 w-full rounded-full border border-slate-200 bg-white pl-9 pr-3 text-sm font-semibold outline-none transition-colors placeholder:text-slate-400 focus-visible:ring-1 focus-visible:ring-[#0066B3]"
+          />
+        </label>
+      </div>
     </div>
   );
 }
@@ -626,13 +650,8 @@ export default function HomepageDirectoryFeed() {
         eyebrow="Automatycznie z katalogu"
         title="Najbliższe wydarzenia"
         description="Najbliższe publiczne wydarzenia z katalogu. Portal pokazuje tylko zajawkę i przekazuje użytkownika dalej."
-      >
-        {state.status === "loading" ? (
-          <SectionSkeleton cards={4} />
-        ) : errorMessage ? (
-          <FeedErrorState error={errorMessage} />
-        ) : (
-          <>
+        actions={
+          state.status === "success" ? (
             <SectionFilters
               categories={feed?.filters.eventCategories ?? []}
               activeCategory={eventCategory}
@@ -640,8 +659,15 @@ export default function HomepageDirectoryFeed() {
               query={eventQuery}
               onQueryChange={setEventQuery}
             />
-            <EventsGrid items={filteredEvents} />
-          </>
+          ) : undefined
+        }
+      >
+        {state.status === "loading" ? (
+          <SectionSkeleton cards={4} />
+        ) : errorMessage ? (
+          <FeedErrorState error={errorMessage} />
+        ) : (
+          <EventsGrid items={filteredEvents} />
         )}
       </SectionShell>
 
@@ -649,13 +675,8 @@ export default function HomepageDirectoryFeed() {
         eyebrow="Ręcznie wybrane"
         title="Polecane miejsca"
         description="Wybrane miejsca z katalogu pokazane bez duplikowania rekordów i bez lokalnych szczegółów."
-      >
-        {state.status === "loading" ? (
-          <SectionSkeleton cards={4} />
-        ) : errorMessage ? (
-          <FeedErrorState error={errorMessage} />
-        ) : (
-          <>
+        actions={
+          state.status === "success" ? (
             <SectionFilters
               categories={feed?.filters.placeCategories ?? []}
               activeCategory={placeCategory}
@@ -663,8 +684,15 @@ export default function HomepageDirectoryFeed() {
               query={placeQuery}
               onQueryChange={setPlaceQuery}
             />
-            <PlacesGrid items={filteredPlaces} />
-          </>
+          ) : undefined
+        }
+      >
+        {state.status === "loading" ? (
+          <SectionSkeleton cards={4} />
+        ) : errorMessage ? (
+          <FeedErrorState error={errorMessage} />
+        ) : (
+          <PlacesGrid items={filteredPlaces} />
         )}
       </SectionShell>
 
@@ -672,13 +700,8 @@ export default function HomepageDirectoryFeed() {
         eyebrow="Automatycznie z katalogu"
         title="Nowe firmy w bazie"
         description="Automatyczna lista najnowszych, aktywnych firm z katalogu. Portal pozostaje tylko warstwą prezentacji."
-      >
-        {state.status === "loading" ? (
-          <SectionSkeleton cards={6} />
-        ) : errorMessage ? (
-          <FeedErrorState error={errorMessage} />
-        ) : (
-          <>
+        actions={
+          state.status === "success" ? (
             <SectionFilters
               categories={feed?.filters.businessCategories ?? []}
               activeCategory={businessCategory}
@@ -686,8 +709,15 @@ export default function HomepageDirectoryFeed() {
               query={businessQuery}
               onQueryChange={setBusinessQuery}
             />
-            <BusinessesGrid items={filteredBusinesses} />
-          </>
+          ) : undefined
+        }
+      >
+        {state.status === "loading" ? (
+          <SectionSkeleton cards={6} />
+        ) : errorMessage ? (
+          <FeedErrorState error={errorMessage} />
+        ) : (
+          <BusinessesGrid items={filteredBusinesses} />
         )}
       </SectionShell>
     </div>

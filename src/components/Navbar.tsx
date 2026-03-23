@@ -101,14 +101,17 @@ export default function Navbar() {
 
             {/* Desktop Nav */}
             <nav className="hidden lg:flex items-center gap-2">
-              <div className="mr-2 flex items-center gap-2 rounded-full border border-slate-200/90 bg-white px-3 py-1.5 shadow-sm">
+              <button
+                onClick={() => navigate("/")}
+                aria-label="Love Bydgoszcz - strona główna"
+                className="mr-2 flex items-center transition-transform duration-300 hover:scale-110 hover:-translate-y-0.5"
+              >
                 <img
                   src="/logo-love-bydgoszcz.png"
                   alt="Love Bydgoszcz"
-                  className="h-6 w-auto object-contain"
+                  className="h-6 w-auto object-contain drop-shadow-[0_4px_10px_rgba(15,23,42,0.12)] transition-transform duration-300"
                 />
-                <span className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">Love</span>
-              </div>
+              </button>
               {navLinks.map((link) => {
                 const Icon = link.icon;
                 return (
