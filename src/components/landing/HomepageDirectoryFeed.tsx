@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CalendarDays, Clock3, ExternalLink, MapPin, Search, Store, Ticket } from "lucide-react";
+import { ArrowRight, CalendarDays, Clock3, MapPin, Search, Store, Ticket } from "lucide-react";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -171,6 +171,27 @@ function getBusinessCategoryStyle(category?: string) {
   return styles[category || ""] ?? "bg-slate-100 text-slate-700";
 }
 
+function getBusinessRecommendationPercentage(business: HomepageFeedBusiness) {
+  const candidateKeys = [
+    "recommendationPercentage",
+    "recommendedPercentage",
+    "satisfactionPercentage",
+    "polecaPercentage",
+    "zadowolonychPercentage",
+    "percentage",
+    "percent",
+  ] as const;
+
+  for (const key of candidateKeys) {
+    const value = (business as HomepageFeedBusiness & Record<string, unknown>)[key];
+    if (typeof value === "number" && Number.isFinite(value)) {
+      return Math.max(0, Math.min(100, Math.round(value)));
+    }
+  }
+
+  return null;
+}
+
 function DirectoryPlaceholder({
   icon: Icon,
   label,
@@ -340,6 +361,7 @@ export function HomepageBusinessCard({ business }: { business: HomepageFeedBusin
   const subtitle = clampDescription(business.description, "Zobacz profil firmy i dane kontaktowe w katalogu.");
   const coverImage = business.coverImage || business.imageUrl;
   const logoImage = business.imageUrl || business.coverImage;
+  const recommendationPercentage = getBusinessRecommendationPercentage(business);
 
   return (
     <article className="group">
@@ -391,11 +413,15 @@ export function HomepageBusinessCard({ business }: { business: HomepageFeedBusin
                 <Store className="h-3 w-3" />
                 Nowa
               </span>
-              <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">%</span>
+              {recommendationPercentage !== null ? (
+                <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                  {recommendationPercentage}%
+                </span>
+              ) : null}
             </div>
-            <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-[#0066B3]">
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#0066B3] px-3 py-1 text-[11px] font-semibold text-[#0066B3] transition-colors duration-300 group-hover:bg-[#0066B3] group-hover:text-white">
               Zobacz firmę
-              <ExternalLink className="h-3.5 w-3.5" />
+              <ArrowRight className="h-3.5 w-3.5" />
             </span>
           </div>
         </div>
