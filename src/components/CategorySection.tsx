@@ -16,7 +16,7 @@ interface CategorySectionProps {
 }
 
 export default function CategorySection({ id, title, category, description, icon, accentColor, bgColor }: CategorySectionProps) {
-  const articles = useQuery(api.articles.list, { category, limit: 6 });
+  const articles = useQuery(api.articles.list, { category, limit: 7 });
   const navigate = useNavigate();
 
   return (
