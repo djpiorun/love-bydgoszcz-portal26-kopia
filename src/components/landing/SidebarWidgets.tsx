@@ -12,12 +12,13 @@ import { Link } from "react-router";
 
 function CandleIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
-      <path d="M12 3.2c1.6 1.1 2.5 2.5 2.5 4A2.5 2.5 0 0 1 12 9.7a2.5 2.5 0 0 1-2.5-2.5c0-1.5.9-2.9 2.5-4Z" fill="currentColor" stroke="none" />
-      <path d="M9.8 10h4.4v6.1a2.2 2.2 0 0 1-2.2 2.2h0a2.2 2.2 0 0 1-2.2-2.2V10Z" fill="currentColor" fillOpacity="0.18" />
-      <path d="M9.2 9.5h5.6" />
-      <path d="M9.8 10h4.4v6.1a2.2 2.2 0 0 1-2.2 2.2h0a2.2 2.2 0 0 1-2.2-2.2V10Z" />
-      <path d="M8.5 20.1h7" />
+    <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true">
+      <path d="M12 3.1c1.8 1.2 2.8 2.7 2.8 4.3A2.8 2.8 0 0 1 12 10.2 2.8 2.8 0 0 1 9.2 7.4c0-1.6 1-3.1 2.8-4.3Z" fill="#F59E0B" />
+      <path d="M10.4 4.8c.5.5.8 1.1.8 1.8A1.4 1.4 0 0 1 9.8 8c-.1-.5-.1-1 .1-1.5.1-.7.3-1.2.5-1.7Z" fill="#FDE68A" />
+      <path d="M9.2 9.8h5.6l-.6 1.8h-4.4l-.6-1.8Z" fill="#B91C1C" />
+      <path d="M9.7 11.3h4.6v5a2.3 2.3 0 0 1-2.3 2.3h0a2.3 2.3 0 0 1-2.3-2.3v-5Z" fill="#F8FAFC" />
+      <path d="M10.5 12.4h3v4.5h-3Z" fill="#CBD5E1" />
+      <path d="M8.5 20.1h7l-.8.8H9.3l-.8-.8Z" fill="#78716C" />
     </svg>
   );
 }
