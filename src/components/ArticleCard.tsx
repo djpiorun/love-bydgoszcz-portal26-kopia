@@ -89,6 +89,7 @@ interface ArticleCardProps {
   index?: number;
   large?: boolean;
   wide?: boolean;
+  wideCompact?: boolean;
   compact?: boolean;
   list?: boolean;
 }
@@ -254,7 +255,7 @@ function ArticleAuthorMeta({ authorName, publishedAt }: { authorName: string; pu
   );
 }
 
-export default function ArticleCard({ article, featured = false, index = 0, large = false, wide = false, compact = false, list = false }: ArticleCardProps) {
+export default function ArticleCard({ article, featured = false, index = 0, large = false, wide = false, wideCompact = false, compact = false, list = false }: ArticleCardProps) {
   const navigate = useNavigate();
 
   // Compact list style (sidebar)
@@ -405,13 +406,13 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: index * 0.1 }}
       className={`group relative overflow-hidden border transition-all duration-500 cursor-pointer flex flex-col ${
-        large || wide
+        large || wide || wideCompact
           ? `${article.labelUrgent ? 'bg-red-50 border-red-200' : article.labelImportant ? 'bg-yellow-50 border-yellow-200' : 'bg-card border-border'} self-start rounded-[1.5rem] shadow-sm hover:shadow-xl`
           : `${article.labelUrgent ? 'bg-red-50 border-red-200' : article.labelImportant ? 'bg-yellow-50 border-yellow-200' : 'border-slate-200/80 bg-[linear-gradient(180deg,#ffffff,#fffdf9)]'} h-full rounded-[1.75rem] shadow-[0_14px_34px_rgba(15,23,42,0.06)] hover:-translate-y-1 hover:shadow-[0_22px_50px_rgba(15,23,42,0.10)]`
       }`}
     >
-      <div className={`relative overflow-hidden shrink-0 ${large ? "h-64 sm:h-72" : wide ? "h-56 sm:h-60 lg:h-64" : "h-56"}`}>
-        <div className={`relative h-full w-full overflow-hidden ${large || wide ? "" : "rounded-t-[1.75rem] bg-slate-100"}`}>
+      <div className={`relative overflow-hidden shrink-0 ${large ? "h-64 sm:h-72" : wide ? "h-56 sm:h-60 lg:h-64" : wideCompact ? "h-40 sm:h-44 lg:h-48" : "h-56"}`}>
+        <div className={`relative h-full w-full overflow-hidden ${large || wide || wideCompact ? "" : "rounded-t-[1.75rem] bg-slate-100"}`}>
           {article.imageUrl ? (
             <img
               src={article.imageUrl}
@@ -423,7 +424,7 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
           )}
           <div 
             className="absolute inset-0 opacity-80 group-hover:opacity-100 transition-opacity duration-500"
-            style={{ background: large || wide ? 'linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0) 100%)' : 'linear-gradient(to top, rgba(15,23,42,0.72) 0%, rgba(15,23,42,0.16) 52%, rgba(15,23,42,0.04) 100%)' }}
+            style={{ background: large || wide || wideCompact ? 'linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0) 100%)' : 'linear-gradient(to top, rgba(15,23,42,0.72) 0%, rgba(15,23,42,0.16) 52%, rgba(15,23,42,0.04) 100%)' }}
           />
           
           <div className={`absolute left-3 flex flex-col gap-1.5 items-start ${large ? "top-3" : "top-3.5"}`}>
@@ -442,15 +443,15 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
             </span>
           </div>
 
-          {(large || wide) && (
-            <div className={`absolute bottom-0 left-0 right-0 text-white ${large ? "p-5" : "p-5 sm:p-6"}`}>
+          {(large || wide || wideCompact) && (
+            <div className={`absolute bottom-0 left-0 right-0 text-white ${large ? "p-5" : wideCompact ? "p-4 sm:p-5" : "p-5 sm:p-6"}`}>
               <div className="flex flex-wrap gap-1 mb-2">
                 <ArticleLabels article={article} />
               </div>
-              <h3 className={`font-black leading-tight mb-2 drop-shadow-md ${large ? "text-xl sm:text-2xl" : "text-xl sm:text-2xl"}`}>
+              <h3 className={`font-black leading-tight mb-2 drop-shadow-md ${large ? "text-xl sm:text-2xl" : wideCompact ? "text-base sm:text-lg" : "text-xl sm:text-2xl"}`}>
                 {article.title}
               </h3>
-              <div className="flex items-center gap-3 text-[10px] text-white/80 font-medium">
+              <div className={`flex items-center gap-3 text-white/80 font-medium ${wideCompact ? "text-[9px]" : "text-[10px]"}`}>
                 <span className="flex items-center gap-1">
                   <Clock className="w-3 h-3" />
                   {timeAgo(article.publishedAt)}
@@ -473,7 +474,7 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
       </div>
       
       {/* Content below image (only for non-large cards) */}
-      {!large && !wide && (
+      {!large && !wide && !wideCompact && (
         <div className="flex flex-1 flex-col px-4 pb-4 pt-2">
           <h3 className={`font-black text-[1.02rem] leading-tight text-slate-900 mb-1 transition-colors line-clamp-2 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
             {article.title}

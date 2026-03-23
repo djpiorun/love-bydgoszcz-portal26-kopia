@@ -92,7 +92,7 @@ export default function CategorySection({ id, title, category, description, icon
                   viewport={{ once: true }}
                   transition={{ duration: 0.4, delay: 0.1 }}
                 >
-                  <ArticleCard article={articles[2]} featured index={2} wide />
+                  <ArticleCard article={articles[2]} featured index={2} wideCompact />
                 </motion.div>
               )}
             </div>
