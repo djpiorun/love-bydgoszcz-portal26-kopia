@@ -12,13 +12,12 @@ import { Link } from "react-router";
 
 function CandleIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
-      <path d="M12 3.4c1.5 1 2.3 2.3 2.3 3.7A2.3 2.3 0 0 1 12 9.4a2.3 2.3 0 0 1-2.3-2.3c0-1.4.8-2.7 2.3-3.7Z" fill="currentColor" stroke="none" />
-      <path d="M9.4 9.8h5.2" />
-      <path d="M9.5 9.8v1.5a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1V9.8" />
-      <path d="M10 12.4h4v3.9a2 2 0 0 1-2 2h0a2 2 0 0 1-2-2v-3.9Z" fill="currentColor" fillOpacity="0.2" />
-      <path d="M8.3 20h7.4" />
-      <path d="M9.2 18.1h5.6" />
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
+      <path d="M12 3.2c1.6 1.1 2.5 2.5 2.5 4A2.5 2.5 0 0 1 12 9.7a2.5 2.5 0 0 1-2.5-2.5c0-1.5.9-2.9 2.5-4Z" fill="currentColor" stroke="none" />
+      <path d="M9.8 10h4.4v6.1a2.2 2.2 0 0 1-2.2 2.2h0a2.2 2.2 0 0 1-2.2-2.2V10Z" fill="currentColor" fillOpacity="0.18" />
+      <path d="M9.2 9.5h5.6" />
+      <path d="M9.8 10h4.4v6.1a2.2 2.2 0 0 1-2.2 2.2h0a2.2 2.2 0 0 1-2.2-2.2V10Z" />
+      <path d="M8.5 20.1h7" />
     </svg>
   );
 }
@@ -131,7 +130,7 @@ export default function SidebarWidgets() {
       <Link to="/nekrolog" className="block group -mt-3">
         <div className="flex items-center justify-between rounded-2xl border border-stone-200 bg-white px-4 py-3 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,#fff7ed,#fde68a)] text-amber-700 shadow-inner shadow-amber-200/70">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,#fff7ed,#fde68a)] text-amber-700 shadow-inner shadow-amber-200/70">
               <CandleIcon />
             </div>
             <div className="flex flex-col">
