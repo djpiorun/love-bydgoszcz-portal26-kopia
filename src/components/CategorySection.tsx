@@ -16,7 +16,7 @@ interface CategorySectionProps {
 }
 
 export default function CategorySection({ id, title, category, description, icon, accentColor, bgColor }: CategorySectionProps) {
-  const articles = useQuery(api.articles.list, { category, limit: 5 });
+  const articles = useQuery(api.articles.list, { category, limit: 6 });
   const navigate = useNavigate();
 
   return (
@@ -49,7 +49,7 @@ export default function CategorySection({ id, title, category, description, icon
         {!articles ? (
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.15fr_0.85fr]">
             <div className="h-[28rem] rounded-2xl bg-muted animate-pulse" />
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <div className="grid content-start grid-cols-1 gap-5 sm:grid-cols-2">
               {[...Array(4)].map((_, i) => (
                 <div key={i} className="h-56 rounded-2xl bg-muted animate-pulse" />
               ))}
@@ -61,26 +61,54 @@ export default function CategorySection({ id, title, category, description, icon
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.15fr_0.85fr]">
-            <motion.div
-              key={articles[0]?._id}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.4 }}
-            >
-              {articles[0] && <ArticleCard article={articles[0]} featured index={0} large />}
-            </motion.div>
+            <div className="grid content-start gap-5">
+              <motion.div
+                key={articles[0]?._id}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.4 }}
+              >
+                {articles[0] && <ArticleCard article={articles[0]} featured index={0} large />}
+              </motion.div>
 
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-              {articles.slice(1, 5).map((article, i) => (
+              {articles[1] && (
+                <motion.div
+                  key={articles[1]._id}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.4, delay: 0.05 }}
+                >
+                  <ArticleCard article={articles[1]} featured index={1} />
+                </motion.div>
+              )}
+
+              {articles[2] && (
+                <motion.div
+                  key={`${articles[2]._id}-stacked`}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.4, delay: 0.1 }}
+                  className="hidden 2xl:block"
+                >
+                  <ArticleCard article={articles[2]} featured index={2} />
+                </motion.div>
+              )}
+            </div>
+
+            <div className="grid content-start grid-cols-1 gap-5 sm:grid-cols-2">
+              {articles.slice(2).map((article, i) => (
                 <motion.div
                   key={article._id}
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.4, delay: i * 0.06 }}
+                  className={i === 0 ? "2xl:hidden" : undefined}
                 >
-                  <ArticleCard article={article} featured index={i + 1} />
+                  <ArticleCard article={article} featured index={i + 2} />
                 </motion.div>
               ))}
             </div>
