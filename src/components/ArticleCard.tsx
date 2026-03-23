@@ -480,15 +480,18 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
           <p className="text-[13px] leading-relaxed text-slate-600 line-clamp-3">
             {article.excerpt}
           </p>
-          <div className="mt-auto flex items-center justify-between border-t border-slate-200 pt-3">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
-              <Clock className="h-3.5 w-3.5" />
-              {formatShortDate(article.publishedAt)}
-            </span>
-            <span className="inline-flex items-center gap-2 text-xs font-bold text-slate-900 opacity-0 transition-all duration-300 group-hover:translate-x-1 group-hover:opacity-100">
-              Przeczytaj
-              <ArrowRight className="w-3.5 h-3.5 text-primary transition-all duration-300 group-hover:translate-x-1" />
-            </span>
+          <div className="mt-auto">
+            <div className="flex items-center justify-between pt-3">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
+                <Clock className="h-3.5 w-3.5" />
+                {formatShortDate(article.publishedAt)}
+              </span>
+              <span className="inline-flex items-center gap-2 text-xs font-bold text-slate-900 opacity-0 transition-all duration-300 group-hover:translate-x-1 group-hover:opacity-100">
+                Przeczytaj
+                <ArrowRight className="w-3.5 h-3.5 text-primary transition-all duration-300 group-hover:translate-x-1" />
+              </span>
+            </div>
+            <div className="mt-0.5 border-b border-slate-200" />
           </div>
         </div>
       )}
