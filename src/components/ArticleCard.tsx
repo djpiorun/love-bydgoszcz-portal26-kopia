@@ -395,7 +395,7 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: index * 0.1 }}
-      className={`group relative overflow-hidden rounded-[1.5rem] border shadow-sm hover:shadow-xl transition-all duration-500 cursor-pointer flex flex-col h-full ${article.labelUrgent ? 'bg-red-50 border-red-200' : article.labelImportant ? 'bg-yellow-50 border-yellow-200' : 'bg-card border-border'}`}
+      className={`group relative self-start overflow-hidden rounded-[1.5rem] border shadow-sm hover:shadow-xl transition-all duration-500 cursor-pointer flex flex-col ${article.labelUrgent ? 'bg-red-50 border-red-200' : article.labelImportant ? 'bg-yellow-50 border-yellow-200' : 'bg-card border-border'}`}
     >
       {article.imageUrl && (
         <div className={`relative overflow-hidden shrink-0 ${large ? "h-64 sm:h-72" : "h-48 sm:h-56"}`}>
@@ -459,7 +459,7 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
       
       {/* Content below image (only for non-large cards) */}
       {!large && (
-        <div className="p-4 flex flex-col flex-1">
+        <div className="p-4">
           <div className="flex items-center gap-2 text-[9px] text-muted-foreground font-semibold uppercase tracking-wider mb-2">
             <span className="flex items-center gap-1">
               <Clock className="w-2.5 h-2.5" />
@@ -488,10 +488,10 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
           <h3 className={`font-bold text-base leading-tight mb-2 transition-colors line-clamp-2 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
             {article.title}
           </h3>
-          <p className="text-muted-foreground text-xs line-clamp-2 mb-4 flex-1 leading-relaxed">
+          <p className="text-muted-foreground text-xs line-clamp-2 leading-relaxed">
             {article.excerpt}
           </p>
-          <div className="mt-auto pt-3 border-t border-border">
+          <div className="mt-4 pt-3 border-t border-border">
             <span className="text-xs text-foreground font-bold flex items-center gap-1.5 group-hover:gap-2 transition-all">
               Przeczytaj <ArrowRight className="w-3.5 h-3.5 text-primary" />
             </span>
