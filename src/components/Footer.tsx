@@ -20,9 +20,21 @@ export default function Footer() {
   const twitterUrl = settings?.twitterUrl || "#";
 
   return (
-    <footer className="mt-16 border-t border-slate-200/80 bg-transparent">
+    <footer className="mt-10 border-t border-slate-200/80 bg-transparent">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr_0.8fr_0.9fr]">
+        <div className="relative overflow-hidden rounded-[2.25rem] border border-white/80 bg-[linear-gradient(135deg,rgba(255,255,255,0.82),rgba(248,250,252,0.9)_42%,rgba(255,248,240,0.84))] p-6 shadow-[0_28px_80px_rgba(15,23,42,0.08)] backdrop-blur-sm sm:p-8">
+          <div className="pointer-events-none absolute left-0 top-0 h-32 w-32 -translate-x-1/4 -translate-y-1/4 rounded-full bg-sky-200/35 blur-3xl" />
+          <div className="pointer-events-none absolute right-0 bottom-0 h-36 w-36 translate-x-1/4 translate-y-1/4 rounded-full bg-amber-200/35 blur-3xl" />
+          <div className="pointer-events-none absolute inset-0 opacity-[0.16]" style={{ backgroundImage: "linear-gradient(rgba(148,163,184,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,0.08) 1px, transparent 1px)", backgroundSize: "30px 30px" }} />
+
+          <div className="relative z-10 mb-6 flex items-center gap-3">
+            <div className="rounded-full border border-rose-200 bg-white/80 px-3 py-1 text-[11px] font-black uppercase tracking-[0.24em] text-rose-600 shadow-sm">
+              Lifestyle portal
+            </div>
+            <div className="h-px flex-1 bg-gradient-to-r from-rose-200 via-slate-200 to-transparent" />
+          </div>
+
+          <div className="relative z-10 grid gap-8 lg:grid-cols-[1.2fr_0.8fr_0.8fr_0.9fr]">
           <div className="space-y-5">
             <Link to="/" className="flex items-center gap-3">
               <img src="/logo-love-bydgoszcz.png" alt={portalName} className="h-12 w-auto object-contain" />
@@ -67,9 +79,10 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-8 flex flex-col gap-2 border-t border-slate-200 pt-6 text-xs text-slate-500 md:flex-row md:items-center md:justify-between">
+        <div className="relative z-10 mt-8 flex flex-col gap-2 border-t border-slate-200 pt-6 text-xs text-slate-500 md:flex-row md:items-center md:justify-between">
           <p>© {new Date().getFullYear()} {portalName}. Wszelkie prawa zastrzeżone.</p>
           <p>{footerBottomNote}</p>
+        </div>
         </div>
       </div>
     </footer>
