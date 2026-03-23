@@ -107,25 +107,6 @@ export default function SidebarWidgets() {
 
       <NewsletterSection />
 
-      {/* Strefa Pamięci Button */}
-      <Link to="/nekrolog" className="block group">
-        <div className="flex items-center justify-between rounded-2xl border border-stone-200 bg-white px-4 py-3 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,#fff7ed,#fde68a)] text-amber-700 shadow-inner shadow-amber-200/70">
-              <CandleIcon />
-            </div>
-            <div className="flex flex-col">
-              <h3 className="text-sm font-bold text-slate-900">Strefa Pamięci</h3>
-              <p className="text-[10px] uppercase tracking-[0.18em] text-slate-500">Nekrologi i pożegnania</p>
-            </div>
-          </div>
-
-          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition-colors group-hover:bg-slate-900 group-hover:text-white">
-            <ChevronRight className="h-3.5 w-3.5" />
-          </div>
-        </div>
-      </Link>
-
       {/* Polecane publikacje */}
       <div>
         <div className="relative mb-6 ml-2">
@@ -144,6 +125,25 @@ export default function SidebarWidgets() {
               ))}
         </div>
       </div>
+
+      {/* Strefa Pamięci Button */}
+      <Link to="/nekrolog" className="block group -mt-3">
+        <div className="flex items-center justify-between rounded-2xl border border-stone-200 bg-white px-4 py-3 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,#fff7ed,#fde68a)] text-amber-700 shadow-inner shadow-amber-200/70">
+              <CandleIcon />
+            </div>
+            <div className="flex flex-col">
+              <h3 className="text-sm font-bold text-slate-900">Strefa Pamięci</h3>
+              <p className="text-[10px] uppercase tracking-[0.18em] text-slate-500">Nekrologi i pożegnania</p>
+            </div>
+          </div>
+
+          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition-colors group-hover:bg-slate-900 group-hover:text-white">
+            <ChevronRight className="h-3.5 w-3.5" />
+          </div>
+        </div>
+      </Link>
     </aside>
   );
 }
