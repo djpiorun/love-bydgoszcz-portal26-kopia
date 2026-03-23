@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { useState } from "react";
-import { useNavigate } from "react-router";
-import { Home, Search, ArrowLeft, MapPin, Compass, Newspaper, Heart } from "lucide-react";
+import { Link, useNavigate } from "react-router";
+import { ArrowLeft, Compass, Heart, Home, MapPin, Newspaper, Search, Sparkles } from "lucide-react";
 
 export default function NotFound() {
   const navigate = useNavigate();
@@ -15,230 +15,181 @@ export default function NotFound() {
   };
 
   const quickLinks = [
-    { label: "Aktualności", href: "/aktualnosci", icon: Newspaper },
-    { label: "Miasto", href: "/miasto", icon: MapPin },
-    { label: "Kultura", href: "/kultura", icon: Heart },
-    { label: "Odkryj", href: "/", icon: Compass },
+    { label: "Strona główna", href: "/", icon: Home, tone: "from-sky-50 to-white text-sky-700 border-sky-100" },
+    { label: "Aktualności", href: "/aktualizacje", icon: Newspaper, tone: "from-amber-50 to-white text-amber-700 border-amber-100" },
+    { label: "Miasto", href: "/miasto", icon: MapPin, tone: "from-rose-50 to-white text-rose-700 border-rose-100" },
+    { label: "Kultura", href: "/kultura", icon: Heart, tone: "from-emerald-50 to-white text-emerald-700 border-emerald-100" },
   ];
 
   return (
-    <div className="min-h-screen bg-[#0a0a0f] text-white overflow-hidden relative flex flex-col items-center justify-center px-4 pt-16">
-      {/* Animated background pattern */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {/* Grid pattern */}
-        <div
-          className="absolute inset-0 opacity-[0.04]"
-          style={{
-            backgroundImage: `linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px)`,
-            backgroundSize: "60px 60px",
-          }}
-        />
-        {/* Radial glow top */}
-        <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[700px] h-[700px] rounded-full bg-gradient-radial from-rose-600/20 via-rose-900/10 to-transparent blur-3xl" />
-        {/* Radial glow bottom */}
-        <div className="absolute -bottom-40 right-1/4 w-[500px] h-[500px] rounded-full bg-gradient-radial from-violet-600/15 via-violet-900/5 to-transparent blur-3xl" />
-        {/* Floating orbs */}
-        {[...Array(6)].map((_, i) => (
-          <motion.div
-            key={i}
-            className="absolute rounded-full"
-            style={{
-              width: `${[80, 120, 60, 100, 70, 90][i]}px`,
-              height: `${[80, 120, 60, 100, 70, 90][i]}px`,
-              left: `${[10, 75, 30, 85, 55, 20][i]}%`,
-              top: `${[15, 25, 65, 70, 40, 80][i]}%`,
-              background: `radial-gradient(circle, ${["rgba(244,63,94,0.15)", "rgba(139,92,246,0.12)", "rgba(244,63,94,0.1)", "rgba(99,102,241,0.12)", "rgba(244,63,94,0.08)", "rgba(139,92,246,0.1)"][i]}, transparent)`,
-            }}
-            animate={{
-              y: [0, -20, 0],
-              opacity: [0.5, 1, 0.5],
-            }}
-            transition={{
-              duration: 4 + i,
-              repeat: Infinity,
-              ease: "easeInOut",
-              delay: i * 0.5,
-            }}
-          />
-        ))}
-        {/* Diagonal lines */}
-        <svg className="absolute inset-0 w-full h-full opacity-[0.03]" xmlns="http://www.w3.org/2000/svg">
-          {[...Array(10)].map((_, i) => (
-            <line
-              key={i}
-              x1={`${i * 12}%`} y1="0"
-              x2={`${i * 12 + 20}%`} y2="100%"
-              stroke="white" strokeWidth="1"
-            />
-          ))}
-        </svg>
+    <div className="relative min-h-screen overflow-hidden bg-[linear-gradient(180deg,#fffdf8_0%,#fff7f1_28%,#f8fbff_62%,#ffffff_100%)] text-slate-900">
+      <div className="pointer-events-none absolute inset-0">
+        <div className="absolute inset-x-0 top-0 h-[34rem] bg-[radial-gradient(circle_at_top_left,rgba(251,191,36,0.18),transparent_30%),radial-gradient(circle_at_top_right,rgba(14,165,233,0.14),transparent_28%),radial-gradient(circle_at_50%_35%,rgba(244,114,182,0.10),transparent_24%)]" />
+        <div className="absolute left-[8%] top-16 h-32 w-32 rounded-full bg-amber-200/35 blur-3xl" />
+        <div className="absolute right-[10%] top-20 h-40 w-40 rounded-full bg-sky-200/35 blur-3xl" />
+        <div className="absolute left-[18%] bottom-24 h-36 w-36 rounded-full bg-rose-100/60 blur-3xl" />
+        <div className="absolute right-[16%] bottom-14 h-40 w-40 rounded-full bg-cyan-100/60 blur-3xl" />
       </div>
 
-      {/* Content */}
-      <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7, ease: "easeOut" }}
-        className="relative z-10 text-center max-w-2xl w-full"
-      >
-        {/* Logo / Brand */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.1, duration: 0.5 }}
-          className="flex items-center justify-center gap-2 mb-10"
-        >
-          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-rose-500 to-rose-700 flex items-center justify-center">
-            <Heart className="w-4 h-4 text-white fill-white" />
-          </div>
-          <span className="text-white/60 font-semibold tracking-widest text-sm uppercase">Love Bydgoszcz</span>
-        </motion.div>
-
-        {/* 404 Number */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.5 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.2, duration: 0.6, type: "spring", stiffness: 100 }}
-          className="relative mb-4"
-        >
-          <span
-            className="text-[160px] sm:text-[200px] font-black leading-none select-none"
-            style={{
-              background: "linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 100%)",
-              WebkitBackgroundClip: "text",
-              WebkitTextFillColor: "transparent",
-              backgroundClip: "text",
-              textShadow: "none",
-              filter: "drop-shadow(0 0 60px rgba(244,63,94,0.3))",
-            }}
+      <main className="relative z-10 mx-auto flex min-h-screen w-full max-w-7xl items-center px-4 py-10 sm:px-6 lg:px-8">
+        <div className="grid w-full items-center gap-10 lg:grid-cols-[1.05fr_0.95fr]">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease: "easeOut" }}
+            className="max-w-2xl"
           >
-            404
-          </span>
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span
-              className="text-[160px] sm:text-[200px] font-black leading-none select-none"
-              style={{
-                background: "linear-gradient(135deg, #f43f5e 0%, #e11d48 40%, #9f1239 100%)",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-                backgroundClip: "text",
-                opacity: 0.15,
-              }}
-            >
-              404
-            </span>
-          </div>
-        </motion.div>
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/80 px-4 py-2 text-[11px] font-black uppercase tracking-[0.24em] text-rose-600 shadow-[0_14px_40px_rgba(15,23,42,0.06)] backdrop-blur">
+              <Sparkles className="h-3.5 w-3.5" />
+              Love Bydgoszcz
+            </div>
 
-        {/* Message */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4, duration: 0.5 }}
-          className="mb-2"
-        >
-          <h1 className="text-2xl sm:text-3xl font-bold text-white mb-3">
-            Wybrana strona nie istnieje
-          </h1>
-          <p className="text-white/40 text-base sm:text-lg leading-relaxed">
-            Strona, której szukasz, mogła zostać przeniesiona, usunięta<br className="hidden sm:block" />
-            lub nigdy nie istniała. Wróć na stronę główną.
-          </p>
-        </motion.div>
+            <div className="mb-6">
+              <div className="text-[5.5rem] font-black leading-none tracking-[-0.08em] text-slate-900 sm:text-[7rem] lg:text-[8rem]">
+                404
+              </div>
+              <h1 className="mt-3 max-w-xl text-3xl font-black leading-tight text-slate-900 sm:text-4xl lg:text-5xl">
+                Ta strona zgubiła rytm miasta.
+              </h1>
+              <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
+                Wygląda na to, że link jest nieaktualny albo treść została przeniesiona. Zamiast pustego końca trasy,
+                wróćmy do aktualności, kultury i miejsc, które właśnie żyją.
+              </p>
+            </div>
 
-        {/* Divider */}
-        <motion.div
-          initial={{ scaleX: 0 }}
-          animate={{ scaleX: 1 }}
-          transition={{ delay: 0.5, duration: 0.5 }}
-          className="w-16 h-px bg-gradient-to-r from-transparent via-rose-500 to-transparent mx-auto my-8"
-        />
+            <form onSubmit={handleSearch} className="mb-6 max-w-xl">
+              <div className="flex flex-col gap-3 rounded-[2rem] border border-slate-200/80 bg-white/90 p-3 shadow-[0_24px_60px_rgba(15,23,42,0.08)] backdrop-blur sm:flex-row sm:items-center">
+                <div className="relative flex-1">
+                  <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Szukaj artykułów, miejsc i tematów..."
+                    className="h-12 w-full rounded-2xl border border-slate-200 bg-slate-50 pl-11 pr-4 text-sm text-slate-900 outline-none transition-all placeholder:text-slate-400 focus:border-rose-300 focus:bg-white focus:ring-4 focus:ring-rose-100"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-slate-900 px-5 text-sm font-bold text-white transition-all hover:bg-slate-800"
+                >
+                  <Search className="h-4 w-4" />
+                  Szukaj
+                </button>
+              </div>
+            </form>
 
-        {/* Search */}
-        <motion.form
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.55, duration: 0.5 }}
-          onSubmit={handleSearch}
-          className="relative mb-8 max-w-md mx-auto"
-        >
-          <div className="relative flex items-center">
-            <Search className="absolute left-4 w-4 h-4 text-white/30 pointer-events-none" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Szukaj na portalu..."
-              className="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-white/[0.06] border border-white/[0.08] text-white placeholder-white/25 focus:outline-none focus:border-rose-500/50 focus:bg-white/[0.08] transition-all text-sm backdrop-blur-sm"
-            />
-            <button
-              type="submit"
-              className="absolute right-2 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold transition-colors"
-            >
-              Szukaj
-            </button>
-          </div>
-        </motion.form>
-
-        {/* Quick links */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.65, duration: 0.5 }}
-          className="flex flex-wrap items-center justify-center gap-3 mb-10"
-        >
-          {quickLinks.map((link, i) => {
-            const Icon = link.icon;
-            return (
-              <motion.a
-                key={link.href}
-                href={link.href}
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 0.7 + i * 0.05 }}
-                whileHover={{ scale: 1.05, y: -2 }}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/[0.05] border border-white/[0.07] text-white/60 hover:text-white hover:bg-white/[0.1] hover:border-white/[0.15] transition-all text-sm font-medium backdrop-blur-sm"
+            <div className="mb-6 flex flex-wrap gap-3">
+              <button
+                onClick={() => navigate(-1)}
+                className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white/85 px-5 py-3 text-sm font-semibold text-slate-700 shadow-sm transition-all hover:-translate-y-0.5 hover:bg-white"
               >
-                <Icon className="w-3.5 h-3.5" />
-                {link.label}
-              </motion.a>
-            );
-          })}
-        </motion.div>
+                <ArrowLeft className="h-4 w-4" />
+                Wróć
+              </button>
+              <Link
+                to="/"
+                className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-rose-500 via-orange-400 to-amber-400 px-5 py-3 text-sm font-bold text-white shadow-[0_18px_40px_rgba(244,114,182,0.28)] transition-all hover:-translate-y-0.5"
+              >
+                <Home className="h-4 w-4" />
+                Otwórz stronę główną
+              </Link>
+            </div>
 
-        {/* Back + Home buttons */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.8, duration: 0.5 }}
-          className="flex items-center justify-center gap-3"
-        >
-          <button
-            onClick={() => navigate(-1)}
-            className="flex items-center gap-2 px-5 py-3 rounded-2xl border border-white/10 text-white/50 hover:text-white hover:border-white/20 transition-all text-sm font-medium"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Wróć
-          </button>
-          <a
-            href="/"
-            className="flex items-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-500 hover:to-rose-600 text-white font-semibold text-sm transition-all shadow-lg shadow-rose-900/30"
-          >
-            <Home className="w-4 h-4" />
-            Strona główna
-          </a>
-        </motion.div>
-      </motion.div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {quickLinks.map((link, index) => {
+                const Icon = link.icon;
+                return (
+                  <motion.div
+                    key={link.href}
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.1 + index * 0.06 }}
+                  >
+                    <Link
+                      to={link.href}
+                      className={`group flex items-center gap-3 rounded-[1.75rem] border bg-gradient-to-br px-4 py-4 shadow-[0_16px_36px_rgba(15,23,42,0.05)] transition-all hover:-translate-y-1 ${link.tone}`}
+                    >
+                      <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/90 shadow-sm">
+                        <Icon className="h-5 w-5" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-sm font-black text-slate-900">{link.label}</div>
+                        <div className="text-xs font-medium text-slate-500">Przejdź do sekcji</div>
+                      </div>
+                    </Link>
+                  </motion.div>
+                );
+              })}
+            </div>
+          </motion.div>
 
-      {/* Bottom label */}
-      <motion.p
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1, duration: 0.5 }}
-        className="absolute bottom-6 text-white/15 text-xs tracking-widest uppercase"
-      >
-        lovebydgoszcz.pl
-      </motion.p>
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.6, delay: 0.1, ease: "easeOut" }}
+            className="relative"
+          >
+            <div className="relative overflow-hidden rounded-[2.5rem] border border-white/80 bg-white/88 p-5 shadow-[0_30px_80px_rgba(15,23,42,0.10)] backdrop-blur sm:p-7">
+              <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(251,191,36,0.14),transparent_25%),radial-gradient(circle_at_bottom_left,rgba(14,165,233,0.12),transparent_28%)]" />
+
+              <div className="relative mb-6 rounded-[2rem] bg-[linear-gradient(135deg,rgba(255,248,240,0.98),rgba(255,255,255,0.96)_45%,rgba(240,249,255,0.96))] p-5 sm:p-6">
+                <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.22em] text-slate-500 shadow-sm">
+                  <Compass className="h-3.5 w-3.5 text-rose-500" />
+                  Portal lifestyle
+                </div>
+                <div className="rounded-[1.75rem] border border-white/80 bg-white/92 p-5 shadow-[0_18px_40px_rgba(15,23,42,0.06)]">
+                  <div className="mb-3 flex items-center justify-between gap-3">
+                    <div>
+                      <div className="text-sm font-black text-slate-900">Co możesz zrobić teraz?</div>
+                      <div className="text-xs text-slate-500">Najkrótsza droga z powrotem do treści.</div>
+                    </div>
+                    <div className="rounded-full bg-rose-50 px-3 py-1 text-[11px] font-bold text-rose-600">404</div>
+                  </div>
+
+                  <div className="space-y-3">
+                    <div className="rounded-2xl bg-slate-50 px-4 py-3">
+                      <div className="text-sm font-bold text-slate-900">1. Wróć do aktualności</div>
+                      <div className="mt-1 text-xs leading-relaxed text-slate-500">
+                        Najnowsze wiadomości i wydarzenia z miasta są najbliżej strony głównej.
+                      </div>
+                    </div>
+                    <div className="rounded-2xl bg-slate-50 px-4 py-3">
+                      <div className="text-sm font-bold text-slate-900">2. Skorzystaj z wyszukiwarki</div>
+                      <div className="mt-1 text-xs leading-relaxed text-slate-500">
+                        Wpisz temat, nazwę miejsca, osobę lub dział portalu.
+                      </div>
+                    </div>
+                    <div className="rounded-2xl bg-slate-50 px-4 py-3">
+                      <div className="text-sm font-bold text-slate-900">3. Odkryj inne sekcje</div>
+                      <div className="mt-1 text-xs leading-relaxed text-slate-500">
+                        Kultura, miasto, lifestyle i lokalne rekomendacje nadal czekają obok.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="relative grid gap-3 sm:grid-cols-2">
+                <div className="rounded-[1.75rem] border border-slate-100 bg-[linear-gradient(135deg,#fff1f2,#ffffff)] p-4">
+                  <div className="text-[11px] font-black uppercase tracking-[0.24em] text-rose-500">Miasto</div>
+                  <div className="mt-2 text-lg font-black text-slate-900">Wróć do Bydgoszczy</div>
+                  <p className="mt-1 text-sm leading-relaxed text-slate-500">
+                    Znajdź wiadomości, wydarzenia i inspiracje bez błądzenia po pustych adresach.
+                  </p>
+                </div>
+                <div className="rounded-[1.75rem] border border-slate-100 bg-[linear-gradient(135deg,#eff6ff,#ffffff)] p-4">
+                  <div className="text-[11px] font-black uppercase tracking-[0.24em] text-sky-500">Lifestyle</div>
+                  <div className="mt-2 text-lg font-black text-slate-900">Spokojny, jasny kierunek</div>
+                  <p className="mt-1 text-sm leading-relaxed text-slate-500">
+                    Ekran 404 jest teraz częścią portalu, a nie oderwanym ciemnym widokiem.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </main>
     </div>
   );
 }
