@@ -20,7 +20,7 @@ export default function Footer() {
   const twitterUrl = settings?.twitterUrl || "#";
 
   return (
-    <footer className="mt-16 border-t border-slate-200 bg-white">
+    <footer className="mt-16 border-t border-slate-200/80 bg-transparent">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr_0.8fr_0.9fr]">
           <div className="space-y-5">
@@ -59,7 +59,7 @@ export default function Footer() {
             </ul>
           </div>
 
-          <div className="rounded-3xl border border-slate-200 bg-slate-50 p-5">
+          <div className="rounded-3xl border border-slate-200/80 bg-white/75 p-5 backdrop-blur-sm">
             <p className="text-[11px] font-black uppercase tracking-[0.22em] text-slate-500">Love Bydgoszcz</p>
             <p className="mt-3 text-sm leading-relaxed text-slate-600">
               Miejski portal o wydarzeniach, stylu życia, kulturze i ludziach, którzy tworzą rytm Bydgoszczy.

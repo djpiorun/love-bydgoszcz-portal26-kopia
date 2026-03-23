@@ -216,19 +216,32 @@ export default function Landing() {
 
       <EventsSection />
 
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-4">
-        <PartnerLogosStrip title="Partnerzy Love Bydgoszcz" className="pt-2" />
-      </section>
+      <div className="relative overflow-hidden">
+        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.92)_0%,rgba(248,250,252,0.96)_16%,rgba(255,248,240,0.9)_48%,rgba(255,255,255,0.98)_100%)]" />
+        <div className="pointer-events-none absolute inset-x-0 top-10 h-[38rem] bg-[radial-gradient(circle_at_12%_20%,rgba(14,165,233,0.12),transparent_24%),radial-gradient(circle_at_84%_18%,rgba(245,158,11,0.14),transparent_22%),radial-gradient(circle_at_50%_52%,rgba(251,191,36,0.08),transparent_28%),radial-gradient(circle_at_18%_78%,rgba(236,72,153,0.08),transparent_20%),radial-gradient(circle_at_82%_72%,rgba(59,130,246,0.08),transparent_22%)]" />
+        <div className="pointer-events-none absolute left-[-4rem] top-32 h-56 w-56 rounded-full border border-sky-200/40 bg-sky-100/20 blur-3xl" />
+        <div className="pointer-events-none absolute right-[-3rem] top-64 h-64 w-64 rounded-full border border-amber-200/40 bg-amber-100/25 blur-3xl" />
+        <div className="pointer-events-none absolute left-[12%] bottom-40 h-40 w-40 rounded-full border border-rose-200/40 bg-rose-100/20 blur-3xl" />
+        <div className="pointer-events-none absolute right-[8%] bottom-28 h-48 w-48 rounded-full border border-blue-200/40 bg-blue-100/20 blur-3xl" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-72 bg-[linear-gradient(180deg,transparent,rgba(255,255,255,0.92))]" />
+        <div className="pointer-events-none absolute inset-0 opacity-[0.22]" style={{ backgroundImage: "linear-gradient(rgba(148,163,184,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,0.08) 1px, transparent 1px)", backgroundSize: "36px 36px" }} />
 
-      {categorySections.map((section, index) => (
-        <CategorySection
-          key={section.id}
-          {...section}
-          className={index === 0 ? "pt-4" : ""}
-        />
-      ))}
+        <div className="relative z-10">
+          <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-4">
+            <PartnerLogosStrip title="Partnerzy Love Bydgoszcz" className="pt-4" />
+          </section>
 
-      <Footer />
+          {categorySections.map((section, index) => (
+            <CategorySection
+              key={section.id}
+              {...section}
+              className={index === 0 ? "pt-4" : ""}
+            />
+          ))}
+
+          <Footer />
+        </div>
+      </div>
     </div>
   );
 }
