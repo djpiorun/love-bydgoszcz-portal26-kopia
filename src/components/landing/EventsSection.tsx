@@ -35,8 +35,10 @@ export default function EventsSection() {
   });
 
   return (
-    <section id="wydarzenia" className="py-12 bg-muted/30 scroll-mt-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="wydarzenia" className="relative overflow-hidden py-12 bg-[linear-gradient(180deg,rgba(248,250,252,0.84),rgba(248,250,252,0.92)_54%,rgba(255,247,237,0.78)_100%)] scroll-mt-20">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-[radial-gradient(circle_at_18%_100%,rgba(14,165,233,0.12),transparent_28%),radial-gradient(circle_at_82%_100%,rgba(251,191,36,0.14),transparent_24%),linear-gradient(180deg,transparent,rgba(255,247,237,0.45))]" />
+      <div className="pointer-events-none absolute right-[8%] top-10 h-24 w-24 rounded-full bg-fuchsia-100/20 blur-3xl" />
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
