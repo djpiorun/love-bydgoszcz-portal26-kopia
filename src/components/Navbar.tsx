@@ -1,18 +1,32 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, Bell, User, Menu, X, Heart, ChevronDown, Sun, Cloud, CloudRain, Flame, PlaySquare } from "lucide-react";
+import {
+  Search,
+  User,
+  Menu,
+  X,
+  PlaySquare,
+  Newspaper,
+  Zap,
+  CalendarDays,
+  Users,
+  Heart,
+  TramFront,
+  CloudSun,
+  HeartPulse,
+} from "lucide-react";
 import { useNavigate, useLocation } from "react-router";
 import { useAuth } from "@/hooks/use-auth";
 
 const navLinks = [
-  { name: "Wiadomości", path: "/miasto" },
-  { name: "Aktualizacje", path: "/aktualizacje" },
-  { name: "Wydarzenia", path: "/wydarzenia" },
-  { name: "Bydgoszczanie", path: "/bydgoszczanie" },
-  { name: "Medycyna", path: "/medyczna" },
-  { name: "Nekrologi", path: "/nekrolog" },
-  { name: "Transport", path: "/rozklad-jazdy" },
-  { name: "Pogoda", path: "/pogoda" },
+  { name: "Wiadomości", path: "/miasto", icon: Newspaper },
+  { name: "Aktualizacje", path: "/aktualizacje", icon: Zap },
+  { name: "Wydarzenia", path: "/wydarzenia", icon: CalendarDays },
+  { name: "Bydgoszczanie", path: "/bydgoszczanie", icon: Users },
+  { name: "Medycyna", path: "/medyczna", icon: HeartPulse },
+  { name: "Nekrologi", path: "/nekrolog", icon: Heart },
+  { name: "Transport", path: "/rozklad-jazdy", icon: TramFront },
+  { name: "Pogoda", path: "/pogoda", icon: CloudSun },
 ];
 
 export default function Navbar() {
@@ -90,15 +104,19 @@ export default function Navbar() {
 
             {/* Desktop Nav */}
             <nav className="hidden lg:flex items-center gap-2">
-              {navLinks.map((link) => (
-                <button
-                  key={link.name}
-                  onClick={() => scrollTo(link.path)}
-                  className="px-4 py-2 text-sm font-semibold text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-full transition-all"
-                >
-                  {link.name}
-                </button>
-              ))}
+              {navLinks.map((link) => {
+                const Icon = link.icon;
+                return (
+                  <button
+                    key={link.name}
+                    onClick={() => scrollTo(link.path)}
+                    className="px-4 py-2 text-sm font-semibold text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-full transition-all inline-flex items-center gap-2"
+                  >
+                    <Icon className="h-4 w-4" />
+                    {link.name}
+                  </button>
+                );
+              })}
             </nav>
 
             {/* Right actions */}
@@ -177,15 +195,19 @@ export default function Navbar() {
               className="lg:hidden overflow-hidden border-t border-border bg-background"
             >
               <div className="px-4 py-4 space-y-1">
-                {navLinks.map((link) => (
-                  <button
-                    key={link.name}
-                    onClick={() => scrollTo(link.path)}
-                    className="w-full text-left px-4 py-3 text-sm font-medium text-foreground hover:bg-muted rounded-xl transition-colors"
-                  >
-                    {link.name}
-                  </button>
-                ))}
+                {navLinks.map((link) => {
+                  const Icon = link.icon;
+                  return (
+                    <button
+                      key={link.name}
+                      onClick={() => scrollTo(link.path)}
+                      className="w-full text-left px-4 py-3 text-sm font-medium text-foreground hover:bg-muted rounded-xl transition-colors inline-flex items-center gap-3"
+                    >
+                      <Icon className="h-4 w-4 text-primary" />
+                      {link.name}
+                    </button>
+                  );
+                })}
                 <button
                   onClick={() => { navigate("/rolka"); setMobileOpen(false); }}
                   className="w-full flex items-center gap-2 px-4 py-3 text-sm font-bold text-purple-600 hover:bg-purple-50 rounded-xl transition-colors"

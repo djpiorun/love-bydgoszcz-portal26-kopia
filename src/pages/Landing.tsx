@@ -207,7 +207,7 @@ export default function Landing() {
       <EventsSection />
 
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-4">
-        <PartnerLogosStrip className="pt-2" />
+        <PartnerLogosStrip title="Partnerzy Love Bydgoszcz" className="pt-2" />
       </section>
 
       {categorySections.map((section) => (

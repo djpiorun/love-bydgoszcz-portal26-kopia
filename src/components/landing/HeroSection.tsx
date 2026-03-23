@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { ArrowRight, Calendar, Sparkles, BookOpen, Mic, BarChart2, FileText, Lightbulb, Users, Send, DollarSign } from "lucide-react";
+import { ArrowRight, Calendar, Sparkles, BookOpen, Mic, BarChart2, FileText, Lightbulb, Users, Send, DollarSign, Heart } from "lucide-react";
 
 const articleTypeBadgeMap: Record<string, { label: string; icon: any; className: string }> = {
   quiz: { label: "QUIZ", icon: BookOpen, className: "bg-fuchsia-500/90 text-white" },
@@ -170,7 +170,7 @@ function HeroCardStack() {
 
 export default function HeroSection() {
   return (
-    <section className="relative min-h-[70vh] flex items-center pt-16 bg-transparent">
+    <section className="relative flex min-h-[68vh] items-center bg-transparent pt-6 sm:pt-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full grid grid-cols-1 lg:grid-cols-2 gap-8 items-center relative z-10">
         
         <motion.div
@@ -183,10 +183,10 @@ export default function HeroSection() {
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.4, delay: 0.2 }}
-            className="inline-flex items-center gap-2 bg-muted text-foreground text-[10px] font-bold px-3 py-1.5 rounded-full mb-6 border border-border uppercase tracking-wider"
+            className="inline-flex items-center gap-2 bg-muted text-foreground text-[10px] font-bold px-3 py-1.5 rounded-full mb-5 border border-border uppercase tracking-wider"
           >
             <Sparkles className="w-3 h-3 text-primary" />
-            Nowy wymiar miasta
+            Od 10 lat z Wami
           </motion.div>
 
           <h1 className="text-5xl sm:text-6xl lg:text-7xl font-black text-foreground leading-[1.1] mb-4 tracking-tight">
@@ -211,11 +211,16 @@ export default function HeroSection() {
             <motion.button
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
-              onClick={() => document.getElementById("wydarzenia")?.scrollIntoView({ behavior: "smooth" })}
-              className="bg-background text-foreground font-bold px-6 py-3 rounded-full transition-all border-2 border-border hover:border-foreground flex items-center gap-2 text-sm"
+              onClick={() => window.location.href = "/nekrolog"}
+              className="bg-background text-foreground font-bold px-6 py-3 rounded-full transition-all border border-border hover:border-primary hover:bg-muted/70 flex items-center gap-3 text-sm shadow-sm"
             >
-              <Calendar className="w-4 h-4" />
-              Wydarzenia
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-rose-100 text-rose-600">
+                <Heart className="w-4 h-4" />
+              </span>
+              <span className="flex flex-col items-start leading-none">
+                <span className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Strefa Pamięci</span>
+                <span>Nekrologi i pożegnania</span>
+              </span>
             </motion.button>
           </div>
 

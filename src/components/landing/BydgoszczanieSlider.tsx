@@ -88,10 +88,12 @@ export default function BydgoszczanieSlider() {
                 {/* Mobile overlay text */}
                 <div className="absolute bottom-0 left-0 right-0 p-6 md:hidden">
                   {currentArticle.personName && (
-                    <div className="mb-3 transform -rotate-2 origin-left inline-block">
-                      <span className="inline-flex items-center gap-1.5 bg-gradient-to-r from-rose-500 to-pink-600 text-white px-3 py-1 rounded-lg font-black text-sm tracking-tight shadow-lg">
-                        <User className="w-3.5 h-3.5" />
-                        <span className="italic">{currentArticle.personName}</span>
+                    <div className="mb-3 inline-flex items-center gap-2 rounded-2xl border border-white/25 bg-black/35 px-3 py-2 backdrop-blur-md">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white">
+                        <User className="w-4 h-4" />
+                      </span>
+                      <span className="text-sm font-black tracking-wide text-white">
+                        {currentArticle.personName}
                       </span>
                     </div>
                   )}
@@ -103,13 +105,18 @@ export default function BydgoszczanieSlider() {
               
               <div className="p-6 md:p-10 flex flex-col justify-center flex-1 relative hidden md:flex bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(255,247,250,0.94))] rounded-3xl">
                 <div className="absolute top-0 right-0 w-64 h-64 bg-rose-50 rounded-full blur-3xl -mr-32 -mt-32 opacity-60 pointer-events-none" />
-                <div className="absolute bottom-8 right-8 h-20 w-20 rounded-[1.75rem] border border-rose-100 bg-white/70 shadow-sm pointer-events-none" />
                 
                 {currentArticle.personName && (
-                  <div className="mb-6 inline-block">
-                    <span className="inline-flex items-center gap-2 bg-slate-900 text-white px-5 py-2 rounded-none border-l-4 border-rose-500 font-black text-xl tracking-widest uppercase shadow-md">
-                      {currentArticle.personName}
-                    </span>
+                  <div className="mb-6">
+                    <div className="inline-flex items-center gap-3 rounded-[1.25rem] border border-rose-200 bg-white px-4 py-3 shadow-sm">
+                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-rose-100 text-rose-600">
+                        <User className="w-5 h-5" />
+                      </span>
+                      <div className="flex flex-col">
+                        <span className="text-[10px] font-black uppercase tracking-[0.24em] text-rose-500">Bydgoszczanie</span>
+                        <span className="text-lg font-black text-slate-900">{currentArticle.personName}</span>
+                      </div>
+                    </div>
                   </div>
                 )}
                 <h3 className="text-3xl lg:text-4xl font-extrabold text-slate-900 mb-4 leading-tight group-hover:text-rose-600 transition-colors">
