@@ -12,11 +12,11 @@ import { Link } from "react-router";
 
 function CandleIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
-      <path d="M12 3.2c1.7 1.2 2.5 2.5 2.5 3.8A2.5 2.5 0 0 1 12 9.4 2.5 2.5 0 0 1 9.5 7c0-1.3.8-2.6 2.5-3.8Z" />
-      <path d="M10 10h4v6.2a2 2 0 0 1-2 2 2 2 0 0 1-2-2V10Z" />
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
+      <path d="M12 3.1c1.6 1.1 2.4 2.4 2.4 3.7A2.4 2.4 0 0 1 12 9.2 2.4 2.4 0 0 1 9.6 6.8c0-1.3.8-2.6 2.4-3.7Z" fill="currentColor" stroke="none" />
+      <path d="M10 10h4v6.3a2 2 0 0 1-2 2 2 2 0 0 1-2-2V10Z" fill="currentColor" fillOpacity="0.92" stroke="none" />
       <path d="M9 10h6" />
-      <path d="M8.6 20h6.8" />
+      <path d="M8.4 20h7.2" />
     </svg>
   );
 }
@@ -129,7 +129,7 @@ export default function SidebarWidgets() {
       <Link to="/nekrolog" className="block group mt-2">
         <div className="flex items-center justify-between rounded-2xl border border-stone-200 bg-white px-4 py-3 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-stone-100 text-amber-600">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,#fff7ed,#fde68a)] text-amber-700 shadow-inner shadow-amber-200/70">
               <CandleIcon />
             </div>
             <div className="flex flex-col">
