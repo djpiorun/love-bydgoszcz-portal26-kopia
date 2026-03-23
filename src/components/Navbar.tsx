@@ -1,26 +1,26 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Search,
-  User,
-  Menu,
-  X,
-  PlaySquare,
   Newspaper,
-  Zap,
+  Bell,
   CalendarDays,
   Users,
   Heart,
   TramFront,
   CloudSun,
   HeartPulse,
+  PlaySquare,
+  Search,
+  User,
+  Menu,
+  X,
 } from "lucide-react";
 import { useNavigate, useLocation } from "react-router";
 import { useAuth } from "@/hooks/use-auth";
 
 const navLinks = [
   { name: "Wiadomości", path: "/miasto", icon: Newspaper },
-  { name: "Aktualizacje", path: "/aktualizacje", icon: Zap },
+  { name: "Aktualizacje", path: "/aktualizacje", icon: Bell },
   { name: "Wydarzenia", path: "/wydarzenia", icon: CalendarDays },
   { name: "Bydgoszczanie", path: "/bydgoszczanie", icon: Users },
   { name: "Medycyna", path: "/medyczna", icon: HeartPulse },
@@ -110,7 +110,7 @@ export default function Navbar() {
                   <button
                     key={link.name}
                     onClick={() => scrollTo(link.path)}
-                    className="px-4 py-2 text-sm font-semibold text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-full transition-all inline-flex items-center gap-2"
+                    className="flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-muted-foreground transition-all hover:bg-muted/50 hover:text-foreground"
                   >
                     <Icon className="h-4 w-4" />
                     {link.name}
@@ -201,9 +201,9 @@ export default function Navbar() {
                     <button
                       key={link.name}
                       onClick={() => scrollTo(link.path)}
-                      className="w-full text-left px-4 py-3 text-sm font-medium text-foreground hover:bg-muted rounded-xl transition-colors inline-flex items-center gap-3"
+                      className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-medium text-foreground transition-colors hover:bg-muted"
                     >
-                      <Icon className="h-4 w-4 text-primary" />
+                      <Icon className="h-4 w-4 text-muted-foreground" />
                       {link.name}
                     </button>
                   );

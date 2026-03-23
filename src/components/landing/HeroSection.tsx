@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { ArrowRight, Calendar, Sparkles, BookOpen, Mic, BarChart2, FileText, Lightbulb, Users, Send, DollarSign, Heart } from "lucide-react";
+import { ArrowRight, Sparkles, BookOpen, Mic, BarChart2, FileText, Lightbulb, Users, Send, DollarSign, Heart } from "lucide-react";
 
 const articleTypeBadgeMap: Record<string, { label: string; icon: any; className: string }> = {
   quiz: { label: "QUIZ", icon: BookOpen, className: "bg-fuchsia-500/90 text-white" },
@@ -49,28 +49,26 @@ function HeroCardStack() {
   }, [order.length]);
 
   if (!latestArticles) {
-    return <div className="w-full h-[350px] bg-muted animate-pulse rounded-[1.5rem]"></div>;
+    return <div className="h-[350px] w-full animate-pulse rounded-[1.5rem] bg-muted" />;
   }
 
   return (
-    <div className="relative w-full h-[520px] flex items-center justify-center perspective-[1000px]">
-      {/* Gradient dolny - rozszerzony, nachodzi na sekcję poniżej */}
+    <div className="relative flex h-[520px] w-full items-center justify-center perspective-[1000px]">
       <div className="pointer-events-none absolute inset-x-0 bottom-0 translate-y-[40%] h-[280px] w-full">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center_top,rgba(49,46,129,0.32),rgba(168,85,247,0.22)_28%,rgba(147,51,234,0.12)_45%,rgba(126,34,206,0.06)_60%,rgba(255,255,255,0)_75%)] blur-[80px]" />
       </div>
 
       <div className="pointer-events-none absolute right-8 top-10 h-16 w-16 rounded-full bg-violet-400/12 blur-3xl" />
       <div className="pointer-events-none absolute bottom-16 left-10 h-20 w-20 rounded-full bg-fuchsia-400/10 blur-3xl" />
+
       {order.map((articleIndex, visualIndex) => {
         const article = latestArticles[articleIndex];
         if (!article) return null;
-        
+
         const isFront = visualIndex === 0;
-        
-        // Calculate fan effect
         const rotateZ = isFront ? 0 : visualIndex % 2 === 0 ? visualIndex * 3 : -visualIndex * 3;
         const xOffset = isFront ? 0 : visualIndex % 2 === 0 ? visualIndex * 15 : -visualIndex * 15;
-        
+
         return (
           <motion.div
             key={article._id}
@@ -80,7 +78,7 @@ function HeroCardStack() {
               scale: isFront ? 1 : 1 - visualIndex * 0.06,
               y: isFront ? 0 : visualIndex * 12,
               x: xOffset,
-              rotateZ: rotateZ,
+              rotateZ,
               zIndex: order.length - visualIndex,
               opacity: visualIndex < 4 ? 1 : 0,
             }}
@@ -90,10 +88,9 @@ function HeroCardStack() {
             }}
             drag={isFront ? "x" : false}
             dragConstraints={{ left: 0, right: 0 }}
-            onDragEnd={(e, { offset, velocity }) => {
+            onDragEnd={(_, { offset, velocity }) => {
               const swipe = Math.abs(offset.x) * velocity.x;
               if (swipe < -10000 || offset.x < -100) {
-                // Swipe left - next card
                 setOrder((prev) => {
                   const newOrder = [...prev];
                   const first = newOrder.shift();
@@ -101,7 +98,6 @@ function HeroCardStack() {
                   return newOrder;
                 });
               } else if (swipe > 10000 || offset.x > 100) {
-                // Swipe right - previous card
                 setOrder((prev) => {
                   const newOrder = [...prev];
                   const last = newOrder.pop();
@@ -111,37 +107,32 @@ function HeroCardStack() {
               }
             }}
             transition={{ duration: 0.6, type: "spring", bounce: 0.3 }}
-            className="absolute w-[85%] h-[360px] rounded-[2rem] overflow-hidden shadow-[0_20px_50px_-12px_rgba(0,0,0,0.5)] bg-card cursor-pointer origin-bottom"
-            onClick={(e) => {
+            className="absolute h-[360px] w-[85%] origin-bottom cursor-pointer overflow-hidden rounded-[2rem] bg-card shadow-[0_20px_50px_-12px_rgba(0,0,0,0.5)]"
+            onClick={() => {
               if (isFront) {
                 window.location.href = `/${(article as any).slug || article._id}`;
-              } else {
-                setOrder((prev) => {
-                  const newOrder = [...prev];
-                  const clickedIdx = newOrder.indexOf(articleIndex);
-                  const moved = newOrder.splice(0, clickedIdx);
-                  return [...newOrder, ...moved];
-                });
+                return;
               }
+              setOrder((prev) => {
+                const newOrder = [...prev];
+                const clickedIdx = newOrder.indexOf(articleIndex);
+                const moved = newOrder.splice(0, clickedIdx);
+                return [...newOrder, ...moved];
+              });
             }}
           >
             {article.imageUrl && (
-              <img
-                src={article.imageUrl}
-                alt={article.title}
-                className="w-full h-full object-cover"
-              />
+              <img src={article.imageUrl} alt={article.title} className="h-full w-full object-cover" />
             )}
             <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
-            
-            {/* Decorative elements for the "card" look */}
-            <div className="absolute top-4 right-4 w-10 h-10 border border-white/20 rounded-full flex items-center justify-center backdrop-blur-md bg-black/30">
-              <span className="text-white/90 font-bold text-sm">{visualIndex + 1}</span>
+
+            <div className="absolute top-4 right-4 flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/30 backdrop-blur-md">
+              <span className="text-sm font-bold text-white/90">{visualIndex + 1}</span>
             </div>
 
-            <div className="absolute bottom-0 left-0 right-0 p-8 text-white">
+            <div className="absolute right-0 bottom-0 left-0 p-8 text-white">
               <div className="mb-3 flex items-center justify-between gap-3">
-                <span className="inline-block px-3 py-1 bg-primary/90 backdrop-blur-sm text-white text-[10px] font-bold rounded-full uppercase tracking-widest">
+                <span className="inline-block rounded-full bg-primary/90 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-white backdrop-blur-sm">
                   {categoryLabels[article.category] || article.category}
                 </span>
                 {article.articleType && article.articleType !== "news" && articleTypeBadgeMap[article.articleType] ? (
@@ -154,12 +145,8 @@ function HeroCardStack() {
                   </span>
                 ) : null}
               </div>
-              <h3 className="text-2xl sm:text-3xl font-bold leading-tight mb-2 line-clamp-2">
-                {article.title}
-              </h3>
-              <p className="text-sm text-white/80 line-clamp-2 font-medium">
-                {article.excerpt}
-              </p>
+              <h3 className="mb-2 line-clamp-2 text-2xl font-bold leading-tight sm:text-3xl">{article.title}</h3>
+              <p className="line-clamp-2 text-sm font-medium text-white/80">{article.excerpt}</p>
             </div>
           </motion.div>
         );
@@ -170,9 +157,8 @@ function HeroCardStack() {
 
 export default function HeroSection() {
   return (
-    <section className="relative flex min-h-[68vh] items-center bg-transparent pt-6 sm:pt-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full grid grid-cols-1 lg:grid-cols-2 gap-8 items-center relative z-10">
-        
+    <section className="relative flex min-h-[64vh] items-center bg-transparent pt-1 sm:pt-2">
+      <div className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-6 px-4 sm:px-6 lg:grid-cols-2 lg:gap-8 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
@@ -183,19 +169,19 @@ export default function HeroSection() {
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.4, delay: 0.2 }}
-            className="inline-flex items-center gap-2 bg-muted text-foreground text-[10px] font-bold px-3 py-1.5 rounded-full mb-5 border border-border uppercase tracking-wider"
+            className="mb-5 inline-flex items-center gap-2 rounded-full border border-border bg-muted px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-foreground"
           >
-            <Sparkles className="w-3 h-3 text-primary" />
+            <Sparkles className="h-3 w-3 text-primary" />
             Od 10 lat z Wami
           </motion.div>
 
-          <h1 className="text-5xl sm:text-6xl lg:text-7xl font-black text-foreground leading-[1.1] mb-4 tracking-tight">
+          <h1 className="mb-4 text-5xl font-black leading-[1.1] tracking-tight text-foreground sm:text-6xl lg:text-7xl">
             Odkryj <br />
             <span className="gradient-text">Bydgoszcz</span> <br />
             na nowo.
           </h1>
-          
-          <p className="text-base sm:text-lg text-muted-foreground mb-8 leading-relaxed max-w-lg font-medium">
+
+          <p className="mb-8 max-w-lg text-base font-medium leading-relaxed text-muted-foreground sm:text-lg">
             Twój lifestylowy przewodnik po mieście. Najlepsze miejsca, inspirujące wydarzenia i kultura w jednym, eleganckim miejscu.
           </p>
 
@@ -204,42 +190,26 @@ export default function HeroSection() {
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               onClick={() => document.getElementById("aktualnosci")?.scrollIntoView({ behavior: "smooth" })}
-              className="bg-foreground text-background font-bold px-6 py-3 rounded-full transition-all flex items-center gap-2 shadow-xl shadow-black/10 hover:shadow-2xl hover:shadow-black/20 text-sm"
+              className="flex items-center gap-2 rounded-full bg-foreground px-6 py-3 text-sm font-bold text-background shadow-xl shadow-black/10 transition-all hover:shadow-2xl hover:shadow-black/20"
             >
-              Czytaj magazyn <ArrowRight className="w-4 h-4" />
+              Czytaj magazyn <ArrowRight className="h-4 w-4" />
             </motion.button>
+
             <motion.button
-              whileHover={{ scale: 1.02 }}
+              whileHover={{ scale: 1.02, y: -2 }}
               whileTap={{ scale: 0.98 }}
               onClick={() => window.location.href = "/nekrolog"}
-              className="bg-background text-foreground font-bold px-6 py-3 rounded-full transition-all border border-border hover:border-primary hover:bg-muted/70 flex items-center gap-3 text-sm shadow-sm"
+              className="group flex min-h-14 items-center gap-3 rounded-[1.5rem] border border-rose-200 bg-[linear-gradient(135deg,rgba(255,245,247,0.98),rgba(255,255,255,0.98))] px-4 py-3 text-left text-foreground shadow-[0_16px_40px_rgba(190,24,93,0.08)] transition-all hover:border-rose-300 hover:shadow-[0_22px_50px_rgba(190,24,93,0.14)]"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-rose-100 text-rose-600">
-                <Heart className="w-4 h-4" />
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-rose-100 text-rose-600 transition-colors group-hover:bg-rose-600 group-hover:text-white">
+                <Heart className="h-5 w-5" />
               </span>
-              <span className="flex flex-col items-start leading-none">
-                <span className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Strefa Pamięci</span>
-                <span>Nekrologi i pożegnania</span>
+              <span className="flex flex-col leading-none">
+                <span className="text-[11px] font-black uppercase tracking-[0.22em] text-rose-500">Strefa Pamięci</span>
+                <span className="mt-1 text-sm font-bold text-slate-900">Nekrologi i pożegnania</span>
               </span>
             </motion.button>
           </div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.35 }}
-            className="mt-6 flex flex-wrap gap-2"
-          >
-            <span className="rounded-full border border-border bg-background/80 px-4 py-2 text-[11px] font-black uppercase tracking-[0.2em] text-foreground shadow-sm backdrop-blur-sm">
-              Aktualizacje na zywo
-            </span>
-            <span className="rounded-full border border-sky-200 bg-sky-50 px-4 py-2 text-[11px] font-black uppercase tracking-[0.2em] text-sky-700 shadow-sm">
-              Wydarzenia i kultura
-            </span>
-            <span className="rounded-full border border-amber-200 bg-amber-50 px-4 py-2 text-[11px] font-black uppercase tracking-[0.2em] text-amber-700 shadow-sm">
-              Miasto bez przeladowan
-            </span>
-          </motion.div>
         </motion.div>
 
         <div className="relative hidden lg:block">
