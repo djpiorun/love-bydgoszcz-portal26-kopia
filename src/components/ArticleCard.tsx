@@ -402,8 +402,8 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
       }`}
     >
       {article.imageUrl && (
-        <div className={`relative overflow-hidden shrink-0 ${large ? "h-64 sm:h-72" : "h-52 p-3"}`}>
-          <div className={`relative h-full w-full overflow-hidden ${large ? "" : "rounded-[1.2rem] bg-slate-100"}`}>
+        <div className={`relative overflow-hidden shrink-0 ${large ? "h-64 sm:h-72" : "h-56 p-2"}`}>
+          <div className={`relative h-full w-full overflow-hidden ${large ? "" : "rounded-[1.25rem] bg-slate-100"}`}>
             <img
               src={article.imageUrl}
               alt={article.title}
@@ -467,21 +467,10 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
           <h3 className={`font-black text-[1.02rem] leading-tight text-slate-900 mb-2 transition-colors line-clamp-2 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
             {article.title}
           </h3>
-          {article.personName && (
-            <span className="text-[10px] font-black text-rose-500 uppercase tracking-wider mb-2 block">
-              {article.personName}
-            </span>
-          )}
-          <div className="flex flex-wrap gap-1 mb-2">
-            <ArticleLabels article={article} />
-          </div>
           <p className="text-[13px] leading-relaxed text-slate-600 line-clamp-3">
             {article.excerpt}
           </p>
-          <div className="mt-4 flex items-center justify-between border-t border-slate-200 pt-3">
-            <span className="text-[11px] font-black uppercase tracking-[0.22em] text-slate-400">
-              Artykuł
-            </span>
+          <div className="mt-4 border-t border-slate-200 pt-3">
             <span className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3.5 py-1.5 text-xs font-bold text-slate-900 transition-all duration-300 group-hover:bg-slate-900 group-hover:px-4.5 group-hover:text-white">
               Przeczytaj
               <ArrowRight className="w-3.5 h-3.5 text-primary transition-all duration-300 group-hover:translate-x-1 group-hover:text-white" />
