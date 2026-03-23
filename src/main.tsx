@@ -13,6 +13,7 @@ import "./types/global.d.ts";
 import Landing from "./pages/Landing.tsx";
 import AuthPage from "./pages/Auth.tsx";
 import NotFound from "./pages/NotFound.tsx";
+import EventsPage from "./pages/EventsPage.tsx";
 import CategoryPage from "./pages/CategoryPage.tsx";
 import ArticlePage from "./pages/ArticlePage.tsx";
 import EventPage from "./pages/EventPage.tsx";
@@ -96,6 +97,7 @@ createRoot(document.getElementById("root")!).render(
           <Suspense fallback={<RouteLoading />}>
             <Routes>
               <Route path="/" element={<Landing />} />
+              <Route path="/wydarzenia" element={<EventsPage />} />
               <Route path="/wydarzenie/:id" element={<EventPage />} />
               <Route path="/szukaj" element={<SearchPage />} />
               <Route path="/rolka" element={<ReelsPage />} />
