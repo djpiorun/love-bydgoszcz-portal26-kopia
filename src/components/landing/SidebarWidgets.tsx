@@ -13,12 +13,11 @@ import { Link } from "react-router";
 function CandleIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
-      <path d="M12 3.4c1.4 1 2.2 2.2 2.2 3.4A2.2 2.2 0 0 1 12 9a2.2 2.2 0 0 1-2.2-2.2c0-1.2.8-2.4 2.2-3.4Z" fill="currentColor" stroke="none" />
-      <path d="M8.4 9.6h7.2v1.2a1.4 1.4 0 0 1-1.4 1.4H9.8a1.4 1.4 0 0 1-1.4-1.4V9.6Z" />
-      <path d="M9 12.2h6l-.6 5.1a1.8 1.8 0 0 1-1.8 1.6h-1.2a1.8 1.8 0 0 1-1.8-1.6L9 12.2Z" />
-      <path d="M10.6 13.3v3.1" />
-      <path d="M13.4 13.3v3.1" />
-      <path d="M8 20.3h8" />
+      <path d="M12 3.2c1.2.9 1.9 2 1.9 3.1A1.9 1.9 0 0 1 12 8.2a1.9 1.9 0 0 1-1.9-1.9c0-1.1.7-2.2 1.9-3.1Z" fill="currentColor" stroke="none" />
+      <path d="M10.1 9.5h3.8v5.7a1.9 1.9 0 0 1-1.9 1.9h0a1.9 1.9 0 0 1-1.9-1.9V9.5Z" />
+      <path d="M9.1 8.8h5.8" />
+      <path d="M8.5 18.1h7" />
+      <path d="M8.9 20h6.2" />
     </svg>
   );
 }
@@ -108,6 +107,25 @@ export default function SidebarWidgets() {
 
       <NewsletterSection />
 
+      {/* Strefa Pamięci Button */}
+      <Link to="/nekrolog" className="block group">
+        <div className="flex items-center justify-between rounded-2xl border border-stone-200 bg-white px-4 py-3 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,#fff7ed,#fde68a)] text-amber-700 shadow-inner shadow-amber-200/70">
+              <CandleIcon />
+            </div>
+            <div className="flex flex-col">
+              <h3 className="text-sm font-bold text-slate-900">Strefa Pamięci</h3>
+              <p className="text-[10px] uppercase tracking-[0.18em] text-slate-500">Nekrologi i pożegnania</p>
+            </div>
+          </div>
+
+          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition-colors group-hover:bg-slate-900 group-hover:text-white">
+            <ChevronRight className="h-3.5 w-3.5" />
+          </div>
+        </div>
+      </Link>
+
       {/* Polecane publikacje */}
       <div>
         <div className="relative mb-6 ml-2">
@@ -126,25 +144,6 @@ export default function SidebarWidgets() {
               ))}
         </div>
       </div>
-
-      {/* Strefa Pamięci Button */}
-      <Link to="/nekrolog" className="block group mt-2">
-        <div className="flex items-center justify-between rounded-2xl border border-stone-200 bg-white px-4 py-3 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,#fff7ed,#fde68a)] text-amber-700 shadow-inner shadow-amber-200/70">
-              <CandleIcon />
-            </div>
-            <div className="flex flex-col">
-              <h3 className="text-sm font-bold text-slate-900">Strefa Pamięci</h3>
-              <p className="text-[10px] uppercase tracking-[0.18em] text-slate-500">Nekrologi i pożegnania</p>
-            </div>
-          </div>
-
-          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition-colors group-hover:bg-slate-900 group-hover:text-white">
-            <ChevronRight className="h-3.5 w-3.5" />
-          </div>
-        </div>
-      </Link>
     </aside>
   );
 }
