@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
-  ArrowUpRight,
   CalendarDays,
+  ExternalLink,
   MapPin,
   Sparkles,
   Store,
@@ -56,6 +56,10 @@ function clampDescription(value?: string, fallback = "Szczegóły znajdziesz w k
   }
 
   return value.trim();
+}
+
+function clampMeta(parts: Array<string | undefined>) {
+  return parts.filter(Boolean).join(" • ");
 }
 
 function getVisualImage(item: { coverImage?: string; imageUrl?: string }) {
@@ -152,34 +156,44 @@ function FeedCardFrame({
   placeholderIcon,
   placeholderLabel,
   eyebrow,
+  meta,
+  cta,
   children,
 }: {
   image: string | null;
   placeholderIcon: typeof CalendarDays;
   placeholderLabel: string;
   eyebrow: string;
+  meta: string;
+  cta: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
-    <article className="group overflow-hidden rounded-[1.75rem] border border-slate-200/80 bg-white/90 shadow-[0_18px_70px_-46px_rgba(15,23,42,0.55)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_28px_80px_-40px_rgba(15,23,42,0.42)]">
-      <div className="relative aspect-[5/3] overflow-hidden bg-slate-950">
+    <article className="group overflow-hidden rounded-[1.75rem] border border-slate-200/80 bg-white/95 shadow-[0_16px_42px_-28px_rgba(15,23,42,0.34)] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_28px_56px_-24px_rgba(15,23,42,0.32)]">
+      <div className="relative aspect-[4/3] overflow-hidden bg-slate-950">
         {image ? (
           <>
             <img
               src={image}
               alt=""
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-950/10 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/10 to-transparent" />
           </>
         ) : (
           <DirectoryPlaceholder icon={placeholderIcon} label={placeholderLabel} />
         )}
-        <div className="absolute left-4 top-4 inline-flex items-center rounded-full bg-white/90 px-3 py-1 text-[11px] font-black uppercase tracking-[0.16em] text-slate-800 shadow-sm backdrop-blur">
+        <div className="absolute left-4 top-4 inline-flex items-center rounded-full bg-white/92 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-slate-800 shadow-sm backdrop-blur">
           {eyebrow}
         </div>
       </div>
-      <div className="space-y-4 p-5">{children}</div>
+      <div className="space-y-4 p-5">
+        {children}
+        <div className="flex items-end justify-between gap-3">
+          <p className="line-clamp-1 min-w-0 text-xs font-medium text-slate-500">{meta}</p>
+          <div className="shrink-0">{cta}</div>
+        </div>
+      </div>
     </article>
   );
 }
@@ -187,9 +201,11 @@ function FeedCardFrame({
 function FeedCta({
   href,
   label,
+  className,
 }: {
   href: string | null;
   label: string;
+  className: string;
 }) {
   if (!href) {
     return (
@@ -200,10 +216,10 @@ function FeedCta({
   }
 
   return (
-    <Button asChild className="rounded-full px-4" size="sm">
+    <Button asChild className={`rounded-full border-0 px-4 shadow-sm ${className}`} size="sm">
       <a href={href}>
         {label}
-        <ArrowUpRight className="h-4 w-4" />
+        <ExternalLink className="h-4 w-4" />
       </a>
     </Button>
   );
@@ -211,69 +227,84 @@ function FeedCta({
 
 export function HomepageEventCard({ event }: { event: HomepageFeedEvent }) {
   const href = buildDirectoryHref("wydarzenia", event.slug, getPortalReturnUrl());
-  const meta = [formatDate(event.startDate), event.location].filter(Boolean).join(" • ");
+  const subtitle = clampDescription(event.description, "Sprawdź szczegóły terminu i lokalizację w katalogu.");
+  const meta = clampMeta([event.category || "Wydarzenie", formatDate(event.startDate)]);
 
   return (
     <FeedCardFrame
       image={getVisualImage(event)}
       placeholderIcon={CalendarDays}
       placeholderLabel="Wydarzenie"
-      eyebrow={event.category || "Wydarzenie"}
+      eyebrow="Najbliżej"
+      meta={meta || "Wydarzenie"}
+      cta={
+        <FeedCta
+          href={href}
+          label="Zobacz wydarzenie"
+          className="bg-gradient-to-r from-blue-500 to-indigo-600 text-white hover:from-blue-500/95 hover:to-indigo-600/95"
+        />
+      }
     >
       <div>
-        <h4 className="text-xl font-black leading-tight text-slate-950">{event.title}</h4>
-        <p className="mt-2 line-clamp-1 text-sm font-medium text-slate-500">{meta || "Szczegóły w katalogu"}</p>
-        <p className="mt-2 line-clamp-3 text-sm leading-6 text-slate-600">
-          {clampDescription(event.description)}
-        </p>
+        <h4 className="line-clamp-2 text-[1.35rem] font-black leading-tight text-slate-950">{event.title}</h4>
+        <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-600">{subtitle}</p>
       </div>
-      <FeedCta href={href} label="Zobacz wydarzenie" />
     </FeedCardFrame>
   );
 }
 
 export function HomepagePlaceCard({ place }: { place: HomepageFeedPlace }) {
   const href = buildDirectoryHref("miejsca", place.slug, getPortalReturnUrl());
-  const meta = [place.brandName || place.name, place.address].filter(Boolean).join(" • ");
+  const subtitle = clampDescription(place.description, "Sprawdź adres i szczegóły miejsca w katalogu.");
+  const meta = clampMeta([place.category || "Miejsce", place.address]);
 
   return (
     <FeedCardFrame
       image={getVisualImage(place)}
       placeholderIcon={MapPin}
       placeholderLabel="Miejsce"
-      eyebrow={place.category || "Miejsce"}
+      eyebrow="Polecane"
+      meta={meta || "Miejsce"}
+      cta={
+        <FeedCta
+          href={href}
+          label="Zobacz miejsce"
+          className="bg-gradient-to-r from-emerald-500 to-teal-600 text-white hover:from-emerald-500/95 hover:to-teal-600/95"
+        />
+      }
     >
       <div>
-        <h4 className="text-xl font-black leading-tight text-slate-950">{place.brandName || place.name}</h4>
-        <p className="mt-2 line-clamp-1 text-sm font-medium text-slate-500">{meta || "Szczegóły w katalogu"}</p>
-        <p className="mt-2 line-clamp-3 text-sm leading-6 text-slate-600">
-          {clampDescription(place.description)}
-        </p>
+        <h4 className="line-clamp-2 text-[1.35rem] font-black leading-tight text-slate-950">{place.brandName || place.name}</h4>
+        <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-600">{subtitle}</p>
       </div>
-      <FeedCta href={href} label="Zobacz miejsce" />
     </FeedCardFrame>
   );
 }
 
 export function HomepageBusinessCard({ business }: { business: HomepageFeedBusiness }) {
   const href = buildDirectoryHref("firmy", business.slug, getPortalReturnUrl());
-  const meta = [`Dodano ${formatBusinessDate(business._creationTime)}`, business.address].filter(Boolean).join(" • ");
+  const subtitle = clampDescription(business.description, "Zobacz profil firmy i dane kontaktowe w katalogu.");
+  const meta = clampMeta([business.category || "Firma", `Dodano ${formatBusinessDate(business._creationTime)}`]);
 
   return (
     <FeedCardFrame
       image={getVisualImage(business)}
       placeholderIcon={Store}
       placeholderLabel="Firma"
-      eyebrow={business.category || "Firma"}
+      eyebrow="Nowe"
+      meta={meta || "Firma"}
+      cta={
+        <FeedCta
+          href={href}
+          label="Zobacz firmę"
+          className="bg-gradient-to-r from-fuchsia-500 to-rose-600 text-white hover:from-fuchsia-500/95 hover:to-rose-600/95"
+        />
+      }
     >
       <div>
-        <h4 className="text-xl font-black leading-tight text-slate-950">{business.brandName || business.name}</h4>
-        <p className="mt-2 line-clamp-1 text-sm font-medium text-slate-500">{meta || "Szczegóły w katalogu"}</p>
-        <p className="mt-2 line-clamp-3 text-sm leading-6 text-slate-600">
-          {clampDescription(business.description)}
-        </p>
+        <h4 className="line-clamp-2 text-[1.35rem] font-black leading-tight text-slate-950">{business.brandName || business.name}</h4>
+        <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-600">{subtitle}</p>
       </div>
-      <FeedCta href={href} label="Zobacz firmę" />
     </FeedCardFrame>
   );
 }
