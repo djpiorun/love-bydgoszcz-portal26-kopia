@@ -1,17 +1,6 @@
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import {
-  CalendarDays,
-  Clock3,
-  ExternalLink,
-  MapPin,
-  Search,
-  Sparkles,
-  Store,
-  Ticket,
-} from "lucide-react";
+import { CalendarDays, Clock3, ExternalLink, MapPin, Search, Store, Ticket } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   buildDirectoryHref,
@@ -91,19 +80,29 @@ function formatTime(value?: string | number) {
   });
 }
 
-function formatBusinessDate(value: number) {
-  return new Date(value).toLocaleDateString("pl-PL", {
-    day: "numeric",
-    month: "short",
-  });
-}
-
 function formatPrice(value?: number) {
   if (typeof value !== "number" || Number.isNaN(value) || value <= 0) {
     return "Bezpłatne";
   }
 
   return `${value.toLocaleString("pl-PL")} zł`;
+}
+
+function getDaysRemaining(value?: string | number) {
+  if (!value) {
+    return null;
+  }
+
+  const today = new Date();
+  const eventDate = new Date(value);
+  if (Number.isNaN(eventDate.getTime())) {
+    return null;
+  }
+
+  today.setHours(0, 0, 0, 0);
+  eventDate.setHours(0, 0, 0, 0);
+
+  return Math.round((eventDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
 }
 
 function clampDescription(value?: string, fallback = "Szczegóły znajdziesz w katalogu Love Bydgoszcz.") {
@@ -114,25 +113,47 @@ function clampDescription(value?: string, fallback = "Szczegóły znajdziesz w k
   return value.trim();
 }
 
-function clampMeta(parts: Array<string | undefined>) {
-  return parts.filter(Boolean).join(" • ");
-}
-
-function getInitials(value?: string) {
-  if (!value?.trim()) {
-    return "LB";
-  }
-
-  return value
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? "")
-    .join("");
-}
-
 function getVisualImage(item: { coverImage?: string; imageUrl?: string }) {
   return item.coverImage || item.imageUrl || null;
+}
+
+function getPlaceCategoryTone(category?: string) {
+  const tones: Record<
+    string,
+    { color: string; accent: string; emoji: string; text: string }
+  > = {
+    Kultura: { color: "from-purple-500 to-violet-600", accent: "#a855f7", emoji: "🎭", text: "text-purple-700" },
+    Muzea: { color: "from-indigo-500 to-blue-600", accent: "#6366f1", emoji: "🏛️", text: "text-indigo-700" },
+    Gastronomia: { color: "from-orange-500 to-amber-600", accent: "#f97316", emoji: "🍽️", text: "text-orange-700" },
+    Rozrywka: { color: "from-pink-500 to-rose-600", accent: "#ec4899", emoji: "🎬", text: "text-pink-700" },
+    Sport: { color: "from-green-500 to-emerald-600", accent: "#22c55e", emoji: "💪", text: "text-green-700" },
+    Edukacja: { color: "from-blue-500 to-cyan-600", accent: "#3b82f6", emoji: "📚", text: "text-blue-700" },
+    Kawiarnie: { color: "from-amber-500 to-yellow-600", accent: "#f59e0b", emoji: "☕", text: "text-amber-700" },
+    Parki: { color: "from-teal-500 to-green-600", accent: "#14b8a6", emoji: "🌿", text: "text-teal-700" },
+    Inne: { color: "from-slate-500 to-slate-700", accent: "#64748b", emoji: "📍", text: "text-slate-700" },
+  };
+
+  return tones[category || ""] ?? {
+    color: "from-slate-500 to-slate-700",
+    accent: "#0066B3",
+    emoji: "📍",
+    text: "text-slate-700",
+  };
+}
+
+function getEventCategoryStyle(category?: string) {
+  const styles: Record<string, string> = {
+    Koncerty: "text-purple-600 bg-purple-500/10",
+    Teatr: "text-red-600 bg-red-500/10",
+    Sport: "text-orange-600 bg-orange-500/10",
+    "Dla dzieci": "text-pink-600 bg-pink-500/10",
+    Kino: "text-blue-600 bg-blue-500/10",
+    Kultura: "text-green-600 bg-green-500/10",
+    Rozrywka: "text-yellow-700 bg-yellow-500/10",
+    Inne: "text-gray-600 bg-gray-500/10",
+  };
+
+  return styles[category || ""] ?? "text-muted-foreground bg-muted";
 }
 
 function DirectoryPlaceholder({
@@ -154,38 +175,6 @@ function DirectoryPlaceholder({
   );
 }
 
-function SectionIntro() {
-  return (
-    <motion.section
-      initial={{ opacity: 0, y: 18 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.45 }}
-      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3"
-    >
-      <div className="overflow-hidden rounded-[1.25rem] border border-slate-200 bg-white p-4 shadow-[0_10px_24px_-20px_rgba(15,23,42,0.16)]">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-2xl">
-            <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-slate-600">
-              <Sparkles className="h-3 w-3" />
-              Feed katalogu
-            </div>
-            <h2 className="text-lg font-black tracking-tight text-slate-950 sm:text-xl">
-              Katalog miasta zasila portal bez dublowania danych.
-            </h2>
-            <p className="mt-2 max-w-xl text-sm leading-5 text-slate-600">
-              Pokazujemy najbliższe wydarzenia, polecane miejsca i nowe firmy bez kopiowania rekordów. Portal zapowiada, katalog pozostaje jedynym źródłem prawdy.
-            </p>
-          </div>
-          <div className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-600">
-            Kliknięcie w kartę zawsze prowadzi do katalogu z parametrem <span className="font-bold text-slate-900">portalReturn</span>.
-          </div>
-        </div>
-      </div>
-    </motion.section>
-  );
-}
-
 function SectionShell({
   eyebrow,
   title,
@@ -198,12 +187,12 @@ function SectionShell({
   children: React.ReactNode;
 }) {
   return (
-    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
-      <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div className="mb-2.5 flex flex-col gap-1.5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">{eyebrow}</p>
-          <h3 className="mt-1.5 text-xl font-black tracking-tight text-slate-950">{title}</h3>
-          <p className="mt-1.5 max-w-2xl text-sm leading-5 text-slate-600">{description}</p>
+          <p className="text-[9px] font-black uppercase tracking-[0.18em] text-slate-400">{eyebrow}</p>
+          <h3 className="mt-1 text-lg font-black tracking-tight text-slate-950">{title}</h3>
+          <p className="mt-1 max-w-2xl text-[13px] leading-5 text-slate-500">{description}</p>
         </div>
       </div>
       {children}
@@ -220,135 +209,121 @@ function FeedErrorState({ error }: { error: string }) {
   );
 }
 
-function FeedCta({
-  href,
-  label,
-  className,
-}: {
-  href: string | null;
-  label: string;
-  className: string;
-}) {
-  if (!href) {
-    return (
-      <span className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-4 py-2 text-sm font-bold text-slate-400">
-        {label}
-      </span>
-    );
-  }
-
-  return (
-    <Button asChild className={`h-8 rounded-full border-0 px-3 text-xs shadow-sm ${className}`} size="sm">
-      <a href={href}>
-        {label}
-        <ExternalLink className="h-3.5 w-3.5" />
-      </a>
-    </Button>
-  );
-}
-
 export function HomepageEventCard({ event }: { event: HomepageFeedEvent }) {
   const href = buildDirectoryHref("wydarzenia", event.slug, getPortalReturnUrl());
   const ticketPrice = (event as HomepageFeedEvent & { ticketPrice?: number }).ticketPrice;
+  const daysRemaining = getDaysRemaining(event.startDate);
+  const isSoon = typeof daysRemaining === "number" && daysRemaining >= 0 && daysRemaining <= 7;
 
   return (
-    <article className="group overflow-hidden rounded-[1.5rem] border border-slate-200/80 bg-white shadow-[0_12px_30px_-24px_rgba(15,23,42,0.24)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_42px_-24px_rgba(15,23,42,0.22)]">
-      <div className="relative aspect-[1.32] overflow-hidden bg-slate-950">
-        {getVisualImage(event) ? (
-          <>
-            <img
-              src={getVisualImage(event) ?? ""}
-              alt=""
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-950/10 to-transparent" />
-          </>
-        ) : (
-          <DirectoryPlaceholder icon={CalendarDays} label="Wydarzenie" />
-        )}
-        <div className="absolute left-3 top-3 flex min-w-[3.8rem] flex-col items-center rounded-[0.95rem] bg-white/94 px-2.5 py-1.5 text-slate-900 shadow-md">
-          <span className="text-[9px] font-black uppercase tracking-[0.16em] text-slate-500">
-            {formatMonthShort(event.startDate)}
-          </span>
-          <span className="text-xl font-black leading-none">{formatDay(event.startDate)}</span>
-        </div>
-        <div className="absolute right-3 top-3 inline-flex rounded-full bg-indigo-600/90 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.16em] text-white backdrop-blur">
-          {event.category || "Wydarzenie"}
-        </div>
-      </div>
-      <div className="space-y-3 p-4">
-        <h4 className="line-clamp-2 text-[1.02rem] font-black leading-[1.2] text-slate-950">{event.title}</h4>
-        <div className="rounded-[0.95rem] border border-slate-200 bg-slate-50/90 p-2.5 text-xs text-slate-600">
-          <div className="flex items-center gap-1.5">
-            <Clock3 className="h-3.5 w-3.5 text-slate-400" />
-            <span>{formatDate(event.startDate)} • {formatTime(event.startDate)}</span>
-          </div>
-          <div className="mt-1.5 flex items-center gap-1.5">
-            <MapPin className="h-3.5 w-3.5 text-slate-400" />
-            <span className="line-clamp-1">{event.location || "Lokalizacja w katalogu"}</span>
+    <article className="group relative h-full">
+      <a
+        href={href ?? undefined}
+        className="block h-full overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition-all duration-300 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+      >
+        <div className="relative aspect-[4/3] overflow-hidden bg-gray-100">
+          {getVisualImage(event) ? (
+            <>
+              <div
+                className="absolute inset-[-20%] opacity-60 blur-xl saturate-200 transition-transform duration-500 group-hover:scale-110"
+                style={{ backgroundImage: `url(${getVisualImage(event)})`, backgroundPosition: "center", backgroundSize: "cover" }}
+              />
+              <img
+                src={getVisualImage(event) ?? ""}
+                alt=""
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
+              />
+            </>
+          ) : (
+            <DirectoryPlaceholder icon={CalendarDays} label="Wydarzenie" />
+          )}
+          <div className="absolute left-3 top-3 z-20 overflow-hidden rounded-xl bg-white/95 text-center shadow-md backdrop-blur-sm">
+            <div className="bg-red-500 px-2 py-0.5 text-[10px] font-bold uppercase text-white">
+              {formatMonthShort(event.startDate)}
+            </div>
+            <div className="px-2 py-1 text-xl font-black leading-none text-gray-900">{formatDay(event.startDate)}</div>
           </div>
         </div>
-        <div className="flex items-end justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-blue-700">
-              <Ticket className="h-3 w-3" />
-              {formatPrice(ticketPrice)}
+        <div className="flex flex-1 flex-col justify-between p-4">
+          <div>
+            <div className="mb-2 flex items-start justify-between gap-2">
+              <h4 className="line-clamp-2 text-base font-bold leading-snug text-gray-900 transition-colors group-hover:text-[#0066B3]">
+                {event.title}
+              </h4>
+              {isSoon ? (
+                <span className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-red-500/20 bg-red-500/10 px-1.5 py-0 text-[10px] font-bold text-red-600">
+                  <Clock3 className="h-2.5 w-2.5" />
+                  {daysRemaining === 0 ? "Dziś" : daysRemaining === 1 ? "Jutro" : daysRemaining === 2 ? "Pojutrze" : `Za ${daysRemaining} dni`}
+                </span>
+              ) : null}
+            </div>
+            <div className="mt-2 flex flex-col gap-1.5 rounded-lg border border-gray-100 bg-gray-50 p-2.5">
+              <div className="flex items-center gap-2">
+                <Clock3 className="h-3.5 w-3.5 shrink-0 text-[#0066B3]" />
+                <span className="text-xs font-medium text-gray-600">{formatDate(event.startDate)}{` • ${formatTime(event.startDate)}`}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-[#0066B3]" />
+                <span className="line-clamp-1 text-xs font-medium text-gray-600">{event.location || "Lokalizacja"}</span>
+              </div>
+            </div>
+          </div>
+          <div className="mt-3 flex items-center justify-between border-t border-gray-100 pt-3">
+            <div className="flex items-center gap-1.5">
+              <Ticket className={`h-4 w-4 ${ticketPrice ? "text-[#0066B3]" : "text-emerald-500"}`} />
+              <span className={`text-sm font-bold ${ticketPrice ? "text-[#0066B3]" : "text-emerald-500"}`}>{ticketPrice ? `od ${formatPrice(ticketPrice)}` : "Bezpłatne"}</span>
+            </div>
+            <span className={`rounded-full px-2 py-1 text-[10px] font-bold ${getEventCategoryStyle(event.category)}`}>
+              {event.category || "Wydarzenie"}
             </span>
-            <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-600">
-              {event.category || "Kategoria"}
+          </div>
+          <div className="mt-3 flex justify-end text-xs font-semibold text-[#0066B3]">
+            <span className="inline-flex items-center gap-1">
+              Zobacz wydarzenie
+              <ExternalLink className="h-3.5 w-3.5" />
             </span>
           </div>
-          <FeedCta
-            href={href}
-            label="Zobacz wydarzenie"
-            className="bg-slate-900 text-white hover:bg-slate-800"
-          />
         </div>
-      </div>
+      </a>
     </article>
   );
 }
 
 export function HomepagePlaceCard({ place }: { place: HomepageFeedPlace }) {
   const href = buildDirectoryHref("miejsca", place.slug, getPortalReturnUrl());
-  const subtitle = clampDescription(place.description, "Sprawdź adres i szczegóły miejsca w katalogu.");
-
+  const tone = getPlaceCategoryTone(place.category);
   return (
-    <article className="group overflow-hidden rounded-[1.5rem] border border-slate-200/80 bg-white shadow-[0_12px_30px_-24px_rgba(15,23,42,0.24)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_42px_-24px_rgba(15,23,42,0.22)]">
-      <div className="relative aspect-[1.3] overflow-hidden bg-slate-950">
+    <article className="group">
+      <a
+        href={href ?? undefined}
+        className="relative block w-full overflow-hidden rounded-2xl shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0066B3] focus-visible:ring-offset-2"
+        style={{ aspectRatio: "16/9" }}
+      >
         {getVisualImage(place) ? (
-          <>
-            <img
-              src={getVisualImage(place) ?? ""}
-              alt=""
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/92 via-slate-950/28 to-transparent" />
-          </>
+          <img
+            src={getVisualImage(place) ?? ""}
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+          />
         ) : (
           <DirectoryPlaceholder icon={MapPin} label="Miejsce" />
         )}
-        <div className="absolute left-3 top-3 inline-flex rounded-full bg-white/92 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.16em] text-slate-800 backdrop-blur">
-          {place.category || "Miejsce"}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/10" aria-hidden="true" />
+        <div className="absolute bottom-0 left-0 right-0 z-10 flex flex-col items-center p-4 text-center">
+          <span className={`mb-2 inline-flex items-center gap-1 rounded-full bg-gradient-to-r ${tone.color} px-2.5 py-0.5 text-[10px] font-bold text-white shadow-sm`}>
+            {tone.emoji} {place.category || "Miejsce"}
+          </span>
+          <h4 className="line-clamp-2 origin-bottom text-base font-black leading-tight text-white drop-shadow-lg transition-transform duration-300 group-hover:scale-105">
+            {place.brandName || place.name}
+          </h4>
+          {place.address ? (
+            <div className="mt-1.5 flex items-center gap-1 text-[11px] text-white/70">
+              <MapPin className="h-3 w-3 shrink-0" />
+              <span className="truncate max-w-[180px]">{place.address}</span>
+            </div>
+          ) : null}
         </div>
-        <div className="absolute inset-x-0 bottom-0 p-4 text-white">
-          <h4 className="line-clamp-2 text-[1.02rem] font-black leading-[1.2]">{place.brandName || place.name}</h4>
-          <p className="mt-1 line-clamp-1 text-xs text-white/76">{place.address || "Adres w katalogu"}</p>
-        </div>
-      </div>
-      <div className="space-y-3 p-4">
-        <p className="line-clamp-2 text-xs leading-5 text-slate-600">{subtitle}</p>
-        <div className="flex items-end justify-between gap-2">
-          <p className="line-clamp-1 min-w-0 text-[11px] font-medium text-slate-500">
-            {clampMeta([place.category || "Miejsce", place.address])}
-          </p>
-          <FeedCta
-            href={href}
-            label="Zobacz miejsce"
-            className="bg-slate-900 text-white hover:bg-slate-800"
-          />
-        </div>
-      </div>
+      </a>
     </article>
   );
 }
@@ -358,54 +333,49 @@ export function HomepageBusinessCard({ business }: { business: HomepageFeedBusin
   const subtitle = clampDescription(business.description, "Zobacz profil firmy i dane kontaktowe w katalogu.");
 
   return (
-    <article className="group overflow-hidden rounded-[1.5rem] border border-slate-200/80 bg-white shadow-[0_12px_30px_-24px_rgba(15,23,42,0.24)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_42px_-24px_rgba(15,23,42,0.22)]">
-      <div className="relative aspect-[1.65] overflow-hidden bg-slate-950">
-        {getVisualImage(business) ? (
-          <>
+    <article className="group">
+      <a
+        href={href ?? undefined}
+        className="flex h-full flex-col overflow-hidden rounded-2xl bg-white p-0 shadow-md transition-all duration-500 hover:-translate-y-1 hover:shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 dark:bg-slate-900"
+      >
+        <div className="relative h-48 overflow-hidden">
+          {getVisualImage(business) ? (
             <img
               src={getVisualImage(business) ?? ""}
               alt=""
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              loading="lazy"
+              decoding="async"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/72 via-slate-950/12 to-transparent" />
-          </>
-        ) : (
-          <DirectoryPlaceholder icon={Store} label="Firma" />
-        )}
-      </div>
-      <div className="space-y-2.5 p-3.5">
-        <div className="-mt-6 flex items-start gap-2.5">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border-3 border-white bg-slate-100 shadow-sm">
-            {business.imageUrl ? (
-              <img src={business.imageUrl} alt="" className="h-full w-full object-cover" />
-            ) : (
-              <span className="text-[10px] font-black text-slate-600">{getInitials(business.brandName || business.name)}</span>
-            )}
-          </div>
-          <div className="min-w-0">
-            <div className="mb-1 inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.16em] text-slate-600">
+          ) : (
+            <DirectoryPlaceholder icon={Store} label="Firma" />
+          )}
+          <div className="absolute right-3 top-3">
+            <span className="rounded-full bg-background/90 px-2 py-1 text-xs font-medium text-foreground shadow-sm backdrop-blur-sm">
               {business.category || "Firma"}
-            </div>
-            <h4 className="line-clamp-2 text-[0.95rem] font-black leading-[1.18] text-slate-950">
+            </span>
+          </div>
+        </div>
+        <div className="flex flex-1 flex-col p-5">
+          <div className="mb-2 flex items-start justify-between gap-2">
+            <h4 className="line-clamp-1 text-lg font-bold transition-colors group-hover:text-primary">
               {business.brandName || business.name}
             </h4>
-            <p className="mt-1 line-clamp-1 text-[11px] font-medium text-slate-500">
-              {business.address || "Adres w katalogu"}
-            </p>
+            <div className="flex items-center gap-1 rounded bg-yellow-50 px-2 py-0.5 text-xs font-bold text-yellow-600 dark:bg-yellow-900/20">
+              <Store className="h-3 w-3" />
+              Nowa
+            </div>
+          </div>
+          <p className="mb-4 line-clamp-2 text-sm text-muted-foreground">{subtitle}</p>
+          <div className="mt-auto flex items-center justify-between gap-2 text-xs text-muted-foreground">
+            <div className="flex min-w-0 items-center">
+              <MapPin className="mr-1 h-3 w-3" />
+              <span className="truncate">{business.address || "Adres w katalogu"}</span>
+            </div>
+            <span className="shrink-0 font-semibold text-primary">Zobacz firmę</span>
           </div>
         </div>
-        <p className="line-clamp-2 text-[11px] leading-[1.35rem] text-slate-600">{subtitle}</p>
-        <div className="flex items-center justify-between gap-2">
-          <p className="line-clamp-1 min-w-0 text-[10px] font-medium text-slate-500">
-            Dodano {formatBusinessDate(business._creationTime)}
-          </p>
-          <FeedCta
-            href={href}
-            label="Zobacz firmę"
-            className="h-7 bg-slate-900 px-2.5 text-[11px] text-white hover:bg-slate-800"
-          />
-        </div>
-      </div>
+      </a>
     </article>
   );
 }
@@ -481,16 +451,20 @@ function SectionFilters({
   const allCategories = ["Wszystkie", ...categories];
 
   return (
-    <div className="mb-3.5 flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 [&::-webkit-scrollbar]:hidden">
+    <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex w-full gap-2 overflow-x-auto pb-2 lg:w-auto lg:pb-0 lg:-mx-0 lg:px-0 [&::-webkit-scrollbar]:hidden">
+        <div className="mr-2 flex shrink-0 items-center gap-2 text-muted-foreground">
+          <Search className="h-4 w-4" />
+          <span className="text-sm font-medium">Filtruj:</span>
+        </div>
         {allCategories.map((category) => (
           <button
             key={category}
             onClick={() => onCategoryChange(category)}
-            className={`shrink-0 rounded-full px-3 py-1.5 text-[11px] font-bold transition-all ${
+            className={`h-9 shrink-0 whitespace-nowrap rounded-full px-4 text-sm font-medium transition-all ${
               activeCategory === category
-                ? "bg-slate-900 text-white shadow-sm"
-                : "border border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900"
+                ? "bg-blue-600 text-white shadow-md shadow-blue-600/20 hover:bg-blue-700"
+                : "border border-slate-200 bg-white/80 text-slate-600 hover:bg-blue-50 hover:text-blue-700"
             }`}
           >
             {category}
@@ -498,13 +472,13 @@ function SectionFilters({
         ))}
       </div>
 
-      <label className="relative block lg:w-52">
+      <label className="relative block w-full lg:max-w-xs">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
         <input
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
           placeholder="Filtruj"
-          className="h-8.5 w-full rounded-full border border-slate-200 bg-white pl-8.5 pr-3 text-xs text-slate-700 outline-none transition-colors placeholder:text-slate-400 focus:border-slate-300"
+          className="h-10 w-full rounded-full border border-slate-200 bg-white pl-9 pr-3 text-sm outline-none transition-colors placeholder:text-slate-400 focus-visible:ring-1 focus-visible:ring-primary"
         />
       </label>
     </div>
@@ -634,9 +608,7 @@ export default function HomepageDirectoryFeed() {
       .slice(0, 6) ?? [];
 
   return (
-    <div className="relative bg-[linear-gradient(180deg,rgba(255,255,255,0),rgba(255,250,245,0.82)_20%,rgba(248,250,252,0.96)_100%)]">
-      <SectionIntro />
-
+    <div className="relative bg-[linear-gradient(180deg,rgba(255,255,255,0),rgba(249,250,251,0.88)_18%,rgba(248,250,252,0.96)_100%)]">
       <SectionShell
         eyebrow="Automatycznie z katalogu"
         title="Najbliższe wydarzenia"
@@ -663,7 +635,7 @@ export default function HomepageDirectoryFeed() {
       <SectionShell
         eyebrow="Ręcznie wybrane"
         title="Polecane miejsca"
-        description="Wybrane miejsca z katalogu w lekkim, magazynowym układzie. Bez lokalnych podstron i bez duplikacji rekordów."
+        description="Wybrane miejsca z katalogu pokazane bez duplikowania rekordów i bez lokalnych szczegółów."
       >
         {state.status === "loading" ? (
           <SectionSkeleton cards={4} />
@@ -705,12 +677,6 @@ export default function HomepageDirectoryFeed() {
           </>
         )}
       </SectionShell>
-
-      <div className="max-w-7xl mx-auto px-4 pb-2 sm:px-6 lg:px-8">
-        <div className="rounded-[1.5rem] border border-slate-200/70 bg-white/70 px-5 py-4 text-xs leading-6 text-slate-500">
-          Feed jest konsumowany read-only. Portal nie tworzy lokalnej bazy firm, miejsc ani wydarzeń i nie zakłada istnienia rekordów poza publicznym feedem katalogu.
-        </div>
-      </div>
     </div>
   );
 }
