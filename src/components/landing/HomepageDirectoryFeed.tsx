@@ -198,12 +198,12 @@ function SectionShell({
   children: React.ReactNode;
 }) {
   return (
-    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
-      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">{eyebrow}</p>
-          <h3 className="mt-2 text-2xl font-black tracking-tight text-slate-950">{title}</h3>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">{description}</p>
+          <p className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">{eyebrow}</p>
+          <h3 className="mt-1.5 text-xl font-black tracking-tight text-slate-950">{title}</h3>
+          <p className="mt-1.5 max-w-2xl text-sm leading-5 text-slate-600">{description}</p>
         </div>
       </div>
       {children}
@@ -238,10 +238,10 @@ function FeedCta({
   }
 
   return (
-    <Button asChild className={`rounded-full border-0 px-4 shadow-sm ${className}`} size="sm">
+    <Button asChild className={`h-8 rounded-full border-0 px-3 text-xs shadow-sm ${className}`} size="sm">
       <a href={href}>
         {label}
-        <ExternalLink className="h-4 w-4" />
+        <ExternalLink className="h-3.5 w-3.5" />
       </a>
     </Button>
   );
@@ -252,8 +252,8 @@ export function HomepageEventCard({ event }: { event: HomepageFeedEvent }) {
   const ticketPrice = (event as HomepageFeedEvent & { ticketPrice?: number }).ticketPrice;
 
   return (
-    <article className="group overflow-hidden rounded-[1.75rem] border border-slate-200/80 bg-white shadow-[0_14px_40px_-28px_rgba(15,23,42,0.28)] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_24px_60px_-28px_rgba(15,23,42,0.28)]">
-      <div className="relative aspect-[4/3] overflow-hidden bg-slate-950">
+    <article className="group overflow-hidden rounded-[1.5rem] border border-slate-200/80 bg-white shadow-[0_12px_30px_-24px_rgba(15,23,42,0.24)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_42px_-24px_rgba(15,23,42,0.22)]">
+      <div className="relative aspect-[1.32] overflow-hidden bg-slate-950">
         {getVisualImage(event) ? (
           <>
             <img
@@ -266,35 +266,35 @@ export function HomepageEventCard({ event }: { event: HomepageFeedEvent }) {
         ) : (
           <DirectoryPlaceholder icon={CalendarDays} label="Wydarzenie" />
         )}
-        <div className="absolute left-4 top-4 flex min-w-[4.5rem] flex-col items-center rounded-[1.15rem] bg-white/94 px-3 py-2 text-slate-900 shadow-lg">
-          <span className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-500">
+        <div className="absolute left-3 top-3 flex min-w-[3.8rem] flex-col items-center rounded-[0.95rem] bg-white/94 px-2.5 py-1.5 text-slate-900 shadow-md">
+          <span className="text-[9px] font-black uppercase tracking-[0.16em] text-slate-500">
             {formatMonthShort(event.startDate)}
           </span>
-          <span className="text-2xl font-black leading-none">{formatDay(event.startDate)}</span>
+          <span className="text-xl font-black leading-none">{formatDay(event.startDate)}</span>
         </div>
-        <div className="absolute right-4 top-4 inline-flex rounded-full bg-indigo-600/90 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-white backdrop-blur">
+        <div className="absolute right-3 top-3 inline-flex rounded-full bg-indigo-600/90 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.16em] text-white backdrop-blur">
           {event.category || "Wydarzenie"}
         </div>
       </div>
-      <div className="space-y-4 p-5">
-        <h4 className="line-clamp-2 text-[1.35rem] font-black leading-tight text-slate-950">{event.title}</h4>
-        <div className="rounded-[1.15rem] border border-slate-200 bg-slate-50/90 p-3 text-sm text-slate-600">
-          <div className="flex items-center gap-2">
-            <Clock3 className="h-4 w-4 text-slate-400" />
+      <div className="space-y-3 p-4">
+        <h4 className="line-clamp-2 text-[1.02rem] font-black leading-[1.2] text-slate-950">{event.title}</h4>
+        <div className="rounded-[0.95rem] border border-slate-200 bg-slate-50/90 p-2.5 text-xs text-slate-600">
+          <div className="flex items-center gap-1.5">
+            <Clock3 className="h-3.5 w-3.5 text-slate-400" />
             <span>{formatDate(event.startDate)} • {formatTime(event.startDate)}</span>
           </div>
-          <div className="mt-2 flex items-center gap-2">
-            <MapPin className="h-4 w-4 text-slate-400" />
+          <div className="mt-1.5 flex items-center gap-1.5">
+            <MapPin className="h-3.5 w-3.5 text-slate-400" />
             <span className="line-clamp-1">{event.location || "Lokalizacja w katalogu"}</span>
           </div>
         </div>
-        <div className="flex items-end justify-between gap-3">
+        <div className="flex items-end justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">
-              <Ticket className="h-3.5 w-3.5" />
+            <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-blue-700">
+              <Ticket className="h-3 w-3" />
               {formatPrice(ticketPrice)}
             </span>
-            <span className="inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">
+            <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-600">
               {event.category || "Kategoria"}
             </span>
           </div>
@@ -314,8 +314,8 @@ export function HomepagePlaceCard({ place }: { place: HomepageFeedPlace }) {
   const subtitle = clampDescription(place.description, "Sprawdź adres i szczegóły miejsca w katalogu.");
 
   return (
-    <article className="group overflow-hidden rounded-[1.75rem] border border-slate-200/80 bg-white shadow-[0_14px_40px_-28px_rgba(15,23,42,0.28)] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_24px_60px_-28px_rgba(15,23,42,0.28)]">
-      <div className="relative aspect-[4/3] overflow-hidden bg-slate-950">
+    <article className="group overflow-hidden rounded-[1.5rem] border border-slate-200/80 bg-white shadow-[0_12px_30px_-24px_rgba(15,23,42,0.24)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_42px_-24px_rgba(15,23,42,0.22)]">
+      <div className="relative aspect-[1.3] overflow-hidden bg-slate-950">
         {getVisualImage(place) ? (
           <>
             <img
@@ -328,18 +328,18 @@ export function HomepagePlaceCard({ place }: { place: HomepageFeedPlace }) {
         ) : (
           <DirectoryPlaceholder icon={MapPin} label="Miejsce" />
         )}
-        <div className="absolute left-4 top-4 inline-flex rounded-full bg-white/92 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-slate-800 backdrop-blur">
+        <div className="absolute left-3 top-3 inline-flex rounded-full bg-white/92 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.16em] text-slate-800 backdrop-blur">
           {place.category || "Miejsce"}
         </div>
-        <div className="absolute inset-x-0 bottom-0 p-5 text-white">
-          <h4 className="line-clamp-2 text-[1.4rem] font-black leading-tight">{place.brandName || place.name}</h4>
-          <p className="mt-2 line-clamp-1 text-sm text-white/78">{place.address || "Adres w katalogu"}</p>
+        <div className="absolute inset-x-0 bottom-0 p-4 text-white">
+          <h4 className="line-clamp-2 text-[1.02rem] font-black leading-[1.2]">{place.brandName || place.name}</h4>
+          <p className="mt-1 line-clamp-1 text-xs text-white/76">{place.address || "Adres w katalogu"}</p>
         </div>
       </div>
-      <div className="space-y-4 p-5">
-        <p className="line-clamp-2 text-sm leading-6 text-slate-600">{subtitle}</p>
-        <div className="flex items-end justify-between gap-3">
-          <p className="line-clamp-1 min-w-0 text-xs font-medium text-slate-500">
+      <div className="space-y-3 p-4">
+        <p className="line-clamp-2 text-xs leading-5 text-slate-600">{subtitle}</p>
+        <div className="flex items-end justify-between gap-2">
+          <p className="line-clamp-1 min-w-0 text-[11px] font-medium text-slate-500">
             {clampMeta([place.category || "Miejsce", place.address])}
           </p>
           <FeedCta
@@ -358,8 +358,8 @@ export function HomepageBusinessCard({ business }: { business: HomepageFeedBusin
   const subtitle = clampDescription(business.description, "Zobacz profil firmy i dane kontaktowe w katalogu.");
 
   return (
-    <article className="group overflow-hidden rounded-[1.75rem] border border-slate-200/80 bg-white shadow-[0_14px_40px_-28px_rgba(15,23,42,0.28)] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_24px_60px_-28px_rgba(15,23,42,0.28)]">
-      <div className="relative aspect-[4/3] overflow-hidden bg-slate-950">
+    <article className="group overflow-hidden rounded-[1.5rem] border border-slate-200/80 bg-white shadow-[0_12px_30px_-24px_rgba(15,23,42,0.24)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_42px_-24px_rgba(15,23,42,0.22)]">
+      <div className="relative aspect-[1.35] overflow-hidden bg-slate-950">
         {getVisualImage(business) ? (
           <>
             <img
@@ -372,30 +372,30 @@ export function HomepageBusinessCard({ business }: { business: HomepageFeedBusin
         ) : (
           <DirectoryPlaceholder icon={Store} label="Firma" />
         )}
-        <div className="absolute left-4 top-4 inline-flex rounded-full bg-white/92 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-slate-800 backdrop-blur">
+        <div className="absolute left-3 top-3 inline-flex rounded-full bg-white/92 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.16em] text-slate-800 backdrop-blur">
           {business.category || "Firma"}
         </div>
       </div>
-      <div className="space-y-4 p-5">
-        <div className="-mt-10 flex items-end gap-3">
-          <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-4 border-white bg-slate-100 shadow-sm">
+      <div className="space-y-3 p-4">
+        <div className="-mt-8 flex items-end gap-2.5">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border-4 border-white bg-slate-100 shadow-sm">
             {business.imageUrl ? (
               <img src={business.imageUrl} alt="" className="h-full w-full object-cover" />
             ) : (
-              <span className="text-sm font-black text-slate-600">{getInitials(business.brandName || business.name)}</span>
+              <span className="text-xs font-black text-slate-600">{getInitials(business.brandName || business.name)}</span>
             )}
           </div>
-          <div className="pb-1">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-400">Nowa firma</p>
-            <h4 className="line-clamp-2 text-[1.28rem] font-black leading-tight text-slate-950">
+          <div className="pb-0.5">
+            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Nowa firma</p>
+            <h4 className="line-clamp-2 text-[1rem] font-black leading-[1.2] text-slate-950">
               {business.brandName || business.name}
             </h4>
           </div>
         </div>
-        <p className="line-clamp-1 text-sm font-medium text-slate-500">{business.address || "Adres w katalogu"}</p>
-        <p className="line-clamp-2 text-sm leading-6 text-slate-600">{subtitle}</p>
-        <div className="flex items-end justify-between gap-3">
-          <p className="line-clamp-1 min-w-0 text-xs font-medium text-slate-500">
+        <p className="line-clamp-1 text-xs font-medium text-slate-500">{business.address || "Adres w katalogu"}</p>
+        <p className="line-clamp-2 text-xs leading-5 text-slate-600">{subtitle}</p>
+        <div className="flex items-end justify-between gap-2">
+          <p className="line-clamp-1 min-w-0 text-[11px] font-medium text-slate-500">
             {clampMeta([business.category || "Firma", `Dodano ${formatBusinessDate(business._creationTime)}`])}
           </p>
           <FeedCta
@@ -426,16 +426,16 @@ function SectionFallback({
 
 function SectionSkeleton({ cards }: { cards: number }) {
   return (
-    <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
       {Array.from({ length: cards }).map((_, index) => (
-        <div key={index} className="overflow-hidden rounded-[1.75rem] border border-slate-200/80 bg-white/80">
-          <Skeleton className="aspect-[5/3] rounded-none" />
-          <div className="space-y-3 p-5">
+        <div key={index} className="overflow-hidden rounded-[1.5rem] border border-slate-200/80 bg-white/80">
+          <Skeleton className="aspect-[1.3] rounded-none" />
+          <div className="space-y-2.5 p-4">
             <Skeleton className="h-3 w-28" />
-            <Skeleton className="h-6 w-4/5" />
+            <Skeleton className="h-5 w-4/5" />
             <Skeleton className="h-4 w-full" />
             <Skeleton className="h-4 w-5/6" />
-            <Skeleton className="h-9 w-36 rounded-full" />
+            <Skeleton className="h-8 w-28 rounded-full" />
           </div>
         </div>
       ))}
@@ -480,13 +480,13 @@ function SectionFilters({
   const allCategories = ["Wszystkie", ...categories];
 
   return (
-    <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+    <div className="mb-3.5 flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
       <div className="flex items-center gap-2 overflow-x-auto pb-1 [&::-webkit-scrollbar]:hidden">
         {allCategories.map((category) => (
           <button
             key={category}
             onClick={() => onCategoryChange(category)}
-            className={`shrink-0 rounded-full px-4 py-2 text-xs font-bold transition-all ${
+            className={`shrink-0 rounded-full px-3 py-1.5 text-[11px] font-bold transition-all ${
               activeCategory === category
                 ? "bg-slate-900 text-white shadow-sm"
                 : "border border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900"
@@ -497,13 +497,13 @@ function SectionFilters({
         ))}
       </div>
 
-      <label className="relative block lg:w-56">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+      <label className="relative block lg:w-52">
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
         <input
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
           placeholder="Filtruj"
-          className="h-10 w-full rounded-full border border-slate-200 bg-white pl-9 pr-4 text-sm text-slate-700 outline-none transition-colors placeholder:text-slate-400 focus:border-slate-300"
+          className="h-8.5 w-full rounded-full border border-slate-200 bg-white pl-8.5 pr-3 text-xs text-slate-700 outline-none transition-colors placeholder:text-slate-400 focus:border-slate-300"
         />
       </label>
     </div>
@@ -521,7 +521,7 @@ function EventsGrid({ items }: { items: HomepageFeedEvent[] }) {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
       {items.map((event) => (
         <HomepageEventCard key={event._id} event={event} />
       ))}
@@ -540,7 +540,7 @@ function PlacesGrid({ items }: { items: HomepageFeedPlace[] }) {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
       {items.map((place) => (
         <HomepagePlaceCard key={place._id} place={place} />
       ))}
@@ -559,7 +559,7 @@ function BusinessesGrid({ items }: { items: HomepageFeedBusiness[] }) {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
       {items.map((business) => (
         <HomepageBusinessCard key={business._id} business={business} />
       ))}
