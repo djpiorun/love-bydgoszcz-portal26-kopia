@@ -27,7 +27,21 @@ export default function HomepageHeroAd() {
     return () => observer.disconnect();
   }, [impressed, ads, trackImpression]);
 
-  if (ads === undefined || ads.length === 0 || dismissed) return null;
+  if (ads === undefined) {
+    return (
+      <section className="relative z-20 overflow-hidden px-4 pt-24 pb-0 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl h-2" />
+      </section>
+    );
+  }
+
+  if (ads.length === 0 || dismissed) {
+    return (
+      <section className="relative z-20 overflow-hidden px-4 pt-24 pb-0 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl h-2" />
+      </section>
+    );
+  }
 
   const ad = ads[0];
   const imgUrl = ad.desktopImageUrl || ad.mobileImageUrl;
