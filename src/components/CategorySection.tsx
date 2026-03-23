@@ -80,7 +80,7 @@ export default function CategorySection({ id, title, category, description, icon
                   viewport={{ once: true }}
                   transition={{ duration: 0.4, delay: 0.05 }}
                 >
-                  <ArticleCard article={articles[1]} featured index={1} />
+                  <ArticleCard article={articles[1]} featured index={1} large />
                 </motion.div>
               )}
 
@@ -93,7 +93,7 @@ export default function CategorySection({ id, title, category, description, icon
                   transition={{ duration: 0.4, delay: 0.1 }}
                   className="hidden 2xl:block"
                 >
-                  <ArticleCard article={articles[2]} featured index={2} />
+                  <ArticleCard article={articles[2]} featured index={2} large />
                 </motion.div>
               )}
             </div>
