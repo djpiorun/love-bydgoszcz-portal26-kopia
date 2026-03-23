@@ -23,10 +23,10 @@ export default function SidebarWidgets() {
       <SocialWidget />
       
       {/* Polecane działy */}
-      <div>
+        <div>
         <div className="relative mb-6 ml-2">
-          <div className="inline-flex items-center gap-3 px-6 py-2.5 bg-slate-900 text-white transform -skew-x-12 rounded-lg shadow-lg">
-            <Sparkles className="w-4 h-4 text-amber-400 animate-pulse transform skew-x-12" />
+          <div className="inline-flex -skew-x-12 items-center gap-3 rounded-lg border border-white/70 bg-[linear-gradient(135deg,rgba(255,255,255,0.96),rgba(254,240,138,0.92)_45%,rgba(224,242,254,0.92))] px-6 py-2.5 text-slate-900 shadow-[0_12px_28px_rgba(148,163,184,0.18)] backdrop-blur">
+            <Sparkles className="w-4 h-4 animate-pulse text-amber-500 transform skew-x-12" />
             <h3 className="text-sm font-black uppercase tracking-widest transform skew-x-12">Polecane działy</h3>
           </div>
         </div>
@@ -98,8 +98,8 @@ export default function SidebarWidgets() {
       {/* Polecane publikacje */}
       <div>
         <div className="relative mb-6 ml-2">
-          <div className="inline-flex items-center gap-3 px-6 py-2.5 bg-slate-900 text-white transform -skew-x-12 rounded-lg shadow-lg">
-            <Star className="w-4 h-4 text-amber-400 fill-current animate-pulse transform skew-x-12" />
+          <div className="inline-flex -skew-x-12 items-center gap-3 rounded-lg border border-white/70 bg-[linear-gradient(135deg,rgba(255,255,255,0.96),rgba(254,240,138,0.92)_45%,rgba(224,242,254,0.92))] px-6 py-2.5 text-slate-900 shadow-[0_12px_28px_rgba(148,163,184,0.18)] backdrop-blur">
+            <Star className="w-4 h-4 fill-current animate-pulse text-amber-500 transform skew-x-12" />
             <h3 className="text-sm font-black uppercase tracking-widest transform skew-x-12">Polecane publikacje</h3>
           </div>
         </div>
