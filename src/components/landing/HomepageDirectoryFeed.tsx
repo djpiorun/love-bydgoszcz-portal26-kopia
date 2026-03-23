@@ -4,6 +4,7 @@ import {
   CalendarDays,
   ExternalLink,
   MapPin,
+  Search,
   Sparkles,
   Store,
 } from "lucide-react";
@@ -343,6 +344,73 @@ function SectionSkeleton({ cards }: { cards: number }) {
   );
 }
 
+function normalizeValue(value?: string) {
+  return value?.trim().toLocaleLowerCase("pl-PL") ?? "";
+}
+
+function matchesCategory(itemCategory: string | undefined, activeCategory: string) {
+  if (activeCategory === "Wszystkie") {
+    return true;
+  }
+
+  return normalizeValue(itemCategory) === normalizeValue(activeCategory);
+}
+
+function matchesQuery(values: Array<string | undefined>, query: string) {
+  const normalizedQuery = normalizeValue(query);
+  if (!normalizedQuery) {
+    return true;
+  }
+
+  return values.some((value) => normalizeValue(value).includes(normalizedQuery));
+}
+
+function SectionFilters({
+  categories,
+  activeCategory,
+  onCategoryChange,
+  query,
+  onQueryChange,
+}: {
+  categories: string[];
+  activeCategory: string;
+  onCategoryChange: (category: string) => void;
+  query: string;
+  onQueryChange: (value: string) => void;
+}) {
+  const allCategories = ["Wszystkie", ...categories];
+
+  return (
+    <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 [&::-webkit-scrollbar]:hidden">
+        {allCategories.map((category) => (
+          <button
+            key={category}
+            onClick={() => onCategoryChange(category)}
+            className={`shrink-0 rounded-full px-4 py-2 text-xs font-bold transition-all ${
+              activeCategory === category
+                ? "bg-slate-900 text-white shadow-sm"
+                : "border border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900"
+            }`}
+          >
+            {category}
+          </button>
+        ))}
+      </div>
+
+      <label className="relative block lg:w-56">
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+        <input
+          value={query}
+          onChange={(event) => onQueryChange(event.target.value)}
+          placeholder="Filtruj"
+          className="h-10 w-full rounded-full border border-slate-200 bg-white pl-9 pr-4 text-sm text-slate-700 outline-none transition-colors placeholder:text-slate-400 focus:border-slate-300"
+        />
+      </label>
+    </div>
+  );
+}
+
 function EventsGrid({ items }: { items: HomepageFeedEvent[] }) {
   if (items.length === 0) {
     return (
@@ -406,6 +474,12 @@ export default function HomepageDirectoryFeed() {
     data: null,
     error: null,
   });
+  const [eventCategory, setEventCategory] = useState("Wszystkie");
+  const [placeCategory, setPlaceCategory] = useState("Wszystkie");
+  const [businessCategory, setBusinessCategory] = useState("Wszystkie");
+  const [eventQuery, setEventQuery] = useState("");
+  const [placeQuery, setPlaceQuery] = useState("");
+  const [businessQuery, setBusinessQuery] = useState("");
   const availability = getHomepageFeedAvailability();
 
   useEffect(() => {
@@ -443,6 +517,21 @@ export default function HomepageDirectoryFeed() {
       : null;
   const errorMessage = envErrorMessage || state.error;
   const feed = state.status === "success" ? state.data : null;
+  const filteredEvents =
+    feed?.featuredEvents
+      .filter((event) => matchesCategory(event.category, eventCategory))
+      .filter((event) => matchesQuery([event.title, event.location, event.description], eventQuery))
+      .slice(0, 4) ?? [];
+  const filteredPlaces =
+    feed?.featuredPlaces
+      .filter((place) => matchesCategory(place.category, placeCategory))
+      .filter((place) => matchesQuery([place.name, place.brandName, place.address, place.description], placeQuery))
+      .slice(0, 4) ?? [];
+  const filteredBusinesses =
+    feed?.newBusinesses
+      .filter((business) => matchesCategory(business.category, businessCategory))
+      .filter((business) => matchesQuery([business.name, business.brandName, business.address, business.description], businessQuery))
+      .slice(0, 6) ?? [];
 
   return (
     <div className="relative bg-[linear-gradient(180deg,rgba(255,255,255,0),rgba(255,250,245,0.82)_20%,rgba(248,250,252,0.96)_100%)]">
@@ -458,7 +547,16 @@ export default function HomepageDirectoryFeed() {
         ) : errorMessage ? (
           <FeedErrorState error={errorMessage} />
         ) : (
-          <EventsGrid items={feed?.featuredEvents.slice(0, 4) ?? []} />
+          <>
+            <SectionFilters
+              categories={feed?.filters.eventCategories ?? []}
+              activeCategory={eventCategory}
+              onCategoryChange={setEventCategory}
+              query={eventQuery}
+              onQueryChange={setEventQuery}
+            />
+            <EventsGrid items={filteredEvents} />
+          </>
         )}
       </SectionShell>
 
@@ -472,7 +570,16 @@ export default function HomepageDirectoryFeed() {
         ) : errorMessage ? (
           <FeedErrorState error={errorMessage} />
         ) : (
-          <PlacesGrid items={feed?.featuredPlaces.slice(0, 4) ?? []} />
+          <>
+            <SectionFilters
+              categories={feed?.filters.placeCategories ?? []}
+              activeCategory={placeCategory}
+              onCategoryChange={setPlaceCategory}
+              query={placeQuery}
+              onQueryChange={setPlaceQuery}
+            />
+            <PlacesGrid items={filteredPlaces} />
+          </>
         )}
       </SectionShell>
 
@@ -486,7 +593,16 @@ export default function HomepageDirectoryFeed() {
         ) : errorMessage ? (
           <FeedErrorState error={errorMessage} />
         ) : (
-          <BusinessesGrid items={feed?.newBusinesses.slice(0, 6) ?? []} />
+          <>
+            <SectionFilters
+              categories={feed?.filters.businessCategories ?? []}
+              activeCategory={businessCategory}
+              onCategoryChange={setBusinessCategory}
+              query={businessQuery}
+              onQueryChange={setBusinessQuery}
+            />
+            <BusinessesGrid items={filteredBusinesses} />
+          </>
         )}
       </SectionShell>
 

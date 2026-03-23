@@ -34,6 +34,11 @@ export type HomepageFeed = {
   featuredEvents: HomepageFeedEvent[];
   featuredPlaces: HomepageFeedPlace[];
   newBusinesses: HomepageFeedBusiness[];
+  filters: {
+    eventCategories: string[];
+    placeCategories: string[];
+    businessCategories: string[];
+  };
   configured: {
     featuredEventIds: string[];
     featuredPlaceIds: string[];
@@ -79,6 +84,11 @@ function normalizeFeed(feed: HomepageFeed): HomepageFeed {
     featuredEvents: Array.isArray(feed.featuredEvents) ? feed.featuredEvents : [],
     featuredPlaces: Array.isArray(feed.featuredPlaces) ? feed.featuredPlaces : [],
     newBusinesses: Array.isArray(feed.newBusinesses) ? feed.newBusinesses : [],
+    filters: {
+      eventCategories: Array.isArray(feed.filters?.eventCategories) ? feed.filters.eventCategories : [],
+      placeCategories: Array.isArray(feed.filters?.placeCategories) ? feed.filters.placeCategories : [],
+      businessCategories: Array.isArray(feed.filters?.businessCategories) ? feed.filters.businessCategories : [],
+    },
     configured: {
       featuredEventIds: Array.isArray(feed.configured?.featuredEventIds) ? feed.configured.featuredEventIds : [],
       featuredPlaceIds: Array.isArray(feed.configured?.featuredPlaceIds) ? feed.configured.featuredPlaceIds : [],
