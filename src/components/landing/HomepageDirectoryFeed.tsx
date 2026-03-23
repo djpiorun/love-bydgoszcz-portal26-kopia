@@ -187,12 +187,12 @@ function SectionShell({
   children: React.ReactNode;
 }) {
   return (
-    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
-      <div className="mb-2.5 flex flex-col gap-1.5 sm:flex-row sm:items-end sm:justify-between">
+    <section className="mx-auto max-w-7xl px-4 py-2.5 sm:px-6 lg:px-8">
+      <div className="mb-2 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-[9px] font-black uppercase tracking-[0.18em] text-slate-400">{eyebrow}</p>
-          <h3 className="mt-1 text-lg font-black tracking-tight text-slate-950">{title}</h3>
-          <p className="mt-1 max-w-2xl text-[13px] leading-5 text-slate-500">{description}</p>
+          <h3 className="mt-1 text-[17px] font-black tracking-tight text-slate-950">{title}</h3>
+          <p className="mt-1 max-w-2xl text-xs leading-5 text-slate-500">{description}</p>
         </div>
       </div>
       {children}
@@ -231,8 +231,8 @@ export function HomepageEventCard({ event }: { event: HomepageFeedEvent }) {
           ) : (
             <DirectoryPlaceholder icon={CalendarDays} label="Wydarzenie" />
           )}
-          <div className="absolute left-3 top-3 z-20 overflow-hidden rounded-xl border border-slate-200 bg-white text-center shadow-md">
-            <div className="bg-gradient-to-r from-rose-500 to-red-500 px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-white">
+          <div className="absolute left-3 top-3 z-20 overflow-hidden rounded-xl border border-red-100 bg-white text-center shadow-md">
+            <div className="bg-[#ef4444] px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-white">
               {formatMonthShort(event.startDate)}
             </div>
             <div className="px-2 py-1 text-xl font-black leading-none text-slate-900">{formatDay(event.startDate)}</div>
@@ -254,7 +254,7 @@ export function HomepageEventCard({ event }: { event: HomepageFeedEvent }) {
             <h4 className="line-clamp-2 text-[15px] font-black leading-[1.25] text-slate-900 transition-colors group-hover:text-[#0066B3]">
               {event.title}
             </h4>
-            <div className="mt-2.5 flex flex-col gap-1.5 rounded-xl border border-slate-200/70 bg-slate-50 p-2.5">
+            <div className="mt-2.5 flex flex-col gap-1.5 rounded-xl border border-blue-100 bg-blue-50/40 p-2.5">
               <div className="flex items-center gap-2">
                 <Clock3 className="h-3.5 w-3.5 shrink-0 text-[#0066B3]" />
                 <span className="text-[11px] font-medium text-slate-600">{formatDate(event.startDate)}{` • ${formatTime(event.startDate)}`}</span>
@@ -270,6 +270,11 @@ export function HomepageEventCard({ event }: { event: HomepageFeedEvent }) {
               <Ticket className={`h-4 w-4 ${ticketPrice ? "text-[#0066B3]" : "text-emerald-500"}`} />
               <span className={`text-xs font-bold ${ticketPrice ? "text-[#0066B3]" : "text-emerald-500"}`}>{ticketPrice ? `od ${formatPrice(ticketPrice)}` : "Bezpłatne"}</span>
             </div>
+            <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${getEventCategoryStyle(event.category)}`}>
+              {event.category || "Wydarzenie"}
+            </span>
+          </div>
+          <div className="mt-2 flex justify-end">
             <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0066B3]">
               Zobacz wydarzenie
               <ExternalLink className="h-3.5 w-3.5" />
@@ -306,7 +311,7 @@ export function HomepagePlaceCard({ place }: { place: HomepageFeedPlace }) {
           <span className={`mb-2 inline-flex items-center gap-1 rounded-full bg-gradient-to-r ${tone.color} px-2.5 py-0.5 text-[10px] font-bold text-white shadow-sm`}>
             {tone.emoji} {place.category || "Miejsce"}
           </span>
-          <h4 className="line-clamp-2 origin-bottom text-[15px] font-black leading-tight text-white drop-shadow-lg transition-transform duration-300 group-hover:scale-105">
+          <h4 className="origin-bottom line-clamp-2 text-base font-black leading-tight text-white drop-shadow-lg transition-transform duration-300 group-hover:scale-105">
             {place.brandName || place.name}
           </h4>
           {place.address ? (
@@ -315,10 +320,6 @@ export function HomepagePlaceCard({ place }: { place: HomepageFeedPlace }) {
               <span className="truncate max-w-[180px]">{place.address}</span>
             </div>
           ) : null}
-          <span className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-white/90">
-            Zobacz miejsce
-            <ExternalLink className="h-3.5 w-3.5" />
-          </span>
         </div>
       </a>
     </article>
@@ -337,7 +338,7 @@ export function HomepageBusinessCard({ business }: { business: HomepageFeedBusin
         href={href ?? undefined}
         className="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200/70 bg-white p-0 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0066B3] focus-visible:ring-offset-2"
       >
-        <div className="relative h-36 overflow-hidden bg-slate-100">
+        <div className="relative h-32 overflow-hidden bg-slate-100">
           {coverImage ? (
             <img
               src={coverImage}
@@ -355,13 +356,13 @@ export function HomepageBusinessCard({ business }: { business: HomepageFeedBusin
             </span>
           </div>
         </div>
-        <div className="relative flex flex-1 flex-col p-4">
-          <div className="-mt-9 mb-3 flex items-end gap-3">
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-4 border-white bg-slate-100 shadow-sm">
+        <div className="relative flex flex-1 flex-col p-3.5">
+          <div className="-mt-8 mb-2.5 flex items-end gap-2.5">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border-4 border-white bg-slate-100 shadow-sm">
               {logoImage ? (
                 <img src={logoImage} alt="" className="h-full w-full object-cover" loading="lazy" decoding="async" />
               ) : (
-                <Store className="h-6 w-6 text-slate-400" />
+                <Store className="h-5 w-5 text-slate-400" />
               )}
             </div>
             <div className="mb-1 flex items-center gap-1 rounded bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-700">
@@ -369,19 +370,19 @@ export function HomepageBusinessCard({ business }: { business: HomepageFeedBusin
               Nowa
             </div>
           </div>
-          <div className="space-y-2">
-            <h4 className="line-clamp-1 text-[15px] font-black leading-tight text-slate-900 transition-colors group-hover:text-[#0066B3]">
+          <div className="space-y-1.5">
+            <h4 className="line-clamp-1 text-[14px] font-black leading-tight text-slate-900 transition-colors group-hover:text-[#0066B3]">
               {business.brandName || business.name}
             </h4>
             <div className="flex min-w-0 items-center text-[11px] text-slate-500">
               <MapPin className="mr-1 h-3 w-3 shrink-0 text-[#0066B3]" />
               <span className="truncate">{business.address || "Adres w katalogu"}</span>
             </div>
-            <p className="line-clamp-2 text-[12px] leading-5 text-slate-600">{subtitle}</p>
+            <p className="line-clamp-2 text-[11px] leading-[1.45] text-slate-600">{subtitle}</p>
           </div>
-          <div className="mt-auto flex items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs">
-            <span className="text-[11px] text-slate-400">Profil w katalogu</span>
-            <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-[#0066B3]">
+          <div className="mt-auto flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-xs">
+            <span className="text-[10px] text-slate-400">Profil w katalogu</span>
+            <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-[#0066B3]">
               Zobacz firmę
               <ExternalLink className="h-3.5 w-3.5" />
             </span>
@@ -463,7 +464,7 @@ function SectionFilters({
   const allCategories = ["Wszystkie", ...categories];
 
   return (
-    <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+    <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
       <div className="flex w-full gap-2 overflow-x-auto pb-1 lg:w-auto lg:pb-0 [&::-webkit-scrollbar]:hidden">
         <div className="mr-1 flex shrink-0 items-center gap-2 text-slate-500">
           <Search className="h-4 w-4" />
