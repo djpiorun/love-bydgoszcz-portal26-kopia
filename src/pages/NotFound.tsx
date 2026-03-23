@@ -39,9 +39,12 @@ export default function NotFound() {
             transition={{ duration: 0.6, ease: "easeOut" }}
             className="max-w-2xl"
           >
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/80 px-4 py-2 text-[11px] font-black uppercase tracking-[0.24em] text-rose-600 shadow-[0_14px_40px_rgba(15,23,42,0.06)] backdrop-blur">
-              <Sparkles className="h-3.5 w-3.5" />
-              Love Bydgoszcz
+            <div className="mb-6 flex items-center gap-4">
+              <img src="/logo-love-bydgoszcz.png" alt="Love Bydgoszcz" className="h-14 w-auto object-contain sm:h-16" />
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/80 px-4 py-2 text-[11px] font-black uppercase tracking-[0.24em] text-rose-600 shadow-[0_14px_40px_rgba(15,23,42,0.06)] backdrop-blur">
+                <Sparkles className="h-3.5 w-3.5" />
+                Portal lifestyle
+              </div>
             </div>
 
             <div className="mb-6">
@@ -190,6 +193,21 @@ export default function NotFound() {
           </motion.div>
         </div>
       </main>
+
+      <div className="relative z-10 border-t border-white/70 bg-white/70 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-4 text-center sm:flex-row sm:px-6 lg:px-8">
+          <div className="flex items-center gap-3">
+            <img src="/logo-love-bydgoszcz.png" alt="Love Bydgoszcz" className="h-10 w-auto object-contain" />
+            <div className="text-left">
+              <div className="text-sm font-black text-slate-900">Love Bydgoszcz</div>
+              <div className="text-xs text-slate-500">Portal lifestyle o mieście, kulturze i ludziach.</div>
+            </div>
+          </div>
+          <Link to="/" className="text-sm font-semibold text-slate-600 transition-colors hover:text-slate-900">
+            Wróć na stronę główną
+          </Link>
+        </div>
+      </div>
     </div>
   );
 }

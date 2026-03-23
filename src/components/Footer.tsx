@@ -25,7 +25,7 @@ export default function Footer() {
         <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr_0.8fr_0.9fr]">
           <div className="space-y-5">
             <Link to="/" className="flex items-center gap-3">
-              <img src="/logo.svg" alt={portalName} className="h-12 w-auto object-contain" />
+              <img src="/logo-love-bydgoszcz.png" alt={portalName} className="h-12 w-auto object-contain" />
               <div>
                 <p className="text-xl font-black tracking-tight text-slate-900">{portalName}</p>
                 <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Portal lifestyle</p>

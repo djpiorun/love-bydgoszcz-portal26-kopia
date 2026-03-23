@@ -96,7 +96,7 @@ export default function Navbar() {
               className="flex items-center group"
             >
               <img
-                src="/logo.svg"
+                src="/logo-love-bydgoszcz.png"
                 alt="Love Bydgoszcz"
                 className="h-12 w-auto object-contain group-hover:scale-105 transition-transform duration-300"
               />
