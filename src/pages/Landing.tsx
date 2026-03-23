@@ -220,8 +220,12 @@ export default function Landing() {
         <PartnerLogosStrip title="Partnerzy Love Bydgoszcz" className="pt-2" />
       </section>
 
-      {categorySections.map((section) => (
-        <CategorySection key={section.id} {...section} />
+      {categorySections.map((section, index) => (
+        <CategorySection
+          key={section.id}
+          {...section}
+          className={index === 0 ? "pt-4" : ""}
+        />
       ))}
 
       <Footer />

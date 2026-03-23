@@ -13,14 +13,15 @@ interface CategorySectionProps {
   icon: React.ReactNode;
   accentColor: string;
   bgColor?: string;
+  className?: string;
 }
 
-export default function CategorySection({ id, title, category, description, icon, accentColor, bgColor }: CategorySectionProps) {
+export default function CategorySection({ id, title, category, description, icon, accentColor, bgColor, className = "" }: CategorySectionProps) {
   const articles = useQuery(api.articles.list, { category, limit: 7 });
   const navigate = useNavigate();
 
   return (
-    <section id={id} className={`pt-10 pb-10 scroll-mt-20 ${bgColor || ""}`}>
+    <section id={id} className={`pt-10 pb-10 scroll-mt-20 ${bgColor || ""} ${className}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
