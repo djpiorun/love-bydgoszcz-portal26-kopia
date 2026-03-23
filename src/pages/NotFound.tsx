@@ -32,32 +32,45 @@ export default function NotFound() {
       </div>
 
       <main className="relative z-10 mx-auto flex min-h-screen w-full max-w-7xl items-center px-4 py-10 sm:px-6 lg:px-8">
-        <div className="grid w-full items-center gap-10 lg:grid-cols-[1.05fr_0.95fr]">
+        <div className="grid w-full items-center gap-10 lg:grid-cols-[1.02fr_0.98fr]">
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: "easeOut" }}
             className="max-w-2xl"
           >
-            <div className="mb-6 flex items-center gap-4">
+            <div className="mb-5 flex flex-wrap items-center gap-4">
               <img src="/logo-love-bydgoszcz.png" alt="Love Bydgoszcz" className="h-14 w-auto object-contain sm:h-16" />
               <div className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/80 px-4 py-2 text-[11px] font-black uppercase tracking-[0.24em] text-rose-600 shadow-[0_14px_40px_rgba(15,23,42,0.06)] backdrop-blur">
                 <Sparkles className="h-3.5 w-3.5" />
                 Portal lifestyle
               </div>
+              <div className="inline-flex items-center gap-2 rounded-full border border-amber-100 bg-amber-50/90 px-4 py-2 text-[11px] font-black uppercase tracking-[0.24em] text-amber-700 shadow-sm">
+                Numer specjalny
+              </div>
             </div>
 
             <div className="mb-6">
-              <div className="text-[5.5rem] font-black leading-none tracking-[-0.08em] text-slate-900 sm:text-[7rem] lg:text-[8rem]">
+              <div className="text-[5.5rem] font-black leading-none tracking-[-0.08em] text-slate-900 sm:text-[7rem] lg:text-[8.5rem]">
                 404
               </div>
-              <h1 className="mt-3 max-w-xl text-3xl font-black leading-tight text-slate-900 sm:text-4xl lg:text-5xl">
-                Ta strona zgubiła rytm miasta.
+              <h1 className="mt-3 max-w-xl text-3xl font-black leading-[1.02] text-slate-900 sm:text-4xl lg:text-[3.4rem]">
+                Ten adres wypadł z naszego miejskiego wydania.
               </h1>
               <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
-                Wygląda na to, że link jest nieaktualny albo treść została przeniesiona. Zamiast pustego końca trasy,
-                wróćmy do aktualności, kultury i miejsc, które właśnie żyją.
+                Link mógł się zestarzeć, treść mogła zmienić adres albo po prostu skręciliśmy w złą ulicę.
+                Zamiast martwego końca, wróć do aktualności, kultury i miejskich inspiracji.
               </p>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <div className="rounded-2xl border border-white/80 bg-white/85 px-4 py-3 shadow-sm">
+                  <div className="text-[11px] font-black uppercase tracking-[0.22em] text-rose-500">Ruch na skróty</div>
+                  <div className="mt-1 text-sm font-semibold text-slate-800">Wróć do działów portalu</div>
+                </div>
+                <div className="rounded-2xl border border-white/80 bg-white/85 px-4 py-3 shadow-sm">
+                  <div className="text-[11px] font-black uppercase tracking-[0.22em] text-sky-500">Na teraz</div>
+                  <div className="mt-1 text-sm font-semibold text-slate-800">Skorzystaj z wyszukiwarki</div>
+                </div>
+              </div>
             </div>
 
             <form onSubmit={handleSearch} className="mb-6 max-w-xl">
@@ -133,59 +146,71 @@ export default function NotFound() {
             transition={{ duration: 0.6, delay: 0.1, ease: "easeOut" }}
             className="relative"
           >
-            <div className="relative overflow-hidden rounded-[2.5rem] border border-white/80 bg-white/88 p-5 shadow-[0_30px_80px_rgba(15,23,42,0.10)] backdrop-blur sm:p-7">
-              <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(251,191,36,0.14),transparent_25%),radial-gradient(circle_at_bottom_left,rgba(14,165,233,0.12),transparent_28%)]" />
+            <div className="relative min-h-[34rem] overflow-hidden rounded-[2.8rem] border border-white/80 bg-white/88 p-5 shadow-[0_30px_80px_rgba(15,23,42,0.10)] backdrop-blur sm:p-7">
+              <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(251,191,36,0.16),transparent_25%),radial-gradient(circle_at_bottom_left,rgba(14,165,233,0.14),transparent_28%)]" />
 
-              <div className="relative mb-6 rounded-[2rem] bg-[linear-gradient(135deg,rgba(255,248,240,0.98),rgba(255,255,255,0.96)_45%,rgba(240,249,255,0.96))] p-5 sm:p-6">
-                <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.22em] text-slate-500 shadow-sm">
-                  <Compass className="h-3.5 w-3.5 text-rose-500" />
-                  Portal lifestyle
-                </div>
-                <div className="rounded-[1.75rem] border border-white/80 bg-white/92 p-5 shadow-[0_18px_40px_rgba(15,23,42,0.06)]">
-                  <div className="mb-3 flex items-center justify-between gap-3">
-                    <div>
-                      <div className="text-sm font-black text-slate-900">Co możesz zrobić teraz?</div>
-                      <div className="text-xs text-slate-500">Najkrótsza droga z powrotem do treści.</div>
-                    </div>
-                    <div className="rounded-full bg-rose-50 px-3 py-1 text-[11px] font-bold text-rose-600">404</div>
+              <motion.div
+                initial={{ opacity: 0, rotate: -5, y: 18 }}
+                animate={{ opacity: 1, rotate: -3, y: 0 }}
+                transition={{ duration: 0.55, delay: 0.15 }}
+                className="relative z-10 ml-auto w-full max-w-[23rem] rounded-[2rem] border border-white/90 bg-[linear-gradient(135deg,#fff4ef,#ffffff_55%,#f2fbff)] p-5 shadow-[0_20px_60px_rgba(15,23,42,0.08)]"
+              >
+                <div className="mb-4 flex items-center justify-between">
+                  <div className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.22em] text-slate-500 shadow-sm">
+                    <Compass className="h-3.5 w-3.5 text-rose-500" />
+                    Wydanie awaryjne
                   </div>
+                  <div className="rounded-full bg-slate-900 px-3 py-1 text-[11px] font-bold text-white">404</div>
+                </div>
 
-                  <div className="space-y-3">
-                    <div className="rounded-2xl bg-slate-50 px-4 py-3">
-                      <div className="text-sm font-bold text-slate-900">1. Wróć do aktualności</div>
-                      <div className="mt-1 text-xs leading-relaxed text-slate-500">
-                        Najnowsze wiadomości i wydarzenia z miasta są najbliżej strony głównej.
-                      </div>
-                    </div>
-                    <div className="rounded-2xl bg-slate-50 px-4 py-3">
-                      <div className="text-sm font-bold text-slate-900">2. Skorzystaj z wyszukiwarki</div>
-                      <div className="mt-1 text-xs leading-relaxed text-slate-500">
-                        Wpisz temat, nazwę miejsca, osobę lub dział portalu.
-                      </div>
-                    </div>
-                    <div className="rounded-2xl bg-slate-50 px-4 py-3">
-                      <div className="text-sm font-bold text-slate-900">3. Odkryj inne sekcje</div>
-                      <div className="mt-1 text-xs leading-relaxed text-slate-500">
-                        Kultura, miasto, lifestyle i lokalne rekomendacje nadal czekają obok.
-                      </div>
+                <div className="rounded-[1.6rem] border border-white/80 bg-white/92 p-4 shadow-[0_18px_40px_rgba(15,23,42,0.05)]">
+                  <div className="mb-3 text-[11px] font-black uppercase tracking-[0.22em] text-rose-500">Okładka miasta</div>
+                  <div className="rounded-[1.4rem] bg-[linear-gradient(135deg,#fb7185,#f59e0b_55%,#38bdf8)] p-5 text-white">
+                    <div className="text-[10px] font-black uppercase tracking-[0.24em] text-white/70">Love Bydgoszcz</div>
+                    <div className="mt-3 text-3xl font-black leading-none">Zgubiony adres.</div>
+                    <div className="mt-2 max-w-[12rem] text-sm leading-relaxed text-white/90">
+                      Wróć do miasta, które nadal dzieje się tuż obok.
                     </div>
                   </div>
                 </div>
-              </div>
+              </motion.div>
 
-              <div className="relative grid gap-3 sm:grid-cols-2">
-                <div className="rounded-[1.75rem] border border-slate-100 bg-[linear-gradient(135deg,#fff1f2,#ffffff)] p-4">
+              <motion.div
+                initial={{ opacity: 0, rotate: 6, y: 24 }}
+                animate={{ opacity: 1, rotate: 3, y: 0 }}
+                transition={{ duration: 0.55, delay: 0.22 }}
+                className="relative z-20 -mt-12 max-w-[20rem] rounded-[2rem] border border-slate-100 bg-white p-4 shadow-[0_22px_48px_rgba(15,23,42,0.08)]"
+              >
+                <div className="text-[11px] font-black uppercase tracking-[0.22em] text-sky-500">Co teraz</div>
+                <div className="mt-3 space-y-3">
+                  <div className="rounded-2xl bg-slate-50 px-4 py-3">
+                    <div className="text-sm font-bold text-slate-900">1. Wejdź do aktualności</div>
+                    <div className="mt-1 text-xs leading-relaxed text-slate-500">
+                      Najszybszy powrót do treści, które żyją teraz.
+                    </div>
+                  </div>
+                  <div className="rounded-2xl bg-slate-50 px-4 py-3">
+                    <div className="text-sm font-bold text-slate-900">2. Wpisz temat w wyszukiwarce</div>
+                    <div className="mt-1 text-xs leading-relaxed text-slate-500">
+                      Miejsce, osoba, wydarzenie lub dział portalu.
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+
+              <div className="relative z-10 mt-6 grid gap-3 sm:grid-cols-2">
+                <div className="rounded-[1.75rem] border border-slate-100 bg-[linear-gradient(135deg,#fff1f2,#ffffff)] p-4 shadow-sm">
                   <div className="text-[11px] font-black uppercase tracking-[0.24em] text-rose-500">Miasto</div>
                   <div className="mt-2 text-lg font-black text-slate-900">Wróć do Bydgoszczy</div>
                   <p className="mt-1 text-sm leading-relaxed text-slate-500">
                     Znajdź wiadomości, wydarzenia i inspiracje bez błądzenia po pustych adresach.
                   </p>
                 </div>
-                <div className="rounded-[1.75rem] border border-slate-100 bg-[linear-gradient(135deg,#eff6ff,#ffffff)] p-4">
+                <div className="rounded-[1.75rem] border border-slate-100 bg-[linear-gradient(135deg,#eff6ff,#ffffff)] p-4 shadow-sm">
                   <div className="text-[11px] font-black uppercase tracking-[0.24em] text-sky-500">Lifestyle</div>
-                  <div className="mt-2 text-lg font-black text-slate-900">Spokojny, jasny kierunek</div>
+                  <div className="mt-2 text-lg font-black text-slate-900">Jaśniej i bardziej redakcyjnie</div>
                   <p className="mt-1 text-sm leading-relaxed text-slate-500">
-                    Ekran 404 jest teraz częścią portalu, a nie oderwanym ciemnym widokiem.
+                    Ten ekran wygląda teraz jak część magazynu, a nie techniczny komunikat.
                   </p>
                 </div>
               </div>
