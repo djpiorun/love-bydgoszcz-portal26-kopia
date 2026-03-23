@@ -158,9 +158,6 @@ function HeroCardStack() {
 export default function HeroSection() {
   return (
     <section className="relative flex min-h-[46vh] items-start overflow-hidden bg-transparent pt-0">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[320px] bg-[radial-gradient(circle_at_top_left,rgba(14,165,233,0.12),transparent_42%),radial-gradient(circle_at_80%_18%,rgba(251,191,36,0.12),transparent_30%),linear-gradient(180deg,rgba(255,255,255,0.96),rgba(248,250,252,0.62)_55%,rgba(255,255,255,0))]" />
-      <div className="pointer-events-none absolute left-[8%] top-6 h-24 w-24 rounded-full bg-sky-200/30 blur-3xl" />
-      <div className="pointer-events-none absolute right-[12%] top-10 h-20 w-20 rounded-full bg-amber-200/30 blur-3xl" />
       <div className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 items-start gap-4 px-4 pt-2 sm:px-6 sm:pt-3 lg:grid-cols-2 lg:gap-8 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 40 }}

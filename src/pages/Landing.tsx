@@ -182,9 +182,17 @@ export default function Landing() {
         description="Love Bydgoszcz - Najlepszy portal informacyjny o Bydgoszczy. Wiadomości, wydarzenia, kultura i biznes."
       />
       <Navbar />
-      <HomepageHeroAd />
-      <HeroSection />
-      <StoriesSection />
+      <div className="relative overflow-hidden">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-full bg-[radial-gradient(circle_at_10%_10%,rgba(14,165,233,0.12),transparent_30%),radial-gradient(circle_at_82%_12%,rgba(251,191,36,0.12),transparent_24%),radial-gradient(circle_at_50%_42%,rgba(59,130,246,0.06),transparent_34%),linear-gradient(180deg,rgba(255,255,255,0.98),rgba(248,250,252,0.88)_24%,rgba(255,255,255,0.94)_58%,rgba(248,250,252,0.98))]" />
+        <div className="pointer-events-none absolute left-[8%] top-16 h-28 w-28 rounded-full bg-sky-200/20 blur-3xl" />
+        <div className="pointer-events-none absolute right-[10%] top-20 h-24 w-24 rounded-full bg-amber-200/20 blur-3xl" />
+        <div className="pointer-events-none absolute left-[26%] top-[40%] h-24 w-24 rounded-full bg-blue-200/15 blur-3xl" />
+        <div className="relative z-10">
+          <HomepageHeroAd />
+          <HeroSection />
+          <StoriesSection />
+        </div>
+      </div>
 
       <HomepageUpdatesStrip />
 
