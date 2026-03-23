@@ -6,9 +6,20 @@ import NewsletterSection from "@/components/NewsletterSection";
 import SocialWidget from "@/components/SocialWidget";
 import ArticleCard from "@/components/ArticleCard";
 import SidebarAd from "@/components/ads/SidebarAd";
-import { Sparkles, Activity, Music, UtensilsCrossed, ChevronRight, Star, Bus, Flame } from "lucide-react";
+import { Sparkles, Activity, Music, UtensilsCrossed, ChevronRight, Star, Bus } from "lucide-react";
 import { useNavigate } from "react-router";
 import { Link } from "react-router";
+
+function CandleIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
+      <path d="M12 3c1.3 1.1 2 2.4 2 3.6A2.7 2.7 0 0 1 12 9a2.7 2.7 0 0 1-2-2.4C10 5.4 10.7 4.1 12 3Z" />
+      <path d="M9.5 11.5h5" />
+      <path d="M10 9.5h4v8.5a2 2 0 0 1-2 2h0a2 2 0 0 1-2-2V9.5Z" />
+      <path d="M8 21h8" />
+    </svg>
+  );
+}
 
 export default function SidebarWidgets() {
   const featured = useQuery(api.articles.getFeatured);
@@ -119,7 +130,7 @@ export default function SidebarWidgets() {
         <div className="flex items-center justify-between rounded-2xl border border-stone-200 bg-white px-4 py-3 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-stone-100 text-amber-600">
-              <Flame className="h-4 w-4" />
+              <CandleIcon />
             </div>
             <div className="flex flex-col">
               <h3 className="text-sm font-bold text-slate-900">Strefa Pamięci</h3>
