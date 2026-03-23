@@ -404,9 +404,15 @@ export default function HomepageDirectoryFeed() {
     };
   }, []);
 
-  const errorMessage = !availability.hasDirectoryBaseUrl
-    ? "Brakuje konfiguracji `VITE_DIRECTORY_BASE_URL`, więc portal nie zna adresu katalogu do przekierowań CTA."
-    : state.error;
+  const missingEnvVars = [
+    !availability.hasDirectoryConvexUrl ? "`VITE_DIRECTORY_CONVEX_URL`" : null,
+    !availability.hasDirectoryBaseUrl ? "`VITE_DIRECTORY_BASE_URL`" : null,
+  ].filter(Boolean);
+  const envErrorMessage =
+    missingEnvVars.length > 0
+      ? `Brakuje konfiguracji ${missingEnvVars.join(" i ")}, więc portal nie może wykonać pełnego połączenia z katalogiem.`
+      : null;
+  const errorMessage = envErrorMessage || state.error;
   const feed = state.status === "success" ? state.data : null;
 
   return (

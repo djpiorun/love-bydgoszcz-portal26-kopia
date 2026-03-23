@@ -54,6 +54,8 @@ Create a `.env.local` file with:
 ```
 CONVEX_DEPLOYMENT=your-deployment
 VITE_CONVEX_URL=your-convex-url
+VITE_DIRECTORY_CONVEX_URL=https://your-directory-deployment.convex.cloud
+VITE_DIRECTORY_BASE_URL=https://twoj-katalog.example.com
 ```
 
 ## Project Structure
