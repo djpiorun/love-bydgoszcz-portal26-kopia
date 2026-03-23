@@ -31,28 +31,28 @@ export default function BydgoszczanieSlider() {
   const currentArticle = articles[currentIndex];
 
   return (
-    <section className="relative py-8">
+    <section className="relative py-6">
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-[2.75rem] border border-rose-100/80 bg-[linear-gradient(135deg,rgba(255,241,242,0.96),rgba(255,255,255,0.98)_48%,rgba(255,247,250,0.94))] px-5 py-7 shadow-[0_24px_80px_rgba(190,24,93,0.08)] sm:px-7 sm:py-9">
+        <div className="relative overflow-hidden rounded-[2.75rem] border border-rose-100/80 bg-[linear-gradient(135deg,rgba(255,241,242,0.96),rgba(255,255,255,0.98)_48%,rgba(255,247,250,0.94))] px-5 py-5 shadow-[0_24px_80px_rgba(190,24,93,0.08)] sm:px-7 sm:py-6">
           <div className="pointer-events-none absolute inset-0">
             <div className="absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-rose-300/70 to-transparent" />
             <div className="absolute -left-10 top-10 h-48 w-48 rounded-full bg-rose-200/45 blur-3xl" />
             <div className="absolute bottom-6 right-12 h-56 w-56 rounded-full bg-pink-200/35 blur-3xl" />
           </div>
 
-          <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div className="flex items-center gap-4">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-white shadow-lg shadow-rose-500/20">
+          <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
+            <div className="flex items-start gap-4">
+              <div className="mt-0.5 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-white shadow-lg shadow-rose-500/20">
                 <Users className="h-7 w-7" />
               </div>
               <div>
                 <h2 className="text-3xl font-black tracking-tight text-slate-900 sm:text-4xl">Bydgoszczanie</h2>
-                <p className="mt-1 text-lg font-medium text-slate-500">Poznaj niezwykłych ludzi z naszego miasta</p>
+                <p className="mt-0.5 text-lg font-medium text-slate-500">Poznaj niezwykłych ludzi z naszego miasta</p>
               </div>
             </div>
 
             {articles.length > 1 && (
-              <div className="flex gap-2">
+              <div className="flex gap-2 sm:pt-1">
                 <button onClick={prevSlide} className="flex h-12 w-12 items-center justify-center rounded-full border border-rose-100 bg-white text-rose-600 shadow-sm transition-all hover:scale-105 hover:bg-rose-50">
                   <ChevronLeft className="h-6 w-6" />
                 </button>
