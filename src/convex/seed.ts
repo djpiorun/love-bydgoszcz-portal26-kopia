@@ -1,3 +1,4 @@
+import { v } from "convex/values";
 import { mutation } from "./_generated/server";
 
 function normalizeSeedSlug(value: string) {
@@ -128,15 +129,18 @@ const categorySeedLibrary: Record<string, { label: string; author: string; items
 };
 
 export const seedCategoryLibraryArticles = mutation({
-  args: {},
-  handler: async (ctx) => {
+  args: {
+    perCategory: v.optional(v.number()),
+  },
+  handler: async (ctx, args) => {
     let inserted = 0;
     let skipped = 0;
     const now = Date.now();
     const categoryEntries = Object.entries(categorySeedLibrary);
+    const perCategory = Math.max(1, Math.min(args.perCategory ?? 5, 10));
 
     for (const [category, config] of categoryEntries) {
-      for (const [index, item] of config.items.entries()) {
+      for (const [index, item] of config.items.slice(0, perCategory).entries()) {
         const slug = normalizeSeedSlug(`${category}-${item.title}`);
         const existing = await ctx.db
           .query("articles")
@@ -177,6 +181,7 @@ export const seedCategoryLibraryArticles = mutation({
       skipped,
       total: inserted + skipped,
       categoriesSeeded: categoryEntries.length,
+      perCategory,
     };
   },
 });
