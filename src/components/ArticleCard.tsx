@@ -460,40 +460,24 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
       {/* Content below image (only for non-large cards) */}
       {!large && (
         <div className="p-4">
-          <div className="flex items-center gap-2 text-[9px] text-muted-foreground font-semibold uppercase tracking-wider mb-2">
-            <span className="flex items-center gap-1">
-              <Clock className="w-2.5 h-2.5" />
-              {timeAgo(article.publishedAt)}
-            </span>
-            <span>•</span>
-            <span 
-              className="hover:text-primary transition-colors cursor-pointer"
-              onClick={(e) => {
-                e.stopPropagation();
-                const slug = article.author.toLowerCase().replace(/\s+/g, '-');
-                navigate(`/autor/${slug}`);
-              }}
-            >
-              {article.author}
-            </span>
-          </div>
-          <div className="flex flex-wrap gap-1 mb-2">
-            <ArticleLabels article={article} />
-          </div>
-          {article.personName && (
-            <span className="text-[10px] font-black text-rose-500 uppercase tracking-wider mb-1 block">
-              {article.personName}
-            </span>
-          )}
           <h3 className={`font-bold text-base leading-tight mb-2 transition-colors line-clamp-2 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
             {article.title}
           </h3>
+          {article.personName && (
+            <span className="text-[10px] font-black text-rose-500 uppercase tracking-wider mb-2 block">
+              {article.personName}
+            </span>
+          )}
+          <div className="flex flex-wrap gap-1 mb-2">
+            <ArticleLabels article={article} />
+          </div>
           <p className="text-muted-foreground text-xs line-clamp-2 leading-relaxed">
             {article.excerpt}
           </p>
           <div className="mt-4 pt-3 border-t border-border">
-            <span className="text-xs text-foreground font-bold flex items-center gap-1.5 group-hover:gap-2 transition-all">
-              Przeczytaj <ArrowRight className="w-3.5 h-3.5 text-primary" />
+            <span className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-900 transition-all duration-300 group-hover:bg-slate-900 group-hover:px-4 group-hover:text-white">
+              Przeczytaj
+              <ArrowRight className="w-3.5 h-3.5 text-primary transition-all duration-300 group-hover:translate-x-1 group-hover:text-white" />
             </span>
           </div>
         </div>
