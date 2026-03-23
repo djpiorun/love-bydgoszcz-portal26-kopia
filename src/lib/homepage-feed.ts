@@ -1,0 +1,148 @@
+import { ConvexHttpClient } from "convex/browser";
+import { makeFunctionReference } from "convex/server";
+
+const CACHE_TTL_MS = 60_000;
+
+export type HomepageFeedEvent = {
+  _id: string;
+  slug: string;
+  title: string;
+  category?: string;
+  startDate?: string;
+  location?: string;
+  imageUrl?: string;
+  description?: string;
+};
+
+export type HomepageFeedPlace = {
+  _id: string;
+  slug: string;
+  name: string;
+  brandName?: string;
+  category?: string;
+  address?: string;
+  imageUrl?: string;
+  coverImage?: string;
+  description?: string;
+};
+
+export type HomepageFeedBusiness = HomepageFeedPlace & {
+  _creationTime: number;
+};
+
+export type HomepageFeed = {
+  featuredEvents: HomepageFeedEvent[];
+  featuredPlaces: HomepageFeedPlace[];
+  newBusinesses: HomepageFeedBusiness[];
+  configured: {
+    featuredEventIds: string[];
+    featuredPlaceIds: string[];
+    newBusinessesLimit: number;
+  };
+};
+
+const HOMEPAGE_FEED_QUERY = makeFunctionReference<"query", Record<string, never>, HomepageFeed>(
+  "portalSettings:getHomepageFeed",
+);
+
+type FeedCache = {
+  data: HomepageFeed | null;
+  fetchedAt: number;
+  inflight: Promise<HomepageFeed> | null;
+};
+
+const feedCache: FeedCache = {
+  data: null,
+  fetchedAt: 0,
+  inflight: null,
+};
+
+function getDirectoryConvexUrl() {
+  return import.meta.env.VITE_DIRECTORY_CONVEX_URL as string | undefined;
+}
+
+function getDirectoryBaseUrl() {
+  return (import.meta.env.VITE_DIRECTORY_BASE_URL as string | undefined)?.replace(/\/+$/, "");
+}
+
+function createDirectoryClient() {
+  const deploymentUrl = getDirectoryConvexUrl();
+  if (!deploymentUrl) {
+    throw new Error("Brakuje konfiguracji `VITE_DIRECTORY_CONVEX_URL` dla feedu katalogu.");
+  }
+
+  return new ConvexHttpClient(deploymentUrl, { logger: false });
+}
+
+function normalizeFeed(feed: HomepageFeed): HomepageFeed {
+  return {
+    featuredEvents: Array.isArray(feed.featuredEvents) ? feed.featuredEvents : [],
+    featuredPlaces: Array.isArray(feed.featuredPlaces) ? feed.featuredPlaces : [],
+    newBusinesses: Array.isArray(feed.newBusinesses) ? feed.newBusinesses : [],
+    configured: {
+      featuredEventIds: Array.isArray(feed.configured?.featuredEventIds) ? feed.configured.featuredEventIds : [],
+      featuredPlaceIds: Array.isArray(feed.configured?.featuredPlaceIds) ? feed.configured.featuredPlaceIds : [],
+      newBusinessesLimit:
+        typeof feed.configured?.newBusinessesLimit === "number" ? feed.configured.newBusinessesLimit : 0,
+    },
+  };
+}
+
+export async function fetchHomepageFeed() {
+  const now = Date.now();
+  if (feedCache.data && now - feedCache.fetchedAt < CACHE_TTL_MS) {
+    return feedCache.data;
+  }
+
+  if (feedCache.inflight) {
+    return feedCache.inflight;
+  }
+
+  feedCache.inflight = createDirectoryClient()
+    .query(HOMEPAGE_FEED_QUERY, {})
+    .then((result) => {
+      const normalized = normalizeFeed(result as HomepageFeed);
+      feedCache.data = normalized;
+      feedCache.fetchedAt = Date.now();
+      return normalized;
+    })
+    .finally(() => {
+      feedCache.inflight = null;
+    });
+
+  return feedCache.inflight;
+}
+
+export function getHomepageFeedAvailability() {
+  return {
+    hasDirectoryConvexUrl: Boolean(getDirectoryConvexUrl()),
+    hasDirectoryBaseUrl: Boolean(getDirectoryBaseUrl()),
+  };
+}
+
+export function buildDirectoryHref(
+  entityType: "wydarzenia" | "miejsca" | "firmy",
+  slug: string,
+  portalReturnUrl: string,
+) {
+  const baseUrl = getDirectoryBaseUrl();
+  if (!baseUrl) {
+    return null;
+  }
+
+  const path = `/${entityType}/${slug}`;
+  const params = new URLSearchParams({
+    from: "portal",
+    portalReturn: portalReturnUrl,
+  });
+
+  return `${baseUrl}${path}?${params.toString()}`;
+}
+
+export function getPortalReturnUrl() {
+  if (typeof window === "undefined") {
+    return "";
+  }
+
+  return window.location.href;
+}

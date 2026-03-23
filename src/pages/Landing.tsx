@@ -8,6 +8,7 @@ import EventsSection from "@/components/landing/EventsSection";
 import StatsBanner from "@/components/landing/StatsBanner";
 import SidebarWidgets from "@/components/landing/SidebarWidgets";
 import BydgoszczanieSlider from "@/components/landing/BydgoszczanieSlider";
+import HomepageDirectoryFeed from "@/components/landing/HomepageDirectoryFeed";
 import HomepageHeroAd from "@/components/ads/HomepageHeroAd";
 import PartnerLogosStrip from "@/components/ads/PartnerLogosStrip";
 import SEO from "@/components/SEO";
@@ -197,6 +198,8 @@ export default function Landing() {
       </div>
 
       <HomepageUpdatesStrip />
+
+      <HomepageDirectoryFeed />
 
       {/* Main content with sidebar */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-8">
