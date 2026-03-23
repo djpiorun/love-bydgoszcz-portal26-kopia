@@ -11,12 +11,10 @@ import {
   HeartPulse,
   PlaySquare,
   Search,
-  User,
   Menu,
   X,
 } from "lucide-react";
 import { useNavigate, useLocation } from "react-router";
-import { useAuth } from "@/hooks/use-auth";
 
 const navLinks = [
   { name: "Wiadomości", path: "/miasto", icon: Newspaper },
@@ -36,7 +34,6 @@ export default function Navbar() {
   const [searchQuery, setSearchQuery] = useState("");
   const navigate = useNavigate();
   const location = useLocation();
-  const { isAuthenticated } = useAuth();
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
@@ -104,12 +101,13 @@ export default function Navbar() {
 
             {/* Desktop Nav */}
             <nav className="hidden lg:flex items-center gap-2">
-              <div className="mr-2 flex items-center rounded-full border border-slate-200/80 bg-white/80 px-2 py-1 shadow-sm">
+              <div className="mr-2 flex items-center gap-2 rounded-full border border-slate-200/90 bg-white px-3 py-1.5 shadow-sm">
                 <img
                   src="/logo-love-bydgoszcz.png"
                   alt="Love Bydgoszcz"
-                  className="h-5 w-auto object-contain"
+                  className="h-6 w-auto object-contain"
                 />
+                <span className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">Love</span>
               </div>
               {navLinks.map((link) => {
                 const Icon = link.icon;
@@ -144,17 +142,6 @@ export default function Navbar() {
               >
                 <Search className="w-5 h-5" />
               </button>
-
-              {/* User */}
-              {!isAuthenticated ? (
-                <button
-                  onClick={() => navigate("/logowanie")}
-                  className="hidden sm:flex items-center gap-2 bg-foreground text-background text-sm font-bold px-5 py-2.5 rounded-full hover:bg-foreground/90 transition-transform hover:scale-105 active:scale-95"
-                >
-                  <User className="w-4 h-4" />
-                  Dołącz
-                </button>
-              ) : null}
 
               {/* Mobile menu */}
               <button
@@ -224,17 +211,6 @@ export default function Navbar() {
                   <PlaySquare className="w-4 h-4" />
                   Rolki
                 </button>
-                <div className="pt-2 border-t border-border mt-2">
-                  {!isAuthenticated ? (
-                    <button
-                      onClick={() => { navigate("/logowanie"); setMobileOpen(false); }}
-                      className="w-full flex items-center gap-2 bg-primary text-primary-foreground text-sm font-semibold px-4 py-3 rounded-xl hover:bg-primary/90 transition-colors"
-                    >
-                      <User className="w-4 h-4" />
-                      Zaloguj się
-                    </button>
-                  ) : null}
-                </div>
               </div>
             </motion.div>
           )}

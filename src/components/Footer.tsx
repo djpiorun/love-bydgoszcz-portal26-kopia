@@ -61,7 +61,6 @@ export default function Footer() {
               <li><Link to="/wydarzenia" className="flex items-center gap-2 hover:text-primary"><CalendarDays className="h-4 w-4" /> Wydarzenia</Link></li>
               <li><Link to="/bydgoszczanie" className="flex items-center gap-2 hover:text-primary"><Users className="h-4 w-4" /> Bydgoszczanie</Link></li>
               <li><Link to="/nekrolog" className="flex items-center gap-2 hover:text-primary"><Heart className="h-4 w-4" /> Strefa Pamięci</Link></li>
-              {isAuthenticated ? <li><Link to="/profil" className="flex items-center gap-2 hover:text-primary"><Users className="h-4 w-4" /> Profil</Link></li> : null}
             </ul>
           </div>
 
@@ -79,6 +78,15 @@ export default function Footer() {
             <p className="mt-3 text-sm leading-relaxed text-slate-600">
               Miejski portal o wydarzeniach, stylu życia, kulturze i ludziach, którzy tworzą rytm Bydgoszczy.
             </p>
+            {isAuthenticated ? (
+              <Link
+                to="/profil"
+                className="mt-4 inline-flex items-center gap-2 rounded-full bg-slate-900 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-slate-800"
+              >
+                <Users className="h-4 w-4" />
+                Profil
+              </Link>
+            ) : null}
           </div>
         </div>
 
