@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { ArrowRight, Sparkles, BookOpen, Mic, BarChart2, FileText, Lightbulb, Users, Send, DollarSign, Heart } from "lucide-react";
+import { ArrowRight, Sparkles, BookOpen, Mic, BarChart2, FileText, Lightbulb, Users, Send, DollarSign } from "lucide-react";
 
 const articleTypeBadgeMap: Record<string, { label: string; icon: any; className: string }> = {
   quiz: { label: "QUIZ", icon: BookOpen, className: "bg-fuchsia-500/90 text-white" },
@@ -157,7 +157,7 @@ function HeroCardStack() {
 
 export default function HeroSection() {
   return (
-    <section className="relative flex min-h-[64vh] items-center bg-transparent pt-1 sm:pt-2">
+    <section className="relative flex min-h-[64vh] items-center bg-transparent pt-8 sm:pt-10">
       <div className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-6 px-4 sm:px-6 lg:grid-cols-2 lg:gap-8 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 40 }}
@@ -193,21 +193,6 @@ export default function HeroSection() {
               className="flex items-center gap-2 rounded-full bg-foreground px-6 py-3 text-sm font-bold text-background shadow-xl shadow-black/10 transition-all hover:shadow-2xl hover:shadow-black/20"
             >
               Czytaj magazyn <ArrowRight className="h-4 w-4" />
-            </motion.button>
-
-            <motion.button
-              whileHover={{ scale: 1.02, y: -2 }}
-              whileTap={{ scale: 0.98 }}
-              onClick={() => window.location.href = "/nekrolog"}
-              className="group flex min-h-14 items-center gap-3 rounded-[1.5rem] border border-rose-200 bg-[linear-gradient(135deg,rgba(255,245,247,0.98),rgba(255,255,255,0.98))] px-4 py-3 text-left text-foreground shadow-[0_16px_40px_rgba(190,24,93,0.08)] transition-all hover:border-rose-300 hover:shadow-[0_22px_50px_rgba(190,24,93,0.14)]"
-            >
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-rose-100 text-rose-600 transition-colors group-hover:bg-rose-600 group-hover:text-white">
-                <Heart className="h-5 w-5" />
-              </span>
-              <span className="flex flex-col leading-none">
-                <span className="text-[11px] font-black uppercase tracking-[0.22em] text-rose-500">Strefa Pamięci</span>
-                <span className="mt-1 text-sm font-bold text-slate-900">Nekrologi i pożegnania</span>
-              </span>
             </motion.button>
           </div>
         </motion.div>

@@ -116,22 +116,19 @@ export default function SidebarWidgets() {
 
       {/* Strefa Pamięci Button */}
       <Link to="/nekrolog" className="block group mt-2">
-        <div className="relative overflow-hidden rounded-xl bg-gradient-to-r from-zinc-900 to-black p-3 shadow-md transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5 border border-zinc-800/80 flex items-center justify-between">
-          <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1501159599894-15598227fe06?q=80&w=500&auto=format&fit=crop')] opacity-10 bg-cover bg-center mix-blend-luminosity pointer-events-none group-hover:opacity-20 transition-opacity duration-500"></div>
-          
-          <div className="relative z-10 flex items-center gap-3">
-            <div className="relative flex-shrink-0 w-8 h-8 rounded-full bg-zinc-800/80 border border-zinc-700/50 flex items-center justify-center shadow-inner">
-              <div className="absolute -top-1 w-1 h-2 bg-amber-500/20 rounded-full blur-sm animate-pulse"></div>
-              <Flame className="w-4 h-4 text-amber-500/90 group-hover:text-amber-400 group-hover:animate-pulse drop-shadow-[0_0_8px_rgba(245,158,11,0.5)]" />
+        <div className="flex items-center justify-between rounded-2xl border border-stone-200 bg-white px-4 py-3 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-stone-100 text-amber-600">
+              <Flame className="h-4 w-4" />
             </div>
             <div className="flex flex-col">
-              <h3 className="text-zinc-200 font-serif text-sm font-medium tracking-wide group-hover:text-white transition-colors">Strefa Pamięci</h3>
-              <p className="text-zinc-500 text-[10px] uppercase tracking-wider mt-0.5">Nekrologi i pożegnania</p>
+              <h3 className="text-sm font-bold text-slate-900">Strefa Pamięci</h3>
+              <p className="text-[10px] uppercase tracking-[0.18em] text-slate-500">Nekrologi i pożegnania</p>
             </div>
           </div>
-          
-          <div className="relative z-10 w-6 h-6 rounded-full bg-zinc-800/50 flex items-center justify-center group-hover:bg-zinc-700 transition-colors">
-            <ChevronRight className="w-3 h-3 text-zinc-400 group-hover:text-zinc-200 group-hover:translate-x-0.5 transition-all" />
+
+          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition-colors group-hover:bg-slate-900 group-hover:text-white">
+            <ChevronRight className="h-3.5 w-3.5" />
           </div>
         </div>
       </Link>

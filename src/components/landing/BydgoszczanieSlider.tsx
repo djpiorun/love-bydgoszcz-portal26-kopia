@@ -31,7 +31,7 @@ export default function BydgoszczanieSlider() {
   const currentArticle = articles[currentIndex];
 
   return (
-    <section className="relative py-14">
+    <section className="relative py-8">
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="relative overflow-hidden rounded-[2.75rem] border border-rose-100/80 bg-[linear-gradient(135deg,rgba(255,241,242,0.96),rgba(255,255,255,0.98)_48%,rgba(255,247,250,0.94))] px-5 py-7 shadow-[0_24px_80px_rgba(190,24,93,0.08)] sm:px-7 sm:py-9">
           <div className="pointer-events-none absolute inset-0">
@@ -109,7 +109,7 @@ export default function BydgoszczanieSlider() {
                           <UserRound className="h-5 w-5" />
                         </span>
                         <div className="flex flex-col">
-                          <span className="text-[10px] font-black uppercase tracking-[0.24em] text-rose-500">Bohater miasta</span>
+                          <span className="text-[10px] font-black uppercase tracking-[0.24em] text-rose-500">Dzisiejszy bohater</span>
                           <span className="text-lg font-black text-slate-900">{currentArticle.personName}</span>
                         </div>
                       </div>

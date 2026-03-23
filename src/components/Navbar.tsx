@@ -95,9 +95,9 @@ export default function Navbar() {
               }}
               className="flex items-center group"
             >
-              <img 
-                src="https://harmless-tapir-303.convex.cloud/api/storage/cd54c74b-558d-4476-b3db-910294e2c544" 
-                alt="Love Bydgoszcz" 
+              <img
+                src="/logo.svg"
+                alt="Love Bydgoszcz"
                 className="h-12 w-auto object-contain group-hover:scale-105 transition-transform duration-300"
               />
             </button>

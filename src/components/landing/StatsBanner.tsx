@@ -10,7 +10,7 @@ export default function StatsBanner() {
   ];
 
   return (
-    <section className="py-8 bg-primary">
+    <section className="py-6 bg-primary">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {stats.map((stat, i) => (

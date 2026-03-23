@@ -39,7 +39,7 @@ export default function HomepageHeroAd() {
       ref={ref}
       initial={{ opacity: 0, y: -10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="relative z-20 overflow-hidden px-4 pt-24 pb-0 sm:px-6 lg:px-8"
+      className="relative z-20 overflow-hidden px-4 pt-24 pb-2 sm:px-6 lg:px-8"
     >
       <div className="mx-auto flex max-w-7xl items-center gap-3 rounded-[28px] border border-slate-200/80 bg-white/95 px-3 py-2 shadow-[0_14px_40px_rgba(15,23,42,0.08)] backdrop-blur sm:px-4">
         <div className="rounded-full bg-slate-100 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.22em] text-slate-500 shrink-0">

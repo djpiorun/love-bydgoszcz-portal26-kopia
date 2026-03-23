@@ -47,29 +47,43 @@ export default function CategorySection({ id, title, category, description, icon
         </motion.div>
 
         {!articles ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {[...Array(5)].map((_, i) => (
-              <div key={i} className={`rounded-2xl bg-muted animate-pulse ${i === 0 ? "md:col-span-2 lg:col-span-2 lg:row-span-2 h-96" : "h-64"}`} />
-            ))}
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.15fr_0.85fr]">
+            <div className="h-[28rem] rounded-2xl bg-muted animate-pulse" />
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              {[...Array(4)].map((_, i) => (
+                <div key={i} className="h-56 rounded-2xl bg-muted animate-pulse" />
+              ))}
+            </div>
           </div>
         ) : articles.length === 0 ? (
-          <div className="text-center py-12 text-muted-foreground">
+          <div className="py-12 text-center text-muted-foreground">
             <p>Brak artykułów w tej kategorii.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-            {articles.map((article, i) => (
-              <motion.div
-                key={article._id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: i * 0.07 }}
-                className={i === 0 ? "md:col-span-2 lg:col-span-2 lg:row-span-2" : ""}
-              >
-                <ArticleCard article={article} featured index={i} large={i === 0} />
-              </motion.div>
-            ))}
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.15fr_0.85fr]">
+            <motion.div
+              key={articles[0]?._id}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.4 }}
+            >
+              {articles[0] && <ArticleCard article={articles[0]} featured index={0} large />}
+            </motion.div>
+
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              {articles.slice(1, 5).map((article, i) => (
+                <motion.div
+                  key={article._id}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.4, delay: i * 0.06 }}
+                >
+                  <ArticleCard article={article} featured index={i + 1} />
+                </motion.div>
+              ))}
+            </div>
           </div>
         )}
       </div>

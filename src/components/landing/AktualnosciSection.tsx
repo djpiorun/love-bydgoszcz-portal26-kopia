@@ -117,7 +117,7 @@ export default function AktualnosciSection() {
           )}
           
           {/* Pagination Controls */}
-          <div className="flex items-center justify-between mt-8 bg-white border border-slate-200 rounded-2xl p-2 shadow-sm">
+          <div className="flex items-center justify-between mt-3 bg-white border border-slate-200 rounded-2xl p-2 shadow-sm">
             <button
               onClick={handlePrevPage}
               disabled={currentPage === 1}
@@ -129,13 +129,8 @@ export default function AktualnosciSection() {
             
             <div className="flex items-center gap-2 px-4">
               <span className="text-sm font-bold text-slate-700">
-                Strona {currentPage}
+                Strona {currentPage} z {totalPages}
               </span>
-              {status !== "CanLoadMore" && (
-                <span className="text-sm text-slate-400 font-medium">
-                  z {Math.ceil(results.length / ITEMS_PER_PAGE)}
-                </span>
-              )}
             </div>
 
             <button
