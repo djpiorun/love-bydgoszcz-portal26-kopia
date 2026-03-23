@@ -2,11 +2,13 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
   CalendarDays,
+  Clock3,
   ExternalLink,
   MapPin,
   Search,
   Sparkles,
   Store,
+  Ticket,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -44,11 +46,64 @@ function formatDate(value?: string) {
   });
 }
 
+function formatMonthShort(value?: string | number) {
+  if (!value) {
+    return "TER";
+  }
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return "TER";
+  }
+
+  return date
+    .toLocaleDateString("pl-PL", { month: "short" })
+    .replace(".", "")
+    .toUpperCase();
+}
+
+function formatDay(value?: string | number) {
+  if (!value) {
+    return "--";
+  }
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return "--";
+  }
+
+  return date.toLocaleDateString("pl-PL", { day: "2-digit" });
+}
+
+function formatTime(value?: string | number) {
+  if (!value) {
+    return "Godzina w katalogu";
+  }
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return "Godzina w katalogu";
+  }
+
+  return date.toLocaleTimeString("pl-PL", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
 function formatBusinessDate(value: number) {
   return new Date(value).toLocaleDateString("pl-PL", {
     day: "numeric",
     month: "short",
   });
+}
+
+function formatPrice(value?: number) {
+  if (typeof value !== "number" || Number.isNaN(value) || value <= 0) {
+    return "Bezpłatne";
+  }
+
+  return `${value.toLocaleString("pl-PL")} zł`;
 }
 
 function clampDescription(value?: string, fallback = "Szczegóły znajdziesz w katalogu Love Bydgoszcz.") {
@@ -61,6 +116,19 @@ function clampDescription(value?: string, fallback = "Szczegóły znajdziesz w k
 
 function clampMeta(parts: Array<string | undefined>) {
   return parts.filter(Boolean).join(" • ");
+}
+
+function getInitials(value?: string) {
+  if (!value?.trim()) {
+    return "LB";
+  }
+
+  return value
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
 }
 
 function getVisualImage(item: { coverImage?: string; imageUrl?: string }) {
@@ -152,53 +220,6 @@ function FeedErrorState({ error }: { error: string }) {
   );
 }
 
-function FeedCardFrame({
-  image,
-  placeholderIcon,
-  placeholderLabel,
-  eyebrow,
-  meta,
-  cta,
-  children,
-}: {
-  image: string | null;
-  placeholderIcon: typeof CalendarDays;
-  placeholderLabel: string;
-  eyebrow: string;
-  meta: string;
-  cta: React.ReactNode;
-  children: React.ReactNode;
-}) {
-  return (
-    <article className="group overflow-hidden rounded-[1.75rem] border border-slate-200/80 bg-white/95 shadow-[0_16px_42px_-28px_rgba(15,23,42,0.34)] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_28px_56px_-24px_rgba(15,23,42,0.32)]">
-      <div className="relative aspect-[4/3] overflow-hidden bg-slate-950">
-        {image ? (
-          <>
-            <img
-              src={image}
-              alt=""
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/10 to-transparent" />
-          </>
-        ) : (
-          <DirectoryPlaceholder icon={placeholderIcon} label={placeholderLabel} />
-        )}
-        <div className="absolute left-4 top-4 inline-flex items-center rounded-full bg-white/92 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-slate-800 shadow-sm backdrop-blur">
-          {eyebrow}
-        </div>
-      </div>
-      <div className="space-y-4 p-5">
-        {children}
-        <div className="flex items-end justify-between gap-3">
-          <p className="line-clamp-1 min-w-0 text-xs font-medium text-slate-500">{meta}</p>
-          <div className="shrink-0">{cta}</div>
-        </div>
-      </div>
-    </article>
-  );
-}
-
 function FeedCta({
   href,
   label,
@@ -228,85 +249,163 @@ function FeedCta({
 
 export function HomepageEventCard({ event }: { event: HomepageFeedEvent }) {
   const href = buildDirectoryHref("wydarzenia", event.slug, getPortalReturnUrl());
-  const subtitle = clampDescription(event.description, "Sprawdź szczegóły terminu i lokalizację w katalogu.");
-  const meta = clampMeta([event.category || "Wydarzenie", formatDate(event.startDate)]);
+  const ticketPrice = (event as HomepageFeedEvent & { ticketPrice?: number }).ticketPrice;
 
   return (
-    <FeedCardFrame
-      image={getVisualImage(event)}
-      placeholderIcon={CalendarDays}
-      placeholderLabel="Wydarzenie"
-      eyebrow="Najbliżej"
-      meta={meta || "Wydarzenie"}
-      cta={
-        <FeedCta
-          href={href}
-          label="Zobacz wydarzenie"
-          className="bg-gradient-to-r from-blue-500 to-indigo-600 text-white hover:from-blue-500/95 hover:to-indigo-600/95"
-        />
-      }
-    >
-      <div>
-        <h4 className="line-clamp-2 text-[1.35rem] font-black leading-tight text-slate-950">{event.title}</h4>
-        <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-600">{subtitle}</p>
+    <article className="group overflow-hidden rounded-[1.75rem] border border-slate-200/80 bg-white shadow-[0_14px_40px_-28px_rgba(15,23,42,0.28)] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_24px_60px_-28px_rgba(15,23,42,0.28)]">
+      <div className="relative aspect-[4/3] overflow-hidden bg-slate-950">
+        {getVisualImage(event) ? (
+          <>
+            <img
+              src={getVisualImage(event) ?? ""}
+              alt=""
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-950/10 to-transparent" />
+          </>
+        ) : (
+          <DirectoryPlaceholder icon={CalendarDays} label="Wydarzenie" />
+        )}
+        <div className="absolute left-4 top-4 flex min-w-[4.5rem] flex-col items-center rounded-[1.15rem] bg-white/94 px-3 py-2 text-slate-900 shadow-lg">
+          <span className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-500">
+            {formatMonthShort(event.startDate)}
+          </span>
+          <span className="text-2xl font-black leading-none">{formatDay(event.startDate)}</span>
+        </div>
+        <div className="absolute right-4 top-4 inline-flex rounded-full bg-indigo-600/90 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-white backdrop-blur">
+          {event.category || "Wydarzenie"}
+        </div>
       </div>
-    </FeedCardFrame>
+      <div className="space-y-4 p-5">
+        <h4 className="line-clamp-2 text-[1.35rem] font-black leading-tight text-slate-950">{event.title}</h4>
+        <div className="rounded-[1.15rem] border border-slate-200 bg-slate-50/90 p-3 text-sm text-slate-600">
+          <div className="flex items-center gap-2">
+            <Clock3 className="h-4 w-4 text-slate-400" />
+            <span>{formatDate(event.startDate)} • {formatTime(event.startDate)}</span>
+          </div>
+          <div className="mt-2 flex items-center gap-2">
+            <MapPin className="h-4 w-4 text-slate-400" />
+            <span className="line-clamp-1">{event.location || "Lokalizacja w katalogu"}</span>
+          </div>
+        </div>
+        <div className="flex items-end justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">
+              <Ticket className="h-3.5 w-3.5" />
+              {formatPrice(ticketPrice)}
+            </span>
+            <span className="inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">
+              {event.category || "Kategoria"}
+            </span>
+          </div>
+          <FeedCta
+            href={href}
+            label="Zobacz wydarzenie"
+            className="bg-gradient-to-r from-blue-500 to-indigo-600 text-white hover:from-blue-500/95 hover:to-indigo-600/95"
+          />
+        </div>
+      </div>
+    </article>
   );
 }
 
 export function HomepagePlaceCard({ place }: { place: HomepageFeedPlace }) {
   const href = buildDirectoryHref("miejsca", place.slug, getPortalReturnUrl());
   const subtitle = clampDescription(place.description, "Sprawdź adres i szczegóły miejsca w katalogu.");
-  const meta = clampMeta([place.category || "Miejsce", place.address]);
 
   return (
-    <FeedCardFrame
-      image={getVisualImage(place)}
-      placeholderIcon={MapPin}
-      placeholderLabel="Miejsce"
-      eyebrow="Polecane"
-      meta={meta || "Miejsce"}
-      cta={
-        <FeedCta
-          href={href}
-          label="Zobacz miejsce"
-          className="bg-gradient-to-r from-emerald-500 to-teal-600 text-white hover:from-emerald-500/95 hover:to-teal-600/95"
-        />
-      }
-    >
-      <div>
-        <h4 className="line-clamp-2 text-[1.35rem] font-black leading-tight text-slate-950">{place.brandName || place.name}</h4>
-        <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-600">{subtitle}</p>
+    <article className="group overflow-hidden rounded-[1.75rem] border border-slate-200/80 bg-white shadow-[0_14px_40px_-28px_rgba(15,23,42,0.28)] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_24px_60px_-28px_rgba(15,23,42,0.28)]">
+      <div className="relative aspect-[4/3] overflow-hidden bg-slate-950">
+        {getVisualImage(place) ? (
+          <>
+            <img
+              src={getVisualImage(place) ?? ""}
+              alt=""
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/92 via-slate-950/28 to-transparent" />
+          </>
+        ) : (
+          <DirectoryPlaceholder icon={MapPin} label="Miejsce" />
+        )}
+        <div className="absolute left-4 top-4 inline-flex rounded-full bg-white/92 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-slate-800 backdrop-blur">
+          {place.category || "Miejsce"}
+        </div>
+        <div className="absolute inset-x-0 bottom-0 p-5 text-white">
+          <h4 className="line-clamp-2 text-[1.4rem] font-black leading-tight">{place.brandName || place.name}</h4>
+          <p className="mt-2 line-clamp-1 text-sm text-white/78">{place.address || "Adres w katalogu"}</p>
+        </div>
       </div>
-    </FeedCardFrame>
+      <div className="space-y-4 p-5">
+        <p className="line-clamp-2 text-sm leading-6 text-slate-600">{subtitle}</p>
+        <div className="flex items-end justify-between gap-3">
+          <p className="line-clamp-1 min-w-0 text-xs font-medium text-slate-500">
+            {clampMeta([place.category || "Miejsce", place.address])}
+          </p>
+          <FeedCta
+            href={href}
+            label="Zobacz miejsce"
+            className="bg-gradient-to-r from-emerald-500 to-teal-600 text-white hover:from-emerald-500/95 hover:to-teal-600/95"
+          />
+        </div>
+      </div>
+    </article>
   );
 }
 
 export function HomepageBusinessCard({ business }: { business: HomepageFeedBusiness }) {
   const href = buildDirectoryHref("firmy", business.slug, getPortalReturnUrl());
   const subtitle = clampDescription(business.description, "Zobacz profil firmy i dane kontaktowe w katalogu.");
-  const meta = clampMeta([business.category || "Firma", `Dodano ${formatBusinessDate(business._creationTime)}`]);
 
   return (
-    <FeedCardFrame
-      image={getVisualImage(business)}
-      placeholderIcon={Store}
-      placeholderLabel="Firma"
-      eyebrow="Nowe"
-      meta={meta || "Firma"}
-      cta={
-        <FeedCta
-          href={href}
-          label="Zobacz firmę"
-          className="bg-gradient-to-r from-fuchsia-500 to-rose-600 text-white hover:from-fuchsia-500/95 hover:to-rose-600/95"
-        />
-      }
-    >
-      <div>
-        <h4 className="line-clamp-2 text-[1.35rem] font-black leading-tight text-slate-950">{business.brandName || business.name}</h4>
-        <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-600">{subtitle}</p>
+    <article className="group overflow-hidden rounded-[1.75rem] border border-slate-200/80 bg-white shadow-[0_14px_40px_-28px_rgba(15,23,42,0.28)] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_24px_60px_-28px_rgba(15,23,42,0.28)]">
+      <div className="relative aspect-[4/3] overflow-hidden bg-slate-950">
+        {getVisualImage(business) ? (
+          <>
+            <img
+              src={getVisualImage(business) ?? ""}
+              alt=""
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/72 via-slate-950/12 to-transparent" />
+          </>
+        ) : (
+          <DirectoryPlaceholder icon={Store} label="Firma" />
+        )}
+        <div className="absolute left-4 top-4 inline-flex rounded-full bg-white/92 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-slate-800 backdrop-blur">
+          {business.category || "Firma"}
+        </div>
       </div>
-    </FeedCardFrame>
+      <div className="space-y-4 p-5">
+        <div className="-mt-10 flex items-end gap-3">
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-4 border-white bg-slate-100 shadow-sm">
+            {business.imageUrl ? (
+              <img src={business.imageUrl} alt="" className="h-full w-full object-cover" />
+            ) : (
+              <span className="text-sm font-black text-slate-600">{getInitials(business.brandName || business.name)}</span>
+            )}
+          </div>
+          <div className="pb-1">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-400">Nowa firma</p>
+            <h4 className="line-clamp-2 text-[1.28rem] font-black leading-tight text-slate-950">
+              {business.brandName || business.name}
+            </h4>
+          </div>
+        </div>
+        <p className="line-clamp-1 text-sm font-medium text-slate-500">{business.address || "Adres w katalogu"}</p>
+        <p className="line-clamp-2 text-sm leading-6 text-slate-600">{subtitle}</p>
+        <div className="flex items-end justify-between gap-3">
+          <p className="line-clamp-1 min-w-0 text-xs font-medium text-slate-500">
+            {clampMeta([business.category || "Firma", `Dodano ${formatBusinessDate(business._creationTime)}`])}
+          </p>
+          <FeedCta
+            href={href}
+            label="Zobacz firmę"
+            className="bg-gradient-to-r from-fuchsia-500 to-rose-600 text-white hover:from-fuchsia-500/95 hover:to-rose-600/95"
+          />
+        </div>
+      </div>
+    </article>
   );
 }
 
