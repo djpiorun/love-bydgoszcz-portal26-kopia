@@ -76,12 +76,22 @@ function RouteSyncer() {
   return null;
 }
 
+function ConditionalVlyToolbar() {
+  const location = useLocation();
+
+  if (location.pathname.startsWith("/panel")) {
+    return null;
+  }
+
+  return <VlyToolbar />;
+}
+
 createRoot(document.getElementById("root")!).render(
   <>
-    <VlyToolbar />
     <InstrumentationProvider>
       <ConvexAuthProvider client={convex}>
         <BrowserRouter>
+          <ConditionalVlyToolbar />
           <RouteSyncer />
           <Suspense fallback={<RouteLoading />}>
             <Routes>
