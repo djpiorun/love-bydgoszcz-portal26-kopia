@@ -227,7 +227,11 @@ export default function Landing() {
         <div className="pointer-events-none absolute inset-0 opacity-[0.22]" style={{ backgroundImage: "linear-gradient(rgba(148,163,184,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,0.08) 1px, transparent 1px)", backgroundSize: "36px 36px" }} />
 
         <div className="relative z-10">
-          <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-4">
+          <section className="relative max-w-7xl mx-auto overflow-hidden px-4 pb-4 sm:px-6 lg:px-8">
+            <div className="pointer-events-none absolute inset-x-4 top-0 h-full rounded-[2.5rem] bg-[linear-gradient(135deg,rgba(255,255,255,0.28),rgba(255,248,240,0.5)_38%,rgba(240,249,255,0.38)_100%)] sm:inset-x-6 lg:inset-x-8" />
+            <div className="pointer-events-none absolute left-10 top-8 h-24 w-24 rounded-full bg-sky-200/20 blur-3xl" />
+            <div className="pointer-events-none absolute right-12 top-10 h-28 w-28 rounded-full bg-amber-200/20 blur-3xl" />
+            <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-slate-200/80 to-transparent" />
             <PartnerLogosStrip title="Partnerzy Love Bydgoszcz" className="pt-4" />
           </section>
 
