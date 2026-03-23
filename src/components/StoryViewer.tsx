@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
 
@@ -29,6 +30,7 @@ export default function StoryViewer({ stories, initialStoryIndex, onClose }: Sto
   const [currentItemIndex, setCurrentItemIndex] = useState(0);
   const [progress, setProgress] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
 
   const currentStory = stories[currentStoryIndex];
   const currentItem = currentStory?.items[currentItemIndex];
@@ -78,15 +80,34 @@ export default function StoryViewer({ stories, initialStoryIndex, onClose }: Sto
     return () => clearInterval(timer);
   }, [currentItem, currentItemIndex, currentStoryIndex, isPaused, goToNextItem]);
 
-  if (!currentStory || !currentItem) return null;
+  useEffect(() => {
+    setIsMounted(true);
 
-  return (
-    <div className="fixed inset-0 z-[100] bg-black flex items-center justify-center">
+    const previousBodyOverflow = document.body.style.overflow;
+    const previousBodyTouchAction = document.body.style.touchAction;
+    const previousHtmlOverflow = document.documentElement.style.overflow;
+
+    document.body.style.overflow = "hidden";
+    document.body.style.touchAction = "none";
+    document.documentElement.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = previousBodyOverflow;
+      document.body.style.touchAction = previousBodyTouchAction;
+      document.documentElement.style.overflow = previousHtmlOverflow;
+    };
+  }, []);
+
+  if (!currentStory || !currentItem || !isMounted) return null;
+
+  return createPortal(
+    <div className="fixed inset-0 z-[260] flex items-center justify-center overflow-hidden overscroll-none bg-slate-950/70 backdrop-blur-2xl">
       {/* Background blur */}
       <div 
-        className="absolute inset-0 opacity-30 blur-3xl scale-110 bg-cover bg-center"
+        className="absolute inset-0 scale-110 bg-cover bg-center opacity-35 blur-3xl"
         style={{ backgroundImage: `url(${currentItem.url})` }}
       />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.12),transparent_30%),linear-gradient(180deg,rgba(2,6,23,0.22),rgba(2,6,23,0.82))]" />
 
       <div className="relative w-full max-w-md h-full sm:h-[90vh] sm:rounded-[2rem] overflow-hidden bg-black shadow-2xl flex flex-col">
         {/* Progress Bars */}
@@ -202,6 +223,7 @@ export default function StoryViewer({ stories, initialStoryIndex, onClose }: Sto
           <div className="absolute inset-y-0 right-0 w-2/3 z-10 cursor-pointer" onClick={goToNextItem} />
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
