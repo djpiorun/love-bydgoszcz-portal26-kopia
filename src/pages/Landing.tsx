@@ -216,9 +216,9 @@ export default function Landing() {
 
       <EventsSection />
 
-      <div className="relative overflow-hidden">
-        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(248,250,252,0.9)_0%,rgba(255,247,237,0.92)_22%,rgba(248,250,252,0.94)_58%,rgba(255,255,255,0.98)_100%)]" />
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-[radial-gradient(circle_at_12%_18%,rgba(14,165,233,0.18),transparent_24%),radial-gradient(circle_at_84%_16%,rgba(245,158,11,0.18),transparent_22%),linear-gradient(180deg,rgba(255,255,255,0.08),transparent)]" />
+      <div className="relative -mt-8 overflow-hidden pt-8">
+        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(255,247,237,0.48)_0%,rgba(248,250,252,0.88)_14%,rgba(255,247,237,0.9)_34%,rgba(248,250,252,0.94)_62%,rgba(255,255,255,0.98)_100%)]" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[radial-gradient(circle_at_12%_18%,rgba(14,165,233,0.18),transparent_24%),radial-gradient(circle_at_52%_8%,rgba(217,70,239,0.12),transparent_24%),radial-gradient(circle_at_84%_16%,rgba(245,158,11,0.18),transparent_22%),linear-gradient(180deg,rgba(255,247,237,0.12),transparent)]" />
         <div className="pointer-events-none absolute inset-x-0 top-12 h-[38rem] bg-[radial-gradient(circle_at_12%_20%,rgba(14,165,233,0.12),transparent_24%),radial-gradient(circle_at_84%_18%,rgba(245,158,11,0.14),transparent_22%),radial-gradient(circle_at_50%_52%,rgba(251,191,36,0.08),transparent_28%),radial-gradient(circle_at_18%_78%,rgba(236,72,153,0.08),transparent_20%),radial-gradient(circle_at_82%_72%,rgba(59,130,246,0.08),transparent_22%)]" />
         <div className="pointer-events-none absolute left-[-4rem] top-32 h-56 w-56 rounded-full border border-sky-200/40 bg-sky-100/20 blur-3xl" />
         <div className="pointer-events-none absolute right-[-3rem] top-64 h-64 w-64 rounded-full border border-amber-200/40 bg-amber-100/25 blur-3xl" />
