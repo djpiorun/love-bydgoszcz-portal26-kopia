@@ -20,14 +20,14 @@ export default function CategorySection({ id, title, category, description, icon
   const navigate = useNavigate();
 
   return (
-    <section id={id} className={`py-16 scroll-mt-20 ${bgColor || ""}`}>
+    <section id={id} className={`pt-10 pb-10 scroll-mt-20 ${bgColor || ""}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
-          className="flex items-center justify-between mb-8"
+          className="flex items-center justify-between mb-6"
         >
           <div className="flex items-center gap-3">
             <div className={`w-11 h-11 rounded-2xl ${accentColor} flex items-center justify-center shadow-sm`}>
@@ -47,7 +47,7 @@ export default function CategorySection({ id, title, category, description, icon
         </motion.div>
 
         {!articles ? (
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.15fr_0.85fr]">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.2fr_0.8fr]">
             <div className="h-[28rem] rounded-2xl bg-muted animate-pulse" />
             <div className="grid content-start grid-cols-1 gap-5 sm:grid-cols-2">
               {[...Array(4)].map((_, i) => (
@@ -60,7 +60,7 @@ export default function CategorySection({ id, title, category, description, icon
             <p>Brak artykułów w tej kategorii.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.15fr_0.85fr]">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.2fr_0.8fr]">
             <div className="grid content-start gap-5">
               <motion.div
                 key={articles[0]?._id}

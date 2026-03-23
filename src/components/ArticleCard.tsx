@@ -410,7 +410,7 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
           : `${article.labelUrgent ? 'bg-red-50 border-red-200' : article.labelImportant ? 'bg-yellow-50 border-yellow-200' : 'border-slate-200/80 bg-[linear-gradient(180deg,#ffffff,#fffdf9)]'} h-full rounded-[1.75rem] shadow-[0_14px_34px_rgba(15,23,42,0.06)] hover:-translate-y-1 hover:shadow-[0_22px_50px_rgba(15,23,42,0.10)]`
       }`}
     >
-      <div className={`relative overflow-hidden shrink-0 ${large ? "h-64 sm:h-72" : wide ? "h-44 sm:h-48" : "h-56"}`}>
+      <div className={`relative overflow-hidden shrink-0 ${large ? "h-64 sm:h-72" : wide ? "h-56 sm:h-60 lg:h-64" : "h-56"}`}>
         <div className={`relative h-full w-full overflow-hidden ${large || wide ? "" : "rounded-t-[1.75rem] bg-slate-100"}`}>
           {article.imageUrl ? (
             <img
@@ -443,11 +443,11 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
           </div>
 
           {(large || wide) && (
-            <div className="absolute bottom-0 left-0 right-0 p-5 text-white">
+            <div className={`absolute bottom-0 left-0 right-0 text-white ${large ? "p-5" : "p-5 sm:p-6"}`}>
               <div className="flex flex-wrap gap-1 mb-2">
                 <ArticleLabels article={article} />
               </div>
-              <h3 className={`font-black leading-tight mb-2 drop-shadow-md ${large ? "text-xl sm:text-2xl" : "text-lg sm:text-xl"}`}>
+              <h3 className={`font-black leading-tight mb-2 drop-shadow-md ${large ? "text-xl sm:text-2xl" : "text-xl sm:text-2xl"}`}>
                 {article.title}
               </h3>
               <div className="flex items-center gap-3 text-[10px] text-white/80 font-medium">
