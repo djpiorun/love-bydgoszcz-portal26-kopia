@@ -359,7 +359,7 @@ export function HomepageBusinessCard({ business }: { business: HomepageFeedBusin
 
   return (
     <article className="group overflow-hidden rounded-[1.5rem] border border-slate-200/80 bg-white shadow-[0_12px_30px_-24px_rgba(15,23,42,0.24)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_42px_-24px_rgba(15,23,42,0.22)]">
-      <div className="relative aspect-[1.35] overflow-hidden bg-slate-950">
+      <div className="relative aspect-[1.65] overflow-hidden bg-slate-950">
         {getVisualImage(business) ? (
           <>
             <img
@@ -372,36 +372,37 @@ export function HomepageBusinessCard({ business }: { business: HomepageFeedBusin
         ) : (
           <DirectoryPlaceholder icon={Store} label="Firma" />
         )}
-        <div className="absolute left-3 top-3 inline-flex rounded-full bg-white/92 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.16em] text-slate-800 backdrop-blur">
-          {business.category || "Firma"}
-        </div>
       </div>
-      <div className="space-y-3 p-4">
-        <div className="-mt-8 flex items-end gap-2.5">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border-4 border-white bg-slate-100 shadow-sm">
+      <div className="space-y-2.5 p-3.5">
+        <div className="-mt-6 flex items-start gap-2.5">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border-3 border-white bg-slate-100 shadow-sm">
             {business.imageUrl ? (
               <img src={business.imageUrl} alt="" className="h-full w-full object-cover" />
             ) : (
-              <span className="text-xs font-black text-slate-600">{getInitials(business.brandName || business.name)}</span>
+              <span className="text-[10px] font-black text-slate-600">{getInitials(business.brandName || business.name)}</span>
             )}
           </div>
-          <div className="pb-0.5">
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Nowa firma</p>
-            <h4 className="line-clamp-2 text-[1rem] font-black leading-[1.2] text-slate-950">
+          <div className="min-w-0">
+            <div className="mb-1 inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.16em] text-slate-600">
+              {business.category || "Firma"}
+            </div>
+            <h4 className="line-clamp-2 text-[0.95rem] font-black leading-[1.18] text-slate-950">
               {business.brandName || business.name}
             </h4>
+            <p className="mt-1 line-clamp-1 text-[11px] font-medium text-slate-500">
+              {business.address || "Adres w katalogu"}
+            </p>
           </div>
         </div>
-        <p className="line-clamp-1 text-xs font-medium text-slate-500">{business.address || "Adres w katalogu"}</p>
-        <p className="line-clamp-2 text-xs leading-5 text-slate-600">{subtitle}</p>
-        <div className="flex items-end justify-between gap-2">
-          <p className="line-clamp-1 min-w-0 text-[11px] font-medium text-slate-500">
-            {clampMeta([business.category || "Firma", `Dodano ${formatBusinessDate(business._creationTime)}`])}
+        <p className="line-clamp-2 text-[11px] leading-[1.35rem] text-slate-600">{subtitle}</p>
+        <div className="flex items-center justify-between gap-2">
+          <p className="line-clamp-1 min-w-0 text-[10px] font-medium text-slate-500">
+            Dodano {formatBusinessDate(business._creationTime)}
           </p>
           <FeedCta
             href={href}
             label="Zobacz firmę"
-            className="bg-gradient-to-r from-fuchsia-500 to-rose-600 text-white hover:from-fuchsia-500/95 hover:to-rose-600/95"
+            className="h-7 bg-gradient-to-r from-fuchsia-500 to-rose-600 px-2.5 text-[11px] text-white hover:from-fuchsia-500/95 hover:to-rose-600/95"
           />
         </div>
       </div>
