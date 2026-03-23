@@ -41,6 +41,9 @@ export default function HomepageHeroAd() {
       animate={{ opacity: 1, y: 0 }}
       className="relative z-20 overflow-hidden px-4 pt-24 pb-0 sm:px-6 lg:px-8"
     >
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-full bg-[radial-gradient(circle_at_top_left,rgba(14,165,233,0.14),transparent_42%),radial-gradient(circle_at_82%_18%,rgba(251,191,36,0.14),transparent_30%),linear-gradient(180deg,rgba(255,255,255,0.98),rgba(248,250,252,0.74)_62%,rgba(255,255,255,0))]" />
+      <div className="pointer-events-none absolute left-[7%] top-16 h-24 w-24 rounded-full bg-sky-200/25 blur-3xl" />
+      <div className="pointer-events-none absolute right-[10%] top-14 h-20 w-20 rounded-full bg-amber-200/25 blur-3xl" />
       <div className="mx-auto flex max-w-7xl items-center gap-3 rounded-[28px] border border-slate-200/80 bg-white/95 px-3 py-2 shadow-[0_14px_40px_rgba(15,23,42,0.08)] backdrop-blur sm:px-4">
         <div className="rounded-full bg-slate-100 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.22em] text-slate-500 shrink-0">
           Reklama

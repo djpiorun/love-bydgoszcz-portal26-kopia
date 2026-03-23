@@ -12,8 +12,11 @@ export default function StoriesSection() {
   if (!stories || stories.length === 0) return null;
 
   return (
-    <section className="py-6 bg-transparent border-b border-border overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="relative overflow-hidden border-b border-border bg-transparent py-6">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-full bg-[radial-gradient(circle_at_14%_18%,rgba(14,165,233,0.08),transparent_28%),radial-gradient(circle_at_84%_20%,rgba(251,191,36,0.08),transparent_24%),linear-gradient(180deg,rgba(248,250,252,0.92),rgba(255,255,255,0.82)_45%,rgba(248,250,252,0.96))]" />
+      <div className="pointer-events-none absolute left-[12%] top-5 h-16 w-16 rounded-full bg-sky-200/20 blur-3xl" />
+      <div className="pointer-events-none absolute right-[14%] top-6 h-14 w-14 rounded-full bg-amber-200/20 blur-3xl" />
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-2 mb-4">
           <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center">
             <Play className="w-3 h-3 text-primary ml-0.5" />
