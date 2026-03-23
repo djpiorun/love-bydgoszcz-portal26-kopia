@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
   ArrowUpRight,
-  Building2,
   CalendarDays,
   MapPin,
   Sparkles,
@@ -102,7 +101,7 @@ function SectionIntro() {
               Katalog miasta zasila portal bez dublowania danych.
             </h2>
             <p className="mt-3 max-w-xl text-sm leading-6 text-slate-600 sm:text-base">
-              Pokazujemy wybrane wydarzenia, miejsca i nowe firmy bez kopiowania rekordów. Portal zapowiada, katalog pozostaje jedynym źródłem prawdy.
+              Pokazujemy najbliższe wydarzenia, polecane miejsca i nowe firmy bez kopiowania rekordów. Portal zapowiada, katalog pozostaje jedynym źródłem prawdy.
             </p>
           </div>
           <div className="rounded-[1.5rem] border border-slate-200/70 bg-white/80 px-4 py-3 text-sm text-slate-600 backdrop-blur">
@@ -152,11 +151,13 @@ function FeedCardFrame({
   image,
   placeholderIcon,
   placeholderLabel,
+  eyebrow,
   children,
 }: {
   image: string | null;
   placeholderIcon: typeof CalendarDays;
   placeholderLabel: string;
+  eyebrow: string;
   children: React.ReactNode;
 }) {
   return (
@@ -174,6 +175,9 @@ function FeedCardFrame({
         ) : (
           <DirectoryPlaceholder icon={placeholderIcon} label={placeholderLabel} />
         )}
+        <div className="absolute left-4 top-4 inline-flex items-center rounded-full bg-white/90 px-3 py-1 text-[11px] font-black uppercase tracking-[0.16em] text-slate-800 shadow-sm backdrop-blur">
+          {eyebrow}
+        </div>
       </div>
       <div className="space-y-4 p-5">{children}</div>
     </article>
@@ -207,23 +211,21 @@ function FeedCta({
 
 export function HomepageEventCard({ event }: { event: HomepageFeedEvent }) {
   const href = buildDirectoryHref("wydarzenia", event.slug, getPortalReturnUrl());
+  const meta = [formatDate(event.startDate), event.location].filter(Boolean).join(" • ");
 
   return (
-    <FeedCardFrame image={getVisualImage(event)} placeholderIcon={CalendarDays} placeholderLabel="Wydarzenie">
-      <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">
-        <span>{event.category || "Wydarzenie"}</span>
-        <span className="text-slate-300">•</span>
-        <span>{formatDate(event.startDate)}</span>
-      </div>
+    <FeedCardFrame
+      image={getVisualImage(event)}
+      placeholderIcon={CalendarDays}
+      placeholderLabel="Wydarzenie"
+      eyebrow={event.category || "Wydarzenie"}
+    >
       <div>
         <h4 className="text-xl font-black leading-tight text-slate-950">{event.title}</h4>
+        <p className="mt-2 line-clamp-1 text-sm font-medium text-slate-500">{meta || "Szczegóły w katalogu"}</p>
         <p className="mt-2 line-clamp-3 text-sm leading-6 text-slate-600">
           {clampDescription(event.description)}
         </p>
-      </div>
-      <div className="flex items-center gap-2 text-sm text-slate-500">
-        <MapPin className="h-4 w-4 shrink-0" />
-        <span className="line-clamp-1">{event.location || "Lokalizacja w katalogu"}</span>
       </div>
       <FeedCta href={href} label="Zobacz wydarzenie" />
     </FeedCardFrame>
@@ -232,23 +234,21 @@ export function HomepageEventCard({ event }: { event: HomepageFeedEvent }) {
 
 export function HomepagePlaceCard({ place }: { place: HomepageFeedPlace }) {
   const href = buildDirectoryHref("miejsca", place.slug, getPortalReturnUrl());
+  const meta = [place.brandName || place.name, place.address].filter(Boolean).join(" • ");
 
   return (
-    <FeedCardFrame image={getVisualImage(place)} placeholderIcon={MapPin} placeholderLabel="Miejsce">
-      <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">
-        <span>{place.category || "Miejsce"}</span>
-        <span className="text-slate-300">•</span>
-        <span>{place.brandName || place.name}</span>
-      </div>
+    <FeedCardFrame
+      image={getVisualImage(place)}
+      placeholderIcon={MapPin}
+      placeholderLabel="Miejsce"
+      eyebrow={place.category || "Miejsce"}
+    >
       <div>
         <h4 className="text-xl font-black leading-tight text-slate-950">{place.brandName || place.name}</h4>
+        <p className="mt-2 line-clamp-1 text-sm font-medium text-slate-500">{meta || "Szczegóły w katalogu"}</p>
         <p className="mt-2 line-clamp-3 text-sm leading-6 text-slate-600">
           {clampDescription(place.description)}
         </p>
-      </div>
-      <div className="flex items-center gap-2 text-sm text-slate-500">
-        <MapPin className="h-4 w-4 shrink-0" />
-        <span className="line-clamp-1">{place.address || "Adres w katalogu"}</span>
       </div>
       <FeedCta href={href} label="Zobacz miejsce" />
     </FeedCardFrame>
@@ -257,23 +257,21 @@ export function HomepagePlaceCard({ place }: { place: HomepageFeedPlace }) {
 
 export function HomepageBusinessCard({ business }: { business: HomepageFeedBusiness }) {
   const href = buildDirectoryHref("firmy", business.slug, getPortalReturnUrl());
+  const meta = [`Dodano ${formatBusinessDate(business._creationTime)}`, business.address].filter(Boolean).join(" • ");
 
   return (
-    <FeedCardFrame image={getVisualImage(business)} placeholderIcon={Store} placeholderLabel="Firma">
-      <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">
-        <span>{business.category || "Firma"}</span>
-        <span className="text-slate-300">•</span>
-        <span>Dodano {formatBusinessDate(business._creationTime)}</span>
-      </div>
+    <FeedCardFrame
+      image={getVisualImage(business)}
+      placeholderIcon={Store}
+      placeholderLabel="Firma"
+      eyebrow={business.category || "Firma"}
+    >
       <div>
         <h4 className="text-xl font-black leading-tight text-slate-950">{business.brandName || business.name}</h4>
+        <p className="mt-2 line-clamp-1 text-sm font-medium text-slate-500">{meta || "Szczegóły w katalogu"}</p>
         <p className="mt-2 line-clamp-3 text-sm leading-6 text-slate-600">
           {clampDescription(business.description)}
         </p>
-      </div>
-      <div className="flex items-center gap-2 text-sm text-slate-500">
-        <Building2 className="h-4 w-4 shrink-0" />
-        <span className="line-clamp-1">{business.address || "Adres w katalogu"}</span>
       </div>
       <FeedCta href={href} label="Zobacz firmę" />
     </FeedCardFrame>
@@ -318,8 +316,8 @@ function EventsGrid({ items }: { items: HomepageFeedEvent[] }) {
   if (items.length === 0) {
     return (
       <SectionFallback
-        title="Brak polecanych wydarzeń"
-        description="Ta sekcja pojawi się automatycznie, gdy katalog zwróci publiczne wydarzenia wskazane do homepage."
+        title="Brak najbliższych wydarzeń"
+        description="Ta sekcja wróci automatycznie, gdy katalog zwróci najbliższe publiczne wydarzenia."
       />
     );
   }
@@ -420,9 +418,9 @@ export default function HomepageDirectoryFeed() {
       <SectionIntro />
 
       <SectionShell
-        eyebrow="Homepage Feed"
-        title="Polecane wydarzenia"
-        description="Redakcyjnie wskazane wydarzenia z katalogu. Portal pokazuje tylko zajawkę i przekazuje użytkownika dalej."
+        eyebrow="Automatycznie z katalogu"
+        title="Najbliższe wydarzenia"
+        description="Najbliższe publiczne wydarzenia z katalogu. Portal pokazuje tylko zajawkę i przekazuje użytkownika dalej."
       >
         {state.status === "loading" ? (
           <SectionSkeleton cards={4} />
@@ -434,7 +432,7 @@ export default function HomepageDirectoryFeed() {
       </SectionShell>
 
       <SectionShell
-        eyebrow="Homepage Feed"
+        eyebrow="Ręcznie wybrane"
         title="Polecane miejsca"
         description="Wybrane miejsca z katalogu w lekkim, magazynowym układzie. Bez lokalnych podstron i bez duplikacji rekordów."
       >
@@ -448,7 +446,7 @@ export default function HomepageDirectoryFeed() {
       </SectionShell>
 
       <SectionShell
-        eyebrow="Homepage Feed"
+        eyebrow="Automatycznie z katalogu"
         title="Nowe firmy w bazie"
         description="Automatyczna lista najnowszych, aktywnych firm z katalogu. Portal pozostaje tylko warstwą prezentacji."
       >
