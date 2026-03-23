@@ -13,6 +13,9 @@ export default function StoriesSection() {
 
   return (
     <section className="relative overflow-hidden border-b border-border bg-transparent py-6">
+      <div className="pointer-events-none absolute inset-x-0 -top-16 h-[220px] bg-[radial-gradient(circle_at_18%_20%,rgba(14,165,233,0.10),transparent_26%),radial-gradient(circle_at_82%_14%,rgba(251,191,36,0.10),transparent_22%),linear-gradient(180deg,rgba(255,255,255,0.08),rgba(248,250,252,0.72)_48%,rgba(248,250,252,0.96))]" />
+      <div className="pointer-events-none absolute left-[10%] top-4 h-20 w-20 rounded-full bg-sky-200/20 blur-3xl" />
+      <div className="pointer-events-none absolute right-[12%] top-8 h-16 w-16 rounded-full bg-amber-200/20 blur-3xl" />
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-2 mb-4">
           <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center">
