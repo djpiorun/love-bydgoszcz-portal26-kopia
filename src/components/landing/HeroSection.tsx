@@ -55,11 +55,11 @@ function HeroCardStack() {
   return (
     <div className="relative flex h-[520px] w-full items-center justify-center perspective-[1000px]">
       <div className="pointer-events-none absolute inset-x-0 bottom-0 translate-y-[40%] h-[280px] w-full">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center_top,rgba(49,46,129,0.32),rgba(168,85,247,0.22)_28%,rgba(147,51,234,0.12)_45%,rgba(126,34,206,0.06)_60%,rgba(255,255,255,0)_75%)] blur-[80px]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center_top,rgba(14,165,233,0.18),rgba(56,189,248,0.12)_26%,rgba(251,191,36,0.10)_46%,rgba(255,255,255,0)_74%)] blur-[80px]" />
       </div>
 
-      <div className="pointer-events-none absolute right-8 top-10 h-16 w-16 rounded-full bg-violet-400/12 blur-3xl" />
-      <div className="pointer-events-none absolute bottom-16 left-10 h-20 w-20 rounded-full bg-fuchsia-400/10 blur-3xl" />
+      <div className="pointer-events-none absolute right-8 top-10 h-16 w-16 rounded-full bg-sky-300/12 blur-3xl" />
+      <div className="pointer-events-none absolute bottom-16 left-10 h-20 w-20 rounded-full bg-amber-300/10 blur-3xl" />
 
       {order.map((articleIndex, visualIndex) => {
         const article = latestArticles[articleIndex];
