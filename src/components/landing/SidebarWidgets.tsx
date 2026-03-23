@@ -12,7 +12,7 @@ import { Link } from "react-router";
 
 function CandleIcon() {
   return (
-    <svg viewBox="0 0 24 24" className="h-8 w-8" aria-hidden="true">
+    <svg viewBox="0 0 24 24" className="h-7 w-7" aria-hidden="true">
       <path d="M12 3.1c1.8 1.2 2.8 2.7 2.8 4.3A2.8 2.8 0 0 1 12 10.2 2.8 2.8 0 0 1 9.2 7.4c0-1.6 1-3.1 2.8-4.3Z" fill="#F59E0B" />
       <path d="M10.4 4.8c.5.5.8 1.1.8 1.8A1.4 1.4 0 0 1 9.8 8c-.1-.5-.1-1 .1-1.5.1-.7.3-1.2.5-1.7Z" fill="#FDE68A" />
       <path d="M9.2 9.8h5.6l-.6 1.8h-4.4l-.6-1.8Z" fill="#B91C1C" />
@@ -129,18 +129,18 @@ export default function SidebarWidgets() {
 
       {/* Strefa Pamięci Button */}
       <Link to="/nekrolog" className="block group -mt-3">
-        <div className="flex items-start justify-between rounded-2xl border border-stone-200 bg-white px-4 py-3.5 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md">
-          <div className="flex items-start gap-3.5">
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[1.35rem] bg-[linear-gradient(135deg,#fff7ed,#fde68a)] text-amber-700 shadow-inner shadow-amber-200/70">
+        <div className="flex items-center justify-between rounded-2xl border border-stone-200 bg-white px-4 py-3 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,#fff7ed,#fde68a)] text-amber-700 shadow-inner shadow-amber-200/70">
               <CandleIcon />
             </div>
-            <div className="flex flex-col pt-1">
+            <div className="flex flex-col">
               <h3 className="text-sm font-bold text-slate-900">Strefa Pamięci</h3>
-              <p className="mt-0.5 text-[10px] uppercase tracking-[0.18em] text-slate-500">Nekrologi i pożegnania</p>
+              <p className="text-[10px] uppercase tracking-[0.18em] text-slate-500">Nekrologi i pożegnania</p>
             </div>
           </div>
 
-          <div className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition-colors group-hover:bg-slate-900 group-hover:text-white">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition-colors group-hover:bg-slate-900 group-hover:text-white">
             <ChevronRight className="h-3.5 w-3.5" />
           </div>
         </div>
