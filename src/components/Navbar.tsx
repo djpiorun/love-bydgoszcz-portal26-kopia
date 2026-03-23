@@ -104,6 +104,13 @@ export default function Navbar() {
 
             {/* Desktop Nav */}
             <nav className="hidden lg:flex items-center gap-2">
+              <div className="mr-2 flex items-center rounded-full border border-slate-200/80 bg-white/80 px-2 py-1 shadow-sm">
+                <img
+                  src="/logo-love-bydgoszcz.png"
+                  alt="Love Bydgoszcz"
+                  className="h-5 w-auto object-contain"
+                />
+              </div>
               {navLinks.map((link) => {
                 const Icon = link.icon;
                 return (
@@ -139,13 +146,15 @@ export default function Navbar() {
               </button>
 
               {/* User */}
-              <button
-                onClick={() => navigate(isAuthenticated ? "/profil" : "/logowanie")}
-                className="hidden sm:flex items-center gap-2 bg-foreground text-background text-sm font-bold px-5 py-2.5 rounded-full hover:bg-foreground/90 transition-transform hover:scale-105 active:scale-95"
-              >
-                <User className="w-4 h-4" />
-                {isAuthenticated ? "Profil" : "Dołącz"}
-              </button>
+              {!isAuthenticated ? (
+                <button
+                  onClick={() => navigate("/logowanie")}
+                  className="hidden sm:flex items-center gap-2 bg-foreground text-background text-sm font-bold px-5 py-2.5 rounded-full hover:bg-foreground/90 transition-transform hover:scale-105 active:scale-95"
+                >
+                  <User className="w-4 h-4" />
+                  Dołącz
+                </button>
+              ) : null}
 
               {/* Mobile menu */}
               <button
@@ -216,13 +225,15 @@ export default function Navbar() {
                   Rolki
                 </button>
                 <div className="pt-2 border-t border-border mt-2">
-                  <button
-                    onClick={() => { navigate(isAuthenticated ? "/profil" : "/logowanie"); setMobileOpen(false); }}
-                    className="w-full flex items-center gap-2 bg-primary text-primary-foreground text-sm font-semibold px-4 py-3 rounded-xl hover:bg-primary/90 transition-colors"
-                  >
-                    <User className="w-4 h-4" />
-                    {isAuthenticated ? "Moje konto" : "Zaloguj się"}
-                  </button>
+                  {!isAuthenticated ? (
+                    <button
+                      onClick={() => { navigate("/logowanie"); setMobileOpen(false); }}
+                      className="w-full flex items-center gap-2 bg-primary text-primary-foreground text-sm font-semibold px-4 py-3 rounded-xl hover:bg-primary/90 transition-colors"
+                    >
+                      <User className="w-4 h-4" />
+                      Zaloguj się
+                    </button>
+                  ) : null}
                 </div>
               </div>
             </motion.div>

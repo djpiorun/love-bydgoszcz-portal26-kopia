@@ -1,10 +1,12 @@
 import { Link } from "react-router";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
+import { useAuth } from "@/hooks/use-auth";
 import { Facebook, Instagram, Youtube, Twitter, Mail, MapPin, Phone, Newspaper, CalendarDays, Users, Heart } from "lucide-react";
 
 export default function Footer() {
   const settings = useQuery(api.settings.get);
+  const { isAuthenticated } = useAuth();
   const portalName = settings?.portalName || "Love Bydgoszcz";
   const footerDescription =
     settings?.footerDescription ||
@@ -59,6 +61,7 @@ export default function Footer() {
               <li><Link to="/wydarzenia" className="flex items-center gap-2 hover:text-primary"><CalendarDays className="h-4 w-4" /> Wydarzenia</Link></li>
               <li><Link to="/bydgoszczanie" className="flex items-center gap-2 hover:text-primary"><Users className="h-4 w-4" /> Bydgoszczanie</Link></li>
               <li><Link to="/nekrolog" className="flex items-center gap-2 hover:text-primary"><Heart className="h-4 w-4" /> Strefa Pamięci</Link></li>
+              {isAuthenticated ? <li><Link to="/profil" className="flex items-center gap-2 hover:text-primary"><Users className="h-4 w-4" /> Profil</Link></li> : null}
             </ul>
           </div>
 
