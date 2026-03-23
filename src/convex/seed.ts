@@ -1,5 +1,186 @@
 import { mutation } from "./_generated/server";
 
+function normalizeSeedSlug(value: string) {
+  return value
+    .toLowerCase()
+    .replace(/[ąćęłńóśźż]/g, (char) => ({ ą: "a", ć: "c", ę: "e", ł: "l", ń: "n", ó: "o", ś: "s", ź: "z", ż: "z" }[char] ?? char))
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+function buildSeedContent(categoryLabel: string, title: string, excerpt: string) {
+  return `${excerpt}\n\n${categoryLabel} w Bydgoszczy ma dziś znacznie więcej odcieni niż jeszcze kilka lat temu. Redakcyjny szkic tego materiału pokazuje kontekst, możliwe kierunki rozwoju oraz lokalne tło, które pomaga czytelnikowi szybko wejść w temat.\n\nW rozwinięciu można umieścić wypowiedzi mieszkańców, ekspertów, organizatorów albo przedsiębiorców, a także praktyczne informacje: adresy, terminy, koszty, dostępność i rekomendacje. Dzięki temu artykuł nadaje się zarówno do prezentacji układu sekcji, jak i do dalszej rozbudowy przez redakcję.\n\nTen wpis został dodany jako przykładowy materiał do prezentacji kategorii i modułów portalu Love Bydgoszcz.`;
+}
+
+const categorySeedLibrary: Record<string, { label: string; author: string; items: Array<{ title: string; excerpt: string; imageUrl: string }> }> = {
+  miasto: {
+    label: "Miasto",
+    author: "Redakcja Love Bydgoszcz",
+    items: [
+      { title: "Nowy rytm nabrzeża: jak zmieniają się spacery nad Brdą", excerpt: "Bulwary znów przyciągają mieszkańców. Sprawdzamy, które fragmenty nabrzeża zyskały nowe funkcje i jak zmienia się codzienny rytm miasta nad wodą.", imageUrl: "https://images.unsplash.com/photo-1517733948473-98921171d210?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Bydgoskie place osiedlowe odzyskują życie po modernizacjach", excerpt: "Mniejsze inwestycje zaczynają realnie wpływać na komfort mieszkańców. Zobacz, jak odświeżone place i skwery zmieniają lokalne dzielnice.", imageUrl: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Miasto po zmroku: które przestrzenie publiczne stały się bardziej przyjazne", excerpt: "Oświetlenie, mała architektura i bezpieczeństwo wracają do miejskiej dyskusji. Analizujemy, gdzie wieczorna Bydgoszcz zmienia się najbardziej.", imageUrl: "https://images.unsplash.com/photo-1473448912268-2022ce9509d8?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Małe inwestycje, duży efekt: co poprawia codzienność w centrum", excerpt: "Nie tylko wielkie projekty kształtują miasto. Przyglądamy się mniejszym zmianom, które od razu widać w codziennym użytkowaniu przestrzeni.", imageUrl: "https://images.unsplash.com/photo-1494526585095-c41746248156?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Bydgoszcz coraz bardziej rowerowa: trasy, które naprawdę łączą dzielnice", excerpt: "Spójność sieci rowerowej ma dziś większe znaczenie niż liczba kilometrów. Sprawdzamy, które odcinki są najbardziej praktyczne dla mieszkańców.", imageUrl: "https://images.unsplash.com/photo-1507035895480-2b3156c31fc8?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Miasto dla pieszych: gdzie spacer staje się przyjemnością, a nie kompromisem", excerpt: "Szersze chodniki, zieleń i mniej chaosu wizualnego potrafią odmienić całe ulice. Oto miejsca, które pokazują nowy kierunek dla centrum.", imageUrl: "https://images.unsplash.com/photo-1480714378408-67cf0d13bc1f?q=80&w=1200&auto=format&fit=crop" },
+      { title: "W stronę wody: jak Brda wraca do codziennego życia mieszkańców", excerpt: "Rzeka przestaje być tylko tłem. Bydgoszcz coraz lepiej wykorzystuje swój wodny charakter w rekreacji, gastronomii i miejskim stylu życia.", imageUrl: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Nowa estetyka ulic: detale, które zmieniają odbiór miasta", excerpt: "Ławki, nawierzchnie, szyldy i zieleń zaczynają budować bardziej spójny obraz Bydgoszczy. Zbieramy przykłady zmian, które naprawdę działają.", imageUrl: "https://images.unsplash.com/photo-1467269204594-9661b134dd2b?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Osiedla bliżej centrum: co zmienia się poza głównymi deptakami", excerpt: "Ciekawsze projekty coraz częściej dzieją się poza najbardziej oczywistymi punktami miasta. Sprawdzamy, co przyciąga uwagę na osiedlach.", imageUrl: "https://images.unsplash.com/photo-1460317442991-0ec209397118?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Miejskie tempo: dlaczego komfort życia staje się ważniejszy od rozmachu", excerpt: "Bydgoszcz coraz częściej stawia na jakość codzienności. Rozmawiamy o tym, jak mieszkańcy oceniają funkcjonalność i estetykę zmian w mieście.", imageUrl: "https://images.unsplash.com/photo-1501854140801-50d01698950b?q=80&w=1200&auto=format&fit=crop" },
+    ],
+  },
+  rozrywka: {
+    label: "Rozrywka",
+    author: "Marta Kowalczyk",
+    items: [
+      { title: "Wieczór w mieście: gdzie bydgoszczanie szukają dziś lekkiego klimatu", excerpt: "Zmienia się mapa miejsc na spontaniczne wyjście po pracy. Zbieramy adresy i trendy, które budują nową rozrywkę w centrum.", imageUrl: "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Nowa fala wydarzeń nocnych: mniej chaosu, więcej klimatu", excerpt: "Rozrywka po zmroku dojrzewa. Coraz ważniejsze są koncept, selekcja muzyczna i jakość przestrzeni, a nie tylko głośna energia.", imageUrl: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Bydgoszcz lubi mikrowydarzenia: kameralne formaty wracają do łask", excerpt: "Sety DJ-skie, małe koncerty i wieczory tematyczne przyciągają publiczność szukającą bardziej osobistego doświadczenia.", imageUrl: "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Jak zmienia się miejski weekend: nowe nawyki rozrywki w centrum", excerpt: "Od śniadań po wieczorne wyjścia. Sprawdzamy, jak wygląda dziś dzień wolny w Bydgoszczy i które miejsca grają w nim główną rolę.", imageUrl: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Kultura klubowa po nowemu: mniej przypadkowych imprez, więcej konceptu", excerpt: "Publiczność oczekuje dziś bardziej dopracowanych doświadczeń. Analizujemy, jak lokale odpowiadają na ten miejski trend.", imageUrl: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Rozrywka z charakterem: miejsca, które budują własny styl", excerpt: "Nie chodzi już tylko o to, co dzieje się w środku. Wnętrza, światło i detale coraz częściej decydują o tym, gdzie chcemy wracać.", imageUrl: "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Miejskie wyjścia bez spiny: formaty, które naprawdę działają", excerpt: "Bydgoszczanie coraz chętniej wybierają lżejsze, bardziej swobodne wydarzenia. Sprawdzamy, które pomysły trafiają dziś najlepiej.", imageUrl: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Gdzie zaczyna się wieczór: top lokalizacje na spokojny start", excerpt: "Miasto coraz lepiej rozkłada energię wieczoru. Zobacz, które miejsca działają jako pierwszy przystanek przed dalszym wyjściem.", imageUrl: "https://images.unsplash.com/photo-1516997121675-4c2d1684aa3e?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Nowe pomysły na wyjście ze znajomymi w Bydgoszczy", excerpt: "Nie tylko klasyczne bary i kluby. Rośnie liczba formatów, które łączą muzykę, jedzenie i lifestylowy klimat w jednym miejscu.", imageUrl: "https://images.unsplash.com/photo-1517457373958-b7bdd4587205?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Bydgoszcz po godzinach: miejsca, które wyglądają lepiej niż kiedykolwiek", excerpt: "Nowa estetyka miejskiej rozrywki wchodzi na kolejny poziom. Patrzymy na lokale, które najlepiej wykorzystują światło, detal i atmosferę.", imageUrl: "https://images.unsplash.com/photo-1514539079130-25950c84af65?q=80&w=1200&auto=format&fit=crop" },
+    ],
+  },
+  kultura: {
+    label: "Kultura",
+    author: "Ewa Mazur",
+    items: [
+      { title: "Kulturalna mapa Bydgoszczy rośnie poza oczywistym centrum", excerpt: "Coraz więcej wydarzeń i inicjatyw dzieje się poza najbardziej znanymi adresami. Sprawdzamy, jak kultura rozlewa się po mieście.", imageUrl: "https://images.unsplash.com/photo-1503095396549-807759245b35?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Wieczór ze sztuką: które formaty przyciągają dziś publiczność", excerpt: "Wystawy, performanse i spotkania autorskie zmieniają język opowiadania o kulturze. Zobacz, co przyciąga uwagę odbiorców.", imageUrl: "https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Nowa publiczność kultury: czego szukają młodsi odbiorcy", excerpt: "Kultura w mieście nie musi być zamknięta ani formalna. Analizujemy, jak instytucje uczą się nowego kontaktu z widzem.", imageUrl: "https://images.unsplash.com/photo-1518998053901-5348d3961a04?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Teatralny sezon pod lupą: więcej emocji, mniej przewidywalności", excerpt: "Scena w Bydgoszczy odważniej testuje nowe formaty i tematy. Przyglądamy się temu, jak zmienia się odbiór lokalnych premier.", imageUrl: "https://images.unsplash.com/photo-1507924538820-ede94a04019d?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Galerie, które chcą rozmawiać z miastem, a nie tylko z widzem", excerpt: "Coraz więcej przestrzeni wystawienniczych wychodzi poza klasyczny model oglądania sztuki. Bydgoszcz szuka nowego języka ekspozycji.", imageUrl: "https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Czy kultura może być codzienna? Bydgoszcz coraz częściej mówi: tak", excerpt: "Spotkania, mikrowystawy i działania sąsiedzkie pokazują, że kultura przestaje być wydarzeniem od święta.", imageUrl: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Miasto dźwięku i obrazu: jak zmieniają się kulturalne formaty", excerpt: "Bydgoska scena łączy dziś muzykę, wideo, instalację i performance. Patrzymy na projekty, które mieszają dyscypliny.", imageUrl: "https://images.unsplash.com/photo-1516280440614-37939bbacd81?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Publiczność wraca po doświadczenie, nie tylko program", excerpt: "Program to już za mało. W kulturze coraz ważniejsze stają się atmosfera, opowieść i sposób wejścia widza w wydarzenie.", imageUrl: "https://images.unsplash.com/photo-1518998053901-5348d3961a04?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Jak Bydgoszcz opowiada o sztuce nowocześnie i bez nadęcia", excerpt: "Lżejszy język, lepsza komunikacja i odważniejsza identyfikacja wizualna pomagają kulturze wyjść bliżej mieszkańców.", imageUrl: "https://images.unsplash.com/photo-1455390582262-044cdead277a?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Miejskie instytucje szukają nowej energii i lepiej to widać", excerpt: "Bydgoszcz wyraźnie inwestuje w jakość kontaktu z odbiorcą. Przyglądamy się, które przestrzenie robią to najlepiej.", imageUrl: "https://images.unsplash.com/photo-1500534623283-312aade485b7?q=80&w=1200&auto=format&fit=crop" },
+    ],
+  },
+  biznes: {
+    label: "Biznes",
+    author: "Anna Kowalska",
+    items: [
+      { title: "Lokalne marki rosną szybciej, gdy opowiadają własny styl", excerpt: "W biznesie coraz ważniejsze stają się nie tylko produkt i cena, ale też charakter marki. Sprawdzamy, jak wykorzystują to firmy z Bydgoszczy.", imageUrl: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Małe firmy, duża jakość: bydgoski biznes coraz bardziej świadomy", excerpt: "Przedsiębiorcy stawiają dziś na dopracowany produkt, obsługę i estetykę. To zmienia lokalny rynek szybciej, niż się wydaje.", imageUrl: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Praca w mieście po nowemu: co przyciąga specjalistów do Bydgoszczy", excerpt: "Nie tylko pensja ma znaczenie. Patrzymy na to, jak firmy budują środowisko pracy, które pomaga zatrzymać talenty na miejscu.", imageUrl: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Coworking, showroom, studio: biznes miesza dziś funkcje", excerpt: "Coraz więcej lokalnych marek działa hybrydowo. To trend, który dobrze pasuje do miejskiego stylu życia i elastycznej pracy.", imageUrl: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Nowa przedsiębiorczość w Bydgoszczy stawia na jakość doświadczenia", excerpt: "Klienci oczekują dziś spójnego kontaktu z marką. Lokalne biznesy odpowiadają na to wnętrzem, tonem komunikacji i detalem.", imageUrl: "https://images.unsplash.com/photo-1497215842964-222b430dc094?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Mikrobiznes z charakterem: dlaczego lokalność znowu działa", excerpt: "Coraz więcej klientów wybiera firmy, które są blisko, mają własny język i potrafią opowiedzieć, dlaczego istnieją.", imageUrl: "https://images.unsplash.com/photo-1520607162513-77705c0f0d4a?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Nowe usługi dla miasta: jak biznes odpowiada na zmianę stylu życia", excerpt: "Rosnące znaczenie wygody, szybkości i estetyki widać dziś w wielu nowych przedsięwzięciach w Bydgoszczy.", imageUrl: "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Lokalni twórcy marek coraz pewniej wychodzą poza region", excerpt: "Bydgoskie firmy uczą się skalować bez utraty tożsamości. To właśnie lokalny charakter staje się ich przewagą.", imageUrl: "https://images.unsplash.com/photo-1556740749-887f6717d7e4?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Biznes i estetyka: dlaczego wygląd marki coraz więcej znaczy", excerpt: "Projekt, komunikacja i doświadczenie klienta stały się pełnoprawnym elementem strategii lokalnych firm.", imageUrl: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Bydgoszcz jako miejsce do rozwoju: co mówią nowi przedsiębiorcy", excerpt: "Miasto zyskuje reputację miejsca, w którym da się budować nowoczesny biznes bez presji największych metropolii.", imageUrl: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=80&w=1200&auto=format&fit=crop" },
+    ],
+  },
+  gastronomia: {
+    label: "Gastronomia",
+    author: "Piotr Kowalski",
+    items: [
+      { title: "Śniadania w mieście: bydgoskie adresy, które mają własny klimat", excerpt: "Poranne wyjścia stały się częścią miejskiego stylu życia. Zobacz, jak lokale budują ofertę wokół jakości i atmosfery.", imageUrl: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Gastronomia bliżej rzeki: dlaczego lokalizacja znowu ma znaczenie", excerpt: "Nadbrzeżne lokale zyskują nową energię. W Bydgoszczy jedzenie coraz częściej łączy się z widokiem i doświadczeniem miejsca.", imageUrl: "https://images.unsplash.com/photo-1552566626-52f8b828add9?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Karta sezonowa wraca do gry i dobrze to działa", excerpt: "Lokale stawiają na krótsze menu i bardziej świadome użycie składników. To trend, który widać już w wielu bydgoskich adresach.", imageUrl: "https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Nowa generacja kawiarni: nie tylko kawa, ale cały nastrój miejsca", excerpt: "Dziś liczy się nie tylko napój, ale też światło, muzyka, estetyka i to, jak chcesz zostać w takim miejscu dłużej.", imageUrl: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Kolacja bez pośpiechu: lokale, które stawiają na rytm wieczoru", excerpt: "Bydgoska gastronomia coraz chętniej proponuje doświadczenie, a nie tylko szybką obsługę. To dobrze widać po nowych konceptach.", imageUrl: "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Smaki miasta: jak lokalne produkty wracają do nowoczesnej kuchni", excerpt: "Regionalność nie musi być ciężka ani nostalgiczna. Szefowie kuchni coraz częściej przekładają ją na współczesny język talerza.", imageUrl: "https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Gdzie zjeść i zostać na dłużej: miejsca, które dobrze wyglądają i smakują", excerpt: "Design wnętrza i jakość jedzenia zaczynają iść w parze. W Bydgoszczy rośnie liczba lokali, które rozumieją ten duet.", imageUrl: "https://images.unsplash.com/photo-1466978913421-dad2ebd01d17?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Miejska kuchnia bez zadęcia: prostota znów działa najlepiej", excerpt: "Goście coraz częściej szukają szczerości smaku, a nie nadmiernego efektu. Lokalne menu stają się prostsze i bardziej świadome.", imageUrl: "https://images.unsplash.com/photo-1559339352-11d035aa65de?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Bydgoskie wieczory przy stole: co dziś buduje dobry lokal", excerpt: "Liczy się nie tylko menu, ale też akustyka, światło, tempo obsługi i poczucie, że miejsce ma własny charakter.", imageUrl: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Nowe otwarcia w gastronomii: których trendów jest dziś najwięcej", excerpt: "Od konceptów lunchowych po bardziej dopracowane wine bary. Patrzymy, co najmocniej rośnie w bydgoskiej gastronomii.", imageUrl: "https://images.unsplash.com/photo-1514933651103-005eec06c04b?q=80&w=1200&auto=format&fit=crop" },
+    ],
+  },
+  bydgoszczanie: {
+    label: "Bydgoszczanie",
+    author: "Magdalena Wróbel",
+    items: [
+      { title: "Ludzie miasta: twórcy, którzy nadają Bydgoszczy własny ton", excerpt: "Za marką miasta stoją konkretne osoby. Poznaj ludzi, którzy pracują na jego charakter w kulturze, biznesie i codziennym życiu.", imageUrl: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Miejscy bohaterowie codzienności: historie, które warto usłyszeć", excerpt: "Nie zawsze są na pierwszych stronach, ale to oni budują jakość życia w mieście. Zbieramy sylwetki osób z prawdziwą energią działania.", imageUrl: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Nowe pokolenie bydgoszczan wybiera własną drogę rozwoju", excerpt: "Coraz więcej młodych ludzi decyduje się budować życie i projekty właśnie tutaj. Rozmawiamy o ambicji bez kompleksów.", imageUrl: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Miasto od środka: jak mieszkańcy opowiadają dziś o Bydgoszczy", excerpt: "Zmienia się język miejskiej tożsamości. Bydgoszczanie coraz odważniej mówią o tym, co w ich mieście naprawdę działa.", imageUrl: "https://images.unsplash.com/photo-1504593811423-6dd665756598?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Portrety miejskie: osoby, które inspirują stylem działania", excerpt: "Nie chodzi tylko o sukces, ale o sposób bycia, komunikację i wpływ na lokalne środowisko. To właśnie te cechy łączą bohaterów tej sekcji.", imageUrl: "https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Bydgoszczanie, których warto znać zanim zrobi się o nich głośno", excerpt: "Ciche projekty często okazują się najciekawsze. Szukamy osób, które już dziś zmieniają lokalny krajobraz twórczości i pracy.", imageUrl: "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Rozmowy o mieście: mieszkańcy, którzy patrzą dalej niż własne podwórko", excerpt: "Bydgoszcz budują ludzie z inicjatywą. Zbieramy historie osób, które łączą lokalność z nowoczesnym spojrzeniem na rozwój.", imageUrl: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Styl życia po bydgosku: kim są ludzie, którzy nadają trend", excerpt: "Miasto ma własny rytm i własnych liderów. Przyglądamy się tym, którzy tworzą jego współczesny klimat nie przez deklaracje, ale przez działanie.", imageUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Twórcy, organizatorzy, przedsiębiorcy: nowa twarz lokalnej energii", excerpt: "Bydgoszczanie coraz częściej łączą kilka ról naraz. To właśnie na styku branż rodzi się dziś najciekawsza miejska dynamika.", imageUrl: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Historie ludzi, którzy nie potrzebują wielkiego miasta, by robić wielkie rzeczy", excerpt: "Lokalna skala staje się atutem, nie ograniczeniem. Pokazujemy osoby, które w Bydgoszczy budują projekty z dużą jakością i ambicją.", imageUrl: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=1200&auto=format&fit=crop" },
+    ],
+  },
+  medyczna: {
+    label: "Medyczna Bydgoszcz",
+    author: "dr Joanna Malinowska",
+    items: [
+      { title: "Zdrowie w mieście: jak zmienia się dostęp do codziennej opieki", excerpt: "Medycyna lokalna to nie tylko szpitale. Sprawdzamy, jak rozwijają się usługi, profilaktyka i komfort pacjenta w Bydgoszczy.", imageUrl: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Profilaktyka bliżej mieszkańców: co działa najlepiej w praktyce", excerpt: "Badania przesiewowe i edukacja zdrowotna są coraz lepiej komunikowane. Analizujemy, które działania naprawdę przyciągają mieszkańców.", imageUrl: "https://images.unsplash.com/photo-1584515933487-779824d29309?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Medyczna Bydgoszcz coraz bardziej stawia na doświadczenie pacjenta", excerpt: "Nowoczesna opieka to dziś nie tylko sprzęt, ale też komunikacja, dostępność i poczucie bezpieczeństwa w kontakcie z placówką.", imageUrl: "https://images.unsplash.com/photo-1532938911079-1b06ac7ceec7?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Zdrowe tempo życia: jak miasto uczy codziennej profilaktyki", excerpt: "Ruch, sen, dieta i regularne kontrole to proste filary zdrowia. Patrzymy, jak lokalne inicjatywy przekładają teorię na codzienność.", imageUrl: "https://images.unsplash.com/photo-1511174511562-5f7f18b874f8?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Nowe standardy opieki: czego oczekują dziś pacjenci", excerpt: "Rosną oczekiwania wobec jakości kontaktu i organizacji leczenia. Bydgoskie placówki coraz częściej odpowiadają na te potrzeby.", imageUrl: "https://images.unsplash.com/photo-1579684385127-1ef15d508118?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Medycyna bardziej zrozumiała: prosty język i lepsza komunikacja", excerpt: "Pacjent chce wiedzieć, co go czeka. Przyglądamy się, jak placówki upraszczają informację i budują zaufanie.", imageUrl: "https://images.unsplash.com/photo-1580281657527-47f249e8f4df?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Lokalna opieka zdrowotna a styl życia mieszkańców", excerpt: "Bydgoszcz coraz wyraźniej łączy zdrowie z codziennymi nawykami i profilaktyką, nie tylko z interwencją w kryzysie.", imageUrl: "https://images.unsplash.com/photo-1516549655169-df83a0774514?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Kiedy zdrowie staje się częścią miejskiego planu na tydzień", excerpt: "Coraz więcej mieszkańców włącza badania, konsultacje i aktywność do zwykłego rytmu życia. To zmienia sposób myślenia o profilaktyce.", imageUrl: "https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Nowe podejście do zdrowia psychicznego w lokalnej rozmowie", excerpt: "Medyczna Bydgoszcz coraz częściej uwzględnia temat dobrostanu psychicznego, wsparcia i codziennej higieny emocji.", imageUrl: "https://images.unsplash.com/photo-1579154204601-01588f351e67?q=80&w=1200&auto=format&fit=crop" },
+      { title: "Zdrowie bliżej domu: rola małych placówek i szybkiego dostępu", excerpt: "Nie każda dobra medycyna musi być wielkim systemem. Czasem o jakości opieki decyduje bliskość, prostota i sprawna organizacja.", imageUrl: "https://images.unsplash.com/photo-1582750433449-648ed127bb54?q=80&w=1200&auto=format&fit=crop" },
+    ],
+  },
+};
+
+export const seedCategoryLibraryArticles = mutation({
+  args: {},
+  handler: async (ctx) => {
+    let inserted = 0;
+    let skipped = 0;
+    const now = Date.now();
+    const categoryEntries = Object.entries(categorySeedLibrary);
+
+    for (const [category, config] of categoryEntries) {
+      for (const [index, item] of config.items.entries()) {
+        const slug = normalizeSeedSlug(`${category}-${item.title}`);
+        const existing = await ctx.db
+          .query("articles")
+          .withIndex("by_slug", (q) => q.eq("slug", slug))
+          .unique();
+
+        if (existing) {
+          skipped += 1;
+          continue;
+        }
+
+        const publishedAt = now - ((index + 1) * 3_600_000) - (inserted * 60_000);
+
+        await ctx.db.insert("articles", {
+          title: item.title,
+          excerpt: item.excerpt,
+          content: buildSeedContent(config.label, item.title, item.excerpt),
+          category: category as "miasto" | "rozrywka" | "kultura" | "biznes" | "gastronomia" | "bydgoszczanie" | "medyczna",
+          imageUrl: item.imageUrl,
+          author: config.author,
+          publishedAt,
+          featured: index < 2,
+          tags: [config.label, "Bydgoszcz", "Przykladowy"],
+          slug,
+          status: "published",
+          seoTitle: `${item.title} | ${config.label} | Love Bydgoszcz`,
+          seoDescription: item.excerpt,
+          allowComments: true,
+          showUpdates: false,
+        });
+
+        inserted += 1;
+      }
+    }
+
+    return {
+      inserted,
+      skipped,
+      total: inserted + skipped,
+      categoriesSeeded: categoryEntries.length,
+    };
+  },
+});
+
 export const seedArticles = mutation({
   args: {},
   handler: async (ctx) => {
