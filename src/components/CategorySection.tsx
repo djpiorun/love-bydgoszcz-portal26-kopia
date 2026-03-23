@@ -80,35 +80,33 @@ export default function CategorySection({ id, title, category, description, icon
                   viewport={{ once: true }}
                   transition={{ duration: 0.4, delay: 0.05 }}
                 >
-                  <ArticleCard article={articles[1]} featured index={1} large />
+                  <ArticleCard article={articles[1]} featured index={1} wide />
                 </motion.div>
               )}
 
               {articles[2] && (
                 <motion.div
-                  key={`${articles[2]._id}-stacked`}
+                  key={articles[2]._id}
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.4, delay: 0.1 }}
-                  className="hidden 2xl:block"
                 >
-                  <ArticleCard article={articles[2]} featured index={2} large />
+                  <ArticleCard article={articles[2]} featured index={2} wide />
                 </motion.div>
               )}
             </div>
 
             <div className="grid content-start grid-cols-1 gap-5 sm:grid-cols-2">
-              {articles.slice(2).map((article, i) => (
+              {articles.slice(3).map((article, i) => (
                 <motion.div
                   key={article._id}
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.4, delay: i * 0.06 }}
-                  className={i === 0 ? "2xl:hidden" : undefined}
                 >
-                  <ArticleCard article={article} featured index={i + 2} />
+                  <ArticleCard article={article} featured index={i + 3} />
                 </motion.div>
               ))}
             </div>
