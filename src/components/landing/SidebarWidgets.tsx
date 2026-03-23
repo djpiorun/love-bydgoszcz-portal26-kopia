@@ -12,13 +12,11 @@ import { Link } from "react-router";
 
 function CandleIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
-      <path d="M12 2.8c1.8 1.3 2.7 2.8 2.7 4.3A2.9 2.9 0 0 1 12 10a2.9 2.9 0 0 1-2.7-2.9c0-1.5.9-3 2.7-4.3Z" />
-      <path d="M12 5.1c.8.6 1.2 1.3 1.2 2A1.3 1.3 0 0 1 12 8.4a1.3 1.3 0 0 1-1.2-1.3c0-.7.4-1.4 1.2-2Z" />
-      <path d="M9.4 10.2h5.2" />
-      <path d="M9.7 10.2h4.6v6.7a2.3 2.3 0 0 1-2.3 2.3h0a2.3 2.3 0 0 1-2.3-2.3v-6.7Z" />
-      <path d="M8.1 20.5h7.8" />
-      <path d="M16.9 7.4l.9-.7" />
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
+      <path d="M12 3.2c1.7 1.2 2.5 2.5 2.5 3.8A2.5 2.5 0 0 1 12 9.4 2.5 2.5 0 0 1 9.5 7c0-1.3.8-2.6 2.5-3.8Z" />
+      <path d="M10 10h4v6.2a2 2 0 0 1-2 2 2 2 0 0 1-2-2V10Z" />
+      <path d="M9 10h6" />
+      <path d="M8.6 20h6.8" />
     </svg>
   );
 }
