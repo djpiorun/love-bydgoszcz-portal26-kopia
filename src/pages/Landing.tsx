@@ -227,9 +227,10 @@ export default function Landing() {
         <div className="pointer-events-none absolute inset-0 opacity-[0.22]" style={{ backgroundImage: "linear-gradient(rgba(148,163,184,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,0.08) 1px, transparent 1px)", backgroundSize: "36px 36px" }} />
 
         <div className="relative z-10">
-          <section className="relative max-w-7xl mx-auto overflow-hidden rounded-[2.5rem] bg-[linear-gradient(135deg,rgba(255,255,255,0.34),rgba(255,248,240,0.54)_38%,rgba(240,249,255,0.42)_100%)] px-4 pt-3 pb-4 sm:px-6 lg:px-8">
-            <div className="pointer-events-none absolute left-10 top-2 h-24 w-24 rounded-full bg-sky-200/20 blur-3xl" />
-            <div className="pointer-events-none absolute right-12 top-3 h-28 w-28 rounded-full bg-amber-200/20 blur-3xl" />
+          <section className="relative max-w-7xl mx-auto overflow-hidden rounded-[2.5rem] border border-white/60 bg-[radial-gradient(circle_at_12%_18%,rgba(14,165,233,0.18),transparent_22%),radial-gradient(circle_at_88%_18%,rgba(251,191,36,0.18),transparent_20%),linear-gradient(135deg,rgba(248,250,252,0.96),rgba(255,247,237,0.98)_40%,rgba(240,249,255,0.96))] px-4 pt-3 pb-4 shadow-[0_20px_60px_rgba(15,23,42,0.06)] sm:px-6 lg:px-8">
+            <div className="pointer-events-none absolute left-10 top-2 h-24 w-24 rounded-full bg-sky-200/30 blur-3xl" />
+            <div className="pointer-events-none absolute right-12 top-3 h-28 w-28 rounded-full bg-amber-200/30 blur-3xl" />
+            <div className="pointer-events-none absolute inset-0 opacity-[0.14]" style={{ backgroundImage: "linear-gradient(rgba(148,163,184,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,0.08) 1px, transparent 1px)", backgroundSize: "26px 26px" }} />
             <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-slate-200/80 to-transparent" />
             <PartnerLogosStrip title="Partnerzy Love Bydgoszcz" className="pt-4" />
           </section>
