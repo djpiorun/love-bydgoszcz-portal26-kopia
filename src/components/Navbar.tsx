@@ -112,9 +112,9 @@ export default function Navbar() {
               className="flex items-center group"
             >
               <img
-                src={isDarkMode ? "/logo_white.png" : "/logo.png"}
+                src="/assets/logo-lovebydgoszcz.png"
                 alt="Love Bydgoszcz"
-                className="h-12 w-auto object-contain group-hover:scale-105 transition-transform duration-300"
+                className="h-12 w-auto object-contain group-hover:scale-105 transition-transform duration-300 dark:brightness-0 dark:invert"
               />
             </button>
 
@@ -126,9 +126,9 @@ export default function Navbar() {
                 className="mr-2 flex items-center transition-transform duration-300 hover:scale-110 hover:-translate-y-0.5"
               >
                 <img
-                  src={isDarkMode ? "/logo_white.png" : "/logo.png"}
+                  src="/assets/logo-lovebydgoszcz.png"
                   alt="Love Bydgoszcz"
-                  className="h-6 w-auto object-contain drop-shadow-[0_4px_10px_rgba(15,23,42,0.12)] transition-transform duration-300"
+                  className="h-6 w-auto object-contain drop-shadow-[0_4px_10px_rgba(15,23,42,0.12)] transition-transform duration-300 dark:brightness-0 dark:invert"
                 />
               </button>
               {navLinks.map((link) => {
