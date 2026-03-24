@@ -8,34 +8,50 @@ export default function SocialWidget() {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.4 }}
-      className="flex w-full flex-col gap-2"
+      className="flex w-full flex-col gap-4"
     >
-      <a href="#" className="group flex w-full items-center justify-between rounded-2xl border border-slate-200 bg-white p-2.5 px-3 shadow-[0_16px_34px_-28px_rgba(15,23,42,0.24)] transition-all hover:-translate-y-0.5 dark:border-white/8 dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.82),rgba(2,6,23,0.72))]">
-        <div className="flex items-center gap-2">
-          <div className="rounded-xl bg-[#1877F2] p-1.5 text-white group-hover:scale-105 transition-transform">
-            <Facebook className="w-3.5 h-3.5" />
+      <a
+        href="#"
+        className="group flex w-full items-center justify-between rounded-full bg-[linear-gradient(90deg,#2f80ed_0%,#2d74e8_100%)] px-5 py-4 text-white shadow-[0_16px_36px_-24px_rgba(47,128,237,0.5)] transition-all hover:-translate-y-0.5 hover:shadow-[0_22px_42px_-26px_rgba(47,128,237,0.58)] dark:bg-[linear-gradient(90deg,#215fbb_0%,#174ea6_100%)]"
+      >
+        <div className="flex items-center gap-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/18 text-white transition-transform group-hover:scale-105">
+            <Facebook className="h-6 w-6" />
           </div>
-          <span className="text-xs font-bold text-slate-800 dark:text-white">Facebook</span>
+          <span className="text-[1.05rem] font-black tracking-[-0.02em]">Facebook</span>
         </div>
-        <span className="rounded-md bg-slate-50 px-2 py-0.5 text-[10px] font-bold text-slate-500 dark:bg-white/8 dark:text-slate-300">45.5k polubień</span>
+        <span className="rounded-full bg-white/16 px-4 py-2 text-sm font-black shadow-inner shadow-white/10 backdrop-blur-sm">
+          45.5k polubień
+        </span>
       </a>
-      
-      <a href="#" className="group flex w-full items-center justify-between rounded-2xl border border-slate-200 bg-white p-2.5 px-3 shadow-[0_16px_34px_-28px_rgba(15,23,42,0.24)] transition-all hover:-translate-y-0.5 dark:border-white/8 dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.82),rgba(2,6,23,0.72))]">
-        <div className="flex items-center gap-2">
-          <div className="rounded-xl bg-[linear-gradient(135deg,#833AB4,#FD1D1D,#F56040)] p-1.5 text-white group-hover:scale-105 transition-transform">
-            <Instagram className="w-3.5 h-3.5" />
+
+      <a
+        href="#"
+        className="group flex w-full items-center justify-between rounded-full bg-[linear-gradient(90deg,#8d44c9_0%,#ff2641_52%,#ff6a45_100%)] px-5 py-4 text-white shadow-[0_16px_38px_-24px_rgba(255,75,82,0.42)] transition-all hover:-translate-y-0.5 hover:shadow-[0_22px_44px_-26px_rgba(255,75,82,0.5)] dark:bg-[linear-gradient(90deg,#7135a4_0%,#cb1f39_52%,#dd5636_100%)]"
+      >
+        <div className="flex items-center gap-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/18 text-white transition-transform group-hover:scale-105">
+            <Instagram className="h-6 w-6" />
           </div>
-          <span className="text-xs font-bold text-slate-800 dark:text-white">Instagram</span>
+          <span className="text-[1.05rem] font-black tracking-[-0.02em]">Instagram</span>
         </div>
-        <span className="rounded-md bg-slate-50 px-2 py-0.5 text-[10px] font-bold text-slate-500 dark:bg-white/8 dark:text-slate-300">7.5k obserwujących</span>
+        <span className="rounded-full bg-white/16 px-4 py-2 text-sm font-black shadow-inner shadow-white/10 backdrop-blur-sm">
+          7.5k obserwujących
+        </span>
       </a>
-      
-      <div className="flex items-center justify-center gap-2 mt-1">
-        <a href="#" className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-[#FF0000] shadow-sm transition-transform hover:-translate-y-1 dark:border-white/8 dark:bg-white/6">
-          <Youtube className="w-3.5 h-3.5" />
+
+      <div className="mt-1 flex items-center justify-center gap-4">
+        <a
+          href="#"
+          className="flex h-14 w-14 items-center justify-center rounded-full bg-[#ff170d] text-white shadow-[0_18px_30px_-18px_rgba(255,23,13,0.6)] transition-transform hover:-translate-y-1 dark:bg-[#c5110a]"
+        >
+          <Youtube className="h-6 w-6" />
         </a>
-        <a href="#" className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-black shadow-sm transition-transform hover:-translate-y-1 dark:border-white/8 dark:bg-white/6 dark:text-white">
-          <Twitter className="w-3.5 h-3.5" />
+        <a
+          href="#"
+          className="flex h-14 w-14 items-center justify-center rounded-full bg-black text-white shadow-[0_18px_30px_-18px_rgba(15,23,42,0.45)] transition-transform hover:-translate-y-1 dark:bg-slate-900"
+        >
+          <Twitter className="h-6 w-6" />
         </a>
       </div>
     </motion.div>

@@ -26,6 +26,12 @@ function CandleIcon() {
 export default function SidebarWidgets() {
   const featured = useQuery(api.articles.getFeatured);
   const navigate = useNavigate();
+  const sectionTitleClassName =
+    "inline-flex items-center gap-3 rounded-full border border-[#eff3f7] bg-[linear-gradient(90deg,rgba(255,245,194,0.88),rgba(239,248,243,0.94))] px-9 py-4 text-slate-900 shadow-[0_14px_34px_-26px_rgba(148,163,184,0.45)] dark:border-white/10 dark:bg-[linear-gradient(90deg,rgba(68,54,14,0.72),rgba(24,34,24,0.72))] dark:text-white";
+  const sidebarButtonClassName =
+    "group flex w-full items-center gap-5 rounded-[2rem] border border-[#dbe5f1] bg-white px-5 py-6 shadow-[0_14px_32px_-24px_rgba(148,163,184,0.5)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-24px_rgba(148,163,184,0.58)] dark:border-white/8 dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.82),rgba(2,6,23,0.72))]";
+  const sidebarArrowClassName =
+    "flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-slate-50 text-slate-400 transition-colors group-hover:bg-slate-100 dark:bg-white/8 dark:text-slate-300 dark:hover:bg-white/12";
 
   return (
     <aside className="flex flex-col space-y-6">
@@ -38,49 +44,49 @@ export default function SidebarWidgets() {
       {/* Polecane działy */}
       <div className="p-0">
         <div className="relative mb-5">
-          <div className="inline-flex items-center gap-3 rounded-full border border-yellow-100 bg-[linear-gradient(90deg,rgba(255,244,185,0.95),rgba(235,248,223,0.9))] px-5 py-2.5 text-slate-900 shadow-[0_18px_36px_-24px_rgba(245,158,11,0.45)] dark:border-white/10 dark:bg-[linear-gradient(90deg,rgba(68,54,14,0.72),rgba(24,34,24,0.72))] dark:text-white">
-            <Sparkles className="h-4 w-4 animate-pulse text-amber-500" />
-            <h3 className="text-sm font-black uppercase tracking-[0.2em]">Polecane działy</h3>
+          <div className={sectionTitleClassName}>
+            <Sparkles className="h-5 w-5 text-[#ffb84d]" />
+            <h3 className="text-[1.05rem] font-black uppercase tracking-[0.18em]">Polecane działy</h3>
           </div>
         </div>
         
         <div className="flex flex-col gap-3">
-          <button onClick={() => navigate('/miasto')} className="group flex w-full items-center gap-4 rounded-[2rem] border border-slate-200 bg-white px-4 py-4 shadow-[0_20px_40px_-30px_rgba(15,23,42,0.35)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_24px_44px_-28px_rgba(15,23,42,0.4)] dark:border-white/8 dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.82),rgba(2,6,23,0.72))]">
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-blue-50 text-blue-500 transition-all duration-300 group-hover:scale-105 dark:bg-blue-400/12 dark:text-blue-300">
-              <Activity className="w-5 h-5" />
+          <button onClick={() => navigate('/miasto')} className={sidebarButtonClassName}>
+            <div className="flex h-[4.25rem] w-[4.25rem] items-center justify-center rounded-full bg-[#eaf2ff] text-[#3478f6] transition-all duration-300 group-hover:scale-105 dark:bg-blue-400/12 dark:text-blue-300">
+              <Activity className="h-7 w-7" />
             </div>
-            <div className="text-left flex-1">
-              <h4 className="inline-block origin-left text-[1.05rem] font-black text-slate-900 transition-transform duration-300 group-hover:scale-[1.01] dark:text-white">Medyczna Bydgoszcz</h4>
-              <p className="mt-0.5 text-sm font-semibold text-slate-500 dark:text-slate-300">Zdrowie i medycyna</p>
+            <div className="flex-1 text-left">
+              <h4 className="text-[1.15rem] font-black tracking-[-0.03em] text-slate-900 dark:text-white">Medyczna Bydgoszcz</h4>
+              <p className="mt-1 text-[0.95rem] font-semibold text-[#64748b] dark:text-slate-300">Zdrowie i medycyna</p>
             </div>
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-50 transition-colors group-hover:bg-slate-100 dark:bg-white/8 dark:hover:bg-white/12">
-              <ChevronRight className="h-4 w-4 text-slate-400 transition-all group-hover:translate-x-0.5 dark:text-slate-300" />
-            </div>
-          </button>
-
-          <button onClick={() => navigate('/rozrywka')} className="group flex w-full items-center gap-4 rounded-[2rem] border border-slate-200 bg-white px-4 py-4 shadow-[0_20px_40px_-30px_rgba(15,23,42,0.35)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_24px_44px_-28px_rgba(15,23,42,0.4)] dark:border-white/8 dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.82),rgba(2,6,23,0.72))]">
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-fuchsia-50 text-fuchsia-500 transition-all duration-300 group-hover:scale-105 dark:bg-fuchsia-400/12 dark:text-fuchsia-300">
-              <Music className="w-5 h-5" />
-            </div>
-            <div className="text-left flex-1">
-              <h4 className="inline-block origin-left text-[1.05rem] font-black text-slate-900 transition-transform duration-300 group-hover:scale-[1.01] dark:text-white">Klubowa Bydgoszcz</h4>
-              <p className="mt-0.5 text-sm font-semibold text-slate-500 dark:text-slate-300">Życie nocne i imprezy</p>
-            </div>
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-50 transition-colors group-hover:bg-slate-100 dark:bg-white/8 dark:hover:bg-white/12">
-              <ChevronRight className="h-4 w-4 text-slate-400 transition-all group-hover:translate-x-0.5 dark:text-slate-300" />
+            <div className={sidebarArrowClassName}>
+              <ChevronRight className="h-5 w-5 transition-all group-hover:translate-x-0.5" />
             </div>
           </button>
 
-          <button onClick={() => navigate('/gastronomia')} className="group flex w-full items-center gap-4 rounded-[2rem] border-2 border-orange-500 bg-white px-4 py-4 shadow-[0_22px_42px_-30px_rgba(249,115,22,0.36)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_28px_48px_-30px_rgba(249,115,22,0.46)] dark:border-orange-400/50 dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.82),rgba(2,6,23,0.72))]">
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-orange-500 text-white transition-all duration-300 group-hover:scale-105 dark:bg-orange-500 dark:text-white">
-              <UtensilsCrossed className="w-5 h-5" />
+          <button onClick={() => navigate('/rozrywka')} className={sidebarButtonClassName}>
+            <div className="flex h-[4.25rem] w-[4.25rem] items-center justify-center rounded-full bg-[#f4ebff] text-[#a447ff] transition-all duration-300 group-hover:scale-105 dark:bg-fuchsia-400/12 dark:text-fuchsia-300">
+              <Music className="h-7 w-7" />
             </div>
-            <div className="text-left flex-1">
-              <h4 className="inline-block origin-left text-[1.05rem] font-black text-orange-600 transition-transform duration-300 group-hover:scale-[1.01] dark:text-orange-300">Kuchnia Bydgoska</h4>
-              <p className="mt-0.5 text-sm font-semibold text-slate-500 dark:text-slate-300">Lokalne smaki</p>
+            <div className="flex-1 text-left">
+              <h4 className="text-[1.15rem] font-black tracking-[-0.03em] text-slate-900 dark:text-white">Klubowa Bydgoszcz</h4>
+              <p className="mt-1 text-[0.95rem] font-semibold text-[#64748b] dark:text-slate-300">Życie nocne i imprezy</p>
             </div>
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-orange-50 transition-colors group-hover:bg-orange-100 dark:bg-orange-400/12 dark:hover:bg-orange-400/18">
-              <ChevronRight className="h-4 w-4 text-orange-500 transition-all group-hover:translate-x-0.5 dark:text-orange-300" />
+            <div className={sidebarArrowClassName}>
+              <ChevronRight className="h-5 w-5 transition-all group-hover:translate-x-0.5" />
+            </div>
+          </button>
+
+          <button onClick={() => navigate('/gastronomia')} className={sidebarButtonClassName}>
+            <div className="flex h-[4.25rem] w-[4.25rem] items-center justify-center rounded-full bg-[#fff3e8] text-[#f97316] transition-all duration-300 group-hover:scale-105 dark:bg-orange-400/12 dark:text-orange-300">
+              <UtensilsCrossed className="h-7 w-7" />
+            </div>
+            <div className="flex-1 text-left">
+              <h4 className="text-[1.15rem] font-black tracking-[-0.03em] text-slate-900 dark:text-white">Kuchnia Bydgoska</h4>
+              <p className="mt-1 text-[0.95rem] font-semibold text-[#64748b] dark:text-slate-300">Lokalne smaki</p>
+            </div>
+            <div className={sidebarArrowClassName}>
+              <ChevronRight className="h-5 w-5 transition-all group-hover:translate-x-0.5" />
             </div>
           </button>
         </div>
@@ -91,29 +97,28 @@ export default function SidebarWidgets() {
       {/* Rozkład Jazdy MZK Button */}
       <button 
         onClick={() => navigate('/rozklad-jazdy')} 
-        className="group relative flex w-full items-center gap-4 overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_18px_38px_-30px_rgba(15,23,42,0.28)] transition-all duration-300 hover:-translate-y-0.5 hover:border-sky-200 hover:shadow-[0_24px_42px_-30px_rgba(15,23,42,0.34)] dark:border-white/8 dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.82),rgba(2,6,23,0.72))]"
+        className={sidebarButtonClassName}
       >
-        <div className="absolute right-0 top-0 -mr-10 -mt-10 h-32 w-32 rounded-full bg-sky-100/60 blur-3xl transition-all group-hover:bg-sky-100/80 dark:bg-sky-500/10" />
-        <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-sky-500 text-white shadow-sm transition-all duration-300 group-hover:scale-105">
-          <Bus className="h-6 w-6" />
+        <div className="flex h-[4.25rem] w-[4.25rem] shrink-0 items-center justify-center rounded-full bg-[#3478f6] text-white shadow-[0_16px_28px_-18px_rgba(52,120,246,0.55)] transition-all duration-300 group-hover:scale-105">
+          <Bus className="h-7 w-7" />
         </div>
-        <div className="relative flex-1 text-left">
-          <h3 className="text-base font-bold text-slate-900 dark:text-white">Rozkład Jazdy MZK</h3>
-          <p className="mt-0.5 text-xs font-medium text-slate-500 dark:text-slate-300">Sprawdź odjazdy na żywo</p>
+        <div className="flex-1 text-left">
+          <h3 className="text-[1.15rem] font-black tracking-[-0.03em] text-slate-900 dark:text-white">Rozkład Jazdy MZK</h3>
+          <p className="mt-1 text-[0.95rem] font-semibold text-[#64748b] dark:text-slate-300">Sprawdź odjazdy na żywo</p>
         </div>
-        <div className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sky-500/10 transition-colors group-hover:bg-sky-500/15 dark:bg-sky-400/10">
-          <ChevronRight className="h-4 w-4 text-sky-600 transition-all group-hover:translate-x-0.5 dark:text-sky-300" />
+        <div className={sidebarArrowClassName}>
+          <ChevronRight className="h-5 w-5 transition-all group-hover:translate-x-0.5" />
         </div>
       </button>
 
       <NewsletterSection />
 
       {/* Polecane publikacje */}
-      <div className="rounded-[1.75rem] border border-slate-200 bg-white p-4 shadow-[0_20px_40px_-30px_rgba(15,23,42,0.25)] sm:p-5 dark:border-white/8 dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.82),rgba(2,6,23,0.72))]">
+      <div className="p-0">
         <div className="relative mb-5">
-          <div className="inline-flex items-center gap-3 rounded-full border border-yellow-100 bg-[linear-gradient(90deg,rgba(255,244,185,0.95),rgba(235,248,223,0.9))] px-4 py-2 text-slate-900 shadow-sm dark:border-white/10 dark:bg-[linear-gradient(90deg,rgba(68,54,14,0.72),rgba(24,34,24,0.72))] dark:text-white">
-            <Star className="h-4 w-4 fill-current animate-pulse text-amber-500" />
-            <h3 className="text-sm font-black uppercase tracking-[0.2em]">Polecane publikacje</h3>
+          <div className={sectionTitleClassName}>
+            <Star className="h-5 w-5 fill-current text-[#ffb84d]" />
+            <h3 className="text-[1.05rem] font-black uppercase tracking-[0.18em]">Polecane publikacje</h3>
           </div>
         </div>
         <div className="flex flex-col gap-3">
