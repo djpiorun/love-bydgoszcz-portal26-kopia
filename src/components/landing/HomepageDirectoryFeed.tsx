@@ -784,7 +784,9 @@ export default function HomepageDirectoryFeed() {
               query={placeQuery}
               onQueryChange={setPlaceQuery}
             />
-            <PlacesGrid items={filteredPlaces} />
+            <div className="relative z-10 -mb-3 pb-4 sm:-mb-4 sm:pb-5">
+              <PlacesGrid items={filteredPlaces} />
+            </div>
           </>
         )}
       </SectionShell>
