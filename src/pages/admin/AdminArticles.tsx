@@ -4,7 +4,7 @@ import { api } from "@/convex/_generated/api";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Id } from "@/convex/_generated/dataModel";
-import { ArticleEditor } from "@/components/admin/ArticleEditor";
+import ArticleEditor from "@/components/admin/ArticleEditor";
 import ArticleList from "@/components/admin/ArticleList";
 
 export default function AdminArticles() {
