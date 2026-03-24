@@ -208,7 +208,11 @@ export default function Landing() {
         <div className="pointer-events-none absolute left-[12%] top-[72%] h-24 w-24 rounded-full bg-sky-200/15 blur-3xl" />
         <div className="pointer-events-none absolute right-[14%] top-[70%] h-20 w-20 rounded-full bg-amber-200/15 blur-3xl" />
         <div className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 dark:opacity-100 dark:bg-[radial-gradient(circle_at_20%_18%,rgba(255,255,255,0.12)_0_1px,transparent_1.5px),radial-gradient(circle_at_72%_28%,rgba(255,255,255,0.12)_0_1px,transparent_1.5px),radial-gradient(circle_at_58%_12%,rgba(255,255,255,0.09)_0_1px,transparent_1.5px),radial-gradient(circle_at_34%_30%,rgba(255,255,255,0.10)_0_1px,transparent_1.5px)] dark:bg-size-[240px_180px]" />
-        <div className="pointer-events-none absolute inset-x-0 top-14 z-10 mx-auto h-[30rem] max-w-7xl rounded-[3rem] border border-white/45 bg-white/28 shadow-[0_40px_120px_-70px_rgba(14,165,233,0.35)] backdrop-blur-2xl dark:border-white/6 dark:bg-white/[0.03] dark:shadow-[0_40px_140px_-70px_rgba(34,211,238,0.18)]" />
+        <div className="pointer-events-none absolute left-1/2 top-8 z-10 h-[26rem] w-[82rem] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.72),rgba(255,255,255,0.28)_34%,rgba(255,255,255,0)_68%)] blur-3xl dark:bg-[radial-gradient(ellipse_at_center,rgba(34,211,238,0.12),rgba(99,102,241,0.10)_30%,rgba(2,6,23,0)_72%)]" />
+        <div className="pointer-events-none absolute left-1/2 top-16 z-10 h-[18rem] w-[68rem] -translate-x-1/2 rounded-[50%] border border-white/45 bg-[linear-gradient(180deg,rgba(255,255,255,0.42),rgba(255,255,255,0.06))] opacity-85 blur-2xl dark:border-white/8 dark:bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0))] dark:opacity-100" />
+        <div className="pointer-events-none absolute left-[8%] top-28 z-10 h-48 w-48 rounded-full bg-rose-200/20 blur-3xl dark:bg-fuchsia-500/10" />
+        <div className="pointer-events-none absolute right-[9%] top-24 z-10 h-52 w-52 rounded-full bg-cyan-200/20 blur-3xl dark:bg-cyan-400/12" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-40 bg-[linear-gradient(180deg,rgba(255,255,255,0.66),rgba(255,255,255,0))] dark:bg-[linear-gradient(180deg,rgba(2,6,23,0.34),rgba(2,6,23,0))]" />
         <div className="relative z-10">
           <HomepageHeroAd />
           <HeroSection />
@@ -222,13 +226,14 @@ export default function Landing() {
         <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(248,250,252,0.94)_16%,rgba(255,255,255,0.92)_38%,rgba(248,250,252,0.96)_64%,rgba(255,255,255,0.98)_100%)]" />
         <div className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(circle_at_14%_18%,rgba(14,165,233,0.10),transparent_24%),radial-gradient(circle_at_84%_16%,rgba(251,191,36,0.08),transparent_20%),radial-gradient(circle_at_48%_44%,rgba(59,130,246,0.05),transparent_30%)]" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-96 bg-[radial-gradient(circle_at_18%_78%,rgba(14,165,233,0.08),transparent_22%),radial-gradient(circle_at_84%_72%,rgba(245,158,11,0.08),transparent_20%),linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,0.9))]" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_22%_20%,rgba(255,255,255,0.54),transparent_24%),radial-gradient(circle_at_84%_18%,rgba(255,247,237,0.42),transparent_20%)]" />
         <div className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 dark:opacity-100 dark:bg-[linear-gradient(180deg,rgba(6,10,24,0.95),rgba(10,15,34,0.92)_16%,rgba(10,18,40,0.88)_38%,rgba(7,11,24,0.94)_64%,rgba(4,7,17,0.98)_100%)]" />
         <div className="pointer-events-none absolute inset-x-0 top-0 h-72 opacity-0 transition-opacity duration-500 dark:opacity-100 dark:bg-[radial-gradient(circle_at_16%_18%,rgba(34,211,238,0.16),transparent_24%),radial-gradient(circle_at_82%_14%,rgba(244,114,182,0.12),transparent_18%),radial-gradient(circle_at_48%_44%,rgba(99,102,241,0.12),transparent_30%)]" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-96 opacity-0 transition-opacity duration-500 dark:opacity-100 dark:bg-[radial-gradient(circle_at_20%_78%,rgba(56,189,248,0.12),transparent_22%),radial-gradient(circle_at_84%_72%,rgba(251,191,36,0.08),transparent_20%),linear-gradient(180deg,rgba(15,23,42,0),rgba(2,6,23,0.78))]" />
 
         {/* Main content with sidebar */}
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-8">
-          <div className="rounded-[2rem] border border-white/55 bg-white/55 p-4 shadow-[0_35px_80px_-55px_rgba(15,23,42,0.35)] backdrop-blur-xl dark:border-white/8 dark:bg-slate-950/28 dark:shadow-[0_35px_90px_-55px_rgba(8,145,178,0.35)] sm:p-5 lg:p-6">
+          <div className="rounded-[2rem] border border-white/60 bg-[linear-gradient(180deg,rgba(255,255,255,0.74),rgba(255,255,255,0.54))] p-4 shadow-[0_35px_80px_-55px_rgba(15,23,42,0.35)] backdrop-blur-xl dark:border-white/8 dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.42),rgba(2,6,23,0.26))] dark:shadow-[0_35px_90px_-55px_rgba(8,145,178,0.35)] sm:p-5 lg:p-6">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <div className="lg:col-span-2">
                 <AktualnosciSection />
