@@ -275,7 +275,7 @@ export function HomepageEventCard({ event }: { event: HomepageFeedEvent }) {
             <div className="bg-[#0066B3] px-1.5 py-1 text-[11px] font-black uppercase leading-none tracking-[0.08em] text-white sm:px-2 sm:py-1.5 sm:text-[12px]">
               {formatMonthShort(event.startDate)}
             </div>
-            <div className="bg-white px-1 py-1.5 text-[1.7rem] font-black leading-none tracking-[-0.03em] text-slate-900 sm:px-1.5 sm:py-2 sm:text-[2rem]">
+            <div className="bg-white px-1 py-1.5 text-[1.45rem] font-black leading-none tracking-[-0.03em] text-slate-900 sm:px-1.5 sm:py-2 sm:text-[1.72rem]">
               {formatDay(event.startDate)}
             </div>
           </div>
