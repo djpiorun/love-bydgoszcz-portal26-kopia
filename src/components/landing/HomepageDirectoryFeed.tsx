@@ -390,14 +390,14 @@ export function HomepageBusinessCard({ business }: { business: HomepageFeedBusin
         </div>
         <div className="relative flex flex-1 flex-col p-3 sm:p-3.5">
           <div className="-mt-7 mb-2 flex items-end gap-2 sm:-mt-8 sm:mb-2.5 sm:gap-2.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border-4 border-white bg-slate-100 shadow-sm sm:h-11 sm:w-11">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border-[3px] border-white bg-slate-100 shadow-sm sm:h-[3.25rem] sm:w-[3.25rem]">
               {logoImage ? (
                 <img src={logoImage} alt="" className="h-full w-full object-cover" loading="lazy" decoding="async" />
               ) : (
                 <Store className="h-4 w-4 text-slate-400" />
               )}
             </div>
-            <h4 className="line-clamp-1 text-[14px] font-black leading-tight text-slate-900 transition-colors group-hover:text-[#0066B3] sm:text-[15px]">
+            <h4 className="line-clamp-1 text-[15px] font-black leading-tight text-slate-900 transition-colors group-hover:text-[#0066B3] sm:text-base">
               {business.brandName || business.name}
             </h4>
           </div>
@@ -573,7 +573,7 @@ function HorizontalCards<T extends { _id: string }>({
         type="button"
         onClick={() => scrollByCards("left")}
         aria-label={`Przewiń ${label} w lewo`}
-        className="absolute left-0 top-1/2 z-20 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-slate-600 shadow-sm transition-transform duration-300 hover:-translate-y-[52%] hover:text-[#0066B3] lg:flex"
+        className="absolute left-1 top-1/2 z-20 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/80 bg-white/90 text-slate-600 shadow-[0_12px_30px_rgba(15,23,42,0.10)] backdrop-blur transition-all duration-300 hover:-translate-y-[52%] hover:scale-105 hover:border-[#0066B3]/20 hover:bg-[#0066B3] hover:text-white lg:flex"
       >
         <ChevronLeft className="h-4 w-4" />
       </button>
@@ -582,7 +582,7 @@ function HorizontalCards<T extends { _id: string }>({
         className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-4"
       >
         {items.map((item) => (
-          <div key={item._id} className="min-w-[270px] snap-start sm:min-w-[320px] lg:min-w-[340px] xl:min-w-[320px] 2xl:min-w-[340px]">
+          <div key={item._id} className="min-w-[260px] snap-start sm:min-w-[290px] lg:min-w-[250px] xl:min-w-[235px] 2xl:min-w-[235px]">
             {renderItem(item)}
           </div>
         ))}
@@ -591,7 +591,7 @@ function HorizontalCards<T extends { _id: string }>({
         type="button"
         onClick={() => scrollByCards("right")}
         aria-label={`Przewiń ${label} w prawo`}
-        className="absolute right-0 top-1/2 z-20 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-slate-600 shadow-sm transition-transform duration-300 hover:-translate-y-[52%] hover:text-[#0066B3] lg:flex"
+        className="absolute right-1 top-1/2 z-20 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/80 bg-white/90 text-slate-600 shadow-[0_12px_30px_rgba(15,23,42,0.10)] backdrop-blur transition-all duration-300 hover:-translate-y-[52%] hover:scale-105 hover:border-[#0066B3]/20 hover:bg-[#0066B3] hover:text-white lg:flex"
       >
         <ChevronRight className="h-4 w-4" />
       </button>
@@ -605,7 +605,7 @@ function SectionLinkButton({ href, label }: { href: string | null; label: string
   return (
     <a
       href={href}
-      className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-bold text-slate-700 transition-colors hover:border-[#0066B3] hover:text-[#0066B3] sm:text-xs"
+      className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-[linear-gradient(180deg,#ffffff,#f8fafc)] px-4 py-2 text-[11px] font-black text-slate-700 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-[#0066B3]/25 hover:bg-[#0066B3] hover:text-white sm:text-xs"
     >
       {label}
       <ArrowRight className="h-3.5 w-3.5" />
@@ -715,12 +715,12 @@ export default function HomepageDirectoryFeed() {
     feed?.featuredEvents
       .filter((event) => matchesCategory(event.category, eventCategory))
       .filter((event) => matchesQuery([event.title, event.location, event.description], eventQuery))
-      .slice(0, 4) ?? [];
+      .slice(0, 5) ?? [];
   const filteredPlaces =
     feed?.featuredPlaces
       .filter((place) => matchesCategory(place.category, placeCategory))
       .filter((place) => matchesQuery([place.name, place.brandName, place.address, place.description], placeQuery))
-      .slice(0, 4) ?? [];
+      .slice(0, 5) ?? [];
   const filteredBusinesses =
     feed?.newBusinesses
       .filter((business) => matchesCategory(business.category, businessCategory))
