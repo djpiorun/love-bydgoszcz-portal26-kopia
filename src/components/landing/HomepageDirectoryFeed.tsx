@@ -235,7 +235,7 @@ function SectionShell({
           <h3 className={`${eyebrow ? "mt-1" : ""} text-base font-black tracking-tight text-slate-950 sm:text-[17px] lg:text-lg`}>{title}</h3>
           {description ? <p className="mt-1 max-w-2xl text-[11px] leading-5 text-slate-500 sm:text-xs">{description}</p> : null}
         </div>
-        {action ? <div className="flex shrink-0">{action}</div> : null}
+        {action ? <div className="relative z-50 flex shrink-0">{action}</div> : null}
       </div>
       {children}
     </section>
@@ -507,13 +507,13 @@ function SectionFilters({
   const [searchOpen, setSearchOpen] = useState(false);
 
   return (
-    <div className="mb-1.5 flex flex-col gap-1.5 sm:mb-2">
-      <div className="flex max-w-full items-center gap-1 self-start overflow-x-auto pb-0.5 lg:self-auto [&::-webkit-scrollbar]:hidden sm:gap-1.5">
+    <div className="mb-1 flex flex-col gap-1 sm:mb-1.5">
+      <div className="flex max-w-full items-center gap-1 self-start overflow-x-auto pb-0.5 lg:self-auto [&::-webkit-scrollbar]:hidden sm:gap-1">
         {allCategories.map((category) => (
           <button
             key={category}
             onClick={() => onCategoryChange(category)}
-            className={`h-7 shrink-0 whitespace-nowrap rounded-full px-2.5 text-[10px] font-black tracking-[0.015em] transition-all sm:h-8 sm:px-3 sm:text-[11px] ${
+            className={`h-6 shrink-0 whitespace-nowrap rounded-full px-2 text-[9px] font-black tracking-[0.01em] transition-all sm:h-7 sm:px-2.5 sm:text-[10px] ${
               activeCategory === category
                 ? "bg-blue-600 text-white shadow-md shadow-blue-600/20 hover:bg-blue-700"
                 : "border border-slate-200 bg-white text-slate-600 hover:bg-blue-50 hover:text-blue-700"
@@ -525,14 +525,14 @@ function SectionFilters({
         <button
           type="button"
           onClick={() => setSearchOpen((current) => !current)}
-          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-all duration-300 sm:h-8 sm:w-8 ${
+          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-all duration-300 sm:h-7 sm:w-7 ${
             searchOpen
               ? "border-blue-200 bg-blue-50 text-[#0066B3]"
               : "border-slate-200 bg-white text-slate-500 hover:border-blue-200 hover:text-[#0066B3]"
           }`}
           aria-label={searchOpen ? "Zamknij wyszukiwanie" : "Otwórz wyszukiwanie"}
         >
-          <Search className={`h-3.5 w-3.5 transition-transform duration-300 ${searchOpen ? "scale-110 rotate-[-6deg]" : "hover:scale-110"}`} />
+          <Search className={`h-3 w-3 transition-transform duration-300 ${searchOpen ? "scale-110 rotate-[-6deg]" : "hover:scale-110"}`} />
         </button>
       </div>
       <div className={`overflow-hidden transition-all duration-300 ${searchOpen ? "max-h-10 opacity-100" : "max-h-0 opacity-0"}`}>
@@ -618,7 +618,7 @@ function SectionLinkButton({ href, label }: { href: string | null; label: string
   return (
     <a
       href={href}
-      className="group relative inline-flex items-center gap-1.5 overflow-hidden rounded-full border border-[#0066B3]/20 bg-white px-4 py-2 text-[11px] font-black text-[#0066B3] shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-[#0066B3] hover:text-white sm:text-xs"
+      className="group relative z-[60] isolate inline-flex items-center gap-1.5 overflow-hidden rounded-full border border-[#0066B3]/20 bg-white px-4 py-2 text-[11px] font-black text-[#0066B3] shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-[#0066B3] hover:text-white sm:text-xs"
     >
       <span className="absolute inset-0 -z-0 origin-left scale-x-0 bg-[#0066B3] transition-transform duration-300 group-hover:scale-x-100" aria-hidden="true" />
       <span className="relative z-10">{label}</span>
