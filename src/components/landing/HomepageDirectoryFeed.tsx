@@ -219,6 +219,7 @@ function SectionShell({
   action,
   className,
   icon,
+  iconClassName,
   children,
 }: {
   eyebrow?: string;
@@ -227,6 +228,7 @@ function SectionShell({
   action?: React.ReactNode;
   className?: string;
   icon?: React.ReactNode;
+  iconClassName?: string;
   children: React.ReactNode;
 }) {
   return (
@@ -236,7 +238,7 @@ function SectionShell({
           {eyebrow ? <p className="text-[9px] font-black uppercase tracking-[0.18em] text-slate-400">{eyebrow}</p> : null}
           <div className={`${eyebrow ? "mt-1" : ""} flex items-center gap-2`}>
             {icon ? (
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0066B3] text-white shadow-[0_10px_22px_-14px_rgba(0,102,179,0.65)]">
+              <div className={`flex h-8 w-8 items-center justify-center rounded-full text-white shadow-[0_10px_22px_-14px_rgba(15,23,42,0.28)] ${iconClassName ?? "bg-[#0066B3]"}`}>
                 {icon}
               </div>
             ) : null}
@@ -590,7 +592,7 @@ function HorizontalCards<T extends { _id: string }>({
         type="button"
         onClick={() => scrollByCards("left")}
         aria-label={`Przewiń ${label} w lewo`}
-        className="absolute left-1 top-1/2 z-20 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/80 bg-white/90 text-slate-600 shadow-[0_12px_30px_rgba(15,23,42,0.10)] backdrop-blur transition-all duration-300 hover:-translate-y-[52%] hover:scale-105 hover:border-[#0066B3]/20 hover:bg-[#0066B3] hover:text-white lg:flex"
+        className="absolute left-1 top-1/2 z-[90] hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/90 bg-white/95 text-slate-700 shadow-[0_18px_36px_rgba(15,23,42,0.16)] backdrop-blur-md transition-all duration-300 hover:-translate-y-[52%] hover:scale-105 hover:border-[#0066B3]/25 hover:bg-[#0066B3] hover:text-white lg:flex"
       >
         <ChevronLeft className="h-4 w-4" />
       </button>
@@ -613,7 +615,7 @@ function HorizontalCards<T extends { _id: string }>({
         type="button"
         onClick={() => scrollByCards("right")}
         aria-label={`Przewiń ${label} w prawo`}
-        className="absolute right-1 top-1/2 z-20 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/80 bg-white/90 text-slate-600 shadow-[0_12px_30px_rgba(15,23,42,0.10)] backdrop-blur transition-all duration-300 hover:-translate-y-[52%] hover:scale-105 hover:border-[#0066B3]/20 hover:bg-[#0066B3] hover:text-white lg:flex"
+        className="absolute right-1 top-1/2 z-[90] hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/90 bg-white/95 text-slate-700 shadow-[0_18px_36px_rgba(15,23,42,0.16)] backdrop-blur-md transition-all duration-300 hover:-translate-y-[52%] hover:scale-105 hover:border-[#0066B3]/25 hover:bg-[#0066B3] hover:text-white lg:flex"
       >
         <ChevronRight className="h-4 w-4" />
       </button>
@@ -777,6 +779,7 @@ export function HomepageDirectoryFeedSections({
           title="Najbliższe wydarzenia"
           action={<SectionLinkButton href={eventsListingHref} label="Zobacz Wydarzenia" />}
           icon={<CalendarDays className="h-4 w-4" />}
+          iconClassName="bg-[linear-gradient(135deg,#2563eb,#1d4ed8)] ring-4 ring-blue-100/70"
         >
           {state.status === "loading" ? (
             <SectionSkeleton cards={4} />
@@ -803,6 +806,7 @@ export function HomepageDirectoryFeedSections({
           action={<SectionLinkButton href={placesListingHref} label="Poznaj Miejsca" />}
           className="relative z-20 -mb-8 pb-10 sm:-mb-10 sm:pb-12"
           icon={<MapPin className="h-4 w-4" />}
+          iconClassName="bg-[linear-gradient(135deg,#0f766e,#0d9488)] ring-4 ring-teal-100/80"
         >
           {state.status === "loading" ? (
             <SectionSkeleton cards={4} />
@@ -829,6 +833,7 @@ export function HomepageDirectoryFeedSections({
           action={<SectionLinkButton href={businessesListingHref} label="Zobacz Katalog Firm" />}
           className="relative z-0"
           icon={<Store className="h-4 w-4" />}
+          iconClassName="bg-[linear-gradient(135deg,#db2777,#e11d48)] ring-4 ring-rose-100/80"
         >
           {state.status === "loading" ? (
             <SectionSkeleton cards={8} />
