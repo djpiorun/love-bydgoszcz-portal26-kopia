@@ -217,16 +217,18 @@ function SectionShell({
   title,
   description,
   action,
+  className,
   children,
 }: {
   eyebrow?: string;
   title: string;
   description?: string;
   action?: React.ReactNode;
+  className?: string;
   children: React.ReactNode;
 }) {
   return (
-    <section className="mx-auto max-w-7xl px-4 py-2 sm:px-6 sm:py-2.5 lg:px-8">
+    <section className={`mx-auto max-w-7xl px-4 py-2 sm:px-6 sm:py-2.5 lg:px-8 ${className ?? ""}`}>
       <div className="mb-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
           {eyebrow ? <p className="text-[9px] font-black uppercase tracking-[0.18em] text-slate-400">{eyebrow}</p> : null}
@@ -771,6 +773,7 @@ export default function HomepageDirectoryFeed() {
       <SectionShell
         title="Polecane miejsca"
         action={<SectionLinkButton href={placesListingHref} label="Poznaj Miejsca" />}
+        className="relative z-20 -mb-8 pb-10 sm:-mb-10 sm:pb-12"
       >
         {state.status === "loading" ? (
           <SectionSkeleton cards={4} />
@@ -785,9 +788,7 @@ export default function HomepageDirectoryFeed() {
               query={placeQuery}
               onQueryChange={setPlaceQuery}
             />
-            <div className="relative z-20 -mb-8 pb-10 sm:-mb-10 sm:pb-12">
-              <PlacesGrid items={filteredPlaces} />
-            </div>
+            <PlacesGrid items={filteredPlaces} />
           </>
         )}
       </SectionShell>
@@ -795,6 +796,7 @@ export default function HomepageDirectoryFeed() {
       <SectionShell
         title="Nowe firmy w bazie"
         action={<SectionLinkButton href={businessesListingHref} label="Zobacz Katalog Firm" />}
+        className="relative z-0"
       >
         {state.status === "loading" ? (
           <SectionSkeleton cards={6} />
