@@ -63,7 +63,7 @@ export default function BydgoszczanieSlider() {
               className="group flex cursor-pointer flex-col overflow-hidden rounded-[2rem] border border-white/90 bg-white/92 p-2.5 shadow-[0_18px_50px_rgba(15,23,42,0.07)] backdrop-blur md:flex-row sm:p-3"
               onClick={() => navigate(`/${articleSlug || currentArticle._id}`)}
             >
-                <div className={`relative shrink-0 overflow-hidden rounded-[1.6rem] ${isPortraitImage ? "h-36 sm:h-40 md:w-[30%]" : "h-44 sm:h-48 md:w-[38%]"} md:h-auto`}>
+                <div className={`relative shrink-0 overflow-hidden rounded-[1.6rem] ${isPortraitImage ? "h-32 sm:h-36 md:w-[28%]" : "h-44 sm:h-48 md:w-[38%]"} md:h-auto`}>
                   {currentArticle.imageUrl ? (
                     <img
                       src={currentArticle.imageUrl}
@@ -80,7 +80,7 @@ export default function BydgoszczanieSlider() {
                         });
                       }}
                       className={`h-full w-full transition-transform duration-700 group-hover:scale-105 ${
-                        isPortraitImage ? "object-contain bg-[linear-gradient(180deg,rgba(255,255,255,0.92),rgba(255,241,242,0.8))] p-2 sm:p-3" : "object-cover"
+                        isPortraitImage ? "rounded-[1.15rem] object-contain bg-[linear-gradient(180deg,rgba(255,255,255,0.94),rgba(255,241,242,0.82))] p-2 sm:p-2.5" : "object-cover"
                       }`}
                     />
                   ) : (
