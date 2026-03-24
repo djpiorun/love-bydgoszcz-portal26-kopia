@@ -97,7 +97,7 @@ export default function Navbar() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className={`flex items-center justify-between transition-all duration-500 ${
             scrolled 
-              ? "glass rounded-full px-6 py-3 shadow-xl shadow-black/5" 
+              ? "glass rounded-full px-5 py-2.5 shadow-[var(--portal-shadow-soft)]" 
               : "bg-transparent px-2 py-2"
           }`}>
             {/* Logo */}
@@ -112,7 +112,7 @@ export default function Navbar() {
               className="flex items-center group"
             >
               <img
-                src="/logo-love-bydgoszcz.png"
+                src={isDarkMode ? "/logo_white.png" : "/logo.png"}
                 alt="Love Bydgoszcz"
                 className="h-12 w-auto object-contain group-hover:scale-105 transition-transform duration-300"
               />
@@ -126,7 +126,7 @@ export default function Navbar() {
                 className="mr-2 flex items-center transition-transform duration-300 hover:scale-110 hover:-translate-y-0.5"
               >
                 <img
-                  src="/logo-love-bydgoszcz.png"
+                  src={isDarkMode ? "/logo_white.png" : "/logo.png"}
                   alt="Love Bydgoszcz"
                   className="h-6 w-auto object-contain drop-shadow-[0_4px_10px_rgba(15,23,42,0.12)] transition-transform duration-300"
                 />
@@ -137,7 +137,7 @@ export default function Navbar() {
                   <button
                     key={link.name}
                     onClick={() => scrollTo(link.path)}
-                    className="flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-muted-foreground transition-all hover:bg-muted/50 hover:text-foreground"
+                    className="flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-muted-foreground transition-all duration-300 hover:bg-accent hover:text-foreground dark:hover:bg-white/8"
                   >
                     <Icon className="h-4 w-4" />
                     {link.name}
@@ -151,7 +151,7 @@ export default function Navbar() {
               {/* Reels */}
               <button
                 onClick={() => navigate("/rolka")}
-                className="hidden sm:flex items-center gap-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white text-sm font-bold px-4 py-2 rounded-full hover:opacity-90 transition-transform hover:scale-105 active:scale-95 shadow-sm"
+                className="hidden sm:flex items-center gap-2 rounded-full border border-primary/20 bg-primary px-4 py-2 text-sm font-bold text-primary-foreground shadow-[var(--portal-shadow-soft)] transition-all duration-300 hover:-translate-y-0.5 hover:opacity-95 active:scale-95"
               >
                 <PlaySquare className="w-4 h-4" />
                 Rolki

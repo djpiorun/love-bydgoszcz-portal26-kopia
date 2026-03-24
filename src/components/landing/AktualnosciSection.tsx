@@ -59,7 +59,7 @@ export default function AktualnosciSection() {
   ];
 
   return (
-    <section id="aktualnosci" className="scroll-mt-20">
+    <section id="aktualnosci" className="scroll-mt-20 rounded-[2rem] portal-section portal-subtle-grid p-4 sm:p-6 lg:p-8">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -72,8 +72,8 @@ export default function AktualnosciSection() {
             <TrendingUp className="w-6 h-6 text-primary" />
           </div>
           <div>
-            <h2 className="text-3xl font-black tracking-tight text-slate-900">Aktualności</h2>
-            <p className="text-sm text-slate-500 mt-1 font-medium">Najnowsze artykuły, wywiady i relacje z życia miasta</p>
+            <h2 className="text-3xl font-black tracking-tight text-foreground">Aktualności</h2>
+            <p className="mt-1 text-sm font-medium text-muted-foreground">Najnowsze artykuły, wywiady i relacje z życia miasta</p>
           </div>
         </div>
         
@@ -84,8 +84,8 @@ export default function AktualnosciSection() {
               onClick={() => setActiveCategory(cat.id)}
               className={`px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-bold whitespace-nowrap transition-all ${
                 activeCategory === cat.id
-                  ? "bg-primary text-primary-foreground shadow-sm scale-105"
-                  : "bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 hover:text-primary"
+                  ? "scale-105 bg-primary text-primary-foreground shadow-sm"
+                  : "border border-border bg-background/80 text-muted-foreground hover:bg-accent hover:text-foreground dark:bg-card/70"
               }`}
             >
               {cat.label}
@@ -97,12 +97,12 @@ export default function AktualnosciSection() {
       {status === "LoadingFirstPage" ? (
         <div className="flex flex-col gap-6">
           {[...Array(ITEMS_PER_PAGE)].map((_, i) => (
-            <div key={i} className="h-64 rounded-[2rem] bg-slate-100 animate-pulse" />
+            <div key={i} className="h-64 rounded-[2rem] bg-muted animate-pulse" />
           ))}
         </div>
       ) : results.length === 0 ? (
-        <div className="text-center py-16 bg-slate-50 rounded-[2rem] border border-slate-100">
-          <p className="text-lg text-slate-500 font-medium">Brak artykułów w tej kategorii.</p>
+        <div className="rounded-[2rem] border border-border bg-card/70 py-16 text-center">
+          <p className="text-lg font-medium text-muted-foreground">Brak artykułów w tej kategorii.</p>
         </div>
       ) : (
         <div className="flex flex-col gap-6">
@@ -117,18 +117,18 @@ export default function AktualnosciSection() {
           )}
           
           {/* Pagination Controls */}
-          <div className="flex items-center justify-between mt-3 bg-white border border-slate-200 rounded-2xl p-2 shadow-sm">
+          <div className="mt-3 flex items-center justify-between rounded-2xl border border-border bg-card/80 p-2 shadow-[var(--portal-shadow-soft)]">
             <button
               onClick={handlePrevPage}
               disabled={currentPage === 1}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed hover:bg-slate-50 text-slate-700"
+              className="flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-foreground transition-all hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
             >
               <ChevronLeft className="w-4 h-4" />
               <span className="hidden sm:inline">Poprzednia</span>
             </button>
             
             <div className="flex items-center gap-2 px-4">
-              <span className="text-sm font-bold text-slate-700">
+              <span className="text-sm font-bold text-foreground">
                 Strona {currentPage} z {totalPages}
               </span>
             </div>
