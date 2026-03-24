@@ -389,15 +389,15 @@ export function HomepageBusinessCard({ business }: { business: HomepageFeedBusin
           </div>
         </div>
         <div className="relative flex flex-1 flex-col p-3 sm:px-3.5 sm:pb-3 sm:pt-3.5">
-          <div className="-mt-7 mb-2 flex items-end gap-2 sm:-mt-8 sm:mb-2 sm:gap-2.5">
-            <div className="flex h-[3.1rem] w-[3.1rem] shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-white bg-slate-100 shadow-sm sm:h-[3.6rem] sm:w-[3.6rem]">
+          <div className="-mt-9 mb-2 flex items-end gap-2 sm:-mt-10 sm:mb-2 sm:gap-2.5">
+            <div className="flex h-[3.7rem] w-[3.7rem] shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-white bg-slate-100 shadow-md sm:h-[4.3rem] sm:w-[4.3rem]">
               {logoImage ? (
                 <img src={logoImage} alt="" className="h-full w-full object-cover" loading="lazy" decoding="async" />
               ) : (
                 <Store className="h-4 w-4 text-slate-400" />
               )}
             </div>
-            <h4 className="line-clamp-1 text-base font-black leading-tight text-slate-900 transition-colors group-hover:text-[#0066B3] sm:text-[17px]">
+            <h4 className="line-clamp-1 text-[17px] font-black leading-tight text-slate-900 transition-colors group-hover:text-[#0066B3] sm:text-[19px]">
               {business.brandName || business.name}
             </h4>
           </div>
@@ -408,7 +408,7 @@ export function HomepageBusinessCard({ business }: { business: HomepageFeedBusin
             </div>
             <p className="line-clamp-2 text-[10px] leading-[1.45] text-slate-600 sm:text-[11px]">{subtitle}</p>
           </div>
-          <div className="mt-2 flex items-center justify-between gap-2 border-t border-slate-100 pt-2 text-xs">
+          <div className="mt-auto flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-xs sm:pt-3">
             <div className="flex min-w-0 items-center gap-1">
               <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[9px] font-bold text-amber-700 sm:text-[10px]">
                 <Store className="h-3 w-3" />
