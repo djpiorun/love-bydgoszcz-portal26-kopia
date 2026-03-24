@@ -21,12 +21,9 @@ export default function Footer() {
   const twitterUrl = settings?.twitterUrl || "#";
 
   return (
-    <footer className="mt-0 overflow-hidden border-t border-white/40 bg-[linear-gradient(180deg,rgba(255,255,255,0.92),rgba(248,250,252,0.98))] dark:border-white/8 dark:bg-[linear-gradient(180deg,rgba(6,10,24,0.96),rgba(2,6,23,1))]">
+    <footer className="mt-0 overflow-hidden border-t border-slate-200 bg-white dark:border-white/8 dark:bg-[linear-gradient(180deg,rgba(6,10,24,0.96),rgba(2,6,23,1))]">
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-[2.25rem] border border-white/60 bg-[linear-gradient(135deg,rgba(255,255,255,0.94),rgba(255,247,237,0.9)_34%,rgba(239,246,255,0.92)_100%)] p-6 shadow-[0_30px_80px_-50px_rgba(15,23,42,0.35)] backdrop-blur-xl dark:border-white/8 dark:bg-[linear-gradient(135deg,rgba(18,24,42,0.96),rgba(34,16,40,0.9)_34%,rgba(8,28,42,0.94)_100%)] dark:shadow-[0_35px_90px_-50px_rgba(34,211,238,0.18)] sm:p-8">
-          <div className="pointer-events-none absolute left-0 top-0 h-36 w-36 -translate-x-1/4 -translate-y-1/4 rounded-full bg-rose-200/40 blur-3xl dark:bg-fuchsia-500/12" />
-          <div className="pointer-events-none absolute right-0 bottom-0 h-40 w-40 translate-x-1/4 translate-y-1/4 rounded-full bg-sky-200/40 blur-3xl dark:bg-cyan-400/12" />
-
+        <div className="relative rounded-[2rem] border border-slate-200 bg-white p-6 sm:p-8 dark:border-white/8 dark:bg-[linear-gradient(135deg,rgba(18,24,42,0.96),rgba(34,16,40,0.9)_34%,rgba(8,28,42,0.94)_100%)]">
           <div className="relative z-10 grid gap-8 lg:grid-cols-[1.2fr_0.8fr_1fr]">
             <div className="space-y-5">
               <Link to="/" className="inline-flex items-center">
