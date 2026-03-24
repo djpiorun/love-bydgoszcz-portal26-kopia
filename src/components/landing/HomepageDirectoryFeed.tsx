@@ -219,7 +219,7 @@ function SectionShell({
   action,
   className,
   icon,
-  iconClassName,
+  tone,
   children,
 }: {
   eyebrow?: string;
@@ -228,21 +228,26 @@ function SectionShell({
   action?: React.ReactNode;
   className?: string;
   icon?: React.ReactNode;
-  iconClassName?: string;
+  tone: FilterTone;
   children: React.ReactNode;
 }) {
+  const sectionTone = getSectionTone(tone);
+
   return (
     <section className={`mx-auto max-w-7xl px-4 py-2 sm:px-6 sm:py-2.5 lg:px-8 ${className ?? ""}`}>
       <div className="mb-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
           {eyebrow ? <p className="text-[9px] font-black uppercase tracking-[0.18em] text-slate-400">{eyebrow}</p> : null}
-          <div className={`${eyebrow ? "mt-1" : ""} flex items-center gap-2`}>
+          <div className={`${eyebrow ? "mt-1" : ""} flex items-center gap-2.5`}>
             {icon ? (
-              <div className={`flex h-8 w-8 items-center justify-center rounded-full text-white shadow-[0_10px_22px_-14px_rgba(15,23,42,0.28)] ${iconClassName ?? "bg-[#0066B3]"}`}>
+              <div className={`flex h-9 w-9 items-center justify-center rounded-full ${sectionTone.iconWrap}`}>
                 {icon}
               </div>
             ) : null}
-            <h3 className="text-base font-black tracking-tight text-slate-950 sm:text-[17px] lg:text-lg">{title}</h3>
+            <div className="flex flex-col">
+              <span className={`text-[10px] font-black uppercase tracking-[0.16em] ${sectionTone.kicker}`}>Katalog</span>
+              <h3 className="text-base font-black tracking-tight text-slate-950 sm:text-[17px] lg:text-lg">{title}</h3>
+            </div>
           </div>
           {description ? <p className="mt-1 max-w-2xl text-[11px] leading-5 text-slate-500 sm:text-xs">{description}</p> : null}
         </div>
@@ -503,6 +508,33 @@ function matchesQuery(values: Array<string | undefined>, query: string) {
 
 type FilterTone = "events" | "places" | "businesses";
 
+function getSectionTone(tone: FilterTone) {
+  if (tone === "places") {
+    return {
+      iconWrap: "bg-[linear-gradient(135deg,#f0fdfa,#ccfbf1)] text-teal-700 ring-1 ring-teal-100 shadow-[0_14px_28px_-18px_rgba(13,148,136,0.55)]",
+      kicker: "text-teal-700",
+      button: "border-teal-200/90 bg-white text-teal-700 hover:border-teal-600 hover:text-white",
+      buttonFill: "bg-[linear-gradient(135deg,#0f766e,#0d9488)]",
+    };
+  }
+
+  if (tone === "businesses") {
+    return {
+      iconWrap: "bg-[linear-gradient(135deg,#fff1f2,#ffe4e6)] text-rose-700 ring-1 ring-rose-100 shadow-[0_14px_28px_-18px_rgba(225,29,72,0.48)]",
+      kicker: "text-rose-700",
+      button: "border-rose-200/90 bg-white text-rose-700 hover:border-rose-600 hover:text-white",
+      buttonFill: "bg-[linear-gradient(135deg,#db2777,#e11d48)]",
+    };
+  }
+
+  return {
+    iconWrap: "bg-[linear-gradient(135deg,#eff6ff,#dbeafe)] text-[#0066B3] ring-1 ring-blue-100 shadow-[0_14px_28px_-18px_rgba(37,99,235,0.5)]",
+    kicker: "text-[#0066B3]",
+    button: "border-blue-200/90 bg-white text-[#0066B3] hover:border-[#0066B3] hover:text-white",
+    buttonFill: "bg-[linear-gradient(135deg,#2563eb,#1d4ed8)]",
+  };
+}
+
 function getFilterTone(tone: FilterTone) {
   if (tone === "places") {
     return {
@@ -658,15 +690,16 @@ function HorizontalCards<T extends { _id: string }>({
   );
 }
 
-function SectionLinkButton({ href, label }: { href: string | null; label: string }) {
+function SectionLinkButton({ href, label, tone }: { href: string | null; label: string; tone: FilterTone }) {
   if (!href) return null;
+  const sectionTone = getSectionTone(tone);
 
   return (
     <a
       href={href}
-      className="group relative z-[60] isolate inline-flex items-center gap-1.5 overflow-hidden rounded-full border border-[#0066B3]/20 bg-white px-4 py-2 text-[11px] font-black text-[#0066B3] shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-[#0066B3] hover:text-white sm:text-xs"
+      className={`group relative z-[60] isolate inline-flex items-center gap-1.5 overflow-hidden rounded-full border px-4 py-2 text-[11px] font-black shadow-sm transition-all duration-300 hover:-translate-y-0.5 sm:text-xs ${sectionTone.button}`}
     >
-      <span className="absolute inset-0 -z-0 origin-left scale-x-0 bg-[#0066B3] transition-transform duration-300 group-hover:scale-x-100" aria-hidden="true" />
+      <span className={`absolute inset-0 -z-0 origin-left scale-x-0 transition-transform duration-300 group-hover:scale-x-100 ${sectionTone.buttonFill}`} aria-hidden="true" />
       <span className="relative z-10">{label}</span>
       <ArrowRight className="relative z-10 h-3.5 w-3.5 transition-colors duration-300 group-hover:text-white" />
     </a>
@@ -812,9 +845,9 @@ export function HomepageDirectoryFeedSections({
       {visibleSections.has("events") ? (
         <SectionShell
           title="Najbliższe wydarzenia"
-          action={<SectionLinkButton href={eventsListingHref} label="Zobacz Wydarzenia" />}
+          action={<SectionLinkButton href={eventsListingHref} label="Zobacz Wydarzenia" tone="events" />}
           icon={<CalendarDays className="h-4 w-4" />}
-          iconClassName="bg-[linear-gradient(135deg,#2563eb,#1d4ed8)] ring-4 ring-blue-100/70"
+          tone="events"
         >
           {state.status === "loading" ? (
             <SectionSkeleton cards={4} />
@@ -839,10 +872,10 @@ export function HomepageDirectoryFeedSections({
       {visibleSections.has("places") ? (
         <SectionShell
           title="Polecane miejsca"
-          action={<SectionLinkButton href={placesListingHref} label="Poznaj Miejsca" />}
+          action={<SectionLinkButton href={placesListingHref} label="Poznaj Miejsca" tone="places" />}
           className="relative z-20 -mb-8 pb-10 sm:-mb-10 sm:pb-12"
           icon={<MapPin className="h-4 w-4" />}
-          iconClassName="bg-[linear-gradient(135deg,#0f766e,#0d9488)] ring-4 ring-teal-100/80"
+          tone="places"
         >
           {state.status === "loading" ? (
             <SectionSkeleton cards={4} />
@@ -867,10 +900,10 @@ export function HomepageDirectoryFeedSections({
       {visibleSections.has("businesses") ? (
         <SectionShell
           title="Nowe firmy w bazie"
-          action={<SectionLinkButton href={businessesListingHref} label="Zobacz Katalog Firm" />}
+          action={<SectionLinkButton href={businessesListingHref} label="Zobacz Katalog Firm" tone="businesses" />}
           className="relative z-0"
           icon={<Store className="h-4 w-4" />}
-          iconClassName="bg-[linear-gradient(135deg,#db2777,#e11d48)] ring-4 ring-rose-100/80"
+          tone="businesses"
         >
           {state.status === "loading" ? (
             <SectionSkeleton cards={8} />
