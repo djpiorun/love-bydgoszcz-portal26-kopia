@@ -4,7 +4,7 @@ import { articleAnalysisValidator, articleAnnouncementValidator, articleBydgoszc
 import { paginationOptsValidator } from "convex/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
 
-const ARTICLE_TITLE_MAX_LENGTH = 120;
+const ARTICLE_TITLE_MAX_LENGTH = 130;
 
 function normalizeArticleTitle(title: string) {
   const normalized = title.trim().replace(/\s+/g, " ");
