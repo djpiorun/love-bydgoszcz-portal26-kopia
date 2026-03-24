@@ -85,41 +85,30 @@
 }
 
 .dark {
-  --background: oklch(0.125 0.01 250);
-  --foreground: oklch(0.955 0.006 240);
-  --card: oklch(0.16 0.012 250);
-  --card-foreground: oklch(0.955 0.006 240);
-  --popover: oklch(0.16 0.012 250);
-  --popover-foreground: oklch(0.955 0.006 240);
-  --primary: oklch(0.7 0.1 232);
-  --primary-foreground: oklch(0.14 0.01 250);
-  --secondary: oklch(0.2 0.012 250);
-  --secondary-foreground: oklch(0.94 0.006 240);
-  --muted: oklch(0.2 0.012 250);
-  --muted-foreground: oklch(0.7 0.01 240);
-  --accent: oklch(0.22 0.015 250);
-  --accent-foreground: oklch(0.95 0.006 240);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(0.28 0.012 250);
-  --input: oklch(0.28 0.012 250);
-  --ring: oklch(0.7 0.1 232);
-  --chart-1: oklch(0.7 0.1 232);
-  --chart-2: oklch(0.74 0.07 215);
-  --chart-3: oklch(0.72 0.07 195);
-  --chart-4: oklch(0.76 0.06 195);
-  --chart-5: oklch(0.68 0.06 270);
-  --sidebar: oklch(0.125 0.01 250);
-  --sidebar-foreground: oklch(0.955 0.006 240);
-  --sidebar-primary: oklch(0.7 0.11 230);
-  --sidebar-primary-foreground: oklch(0.14 0.01 250);
-  --sidebar-accent: oklch(0.22 0.015 250);
-  --sidebar-accent-foreground: oklch(0.955 0.006 240);
-  --sidebar-border: oklch(0.28 0.012 250);
-  --sidebar-ring: oklch(0.72 0.13 42);
-  --portal-glow: color-mix(in oklab, hsl(var(--primary)) 16%, transparent);
-  --portal-surface: color-mix(in oklab, hsl(var(--card)) 91%, hsl(var(--primary)) 9%);
-  --portal-surface-strong: color-mix(in oklab, hsl(var(--card)) 84%, hsl(var(--primary)) 16%);
-  --portal-hero: radial-gradient(circle at top, color-mix(in oklab, hsl(var(--primary)) 8%, transparent), transparent 42%), linear-gradient(180deg, oklch(0.16 0.012 250), oklch(0.12 0.01 250));
+  --bg-base: oklch(0.125 0.01 250);
+  --bg-section: oklch(0.145 0.012 248);
+  --bg-surface: oklch(0.175 0.013 246);
+  --bg-surface-elevated: oklch(0.205 0.015 244);
+  --border-soft: oklch(0.28 0.012 250 / 0.72);
+  --border-strong: oklch(0.38 0.016 238 / 0.86);
+  --text-primary: oklch(0.955 0.006 240);
+  --text-secondary: oklch(0.78 0.012 235);
+  --text-muted: oklch(0.64 0.012 235);
+  --accent-primary: oklch(0.72 0.095 228);
+  --accent-soft: oklch(0.7 0.08 228 / 0.14);
+  --portal-glow: color-mix(in oklab, hsl(var(--primary)) 10%, transparent);
+  --portal-surface: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--bg-surface) 92%, hsl(var(--primary)) 8%),
+    color-mix(in oklab, var(--bg-surface) 100%, transparent)
+  );
+  --portal-surface-strong: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--bg-surface-elevated) 94%, hsl(var(--primary)) 6%),
+    color-mix(in oklab, var(--bg-surface) 100%, transparent)
+  );
+  --portal-hero: radial-gradient(circle at top, color-mix(in oklab, hsl(var(--primary)) 7%, transparent), transparent 44%),
+    linear-gradient(180deg, var(--bg-section), var(--bg-base));
   --portal-shadow-soft: 0 18px 50px -28px rgba(0, 0, 0, 0.45);
   --portal-shadow-strong: 0 28px 80px -34px rgba(0, 0, 0, 0.58);
 }
@@ -192,8 +181,9 @@ body {
   box-shadow: var(--portal-shadow-soft);
 }
 .dark .glass {
-  background: color-mix(in oklab, hsl(var(--card)) 82%, transparent);
-  border: 1px solid color-mix(in oklab, hsl(var(--border)) 88%, transparent);
+  background: color-mix(in oklab, var(--bg-section) 88%, transparent);
+  border: 1px solid var(--border-soft);
+  box-shadow: var(--portal-shadow-soft);
 }
 
 /* Gradient text */
@@ -466,6 +456,93 @@ body {
     linear-gradient(to bottom, hsl(var(--border) / 0.14) 1px, transparent 1px);
   background-size: 24px 24px;
   mask-image: linear-gradient(180deg, rgba(0,0,0,0.35), transparent 88%);
+}
+
+.dark body {
+  background-color: var(--bg-base);
+  background-image:
+    radial-gradient(circle at top, var(--portal-glow), transparent 38%),
+    linear-gradient(180deg, var(--bg-base), color-mix(in oklab, var(--bg-base) 96%, hsl(var(--primary)) 4%));
+  color: var(--text-primary);
+}
+
+.dark .portal-section,
+.dark .portal-panel {
+  border-color: var(--border-soft);
+  box-shadow: var(--portal-shadow-soft);
+}
+
+.dark .portal-section {
+  background: var(--portal-surface);
+}
+
+.dark .portal-panel {
+  background: var(--portal-surface-strong);
+}
+
+.dark .portal-hero-surface {
+  background: var(--portal-hero);
+}
+
+.dark .portal-subtle-grid::before {
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--border-soft) 55%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--border-soft) 45%, transparent) 1px, transparent 1px);
+}
+
+.dark .dark-surface-base {
+  background: var(--bg-base);
+}
+.dark .dark-surface-section {
+  background: var(--bg-section);
+}
+.dark .dark-surface-card {
+  background: var(--bg-surface);
+}
+.dark .dark-surface-card-elevated {
+  background: var(--bg-surface-elevated);
+}
+.dark .dark-border-soft {
+  border-color: var(--border-soft);
+}
+.dark .dark-border-strong {
+  border-color: var(--border-strong);
+}
+.dark .dark-text-primary {
+  color: var(--text-primary);
+}
+.dark .dark-text-secondary {
+  color: var(--text-secondary);
+}
+.dark .dark-text-muted {
+  color: var(--text-muted);
+}
+.dark .dark-accent-soft {
+  background: var(--accent-soft);
+}
+
+.dark .article-content .article-inline-link,
+.dark .article-content .article-pullquote,
+.dark .article-content .article-expert-quote,
+.dark .article-content .article-info-box,
+.dark .article-content .article-official-note,
+.dark .article-content .article-key-points,
+.dark .article-content .article-timeline .timeline-item,
+.dark .article-content .article-stats-grid > div,
+.dark .article-content .article-data-table th {
+  background: color-mix(in oklab, var(--bg-surface) 96%, hsl(var(--primary)) 4%);
+  border-color: var(--border-soft);
+  color: var(--text-primary);
+}
+
+.dark .article-content .article-data-table,
+.dark .article-content .article-data-table td,
+.dark .article-content hr {
+  border-color: var(--border-soft);
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: color-mix(in oklab, var(--text-muted) 60%, hsl(var(--primary)) 40%);
 }
 
 .dark ::-webkit-scrollbar-thumb {

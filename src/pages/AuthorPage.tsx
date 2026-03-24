@@ -24,13 +24,13 @@ export default function AuthorPage() {
   const otherArticles = results.slice(3);
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="min-h-screen flex flex-col bg-background dark:bg-[color:var(--bg-base)]">
       <Navbar />
       
       {/* Author Hero */}
-      <div className="portal-hero-surface relative overflow-hidden border-b border-border pt-32 pb-20">
+      <div className="relative pt-32 pb-20 overflow-hidden border-b border-border bg-slate-50/50 dark:border-[color:var(--border-soft)] dark:bg-[color:var(--bg-section)]">
         {/* Decorative Background */}
-        <div className="absolute inset-0 z-0 bg-gradient-to-b from-background via-background/90 to-background" />
+        <div className="absolute inset-0 z-0 bg-gradient-to-b from-slate-100 to-white dark:from-[color:var(--bg-section)] dark:to-[color:var(--bg-base)]" />
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] z-0" />
         <div className="absolute left-0 right-0 top-0 -z-10 m-auto h-[310px] w-[310px] rounded-full bg-primary opacity-20 blur-[100px]" />
 
@@ -102,7 +102,7 @@ export default function AuthorPage() {
                   </a>
                 )}
                 {author?.instagramUrl && (
-                  <a href={author.instagramUrl} target="_blank" rel="noreferrer" className="p-3.5 bg-background border border-border rounded-full text-muted-foreground hover:text-pink-600 hover:border-pink-600 hover:bg-pink-50 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group">
+                  <a href={author.instagramUrl} target="_blank" rel="noreferrer" className="p-3.5 bg-background border border-border rounded-full text-muted-foreground hover:text-primary hover:border-primary hover:bg-primary/10 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group dark:bg-[color:var(--bg-surface)] dark:border-[color:var(--border-soft)] dark:text-[color:var(--text-secondary)]">
                     <Instagram className="w-5 h-5 group-hover:scale-110 transition-transform" />
                   </a>
                 )}
@@ -117,13 +117,13 @@ export default function AuthorPage() {
                   </a>
                 )}
                 {author?.contactEmail && (
-                  <a href={`mailto:${author.contactEmail}`} className="flex items-center gap-2.5 px-6 py-3.5 bg-background border border-border rounded-full text-sm font-bold text-muted-foreground hover:text-red-500 hover:border-red-500 hover:bg-red-50 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group">
+                  <a href={`mailto:${author.contactEmail}`} className="flex items-center gap-2.5 px-6 py-3.5 bg-background border border-border rounded-full text-sm font-bold text-muted-foreground hover:text-primary hover:border-primary hover:bg-primary/5 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group dark:bg-[color:var(--bg-surface)] dark:border-[color:var(--border-soft)] dark:text-[color:var(--text-secondary)]">
                     <Mail className="w-4 h-4 group-hover:scale-110 transition-transform" />
                     {author.contactEmail}
                   </a>
                 )}
                 {author?.contactPhone && (
-                  <a href={`tel:${author.contactPhone}`} className="flex items-center gap-2.5 px-6 py-3.5 bg-background border border-border rounded-full text-sm font-bold text-muted-foreground hover:text-green-600 hover:border-green-600 hover:bg-green-50 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group">
+                  <a href={`tel:${author.contactPhone}`} className="flex items-center gap-2.5 px-6 py-3.5 bg-background border border-border rounded-full text-sm font-bold text-muted-foreground hover:text-primary hover:border-primary hover:bg-primary/5 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group dark:bg-[color:var(--bg-surface)] dark:border-[color:var(--border-soft)] dark:text-[color:var(--text-secondary)]">
                     <Phone className="w-4 h-4 group-hover:scale-110 transition-transform" />
                     {author.contactPhone}
                   </a>
@@ -147,7 +147,7 @@ export default function AuthorPage() {
           <motion.div 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="text-center py-24 bg-card rounded-[3rem] border border-border shadow-sm"
+            className="text-center py-24 bg-card rounded-[3rem] border border-border shadow-sm dark:bg-[color:var(--bg-section)] dark:border-[color:var(--border-soft)]"
           >
             <FileText className="w-16 h-16 mx-auto mb-4 opacity-20 text-primary" />
             <h3 className="text-2xl font-bold mb-2">Brak artykułów</h3>

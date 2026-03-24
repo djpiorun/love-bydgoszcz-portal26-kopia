@@ -45,7 +45,7 @@ export default function SidebarWidgets() {
         </div>
         
         <div className="flex flex-col gap-3">
-          <button onClick={() => navigate('/miasto')} className="group flex w-full items-center gap-4 rounded-2xl border border-border bg-background/80 p-3 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:bg-accent/60 hover:shadow-[var(--portal-shadow-soft)] dark:bg-card/70">
+          <button onClick={() => navigate('/miasto')} className="group flex w-full items-center gap-4 rounded-2xl border border-border bg-background/80 p-3 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:bg-accent/60 hover:shadow-[var(--portal-shadow-soft)] dark:bg-white/10 dark:bg-[color:var(--bg-surface)] dark:border-white/10 dark:border-[color:var(--border-soft)] dark:text-slate-300 dark:text-[color:var(--text-secondary)]">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary transition-all duration-300 group-hover:scale-110 group-hover:bg-primary group-hover:text-primary-foreground">
               <Activity className="w-5 h-5" />
             </div>
@@ -58,7 +58,7 @@ export default function SidebarWidgets() {
             </div>
           </button>
 
-          <button onClick={() => navigate('/rozrywka')} className="group flex w-full items-center gap-4 rounded-2xl border border-border bg-background/80 p-3 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:bg-accent/60 hover:shadow-[var(--portal-shadow-soft)] dark:bg-card/70">
+          <button onClick={() => navigate('/rozrywka')} className="group flex w-full items-center gap-4 rounded-2xl border border-border bg-background/80 p-3 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:bg-accent/60 hover:shadow-[var(--portal-shadow-soft)] dark:bg-white/10 dark:bg-[color:var(--bg-surface)] dark:border-white/10 dark:border-[color:var(--border-soft)] dark:text-slate-300 dark:text-[color:var(--text-secondary)]">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary transition-all duration-300 group-hover:scale-110 group-hover:bg-primary group-hover:text-primary-foreground">
               <Music className="w-5 h-5" />
             </div>
@@ -71,7 +71,7 @@ export default function SidebarWidgets() {
             </div>
           </button>
 
-          <button onClick={() => navigate('/gastronomia')} className="group flex w-full items-center gap-4 rounded-2xl border border-border bg-background/80 p-3 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:bg-accent/60 hover:shadow-[var(--portal-shadow-soft)] dark:bg-card/70">
+          <button onClick={() => navigate('/gastronomia')} className="group flex w-full items-center gap-4 rounded-2xl border border-border bg-background/80 p-3 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:bg-accent/60 hover:shadow-[var(--portal-shadow-soft)] dark:bg-white/10 dark:bg-[color:var(--bg-surface)] dark:border-white/10 dark:border-[color:var(--border-soft)] dark:text-slate-300 dark:text-[color:var(--text-secondary)]">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary transition-all duration-300 group-hover:scale-110 group-hover:bg-primary group-hover:text-primary-foreground">
               <UtensilsCrossed className="w-5 h-5" />
             </div>
@@ -91,7 +91,7 @@ export default function SidebarWidgets() {
       {/* Rozkład Jazdy MZK Button */}
       <button 
         onClick={() => navigate('/rozklad-jazdy')} 
-        className="group relative flex w-full items-center gap-4 overflow-hidden rounded-2xl border border-border bg-card/85 p-4 shadow-[var(--portal-shadow-soft)] transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 dark:bg-card"
+        className="group relative flex w-full items-center gap-4 overflow-hidden rounded-2xl border border-border bg-card/85 p-4 shadow-[var(--portal-shadow-soft)] transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 dark:bg-white/8 dark:bg-[color:var(--bg-section)]"
       >
         <div className="absolute right-0 top-0 -mr-10 -mt-10 h-32 w-32 rounded-full bg-primary/10 blur-3xl transition-all group-hover:bg-primary/15"></div>
         <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm transition-all duration-300 group-hover:scale-105">
@@ -129,7 +129,7 @@ export default function SidebarWidgets() {
 
       {/* Strefa Pamięci Button */}
       <Link to="/nekrolog" className="group -mt-3 block">
-        <div className="flex items-center justify-between rounded-2xl border border-border bg-card/85 px-4 py-3 shadow-[var(--portal-shadow-soft)] transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md dark:bg-card">
+        <div className="flex items-center justify-between rounded-2xl border border-border bg-card/85 px-4 py-3 shadow-[var(--portal-shadow-soft)] transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md dark:bg-white/10 dark:bg-[color:var(--bg-surface)] dark:border-white/10 dark:border-[color:var(--border-soft)] dark:text-slate-300 dark:text-[color:var(--text-secondary)]">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,rgba(245,158,11,0.12),rgba(251,191,36,0.3))] text-primary shadow-inner">
               <CandleIcon />

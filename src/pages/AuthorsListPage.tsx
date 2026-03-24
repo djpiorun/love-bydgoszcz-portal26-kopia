@@ -20,12 +20,12 @@ export default function AuthorsListPage() {
   });
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="min-h-screen flex flex-col bg-background dark:bg-[color:var(--bg-base)]">
       <Navbar />
       
-      <div className="portal-hero-surface relative overflow-hidden border-b border-border pt-32 pb-20">
+      <div className="relative pt-32 pb-20 overflow-hidden border-b border-border bg-slate-50/50 dark:border-[color:var(--border-soft)] dark:bg-[color:var(--bg-section)]">
         {/* Decorative Background */}
-        <div className="absolute inset-0 bg-gradient-to-b from-slate-100 to-white dark:from-slate-900 dark:to-background z-0" />
+        <div className="absolute inset-0 bg-gradient-to-b from-slate-100 to-white dark:from-[color:var(--bg-section)] dark:to-[color:var(--bg-base)] z-0" />
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] z-0" />
         <div className="absolute left-0 right-0 top-0 -z-10 m-auto h-[310px] w-[310px] rounded-full bg-primary opacity-20 blur-[100px]" />
 
@@ -52,7 +52,7 @@ export default function AuthorsListPage() {
                   placeholder="Szukaj autora..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="block w-full rounded-full border-2 border-border bg-background/85 py-4 pl-16 pr-8 text-lg text-foreground shadow-lg outline-none transition-all placeholder:text-muted-foreground focus:border-primary focus:ring-4 focus:ring-primary/20 dark:bg-background/50"
+                  className="block w-full pl-16 pr-8 py-4 rounded-full border-2 border-slate-200 dark:border-[color:var(--border-soft)] bg-white dark:bg-[color:var(--bg-surface)] focus:border-primary focus:ring-4 focus:ring-primary/20 outline-none transition-all text-lg shadow-lg placeholder:text-slate-400 dark:placeholder:text-[color:var(--text-muted)] text-foreground"
                 />
               </div>
             </div>
@@ -83,9 +83,9 @@ export default function AuthorsListPage() {
                 transition={{ duration: 0.4, delay: i * 0.1 }}
               >
                 <Link to={`/autor/${author.slug || (author.name ? author.name.toLowerCase().replace(/\s+/g, '-') : "nieznany")}`} className="block group h-full">
-                  <div className="portal-panel h-full overflow-hidden rounded-3xl transition-all duration-300 hover:-translate-y-1 hover:shadow-xl flex flex-col">
+                  <div className="portal-panel h-full overflow-hidden rounded-3xl transition-all duration-300 hover:-translate-y-1 hover:shadow-xl flex flex-col dark:bg-[color:var(--bg-surface)] dark:border-[color:var(--border-soft)] dark:hover:bg-[color:var(--bg-surface-elevated)]">
                     <div className="px-6 pt-8 pb-6 flex-1 flex flex-col relative items-center text-center justify-start">
-                      <div className="w-28 h-28 rounded-full border-4 border-background bg-slate-100 dark:bg-slate-800 overflow-hidden flex items-center justify-center shadow-lg mb-6 relative z-10 shrink-0">
+                      <div className="w-28 h-28 rounded-full border-4 border-background bg-slate-100 dark:bg-[color:var(--bg-surface-elevated)] overflow-hidden flex items-center justify-center shadow-lg mb-6 relative z-10 shrink-0">
                         {author.image ? (
                           <img src={author.image} alt={author.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
                         ) : (

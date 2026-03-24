@@ -379,7 +379,7 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
           </div>
 
           {article.personName && (
-            <span className="relative z-10 mb-0.5 block text-xs font-black uppercase tracking-wider text-rose-500 dark:text-rose-300">
+            <span className="relative z-10 mb-0.5 block text-xs font-black uppercase tracking-wider text-rose-500 dark:text-primary">
               {article.personName}
             </span>
           )}
@@ -396,7 +396,7 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
           <div className="relative z-10 mt-auto flex flex-row items-end justify-between gap-3 border-t border-slate-200/80 pt-3 dark:border-white/10">
             <ArticleAuthorMeta authorName={article.author} publishedAt={article.publishedAt} />
             
-            <div className={`mb-0.5 flex items-center gap-2 rounded-full border border-slate-200/90 bg-white/88 px-4 py-2 text-slate-600 shadow-sm backdrop-blur-md transition-all duration-300 dark:border-white/10 dark:bg-white/6 dark:text-slate-200 ${categoryHoverBg[article.category] || "group-hover:border-primary group-hover:text-primary dark:group-hover:border-cyan-300/60 dark:group-hover:text-cyan-200"}`}>
+            <div className={`mb-0.5 flex items-center gap-2 rounded-full border border-slate-200/90 bg-white/88 px-4 py-2 text-slate-600 shadow-sm backdrop-blur-md transition-all duration-300 dark:border-[color:var(--border-soft)] dark:bg-[color:var(--bg-surface)] dark:text-[color:var(--text-secondary)] ${categoryHoverBg[article.category] || "group-hover:border-primary group-hover:text-primary dark:group-hover:border-primary/60 dark:group-hover:text-[color:var(--text-primary)]"}`}>
               <span className="text-xs font-bold uppercase tracking-wider transition-colors">
                 Czytaj
               </span>

@@ -97,7 +97,7 @@ export default function Navbar() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className={`flex items-center justify-between transition-all duration-500 ${
             scrolled 
-              ? "glass rounded-full px-5 py-2.5 shadow-[var(--portal-shadow-soft)]" 
+              ? "glass rounded-full px-5 py-2.5 shadow-[var(--portal-shadow-soft)] dark:border dark:dark-border-soft dark:bg-[color:var(--bg-section)]/88" 
               : "bg-transparent px-2 py-2"
           }`}>
             {/* Logo */}
@@ -137,7 +137,7 @@ export default function Navbar() {
                   <button
                     key={link.name}
                     onClick={() => scrollTo(link.path)}
-                    className="flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-muted-foreground transition-all duration-300 hover:bg-accent hover:text-foreground dark:hover:bg-white/8"
+                    className="flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-muted-foreground transition-all duration-300 hover:bg-accent hover:text-foreground dark:text-[color:var(--text-secondary)] dark:hover:bg-[color:var(--accent-soft)] dark:hover:text-[color:var(--text-primary)]"
                   >
                     <Icon className="h-4 w-4" />
                     {link.name}
@@ -160,7 +160,7 @@ export default function Navbar() {
               {/* Search */}
               <button
                 onClick={() => setSearchOpen(!searchOpen)}
-                className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-muted transition-colors text-foreground"
+                className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-muted transition-colors text-foreground dark:hover:bg-[color:var(--accent-soft)]"
               >
                 <Search className="w-5 h-5" />
               </button>
@@ -168,7 +168,7 @@ export default function Navbar() {
               {/* Mobile menu */}
               <button
                 onClick={() => setMobileOpen(!mobileOpen)}
-                className="lg:hidden w-10 h-10 flex items-center justify-center rounded-full hover:bg-muted transition-colors"
+                className="lg:hidden w-10 h-10 flex items-center justify-center rounded-full hover:bg-muted transition-colors dark:hover:bg-[color:var(--accent-soft)]"
               >
                 {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
               </button>
@@ -194,7 +194,7 @@ export default function Navbar() {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     onKeyDown={handleSearch}
-                    className="w-full pl-10 pr-4 py-2.5 bg-muted rounded-xl text-sm border border-border focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                    className="w-full pl-10 pr-4 py-2.5 bg-muted rounded-xl text-sm border border-border focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary dark:bg-[color:var(--bg-surface)] dark:border-[color:var(--border-soft)] dark:text-[color:var(--text-primary)] dark:placeholder:text-[color:var(--text-muted)]"
                   />
                 </div>
               </motion.div>
@@ -210,7 +210,7 @@ export default function Navbar() {
               animate={{ height: "auto", opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
               transition={{ duration: 0.25 }}
-              className="lg:hidden overflow-hidden border-t border-border bg-background"
+              className="lg:hidden overflow-hidden border-t border-border bg-background dark:border-[color:var(--border-soft)] dark:bg-[color:var(--bg-section)]"
             >
               <div className="px-4 py-4 space-y-1">
                 {navLinks.map((link) => {
@@ -219,7 +219,7 @@ export default function Navbar() {
                     <button
                       key={link.name}
                       onClick={() => scrollTo(link.path)}
-                      className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-medium text-foreground transition-colors hover:bg-muted"
+                      className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-medium text-foreground transition-colors hover:bg-muted dark:text-[color:var(--text-primary)] dark:hover:bg-[color:var(--accent-soft)]"
                     >
                       <Icon className="h-4 w-4 text-muted-foreground" />
                       {link.name}
@@ -228,7 +228,7 @@ export default function Navbar() {
                 })}
                 <button
                   onClick={() => { navigate("/rolka"); setMobileOpen(false); }}
-                  className="w-full flex items-center gap-2 px-4 py-3 text-sm font-bold text-purple-600 hover:bg-purple-50 rounded-xl transition-colors"
+                  className="w-full flex items-center gap-2 px-4 py-3 text-sm font-bold text-primary hover:bg-primary/10 rounded-xl transition-colors"
                 >
                   <PlaySquare className="w-4 h-4" />
                   Rolki
@@ -244,11 +244,11 @@ export default function Navbar() {
         onClick={toggleTheme}
         aria-label={isDarkMode ? "Przełącz na tryb dzienny" : "Przełącz na tryb nocny"}
         aria-pressed={isDarkMode}
-        className="fixed right-3 top-5 z-[160] flex h-9 w-[3.7rem] items-center rounded-full border border-white/60 bg-white/80 px-1 shadow-[0_18px_45px_-18px_rgba(15,23,42,0.45)] backdrop-blur-2xl transition-all duration-300 hover:scale-[1.02] hover:bg-white/90 dark:border-white/10 dark:bg-slate-950/78 dark:shadow-[0_18px_45px_-18px_rgba(0,0,0,0.45)] dark:hover:bg-slate-900/82 sm:right-5 lg:right-6"
+        className="fixed right-3 top-5 z-[160] flex h-9 w-[3.7rem] items-center rounded-full border border-white/60 bg-white/80 px-1 shadow-[0_18px_45px_-18px_rgba(15,23,42,0.45)] backdrop-blur-2xl transition-all duration-300 hover:scale-[1.02] hover:bg-white/90 dark:border-[color:var(--border-soft)] dark:bg-[color:var(--bg-section)]/96 dark:shadow-[0_18px_45px_-18px_rgba(0,0,0,0.45)] dark:hover:bg-[color:var(--bg-surface)] sm:right-5 lg:right-6"
       >
-        <span className="pointer-events-none absolute inset-0 rounded-full bg-[linear-gradient(135deg,rgba(96,165,250,0.18),rgba(255,255,255,0)_46%,rgba(56,189,248,0.12))] dark:bg-[linear-gradient(135deg,rgba(59,130,246,0.16),rgba(15,23,42,0)_42%,rgba(56,189,248,0.12))]" />
+        <span className="pointer-events-none absolute inset-0 rounded-full bg-[linear-gradient(135deg,rgba(250,204,21,0.22),rgba(255,255,255,0)_46%,rgba(14,165,233,0.14))] dark:bg-[linear-gradient(135deg,rgba(93,168,255,0.14),rgba(15,23,42,0)_42%,rgba(93,168,255,0.06))]" />
         <span className="relative z-10 flex w-full items-center justify-between">
-          <span className={`flex h-6 w-6 items-center justify-center rounded-full transition-colors ${!isDarkMode ? "text-sky-500" : "text-slate-400 dark:text-slate-500"}`}>
+          <span className={`flex h-6 w-6 items-center justify-center rounded-full transition-colors ${!isDarkMode ? "text-amber-500" : "text-slate-400 dark:text-[color:var(--text-muted)]"}`}>
             <SunMedium className="h-3.5 w-3.5" />
           </span>
           <span className={`flex h-6 w-6 items-center justify-center rounded-full transition-colors ${isDarkMode ? "text-primary" : "text-slate-400"}`}>
@@ -256,7 +256,7 @@ export default function Navbar() {
           </span>
         </span>
         <span
-          className={`pointer-events-none absolute top-1 h-7 w-7 rounded-full border border-white/70 bg-white/95 shadow-md transition-all duration-300 dark:border-white/10 dark:bg-slate-900/95 ${
+          className={`pointer-events-none absolute top-1 h-7 w-7 rounded-full border border-white/70 bg-white/95 shadow-md transition-all duration-300 dark:border-[color:var(--border-soft)] dark:bg-[color:var(--bg-surface-elevated)] ${
             isDarkMode ? "left-[1.75rem]" : "left-1"
           }`}
         />

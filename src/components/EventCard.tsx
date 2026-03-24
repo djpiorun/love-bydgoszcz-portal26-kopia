@@ -88,7 +88,7 @@ export default function EventCard({ event, index = 0 }: EventCardProps) {
             {/* Price */}
             {event.price && (
               <div className="absolute top-2.5 right-2.5">
-                <span className="text-[9px] font-bold px-2.5 py-1 rounded-full bg-white/95 text-foreground shadow-md flex items-center gap-1">
+                <span className="text-[9px] font-bold px-2.5 py-1 rounded-full bg-white/95 text-foreground shadow-md flex items-center gap-1 dark:bg-[color:var(--bg-surface)] dark:text-[color:var(--text-primary)]">
                   <Ticket className="w-2.5 h-2.5 text-primary" />
                   {event.price}
                 </span>
@@ -108,7 +108,7 @@ export default function EventCard({ event, index = 0 }: EventCardProps) {
             {/* Favorite */}
             <button
               className={`absolute bottom-2.5 right-2.5 w-7 h-7 flex items-center justify-center rounded-full backdrop-blur-md transition-all duration-300 ${
-                isFavorite ? "bg-primary text-white shadow-md shadow-primary/30" : "bg-white/20 text-white hover:bg-white/40"
+                isFavorite ? "bg-primary text-white shadow-md shadow-primary/30" : "bg-white/20 text-white hover:bg-white/40 dark:bg-[color:var(--bg-surface)] dark:text-[color:var(--text-secondary)] dark:hover:bg-[color:var(--bg-surface-elevated)]"
               }`}
               onClick={(e) => { e.stopPropagation(); setIsFavorite(!isFavorite); }}
             >

@@ -126,7 +126,7 @@ function HomepageUpdatesStrip() {
           </div>
           <Link
             to="/aktualizacje"
-            className="flex items-center gap-1.5 text-xs font-bold text-amber-600 hover:text-amber-700 bg-amber-100 hover:bg-amber-200 px-3 py-1.5 rounded-xl transition-colors dark:bg-white/10 dark:text-cyan-100 dark:hover:bg-white/15"
+            className="flex items-center gap-1.5 text-xs font-bold text-amber-600 hover:text-amber-700 bg-amber-100 hover:bg-amber-200 px-3 py-1.5 rounded-xl transition-colors dark:bg-[color:var(--bg-surface)] dark:text-primary dark:hover:bg-[color:var(--bg-surface-elevated)]"
           >
             Wszystkie
             <ChevronRight className="w-3.5 h-3.5" />
@@ -150,10 +150,10 @@ function HomepageUpdatesStrip() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.06 }}
-                className="rounded-2xl border border-amber-100 bg-white p-3 transition-all hover:-translate-y-0.5 hover:shadow-md dark:border-white/10 dark:bg-white/8 dark:backdrop-blur-xl dark:hover:bg-white/12"
+                className="rounded-2xl border border-amber-100 bg-white p-3 transition-all hover:-translate-y-0.5 hover:shadow-md dark:border-[color:var(--border-soft)] dark:bg-[color:var(--bg-surface)] dark:backdrop-blur-xl dark:hover:bg-[color:var(--bg-surface-elevated)]"
               >
                 <div className="flex items-center gap-1.5 mb-1.5 flex-wrap">
-                  <span className="text-xs font-black text-amber-500 dark:text-cyan-300">{formatTime(upd.publishedAt)}</span>
+                  <span className="text-xs font-black text-amber-500 dark:text-primary">{formatTime(upd.publishedAt)}</span>
                   {upd.category && (
                     <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${CATEGORY_COLORS[upd.category] || "bg-slate-100 text-slate-600"}`}>
                       {CATEGORY_LABELS[upd.category] || upd.category}
@@ -210,7 +210,7 @@ export default function Landing() {
         <div className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 dark:opacity-100 dark:bg-[radial-gradient(circle_at_20%_18%,rgba(255,255,255,0.12)_0_1px,transparent_1.5px),radial-gradient(circle_at_72%_28%,rgba(255,255,255,0.12)_0_1px,transparent_1.5px),radial-gradient(circle_at_58%_12%,rgba(255,255,255,0.09)_0_1px,transparent_1.5px),radial-gradient(circle_at_34%_30%,rgba(255,255,255,0.10)_0_1px,transparent_1.5px)] dark:bg-size-[240px_180px]" />
         <div className="pointer-events-none absolute left-1/2 top-8 z-10 h-[26rem] w-[82rem] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.72),rgba(255,255,255,0.28)_34%,rgba(255,255,255,0)_68%)] blur-3xl dark:bg-[radial-gradient(ellipse_at_center,rgba(34,211,238,0.12),rgba(99,102,241,0.10)_30%,rgba(2,6,23,0)_72%)]" />
         <div className="pointer-events-none absolute left-1/2 top-16 z-10 h-[18rem] w-[68rem] -translate-x-1/2 rounded-[50%] border border-white/45 bg-[linear-gradient(180deg,rgba(255,255,255,0.42),rgba(255,255,255,0.06))] opacity-85 blur-2xl dark:border-white/8 dark:bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0))] dark:opacity-100" />
-        <div className="pointer-events-none absolute left-[8%] top-28 z-10 h-48 w-48 rounded-full bg-rose-200/20 blur-3xl dark:bg-fuchsia-500/10" />
+        <div className="pointer-events-none absolute left-[8%] top-28 z-10 h-48 w-48 rounded-full bg-rose-200/20 blur-3xl dark:bg-primary/8" />
         <div className="pointer-events-none absolute right-[9%] top-24 z-10 h-52 w-52 rounded-full bg-cyan-200/20 blur-3xl dark:bg-cyan-400/12" />
         <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-40 bg-[linear-gradient(180deg,rgba(255,255,255,0.66),rgba(255,255,255,0))] dark:bg-[linear-gradient(180deg,rgba(2,6,23,0.34),rgba(2,6,23,0))]" />
         <div className="relative z-10">
@@ -282,7 +282,7 @@ export default function Landing() {
 
           <div className="relative z-10">
             <div className="mx-auto mb-6 max-w-7xl px-4 sm:px-6 lg:px-8">
-              <div className="rounded-[2.25rem] border border-white/50 bg-white/50 p-1 shadow-[0_30px_80px_-60px_rgba(15,23,42,0.4)] backdrop-blur-xl dark:border-white/7 dark:bg-slate-950/24 dark:shadow-[0_30px_90px_-60px_rgba(99,102,241,0.28)]" />
+              <div className="rounded-[2.25rem] border border-white/50 bg-white/50 p-1 shadow-[0_30px_80px_-60px_rgba(15,23,42,0.4)] backdrop-blur-xl dark:border-[color:var(--border-soft)] dark:bg-[color:var(--bg-section)] dark:shadow-[0_30px_90px_-60px_rgba(0,0,0,0.28)]" />
             </div>
             <section className="max-w-7xl mx-auto px-4 pb-4 sm:px-6 lg:px-8">
               <PartnerLogosStrip title="Partnerzy Love Bydgoszcz" className="pt-4" />

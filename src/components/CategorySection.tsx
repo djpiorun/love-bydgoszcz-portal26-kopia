@@ -69,7 +69,7 @@ export default function CategorySection({ id, title, category, description, icon
   return (
     <section id={id} className={`pt-6 pb-6 scroll-mt-20 ${className}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className={`relative overflow-hidden rounded-[2rem] border border-white/80 px-4 py-5 shadow-[0_20px_56px_rgba(15,23,42,0.07)] backdrop-blur-sm sm:px-6 sm:py-6 ${shellClass}`}>
+        <div className={`relative overflow-hidden rounded-[2rem] border border-white/80 px-4 py-5 shadow-[0_20px_56px_rgba(15,23,42,0.07)] backdrop-blur-sm sm:px-6 sm:py-6 ${shellClass} dark:border-[color:var(--border-soft)] dark:bg-[color:var(--bg-section)]`}>
           <div className={`pointer-events-none absolute right-0 top-0 h-36 w-36 translate-x-1/4 -translate-y-1/4 rounded-full blur-3xl ${orbClass.top}`} />
           <div className={`pointer-events-none absolute bottom-0 left-0 h-40 w-40 -translate-x-1/4 translate-y-1/4 rounded-full blur-3xl ${orbClass.bottom}`} />
           <div className={`pointer-events-none absolute left-6 right-6 top-0 h-px bg-gradient-to-r ${orbClass.line}`} />
@@ -99,7 +99,7 @@ export default function CategorySection({ id, title, category, description, icon
                   type="button"
                   variant="outline"
                   onClick={() => navigate(categoryHref)}
-                  className="group hidden h-11 rounded-2xl border-white/80 bg-white/80 px-5 text-sm font-semibold text-slate-700 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-white sm:inline-flex"
+                  className="group hidden h-11 rounded-2xl border-white/80 bg-white/80 px-5 text-sm font-semibold text-slate-700 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-white sm:inline-flex dark:border-[color:var(--border-soft)] dark:bg-[color:var(--bg-surface)] dark:text-[color:var(--text-secondary)] dark:hover:bg-[color:var(--bg-surface-elevated)]"
                 >
                   Zobacz więcej
                   <ChevronRight className="ml-1 h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
@@ -109,7 +109,7 @@ export default function CategorySection({ id, title, category, description, icon
                   type="button"
                   variant="outline"
                   onClick={() => navigate(categoryHref)}
-                  className="group inline-flex h-10 rounded-xl border-white/80 bg-white/80 px-4 text-sm font-semibold text-slate-700 shadow-sm transition-all duration-300 hover:bg-white sm:hidden"
+                  className="group inline-flex h-10 rounded-xl border-white/80 bg-white/80 px-4 text-sm font-semibold text-slate-700 shadow-sm transition-all duration-300 hover:bg-white sm:hidden dark:border-[color:var(--border-soft)] dark:bg-[color:var(--bg-surface)] dark:text-[color:var(--text-secondary)] dark:hover:bg-[color:var(--bg-surface-elevated)]"
                 >
                   Więcej
                   <ChevronRight className="ml-1 h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
@@ -119,10 +119,10 @@ export default function CategorySection({ id, title, category, description, icon
 
             {!articles ? (
               <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.05fr_0.95fr] xl:grid-cols-[1fr_1fr]">
-                <div className="h-[28rem] rounded-2xl bg-white/60 animate-pulse" />
+                <div className="h-[28rem] rounded-2xl bg-white/60 animate-pulse dark:bg-[color:var(--bg-surface)]" />
                 <div className="grid content-start grid-cols-1 gap-5 sm:grid-cols-2">
                   {[...Array(4)].map((_, i) => (
-                    <div key={i} className="h-56 rounded-2xl bg-white/60 animate-pulse" />
+                    <div key={i} className="h-56 rounded-2xl bg-white/60 animate-pulse dark:bg-[color:var(--bg-surface)]" />
                   ))}
                 </div>
               </div>

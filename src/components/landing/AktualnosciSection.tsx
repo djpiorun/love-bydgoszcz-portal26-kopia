@@ -85,7 +85,7 @@ export default function AktualnosciSection() {
               className={`px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-bold whitespace-nowrap transition-all ${
                 activeCategory === cat.id
                   ? "scale-105 bg-primary text-primary-foreground shadow-sm"
-                  : "border border-border bg-background/80 text-muted-foreground hover:bg-accent hover:text-foreground dark:bg-card/70"
+                  : "border border-border bg-background/80 text-muted-foreground hover:bg-accent hover:text-foreground dark:bg-white/8 dark:bg-[color:var(--bg-surface)]"
               }`}
             >
               {cat.label}
@@ -121,7 +121,7 @@ export default function AktualnosciSection() {
             <button
               onClick={handlePrevPage}
               disabled={currentPage === 1}
-              className="flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-foreground transition-all hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-foreground transition-all hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50 dark:hover:bg-white/12 dark:hover:bg-[color:var(--bg-surface-elevated)]"
             >
               <ChevronLeft className="w-4 h-4" />
               <span className="hidden sm:inline">Poprzednia</span>
@@ -136,7 +136,7 @@ export default function AktualnosciSection() {
             <button
               onClick={handleNextPage}
               disabled={currentPage * ITEMS_PER_PAGE >= results.length && status !== "CanLoadMore"}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed hover:bg-slate-50 text-slate-700"
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed hover:bg-slate-50 text-slate-700 dark:border-white/10 dark:border-[color:var(--border-soft)]"
             >
               <span className="hidden sm:inline">Następna</span>
               <ChevronRight className="w-4 h-4" />
