@@ -8,6 +8,7 @@ export default function BydgoszczanieSlider() {
   const articles = useQuery(api.articles.list, { category: "bydgoszczanie" as const, limit: 10 });
   const navigate = useNavigate();
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [portraitImages, setPortraitImages] = useState<Record<string, boolean>>({});
 
   if (!articles || articles.length === 0) return null;
 
@@ -21,6 +22,8 @@ export default function BydgoszczanieSlider() {
 
   const currentArticle = articles[currentIndex];
   const articleSlug = (currentArticle as typeof currentArticle & { slug?: string }).slug;
+  const currentImageKey = currentArticle.imageUrl || currentArticle._id;
+  const isPortraitImage = portraitImages[currentImageKey] ?? false;
 
   return (
     <section className="relative py-4 sm:py-5">
@@ -60,12 +63,25 @@ export default function BydgoszczanieSlider() {
               className="group flex cursor-pointer flex-col overflow-hidden rounded-[2rem] border border-white/90 bg-white/92 p-2.5 shadow-[0_18px_50px_rgba(15,23,42,0.07)] backdrop-blur md:flex-row sm:p-3"
               onClick={() => navigate(`/${articleSlug || currentArticle._id}`)}
             >
-                <div className="relative h-44 shrink-0 overflow-hidden rounded-[1.6rem] sm:h-48 md:h-auto md:w-[38%]">
+                <div className={`relative shrink-0 overflow-hidden rounded-[1.6rem] ${isPortraitImage ? "h-36 sm:h-40 md:w-[30%]" : "h-44 sm:h-48 md:w-[38%]"} md:h-auto`}>
                   {currentArticle.imageUrl ? (
                     <img
                       src={currentArticle.imageUrl}
                       alt={currentArticle.title}
-                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      onLoad={(event) => {
+                        const { naturalWidth, naturalHeight, currentSrc } = event.currentTarget;
+                        const key = currentSrc || currentImageKey;
+                        setPortraitImages((prev) => {
+                          const nextValue = naturalHeight > naturalWidth;
+                          if (prev[key] === nextValue) {
+                            return prev;
+                          }
+                          return { ...prev, [key]: nextValue };
+                        });
+                      }}
+                      className={`h-full w-full transition-transform duration-700 group-hover:scale-105 ${
+                        isPortraitImage ? "object-contain bg-[linear-gradient(180deg,rgba(255,255,255,0.92),rgba(255,241,242,0.8))] p-2 sm:p-3" : "object-cover"
+                      }`}
                     />
                   ) : (
                     <div className="h-full w-full bg-rose-100" />
