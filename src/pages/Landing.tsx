@@ -235,14 +235,12 @@ export default function Landing() {
 
         {/* Main content with sidebar */}
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-8">
-          <div className="rounded-[2rem] border border-white/60 bg-[linear-gradient(180deg,rgba(255,255,255,0.74),rgba(255,255,255,0.54))] p-4 shadow-[0_35px_80px_-55px_rgba(15,23,42,0.35)] backdrop-blur-xl dark:border-white/8 dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.42),rgba(2,6,23,0.26))] dark:shadow-[0_35px_90px_-55px_rgba(8,145,178,0.35)] sm:p-5 lg:p-6">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <div className="lg:col-span-2">
-                <AktualnosciSection />
-              </div>
-              <div className="lg:col-span-1">
-                <SidebarWidgets />
-              </div>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="lg:col-span-2">
+              <AktualnosciSection />
+            </div>
+            <div className="lg:col-span-1">
+              <SidebarWidgets />
             </div>
           </div>
         </div>

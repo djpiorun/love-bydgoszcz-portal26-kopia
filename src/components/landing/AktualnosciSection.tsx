@@ -68,8 +68,8 @@ export default function AktualnosciSection() {
         className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8"
       >
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center shadow-inner border border-primary/20">
-            <TrendingUp className="w-6 h-6 text-primary" />
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-200/70 bg-[linear-gradient(135deg,rgba(251,191,36,0.92),rgba(244,114,182,0.95))] text-white shadow-[0_14px_30px_-18px_rgba(244,114,182,0.55)] dark:border-white/10 dark:bg-[linear-gradient(135deg,rgba(34,211,238,0.22),rgba(244,114,182,0.24))] dark:text-cyan-100 dark:shadow-[0_16px_34px_-18px_rgba(34,211,238,0.35)]">
+            <TrendingUp className="w-5 h-5" />
           </div>
           <div>
             <h2 className="text-3xl font-black tracking-tight text-foreground">Aktualności</h2>
