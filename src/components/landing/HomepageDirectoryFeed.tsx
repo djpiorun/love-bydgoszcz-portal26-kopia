@@ -275,10 +275,10 @@ export function HomepageEventCard({ event }: { event: HomepageFeedEvent }) {
   const CardTag = href ? "a" : "div";
 
   return (
-    <article className="group relative">
+    <article className="group relative flex h-full">
       <CardTag
         {...(href ? { href } : {})}
-        className="block overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0066B3] focus-visible:ring-offset-2"
+        className="flex h-full w-full flex-col overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0066B3] focus-visible:ring-offset-2"
       >
         <div className="relative aspect-[16/11] overflow-hidden bg-slate-100 sm:aspect-[4/3]">
           {getVisualImage(event) ? (
@@ -307,12 +307,12 @@ export function HomepageEventCard({ event }: { event: HomepageFeedEvent }) {
             </div>
           ) : null}
         </div>
-        <div className="flex flex-col p-3 sm:p-3.5">
-          <div>
+        <div className="flex flex-1 flex-col p-3 sm:p-3.5">
+          <div className="min-h-[6.8rem] sm:min-h-[7.35rem]">
             <h4 className="line-clamp-2 text-[14px] font-black leading-[1.18] text-slate-900 transition-colors group-hover:text-[#0066B3] sm:text-[15px]">
               {event.title}
             </h4>
-            <div className="mt-1.5 flex flex-col gap-1.5 rounded-xl border border-blue-100 bg-blue-50/50 p-2 sm:mt-1.5 sm:p-2.5">
+            <div className="mt-1.5 flex min-h-[4.35rem] flex-col gap-1.5 rounded-xl border border-blue-100 bg-blue-50/50 p-2 sm:p-2.5">
               <div className="flex items-center gap-2">
                 <Clock3 className="h-3.5 w-3.5 shrink-0 text-[#0066B3]" />
                 <span className="text-[10px] font-medium text-slate-600 sm:text-[11px]">{formatDate(event.startDate)}{` • ${formatTime(event.startDate)}`}</span>
@@ -323,7 +323,7 @@ export function HomepageEventCard({ event }: { event: HomepageFeedEvent }) {
               </div>
             </div>
           </div>
-          <div className="mt-1.5 flex items-center justify-between border-t border-slate-100 pt-1.5 sm:mt-2 sm:pt-2">
+          <div className="mt-auto flex items-center justify-between border-t border-slate-100 pt-1.5 sm:pt-2">
             <div className="flex items-center gap-1.5">
               <Ticket className={`h-4 w-4 ${ticketPrice ? "text-[#0066B3]" : "text-emerald-500"}`} />
               <span className={`text-[11px] font-bold sm:text-xs ${ticketPrice ? "text-[#0066B3]" : "text-emerald-500"}`}>{ticketPrice ? `od ${formatPrice(ticketPrice)}` : "Bezpłatne"}</span>
@@ -668,11 +668,11 @@ function HorizontalCards<T extends { _id: string }>({
         ref={scrollerRef}
         className="-mb-12 overflow-x-auto px-0 pb-12 pt-2 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        <div className="relative flex snap-x snap-mandatory gap-3 overflow-visible py-2 sm:gap-4 sm:py-3">
+        <div className="relative flex snap-x snap-mandatory items-stretch gap-3 overflow-visible py-2 sm:gap-4 sm:py-3">
           {items.map((item) => (
             <div
               key={item._id}
-              className={`relative snap-start overflow-visible py-1 ${itemClassName || "min-w-[250px] sm:min-w-[270px] lg:min-w-[235px] xl:min-w-[220px] 2xl:min-w-[220px]"}`}
+              className={`relative flex snap-start overflow-visible py-1 ${itemClassName || "w-[250px] min-w-[250px] flex-none sm:w-[270px] sm:min-w-[270px] lg:w-[235px] lg:min-w-[235px] xl:w-[220px] xl:min-w-[220px] 2xl:w-[220px] 2xl:min-w-[220px]"}`}
             >
               {renderItem(item)}
             </div>
@@ -721,7 +721,7 @@ function EventsGrid({ items }: { items: HomepageFeedEvent[] }) {
     <HorizontalCards
       items={items}
       label="wydarzenia"
-      itemClassName="min-w-[265px] snap-start sm:min-w-[300px] lg:min-w-[285px] xl:min-w-[292px] 2xl:min-w-[292px]"
+      itemClassName="w-[265px] min-w-[265px] flex-none snap-start sm:w-[300px] sm:min-w-[300px] lg:w-[285px] lg:min-w-[285px] xl:w-[292px] xl:min-w-[292px] 2xl:w-[292px] 2xl:min-w-[292px]"
       renderItem={(event: HomepageFeedEvent) => <HomepageEventCard event={event} />}
     />
   );
