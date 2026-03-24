@@ -223,12 +223,12 @@ function SectionShell({
   children: React.ReactNode;
 }) {
   return (
-    <section className="mx-auto max-w-7xl px-4 py-2.5 sm:px-6 lg:px-8">
+    <section className="mx-auto max-w-7xl px-4 py-2 sm:px-6 sm:py-2.5 lg:px-8">
       <div className="mb-2 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-[9px] font-black uppercase tracking-[0.18em] text-slate-400">{eyebrow}</p>
-          <h3 className="mt-1 text-[17px] font-black tracking-tight text-slate-950">{title}</h3>
-          <p className="mt-1 max-w-2xl text-xs leading-5 text-slate-500">{description}</p>
+          <h3 className="mt-1 text-base font-black tracking-tight text-slate-950 sm:text-[17px] lg:text-lg">{title}</h3>
+          <p className="mt-1 max-w-2xl text-[11px] leading-5 text-slate-500 sm:text-xs">{description}</p>
         </div>
       </div>
       {children}
@@ -257,7 +257,7 @@ export function HomepageEventCard({ event }: { event: HomepageFeedEvent }) {
         href={href ?? undefined}
         className="block h-full overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0066B3] focus-visible:ring-offset-2"
       >
-        <div className="relative aspect-[4/3] overflow-hidden bg-slate-100">
+        <div className="relative aspect-[16/11] overflow-hidden bg-slate-100 sm:aspect-[4/3]">
           {getVisualImage(event) ? (
             <img
               src={getVisualImage(event) ?? ""}
@@ -267,46 +267,46 @@ export function HomepageEventCard({ event }: { event: HomepageFeedEvent }) {
           ) : (
             <DirectoryPlaceholder icon={CalendarDays} label="Wydarzenie" />
           )}
-          <div className="absolute left-3 top-3 z-20 overflow-hidden rounded-xl border border-red-100 bg-white text-center shadow-md">
-            <div className="bg-[#0066B3] px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-white">
+          <div className="absolute left-2.5 top-2.5 z-20 overflow-hidden rounded-lg border border-red-100 bg-white text-center shadow-md sm:left-3 sm:top-3 sm:rounded-xl">
+            <div className="bg-[#0066B3] px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wide text-white sm:px-2 sm:text-[10px]">
               {formatMonthShort(event.startDate)}
             </div>
-            <div className="px-2 py-1 text-xl font-black leading-none text-slate-900">{formatDay(event.startDate)}</div>
+            <div className="px-1.5 py-1 text-lg font-black leading-none text-slate-900 sm:px-2 sm:text-xl">{formatDay(event.startDate)}</div>
           </div>
         </div>
-        <div className="flex flex-1 flex-col justify-between p-3.5">
+        <div className="flex flex-1 flex-col justify-between p-3 sm:p-3.5">
           <div>
             <div className="mb-2 flex items-start justify-between gap-2">
-              <span className={`inline-flex shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${getEventCategoryStyle(event.category)}`}>
+              <span className={`inline-flex shrink-0 rounded-full px-2 py-0.5 text-[9px] font-bold sm:text-[10px] ${getEventCategoryStyle(event.category)}`}>
                 {event.category || "Wydarzenie"}
               </span>
               {isSoon ? (
-                <span className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-rose-50 px-1.5 py-0.5 text-[10px] font-bold text-rose-600">
+                <span className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-rose-50 px-1.5 py-0.5 text-[9px] font-bold text-rose-600 sm:text-[10px]">
                   <Clock3 className="h-2.5 w-2.5" />
                   {daysRemaining === 0 ? "Dziś" : daysRemaining === 1 ? "Jutro" : daysRemaining === 2 ? "Pojutrze" : `Za ${daysRemaining} dni`}
                 </span>
               ) : null}
             </div>
-            <h4 className="line-clamp-2 text-[15px] font-black leading-[1.25] text-slate-900 transition-colors group-hover:text-[#0066B3]">
+            <h4 className="line-clamp-2 text-[14px] font-black leading-[1.25] text-slate-900 transition-colors group-hover:text-[#0066B3] sm:text-[15px]">
               {event.title}
             </h4>
-            <div className="mt-2.5 flex flex-col gap-1.5 rounded-xl border border-blue-100 bg-blue-50/50 p-2.5">
+            <div className="mt-2 flex flex-col gap-1.5 rounded-xl border border-blue-100 bg-blue-50/50 p-2 sm:mt-2.5 sm:p-2.5">
               <div className="flex items-center gap-2">
                 <Clock3 className="h-3.5 w-3.5 shrink-0 text-[#0066B3]" />
-                <span className="text-[11px] font-medium text-slate-600">{formatDate(event.startDate)}{` • ${formatTime(event.startDate)}`}</span>
+                <span className="text-[10px] font-medium text-slate-600 sm:text-[11px]">{formatDate(event.startDate)}{` • ${formatTime(event.startDate)}`}</span>
               </div>
               <div className="flex items-center gap-2">
                 <MapPin className="h-3.5 w-3.5 shrink-0 text-[#0066B3]" />
-                <span className="line-clamp-1 text-[11px] font-medium text-slate-600">{event.location || "Lokalizacja"}</span>
+                <span className="line-clamp-1 text-[10px] font-medium text-slate-600 sm:text-[11px]">{event.location || "Lokalizacja"}</span>
               </div>
             </div>
           </div>
-          <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3">
+          <div className="mt-2.5 flex items-center justify-between border-t border-slate-100 pt-2.5 sm:mt-3 sm:pt-3">
             <div className="flex items-center gap-1.5">
               <Ticket className={`h-4 w-4 ${ticketPrice ? "text-[#0066B3]" : "text-emerald-500"}`} />
-              <span className={`text-xs font-bold ${ticketPrice ? "text-[#0066B3]" : "text-emerald-500"}`}>{ticketPrice ? `od ${formatPrice(ticketPrice)}` : "Bezpłatne"}</span>
+              <span className={`text-[11px] font-bold sm:text-xs ${ticketPrice ? "text-[#0066B3]" : "text-emerald-500"}`}>{ticketPrice ? `od ${formatPrice(ticketPrice)}` : "Bezpłatne"}</span>
             </div>
-            <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${getEventCategoryStyle(event.category)}`}>
+            <span className={`rounded-full px-2 py-0.5 text-[9px] font-bold sm:text-[10px] ${getEventCategoryStyle(event.category)}`}>
               {event.category || "Wydarzenie"}
             </span>
           </div>
@@ -325,7 +325,7 @@ export function HomepagePlaceCard({ place }: { place: HomepageFeedPlace }) {
       <a
         href={href ?? undefined}
         className="relative block w-full overflow-hidden rounded-2xl shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0066B3] focus-visible:ring-offset-2"
-        style={{ aspectRatio: "16/9" }}
+        style={{ aspectRatio: "16/10" }}
       >
         {getVisualImage(place) ? (
           <img
@@ -337,15 +337,15 @@ export function HomepagePlaceCard({ place }: { place: HomepageFeedPlace }) {
           <DirectoryPlaceholder icon={MapPin} label="Miejsce" />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/10" aria-hidden="true" />
-        <div className="absolute bottom-0 left-0 right-0 z-10 flex flex-col items-center p-4 text-center">
-          <span className={`mb-2 inline-flex items-center gap-1 rounded-full bg-gradient-to-r ${tone.color} px-2.5 py-0.5 text-[10px] font-bold text-white shadow-sm`}>
+        <div className="absolute bottom-0 left-0 right-0 z-10 flex flex-col items-center p-3 text-center sm:p-4">
+          <span className={`mb-2 inline-flex items-center gap-1 rounded-full bg-gradient-to-r ${tone.color} px-2 py-0.5 text-[9px] font-bold text-white shadow-sm sm:px-2.5 sm:text-[10px]`}>
             {tone.emoji} {place.category || "Miejsce"}
           </span>
-          <h4 className="origin-bottom line-clamp-2 text-base font-black leading-tight text-white drop-shadow-lg transition-transform duration-300 group-hover:scale-105">
+          <h4 className="origin-bottom line-clamp-2 text-[15px] font-black leading-tight text-white drop-shadow-lg transition-transform duration-300 group-hover:scale-105 sm:text-base">
             {place.brandName || place.name}
           </h4>
           {place.address ? (
-            <div className="mt-1.5 flex items-center gap-1 text-[11px] text-white/70">
+            <div className="mt-1 flex items-center gap-1 text-[10px] text-white/70 sm:mt-1.5 sm:text-[11px]">
               <MapPin className="h-3 w-3 shrink-0" />
               <span className="truncate max-w-[180px]">{place.address}</span>
             </div>
@@ -369,7 +369,7 @@ export function HomepageBusinessCard({ business }: { business: HomepageFeedBusin
         href={href ?? undefined}
         className="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200/70 bg-white p-0 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0066B3] focus-visible:ring-offset-2"
       >
-        <div className="relative h-32 overflow-hidden bg-slate-100">
+        <div className="relative h-28 overflow-hidden bg-slate-100 sm:h-32">
           {coverImage ? (
             <img
               src={coverImage}
@@ -382,44 +382,44 @@ export function HomepageBusinessCard({ business }: { business: HomepageFeedBusin
             <DirectoryPlaceholder icon={Store} label="Firma" />
           )}
           <div className="absolute right-3 top-3">
-            <span className={`rounded-full px-2 py-1 text-[10px] font-semibold shadow-sm backdrop-blur-sm ${getBusinessCategoryStyle(business.category)}`}>
+            <span className={`rounded-full px-2 py-1 text-[9px] font-semibold shadow-sm backdrop-blur-sm sm:text-[10px] ${getBusinessCategoryStyle(business.category)}`}>
               {business.category || "Firma"}
             </span>
           </div>
         </div>
-        <div className="relative flex flex-1 flex-col p-3.5">
-          <div className="-mt-8 mb-2.5 flex items-end gap-2.5">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border-4 border-white bg-slate-100 shadow-sm">
+        <div className="relative flex flex-1 flex-col p-3 sm:p-3.5">
+          <div className="-mt-7 mb-2 flex items-end gap-2 sm:-mt-8 sm:mb-2.5 sm:gap-2.5">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border-4 border-white bg-slate-100 shadow-sm sm:h-14 sm:w-14">
               {logoImage ? (
                 <img src={logoImage} alt="" className="h-full w-full object-cover" loading="lazy" decoding="async" />
               ) : (
-                <Store className="h-5 w-5 text-slate-400" />
+                <Store className="h-4 w-4 text-slate-400 sm:h-5 sm:w-5" />
               )}
             </div>
-            <h4 className="line-clamp-1 text-[14px] font-black leading-tight text-slate-900 transition-colors group-hover:text-[#0066B3]">
+            <h4 className="line-clamp-1 text-[13px] font-black leading-tight text-slate-900 transition-colors group-hover:text-[#0066B3] sm:text-[14px]">
               {business.brandName || business.name}
             </h4>
           </div>
           <div className="space-y-1.5">
-            <div className="flex min-w-0 items-center text-[11px] text-slate-500">
+            <div className="flex min-w-0 items-center text-[10px] text-slate-500 sm:text-[11px]">
               <MapPin className="mr-1 h-3 w-3 shrink-0 text-[#0066B3]" />
               <span className="truncate">{business.address || "Adres w katalogu"}</span>
             </div>
-            <p className="line-clamp-2 text-[11px] leading-[1.45] text-slate-600">{subtitle}</p>
+            <p className="line-clamp-2 text-[10px] leading-[1.45] text-slate-600 sm:text-[11px]">{subtitle}</p>
           </div>
-          <div className="mt-auto flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-xs">
-            <div className="flex items-center gap-1.5">
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-700">
+          <div className="mt-auto flex items-center justify-between gap-2 border-t border-slate-100 pt-2 text-xs sm:pt-2.5">
+            <div className="flex min-w-0 items-center gap-1">
+              <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[9px] font-bold text-amber-700 sm:text-[10px]">
                 <Store className="h-3 w-3" />
                 Nowa
               </span>
               {recommendationPercentage !== null ? (
-                <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] font-bold text-emerald-700 sm:text-[10px]">
                   {recommendationPercentage}%
                 </span>
               ) : null}
             </div>
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#0066B3] px-3 py-1 text-[11px] font-semibold text-[#0066B3] transition-colors duration-300 group-hover:bg-[#0066B3] group-hover:text-white">
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#0066B3] px-2.5 py-1 text-[10px] font-semibold text-[#0066B3] transition-colors duration-300 group-hover:bg-[#0066B3] group-hover:text-white sm:px-3 sm:text-[11px]">
               Zobacz firmę
               <ArrowRight className="h-3.5 w-3.5" />
             </span>
@@ -502,13 +502,13 @@ function SectionFilters({
   const [searchOpen, setSearchOpen] = useState(false);
 
   return (
-    <div className="mb-4 flex flex-col gap-2">
-      <div className="flex max-w-full items-center gap-2 self-start overflow-x-auto pb-1 lg:self-auto [&::-webkit-scrollbar]:hidden">
+    <div className="mb-3 flex flex-col gap-2 sm:mb-4">
+      <div className="flex max-w-full items-center gap-1.5 self-start overflow-x-auto pb-1 lg:self-auto [&::-webkit-scrollbar]:hidden sm:gap-2">
         {allCategories.map((category) => (
           <button
             key={category}
             onClick={() => onCategoryChange(category)}
-            className={`h-9 shrink-0 whitespace-nowrap rounded-full px-4 text-xs font-black tracking-[0.02em] transition-all ${
+            className={`h-8 shrink-0 whitespace-nowrap rounded-full px-3 text-[11px] font-black tracking-[0.02em] transition-all sm:h-9 sm:px-4 sm:text-xs ${
               activeCategory === category
                 ? "bg-blue-600 text-white shadow-md shadow-blue-600/20 hover:bg-blue-700"
                 : "border border-slate-200 bg-white text-slate-600 hover:bg-blue-50 hover:text-blue-700"
@@ -520,7 +520,7 @@ function SectionFilters({
         <button
           type="button"
           onClick={() => setSearchOpen((current) => !current)}
-          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-all duration-300 ${
+          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-all duration-300 sm:h-9 sm:w-9 ${
             searchOpen
               ? "border-blue-200 bg-blue-50 text-[#0066B3]"
               : "border-slate-200 bg-white text-slate-500 hover:border-blue-200 hover:text-[#0066B3]"
@@ -531,13 +531,13 @@ function SectionFilters({
         </button>
       </div>
       <div className={`overflow-hidden transition-all duration-300 ${searchOpen ? "max-h-12 opacity-100" : "max-h-0 opacity-0"}`}>
-        <label className="relative block w-full min-w-[220px] lg:w-[260px]">
+        <label className="relative block w-full min-w-0 sm:min-w-[220px] lg:w-[260px]">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
           <input
             value={query}
             onChange={(event) => onQueryChange(event.target.value)}
             placeholder="Filtruj"
-            className="h-10 w-full rounded-full border border-slate-200 bg-white pl-9 pr-3 text-sm font-semibold outline-none transition-colors placeholder:text-slate-400 focus-visible:ring-1 focus-visible:ring-[#0066B3]"
+            className="h-9 w-full rounded-full border border-slate-200 bg-white pl-9 pr-3 text-[13px] font-semibold outline-none transition-colors placeholder:text-slate-400 focus-visible:ring-1 focus-visible:ring-[#0066B3] sm:h-10 sm:text-sm"
           />
         </label>
       </div>
@@ -556,7 +556,7 @@ function EventsGrid({ items }: { items: HomepageFeedEvent[] }) {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2 xl:grid-cols-4">
       {items.map((event) => (
         <HomepageEventCard key={event._id} event={event} />
       ))}
@@ -575,7 +575,7 @@ function PlacesGrid({ items }: { items: HomepageFeedPlace[] }) {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2 xl:grid-cols-4">
       {items.map((place) => (
         <HomepagePlaceCard key={place._id} place={place} />
       ))}
@@ -594,7 +594,7 @@ function BusinessesGrid({ items }: { items: HomepageFeedBusiness[] }) {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
       {items.map((business) => (
         <HomepageBusinessCard key={business._id} business={business} />
       ))}
