@@ -1,6 +1,5 @@
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { motion, AnimatePresence } from "framer-motion";
 import { Users, ArrowRight, ChevronLeft, ChevronRight, UserRound } from "lucide-react";
 import { useNavigate } from "react-router";
 import { useState, useEffect } from "react";
@@ -65,16 +64,10 @@ export default function BydgoszczanieSlider() {
           </div>
 
           <div className="relative">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={currentIndex}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                transition={{ duration: 0.5, ease: "easeOut" }}
-                className="group flex cursor-pointer flex-col overflow-hidden rounded-[2rem] border border-white/90 bg-white/92 p-2.5 shadow-[0_18px_50px_rgba(15,23,42,0.07)] backdrop-blur md:flex-row sm:p-3"
-                onClick={() => navigate(`/${articleSlug || currentArticle._id}`)}
-              >
+            <div
+              className="group flex cursor-pointer flex-col overflow-hidden rounded-[2rem] border border-white/90 bg-white/92 p-2.5 shadow-[0_18px_50px_rgba(15,23,42,0.07)] backdrop-blur md:flex-row sm:p-3"
+              onClick={() => navigate(`/${articleSlug || currentArticle._id}`)}
+            >
                 <div className="relative h-56 shrink-0 overflow-hidden rounded-[1.6rem] md:h-auto md:w-[38%]">
                   {currentArticle.imageUrl ? (
                     <img
@@ -129,8 +122,7 @@ export default function BydgoszczanieSlider() {
                     </button>
                   </div>
                 </div>
-              </motion.div>
-            </AnimatePresence>
+            </div>
 
             {articles.length > 1 && (
               <div className="mt-5 flex justify-center gap-2">
