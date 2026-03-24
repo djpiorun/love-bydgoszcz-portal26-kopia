@@ -667,7 +667,7 @@ function HorizontalCards<T extends { _id: string }>({
         ref={scrollerRef}
         className="-mb-12 overflow-x-auto px-0 pb-12 pt-2 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        <div className="relative flex snap-x snap-mandatory gap-3 overflow-visible py-2 sm:gap-4 sm:py-3">
+        <div className="relative -my-3 flex snap-x snap-mandatory gap-3 overflow-visible py-3 sm:-my-4 sm:gap-4 sm:py-4">
           {items.map((item) => (
             <div
               key={item._id}
