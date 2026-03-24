@@ -585,7 +585,7 @@ function HorizontalCards<T extends { _id: string }>({
   };
 
   return (
-    <div className="relative">
+    <div className="relative overflow-visible">
       <button
         type="button"
         onClick={() => scrollByCards("left")}
@@ -596,13 +596,13 @@ function HorizontalCards<T extends { _id: string }>({
       </button>
       <div
         ref={scrollerRef}
-        className="-mb-10 overflow-x-auto px-0 pb-10 pt-2 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="-mb-12 overflow-x-auto px-0 pb-12 pt-2 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        <div className="flex snap-x snap-mandatory gap-3 overflow-visible sm:gap-4">
+        <div className="relative flex snap-x snap-mandatory gap-3 overflow-visible py-2 sm:gap-4 sm:py-3">
           {items.map((item) => (
             <div
               key={item._id}
-              className={itemClassName || "min-w-[250px] snap-start py-1 sm:min-w-[270px] lg:min-w-[235px] xl:min-w-[220px] 2xl:min-w-[220px]"}
+              className={`relative snap-start overflow-visible py-1 ${itemClassName || "min-w-[250px] sm:min-w-[270px] lg:min-w-[235px] xl:min-w-[220px] 2xl:min-w-[220px]"}`}
             >
               {renderItem(item)}
             </div>
