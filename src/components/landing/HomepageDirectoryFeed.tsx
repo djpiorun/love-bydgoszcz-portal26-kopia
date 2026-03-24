@@ -585,12 +585,12 @@ function HorizontalCards<T extends { _id: string }>({
       </button>
       <div
         ref={scrollerRef}
-        className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-4"
+        className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-0 py-2 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-4"
       >
         {items.map((item) => (
           <div
             key={item._id}
-            className={itemClassName || "min-w-[250px] snap-start sm:min-w-[270px] lg:min-w-[235px] xl:min-w-[220px] 2xl:min-w-[220px]"}
+            className={itemClassName || "min-w-[250px] snap-start py-1 sm:min-w-[270px] lg:min-w-[235px] xl:min-w-[220px] 2xl:min-w-[220px]"}
           >
             {renderItem(item)}
           </div>
