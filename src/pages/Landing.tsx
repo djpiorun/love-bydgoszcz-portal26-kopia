@@ -194,7 +194,7 @@ function HomepageFeedBand({
     <section className={`relative overflow-hidden ${shellClassName ?? ""}`}>
       <div className={`pointer-events-none absolute inset-0 ${glowClassName ?? ""}`} />
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="mb-3 inline-flex items-center gap-3 rounded-full border border-white/70 bg-white/80 px-3 py-2 shadow-sm backdrop-blur">
+        <div className="mb-3 inline-flex items-center gap-3 rounded-full border border-white/80 bg-white/90 px-3 py-2 shadow-[0_18px_40px_-28px_rgba(15,23,42,0.35)] backdrop-blur">
           <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0066B3] text-white shadow-sm">
             {icon}
           </div>
@@ -204,7 +204,9 @@ function HomepageFeedBand({
           </div>
           <p className="hidden text-xs text-slate-500 lg:block">{description}</p>
         </div>
-        {children}
+        <div className="rounded-[2rem] border border-white/70 bg-white/45 shadow-[0_30px_80px_-48px_rgba(15,23,42,0.35)] backdrop-blur-sm">
+          {children}
+        </div>
       </div>
     </section>
   );
@@ -251,9 +253,9 @@ export default function Landing() {
         title="Polecane miejsca z katalogu"
         description="Najciekawsze miejsca z katalogu osadzone bezpośrednio na homepage portalu."
         shellClassName="pb-3"
-        glowClassName="bg-[radial-gradient(circle_at_18%_18%,rgba(14,165,233,0.14),transparent_26%),radial-gradient(circle_at_84%_20%,rgba(59,130,246,0.10),transparent_22%),linear-gradient(180deg,rgba(255,255,255,0.5),rgba(248,250,252,0.92))]"
+        glowClassName="bg-[radial-gradient(circle_at_18%_18%,rgba(14,165,233,0.10),transparent_26%),radial-gradient(circle_at_84%_20%,rgba(59,130,246,0.08),transparent_22%),linear-gradient(180deg,rgba(255,255,255,0.2),rgba(248,250,252,0.7))]"
       >
-        <HomepageDirectoryFeedSections sections={["places"]} />
+        <HomepageDirectoryFeedSections sections={["places"]} backgroundClassName="bg-transparent" />
       </HomepageFeedBand>
 
       <StatsBanner />
@@ -265,9 +267,9 @@ export default function Landing() {
         title="Najbliższe wydarzenia z katalogu"
         description="Szybki przegląd tego, co dzieje się teraz w Bydgoszczy."
         shellClassName="py-2"
-        glowClassName="bg-[radial-gradient(circle_at_14%_16%,rgba(59,130,246,0.14),transparent_24%),radial-gradient(circle_at_82%_18%,rgba(14,165,233,0.12),transparent_22%),linear-gradient(180deg,rgba(239,246,255,0.55),rgba(248,250,252,0.96))]"
+        glowClassName="bg-[radial-gradient(circle_at_14%_16%,rgba(59,130,246,0.10),transparent_24%),radial-gradient(circle_at_82%_18%,rgba(14,165,233,0.08),transparent_22%),linear-gradient(180deg,rgba(239,246,255,0.28),rgba(248,250,252,0.82))]"
       >
-        <HomepageDirectoryFeedSections sections={["events"]} />
+        <HomepageDirectoryFeedSections sections={["events"]} backgroundClassName="bg-transparent" />
       </HomepageFeedBand>
 
       <div className="relative -mt-14 overflow-hidden pt-14">
@@ -299,9 +301,9 @@ export default function Landing() {
             title="Nowe firmy w bazie"
             description="Najnowsze profile firm z katalogu, już na samym dole homepage przed stopką."
             shellClassName="pt-6 pb-2"
-            glowClassName="bg-[radial-gradient(circle_at_16%_22%,rgba(236,72,153,0.10),transparent_22%),radial-gradient(circle_at_84%_18%,rgba(59,130,246,0.10),transparent_20%),linear-gradient(180deg,rgba(255,255,255,0.18),rgba(255,255,255,0))]"
+            glowClassName="bg-[radial-gradient(circle_at_16%_22%,rgba(236,72,153,0.08),transparent_22%),radial-gradient(circle_at_84%_18%,rgba(59,130,246,0.08),transparent_20%),linear-gradient(180deg,rgba(255,255,255,0.14),rgba(255,255,255,0))]"
           >
-            <HomepageDirectoryFeedSections sections={["businesses"]} />
+            <HomepageDirectoryFeedSections sections={["businesses"]} backgroundClassName="bg-transparent" />
           </HomepageFeedBand>
 
           <Footer />

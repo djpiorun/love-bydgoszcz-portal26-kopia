@@ -687,8 +687,10 @@ type HomepageDirectoryFeedSection = "events" | "places" | "businesses";
 
 export function HomepageDirectoryFeedSections({
   sections,
+  backgroundClassName,
 }: {
   sections: HomepageDirectoryFeedSection[];
+  backgroundClassName?: string;
 }) {
   const [state, setState] = useState<FeedState>({
     status: "loading",
@@ -760,7 +762,7 @@ export function HomepageDirectoryFeedSections({
       .slice(0, 8) ?? [];
 
   return (
-    <div className="relative bg-[linear-gradient(180deg,rgba(255,255,255,0),rgba(249,250,251,0.88)_18%,rgba(248,250,252,0.96)_100%)]">
+    <div className={`relative ${backgroundClassName ?? "bg-[linear-gradient(180deg,rgba(255,255,255,0),rgba(249,250,251,0.88)_18%,rgba(248,250,252,0.96)_100%)]"}`}>
       {visibleSections.has("events") ? (
         <SectionShell
           title="Najbliższe wydarzenia"
