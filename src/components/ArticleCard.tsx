@@ -339,7 +339,6 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
           )}
           <div className="absolute inset-x-0 bottom-0 h-24 bg-[linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,0.16))] opacity-80 dark:bg-[linear-gradient(180deg,rgba(15,23,42,0),rgba(15,23,42,0.24))]" />
           
-          {/* Patronage Badge - Top Left */}
           {article.isPatronage && (
             <div className="absolute top-3 left-3 z-20">
               <span className="inline-flex items-center gap-1 text-[9px] font-bold px-2.5 py-1 rounded-full bg-amber-500 text-white shadow-sm uppercase tracking-wider">
@@ -349,12 +348,10 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
             </div>
           )}
 
-          {/* Type Badge - Top Left */}
           <div className="absolute top-4 left-4 z-20">
             <ArticleTypeBadge article={article} />
           </div>
 
-          {/* Category Badge - Top Right */}
           <div className="absolute top-4 right-4 z-20">
             <span 
               onClick={(e) => {
@@ -373,7 +370,6 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
           <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-[radial-gradient(circle_at_top_left,rgba(251,191,36,0.16),transparent_54%),radial-gradient(circle_at_top_right,rgba(56,189,248,0.14),transparent_46%)] opacity-90 dark:bg-[radial-gradient(circle_at_top_left,rgba(251,191,36,0.08),transparent_46%),radial-gradient(circle_at_top_right,rgba(34,211,238,0.12),transparent_42%)]" />
           <div className="pointer-events-none absolute inset-x-4 bottom-1 h-px bg-[linear-gradient(90deg,rgba(148,163,184,0),rgba(148,163,184,0.45),rgba(148,163,184,0))] dark:bg-[linear-gradient(90deg,rgba(56,189,248,0),rgba(56,189,248,0.24),rgba(56,189,248,0))]" />
 
-          {/* Labels row */}
           <div className="relative z-10 mb-1.5 flex flex-wrap gap-1.5">
             <ArticleLabels article={article} />
           </div>
@@ -387,8 +383,8 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
             {article.title}
           </h3>
 
-          <p className="relative z-10 mb-2.5 text-[15px] leading-relaxed text-slate-700 dark:text-slate-300">
-            {article.excerpt.length > 600 ? article.excerpt.substring(0, 600) + '...' : article.excerpt}
+          <p className="relative z-10 mb-2.5 text-[15px] leading-relaxed text-slate-700 line-clamp-3 dark:text-slate-300">
+            {article.excerpt}
           </p>
           
           <div className="pointer-events-none absolute bottom-0 right-0 h-32 w-32 opacity-[0.05] dark:opacity-[0.08]" style={{ backgroundImage: 'radial-gradient(circle, currentColor 1px, transparent 1px)', backgroundSize: '8px 8px' }} />
@@ -458,7 +454,7 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
               <div className="flex flex-wrap gap-1 mb-2">
                 <ArticleLabels article={article} />
               </div>
-              <h3 className={`font-black leading-tight mb-2 drop-shadow-md ${large ? "text-xl sm:text-2xl" : wideCompact ? "text-base sm:text-lg" : "text-xl sm:text-2xl"}`}>
+              <h3 className={`font-black leading-tight mb-2 drop-shadow-md line-clamp-2 ${large ? "text-xl sm:text-2xl" : wideCompact ? "text-base sm:text-lg" : "text-xl sm:text-2xl"}`}>
                 {article.title}
               </h3>
               <div className={`flex items-center gap-3 text-white/80 font-medium ${wideCompact ? "text-[9px]" : "text-[10px]"}`}>
@@ -489,7 +485,7 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
           <h3 className={`font-black text-[1.02rem] leading-tight text-slate-900 mb-1 transition-colors line-clamp-2 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
             {article.title}
           </h3>
-          <p className="text-[13px] leading-relaxed text-slate-600 line-clamp-3">
+          <p className="text-[13px] leading-relaxed text-slate-600 line-clamp-2">
             {article.excerpt}
           </p>
           <div className="mt-auto">
