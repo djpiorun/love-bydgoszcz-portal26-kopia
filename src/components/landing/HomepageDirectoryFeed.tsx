@@ -560,7 +560,9 @@ function HorizontalCards<T extends { _id: string }>({
   const scrollByCards = (direction: "left" | "right") => {
     const viewport = scrollerRef.current;
     if (!viewport) return;
-    const amount = Math.max(viewport.clientWidth * 0.82, 280);
+    const firstCard = viewport.firstElementChild as HTMLElement | null;
+    const gap = window.innerWidth >= 640 ? 16 : 12;
+    const amount = firstCard ? firstCard.offsetWidth + gap : Math.max(viewport.clientWidth * 0.82, 240);
     viewport.scrollBy({
       left: direction === "right" ? amount : -amount,
       behavior: "smooth",
@@ -582,7 +584,7 @@ function HorizontalCards<T extends { _id: string }>({
         className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-4"
       >
         {items.map((item) => (
-          <div key={item._id} className="min-w-[260px] snap-start sm:min-w-[290px] lg:min-w-[250px] xl:min-w-[235px] 2xl:min-w-[235px]">
+          <div key={item._id} className="min-w-[250px] snap-start sm:min-w-[270px] lg:min-w-[235px] xl:min-w-[220px] 2xl:min-w-[220px]">
             {renderItem(item)}
           </div>
         ))}
