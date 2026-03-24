@@ -177,7 +177,10 @@ export default function HeroSection() {
 
           <h1 className="mb-4 text-5xl font-black leading-[1.1] tracking-tight text-foreground sm:text-6xl lg:text-7xl">
             Odkryj <br />
-            <span className="gradient-text">Bydgoszcz</span> <br />
+            <span className="inline-block bg-[linear-gradient(135deg,#ec4899_0%,#f59e0b_45%,#0ea5e9_100%)] bg-clip-text pb-1 text-transparent drop-shadow-[0_10px_30px_rgba(236,72,153,0.18)]">
+              Bydgoszcz
+            </span>{" "}
+            <br />
             na nowo.
           </h1>
 

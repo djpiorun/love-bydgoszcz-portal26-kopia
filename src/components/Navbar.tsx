@@ -112,9 +112,9 @@ export default function Navbar() {
               className="flex items-center group"
             >
               <img
-                src="/assets/logo-lovebydgoszcz.png"
+                src="/logo-love-bydgoszcz.png"
                 alt="Love Bydgoszcz"
-                className="h-12 w-auto object-contain group-hover:scale-105 transition-transform duration-300 dark:brightness-0 dark:invert"
+                className="h-12 w-auto object-contain group-hover:scale-105 transition-transform duration-300"
               />
             </button>
 
@@ -126,9 +126,9 @@ export default function Navbar() {
                 className="mr-2 flex items-center transition-transform duration-300 hover:scale-110 hover:-translate-y-0.5"
               >
                 <img
-                  src="/assets/logo-lovebydgoszcz.png"
+                  src="/logo-love-bydgoszcz.png"
                   alt="Love Bydgoszcz"
-                  className="h-6 w-auto object-contain transition-transform duration-300 dark:brightness-0 dark:invert"
+                  className="h-6 w-auto object-contain transition-transform duration-300"
                 />
               </button>
               {navLinks.map((link) => {
@@ -151,7 +151,7 @@ export default function Navbar() {
               {/* Reels */}
               <button
                 onClick={() => navigate("/rolka")}
-                className="hidden sm:flex items-center gap-2 rounded-full border border-primary/20 bg-primary px-4 py-2 text-sm font-bold text-primary-foreground shadow-[var(--portal-shadow-soft)] transition-all duration-300 hover:-translate-y-0.5 hover:opacity-95 active:scale-95"
+                className="hidden sm:flex items-center gap-2 rounded-full bg-gradient-to-r from-fuchsia-500 via-rose-500 to-orange-400 px-4 py-2 text-sm font-bold text-white shadow-[0_16px_30px_-16px_rgba(236,72,153,0.7)] ring-1 ring-white/35 transition-all duration-300 hover:-translate-y-0.5 hover:scale-[1.02] hover:shadow-[0_20px_34px_-16px_rgba(236,72,153,0.78)] active:scale-95"
               >
                 <PlaySquare className="w-4 h-4" />
                 Rolki
@@ -228,7 +228,7 @@ export default function Navbar() {
                 })}
                 <button
                   onClick={() => { navigate("/rolka"); setMobileOpen(false); }}
-                  className="w-full flex items-center gap-2 px-4 py-3 text-sm font-bold text-primary hover:bg-primary/10 rounded-xl transition-colors"
+                  className="w-full flex items-center gap-2 rounded-xl bg-gradient-to-r from-fuchsia-500 via-rose-500 to-orange-400 px-4 py-3 text-sm font-bold text-white shadow-[0_16px_30px_-18px_rgba(236,72,153,0.7)] transition-all hover:brightness-105"
                 >
                   <PlaySquare className="w-4 h-4" />
                   Rolki
