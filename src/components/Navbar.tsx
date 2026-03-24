@@ -97,7 +97,7 @@ export default function Navbar() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className={`flex items-center justify-between transition-all duration-500 ${
             scrolled 
-              ? "glass rounded-full px-5 py-2.5 shadow-[var(--portal-shadow-soft)] dark:border dark:dark-border-soft dark:bg-[color:var(--bg-section)]/88" 
+              ? "rounded-full border border-border bg-background/95 px-5 py-2.5 shadow-sm backdrop-blur-xl dark:glass dark:border dark:dark-border-soft dark:bg-[color:var(--bg-section)]/88" 
               : "bg-transparent px-2 py-2"
           }`}>
             {/* Logo */}
@@ -128,7 +128,7 @@ export default function Navbar() {
                 <img
                   src="/assets/logo-lovebydgoszcz.png"
                   alt="Love Bydgoszcz"
-                  className="h-6 w-auto object-contain drop-shadow-[0_4px_10px_rgba(15,23,42,0.12)] transition-transform duration-300 dark:brightness-0 dark:invert"
+                  className="h-6 w-auto object-contain transition-transform duration-300 dark:brightness-0 dark:invert"
                 />
               </button>
               {navLinks.map((link) => {
@@ -244,11 +244,11 @@ export default function Navbar() {
         onClick={toggleTheme}
         aria-label={isDarkMode ? "Przełącz na tryb dzienny" : "Przełącz na tryb nocny"}
         aria-pressed={isDarkMode}
-        className="fixed right-3 top-5 z-[160] flex h-9 w-[3.7rem] items-center rounded-full border border-white/60 bg-white/80 px-1 shadow-[0_18px_45px_-18px_rgba(15,23,42,0.45)] backdrop-blur-2xl transition-all duration-300 hover:scale-[1.02] hover:bg-white/90 dark:border-[color:var(--border-soft)] dark:bg-[color:var(--bg-section)]/96 dark:shadow-[0_18px_45px_-18px_rgba(0,0,0,0.45)] dark:hover:bg-[color:var(--bg-surface)] sm:right-5 lg:right-6"
+        className="fixed right-3 top-5 z-[160] flex h-9 w-[3.7rem] items-center rounded-full border border-border bg-background/95 px-1 shadow-sm backdrop-blur-xl transition-all duration-300 hover:scale-[1.02] hover:bg-background dark:border-[color:var(--border-soft)] dark:bg-[color:var(--bg-section)]/96 dark:shadow-[0_18px_45px_-18px_rgba(0,0,0,0.45)] dark:hover:bg-[color:var(--bg-surface)] sm:right-5 lg:right-6"
       >
-        <span className="pointer-events-none absolute inset-0 rounded-full bg-[linear-gradient(135deg,rgba(250,204,21,0.22),rgba(255,255,255,0)_46%,rgba(14,165,233,0.14))] dark:bg-[linear-gradient(135deg,rgba(93,168,255,0.14),rgba(15,23,42,0)_42%,rgba(93,168,255,0.06))]" />
+        <span className="pointer-events-none absolute inset-0 rounded-full bg-[linear-gradient(135deg,rgba(255,255,255,0.7),rgba(255,255,255,0)_52%,rgba(15,23,42,0.04))] dark:bg-[linear-gradient(135deg,rgba(93,168,255,0.14),rgba(15,23,42,0)_42%,rgba(93,168,255,0.06))]" />
         <span className="relative z-10 flex w-full items-center justify-between">
-          <span className={`flex h-6 w-6 items-center justify-center rounded-full transition-colors ${!isDarkMode ? "text-amber-500" : "text-slate-400 dark:text-[color:var(--text-muted)]"}`}>
+          <span className={`flex h-6 w-6 items-center justify-center rounded-full transition-colors ${!isDarkMode ? "text-primary" : "text-slate-400 dark:text-[color:var(--text-muted)]"}`}>
             <SunMedium className="h-3.5 w-3.5" />
           </span>
           <span className={`flex h-6 w-6 items-center justify-center rounded-full transition-colors ${isDarkMode ? "text-primary" : "text-slate-400"}`}>
@@ -256,7 +256,7 @@ export default function Navbar() {
           </span>
         </span>
         <span
-          className={`pointer-events-none absolute top-1 h-7 w-7 rounded-full border border-white/70 bg-white/95 shadow-md transition-all duration-300 dark:border-[color:var(--border-soft)] dark:bg-[color:var(--bg-surface-elevated)] ${
+          className={`pointer-events-none absolute top-1 h-7 w-7 rounded-full border border-border bg-background shadow-sm transition-all duration-300 dark:border-[color:var(--border-soft)] dark:bg-[color:var(--bg-surface-elevated)] ${
             isDarkMode ? "left-[1.75rem]" : "left-1"
           }`}
         />

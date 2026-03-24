@@ -24,10 +24,10 @@ export default function Footer() {
     <footer className="mt-0 border-t-0 bg-transparent">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="portal-panel relative overflow-hidden rounded-[2.25rem] p-6 backdrop-blur-xl sm:p-8 dark:border-[color:var(--border-soft)] dark:bg-[image:none] dark:bg-[color:var(--bg-section)]">
-          <div className="pointer-events-none absolute left-0 top-0 h-32 w-32 -translate-x-1/4 -translate-y-1/4 rounded-full bg-sky-200/35 blur-3xl dark:bg-primary/10" />
-          <div className="pointer-events-none absolute right-0 bottom-0 h-36 w-36 translate-x-1/4 translate-y-1/4 rounded-full bg-amber-200/35 blur-3xl dark:bg-primary/8" />
+          <div className="pointer-events-none absolute left-0 top-0 h-32 w-32 -translate-x-1/4 -translate-y-1/4 rounded-full bg-sky-100/50 blur-3xl dark:bg-primary/10" />
+          <div className="pointer-events-none absolute right-0 bottom-0 h-36 w-36 translate-x-1/4 translate-y-1/4 rounded-full bg-rose-100/50 blur-3xl dark:bg-primary/8" />
           <div className="pointer-events-none absolute inset-y-0 right-6 hidden items-center opacity-[0.06] lg:flex">
-            <img src="/logo-love-bydgoszcz.png" alt="" className="h-52 w-auto object-contain" />
+            <img src="/assets/logo-lovebydgoszcz.png" alt="" className="h-52 w-auto object-contain" />
           </div>
           <div className="pointer-events-none absolute inset-0 opacity-[0.16]" style={{ backgroundImage: "linear-gradient(rgba(148,163,184,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,0.08) 1px, transparent 1px)", backgroundSize: "30px 30px" }} />
 
@@ -41,14 +41,14 @@ export default function Footer() {
           <div className="relative z-10 grid gap-8 lg:grid-cols-[1.2fr_0.8fr_1fr]">
           <div className="space-y-5">
             <Link to="/" className="inline-flex items-center">
-              <img src="/logo-love-bydgoszcz.png" alt={portalName} className="h-16 w-auto object-contain sm:h-20" />
+              <img src="/assets/logo-lovebydgoszcz.png" alt={portalName} className="h-16 w-auto object-contain sm:h-20" />
             </Link>
             <p className="max-w-md text-sm leading-relaxed text-muted-foreground dark:text-[color:var(--text-secondary)]">{footerDescription}</p>
             <div className="flex flex-wrap items-center gap-3">
-              <a href={facebookUrl} target="_blank" rel="noreferrer" className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background/60 text-muted-foreground transition-all hover:border-[#1877F2] hover:bg-[#1877F2] hover:text-white dark:border-[color:var(--border-soft)] dark:bg-[color:var(--bg-surface)] dark:text-[color:var(--text-secondary)]"><Facebook className="h-4 w-4" /></a>
-              <a href={instagramUrl} target="_blank" rel="noreferrer" className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background/60 text-muted-foreground transition-all hover:border-primary hover:bg-primary hover:text-primary-foreground dark:border-[color:var(--border-soft)] dark:bg-[color:var(--bg-surface)] dark:text-[color:var(--text-secondary)]"><Instagram className="h-4 w-4" /></a>
-              <a href={youtubeUrl} target="_blank" rel="noreferrer" className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background/60 text-muted-foreground transition-all hover:border-primary hover:bg-primary hover:text-primary-foreground dark:border-[color:var(--border-soft)] dark:bg-[color:var(--bg-surface)] dark:text-[color:var(--text-secondary)]"><Youtube className="h-4 w-4" /></a>
-              <a href={twitterUrl} target="_blank" rel="noreferrer" className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background/60 text-muted-foreground transition-all hover:border-foreground hover:bg-foreground hover:text-background dark:border-[color:var(--border-soft)] dark:bg-[color:var(--bg-surface)] dark:text-[color:var(--text-secondary)] dark:hover:border-primary dark:hover:bg-primary dark:hover:text-primary-foreground"><Twitter className="h-4 w-4" /></a>
+              <a href={facebookUrl} target="_blank" rel="noreferrer" className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background text-muted-foreground transition-all hover:border-[#1877F2] hover:bg-[#1877F2] hover:text-white dark:border-[color:var(--border-soft)] dark:bg-[color:var(--bg-surface)] dark:text-[color:var(--text-secondary)]"><Facebook className="h-4 w-4" /></a>
+              <a href={instagramUrl} target="_blank" rel="noreferrer" className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background text-muted-foreground transition-all hover:border-primary hover:bg-primary hover:text-primary-foreground dark:border-[color:var(--border-soft)] dark:bg-[color:var(--bg-surface)] dark:text-[color:var(--text-secondary)]"><Instagram className="h-4 w-4" /></a>
+              <a href={youtubeUrl} target="_blank" rel="noreferrer" className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background text-muted-foreground transition-all hover:border-primary hover:bg-primary hover:text-primary-foreground dark:border-[color:var(--border-soft)] dark:bg-[color:var(--bg-surface)] dark:text-[color:var(--text-secondary)]"><Youtube className="h-4 w-4" /></a>
+              <a href={twitterUrl} target="_blank" rel="noreferrer" className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background text-muted-foreground transition-all hover:border-foreground hover:bg-foreground hover:text-background dark:border-[color:var(--border-soft)] dark:bg-[color:var(--bg-surface)] dark:text-[color:var(--text-secondary)] dark:hover:border-primary dark:hover:bg-primary dark:hover:text-primary-foreground"><Twitter className="h-4 w-4" /></a>
             </div>
           </div>
 
@@ -61,7 +61,7 @@ export default function Footer() {
             </ul>
           </div>
 
-          <div className="rounded-3xl border border-border/80 bg-background/70 p-5 backdrop-blur-sm dark:border-[color:var(--border-soft)] dark:bg-[color:var(--bg-surface)]">
+          <div className="rounded-3xl border border-border/80 bg-background p-5 backdrop-blur-sm dark:border-[color:var(--border-soft)] dark:bg-[color:var(--bg-surface)]">
             <p className="text-[11px] font-black uppercase tracking-[0.22em] text-muted-foreground dark:text-[color:var(--text-muted)]">Kontakt</p>
             <ul className="mt-3 space-y-3 text-sm text-foreground/85 dark:text-[color:var(--text-secondary)]">
               <li className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 text-primary" /><span>{footerLocationLine1}<br />{footerLocationLine2}</span></li>

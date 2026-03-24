@@ -59,7 +59,7 @@ export default function SearchPage() {
             
             <div className="relative max-w-2xl mx-auto">
               <form onSubmit={handleSearch} className="relative z-20">
-                <div className={`flex items-center rounded-2xl border-2 bg-background/80 backdrop-blur-sm transition-all duration-300 ${isFocused ? 'border-primary shadow-lg shadow-primary/10' : 'border-border shadow-sm hover:border-primary/30'} dark:bg-[color:var(--bg-surface)] dark:border-[color:var(--border-soft)]`}>
+                <div className={`flex items-center rounded-2xl border-2 bg-background transition-all duration-300 ${isFocused ? 'border-primary shadow-lg shadow-primary/10' : 'border-border shadow-sm hover:border-primary/30'} dark:bg-[color:var(--bg-surface)] dark:border-[color:var(--border-soft)]`}>
                   <SearchIcon className={`w-6 h-6 ml-4 ${isFocused ? 'text-primary' : 'text-muted-foreground'}`} />
                   <input
                     type="text"
@@ -81,8 +81,8 @@ export default function SearchPage() {
 
               {/* Search History Dropdown */}
               {isFocused && searchHistory.length > 0 && (
-                <div className="absolute top-full left-0 right-0 z-10 mt-2 overflow-hidden rounded-2xl border border-border bg-background/95 shadow-xl backdrop-blur-xl dark:border-[color:var(--border-soft)] dark:bg-[color:var(--bg-surface)]/96">
-                  <div className="flex items-center gap-2 border-b border-border bg-muted/40 p-3 text-sm font-bold text-muted-foreground dark:border-[color:var(--border-soft)] dark:bg-[color:var(--bg-surface-elevated)] dark:text-[color:var(--text-muted)]">
+                <div className="absolute top-full left-0 right-0 z-10 mt-2 overflow-hidden rounded-2xl border border-border bg-background shadow-xl backdrop-blur-xl dark:border-[color:var(--border-soft)] dark:bg-[color:var(--bg-surface)]/96">
+                  <div className="flex items-center gap-2 border-b border-border bg-muted/50 p-3 text-sm font-bold text-muted-foreground dark:border-[color:var(--border-soft)] dark:bg-[color:var(--bg-surface-elevated)] dark:text-[color:var(--text-muted)]">
                     <History className="w-4 h-4" />
                     Ostatnie wyszukiwania
                   </div>

@@ -201,7 +201,8 @@ export default function CategoryPage() {
       <Navbar />
       
       {/* Category Hero */}
-      <div className={`relative pt-28 pb-16 overflow-hidden ${config.theme.bg} border-b ${config.theme.border} dark:border-[color:var(--border-soft)] dark:bg-[image:none] dark:bg-[color:var(--bg-section)]`}>
+      <div className={`relative overflow-hidden border-b pt-28 pb-16 ${config.theme.bg} ${config.theme.border} dark:border-[color:var(--border-soft)] dark:bg-[image:none] dark:bg-[color:var(--bg-section)]`}>
+
         {/* Decorative background pattern */}
         {slug === 'medyczna' ? (
           <MedicalBackground />
@@ -226,7 +227,7 @@ export default function CategoryPage() {
             animate={{ opacity: 1, x: 0 }}
             className="flex justify-start mb-4"
           >
-            <div className={`inline-flex items-center gap-2 text-xs font-bold px-3 py-1.5 rounded-full border ${config.theme.badge} bg-white/80 backdrop-blur-sm shadow-sm dark:border-[color:var(--border-soft)] dark:bg-[color:var(--bg-surface)] dark:text-[color:var(--text-secondary)]`}>
+            <div className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-bold ${config.theme.badge} bg-background/95 shadow-sm dark:border-[color:var(--border-soft)] dark:bg-[color:var(--bg-surface)] dark:text-[color:var(--text-secondary)]`}>
               <Sparkles className="w-3.5 h-3.5" />
               Kategoria
             </div>
@@ -240,7 +241,7 @@ export default function CategoryPage() {
           >
             {/* 2. Ikonka nad nazwą kategorii, wyśrodkowane */}
             <div className="flex flex-col items-center gap-4 mb-4">
-              <div className={`w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white shadow-lg flex items-center justify-center ${config.theme.primary} transform -rotate-3 hover:rotate-0 transition-transform duration-300 shrink-0 dark:bg-[color:var(--bg-surface)] dark:shadow-none`}>
+              <div className={`w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-background shadow-md flex items-center justify-center ${config.theme.primary} transform -rotate-3 hover:rotate-0 transition-transform duration-300 shrink-0 dark:bg-[color:var(--bg-surface)] dark:shadow-none`}>
                 <Icon className="w-8 h-8 sm:w-10 sm:h-10" />
               </div>
               <h1 className={`text-4xl sm:text-5xl md:text-6xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r ${config.theme.gradient} pb-2`}>
@@ -256,12 +257,8 @@ export default function CategoryPage() {
           {/* Reel Button */}
           <div className="absolute right-4 sm:right-8 lg:right-12 top-1/2 -translate-y-1/2 flex flex-col items-center gap-2 z-20 hidden md:flex">
             <Link to={`/rolka/${slug}`} className="group relative flex flex-col items-center gap-2">
-              <div className={`w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 ${config.theme.border} flex items-center justify-center bg-white/50 backdrop-blur-sm group-hover:scale-110 transition-all duration-300 shadow-lg dark:border-[color:var(--border-soft)] dark:bg-[color:var(--bg-surface)]`}>
-                <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full ${config.theme.accent} flex items-center justify-center text-white shadow-inner`}>
-                  <Play className="w-5 h-5 sm:w-6 sm:h-6 ml-1" />
-                </div>
-              </div>
-              <span className={`text-xs sm:text-sm font-bold ${config.theme.primary} bg-white/80 px-2 py-1 rounded-lg backdrop-blur-sm shadow-sm dark:bg-[color:var(--bg-surface)] dark:text-primary`}>
+              <div className={`w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 ${config.theme.border} flex items-center justify-center bg-background/80 backdrop-blur-sm group-hover:scale-110 transition-all duration-300 shadow-sm dark:border-[color:var(--border-soft)] dark:bg-[color:var(--bg-surface)]`} />
+              <span className={`text-xs sm:text-sm font-bold ${config.theme.primary} bg-background/90 px-2 py-1 rounded-lg backdrop-blur-sm shadow-sm dark:bg-[color:var(--bg-surface)] dark:text-primary`} >
                 Zobacz rolkę
               </span>
             </Link>
@@ -271,7 +268,7 @@ export default function CategoryPage() {
 
       {/* 3. Menu kategorii w połowie na tle */}
       <div className="relative z-20 -mt-6 flex justify-center px-4">
-        <div className="flex flex-wrap justify-center items-center gap-1.5 sm:gap-2 bg-white/90 backdrop-blur-md p-1.5 rounded-2xl shadow-md border border-slate-100 dark:border-[color:var(--border-soft)] dark:bg-[color:var(--bg-surface)]">
+        <div className="flex flex-wrap justify-center items-center gap-1.5 sm:gap-2 bg-background/95 backdrop-blur-md p-1.5 rounded-2xl shadow-sm border border-border dark:border-[color:var(--border-soft)] dark:bg-[color:var(--bg-surface)]">
           <button 
             onClick={() => setSortBy("popular")}
             className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${sortBy === "popular" ? `bg-background border ${config.theme.border} ${config.theme.primary} shadow-sm scale-105 dark:bg-background/70` : "bg-transparent border border-transparent text-muted-foreground hover:bg-muted/60"}`}
@@ -295,7 +292,7 @@ export default function CategoryPage() {
 
       {/* Mobile Reel Button */}
       <div className="md:hidden flex justify-center mt-6 px-4">
-        <Link to={`/rolka/${slug}`} className={`w-full flex items-center justify-center gap-2 py-3 rounded-xl border ${config.theme.border} ${config.theme.bg} ${config.theme.primary} font-bold shadow-sm dark:border-[color:var(--border-soft)] dark:bg-[color:var(--bg-surface)] dark:text-primary`}>
+        <Link to={`/rolka/${slug}`} className={`w-full flex items-center justify-center gap-2 py-3 rounded-xl border ${config.theme.border} ${config.theme.bg} ${config.theme.primary} font-bold shadow-sm dark:border-[color:var(--border-soft)] dark:bg-[color:var(--bg-surface)] dark:text-primary`} >
           <Play className="w-5 h-5" />
           Zobacz rolkę
         </Link>
@@ -318,14 +315,14 @@ export default function CategoryPage() {
             {!articles ? (
               <div className="flex flex-col gap-8">
                 {[...Array(5)].map((_, i) => (
-                  <div key={i} className="h-[240px] rounded-3xl bg-white/60 animate-pulse border border-slate-100 dark:bg-[color:var(--bg-surface)] dark:border-[color:var(--border-soft)]" />
+                  <div key={i} className="h-[240px] rounded-3xl bg-background animate-pulse border border-border dark:bg-[color:var(--bg-surface)] dark:border-[color:var(--border-soft)]" />
                 ))}
               </div>
             ) : articles.length === 0 ? (
               <motion.div 
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                className="text-center py-24 bg-white rounded-[3rem] border border-slate-100 shadow-sm dark:bg-[color:var(--bg-section)] dark:border-[color:var(--border-soft)]"
+                className="text-center py-24 bg-background rounded-[3rem] border border-border shadow-sm dark:bg-[color:var(--bg-section)] dark:border-[color:var(--border-soft)]"
               >
                 <Icon className={`w-16 h-16 mx-auto mb-4 opacity-20 ${config.theme.primary}`} />
                 <h3 className="text-2xl font-bold mb-2">Brak publikacji</h3>
