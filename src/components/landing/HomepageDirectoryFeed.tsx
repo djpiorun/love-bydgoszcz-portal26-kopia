@@ -343,10 +343,10 @@ export function HomepagePlaceCard({ place }: { place: HomepageFeedPlace }) {
   const tone = getPlaceCategoryTone(place.category);
 
   return (
-    <article className="group relative z-0 hover:z-30 focus-within:z-30">
+    <article className="group relative z-0 flex h-full w-full hover:z-30 focus-within:z-30">
       <a
         href={href ?? undefined}
-        className="relative block w-full overflow-hidden rounded-2xl shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0066B3] focus-visible:ring-offset-2"
+        className="relative block h-full w-full overflow-hidden rounded-2xl shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0066B3] focus-visible:ring-offset-2"
         style={{ aspectRatio: "16/10" }}
       >
         {getVisualImage(place) ? (
