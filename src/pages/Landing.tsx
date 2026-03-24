@@ -247,13 +247,14 @@ export default function Landing() {
       </div>
 
       <HomepageFeedBand
+        key="homepage-places-band"
         icon={<MapPin className="h-4 w-4" />}
         title="Polecane miejsca z katalogu"
         description="Najciekawsze miejsca z katalogu osadzone bezpośrednio na homepage portalu."
         shellClassName="pb-3"
         glowClassName="bg-[radial-gradient(circle_at_18%_18%,rgba(14,165,233,0.10),transparent_26%),radial-gradient(circle_at_84%_20%,rgba(59,130,246,0.08),transparent_22%),linear-gradient(180deg,rgba(255,255,255,0.2),rgba(248,250,252,0.7))]"
       >
-        <HomepageDirectoryFeedSections sections={["places"]} backgroundClassName="bg-transparent" />
+        <HomepageDirectoryFeedSections key="homepage-places-feed" sections={["places"]} backgroundClassName="bg-transparent" />
       </HomepageFeedBand>
 
       <StatsBanner />
@@ -261,13 +262,14 @@ export default function Landing() {
       <BydgoszczanieSlider />
 
       <HomepageFeedBand
+        key="homepage-events-band"
         icon={<CalendarDays className="h-4 w-4" />}
         title="Najbliższe wydarzenia z katalogu"
         description="Szybki przegląd tego, co dzieje się teraz w Bydgoszczy."
         shellClassName="py-2"
         glowClassName="bg-[radial-gradient(circle_at_14%_16%,rgba(59,130,246,0.10),transparent_24%),radial-gradient(circle_at_82%_18%,rgba(14,165,233,0.08),transparent_22%),linear-gradient(180deg,rgba(239,246,255,0.28),rgba(248,250,252,0.82))]"
       >
-        <HomepageDirectoryFeedSections sections={["events"]} backgroundClassName="bg-transparent" />
+        <HomepageDirectoryFeedSections key="homepage-events-feed" sections={["events"]} backgroundClassName="bg-transparent" />
       </HomepageFeedBand>
 
       <div className="relative -mt-14 overflow-hidden pt-14">
@@ -295,13 +297,14 @@ export default function Landing() {
           ))}
 
           <HomepageFeedBand
+            key="homepage-businesses-band"
             icon={<Briefcase className="h-4 w-4" />}
             title="Nowe firmy w bazie"
             description="Najnowsze profile firm z katalogu, już na samym dole homepage przed stopką."
             shellClassName="pt-6 pb-2"
             glowClassName="bg-[radial-gradient(circle_at_16%_22%,rgba(236,72,153,0.08),transparent_22%),radial-gradient(circle_at_84%_18%,rgba(59,130,246,0.08),transparent_20%),linear-gradient(180deg,rgba(255,255,255,0.14),rgba(255,255,255,0))]"
           >
-            <HomepageDirectoryFeedSections sections={["businesses"]} backgroundClassName="bg-transparent" />
+            <HomepageDirectoryFeedSections key="homepage-businesses-feed" sections={["businesses"]} backgroundClassName="bg-transparent" />
           </HomepageFeedBand>
 
           <Footer />
