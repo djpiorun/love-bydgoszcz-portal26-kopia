@@ -256,10 +256,10 @@ export function HomepageEventCard({ event }: { event: HomepageFeedEvent }) {
   const isSoon = typeof daysRemaining === "number" && daysRemaining >= 0 && daysRemaining <= 7;
 
   return (
-    <article className="group relative h-full">
+    <article className="group relative">
       <a
         href={href ?? undefined}
-        className="block h-full overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0066B3] focus-visible:ring-offset-2"
+        className="block overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0066B3] focus-visible:ring-offset-2"
       >
         <div className="relative aspect-[16/11] overflow-hidden bg-slate-100 sm:aspect-[4/3]">
           {getVisualImage(event) ? (
@@ -271,7 +271,7 @@ export function HomepageEventCard({ event }: { event: HomepageFeedEvent }) {
           ) : (
             <DirectoryPlaceholder icon={CalendarDays} label="Wydarzenie" />
           )}
-          <div className="absolute left-2.5 top-2.5 z-20 overflow-hidden rounded-[10px] border border-blue-100 bg-white text-center shadow-md sm:left-3 sm:top-3 sm:rounded-[11px]">
+          <div className="absolute left-2.5 top-2.5 z-20 overflow-hidden rounded-[12px] border border-blue-100 bg-white text-center shadow-md sm:left-3 sm:top-3 sm:rounded-[13px]">
             <div className="bg-[#0066B3] px-1.5 py-0.5 text-[9px] font-black uppercase tracking-[0.12em] text-white sm:px-2 sm:text-[10px]">
               {formatMonthShort(event.startDate)}
             </div>
@@ -279,14 +279,14 @@ export function HomepageEventCard({ event }: { event: HomepageFeedEvent }) {
           </div>
           {isSoon ? (
             <div className="absolute right-2.5 top-2.5 z-20 sm:right-3 sm:top-3">
-              <span className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-white/96 px-2 py-1 text-[9px] font-extrabold text-[#0066B3] shadow-sm ring-1 ring-slate-200/80 backdrop-blur-sm sm:text-[10px]">
+              <span className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-rose-50/95 px-2 py-1 text-[9px] font-bold text-rose-600 shadow-sm ring-1 ring-rose-100/80 backdrop-blur-sm sm:text-[10px]">
                 <Clock3 className="h-2.5 w-2.5" />
                 {daysRemaining === 0 ? "Dziś" : daysRemaining === 1 ? "Jutro" : daysRemaining === 2 ? "Pojutrze" : `Za ${daysRemaining} dni`}
               </span>
             </div>
           ) : null}
         </div>
-        <div className="flex flex-1 flex-col justify-between p-3 sm:p-3.5">
+        <div className="flex flex-col p-3 sm:p-3.5">
           <div>
             <h4 className="line-clamp-2 text-[14px] font-black leading-[1.18] text-slate-900 transition-colors group-hover:text-[#0066B3] sm:text-[15px]">
               {event.title}
