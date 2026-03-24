@@ -36,18 +36,18 @@ export default function NewsletterSection() {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.4 }}
-      className="bg-primary/5 rounded-2xl border border-primary/10 p-4 text-center"
+      className="rounded-[1.75rem] border border-slate-200 bg-white p-4 text-center shadow-[0_18px_36px_-28px_rgba(15,23,42,0.22)] dark:border-white/8 dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.82),rgba(2,6,23,0.72))]"
     >
-      <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-2 text-primary">
+      <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
         <Mail className="w-5 h-5" />
       </div>
-      <h3 className="font-bold text-sm text-foreground mb-1">Bądź na bieżąco z nami</h3>
-      <p className="text-xs text-muted-foreground mb-4">
+      <h3 className="mb-1 text-sm font-bold text-foreground">Bądź na bieżąco z nami</h3>
+      <p className="mb-4 text-xs text-muted-foreground">
         Podaj swój mail, a będziesz na bieżąco z aktualnościami.
       </p>
 
       {subscribed ? (
-        <div className="flex items-center justify-center gap-2 text-green-600 bg-green-50 py-2 rounded-xl text-xs font-bold">
+        <div className="flex items-center justify-center gap-2 rounded-xl bg-green-50 py-2 text-xs font-bold text-green-600 dark:bg-green-500/10 dark:text-green-300">
           <CheckCircle className="w-4 h-4" />
           Zapisano pomyślnie!
         </div>
@@ -58,7 +58,7 @@ export default function NewsletterSection() {
             placeholder="Twój adres email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="flex-1 min-w-0 px-3 py-2 bg-background border border-border rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-primary/20"
+            className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-white/10 dark:bg-white/6"
             required
           />
           <button
