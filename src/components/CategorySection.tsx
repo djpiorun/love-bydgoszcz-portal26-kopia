@@ -4,6 +4,7 @@ import { api } from "@/convex/_generated/api";
 import ArticleCard from "./ArticleCard";
 import { ChevronRight } from "lucide-react";
 import { useNavigate } from "react-router";
+import { Button } from "@/components/ui/button";
 
 interface CategorySectionProps {
   id: string;
@@ -63,6 +64,7 @@ export default function CategorySection({ id, title, category, description, icon
   const navigate = useNavigate();
   const shellClass = categoryShells[category];
   const orbClass = categoryOrbs[category];
+  const categoryHref = `/${category}`;
 
   return (
     <section id={id} className={`pt-6 pb-6 scroll-mt-20 ${className}`}>
@@ -80,7 +82,7 @@ export default function CategorySection({ id, title, category, description, icon
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5 }}
-              className="mb-6 flex items-center justify-between"
+              className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
             >
               <div className="flex items-center gap-3">
                 <div className={`w-11 h-11 rounded-2xl ${accentColor} flex items-center justify-center shadow-sm ring-1 ring-white/80`}>
@@ -91,12 +93,28 @@ export default function CategorySection({ id, title, category, description, icon
                   <p className="text-sm text-slate-600">{description}</p>
                 </div>
               </div>
-              <button 
-                onClick={() => navigate(`/${category}`)}
-                className="hidden sm:flex items-center gap-1.5 rounded-xl border border-white/80 bg-white/70 px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition-colors hover:bg-white"
-              >
-                Więcej <ChevronRight className="w-4 h-4" />
-              </button>
+
+              <div className="flex items-center gap-2 self-start sm:self-auto">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => navigate(categoryHref)}
+                  className="group hidden h-11 rounded-2xl border-white/80 bg-white/80 px-5 text-sm font-semibold text-slate-700 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-white sm:inline-flex"
+                >
+                  Zobacz więcej
+                  <ChevronRight className="ml-1 h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+                </Button>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => navigate(categoryHref)}
+                  className="group inline-flex h-10 rounded-xl border-white/80 bg-white/80 px-4 text-sm font-semibold text-slate-700 shadow-sm transition-all duration-300 hover:bg-white sm:hidden"
+                >
+                  Więcej
+                  <ChevronRight className="ml-1 h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+                </Button>
+              </div>
             </motion.div>
 
             {!articles ? (

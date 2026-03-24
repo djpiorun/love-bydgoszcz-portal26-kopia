@@ -4,6 +4,19 @@ import { articleAnalysisValidator, articleAnnouncementValidator, articleBydgoszc
 import { paginationOptsValidator } from "convex/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
 
+const ARTICLE_TITLE_MAX_LENGTH = 120;
+
+function normalizeArticleTitle(title: string) {
+  const normalized = title.trim().replace(/\s+/g, " ");
+  if (!normalized) {
+    throw new Error("Tytuł artykułu jest wymagany.");
+  }
+  if (normalized.length > ARTICLE_TITLE_MAX_LENGTH) {
+    throw new Error(`Tytuł artykułu może mieć maksymalnie ${ARTICLE_TITLE_MAX_LENGTH} znaków.`);
+  }
+  return normalized;
+}
+
 function isPublicArticle(article: { status?: string; publishedAt: number; articleType?: string; quiz?: { enabled?: boolean; isPublic?: boolean; status?: string }; interview?: { enabled?: boolean; status?: string }; analysis?: { enabled?: boolean }; report?: { enabled?: boolean }; opinion?: { enabled?: boolean }; dialog?: { enabled?: boolean }; announcement?: { enabled?: boolean }; sponsored?: { enabled?: boolean } }) {
   const articleVisible = article.status === undefined
     || article.status === "published"
@@ -347,11 +360,11 @@ export const create = mutation({
     const user = await ctx.db.get(userId);
     if (!user || (user.role !== "admin" && user.role !== "member")) throw new Error("Unauthorized");
 
-    // Auto-generate slug from title if not provided
+    const normalizedTitle = normalizeArticleTitle(args.title);
+
     let slug = args.slug;
-    if (!slug && args.title) {
-      slug = buildArticleSlug(args.title);
-      // Ensure uniqueness with counter
+    if (!slug && normalizedTitle) {
+      slug = buildArticleSlug(normalizedTitle);
       let counter = 2;
       let candidateSlug = slug!;
       while (true) {
@@ -362,12 +375,11 @@ export const create = mutation({
       }
     }
 
-    const articleId = await ctx.db.insert("articles", { ...args, slug });
+    const articleId = await ctx.db.insert("articles", { ...args, title: normalizedTitle, slug });
 
-    // Only auto-create update post for published articles
     if (args.status === "published" || args.status === undefined) {
       await ctx.db.insert("updates", {
-        title: `Nowa Publikacja: ${args.title}`,
+        title: `Nowa Publikacja: ${normalizedTitle}`,
         description: args.excerpt,
         linkUrl: `/${slug || articleId}`,
         linkLabel: "Czytaj",
@@ -486,7 +498,13 @@ export const update = mutation({
     const user = await ctx.db.get(userId);
     if (!user || (user.role !== "admin" && user.role !== "member")) throw new Error("Unauthorized");
     const { id, ...updates } = args;
-    await ctx.db.patch(id, updates);
+
+    const nextUpdates = {
+      ...updates,
+      ...(typeof updates.title === "string" ? { title: normalizeArticleTitle(updates.title) } : {}),
+    };
+
+    await ctx.db.patch(id, nextUpdates);
   },
 });
 
