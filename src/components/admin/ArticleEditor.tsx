@@ -1519,7 +1519,7 @@ function CollapsibleSection({ title, children, defaultOpen = true, badge }: { ti
   return (
     <div>
       <button type="button" onClick={() => setOpen(o => !o)} className="w-full flex items-center justify-between py-2 text-left group">
-        <div className="flex items-center gap-2">
+        <div className="relative z-[161] flex items-center gap-2">
           <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground group-hover:text-foreground transition-colors">{title}</span>
           {badge && <span className="text-xs bg-primary/10 text-primary px-1.5 py-0.5 rounded-full font-semibold">{badge}</span>}
         </div>
@@ -4362,8 +4362,8 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   return (
     <div className="flex flex-col h-full min-h-screen bg-background">
       {/* Top Bar */}
-      <div className="sticky top-0 z-20 bg-background/95 backdrop-blur border-b border-border px-4 py-3 flex items-center gap-3">
-        <button type="button" onClick={onCancel} className="p-2 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors">
+      <div className="sticky top-0 z-[160] isolate bg-background/95 backdrop-blur border-b border-border px-4 py-3 flex items-center gap-3">
+        <button type="button" onClick={onCancel} className="relative z-[161] p-2 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors">
           <ArrowLeft className="w-5 h-5" />
         </button>
         <div className="flex-1 min-w-0">
