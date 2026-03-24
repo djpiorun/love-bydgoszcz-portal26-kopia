@@ -13,11 +13,10 @@ export default function Footer() {
     "Twój codzienny przewodnik po Bydgoszczy. Odkrywaj z nami najlepsze miejsca, wydarzenia i historie z życia miasta.";
   const footerLocationLine1 = settings?.footerLocationLine1 || "Bydgoszcz, Polska";
   const footerLocationLine2 = settings?.footerLocationLine2 || "Kujawsko-Pomorskie";
-  const footerBottomNote = settings?.footerBottomNote || "Stworzone z sercem w Bydgoszczy";
   const contactEmail = settings?.contactEmail || "redakcja@lovebydgoszcz.pl";
-  const contactPhone = settings?.contactPhone || "+48 123 456 789";
-  const facebookUrl = settings?.facebookUrl || "#";
-  const instagramUrl = settings?.instagramUrl || "#";
+  const contactPhone = settings?.contactPhone || "+48 52 335 30 00";
+  const facebookUrl = "https://facebook.com/lovebydgoszcz";
+  const instagramUrl = "https://instagram.com/lovebydgoszcz";
   const youtubeUrl = settings?.youtubeUrl || "#";
   const twitterUrl = settings?.twitterUrl || "#";
 
@@ -31,26 +30,22 @@ export default function Footer() {
 
           <div className="relative z-10 mb-6 flex items-center gap-3">
             <div className="rounded-full border border-rose-200 bg-white/80 px-3 py-1 text-[11px] font-black uppercase tracking-[0.24em] text-rose-600 shadow-sm">
-              Lifestyle portal
+              Portal miejski
             </div>
             <div className="h-px flex-1 bg-gradient-to-r from-rose-200 via-slate-200 to-transparent" />
           </div>
 
-          <div className="relative z-10 grid gap-8 lg:grid-cols-[1.2fr_0.8fr_0.8fr_0.9fr]">
+          <div className="relative z-10 grid gap-8 lg:grid-cols-[1.2fr_0.8fr_1fr]">
           <div className="space-y-5">
-            <Link to="/" className="flex items-center gap-3">
+            <Link to="/" className="inline-flex items-center">
               <img src="/logo-love-bydgoszcz.png" alt={portalName} className="h-12 w-auto object-contain" />
-              <div>
-                <p className="text-xl font-black tracking-tight text-slate-900">{portalName}</p>
-                <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Portal lifestyle</p>
-              </div>
             </Link>
             <p className="max-w-md text-sm leading-relaxed text-slate-600">{footerDescription}</p>
             <div className="flex flex-wrap items-center gap-3">
-              <a href={facebookUrl} target="_blank" rel="noreferrer" className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-slate-600 transition-colors hover:bg-slate-50"><Facebook className="h-4 w-4" /></a>
-              <a href={instagramUrl} target="_blank" rel="noreferrer" className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-slate-600 transition-colors hover:bg-slate-50"><Instagram className="h-4 w-4" /></a>
-              <a href={youtubeUrl} target="_blank" rel="noreferrer" className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-slate-600 transition-colors hover:bg-slate-50"><Youtube className="h-4 w-4" /></a>
-              <a href={twitterUrl} target="_blank" rel="noreferrer" className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-slate-600 transition-colors hover:bg-slate-50"><Twitter className="h-4 w-4" /></a>
+              <a href={facebookUrl} target="_blank" rel="noreferrer" className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-slate-600 transition-all hover:border-[#1877F2] hover:bg-[#1877F2] hover:text-white"><Facebook className="h-4 w-4" /></a>
+              <a href={instagramUrl} target="_blank" rel="noreferrer" className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-slate-600 transition-all hover:border-[#E4405F] hover:bg-[linear-gradient(135deg,#F58529,#E4405F,#8A3AB9)] hover:text-white"><Instagram className="h-4 w-4" /></a>
+              <a href={youtubeUrl} target="_blank" rel="noreferrer" className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-slate-600 transition-all hover:border-[#FF0000] hover:bg-[#FF0000] hover:text-white"><Youtube className="h-4 w-4" /></a>
+              <a href={twitterUrl} target="_blank" rel="noreferrer" className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-slate-600 transition-all hover:border-slate-900 hover:bg-slate-900 hover:text-white"><Twitter className="h-4 w-4" /></a>
             </div>
           </div>
 
@@ -63,20 +58,13 @@ export default function Footer() {
             </ul>
           </div>
 
-          <div>
-            <h4 className="mb-4 text-sm font-black uppercase tracking-[0.2em] text-slate-500">Kontakt</h4>
-            <ul className="space-y-3 text-sm text-slate-700">
+          <div className="rounded-3xl border border-slate-200/80 bg-white/75 p-5 backdrop-blur-sm">
+            <p className="text-[11px] font-black uppercase tracking-[0.22em] text-slate-500">Kontakt</p>
+            <ul className="mt-3 space-y-3 text-sm text-slate-700">
               <li className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 text-primary" /><span>{footerLocationLine1}<br />{footerLocationLine2}</span></li>
               <li className="flex items-center gap-2"><Mail className="h-4 w-4 text-primary" /><a href={`mailto:${contactEmail}`} className="hover:text-primary">{contactEmail}</a></li>
               <li className="flex items-center gap-2"><Phone className="h-4 w-4 text-primary" /><a href={`tel:${contactPhone.replace(/\s+/g, "")}`} className="hover:text-primary">{contactPhone}</a></li>
             </ul>
-          </div>
-
-          <div className="rounded-3xl border border-slate-200/80 bg-white/75 p-5 backdrop-blur-sm">
-            <p className="text-[11px] font-black uppercase tracking-[0.22em] text-slate-500">Love Bydgoszcz</p>
-            <p className="mt-3 text-sm leading-relaxed text-slate-600">
-              Miejski portal o wydarzeniach, stylu życia, kulturze i ludziach, którzy tworzą rytm Bydgoszczy.
-            </p>
             {isAuthenticated ? (
               <Link
                 to="/profil"
@@ -90,8 +78,8 @@ export default function Footer() {
         </div>
 
         <div className="relative z-10 mt-8 flex flex-col gap-2 border-t border-slate-200 pt-6 text-xs text-slate-500 md:flex-row md:items-center md:justify-between">
-          <p>© {new Date().getFullYear()} {portalName}. Wszelkie prawa zastrzeżone.</p>
-          <p>{footerBottomNote}</p>
+          <p>2013 - {new Date().getFullYear()} Redakcja Love Bydgoszcz</p>
+          <p className="inline-flex items-center gap-1.5">Stworzone z <Heart className="h-3.5 w-3.5 fill-rose-500 text-rose-500" /> dla Bydgoszczy</p>
         </div>
         </div>
       </div>
