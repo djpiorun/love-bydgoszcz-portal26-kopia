@@ -149,6 +149,23 @@ export function buildDirectoryHref(
   return `${baseUrl}${path}?${params.toString()}`;
 }
 
+export function buildDirectoryListingHref(
+  entityType: "wydarzenia" | "miejsca" | "firmy",
+  portalReturnUrl: string,
+) {
+  const baseUrl = getDirectoryBaseUrl();
+  if (!baseUrl) {
+    return null;
+  }
+
+  const params = new URLSearchParams({
+    from: "portal",
+    portalReturn: portalReturnUrl,
+  });
+
+  return `${baseUrl}/${entityType}?${params.toString()}`;
+}
+
 export function getPortalReturnUrl() {
   if (typeof window === "undefined") {
     return "";

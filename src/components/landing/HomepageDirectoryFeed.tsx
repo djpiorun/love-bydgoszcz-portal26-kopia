@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
-import { ArrowRight, CalendarDays, Clock3, MapPin, Search, Store, Ticket } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight, CalendarDays, ChevronLeft, ChevronRight, Clock3, MapPin, Search, Store, Ticket } from "lucide-react";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   buildDirectoryHref,
+  buildDirectoryListingHref,
   fetchHomepageFeed,
   getHomepageFeedAvailability,
   getPortalReturnUrl,
@@ -215,21 +216,24 @@ function SectionShell({
   eyebrow,
   title,
   description,
+  action,
   children,
 }: {
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
-  description: string;
+  description?: string;
+  action?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
     <section className="mx-auto max-w-7xl px-4 py-2 sm:px-6 sm:py-2.5 lg:px-8">
-      <div className="mb-2 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+      <div className="mb-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-[9px] font-black uppercase tracking-[0.18em] text-slate-400">{eyebrow}</p>
-          <h3 className="mt-1 text-base font-black tracking-tight text-slate-950 sm:text-[17px] lg:text-lg">{title}</h3>
-          <p className="mt-1 max-w-2xl text-[11px] leading-5 text-slate-500 sm:text-xs">{description}</p>
+          {eyebrow ? <p className="text-[9px] font-black uppercase tracking-[0.18em] text-slate-400">{eyebrow}</p> : null}
+          <h3 className={`${eyebrow ? "mt-1" : ""} text-base font-black tracking-tight text-slate-950 sm:text-[17px] lg:text-lg`}>{title}</h3>
+          {description ? <p className="mt-1 max-w-2xl text-[11px] leading-5 text-slate-500 sm:text-xs">{description}</p> : null}
         </div>
+        {action ? <div className="flex shrink-0">{action}</div> : null}
       </div>
       {children}
     </section>
@@ -267,7 +271,7 @@ export function HomepageEventCard({ event }: { event: HomepageFeedEvent }) {
           ) : (
             <DirectoryPlaceholder icon={CalendarDays} label="Wydarzenie" />
           )}
-          <div className="absolute left-2.5 top-2.5 z-20 overflow-hidden rounded-lg border border-red-100 bg-white text-center shadow-md sm:left-3 sm:top-3 sm:rounded-xl">
+          <div className="absolute left-2.5 top-2.5 z-20 overflow-hidden rounded-md border border-red-100 bg-white text-center shadow-md sm:left-3 sm:top-3 sm:rounded-lg">
             <div className="bg-[#0066B3] px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wide text-white sm:px-2 sm:text-[10px]">
               {formatMonthShort(event.startDate)}
             </div>
@@ -276,7 +280,7 @@ export function HomepageEventCard({ event }: { event: HomepageFeedEvent }) {
         </div>
         <div className="flex flex-1 flex-col justify-between p-3 sm:p-3.5">
           <div>
-            <div className="mb-2 flex items-start justify-between gap-2">
+            <div className="-mt-0.5 mb-1.5 flex items-start justify-between gap-2">
               <span className={`inline-flex shrink-0 rounded-full px-2 py-0.5 text-[9px] font-bold sm:text-[10px] ${getEventCategoryStyle(event.category)}`}>
                 {event.category || "Wydarzenie"}
               </span>
@@ -287,10 +291,10 @@ export function HomepageEventCard({ event }: { event: HomepageFeedEvent }) {
                 </span>
               ) : null}
             </div>
-            <h4 className="line-clamp-2 text-[14px] font-black leading-[1.25] text-slate-900 transition-colors group-hover:text-[#0066B3] sm:text-[15px]">
+            <h4 className="line-clamp-2 text-[14px] font-black leading-[1.2] text-slate-900 transition-colors group-hover:text-[#0066B3] sm:text-[15px]">
               {event.title}
             </h4>
-            <div className="mt-2 flex flex-col gap-1.5 rounded-xl border border-blue-100 bg-blue-50/50 p-2 sm:mt-2.5 sm:p-2.5">
+            <div className="mt-1.5 flex flex-col gap-1.5 rounded-xl border border-blue-100 bg-blue-50/50 p-2 sm:mt-2 sm:p-2.5">
               <div className="flex items-center gap-2">
                 <Clock3 className="h-3.5 w-3.5 shrink-0 text-[#0066B3]" />
                 <span className="text-[10px] font-medium text-slate-600 sm:text-[11px]">{formatDate(event.startDate)}{` • ${formatTime(event.startDate)}`}</span>
@@ -301,14 +305,11 @@ export function HomepageEventCard({ event }: { event: HomepageFeedEvent }) {
               </div>
             </div>
           </div>
-          <div className="mt-2.5 flex items-center justify-between border-t border-slate-100 pt-2.5 sm:mt-3 sm:pt-3">
+          <div className="mt-2 flex items-center justify-between border-t border-slate-100 pt-2 sm:mt-2.5 sm:pt-2.5">
             <div className="flex items-center gap-1.5">
               <Ticket className={`h-4 w-4 ${ticketPrice ? "text-[#0066B3]" : "text-emerald-500"}`} />
               <span className={`text-[11px] font-bold sm:text-xs ${ticketPrice ? "text-[#0066B3]" : "text-emerald-500"}`}>{ticketPrice ? `od ${formatPrice(ticketPrice)}` : "Bezpłatne"}</span>
             </div>
-            <span className={`rounded-full px-2 py-0.5 text-[9px] font-bold sm:text-[10px] ${getEventCategoryStyle(event.category)}`}>
-              {event.category || "Wydarzenie"}
-            </span>
           </div>
         </div>
       </a>
@@ -389,14 +390,14 @@ export function HomepageBusinessCard({ business }: { business: HomepageFeedBusin
         </div>
         <div className="relative flex flex-1 flex-col p-3 sm:p-3.5">
           <div className="-mt-7 mb-2 flex items-end gap-2 sm:-mt-8 sm:mb-2.5 sm:gap-2.5">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border-4 border-white bg-slate-100 shadow-sm sm:h-14 sm:w-14">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border-4 border-white bg-slate-100 shadow-sm sm:h-11 sm:w-11">
               {logoImage ? (
                 <img src={logoImage} alt="" className="h-full w-full object-cover" loading="lazy" decoding="async" />
               ) : (
-                <Store className="h-4 w-4 text-slate-400 sm:h-5 sm:w-5" />
+                <Store className="h-4 w-4 text-slate-400" />
               )}
             </div>
-            <h4 className="line-clamp-1 text-[13px] font-black leading-tight text-slate-900 transition-colors group-hover:text-[#0066B3] sm:text-[14px]">
+            <h4 className="line-clamp-1 text-[14px] font-black leading-tight text-slate-900 transition-colors group-hover:text-[#0066B3] sm:text-[15px]">
               {business.brandName || business.name}
             </h4>
           </div>
@@ -407,7 +408,7 @@ export function HomepageBusinessCard({ business }: { business: HomepageFeedBusin
             </div>
             <p className="line-clamp-2 text-[10px] leading-[1.45] text-slate-600 sm:text-[11px]">{subtitle}</p>
           </div>
-          <div className="mt-auto flex items-center justify-between gap-2 border-t border-slate-100 pt-2 text-xs sm:pt-2.5">
+          <div className="mt-2 flex items-center justify-between gap-2 border-t border-slate-100 pt-2 text-xs">
             <div className="flex min-w-0 items-center gap-1">
               <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[9px] font-bold text-amber-700 sm:text-[10px]">
                 <Store className="h-3 w-3" />
@@ -419,7 +420,7 @@ export function HomepageBusinessCard({ business }: { business: HomepageFeedBusin
                 </span>
               ) : null}
             </div>
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#0066B3] px-2.5 py-1 text-[10px] font-semibold text-[#0066B3] transition-colors duration-300 group-hover:bg-[#0066B3] group-hover:text-white sm:px-3 sm:text-[11px]">
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#0066B3] px-2.5 py-1 text-[10px] font-semibold text-[#0066B3] transition-colors duration-300 group-hover:bg-[#0066B3] group-hover:text-white">
               Zobacz firmę
               <ArrowRight className="h-3.5 w-3.5" />
             </span>
@@ -502,7 +503,7 @@ function SectionFilters({
   const [searchOpen, setSearchOpen] = useState(false);
 
   return (
-    <div className="mb-3 flex flex-col gap-2 sm:mb-4">
+    <div className="mb-2.5 flex flex-col gap-2 sm:mb-3">
       <div className="flex max-w-full items-center gap-1.5 self-start overflow-x-auto pb-1 lg:self-auto [&::-webkit-scrollbar]:hidden sm:gap-2">
         {allCategories.map((category) => (
           <button
@@ -545,6 +546,73 @@ function SectionFilters({
   );
 }
 
+function HorizontalCards<T extends { _id: string }>({
+  items,
+  renderItem,
+  label,
+}: {
+  items: T[];
+  renderItem: (item: T) => React.ReactNode;
+  label: string;
+}) {
+  const scrollerRef = useRef<HTMLDivElement | null>(null);
+
+  const scrollByCards = (direction: "left" | "right") => {
+    const viewport = scrollerRef.current;
+    if (!viewport) return;
+    const amount = Math.max(viewport.clientWidth * 0.82, 280);
+    viewport.scrollBy({
+      left: direction === "right" ? amount : -amount,
+      behavior: "smooth",
+    });
+  };
+
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        onClick={() => scrollByCards("left")}
+        aria-label={`Przewiń ${label} w lewo`}
+        className="absolute left-0 top-1/2 z-20 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-slate-600 shadow-sm transition-transform duration-300 hover:-translate-y-[52%] hover:text-[#0066B3] lg:flex"
+      >
+        <ChevronLeft className="h-4 w-4" />
+      </button>
+      <div
+        ref={scrollerRef}
+        className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-4"
+      >
+        {items.map((item) => (
+          <div key={item._id} className="min-w-[270px] snap-start sm:min-w-[320px] lg:min-w-[340px] xl:min-w-[320px] 2xl:min-w-[340px]">
+            {renderItem(item)}
+          </div>
+        ))}
+      </div>
+      <button
+        type="button"
+        onClick={() => scrollByCards("right")}
+        aria-label={`Przewiń ${label} w prawo`}
+        className="absolute right-0 top-1/2 z-20 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-slate-600 shadow-sm transition-transform duration-300 hover:-translate-y-[52%] hover:text-[#0066B3] lg:flex"
+      >
+        <ChevronRight className="h-4 w-4" />
+      </button>
+    </div>
+  );
+}
+
+function SectionLinkButton({ href, label }: { href: string | null; label: string }) {
+  if (!href) return null;
+
+  return (
+    <a
+      href={href}
+      className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-bold text-slate-700 transition-colors hover:border-[#0066B3] hover:text-[#0066B3] sm:text-xs"
+    >
+      {label}
+      <ArrowRight className="h-3.5 w-3.5" />
+    </a>
+  );
+}
+
 function EventsGrid({ items }: { items: HomepageFeedEvent[] }) {
   if (items.length === 0) {
     return (
@@ -555,13 +623,7 @@ function EventsGrid({ items }: { items: HomepageFeedEvent[] }) {
     );
   }
 
-  return (
-    <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2 xl:grid-cols-4">
-      {items.map((event) => (
-        <HomepageEventCard key={event._id} event={event} />
-      ))}
-    </div>
-  );
+  return <HorizontalCards items={items} label="wydarzenia" renderItem={(event: HomepageFeedEvent) => <HomepageEventCard event={event} />} />;
 }
 
 function PlacesGrid({ items }: { items: HomepageFeedPlace[] }) {
@@ -574,13 +636,7 @@ function PlacesGrid({ items }: { items: HomepageFeedPlace[] }) {
     );
   }
 
-  return (
-    <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2 xl:grid-cols-4">
-      {items.map((place) => (
-        <HomepagePlaceCard key={place._id} place={place} />
-      ))}
-    </div>
-  );
+  return <HorizontalCards items={items} label="miejsca" renderItem={(place: HomepageFeedPlace) => <HomepagePlaceCard place={place} />} />;
 }
 
 function BusinessesGrid({ items }: { items: HomepageFeedBusiness[] }) {
@@ -651,6 +707,10 @@ export default function HomepageDirectoryFeed() {
       : null;
   const errorMessage = envErrorMessage || state.error;
   const feed = state.status === "success" ? state.data : null;
+  const portalReturnUrl = getPortalReturnUrl();
+  const eventsListingHref = buildDirectoryListingHref("wydarzenia", portalReturnUrl);
+  const placesListingHref = buildDirectoryListingHref("miejsca", portalReturnUrl);
+  const businessesListingHref = buildDirectoryListingHref("firmy", portalReturnUrl);
   const filteredEvents =
     feed?.featuredEvents
       .filter((event) => matchesCategory(event.category, eventCategory))
@@ -670,9 +730,8 @@ export default function HomepageDirectoryFeed() {
   return (
     <div className="relative bg-[linear-gradient(180deg,rgba(255,255,255,0),rgba(249,250,251,0.88)_18%,rgba(248,250,252,0.96)_100%)]">
       <SectionShell
-        eyebrow="Automatycznie z katalogu"
         title="Najbliższe wydarzenia"
-        description="Najbliższe publiczne wydarzenia z katalogu. Portal pokazuje tylko zajawkę i przekazuje użytkownika dalej."
+        action={<SectionLinkButton href={eventsListingHref} label="Zobacz Wydarzenia" />}
       >
         {state.status === "loading" ? (
           <SectionSkeleton cards={4} />
@@ -693,9 +752,8 @@ export default function HomepageDirectoryFeed() {
       </SectionShell>
 
       <SectionShell
-        eyebrow="Ręcznie wybrane"
         title="Polecane miejsca"
-        description="Wybrane miejsca z katalogu pokazane bez duplikowania rekordów i bez lokalnych szczegółów."
+        action={<SectionLinkButton href={placesListingHref} label="Poznaj Miejsca" />}
       >
         {state.status === "loading" ? (
           <SectionSkeleton cards={4} />
@@ -716,9 +774,8 @@ export default function HomepageDirectoryFeed() {
       </SectionShell>
 
       <SectionShell
-        eyebrow="Automatycznie z katalogu"
         title="Nowe firmy w bazie"
-        description="Automatyczna lista najnowszych, aktywnych firm z katalogu. Portal pozostaje tylko warstwą prezentacji."
+        action={<SectionLinkButton href={businessesListingHref} label="Zobacz Katalog Firm" />}
       >
         {state.status === "loading" ? (
           <SectionSkeleton cards={6} />
