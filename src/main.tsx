@@ -1,5 +1,4 @@
 import '@vly-ai/integrations';
-import { Toaster } from "@/components/ui/sonner";
 import { VlyToolbar } from "../vly-toolbar-readonly.tsx";
 import { InstrumentationProvider } from "@/instrumentation.tsx";
 import { ConvexAuthProvider } from "@convex-dev/auth/react";
@@ -13,9 +12,6 @@ import "./types/global.d.ts";
 import Landing from "./pages/Landing.tsx";
 import AuthPage from "./pages/Auth.tsx";
 import NotFound from "./pages/NotFound.tsx";
-import EventsPage from "./pages/EventsPage.tsx";
-import CategoryPage from "./pages/CategoryPage.tsx";
-import ArticlePage from "./pages/ArticlePage.tsx";
 import EventPage from "./pages/EventPage.tsx";
 import SearchPage from "./pages/SearchPage.tsx";
 import AuthorPage from "./pages/AuthorPage.tsx";
@@ -97,7 +93,6 @@ createRoot(document.getElementById("root")!).render(
           <Suspense fallback={<RouteLoading />}>
             <Routes>
               <Route path="/" element={<Landing />} />
-              <Route path="/wydarzenia" element={<EventsPage />} />
               <Route path="/wydarzenie/:id" element={<EventPage />} />
               <Route path="/szukaj" element={<SearchPage />} />
               <Route path="/rolka" element={<ReelsPage />} />

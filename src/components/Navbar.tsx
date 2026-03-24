@@ -3,7 +3,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Newspaper,
   Bell,
-  CalendarDays,
   Users,
   Heart,
   TramFront,
@@ -19,7 +18,6 @@ import { useNavigate, useLocation } from "react-router";
 const navLinks = [
   { name: "Wiadomości", path: "/miasto", icon: Newspaper },
   { name: "Aktualizacje", path: "/aktualizacje", icon: Bell },
-  { name: "Wydarzenia", path: "/wydarzenia", icon: CalendarDays },
   { name: "Bydgoszczanie", path: "/bydgoszczanie", icon: Users },
   { name: "Medycyna", path: "/medyczna", icon: HeartPulse },
   { name: "Nekrologi", path: "/nekrolog", icon: Heart },

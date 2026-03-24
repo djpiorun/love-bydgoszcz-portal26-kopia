@@ -2,7 +2,7 @@ import { Link } from "react-router";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { useAuth } from "@/hooks/use-auth";
-import { Facebook, Instagram, Youtube, Twitter, Mail, MapPin, Phone, Newspaper, CalendarDays, Users, Heart } from "lucide-react";
+import { Facebook, Instagram, Youtube, Twitter, Mail, MapPin, Phone, Newspaper, Users, Heart } from "lucide-react";
 
 export default function Footer() {
   const settings = useQuery(api.settings.get);
@@ -58,7 +58,6 @@ export default function Footer() {
             <h4 className="mb-4 text-sm font-black uppercase tracking-[0.2em] text-slate-500">Sekcje</h4>
             <ul className="space-y-3 text-sm text-slate-700">
               <li><Link to="/miasto" className="flex items-center gap-2 hover:text-primary"><Newspaper className="h-4 w-4" /> Miasto</Link></li>
-              <li><Link to="/wydarzenia" className="flex items-center gap-2 hover:text-primary"><CalendarDays className="h-4 w-4" /> Wydarzenia</Link></li>
               <li><Link to="/bydgoszczanie" className="flex items-center gap-2 hover:text-primary"><Users className="h-4 w-4" /> Bydgoszczanie</Link></li>
               <li><Link to="/nekrolog" className="flex items-center gap-2 hover:text-primary"><Heart className="h-4 w-4" /> Strefa Pamięci</Link></li>
             </ul>

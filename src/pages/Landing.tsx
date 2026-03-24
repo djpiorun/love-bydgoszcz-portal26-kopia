@@ -194,7 +194,7 @@ function HomepageFeedBand({
     <section className={`relative overflow-hidden ${shellClassName ?? ""}`}>
       <div className={`pointer-events-none absolute inset-0 ${glowClassName ?? ""}`} />
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="mb-3 inline-flex items-center gap-3 rounded-full border border-white/80 bg-white/90 px-3 py-2 shadow-[0_18px_40px_-28px_rgba(15,23,42,0.35)] backdrop-blur">
+        <div className="mb-3 inline-flex items-center gap-3 rounded-full bg-white/70 px-3 py-2 shadow-[0_18px_40px_-30px_rgba(15,23,42,0.22)] backdrop-blur-sm">
           <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0066B3] text-white shadow-sm">
             {icon}
           </div>
@@ -204,9 +204,7 @@ function HomepageFeedBand({
           </div>
           <p className="hidden text-xs text-slate-500 lg:block">{description}</p>
         </div>
-        <div className="rounded-[2rem] border border-white/70 bg-white/45 shadow-[0_30px_80px_-48px_rgba(15,23,42,0.35)] backdrop-blur-sm">
-          {children}
-        </div>
+        {children}
       </div>
     </section>
   );

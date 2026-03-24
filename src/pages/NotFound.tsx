@@ -1,11 +1,10 @@
 import { motion } from "framer-motion";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { ArrowLeft, CalendarDays, Home, MapPin, Search } from "lucide-react";
+import { ArrowLeft, Home, MapPin, Search } from "lucide-react";
 
 const quickLinks = [
   { label: "Strona główna", href: "/", icon: Home },
-  { label: "Wydarzenia", href: "/wydarzenia", icon: CalendarDays },
   { label: "Miasto", href: "/miasto", icon: MapPin },
 ];
 
