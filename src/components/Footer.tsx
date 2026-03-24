@@ -26,6 +26,9 @@ export default function Footer() {
         <div className="relative overflow-hidden rounded-[2.25rem] border border-white/80 bg-[linear-gradient(135deg,rgba(255,255,255,0.82),rgba(248,250,252,0.9)_42%,rgba(255,248,240,0.84))] p-6 shadow-[0_28px_80px_rgba(15,23,42,0.08)] backdrop-blur-sm sm:p-8">
           <div className="pointer-events-none absolute left-0 top-0 h-32 w-32 -translate-x-1/4 -translate-y-1/4 rounded-full bg-sky-200/35 blur-3xl" />
           <div className="pointer-events-none absolute right-0 bottom-0 h-36 w-36 translate-x-1/4 translate-y-1/4 rounded-full bg-amber-200/35 blur-3xl" />
+          <div className="pointer-events-none absolute inset-y-0 right-6 hidden items-center opacity-[0.06] lg:flex">
+            <img src="/logo-love-bydgoszcz.png" alt="" className="h-52 w-auto object-contain" />
+          </div>
           <div className="pointer-events-none absolute inset-0 opacity-[0.16]" style={{ backgroundImage: "linear-gradient(rgba(148,163,184,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,0.08) 1px, transparent 1px)", backgroundSize: "30px 30px" }} />
 
           <div className="relative z-10 mb-6 flex items-center gap-3">
@@ -38,7 +41,7 @@ export default function Footer() {
           <div className="relative z-10 grid gap-8 lg:grid-cols-[1.2fr_0.8fr_1fr]">
           <div className="space-y-5">
             <Link to="/" className="inline-flex items-center">
-              <img src="/logo-love-bydgoszcz.png" alt={portalName} className="h-12 w-auto object-contain" />
+              <img src="/logo-love-bydgoszcz.png" alt={portalName} className="h-16 w-auto object-contain sm:h-20" />
             </Link>
             <p className="max-w-md text-sm leading-relaxed text-slate-600">{footerDescription}</p>
             <div className="flex flex-wrap items-center gap-3">
