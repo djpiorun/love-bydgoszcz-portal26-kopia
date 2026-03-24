@@ -68,7 +68,7 @@ export default function BydgoszczanieSlider() {
               className="group flex cursor-pointer flex-col overflow-hidden rounded-[2rem] border border-white/90 bg-white/92 p-2.5 shadow-[0_18px_50px_rgba(15,23,42,0.07)] backdrop-blur md:flex-row sm:p-3"
               onClick={() => navigate(`/${articleSlug || currentArticle._id}`)}
             >
-                <div className="relative h-56 shrink-0 overflow-hidden rounded-[1.6rem] md:h-auto md:w-[38%]">
+                <div className="relative h-44 shrink-0 overflow-hidden rounded-[1.6rem] sm:h-48 md:h-auto md:w-[38%]">
                   {currentArticle.imageUrl ? (
                     <img
                       src={currentArticle.imageUrl}
