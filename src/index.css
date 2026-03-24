@@ -51,7 +51,7 @@
   --card-foreground: oklch(0.18 0.012 240);
   --popover: oklch(0.998 0.002 240);
   --popover-foreground: oklch(0.18 0.012 240);
-  --primary: oklch(0.58 0.12 238);
+  --primary: oklch(0.62 0.145 40);
   --primary-foreground: oklch(0.99 0.002 240);
   --secondary: oklch(0.965 0.006 240);
   --secondary-foreground: oklch(0.24 0.012 240);
@@ -62,24 +62,24 @@
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.91 0.008 240);
   --input: oklch(0.91 0.008 240);
-  --ring: oklch(0.58 0.12 238);
-  --chart-1: oklch(0.58 0.12 238);
-  --chart-2: oklch(0.68 0.08 220);
+  --ring: oklch(0.62 0.145 40);
+  --chart-1: oklch(0.62 0.145 40);
+  --chart-2: oklch(0.58 0.09 210);
   --chart-3: oklch(0.7 0.08 150);
-  --chart-4: oklch(0.74 0.07 200);
+  --chart-4: oklch(0.76 0.11 85);
   --chart-5: oklch(0.55 0.07 260);
   --sidebar: oklch(0.985 0.004 240);
   --sidebar-foreground: oklch(0.18 0.012 240);
-  --sidebar-primary: oklch(0.58 0.13 245);
+  --sidebar-primary: oklch(0.62 0.145 40);
   --sidebar-primary-foreground: oklch(0.99 0.002 240);
   --sidebar-accent: oklch(0.95 0.01 240);
   --sidebar-accent-foreground: oklch(0.18 0.012 240);
   --sidebar-border: oklch(0.91 0.008 240);
   --sidebar-ring: oklch(0.62 0.145 40);
-  --portal-glow: color-mix(in oklab, hsl(var(--primary)) 14%, white);
-  --portal-surface: color-mix(in oklab, white 90%, hsl(var(--primary)) 10%);
-  --portal-surface-strong: color-mix(in oklab, white 84%, hsl(var(--primary)) 16%);
-  --portal-hero: linear-gradient(180deg, color-mix(in oklab, white 95%, hsl(var(--primary)) 5%), color-mix(in oklab, white 99%, hsl(var(--chart-2)) 1%));
+  --portal-glow: color-mix(in oklab, hsl(var(--primary)) 16%, white);
+  --portal-surface: color-mix(in oklab, white 88%, hsl(var(--primary)) 12%);
+  --portal-surface-strong: color-mix(in oklab, white 82%, hsl(var(--primary)) 18%);
+  --portal-hero: linear-gradient(180deg, color-mix(in oklab, white 94%, hsl(var(--primary)) 6%), color-mix(in oklab, white 99%, hsl(var(--chart-2)) 1%));
   --portal-shadow-soft: 0 18px 50px -28px rgba(15, 23, 42, 0.14);
   --portal-shadow-strong: 0 26px 80px -34px rgba(15, 23, 42, 0.18);
 }
@@ -131,8 +131,8 @@
     font-feature-settings: "rlig" 1, "calt" 1;
     letter-spacing: -0.01em;
     background-image:
-      radial-gradient(circle at top, var(--portal-glow), transparent 34%),
-      linear-gradient(180deg, color-mix(in oklab, hsl(var(--background)) 98%, hsl(var(--chart-2)) 2%), hsl(var(--background)));
+      radial-gradient(circle at top, var(--portal-glow), transparent 32%),
+      linear-gradient(180deg, transparent, transparent);
     background-attachment: fixed;
   }
   button:not([disabled]),
