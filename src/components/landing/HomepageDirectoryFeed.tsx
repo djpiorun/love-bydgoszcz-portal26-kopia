@@ -218,6 +218,7 @@ function SectionShell({
   description,
   action,
   className,
+  icon,
   children,
 }: {
   eyebrow?: string;
@@ -225,6 +226,7 @@ function SectionShell({
   description?: string;
   action?: React.ReactNode;
   className?: string;
+  icon?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
@@ -232,7 +234,14 @@ function SectionShell({
       <div className="mb-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
           {eyebrow ? <p className="text-[9px] font-black uppercase tracking-[0.18em] text-slate-400">{eyebrow}</p> : null}
-          <h3 className={`${eyebrow ? "mt-1" : ""} text-base font-black tracking-tight text-slate-950 sm:text-[17px] lg:text-lg`}>{title}</h3>
+          <div className={`${eyebrow ? "mt-1" : ""} flex items-center gap-2`}>
+            {icon ? (
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0066B3] text-white shadow-[0_10px_22px_-14px_rgba(0,102,179,0.65)]">
+                {icon}
+              </div>
+            ) : null}
+            <h3 className="text-base font-black tracking-tight text-slate-950 sm:text-[17px] lg:text-lg">{title}</h3>
+          </div>
           {description ? <p className="mt-1 max-w-2xl text-[11px] leading-5 text-slate-500 sm:text-xs">{description}</p> : null}
         </div>
         {action ? <div className="relative z-50 flex shrink-0">{action}</div> : null}
@@ -767,6 +776,7 @@ export function HomepageDirectoryFeedSections({
         <SectionShell
           title="Najbliższe wydarzenia"
           action={<SectionLinkButton href={eventsListingHref} label="Zobacz Wydarzenia" />}
+          icon={<CalendarDays className="h-4 w-4" />}
         >
           {state.status === "loading" ? (
             <SectionSkeleton cards={4} />
@@ -792,6 +802,7 @@ export function HomepageDirectoryFeedSections({
           title="Polecane miejsca"
           action={<SectionLinkButton href={placesListingHref} label="Poznaj Miejsca" />}
           className="relative z-20 -mb-8 pb-10 sm:-mb-10 sm:pb-12"
+          icon={<MapPin className="h-4 w-4" />}
         >
           {state.status === "loading" ? (
             <SectionSkeleton cards={4} />
@@ -817,6 +828,7 @@ export function HomepageDirectoryFeedSections({
           title="Nowe firmy w bazie"
           action={<SectionLinkButton href={businessesListingHref} label="Zobacz Katalog Firm" />}
           className="relative z-0"
+          icon={<Store className="h-4 w-4" />}
         >
           {state.status === "loading" ? (
             <SectionSkeleton cards={8} />

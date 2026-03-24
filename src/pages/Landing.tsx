@@ -11,7 +11,7 @@ import { HomepageDirectoryFeedSections } from "@/components/landing/HomepageDire
 import HomepageHeroAd from "@/components/ads/HomepageHeroAd";
 import PartnerLogosStrip from "@/components/ads/PartnerLogosStrip";
 import SEO from "@/components/SEO";
-import { Building2, Music, Palette, Briefcase, UtensilsCrossed, Users, Zap, MapPin, ChevronRight, CalendarDays } from "lucide-react";
+import { Building2, Music, Palette, Briefcase, UtensilsCrossed, Users, Zap, MapPin, ChevronRight } from "lucide-react";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Link } from "react-router";
@@ -176,31 +176,15 @@ function HomepageUpdatesStrip() {
 }
 
 function HomepageFeedBand({
-  icon,
-  title,
-  description,
   shellClassName,
   children,
 }: {
-  icon: ReactNode;
-  title: string;
-  description: string;
   shellClassName?: string;
   children: ReactNode;
 }) {
   return (
     <section className={`relative overflow-hidden ${shellClassName ?? ""}`}>
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="mb-3 inline-flex items-center gap-3 rounded-full bg-white/70 px-3 py-2 shadow-[0_18px_40px_-30px_rgba(15,23,42,0.22)] backdrop-blur-sm">
-          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0066B3] text-white shadow-sm">
-            {icon}
-          </div>
-          <div>
-            <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[#0066B3]">Love Bydgoszcz x Katalog</p>
-            <h2 className="text-sm font-black text-slate-900 sm:text-base">{title}</h2>
-          </div>
-          <p className="hidden text-xs text-slate-500 lg:block">{description}</p>
-        </div>
         {children}
       </div>
     </section>
@@ -250,9 +234,6 @@ export default function Landing() {
 
         <HomepageFeedBand
           key="homepage-places-band"
-          icon={<MapPin className="h-4 w-4" />}
-          title="Polecane miejsca z katalogu"
-          description="Najciekawsze miejsca z katalogu osadzone bezpośrednio na homepage portalu."
           shellClassName="relative z-10 pb-3"
         >
           <HomepageDirectoryFeedSections key="homepage-places-feed" sections={["places"]} backgroundClassName="bg-transparent" />
@@ -268,9 +249,6 @@ export default function Landing() {
 
         <HomepageFeedBand
           key="homepage-events-band"
-          icon={<CalendarDays className="h-4 w-4" />}
-          title="Najbliższe wydarzenia z katalogu"
-          description="Szybki przegląd tego, co dzieje się teraz w Bydgoszczy."
           shellClassName="relative z-10 py-2"
         >
           <HomepageDirectoryFeedSections key="homepage-events-feed" sections={["events"]} backgroundClassName="bg-transparent" />
@@ -298,9 +276,6 @@ export default function Landing() {
 
             <HomepageFeedBand
               key="homepage-businesses-band"
-              icon={<Briefcase className="h-4 w-4" />}
-              title="Nowe firmy w bazie"
-              description="Najnowsze profile firm z katalogu, już na samym dole homepage przed stopką."
               shellClassName="pt-6 pb-2"
             >
               <HomepageDirectoryFeedSections key="homepage-businesses-feed" sections={["businesses"]} backgroundClassName="bg-transparent" />
