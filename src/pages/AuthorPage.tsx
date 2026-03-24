@@ -28,9 +28,9 @@ export default function AuthorPage() {
       <Navbar />
       
       {/* Author Hero */}
-      <div className="relative pt-32 pb-20 overflow-hidden border-b border-border bg-slate-50/50 dark:bg-slate-900/50">
+      <div className="portal-hero-surface relative overflow-hidden border-b border-border pt-32 pb-20">
         {/* Decorative Background */}
-        <div className="absolute inset-0 bg-gradient-to-b from-slate-100 to-white dark:from-slate-900 dark:to-background z-0" />
+        <div className="absolute inset-0 z-0 bg-gradient-to-b from-background via-background/90 to-background" />
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] z-0" />
         <div className="absolute left-0 right-0 top-0 -z-10 m-auto h-[310px] w-[310px] rounded-full bg-primary opacity-20 blur-[100px]" />
 
