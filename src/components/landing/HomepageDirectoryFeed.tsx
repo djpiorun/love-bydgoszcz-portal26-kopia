@@ -507,13 +507,13 @@ function SectionFilters({
   const [searchOpen, setSearchOpen] = useState(false);
 
   return (
-    <div className="mb-2.5 flex flex-col gap-2 sm:mb-3">
-      <div className="flex max-w-full items-center gap-1.5 self-start overflow-x-auto pb-1 lg:self-auto [&::-webkit-scrollbar]:hidden sm:gap-2">
+    <div className="mb-1.5 flex flex-col gap-1.5 sm:mb-2">
+      <div className="flex max-w-full items-center gap-1 self-start overflow-x-auto pb-0.5 lg:self-auto [&::-webkit-scrollbar]:hidden sm:gap-1.5">
         {allCategories.map((category) => (
           <button
             key={category}
             onClick={() => onCategoryChange(category)}
-            className={`h-8 shrink-0 whitespace-nowrap rounded-full px-3 text-[11px] font-black tracking-[0.02em] transition-all sm:h-9 sm:px-4 sm:text-xs ${
+            className={`h-7 shrink-0 whitespace-nowrap rounded-full px-2.5 text-[10px] font-black tracking-[0.015em] transition-all sm:h-8 sm:px-3 sm:text-[11px] ${
               activeCategory === category
                 ? "bg-blue-600 text-white shadow-md shadow-blue-600/20 hover:bg-blue-700"
                 : "border border-slate-200 bg-white text-slate-600 hover:bg-blue-50 hover:text-blue-700"
@@ -525,24 +525,24 @@ function SectionFilters({
         <button
           type="button"
           onClick={() => setSearchOpen((current) => !current)}
-          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-all duration-300 sm:h-9 sm:w-9 ${
+          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-all duration-300 sm:h-8 sm:w-8 ${
             searchOpen
               ? "border-blue-200 bg-blue-50 text-[#0066B3]"
               : "border-slate-200 bg-white text-slate-500 hover:border-blue-200 hover:text-[#0066B3]"
           }`}
           aria-label={searchOpen ? "Zamknij wyszukiwanie" : "Otwórz wyszukiwanie"}
         >
-          <Search className={`h-4 w-4 transition-transform duration-300 ${searchOpen ? "scale-110 rotate-[-6deg]" : "hover:scale-110"}`} />
+          <Search className={`h-3.5 w-3.5 transition-transform duration-300 ${searchOpen ? "scale-110 rotate-[-6deg]" : "hover:scale-110"}`} />
         </button>
       </div>
-      <div className={`overflow-hidden transition-all duration-300 ${searchOpen ? "max-h-12 opacity-100" : "max-h-0 opacity-0"}`}>
+      <div className={`overflow-hidden transition-all duration-300 ${searchOpen ? "max-h-10 opacity-100" : "max-h-0 opacity-0"}`}>
         <label className="relative block w-full min-w-0 sm:min-w-[220px] lg:w-[260px]">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-3 w-3 -translate-y-1/2 text-slate-400" />
           <input
             value={query}
             onChange={(event) => onQueryChange(event.target.value)}
             placeholder="Filtruj"
-            className="h-9 w-full rounded-full border border-slate-200 bg-white pl-9 pr-3 text-[13px] font-semibold outline-none transition-colors placeholder:text-slate-400 focus-visible:ring-1 focus-visible:ring-[#0066B3] sm:h-10 sm:text-sm"
+            className="h-8 w-full rounded-full border border-slate-200 bg-white pl-8 pr-3 text-[12px] font-bold outline-none transition-colors placeholder:text-slate-400 focus-visible:ring-1 focus-visible:ring-[#0066B3] sm:h-9 sm:text-[13px]"
           />
         </label>
       </div>
