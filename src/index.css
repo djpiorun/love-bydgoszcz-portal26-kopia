@@ -160,6 +160,13 @@ html {
   scroll-behavior: smooth;
 }
 
+html,
+body {
+  transition:
+    background-color 280ms ease,
+    color 280ms ease;
+}
+
 /* Glassmorphism utilities */
 .glass {
   background: rgba(255, 255, 255, 0.7);
