@@ -388,20 +388,20 @@ export function HomepageBusinessCard({ business }: { business: HomepageFeedBusin
             </span>
           </div>
         </div>
-        <div className="relative flex flex-1 flex-col p-3 sm:p-3.5">
-          <div className="-mt-7 mb-2 flex items-end gap-2 sm:-mt-8 sm:mb-2.5 sm:gap-2.5">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border-[3px] border-white bg-slate-100 shadow-sm sm:h-[3.25rem] sm:w-[3.25rem]">
+        <div className="relative flex flex-1 flex-col p-3 sm:px-3.5 sm:pb-3 sm:pt-3.5">
+          <div className="-mt-7 mb-2 flex items-end gap-2 sm:-mt-8 sm:mb-2 sm:gap-2.5">
+            <div className="flex h-[3.1rem] w-[3.1rem] shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-white bg-slate-100 shadow-sm sm:h-[3.6rem] sm:w-[3.6rem]">
               {logoImage ? (
                 <img src={logoImage} alt="" className="h-full w-full object-cover" loading="lazy" decoding="async" />
               ) : (
                 <Store className="h-4 w-4 text-slate-400" />
               )}
             </div>
-            <h4 className="line-clamp-1 text-[15px] font-black leading-tight text-slate-900 transition-colors group-hover:text-[#0066B3] sm:text-base">
+            <h4 className="line-clamp-1 text-base font-black leading-tight text-slate-900 transition-colors group-hover:text-[#0066B3] sm:text-[17px]">
               {business.brandName || business.name}
             </h4>
           </div>
-          <div className="space-y-1.5">
+          <div className="space-y-1">
             <div className="flex min-w-0 items-center text-[10px] text-slate-500 sm:text-[11px]">
               <MapPin className="mr-1 h-3 w-3 shrink-0 text-[#0066B3]" />
               <span className="truncate">{business.address || "Adres w katalogu"}</span>
@@ -420,7 +420,7 @@ export function HomepageBusinessCard({ business }: { business: HomepageFeedBusin
                 </span>
               ) : null}
             </div>
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#0066B3] px-2.5 py-1 text-[10px] font-semibold text-[#0066B3] transition-colors duration-300 group-hover:bg-[#0066B3] group-hover:text-white">
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-semibold text-[#0066B3] transition-colors duration-300 group-hover:bg-[#0066B3] group-hover:text-white">
               Zobacz firmę
               <ArrowRight className="h-3.5 w-3.5" />
             </span>
