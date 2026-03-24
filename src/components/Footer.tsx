@@ -24,8 +24,8 @@ export default function Footer() {
     <footer className="mt-0 border-t-0 bg-transparent">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="portal-panel relative overflow-hidden rounded-[2.25rem] p-6 backdrop-blur-xl sm:p-8">
-          <div className="pointer-events-none absolute left-0 top-0 h-32 w-32 -translate-x-1/4 -translate-y-1/4 rounded-full bg-sky-200/35 blur-3xl dark:bg-cyan-500/10" />
-          <div className="pointer-events-none absolute right-0 bottom-0 h-36 w-36 translate-x-1/4 translate-y-1/4 rounded-full bg-amber-200/35 blur-3xl dark:bg-amber-400/10" />
+          <div className="pointer-events-none absolute left-0 top-0 h-32 w-32 -translate-x-1/4 -translate-y-1/4 rounded-full bg-sky-200/35 blur-3xl dark:bg-sky-500/10" />
+          <div className="pointer-events-none absolute right-0 bottom-0 h-36 w-36 translate-x-1/4 translate-y-1/4 rounded-full bg-blue-200/35 blur-3xl dark:bg-blue-500/10" />
           <div className="pointer-events-none absolute inset-y-0 right-6 hidden items-center opacity-[0.06] lg:flex">
             <img src="/logo-love-bydgoszcz.png" alt="" className="h-52 w-auto object-contain" />
           </div>
@@ -82,7 +82,7 @@ export default function Footer() {
 
         <div className="relative z-10 mt-8 flex flex-col gap-2 border-t border-border pt-6 text-xs text-muted-foreground md:flex-row md:items-center md:justify-between">
           <p>2013 - {new Date().getFullYear()} Redakcja Love Bydgoszcz</p>
-          <p className="inline-flex items-center gap-1.5">Stworzone z <Heart className="h-3.5 w-3.5 fill-rose-500 text-rose-500" /> dla Bydgoszczy</p>
+          <p className="inline-flex items-center gap-1.5">Stworzone z <Heart className="h-3.5 w-3.5 fill-primary text-primary" /> dla Bydgoszczy</p>
         </div>
         </div>
       </div>

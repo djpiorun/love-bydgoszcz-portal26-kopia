@@ -246,9 +246,9 @@ export default function Navbar() {
         aria-pressed={isDarkMode}
         className="fixed right-3 top-5 z-[160] flex h-9 w-[3.7rem] items-center rounded-full border border-white/60 bg-white/80 px-1 shadow-[0_18px_45px_-18px_rgba(15,23,42,0.45)] backdrop-blur-2xl transition-all duration-300 hover:scale-[1.02] hover:bg-white/90 dark:border-white/10 dark:bg-slate-950/78 dark:shadow-[0_18px_45px_-18px_rgba(0,0,0,0.45)] dark:hover:bg-slate-900/82 sm:right-5 lg:right-6"
       >
-        <span className="pointer-events-none absolute inset-0 rounded-full bg-[linear-gradient(135deg,rgba(251,191,36,0.18),rgba(255,255,255,0)_46%,rgba(56,189,248,0.10))] dark:bg-[linear-gradient(135deg,rgba(245,158,11,0.10),rgba(15,23,42,0)_42%,rgba(56,189,248,0.10))]" />
+        <span className="pointer-events-none absolute inset-0 rounded-full bg-[linear-gradient(135deg,rgba(96,165,250,0.18),rgba(255,255,255,0)_46%,rgba(56,189,248,0.12))] dark:bg-[linear-gradient(135deg,rgba(59,130,246,0.16),rgba(15,23,42,0)_42%,rgba(56,189,248,0.12))]" />
         <span className="relative z-10 flex w-full items-center justify-between">
-          <span className={`flex h-6 w-6 items-center justify-center rounded-full transition-colors ${!isDarkMode ? "text-amber-500" : "text-slate-400 dark:text-slate-500"}`}>
+          <span className={`flex h-6 w-6 items-center justify-center rounded-full transition-colors ${!isDarkMode ? "text-sky-500" : "text-slate-400 dark:text-slate-500"}`}>
             <SunMedium className="h-3.5 w-3.5" />
           </span>
           <span className={`flex h-6 w-6 items-center justify-center rounded-full transition-colors ${isDarkMode ? "text-primary" : "text-slate-400"}`}>

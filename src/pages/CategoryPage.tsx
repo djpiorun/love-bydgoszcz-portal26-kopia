@@ -53,14 +53,14 @@ const categoryConfig: Record<string, CategoryConfig> = {
     description: "Koncerty, wystawy i życie nocne. Odkryj najlepsze miejsca na spędzenie wolnego czasu.",
     icon: Music,
     theme: {
-      primary: "text-purple-600",
-      bg: "bg-purple-50/50",
-      accent: "bg-purple-600",
-      gradient: "from-purple-600 to-pink-500",
+      primary: "text-blue-700",
+      bg: "bg-blue-50/50",
+      accent: "bg-blue-700",
+      gradient: "from-blue-700 to-sky-500",
       lightBg: "bg-slate-50",
-      border: "border-purple-100",
-      badge: "bg-purple-100 text-purple-700 border-purple-200",
-      pattern: "radial-gradient(#a855f7 1px, transparent 1px)"
+      border: "border-blue-100",
+      badge: "bg-blue-100 text-blue-700 border-blue-200",
+      pattern: "radial-gradient(#2563eb 1px, transparent 1px)"
     }
   },
   kultura: {
@@ -68,14 +68,14 @@ const categoryConfig: Record<string, CategoryConfig> = {
     description: "Teatr, muzea i festiwale. Zanurz się w bogatym życiu kulturalnym naszego miasta.",
     icon: Palette,
     theme: {
-      primary: "text-amber-600",
-      bg: "bg-amber-50/50",
-      accent: "bg-amber-600",
-      gradient: "from-amber-600 to-orange-500",
+      primary: "text-blue-700",
+      bg: "bg-blue-50/50",
+      accent: "bg-blue-700",
+      gradient: "from-blue-700 to-sky-500",
       lightBg: "bg-slate-50",
-      border: "border-amber-100",
-      badge: "bg-amber-100 text-amber-700 border-amber-200",
-      pattern: "radial-gradient(#f59e0b 1px, transparent 1px)"
+      border: "border-blue-100",
+      badge: "bg-blue-100 text-blue-700 border-blue-200",
+      pattern: "radial-gradient(#2563eb 1px, transparent 1px)"
     }
   },
   biznes: {
@@ -98,14 +98,14 @@ const categoryConfig: Record<string, CategoryConfig> = {
     description: "Restauracje, kawiarnie i lokalne smaki. Przewodnik po kulinarnych zakątkach Bydgoszczy.",
     icon: UtensilsCrossed,
     theme: {
-      primary: "text-orange-600",
-      bg: "bg-orange-50/50",
-      accent: "bg-orange-600",
-      gradient: "from-orange-600 to-red-500",
+      primary: "text-sky-700",
+      bg: "bg-sky-50/50",
+      accent: "bg-sky-700",
+      gradient: "from-sky-700 to-blue-500",
       lightBg: "bg-slate-50",
-      border: "border-orange-100",
-      badge: "bg-orange-100 text-orange-700 border-orange-200",
-      pattern: "radial-gradient(#f97316 1px, transparent 1px)"
+      border: "border-sky-100",
+      badge: "bg-sky-100 text-sky-700 border-sky-200",
+      pattern: "radial-gradient(#0284c7 1px, transparent 1px)"
     }
   },
   bydgoszczanie: {
@@ -113,14 +113,14 @@ const categoryConfig: Record<string, CategoryConfig> = {
     description: "Poznaj niezwykłych ludzi z naszego miasta. Sylwetki, wywiady i historie mieszkańców Bydgoszczy.",
     icon: Users,
     theme: {
-      primary: "text-rose-600",
-      bg: "bg-rose-50/50",
-      accent: "bg-rose-600",
-      gradient: "from-rose-600 to-pink-500",
+      primary: "text-blue-700",
+      bg: "bg-blue-50/50",
+      accent: "bg-blue-700",
+      gradient: "from-blue-700 to-indigo-500",
       lightBg: "bg-slate-50",
-      border: "border-rose-100",
-      badge: "bg-rose-100 text-rose-700 border-rose-200",
-      pattern: "radial-gradient(#e11d48 1px, transparent 1px)"
+      border: "border-blue-100",
+      badge: "bg-blue-100 text-blue-700 border-blue-200",
+      pattern: "radial-gradient(#2563eb 1px, transparent 1px)"
     }
   },
   medyczna: {

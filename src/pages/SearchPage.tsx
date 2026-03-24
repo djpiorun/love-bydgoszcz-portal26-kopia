@@ -151,7 +151,7 @@ export default function SearchPage() {
 
                   {events && events.length > 0 && (
                     <section>
-                      <h2 className="text-2xl font-black mb-6 flex items-center gap-3 text-slate-900">
+                      <h2 className="mb-6 flex items-center gap-3 text-2xl font-black text-foreground">
                         Wydarzenia
                         <span className="text-sm font-bold px-3 py-1 rounded-full bg-primary/10 text-primary">
                           {events.length}
