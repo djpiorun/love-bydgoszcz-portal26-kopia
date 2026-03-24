@@ -208,6 +208,7 @@ export default function Landing() {
         <div className="pointer-events-none absolute left-[12%] top-[72%] h-24 w-24 rounded-full bg-sky-200/15 blur-3xl" />
         <div className="pointer-events-none absolute right-[14%] top-[70%] h-20 w-20 rounded-full bg-amber-200/15 blur-3xl" />
         <div className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 dark:opacity-100 dark:bg-[radial-gradient(circle_at_20%_18%,rgba(255,255,255,0.12)_0_1px,transparent_1.5px),radial-gradient(circle_at_72%_28%,rgba(255,255,255,0.12)_0_1px,transparent_1.5px),radial-gradient(circle_at_58%_12%,rgba(255,255,255,0.09)_0_1px,transparent_1.5px),radial-gradient(circle_at_34%_30%,rgba(255,255,255,0.10)_0_1px,transparent_1.5px)] dark:bg-size-[240px_180px]" />
+        <div className="pointer-events-none absolute inset-x-0 top-14 z-10 mx-auto h-[30rem] max-w-7xl rounded-[3rem] border border-white/45 bg-white/28 shadow-[0_40px_120px_-70px_rgba(14,165,233,0.35)] backdrop-blur-2xl dark:border-white/6 dark:bg-white/[0.03] dark:shadow-[0_40px_140px_-70px_rgba(34,211,238,0.18)]" />
         <div className="relative z-10">
           <HomepageHeroAd />
           <HeroSection />
@@ -227,12 +228,14 @@ export default function Landing() {
 
         {/* Main content with sidebar */}
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-8">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2">
-              <AktualnosciSection />
-            </div>
-            <div className="lg:col-span-1">
-              <SidebarWidgets />
+          <div className="rounded-[2rem] border border-white/55 bg-white/55 p-4 shadow-[0_35px_80px_-55px_rgba(15,23,42,0.35)] backdrop-blur-xl dark:border-white/8 dark:bg-slate-950/28 dark:shadow-[0_35px_90px_-55px_rgba(8,145,178,0.35)] sm:p-5 lg:p-6">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="lg:col-span-2">
+                <AktualnosciSection />
+              </div>
+              <div className="lg:col-span-1">
+                <SidebarWidgets />
+              </div>
             </div>
           </div>
         </div>
@@ -271,6 +274,9 @@ export default function Landing() {
           <div className="pointer-events-none absolute right-[10%] bottom-20 h-40 w-40 rounded-full bg-blue-100/18 blur-3xl" />
 
           <div className="relative z-10">
+            <div className="mx-auto mb-6 max-w-7xl px-4 sm:px-6 lg:px-8">
+              <div className="rounded-[2.25rem] border border-white/50 bg-white/50 p-1 shadow-[0_30px_80px_-60px_rgba(15,23,42,0.4)] backdrop-blur-xl dark:border-white/7 dark:bg-slate-950/24 dark:shadow-[0_30px_90px_-60px_rgba(99,102,241,0.28)]" />
+            </div>
             <section className="max-w-7xl mx-auto px-4 pb-4 sm:px-6 lg:px-8">
               <PartnerLogosStrip title="Partnerzy Love Bydgoszcz" className="pt-4" />
             </section>

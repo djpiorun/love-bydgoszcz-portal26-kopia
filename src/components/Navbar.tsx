@@ -148,31 +148,6 @@ export default function Navbar() {
 
             {/* Right actions */}
             <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={toggleTheme}
-                aria-label={isDarkMode ? "Przełącz na tryb dzienny" : "Przełącz na tryb nocny"}
-                aria-pressed={isDarkMode}
-                className="group relative hidden h-10 items-center gap-2 overflow-hidden rounded-full border border-white/50 bg-white/80 px-2 py-1 text-[11px] font-black uppercase tracking-[0.22em] text-slate-700 shadow-lg shadow-slate-900/5 backdrop-blur-xl transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-slate-900/10 dark:border-white/10 dark:bg-slate-950/70 dark:text-slate-100 sm:flex"
-              >
-                <span className="absolute inset-0 bg-[linear-gradient(135deg,rgba(250,204,21,0.18),rgba(255,255,255,0)_46%,rgba(14,165,233,0.14))] dark:bg-[linear-gradient(135deg,rgba(251,191,36,0.08),rgba(15,23,42,0)_38%,rgba(236,72,153,0.16))]" />
-                <span className="relative z-10 flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
-                  <SunMedium className={`h-3.5 w-3.5 transition-colors ${!isDarkMode ? "text-amber-500" : ""}`} />
-                  Dzień
-                </span>
-                <span className="relative h-5 w-9 rounded-full bg-slate-200/90 transition-colors dark:bg-slate-800">
-                  <span
-                    className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition-all dark:bg-slate-200 ${
-                      isDarkMode ? "left-4.5" : "left-0.5"
-                    }`}
-                  />
-                </span>
-                <span className="relative z-10 flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
-                  <MoonStar className={`h-3.5 w-3.5 transition-colors ${isDarkMode ? "text-fuchsia-400" : ""}`} />
-                  Noc
-                </span>
-              </button>
-
               {/* Reels */}
               <button
                 onClick={() => navigate("/rolka")}
@@ -191,14 +166,6 @@ export default function Navbar() {
               </button>
 
               {/* Mobile menu */}
-              <button
-                type="button"
-                onClick={toggleTheme}
-                aria-label={isDarkMode ? "Przełącz na tryb dzienny" : "Przełącz na tryb nocny"}
-                className="sm:hidden w-10 h-10 flex items-center justify-center rounded-full border border-white/40 bg-white/70 text-foreground shadow-sm backdrop-blur-xl transition-colors hover:bg-white dark:border-white/10 dark:bg-slate-950/70"
-              >
-                {isDarkMode ? <MoonStar className="w-4 h-4 text-fuchsia-400" /> : <SunMedium className="w-4 h-4 text-amber-500" />}
-              </button>
               <button
                 onClick={() => setMobileOpen(!mobileOpen)}
                 className="lg:hidden w-10 h-10 flex items-center justify-center rounded-full hover:bg-muted transition-colors"
@@ -271,6 +238,32 @@ export default function Navbar() {
           )}
         </AnimatePresence>
       </motion.header>
+
+      <motion.button
+        type="button"
+        onClick={toggleTheme}
+        aria-label={isDarkMode ? "Przełącz na tryb dzienny" : "Przełącz na tryb nocny"}
+        aria-pressed={isDarkMode}
+        initial={{ opacity: 0, x: 24 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.4, ease: "easeOut", delay: 0.15 }}
+        className="fixed right-3 top-5 z-[160] flex h-12 w-[4.5rem] items-center rounded-full border border-white/60 bg-white/78 px-1.5 shadow-[0_18px_45px_-18px_rgba(15,23,42,0.45)] backdrop-blur-2xl transition-all hover:scale-[1.02] hover:bg-white/88 dark:border-cyan-400/20 dark:bg-slate-950/72 dark:shadow-[0_18px_45px_-18px_rgba(34,211,238,0.35)] dark:hover:bg-slate-900/78 sm:right-5 lg:right-6"
+      >
+        <span className="pointer-events-none absolute inset-0 rounded-full bg-[linear-gradient(135deg,rgba(250,204,21,0.22),rgba(255,255,255,0)_46%,rgba(14,165,233,0.14))] dark:bg-[linear-gradient(135deg,rgba(56,189,248,0.16),rgba(15,23,42,0)_42%,rgba(236,72,153,0.16))]" />
+        <span className="relative z-10 flex w-full items-center justify-between">
+          <span className={`flex h-8 w-8 items-center justify-center rounded-full transition-colors ${!isDarkMode ? "text-amber-500" : "text-slate-400 dark:text-slate-500"}`}>
+            <SunMedium className="h-4 w-4" />
+          </span>
+          <span className={`flex h-8 w-8 items-center justify-center rounded-full transition-colors ${isDarkMode ? "text-fuchsia-400" : "text-slate-400"}`}>
+            <MoonStar className="h-4 w-4" />
+          </span>
+        </span>
+        <span
+          className={`pointer-events-none absolute top-1.5 h-9 w-9 rounded-full border border-white/70 bg-white/92 shadow-md transition-all duration-300 dark:border-white/10 dark:bg-slate-900/92 ${
+            isDarkMode ? "left-[2.05rem]" : "left-1.5"
+          }`}
+        />
+      </motion.button>
     </>
   );
 }
