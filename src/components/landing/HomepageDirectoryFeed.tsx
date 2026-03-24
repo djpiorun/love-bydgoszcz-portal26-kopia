@@ -374,7 +374,7 @@ export function HomepageBusinessCard({ business }: { business: HomepageFeedBusin
         href={href ?? undefined}
         className="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200/70 bg-white p-0 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0066B3] focus-visible:ring-offset-2"
       >
-        <div className="relative h-28 overflow-hidden bg-slate-100 sm:h-32">
+        <div className="relative h-24 overflow-hidden bg-slate-100 sm:h-28">
           {coverImage ? (
             <img
               src={coverImage}
@@ -392,27 +392,27 @@ export function HomepageBusinessCard({ business }: { business: HomepageFeedBusin
             </span>
           </div>
         </div>
-        <div className="relative flex flex-1 flex-col p-3 sm:px-3.5 sm:pb-3 sm:pt-3.5">
-          <div className="-mt-8 mb-1.5 flex items-end gap-2 sm:-mt-9 sm:mb-2 sm:gap-2.5">
-            <div className="flex h-[3.7rem] w-[3.7rem] shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-white bg-slate-100 shadow-md sm:h-[4.3rem] sm:w-[4.3rem]">
+        <div className="relative flex flex-1 flex-col p-2.5 sm:px-3 sm:pb-2.5 sm:pt-3">
+          <div className="-mt-7 mb-1.5 flex items-end gap-2 sm:-mt-8 sm:mb-2 sm:gap-2">
+            <div className="flex h-[3.25rem] w-[3.25rem] shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-white bg-slate-100 shadow-md sm:h-[3.8rem] sm:w-[3.8rem]">
               {logoImage ? (
                 <img src={logoImage} alt="" className="h-full w-full object-cover" loading="lazy" decoding="async" />
               ) : (
                 <Store className="h-4 w-4 text-slate-400" />
               )}
             </div>
-            <h4 className="mb-1 line-clamp-1 text-[17px] font-black leading-tight text-slate-900 transition-colors group-hover:text-[#0066B3] sm:text-[19px]">
+            <h4 className="mb-0.5 line-clamp-1 text-[16px] font-black leading-tight text-slate-900 transition-colors group-hover:text-[#0066B3] sm:text-[18px]">
               {business.brandName || business.name}
             </h4>
           </div>
-          <div className="space-y-1">
+          <div className="space-y-0.5">
             <div className="flex min-w-0 items-center text-[10px] text-slate-500 sm:text-[11px]">
               <MapPin className="mr-1 h-3 w-3 shrink-0 text-[#0066B3]" />
               <span className="truncate">{business.address || "Adres w katalogu"}</span>
             </div>
             <p className="line-clamp-2 text-[10px] leading-[1.45] text-slate-600 sm:text-[11px]">{subtitle}</p>
           </div>
-          <div className="mt-auto flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-xs sm:pt-3">
+          <div className="mt-auto flex items-center justify-between gap-2 border-t border-slate-100 pt-2 text-xs sm:pt-2.5">
             <div className="flex min-w-0 items-center gap-1">
               <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[9px] font-bold text-amber-700 sm:text-[10px]">
                 <Store className="h-3 w-3" />
@@ -587,16 +587,18 @@ function HorizontalCards<T extends { _id: string }>({
       </button>
       <div
         ref={scrollerRef}
-        className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-0 py-2 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-4"
+        className="-mb-10 overflow-x-auto px-0 pb-10 pt-2 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        {items.map((item) => (
-          <div
-            key={item._id}
-            className={itemClassName || "min-w-[250px] snap-start py-1 sm:min-w-[270px] lg:min-w-[235px] xl:min-w-[220px] 2xl:min-w-[220px]"}
-          >
-            {renderItem(item)}
-          </div>
-        ))}
+        <div className="flex snap-x snap-mandatory gap-3 overflow-visible sm:gap-4">
+          {items.map((item) => (
+            <div
+              key={item._id}
+              className={itemClassName || "min-w-[250px] snap-start py-1 sm:min-w-[270px] lg:min-w-[235px] xl:min-w-[220px] 2xl:min-w-[220px]"}
+            >
+              {renderItem(item)}
+            </div>
+          ))}
+        </div>
       </div>
       <button
         type="button"
@@ -669,7 +671,7 @@ function BusinessesGrid({ items }: { items: HomepageFeedBusiness[] }) {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-3 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-4">
       {items.map((business) => (
         <HomepageBusinessCard key={business._id} business={business} />
       ))}
@@ -744,7 +746,7 @@ export default function HomepageDirectoryFeed() {
     feed?.newBusinesses
       .filter((business) => matchesCategory(business.category, businessCategory))
       .filter((business) => matchesQuery([business.name, business.brandName, business.address, business.description], businessQuery))
-      .slice(0, 6) ?? [];
+      .slice(0, 8) ?? [];
 
   return (
     <div className="relative bg-[linear-gradient(180deg,rgba(255,255,255,0),rgba(249,250,251,0.88)_18%,rgba(248,250,252,0.96)_100%)]">
@@ -799,7 +801,7 @@ export default function HomepageDirectoryFeed() {
         className="relative z-0"
       >
         {state.status === "loading" ? (
-          <SectionSkeleton cards={6} />
+          <SectionSkeleton cards={8} />
         ) : errorMessage ? (
           <FeedErrorState error={errorMessage} />
         ) : (
