@@ -271,11 +271,11 @@ export function HomepageEventCard({ event }: { event: HomepageFeedEvent }) {
           ) : (
             <DirectoryPlaceholder icon={CalendarDays} label="Wydarzenie" />
           )}
-          <div className="absolute left-2.5 top-2.5 z-20 w-[3.45rem] overflow-hidden rounded-[1.05rem] bg-white text-center shadow-[0_12px_24px_-14px_rgba(15,23,42,0.5)] ring-1 ring-slate-900/5 sm:left-3 sm:top-3 sm:w-[3.8rem] sm:rounded-[1.15rem]">
-            <div className="bg-[#0066B3] px-1.5 py-1 text-[11px] font-black uppercase leading-none tracking-[0.08em] text-white sm:px-2 sm:py-1.5 sm:text-[12px]">
+          <div className="absolute left-2.5 top-2.5 z-20 w-[2.9rem] overflow-hidden rounded-[0.95rem] bg-white text-center shadow-[0_12px_24px_-14px_rgba(15,23,42,0.45)] ring-1 ring-slate-900/5 sm:left-3 sm:top-3 sm:w-[3.2rem] sm:rounded-[1rem]">
+            <div className="bg-[#0066B3] px-1 py-0.5 text-[9px] font-black uppercase leading-none tracking-[0.08em] text-white sm:px-1.5 sm:py-1 sm:text-[10px]">
               {formatMonthShort(event.startDate)}
             </div>
-            <div className="bg-white px-1 py-1.5 text-[1.45rem] font-black leading-none tracking-[-0.03em] text-slate-900 sm:px-1.5 sm:py-2 sm:text-[1.72rem]">
+            <div className="bg-white px-1 py-1 text-[1.2rem] font-black leading-none tracking-[-0.03em] text-slate-900 sm:px-1.5 sm:py-1.5 sm:text-[1.45rem]">
               {formatDay(event.startDate)}
             </div>
           </div>
