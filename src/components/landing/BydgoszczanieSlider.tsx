@@ -2,20 +2,12 @@ import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Users, ArrowRight, ChevronLeft, ChevronRight, UserRound } from "lucide-react";
 import { useNavigate } from "react-router";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 export default function BydgoszczanieSlider() {
   const articles = useQuery(api.articles.list, { category: "bydgoszczanie" as const, limit: 10 });
   const navigate = useNavigate();
   const [currentIndex, setCurrentIndex] = useState(0);
-
-  useEffect(() => {
-    if (!articles || articles.length <= 1) return;
-    const timer = setInterval(() => {
-      setCurrentIndex((prev) => (prev + 1) % articles.length);
-    }, 6000);
-    return () => clearInterval(timer);
-  }, [articles]);
 
   if (!articles || articles.length === 0) return null;
 
