@@ -4,19 +4,19 @@ import Footer from "@/components/Footer";
 import StoriesSection from "@/components/StoriesSection";
 import HeroSection from "@/components/landing/HeroSection";
 import AktualnosciSection from "@/components/landing/AktualnosciSection";
-import EventsSection from "@/components/landing/EventsSection";
 import StatsBanner from "@/components/landing/StatsBanner";
 import SidebarWidgets from "@/components/landing/SidebarWidgets";
 import BydgoszczanieSlider from "@/components/landing/BydgoszczanieSlider";
-import HomepageDirectoryFeed from "@/components/landing/HomepageDirectoryFeed";
+import { HomepageDirectoryFeedSections } from "@/components/landing/HomepageDirectoryFeed";
 import HomepageHeroAd from "@/components/ads/HomepageHeroAd";
 import PartnerLogosStrip from "@/components/ads/PartnerLogosStrip";
 import SEO from "@/components/SEO";
-import { Building2, Music, Palette, Briefcase, UtensilsCrossed, Users, Zap, MapPin, ChevronRight } from "lucide-react";
+import { Building2, Music, Palette, Briefcase, UtensilsCrossed, Users, Zap, MapPin, ChevronRight, CalendarDays } from "lucide-react";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Link } from "react-router";
 import { motion } from "framer-motion";
+import type { ReactNode } from "react";
 
 const categorySections = [
   {
@@ -175,6 +175,41 @@ function HomepageUpdatesStrip() {
   );
 }
 
+function HomepageFeedBand({
+  icon,
+  title,
+  description,
+  shellClassName,
+  glowClassName,
+  children,
+}: {
+  icon: ReactNode;
+  title: string;
+  description: string;
+  shellClassName?: string;
+  glowClassName?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className={`relative overflow-hidden ${shellClassName ?? ""}`}>
+      <div className={`pointer-events-none absolute inset-0 ${glowClassName ?? ""}`} />
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="mb-3 inline-flex items-center gap-3 rounded-full border border-white/70 bg-white/80 px-3 py-2 shadow-sm backdrop-blur">
+          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0066B3] text-white shadow-sm">
+            {icon}
+          </div>
+          <div>
+            <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[#0066B3]">Love Bydgoszcz x Katalog</p>
+            <h2 className="text-sm font-black text-slate-900 sm:text-base">{title}</h2>
+          </div>
+          <p className="hidden text-xs text-slate-500 lg:block">{description}</p>
+        </div>
+        {children}
+      </div>
+    </section>
+  );
+}
+
 export default function Landing() {
   return (
     <div className="min-h-screen bg-background">
@@ -199,8 +234,6 @@ export default function Landing() {
 
       <HomepageUpdatesStrip />
 
-      <HomepageDirectoryFeed />
-
       {/* Main content with sidebar */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-8">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -213,11 +246,29 @@ export default function Landing() {
         </div>
       </div>
 
+      <HomepageFeedBand
+        icon={<MapPin className="h-4 w-4" />}
+        title="Polecane miejsca z katalogu"
+        description="Najciekawsze miejsca z katalogu osadzone bezpośrednio na homepage portalu."
+        shellClassName="pb-3"
+        glowClassName="bg-[radial-gradient(circle_at_18%_18%,rgba(14,165,233,0.14),transparent_26%),radial-gradient(circle_at_84%_20%,rgba(59,130,246,0.10),transparent_22%),linear-gradient(180deg,rgba(255,255,255,0.5),rgba(248,250,252,0.92))]"
+      >
+        <HomepageDirectoryFeedSections sections={["places"]} />
+      </HomepageFeedBand>
+
       <StatsBanner />
       
       <BydgoszczanieSlider />
 
-      <EventsSection />
+      <HomepageFeedBand
+        icon={<CalendarDays className="h-4 w-4" />}
+        title="Najbliższe wydarzenia z katalogu"
+        description="Szybki przegląd tego, co dzieje się teraz w Bydgoszczy."
+        shellClassName="py-2"
+        glowClassName="bg-[radial-gradient(circle_at_14%_16%,rgba(59,130,246,0.14),transparent_24%),radial-gradient(circle_at_82%_18%,rgba(14,165,233,0.12),transparent_22%),linear-gradient(180deg,rgba(239,246,255,0.55),rgba(248,250,252,0.96))]"
+      >
+        <HomepageDirectoryFeedSections sections={["events"]} />
+      </HomepageFeedBand>
 
       <div className="relative -mt-14 overflow-hidden pt-14">
         <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(255,247,237,0)_0%,rgba(255,247,237,0)_12%,rgba(255,247,237,0.34)_22%,rgba(248,250,252,0.88)_34%,rgba(255,247,237,0.9)_46%,rgba(248,250,252,0.94)_68%,rgba(255,255,255,0.98)_100%)]" />
@@ -242,6 +293,16 @@ export default function Landing() {
               className={index === 0 ? "pt-4" : ""}
             />
           ))}
+
+          <HomepageFeedBand
+            icon={<Briefcase className="h-4 w-4" />}
+            title="Nowe firmy w bazie"
+            description="Najnowsze profile firm z katalogu, już na samym dole homepage przed stopką."
+            shellClassName="pt-6 pb-2"
+            glowClassName="bg-[radial-gradient(circle_at_16%_22%,rgba(236,72,153,0.10),transparent_22%),radial-gradient(circle_at_84%_18%,rgba(59,130,246,0.10),transparent_20%),linear-gradient(180deg,rgba(255,255,255,0.18),rgba(255,255,255,0))]"
+          >
+            <HomepageDirectoryFeedSections sections={["businesses"]} />
+          </HomepageFeedBand>
 
           <Footer />
         </div>

@@ -680,6 +680,16 @@ function BusinessesGrid({ items }: { items: HomepageFeedBusiness[] }) {
 }
 
 export default function HomepageDirectoryFeed() {
+  return <HomepageDirectoryFeedSections sections={["events", "places", "businesses"]} />;
+}
+
+type HomepageDirectoryFeedSection = "events" | "places" | "businesses";
+
+export function HomepageDirectoryFeedSections({
+  sections,
+}: {
+  sections: HomepageDirectoryFeedSection[];
+}) {
   const [state, setState] = useState<FeedState>({
     status: "loading",
     data: null,
@@ -732,6 +742,7 @@ export default function HomepageDirectoryFeed() {
   const eventsListingHref = buildDirectoryListingHref("wydarzenia", portalReturnUrl);
   const placesListingHref = buildDirectoryListingHref("miejsca", portalReturnUrl);
   const businessesListingHref = buildDirectoryListingHref("firmy", portalReturnUrl);
+  const visibleSections = new Set(sections);
   const filteredEvents =
     feed?.featuredEvents
       .filter((event) => matchesCategory(event.category, eventCategory))
@@ -750,73 +761,79 @@ export default function HomepageDirectoryFeed() {
 
   return (
     <div className="relative bg-[linear-gradient(180deg,rgba(255,255,255,0),rgba(249,250,251,0.88)_18%,rgba(248,250,252,0.96)_100%)]">
-      <SectionShell
-        title="Najbliższe wydarzenia"
-        action={<SectionLinkButton href={eventsListingHref} label="Zobacz Wydarzenia" />}
-      >
-        {state.status === "loading" ? (
-          <SectionSkeleton cards={4} />
-        ) : errorMessage ? (
-          <FeedErrorState error={errorMessage} />
-        ) : (
-          <>
-            <SectionFilters
-              categories={feed?.filters.eventCategories ?? []}
-              activeCategory={eventCategory}
-              onCategoryChange={setEventCategory}
-              query={eventQuery}
-              onQueryChange={setEventQuery}
-            />
-            <EventsGrid items={filteredEvents} />
-          </>
-        )}
-      </SectionShell>
+      {visibleSections.has("events") ? (
+        <SectionShell
+          title="Najbliższe wydarzenia"
+          action={<SectionLinkButton href={eventsListingHref} label="Zobacz Wydarzenia" />}
+        >
+          {state.status === "loading" ? (
+            <SectionSkeleton cards={4} />
+          ) : errorMessage ? (
+            <FeedErrorState error={errorMessage} />
+          ) : (
+            <>
+              <SectionFilters
+                categories={feed?.filters.eventCategories ?? []}
+                activeCategory={eventCategory}
+                onCategoryChange={setEventCategory}
+                query={eventQuery}
+                onQueryChange={setEventQuery}
+              />
+              <EventsGrid items={filteredEvents} />
+            </>
+          )}
+        </SectionShell>
+      ) : null}
 
-      <SectionShell
-        title="Polecane miejsca"
-        action={<SectionLinkButton href={placesListingHref} label="Poznaj Miejsca" />}
-        className="relative z-20 -mb-8 pb-10 sm:-mb-10 sm:pb-12"
-      >
-        {state.status === "loading" ? (
-          <SectionSkeleton cards={4} />
-        ) : errorMessage ? (
-          <FeedErrorState error={errorMessage} />
-        ) : (
-          <>
-            <SectionFilters
-              categories={feed?.filters.placeCategories ?? []}
-              activeCategory={placeCategory}
-              onCategoryChange={setPlaceCategory}
-              query={placeQuery}
-              onQueryChange={setPlaceQuery}
-            />
-            <PlacesGrid items={filteredPlaces} />
-          </>
-        )}
-      </SectionShell>
+      {visibleSections.has("places") ? (
+        <SectionShell
+          title="Polecane miejsca"
+          action={<SectionLinkButton href={placesListingHref} label="Poznaj Miejsca" />}
+          className="relative z-20 -mb-8 pb-10 sm:-mb-10 sm:pb-12"
+        >
+          {state.status === "loading" ? (
+            <SectionSkeleton cards={4} />
+          ) : errorMessage ? (
+            <FeedErrorState error={errorMessage} />
+          ) : (
+            <>
+              <SectionFilters
+                categories={feed?.filters.placeCategories ?? []}
+                activeCategory={placeCategory}
+                onCategoryChange={setPlaceCategory}
+                query={placeQuery}
+                onQueryChange={setPlaceQuery}
+              />
+              <PlacesGrid items={filteredPlaces} />
+            </>
+          )}
+        </SectionShell>
+      ) : null}
 
-      <SectionShell
-        title="Nowe firmy w bazie"
-        action={<SectionLinkButton href={businessesListingHref} label="Zobacz Katalog Firm" />}
-        className="relative z-0"
-      >
-        {state.status === "loading" ? (
-          <SectionSkeleton cards={8} />
-        ) : errorMessage ? (
-          <FeedErrorState error={errorMessage} />
-        ) : (
-          <>
-            <SectionFilters
-              categories={feed?.filters.businessCategories ?? []}
-              activeCategory={businessCategory}
-              onCategoryChange={setBusinessCategory}
-              query={businessQuery}
-              onQueryChange={setBusinessQuery}
-            />
-            <BusinessesGrid items={filteredBusinesses} />
-          </>
-        )}
-      </SectionShell>
+      {visibleSections.has("businesses") ? (
+        <SectionShell
+          title="Nowe firmy w bazie"
+          action={<SectionLinkButton href={businessesListingHref} label="Zobacz Katalog Firm" />}
+          className="relative z-0"
+        >
+          {state.status === "loading" ? (
+            <SectionSkeleton cards={8} />
+          ) : errorMessage ? (
+            <FeedErrorState error={errorMessage} />
+          ) : (
+            <>
+              <SectionFilters
+                categories={feed?.filters.businessCategories ?? []}
+                activeCategory={businessCategory}
+                onCategoryChange={setBusinessCategory}
+                query={businessQuery}
+                onQueryChange={setBusinessQuery}
+              />
+              <BusinessesGrid items={filteredBusinesses} />
+            </>
+          )}
+        </SectionShell>
+      ) : null}
     </div>
   );
 }
