@@ -126,6 +126,19 @@ const GRAPHICS_LAYOUTS = [
   { value: "none", label: "Bez zdjęcia", icon: ImageIcon, desc: "Artykuł bez zdjęcia głównego" },
 ];
 
+function toDateTimeLocalValue(value?: number | string | null) {
+  if (value === undefined || value === null || value === "") {
+    return "";
+  }
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return "";
+  }
+
+  return date.toISOString().slice(0, 16);
+}
+
 const CATEGORY_LAYOUTS = [
   { value: "default", label: "Domyślny", icon: LayoutGrid, desc: "Standardowy układ kategorii" },
   { value: "highlight", label: "Wyróżnienie", icon: Star, desc: "Kolorowe tło kategorii" },
@@ -1879,11 +1892,11 @@ function PollEditor({
           <div className="space-y-3">
             <div>
               <Label className="text-xs mb-1.5 block">Data rozpoczęcia</Label>
-              <input type="datetime-local" value={poll.startDate ? new Date(poll.startDate).toISOString().slice(0, 16) : ""} onChange={e => updatePoll({ startDate: e.target.value ? new Date(e.target.value).getTime() : undefined })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" />
+              <input type="datetime-local" value={toDateTimeLocalValue(poll.startDate)} onChange={e => updatePoll({ startDate: e.target.value ? new Date(e.target.value).getTime() : undefined })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" />
             </div>
             <div>
               <Label className="text-xs mb-1.5 block">Data zakończenia</Label>
-              <input type="datetime-local" value={poll.endDate ? new Date(poll.endDate).toISOString().slice(0, 16) : ""} onChange={e => updatePoll({ endDate: e.target.value ? new Date(e.target.value).getTime() : undefined })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" />
+              <input type="datetime-local" value={toDateTimeLocalValue(poll.endDate)} onChange={e => updatePoll({ endDate: e.target.value ? new Date(e.target.value).getTime() : undefined })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" />
             </div>
             <Textarea value={poll.endMessage ?? ""} onChange={e => updatePoll({ endMessage: e.target.value })} placeholder="Komunikat po zakończeniu ankiety" className="min-h-[80px] resize-none text-sm" />
           </div>
@@ -4483,7 +4496,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                           </div>
                           <input
                             type="datetime-local"
-                            value={new Date(update.publishedAt).toISOString().slice(0, 16)}
+                            value={toDateTimeLocalValue(update.publishedAt)}
                             onChange={(event) => updatePublicationUpdateDraft(index, { publishedAt: new Date(event.target.value).getTime() })}
                             className="mb-2 h-9 text-sm w-full rounded-md border border-input bg-background px-3 py-1 shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                           />
@@ -4953,7 +4966,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                           </p>
                           <input
                             type="datetime-local"
-                            value={new Date(form.publishedAt).toISOString().slice(0, 16)}
+                            value={toDateTimeLocalValue(form.publishedAt)}
                             onChange={e => set("publishedAt", new Date(e.target.value).getTime())}
                             className="h-9 text-sm w-full rounded-md border border-input bg-background px-3 py-1 shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                           />
@@ -4981,7 +4994,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                               <Label className="text-[11px] mb-1.5 block text-muted-foreground">Data i godzina aktualizacji artykułu</Label>
                               <input
                                 type="datetime-local"
-                                value={new Date(form.updatedAt ?? Date.now()).toISOString().slice(0, 16)}
+                                value={toDateTimeLocalValue(form.updatedAt ?? Date.now())}
                                 onChange={e => set("updatedAt", new Date(e.target.value).getTime())}
                                 className="h-9 text-sm w-full rounded-md border border-input bg-background px-3 py-1 shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                               />
@@ -5179,7 +5192,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                             <Label className="text-xs mb-1.5 block">Data i Godzina Publikacji</Label>
                             <input
                               type="datetime-local"
-                              value={new Date(form.publishedAt).toISOString().slice(0, 16)}
+                              value={toDateTimeLocalValue(form.publishedAt)}
                               onChange={e => set("publishedAt", new Date(e.target.value).getTime())}
                               className="h-9 text-sm w-full rounded-md border border-input bg-background px-3 py-1 shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                             />
@@ -5211,7 +5224,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                                 <div className="rounded-xl border border-border bg-muted/20 p-3">
                                   <input
                                     type="datetime-local"
-                                    value={new Date(form.updatedAt ?? Date.now()).toISOString().slice(0, 16)}
+                                    value={toDateTimeLocalValue(form.updatedAt ?? Date.now())}
                                     onChange={e => set("updatedAt", new Date(e.target.value).getTime())}
                                     className="h-9 text-sm w-full rounded-md border border-input bg-background px-3 py-1 shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                                   />
