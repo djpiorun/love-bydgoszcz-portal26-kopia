@@ -501,21 +501,56 @@ function matchesQuery(values: Array<string | undefined>, query: string) {
   return values.some((value) => normalizeValue(value).includes(normalizedQuery));
 }
 
+type FilterTone = "events" | "places" | "businesses";
+
+function getFilterTone(tone: FilterTone) {
+  if (tone === "places") {
+    return {
+      active: "bg-teal-600 text-white shadow-md shadow-teal-600/20 hover:bg-teal-700",
+      inactive: "border border-slate-200 bg-white text-slate-600 hover:border-teal-200 hover:bg-teal-50 hover:text-teal-700",
+      iconActive: "border-teal-200 bg-teal-50 text-teal-700",
+      iconInactive: "border-slate-200 bg-white text-slate-500 hover:border-teal-200 hover:text-teal-700",
+      inputRing: "focus-visible:ring-teal-600",
+    };
+  }
+
+  if (tone === "businesses") {
+    return {
+      active: "bg-rose-600 text-white shadow-md shadow-rose-600/20 hover:bg-rose-700",
+      inactive: "border border-slate-200 bg-white text-slate-600 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700",
+      iconActive: "border-rose-200 bg-rose-50 text-rose-700",
+      iconInactive: "border-slate-200 bg-white text-slate-500 hover:border-rose-200 hover:text-rose-700",
+      inputRing: "focus-visible:ring-rose-600",
+    };
+  }
+
+  return {
+    active: "bg-blue-600 text-white shadow-md shadow-blue-600/20 hover:bg-blue-700",
+    inactive: "border border-slate-200 bg-white text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700",
+    iconActive: "border-blue-200 bg-blue-50 text-[#0066B3]",
+    iconInactive: "border-slate-200 bg-white text-slate-500 hover:border-blue-200 hover:text-[#0066B3]",
+    inputRing: "focus-visible:ring-[#0066B3]",
+  };
+}
+
 function SectionFilters({
   categories,
   activeCategory,
   onCategoryChange,
   query,
   onQueryChange,
+  tone,
 }: {
   categories: string[];
   activeCategory: string;
   onCategoryChange: (category: string) => void;
   query: string;
   onQueryChange: (value: string) => void;
+  tone: FilterTone;
 }) {
   const allCategories = Array.from(new Set(["Wszystkie", ...categories.filter(Boolean)]));
   const [searchOpen, setSearchOpen] = useState(false);
+  const styles = getFilterTone(tone);
 
   return (
     <div className="mb-1 flex flex-col gap-1 sm:mb-1.5">
@@ -526,8 +561,8 @@ function SectionFilters({
             onClick={() => onCategoryChange(category)}
             className={`h-6 shrink-0 whitespace-nowrap rounded-full px-2 text-[9px] font-black tracking-[0.01em] transition-all sm:h-7 sm:px-2.5 sm:text-[10px] ${
               activeCategory === category
-                ? "bg-blue-600 text-white shadow-md shadow-blue-600/20 hover:bg-blue-700"
-                : "border border-slate-200 bg-white text-slate-600 hover:bg-blue-50 hover:text-blue-700"
+                ? styles.active
+                : styles.inactive
             }`}
           >
             {category}
@@ -538,8 +573,8 @@ function SectionFilters({
           onClick={() => setSearchOpen((current) => !current)}
           className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-all duration-300 sm:h-7 sm:w-7 ${
             searchOpen
-              ? "border-blue-200 bg-blue-50 text-[#0066B3]"
-              : "border-slate-200 bg-white text-slate-500 hover:border-blue-200 hover:text-[#0066B3]"
+              ? styles.iconActive
+              : styles.iconInactive
           }`}
           aria-label={searchOpen ? "Zamknij wyszukiwanie" : "Otwórz wyszukiwanie"}
         >
@@ -553,7 +588,7 @@ function SectionFilters({
             value={query}
             onChange={(event) => onQueryChange(event.target.value)}
             placeholder="Filtruj"
-            className="h-8 w-full rounded-full border border-slate-200 bg-white pl-8 pr-3 text-[12px] font-bold outline-none transition-colors placeholder:text-slate-400 focus-visible:ring-1 focus-visible:ring-[#0066B3] sm:h-9 sm:text-[13px]"
+            className={`h-8 w-full rounded-full border border-slate-200 bg-white pl-8 pr-3 text-[12px] font-bold outline-none transition-colors placeholder:text-slate-400 focus-visible:ring-1 ${styles.inputRing} sm:h-9 sm:text-[13px]`}
           />
         </label>
       </div>
@@ -793,6 +828,7 @@ export function HomepageDirectoryFeedSections({
                 onCategoryChange={setEventCategory}
                 query={eventQuery}
                 onQueryChange={setEventQuery}
+                tone="events"
               />
               <EventsGrid items={filteredEvents} />
             </>
@@ -820,6 +856,7 @@ export function HomepageDirectoryFeedSections({
                 onCategoryChange={setPlaceCategory}
                 query={placeQuery}
                 onQueryChange={setPlaceQuery}
+                tone="places"
               />
               <PlacesGrid items={filteredPlaces} />
             </>
@@ -847,6 +884,7 @@ export function HomepageDirectoryFeedSections({
                 onCategoryChange={setBusinessCategory}
                 query={businessQuery}
                 onQueryChange={setBusinessQuery}
+                tone="businesses"
               />
               <BusinessesGrid items={filteredBusinesses} />
             </>
