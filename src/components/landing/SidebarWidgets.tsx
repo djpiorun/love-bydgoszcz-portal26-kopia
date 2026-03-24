@@ -109,9 +109,9 @@ export default function SidebarWidgets() {
       <NewsletterSection />
 
       {/* Polecane publikacje */}
-      <div className="rounded-[1.75rem] border border-amber-100/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(255,251,235,0.9))] p-4 shadow-[0_24px_50px_-35px_rgba(245,158,11,0.3)] sm:p-5 dark:border-white/8 dark:bg-[linear-gradient(180deg,rgba(44,30,10,0.58),rgba(15,10,8,0.72))]">
+      <div className="rounded-[1.75rem] border border-slate-200 bg-white p-4 shadow-[0_20px_40px_-30px_rgba(15,23,42,0.25)] sm:p-5 dark:border-white/8 dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.82),rgba(2,6,23,0.72))]">
         <div className="relative mb-5">
-          <div className="inline-flex items-center gap-3 rounded-full border border-amber-200/70 bg-white/90 px-4 py-2 text-slate-900 shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/8 dark:text-white">
+          <div className="inline-flex items-center gap-3 rounded-full border border-yellow-100 bg-[linear-gradient(90deg,rgba(255,244,185,0.95),rgba(235,248,223,0.9))] px-4 py-2 text-slate-900 shadow-sm dark:border-white/10 dark:bg-[linear-gradient(90deg,rgba(68,54,14,0.72),rgba(24,34,24,0.72))] dark:text-white">
             <Star className="h-4 w-4 fill-current animate-pulse text-amber-500" />
             <h3 className="text-sm font-black uppercase tracking-[0.2em]">Polecane publikacje</h3>
           </div>
