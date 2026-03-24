@@ -324,7 +324,7 @@ export function HomepagePlaceCard({ place }: { place: HomepageFeedPlace }) {
   const tone = getPlaceCategoryTone(place.category);
 
   return (
-    <article className="group">
+    <article className="group relative z-0 hover:z-30 focus-within:z-30">
       <a
         href={href ?? undefined}
         className="relative block w-full overflow-hidden rounded-2xl shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0066B3] focus-visible:ring-offset-2"
@@ -614,10 +614,11 @@ function SectionLinkButton({ href, label }: { href: string | null; label: string
   return (
     <a
       href={href}
-      className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-[linear-gradient(180deg,#ffffff,#f8fafc)] px-4 py-2 text-[11px] font-black text-slate-700 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-[#0066B3]/25 hover:bg-[#0066B3] hover:text-white sm:text-xs"
+      className="group relative inline-flex items-center gap-1.5 overflow-hidden rounded-full border border-[#0066B3]/20 bg-white px-4 py-2 text-[11px] font-black text-[#0066B3] shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-[#0066B3] hover:text-white sm:text-xs"
     >
-      {label}
-      <ArrowRight className="h-3.5 w-3.5" />
+      <span className="absolute inset-0 -z-0 origin-left scale-x-0 bg-[#0066B3] transition-transform duration-300 group-hover:scale-x-100" aria-hidden="true" />
+      <span className="relative z-10">{label}</span>
+      <ArrowRight className="relative z-10 h-3.5 w-3.5 transition-colors duration-300 group-hover:text-white" />
     </a>
   );
 }
@@ -784,7 +785,7 @@ export default function HomepageDirectoryFeed() {
               query={placeQuery}
               onQueryChange={setPlaceQuery}
             />
-            <div className="relative z-10 -mb-3 pb-4 sm:-mb-4 sm:pb-5">
+            <div className="relative z-20 -mb-8 pb-10 sm:-mb-10 sm:pb-12">
               <PlacesGrid items={filteredPlaces} />
             </div>
           </>
