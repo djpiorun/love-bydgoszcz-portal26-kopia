@@ -272,11 +272,12 @@ export function HomepageEventCard({ event }: { event: HomepageFeedEvent }) {
   const ticketPrice = (event as HomepageFeedEvent & { ticketPrice?: number }).ticketPrice;
   const daysRemaining = getDaysRemaining(event.startDate);
   const isSoon = typeof daysRemaining === "number" && daysRemaining >= 0 && daysRemaining <= 7;
+  const CardTag = href ? "a" : "div";
 
   return (
     <article className="group relative">
-      <a
-        href={href ?? undefined}
+      <CardTag
+        {...(href ? { href } : {})}
         className="block overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0066B3] focus-visible:ring-offset-2"
       >
         <div className="relative aspect-[16/11] overflow-hidden bg-slate-100 sm:aspect-[4/3]">
@@ -332,7 +333,7 @@ export function HomepageEventCard({ event }: { event: HomepageFeedEvent }) {
             </span>
           </div>
         </div>
-      </a>
+      </CardTag>
     </article>
   );
 }

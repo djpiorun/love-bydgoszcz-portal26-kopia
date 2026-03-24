@@ -5,7 +5,7 @@ const CACHE_TTL_MS = 60_000;
 
 export type HomepageFeedEvent = {
   _id: string;
-  slug: string;
+  slug?: string;
   title: string;
   category?: string;
   startDate?: string;
@@ -16,7 +16,7 @@ export type HomepageFeedEvent = {
 
 export type HomepageFeedPlace = {
   _id: string;
-  slug: string;
+  slug?: string;
   name: string;
   brandName?: string;
   category?: string;
@@ -79,11 +79,31 @@ function createDirectoryClient() {
   return new ConvexHttpClient(deploymentUrl, { logger: false });
 }
 
+function normalizeSlug(value?: string | null) {
+  const normalized = typeof value === "string" ? value.trim() : "";
+  return normalized.length > 0 ? normalized : null;
+}
+
 function normalizeFeed(feed: HomepageFeed): HomepageFeed {
   return {
-    featuredEvents: Array.isArray(feed.featuredEvents) ? feed.featuredEvents : [],
-    featuredPlaces: Array.isArray(feed.featuredPlaces) ? feed.featuredPlaces : [],
-    newBusinesses: Array.isArray(feed.newBusinesses) ? feed.newBusinesses : [],
+    featuredEvents: Array.isArray(feed.featuredEvents)
+      ? feed.featuredEvents.map((event) => ({
+          ...event,
+          slug: normalizeSlug(event.slug) ?? undefined,
+        }))
+      : [],
+    featuredPlaces: Array.isArray(feed.featuredPlaces)
+      ? feed.featuredPlaces.map((place) => ({
+          ...place,
+          slug: normalizeSlug(place.slug) ?? undefined,
+        }))
+      : [],
+    newBusinesses: Array.isArray(feed.newBusinesses)
+      ? feed.newBusinesses.map((business) => ({
+          ...business,
+          slug: normalizeSlug(business.slug) ?? undefined,
+        }))
+      : [],
     filters: {
       eventCategories: Array.isArray(feed.filters?.eventCategories) ? feed.filters.eventCategories : [],
       placeCategories: Array.isArray(feed.filters?.placeCategories) ? feed.filters.placeCategories : [],
@@ -132,15 +152,17 @@ export function getHomepageFeedAvailability() {
 
 export function buildDirectoryHref(
   entityType: "wydarzenia" | "miejsca" | "firmy",
-  slug: string,
+  slug: string | undefined,
   portalReturnUrl: string,
 ) {
   const baseUrl = getDirectoryBaseUrl();
-  if (!baseUrl) {
+  const safeSlug = normalizeSlug(slug);
+
+  if (!baseUrl || !safeSlug) {
     return null;
   }
 
-  const path = `/${entityType}/${slug}`;
+  const path = `/${entityType}/${safeSlug}`;
   const params = new URLSearchParams({
     from: "portal",
     portalReturn: portalReturnUrl,
