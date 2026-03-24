@@ -271,30 +271,27 @@ export function HomepageEventCard({ event }: { event: HomepageFeedEvent }) {
           ) : (
             <DirectoryPlaceholder icon={CalendarDays} label="Wydarzenie" />
           )}
-          <div className="absolute left-2.5 top-2.5 z-20 overflow-hidden rounded-md border border-red-100 bg-white text-center shadow-md sm:left-3 sm:top-3 sm:rounded-lg">
-            <div className="bg-[#0066B3] px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wide text-white sm:px-2 sm:text-[10px]">
+          <div className="absolute left-2.5 top-2.5 z-20 overflow-hidden rounded-[10px] border border-blue-100 bg-white text-center shadow-md sm:left-3 sm:top-3 sm:rounded-[11px]">
+            <div className="bg-[#0066B3] px-1.5 py-0.5 text-[9px] font-black uppercase tracking-[0.12em] text-white sm:px-2 sm:text-[10px]">
               {formatMonthShort(event.startDate)}
             </div>
             <div className="px-1.5 py-1 text-lg font-black leading-none text-slate-900 sm:px-2 sm:text-xl">{formatDay(event.startDate)}</div>
           </div>
+          {isSoon ? (
+            <div className="absolute right-2.5 top-2.5 z-20 sm:right-3 sm:top-3">
+              <span className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-white/96 px-2 py-1 text-[9px] font-extrabold text-[#0066B3] shadow-sm ring-1 ring-slate-200/80 backdrop-blur-sm sm:text-[10px]">
+                <Clock3 className="h-2.5 w-2.5" />
+                {daysRemaining === 0 ? "Dziś" : daysRemaining === 1 ? "Jutro" : daysRemaining === 2 ? "Pojutrze" : `Za ${daysRemaining} dni`}
+              </span>
+            </div>
+          ) : null}
         </div>
         <div className="flex flex-1 flex-col justify-between p-3 sm:p-3.5">
           <div>
-            <div className="-mt-0.5 mb-1.5 flex items-start justify-between gap-2">
-              <span className={`inline-flex shrink-0 rounded-full px-2 py-0.5 text-[9px] font-bold sm:text-[10px] ${getEventCategoryStyle(event.category)}`}>
-                {event.category || "Wydarzenie"}
-              </span>
-              {isSoon ? (
-                <span className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-rose-50 px-1.5 py-0.5 text-[9px] font-bold text-rose-600 sm:text-[10px]">
-                  <Clock3 className="h-2.5 w-2.5" />
-                  {daysRemaining === 0 ? "Dziś" : daysRemaining === 1 ? "Jutro" : daysRemaining === 2 ? "Pojutrze" : `Za ${daysRemaining} dni`}
-                </span>
-              ) : null}
-            </div>
-            <h4 className="line-clamp-2 text-[14px] font-black leading-[1.2] text-slate-900 transition-colors group-hover:text-[#0066B3] sm:text-[15px]">
+            <h4 className="line-clamp-2 text-[14px] font-black leading-[1.18] text-slate-900 transition-colors group-hover:text-[#0066B3] sm:text-[15px]">
               {event.title}
             </h4>
-            <div className="mt-1.5 flex flex-col gap-1.5 rounded-xl border border-blue-100 bg-blue-50/50 p-2 sm:mt-2 sm:p-2.5">
+            <div className="mt-1.5 flex flex-col gap-1.5 rounded-xl border border-blue-100 bg-blue-50/50 p-2 sm:mt-1.5 sm:p-2.5">
               <div className="flex items-center gap-2">
                 <Clock3 className="h-3.5 w-3.5 shrink-0 text-[#0066B3]" />
                 <span className="text-[10px] font-medium text-slate-600 sm:text-[11px]">{formatDate(event.startDate)}{` • ${formatTime(event.startDate)}`}</span>
@@ -305,11 +302,14 @@ export function HomepageEventCard({ event }: { event: HomepageFeedEvent }) {
               </div>
             </div>
           </div>
-          <div className="mt-2 flex items-center justify-between border-t border-slate-100 pt-2 sm:mt-2.5 sm:pt-2.5">
+          <div className="mt-1.5 flex items-center justify-between border-t border-slate-100 pt-1.5 sm:mt-2 sm:pt-2">
             <div className="flex items-center gap-1.5">
               <Ticket className={`h-4 w-4 ${ticketPrice ? "text-[#0066B3]" : "text-emerald-500"}`} />
               <span className={`text-[11px] font-bold sm:text-xs ${ticketPrice ? "text-[#0066B3]" : "text-emerald-500"}`}>{ticketPrice ? `od ${formatPrice(ticketPrice)}` : "Bezpłatne"}</span>
             </div>
+            <span className={`inline-flex shrink-0 rounded-full px-2 py-0.5 text-[9px] font-bold sm:text-[10px] ${getEventCategoryStyle(event.category)}`}>
+              {event.category || "Wydarzenie"}
+            </span>
           </div>
         </div>
       </a>
