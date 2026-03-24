@@ -378,15 +378,24 @@ export const create = mutation({
     const articleId = await ctx.db.insert("articles", { ...args, title: normalizedTitle, slug });
 
     if (args.status === "published" || args.status === undefined) {
-      await ctx.db.insert("updates", {
-        title: `Nowa Publikacja: ${normalizedTitle}`,
-        description: args.excerpt,
-        linkUrl: `/${slug || articleId}`,
-        linkLabel: "Czytaj",
-        category: args.category,
-        publishedAt: Date.now(),
-        author: args.author,
-      });
+      try {
+        await ctx.db.insert("updates", {
+          title: `Nowa Publikacja: ${normalizedTitle}`,
+          description: args.excerpt,
+          linkUrl: slug ? `/${slug}` : undefined,
+          linkLabel: "Czytaj",
+          category: args.category,
+          publishedAt: Date.now(),
+          author: args.author,
+        });
+      } catch (error) {
+        console.error("Failed to create update for published article", {
+          articleId,
+          slug,
+          category: args.category,
+          error,
+        });
+      }
     }
 
     return articleId;
