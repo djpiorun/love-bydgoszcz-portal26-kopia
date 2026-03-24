@@ -183,7 +183,7 @@ function HomepageFeedBand({
   children: ReactNode;
 }) {
   return (
-    <section className={`relative overflow-hidden ${shellClassName ?? ""}`}>
+    <section className={`relative overflow-visible ${shellClassName ?? ""}`}>
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {children}
       </div>

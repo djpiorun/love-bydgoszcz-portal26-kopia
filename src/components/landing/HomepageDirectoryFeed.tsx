@@ -874,7 +874,7 @@ export function HomepageDirectoryFeedSections({
         <SectionShell
           title="Polecane miejsca"
           action={<SectionLinkButton href={placesListingHref} label="Poznaj Miejsca" tone="places" />}
-          className="relative z-20 -mb-8 pb-10 sm:-mb-10 sm:pb-12"
+          className="relative z-20 pb-4 sm:pb-5"
           icon={<MapPin className="h-4 w-4" />}
           tone="places"
         >
