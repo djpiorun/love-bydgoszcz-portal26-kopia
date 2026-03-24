@@ -73,6 +73,42 @@ function RouteSyncer() {
   return null;
 }
 
+function CopyAttribution() {
+  const location = useLocation();
+
+  useEffect(() => {
+    if (location.pathname.startsWith("/panel")) {
+      return;
+    }
+
+    function handleCopy(event: ClipboardEvent) {
+      const selection = window.getSelection()?.toString().trim();
+      const target = event.target instanceof HTMLElement ? event.target : null;
+
+      if (!selection || !event.clipboardData) {
+        return;
+      }
+
+      if (
+        target?.closest("input, textarea, [contenteditable='true'], [contenteditable='']")
+      ) {
+        return;
+      }
+
+      const sourceUrl = window.location.href;
+      const attributedText = `${selection}\n\nCzytaj więcej na Love Bydgoszcz - ${sourceUrl}`;
+
+      event.preventDefault();
+      event.clipboardData.setData("text/plain", attributedText);
+    }
+
+    document.addEventListener("copy", handleCopy);
+    return () => document.removeEventListener("copy", handleCopy);
+  }, [location.pathname]);
+
+  return null;
+}
+
 function ConditionalVlyToolbar() {
   const location = useLocation();
 
@@ -90,6 +126,7 @@ createRoot(document.getElementById("root")!).render(
         <BrowserRouter>
           <ConditionalVlyToolbar />
           <RouteSyncer />
+          <CopyAttribution />
           <Suspense fallback={<RouteLoading />}>
             <Routes>
               <Route path="/" element={<Landing />} />
