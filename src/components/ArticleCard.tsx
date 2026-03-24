@@ -65,13 +65,13 @@ const categoryBorderColors: Record<string, string> = {
 };
 
 const categoryListShells: Record<string, string> = {
-  miasto: "border-blue-100/90 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(239,246,255,0.92))] dark:border-blue-400/20 dark:bg-[linear-gradient(180deg,rgba(14,30,58,0.86),rgba(4,12,24,0.78))]",
-  rozrywka: "border-fuchsia-100/90 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(253,244,255,0.92))] dark:border-fuchsia-400/20 dark:bg-[linear-gradient(180deg,rgba(44,18,58,0.78),rgba(12,8,24,0.78))]",
-  kultura: "border-amber-100/90 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(255,251,235,0.92))] dark:border-amber-400/20 dark:bg-[linear-gradient(180deg,rgba(56,34,16,0.72),rgba(15,10,8,0.78))]",
-  biznes: "border-emerald-100/90 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(236,253,245,0.92))] dark:border-emerald-400/20 dark:bg-[linear-gradient(180deg,rgba(10,52,42,0.76),rgba(5,16,18,0.78))]",
-  gastronomia: "border-orange-100/90 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(255,247,237,0.92))] dark:border-orange-400/20 dark:bg-[linear-gradient(180deg,rgba(64,30,16,0.76),rgba(18,10,8,0.78))]",
-  bydgoszczanie: "border-rose-100/90 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(255,241,242,0.92))] dark:border-rose-400/20 dark:bg-[linear-gradient(180deg,rgba(72,20,40,0.76),rgba(16,8,18,0.78))]",
-  medyczna: "border-cyan-100/90 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(236,254,255,0.92))] dark:border-cyan-400/20 dark:bg-[linear-gradient(180deg,rgba(10,44,52,0.76),rgba(4,14,22,0.78))]",
+  miasto: "border-slate-200 bg-white dark:border-white/8 dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.82),rgba(2,6,23,0.72))]",
+  rozrywka: "border-slate-200 bg-white dark:border-white/8 dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.82),rgba(2,6,23,0.72))]",
+  kultura: "border-slate-200 bg-white dark:border-white/8 dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.82),rgba(2,6,23,0.72))]",
+  biznes: "border-slate-200 bg-white dark:border-white/8 dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.82),rgba(2,6,23,0.72))]",
+  gastronomia: "border-slate-200 bg-white dark:border-white/8 dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.82),rgba(2,6,23,0.72))]",
+  bydgoszczanie: "border-slate-200 bg-white dark:border-white/8 dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.82),rgba(2,6,23,0.72))]",
+  medyczna: "border-slate-200 bg-white dark:border-white/8 dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.82),rgba(2,6,23,0.72))]",
 };
 
 interface ArticleCardProps {
@@ -333,7 +333,7 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
             ? 'bg-red-50 border-red-200 dark:bg-red-950/20 dark:border-red-500/30'
             : article.labelImportant
               ? 'bg-yellow-50 border-yellow-200 dark:bg-amber-950/20 dark:border-amber-500/30'
-              : `${categoryListShells[article.category] || 'border-white/70 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(255,252,247,0.96))] dark:border-white/8 dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.82),rgba(2,6,23,0.72))]'} shadow-[0_20px_45px_-30px_rgba(15,23,42,0.3)] dark:shadow-[0_25px_50px_-30px_rgba(8,145,178,0.35)]`
+              : `${categoryListShells[article.category] || 'border-slate-200 bg-white dark:border-white/8 dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.82),rgba(2,6,23,0.72))]'} shadow-[0_20px_45px_-30px_rgba(15,23,42,0.18)] hover:shadow-[0_28px_55px_-32px_rgba(15,23,42,0.24)] dark:shadow-[0_25px_50px_-30px_rgba(8,145,178,0.35)]`
         }`}
       >
         {/* Image Section */}
@@ -347,7 +347,7 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
           ) : (
             <div className="absolute inset-0 bg-[linear-gradient(135deg,#e2e8f0,#f8fafc)] dark:bg-[linear-gradient(135deg,rgba(30,41,59,0.95),rgba(15,23,42,0.75))]" />
           )}
-          <div className="absolute inset-x-0 bottom-0 h-24 bg-[linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,0.16))] opacity-80 dark:bg-[linear-gradient(180deg,rgba(15,23,42,0),rgba(15,23,42,0.24))]" />
+          <div className="absolute inset-x-0 bottom-0 h-24 bg-[linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,0.08))] opacity-80 dark:bg-[linear-gradient(180deg,rgba(15,23,42,0),rgba(15,23,42,0.24))]" />
           
           {article.isPatronage && (
             <div className="absolute top-3 left-3 z-20">
@@ -377,8 +377,8 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
 
         {/* Content Section */}
         <div className="relative flex flex-1 flex-col overflow-hidden px-5 pb-3 pt-3">
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-[radial-gradient(circle_at_top_left,rgba(251,191,36,0.18),transparent_54%),radial-gradient(circle_at_top_right,rgba(56,189,248,0.16),transparent_46%)] opacity-90 dark:bg-[radial-gradient(circle_at_top_left,rgba(251,191,36,0.08),transparent_46%),radial-gradient(circle_at_top_right,rgba(34,211,238,0.12),transparent_42%)]" />
-          <div className="pointer-events-none absolute inset-x-5 top-0 h-px bg-[linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,0.82),rgba(255,255,255,0))] dark:bg-[linear-gradient(90deg,rgba(34,211,238,0),rgba(34,211,238,0.28),rgba(34,211,238,0))]" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-[radial-gradient(circle_at_top_left,rgba(251,191,36,0.10),transparent_54%),radial-gradient(circle_at_top_right,rgba(56,189,248,0.08),transparent_46%)] opacity-80 dark:bg-[radial-gradient(circle_at_top_left,rgba(251,191,36,0.08),transparent_46%),radial-gradient(circle_at_top_right,rgba(34,211,238,0.12),transparent_42%)]" />
+          <div className="pointer-events-none absolute inset-x-5 top-0 h-px bg-[linear-gradient(90deg,rgba(255,255,255,0),rgba(226,232,240,0.95),rgba(255,255,255,0))] dark:bg-[linear-gradient(90deg,rgba(34,211,238,0),rgba(34,211,238,0.28),rgba(34,211,238,0))]" />
           <div className="pointer-events-none absolute inset-x-4 bottom-1 h-px bg-[linear-gradient(90deg,rgba(148,163,184,0),rgba(148,163,184,0.45),rgba(148,163,184,0))] dark:bg-[linear-gradient(90deg,rgba(56,189,248,0),rgba(56,189,248,0.24),rgba(56,189,248,0))]" />
 
           <div className="relative z-10 mb-1.5 flex flex-wrap gap-1.5">
@@ -403,7 +403,7 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
           <div className="relative z-10 mt-auto flex flex-row items-end justify-between gap-3 border-t border-slate-200/80 pt-3 dark:border-white/10">
             <ArticleAuthorMeta authorName={article.author} publishedAt={article.publishedAt} />
             
-            <div className={`mb-0.5 flex items-center gap-2 rounded-full border border-slate-200/90 bg-white/88 px-4 py-2 text-slate-600 shadow-[0_10px_25px_-18px_rgba(15,23,42,0.35)] backdrop-blur-md transition-all duration-300 dark:border-[color:var(--border-soft)] dark:bg-[color:var(--bg-surface)] dark:text-[color:var(--text-secondary)] ${categoryHoverBg[article.category] || "group-hover:border-primary group-hover:text-primary dark:group-hover:border-primary/60 dark:group-hover:text-[color:var(--text-primary)]"}`}>
+            <div className={`mb-0.5 flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-slate-600 shadow-[0_10px_25px_-18px_rgba(15,23,42,0.22)] transition-all duration-300 dark:border-[color:var(--border-soft)] dark:bg-[color:var(--bg-surface)] dark:text-[color:var(--text-secondary)] ${categoryHoverBg[article.category] || "group-hover:border-primary group-hover:text-primary dark:group-hover:border-primary/60 dark:group-hover:text-[color:var(--text-primary)]"}`}>
               <span className="text-xs font-bold uppercase tracking-wider transition-colors">
                 Czytaj
               </span>

@@ -59,7 +59,7 @@ export default function AktualnosciSection() {
   ];
 
   return (
-    <section id="aktualnosci" className="scroll-mt-20 rounded-[2rem] portal-section portal-subtle-grid p-4 sm:p-6 lg:p-8">
+    <section id="aktualnosci" className="scroll-mt-20 bg-transparent p-1 sm:p-2">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
