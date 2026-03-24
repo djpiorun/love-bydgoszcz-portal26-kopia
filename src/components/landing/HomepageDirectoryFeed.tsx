@@ -389,7 +389,7 @@ export function HomepageBusinessCard({ business }: { business: HomepageFeedBusin
           </div>
         </div>
         <div className="relative flex flex-1 flex-col p-3 sm:px-3.5 sm:pb-3 sm:pt-3.5">
-          <div className="-mt-10 mb-2 flex items-end gap-2 sm:-mt-11 sm:mb-2 sm:gap-2.5">
+          <div className="-mt-10 mb-2 flex items-start gap-2 sm:-mt-11 sm:mb-2 sm:gap-2.5">
             <div className="flex h-[3.7rem] w-[3.7rem] shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-white bg-slate-100 shadow-md sm:h-[4.3rem] sm:w-[4.3rem]">
               {logoImage ? (
                 <img src={logoImage} alt="" className="h-full w-full object-cover" loading="lazy" decoding="async" />
@@ -397,7 +397,7 @@ export function HomepageBusinessCard({ business }: { business: HomepageFeedBusin
                 <Store className="h-4 w-4 text-slate-400" />
               )}
             </div>
-            <h4 className="line-clamp-1 text-[17px] font-black leading-tight text-slate-900 transition-colors group-hover:text-[#0066B3] sm:text-[19px]">
+            <h4 className="line-clamp-1 pt-1 text-[17px] font-black leading-tight text-slate-900 transition-colors group-hover:text-[#0066B3] sm:text-[19px]">
               {business.brandName || business.name}
             </h4>
           </div>
@@ -550,10 +550,12 @@ function HorizontalCards<T extends { _id: string }>({
   items,
   renderItem,
   label,
+  itemClassName,
 }: {
   items: T[];
   renderItem: (item: T) => React.ReactNode;
   label: string;
+  itemClassName?: string;
 }) {
   const scrollerRef = useRef<HTMLDivElement | null>(null);
 
@@ -584,7 +586,10 @@ function HorizontalCards<T extends { _id: string }>({
         className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-4"
       >
         {items.map((item) => (
-          <div key={item._id} className="min-w-[250px] snap-start sm:min-w-[270px] lg:min-w-[235px] xl:min-w-[220px] 2xl:min-w-[220px]">
+          <div
+            key={item._id}
+            className={itemClassName || "min-w-[250px] snap-start sm:min-w-[270px] lg:min-w-[235px] xl:min-w-[220px] 2xl:min-w-[220px]"}
+          >
             {renderItem(item)}
           </div>
         ))}
@@ -625,7 +630,14 @@ function EventsGrid({ items }: { items: HomepageFeedEvent[] }) {
     );
   }
 
-  return <HorizontalCards items={items} label="wydarzenia" renderItem={(event: HomepageFeedEvent) => <HomepageEventCard event={event} />} />;
+  return (
+    <HorizontalCards
+      items={items}
+      label="wydarzenia"
+      itemClassName="min-w-[265px] snap-start sm:min-w-[300px] lg:min-w-[285px] xl:min-w-[292px] 2xl:min-w-[292px]"
+      renderItem={(event: HomepageFeedEvent) => <HomepageEventCard event={event} />}
+    />
+  );
 }
 
 function PlacesGrid({ items }: { items: HomepageFeedPlace[] }) {
