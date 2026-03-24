@@ -239,15 +239,12 @@ export default function Navbar() {
         </AnimatePresence>
       </motion.header>
 
-      <motion.button
+      <button
         type="button"
         onClick={toggleTheme}
         aria-label={isDarkMode ? "Przełącz na tryb dzienny" : "Przełącz na tryb nocny"}
         aria-pressed={isDarkMode}
-        initial={{ opacity: 0, x: 24 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.4, ease: "easeOut", delay: 0.15 }}
-        className="fixed right-3 top-5 z-[160] flex h-12 w-[4.5rem] items-center rounded-full border border-white/60 bg-white/78 px-1.5 shadow-[0_18px_45px_-18px_rgba(15,23,42,0.45)] backdrop-blur-2xl transition-all hover:scale-[1.02] hover:bg-white/88 dark:border-cyan-400/20 dark:bg-slate-950/72 dark:shadow-[0_18px_45px_-18px_rgba(34,211,238,0.35)] dark:hover:bg-slate-900/78 sm:right-5 lg:right-6"
+        className="fixed right-3 top-5 z-[160] flex h-12 w-[4.5rem] items-center rounded-full border border-white/60 bg-white/78 px-1.5 shadow-[0_18px_45px_-18px_rgba(15,23,42,0.45)] backdrop-blur-2xl transition-all duration-300 hover:scale-[1.02] hover:bg-white/88 dark:border-cyan-400/20 dark:bg-slate-950/72 dark:shadow-[0_18px_45px_-18px_rgba(34,211,238,0.35)] dark:hover:bg-slate-900/78 sm:right-5 lg:right-6"
       >
         <span className="pointer-events-none absolute inset-0 rounded-full bg-[linear-gradient(135deg,rgba(250,204,21,0.22),rgba(255,255,255,0)_46%,rgba(14,165,233,0.14))] dark:bg-[linear-gradient(135deg,rgba(56,189,248,0.16),rgba(15,23,42,0)_42%,rgba(236,72,153,0.16))]" />
         <span className="relative z-10 flex w-full items-center justify-between">
@@ -263,7 +260,7 @@ export default function Navbar() {
             isDarkMode ? "left-[2.05rem]" : "left-1.5"
           }`}
         />
-      </motion.button>
+      </button>
     </>
   );
 }
