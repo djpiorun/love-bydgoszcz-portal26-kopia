@@ -58,7 +58,7 @@ const categoryOrbs: Record<CategorySectionProps["category"], { top: string; bott
   },
 };
 
-export default function CategorySection({ id, title, category, description, icon, accentColor, bgColor: _bgColor, className = "" }: CategorySectionProps) {
+export default function CategorySection({ id, title, category, description, icon, accentColor, className = "" }: CategorySectionProps) {
   const articles = useQuery(api.articles.list, { category, limit: 7 });
   const navigate = useNavigate();
   const shellClass = categoryShells[category];
@@ -100,7 +100,7 @@ export default function CategorySection({ id, title, category, description, icon
             </motion.div>
 
             {!articles ? (
-              <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.2fr_0.8fr]">
+              <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.05fr_0.95fr] xl:grid-cols-[1fr_1fr]">
                 <div className="h-[28rem] rounded-2xl bg-white/60 animate-pulse" />
                 <div className="grid content-start grid-cols-1 gap-5 sm:grid-cols-2">
                   {[...Array(4)].map((_, i) => (
@@ -113,7 +113,7 @@ export default function CategorySection({ id, title, category, description, icon
                 <p>Brak artykułów w tej kategorii.</p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.2fr_0.8fr]">
+              <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.05fr_0.95fr] xl:grid-cols-[1fr_1fr]">
                 <div className="grid content-start gap-5">
                   <motion.div
                     key={articles[0]?._id}
