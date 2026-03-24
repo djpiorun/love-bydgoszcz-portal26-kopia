@@ -4362,7 +4362,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   return (
     <div className="flex flex-col h-full min-h-screen bg-background">
       {/* Top Bar */}
-      <div className="sticky top-0 z-[160] isolate bg-background/95 backdrop-blur border-b border-border px-4 py-3 flex items-center gap-3">
+      <div className="sticky top-0 z-[210] isolate bg-background/95 backdrop-blur border-b border-border px-4 py-3 flex items-center gap-3">
         <button type="button" onClick={onCancel} className="relative z-[161] p-2 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors">
           <ArrowLeft className="w-5 h-5" />
         </button>
