@@ -318,7 +318,13 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: index * 0.1 }}
-        className={`group relative overflow-hidden rounded-3xl border shadow-sm hover:shadow-xl transition-all duration-500 cursor-pointer flex flex-col ${article.labelUrgent ? 'bg-red-50 border-red-200' : article.labelImportant ? 'bg-yellow-50 border-yellow-200' : 'bg-white border-slate-100'}`}
+        className={`group relative overflow-hidden rounded-3xl border shadow-sm hover:shadow-xl transition-all duration-500 cursor-pointer flex flex-col ${
+          article.labelUrgent
+            ? 'bg-red-50 border-red-200 dark:bg-red-950/20 dark:border-red-500/30'
+            : article.labelImportant
+              ? 'bg-yellow-50 border-yellow-200 dark:bg-amber-950/20 dark:border-amber-500/30'
+              : 'border-white/70 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(255,252,247,0.96))] shadow-[0_20px_45px_-30px_rgba(15,23,42,0.3)] dark:border-white/8 dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.82),rgba(2,6,23,0.72))] dark:shadow-[0_25px_50px_-30px_rgba(8,145,178,0.35)]'
+        }`}
       >
         {/* Image Section */}
         <div className="relative w-full overflow-hidden shrink-0" style={{ height: '240px' }}>
@@ -329,8 +335,9 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
               className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
             />
           ) : (
-            <div className="absolute inset-0 bg-slate-200" />
+            <div className="absolute inset-0 bg-[linear-gradient(135deg,#e2e8f0,#f8fafc)] dark:bg-[linear-gradient(135deg,rgba(30,41,59,0.95),rgba(15,23,42,0.75))]" />
           )}
+          <div className="absolute inset-x-0 bottom-0 h-24 bg-[linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,0.16))] opacity-80 dark:bg-[linear-gradient(180deg,rgba(15,23,42,0),rgba(15,23,42,0.24))]" />
           
           {/* Patronage Badge - Top Left */}
           {article.isPatronage && (
@@ -362,31 +369,34 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
         </div>
 
         {/* Content Section */}
-        <div className="px-5 pb-3 pt-3 flex flex-col flex-1 relative">
+        <div className="relative flex flex-1 flex-col overflow-hidden px-5 pb-3 pt-3">
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-[radial-gradient(circle_at_top_left,rgba(251,191,36,0.16),transparent_54%),radial-gradient(circle_at_top_right,rgba(56,189,248,0.14),transparent_46%)] opacity-90 dark:bg-[radial-gradient(circle_at_top_left,rgba(251,191,36,0.08),transparent_46%),radial-gradient(circle_at_top_right,rgba(34,211,238,0.12),transparent_42%)]" />
+          <div className="pointer-events-none absolute inset-x-4 bottom-1 h-px bg-[linear-gradient(90deg,rgba(148,163,184,0),rgba(148,163,184,0.45),rgba(148,163,184,0))] dark:bg-[linear-gradient(90deg,rgba(56,189,248,0),rgba(56,189,248,0.24),rgba(56,189,248,0))]" />
+
           {/* Labels row */}
-          <div className="flex flex-wrap gap-1.5 mb-1.5">
+          <div className="relative z-10 mb-1.5 flex flex-wrap gap-1.5">
             <ArticleLabels article={article} />
           </div>
 
           {article.personName && (
-            <span className="text-xs font-black text-rose-500 uppercase tracking-wider mb-0.5 block">
+            <span className="relative z-10 mb-0.5 block text-xs font-black uppercase tracking-wider text-rose-500 dark:text-rose-300">
               {article.personName}
             </span>
           )}
-          <h3 className={`font-extrabold text-xl sm:text-2xl text-slate-900 leading-tight mb-1.5 transition-colors line-clamp-2 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
+          <h3 className={`relative z-10 mb-1.5 line-clamp-2 text-xl font-extrabold leading-tight text-slate-900 transition-colors sm:text-2xl dark:text-slate-50 ${categoryTextColors[article.category] || "group-hover:text-primary dark:group-hover:text-cyan-300"}`}>
             {article.title}
           </h3>
 
-          <p className="text-slate-700 text-[15px] mb-2.5 leading-relaxed relative z-10">
+          <p className="relative z-10 mb-2.5 text-[15px] leading-relaxed text-slate-700 dark:text-slate-300">
             {article.excerpt.length > 600 ? article.excerpt.substring(0, 600) + '...' : article.excerpt}
           </p>
           
-          <div className="absolute bottom-0 right-0 w-32 h-32 opacity-[0.03] pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle, #000 1px, transparent 1px)', backgroundSize: '8px 8px' }} />
+          <div className="pointer-events-none absolute bottom-0 right-0 h-32 w-32 opacity-[0.05] dark:opacity-[0.08]" style={{ backgroundImage: 'radial-gradient(circle, currentColor 1px, transparent 1px)', backgroundSize: '8px 8px' }} />
           
-          <div className="pt-3 border-t border-slate-200 flex flex-row items-end justify-between gap-3 mt-auto relative z-10">
+          <div className="relative z-10 mt-auto flex flex-row items-end justify-between gap-3 border-t border-slate-200/80 pt-3 dark:border-white/10">
             <ArticleAuthorMeta authorName={article.author} publishedAt={article.publishedAt} />
             
-            <div className={`mb-0.5 flex items-center gap-2 text-slate-600 transition-all duration-300 bg-white px-4 py-2 rounded-full border border-slate-200 ${categoryHoverBg[article.category] || "group-hover:border-primary group-hover:text-primary"}`}>
+            <div className={`mb-0.5 flex items-center gap-2 rounded-full border border-slate-200/90 bg-white/88 px-4 py-2 text-slate-600 shadow-sm backdrop-blur-md transition-all duration-300 dark:border-white/10 dark:bg-white/6 dark:text-slate-200 ${categoryHoverBg[article.category] || "group-hover:border-primary group-hover:text-primary dark:group-hover:border-cyan-300/60 dark:group-hover:text-cyan-200"}`}>
               <span className="text-xs font-bold uppercase tracking-wider transition-colors">
                 Czytaj
               </span>
