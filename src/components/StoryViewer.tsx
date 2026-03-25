@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { ExternalLink, Play, X } from "lucide-react";
+import { ExternalLink, X } from "lucide-react";
 
 interface StoryItem {
   type: "image" | "video" | "facebook_reel";
@@ -258,12 +258,14 @@ export default function StoryViewer({ stories, initialStoryIndex, onClose }: Sto
               </>
             )}
           </div>
-          <button
-            onClick={onClose}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-black/20 text-white backdrop-blur-md transition-colors hover:bg-black/40"
-          >
-            <X className="h-6 w-6" />
-          </button>
+          {!isFacebookReel && (
+            <button
+              onClick={onClose}
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-black/20 text-white backdrop-blur-md transition-colors hover:bg-black/40"
+            >
+              <X className="h-6 w-6" />
+            </button>
+          )}
         </div>
 
         <div
@@ -298,20 +300,21 @@ export default function StoryViewer({ stories, initialStoryIndex, onClose }: Sto
                           allowFullScreen
                         />
                       </div>
+                      <button
+                        type="button"
+                        onClick={onClose}
+                        className="absolute right-3 top-3 z-40 flex h-10 w-10 items-center justify-center rounded-full bg-black/52 text-white backdrop-blur-md transition-colors hover:bg-black/68"
+                        aria-label="Zamknij rolkę"
+                      >
+                        <X className="h-5 w-5" />
+                      </button>
                       {!facebookActivated && (
-                        <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/45 backdrop-blur-[2px]">
-                          <button
-                            type="button"
-                            onClick={() => setFacebookActivated(true)}
-                            className="group flex flex-col items-center gap-3 rounded-[1.75rem] border border-white/12 bg-black/52 px-7 py-6 text-white shadow-[0_24px_60px_rgba(0,0,0,0.42)] backdrop-blur-md transition-colors hover:bg-black/62"
-                          >
-                            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-slate-950 shadow-[0_10px_30px_rgba(255,255,255,0.2)] transition-transform group-hover:scale-105">
-                              <Play className="ml-1 h-7 w-7 fill-current" />
-                            </span>
-                            <span className="text-sm font-black uppercase tracking-[0.18em]">Odtwórz rolkę</span>
-                            <span className="text-xs text-white/72">Automatyczne przejście za {facebookCountdown} s</span>
-                          </button>
-                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setFacebookActivated(true)}
+                          className="absolute inset-0 z-30 bg-black/18 transition-colors hover:bg-black/10"
+                          aria-label="Odtwórz rolkę Facebook"
+                        />
                       )}
                     </div>
                   ) : (
@@ -378,18 +381,25 @@ export default function StoryViewer({ stories, initialStoryIndex, onClose }: Sto
                   transition={{ delay: 0.4 }}
                   className="absolute bottom-8 left-0 right-0 z-30 flex justify-center"
                 >
-                  <a
-                    href={currentItem.link || currentItem.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/36 px-4 py-2 text-white shadow-[0_12px_30px_rgba(0,0,0,0.24)] backdrop-blur-md transition-colors hover:bg-black/54"
-                    onClick={(event) => event.stopPropagation()}
-                  >
-                    <span className="text-xs font-bold uppercase tracking-widest drop-shadow-md">Zobacz więcej</span>
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-slate-950 opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100">
-                      <ExternalLink className="h-3.5 w-3.5" />
-                    </span>
-                  </a>
+                  <div className="flex flex-col items-center gap-2">
+                    <a
+                      href={currentItem.link || currentItem.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/36 px-4 py-2 text-white shadow-[0_12px_30px_rgba(0,0,0,0.24)] backdrop-blur-md transition-colors hover:bg-black/54"
+                      onClick={(event) => event.stopPropagation()}
+                    >
+                      <span className="text-xs font-bold uppercase tracking-widest drop-shadow-md">Zobacz więcej</span>
+                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-slate-950 opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100">
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </span>
+                    </a>
+                    {currentItem.type === "facebook_reel" && !facebookActivated && (
+                      <div className="rounded-full border border-white/10 bg-black/30 px-3 py-1.5 text-[11px] font-semibold text-white/78 backdrop-blur-md">
+                        Automatyczne przejście za {facebookCountdown} s
+                      </div>
+                    )}
+                  </div>
                 </motion.div>
               )}
             </motion.div>
