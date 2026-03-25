@@ -438,34 +438,25 @@ function HeroCarousel({ articles }: { articles: any[] }) {
   if (articles.length === 0) return null;
 
   const article = articles[current];
-  const nextArticle = articles[(current + 1) % count] ?? article;
-  const prevArticle = articles[(current - 1 + count) % count] ?? article;
-  const backgroundArticle = direction > 0 ? nextArticle : prevArticle;
   const img = article.imageUrl || "/assets/logo-lovebydgoszcz.png";
   const catColor = CAT_COLOR[article.category] || "bg-primary";
   const catLabel = CAT_LABEL[article.category] || article.category;
 
+  // Clean card-swap animation: slide fully in/out like a deck of cards
   const variants = {
-    enter: (dir: number) => ({ x: dir > 0 ? "88%" : "-88%", rotate: dir > 0 ? 7 : -7, scale: 0.9, opacity: 0 }),
-    center: { x: 0, rotate: 0, scale: 1, opacity: 1 },
-    exit: (dir: number) => ({ x: dir > 0 ? "-88%" : "88%", rotate: dir > 0 ? -7 : 7, scale: 0.9, opacity: 0 }),
+    enter: (dir: number) => ({ x: dir > 0 ? "100%" : "-100%", opacity: 0 }),
+    center: { x: 0, opacity: 1 },
+    exit: (dir: number) => ({ x: dir > 0 ? "-100%" : "100%", opacity: 0 }),
   };
 
   return (
     <div className="relative select-none">
       <div
-        className="relative h-[26rem] w-full overflow-hidden rounded-[2rem]"
+        className="relative h-[28rem] w-full overflow-hidden rounded-[2rem] shadow-[0_16px_48px_-16px_rgba(0,0,0,0.35)]"
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
       >
-        <div className="absolute inset-0 rounded-[2rem] bg-card shadow-[0_24px_64px_-20px_rgba(0,0,0,0.4)]" />
-        <div className="absolute inset-x-5 top-4 bottom-4 overflow-hidden rounded-[1.8rem] opacity-45 scale-[0.94]">
-          <img src={backgroundArticle?.imageUrl || "/assets/logo-lovebydgoszcz.png"} alt="" className="h-full w-full object-cover" />
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.08)_0%,rgba(0,0,0,0.28)_100%)]" />
-        </div>
-        <div className="absolute inset-x-3 top-2 bottom-2 rounded-[1.9rem] border border-border/20 bg-black/10" />
-
         <AnimatePresence custom={direction} mode="popLayout" initial={false}>
           <motion.div
             key={`${article._id}-${current}`}
@@ -474,7 +465,7 @@ function HeroCarousel({ articles }: { articles: any[] }) {
             initial="enter"
             animate="center"
             exit="exit"
-            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.38, ease: [0.32, 0, 0.67, 0] }}
             className="absolute inset-0"
           >
             <button
@@ -483,51 +474,57 @@ function HeroCarousel({ articles }: { articles: any[] }) {
               className="relative block h-full w-full text-left"
             >
               <img src={img} alt={article.title} className="absolute inset-0 h-full w-full object-cover" />
-              <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0)_0%,rgba(0,0,0,0.05)_20%,rgba(0,0,0,0.35)_50%,rgba(0,0,0,0.88)_80%,rgba(0,0,0,0.97)_100%)]" />
+              {/* Strong gradient from bottom */}
+              <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0)_0%,rgba(0,0,0,0.08)_30%,rgba(0,0,0,0.55)_60%,rgba(0,0,0,0.92)_85%,rgba(0,0,0,0.98)_100%)]" />
+
+              {/* Category + time — top */}
               <div className="absolute left-4 right-4 top-4 flex items-center justify-between">
                 <span className={`rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-[0.22em] text-white shadow-md ${catColor}`}>
                   {catLabel}
                 </span>
-                <span className="flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1 text-[10px] font-semibold text-white/95">
+                <span className="flex items-center gap-1.5 rounded-full bg-black/50 px-3 py-1 text-[10px] font-semibold text-white/90">
                   <Clock className="h-2.5 w-2.5" />
                   {timeAgo(article.publishedAt)}
                 </span>
               </div>
-              {/* Title + excerpt in the lower-middle area */}
-              <div className="absolute inset-x-0 bottom-[4.5rem] px-5">
-                <h2 className="line-clamp-3 text-[1.55rem] font-black leading-[1.18] text-white drop-shadow-sm">
+
+              {/* Bottom content: title + excerpt + author + Czytaj */}
+              <div className="absolute inset-x-0 bottom-0 px-5 pb-5">
+                {/* Title */}
+                <h2 className="line-clamp-2 text-[1.45rem] font-black leading-[1.2] text-white drop-shadow-sm">
                   {article.title}
                 </h2>
+                {/* Excerpt */}
                 {article.excerpt && (
                   <p className="mt-1.5 line-clamp-2 text-[12px] font-medium leading-relaxed text-white/70">
                     {article.excerpt}
                   </p>
                 )}
-              </div>
-              {/* Bottom row: author left, Czytaj right */}
-              <div className="absolute inset-x-0 bottom-0 flex items-end justify-between px-5 pb-12">
-                {article.author ? (
-                  <div className="flex items-center gap-2">
-                    <div className="h-7 w-7 shrink-0 overflow-hidden rounded-full border border-white/30 bg-white/20">
-                      {article.authorImage ? (
-                        <img src={article.authorImage} alt={article.author} className="h-full w-full object-cover" />
-                      ) : (
-                        <div className="flex h-full w-full items-center justify-center text-[10px] font-black text-white/80">
-                          {article.author.charAt(0).toUpperCase()}
-                        </div>
-                      )}
+                {/* Author + Czytaj */}
+                <div className="mt-3 flex items-center justify-between">
+                  {article.author ? (
+                    <div className="flex items-center gap-2">
+                      <div className="h-7 w-7 shrink-0 overflow-hidden rounded-full border border-white/30 bg-white/20">
+                        {article.authorImage ? (
+                          <img src={article.authorImage} alt={article.author} className="h-full w-full object-cover" />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center text-[10px] font-black text-white/80">
+                            {article.author.charAt(0).toUpperCase()}
+                          </div>
+                        )}
+                      </div>
+                      <span className="text-[11px] font-semibold text-white/75">{article.author}</span>
                     </div>
-                    <span className="text-[11px] font-semibold text-white/75">{article.author}</span>
-                  </div>
-                ) : <span />}
-                <button
-                  type="button"
-                  onClick={(e) => { e.stopPropagation(); nav(articleHref(article)); }}
-                  className="flex items-center gap-1.5 rounded-full bg-white/20 border border-white/30 px-4 py-1.5 text-[11px] font-bold text-white backdrop-blur-sm active:scale-95 transition"
-                >
-                  <PlayCircle className="h-3.5 w-3.5" />
-                  Czytaj
-                </button>
+                  ) : <span />}
+                  <button
+                    type="button"
+                    onClick={(e) => { e.stopPropagation(); nav(articleHref(article)); }}
+                    className="flex items-center gap-1.5 rounded-full bg-white/20 border border-white/30 px-4 py-1.5 text-[11px] font-bold text-white backdrop-blur-sm active:scale-95 transition"
+                  >
+                    <PlayCircle className="h-3.5 w-3.5" />
+                    Czytaj
+                  </button>
+                </div>
               </div>
             </button>
           </motion.div>
@@ -582,14 +579,13 @@ function FeaturedCard({ article, index }: { article: any; index: number }) {
   );
 }
 
-// ─── Large article card (first 3 in feed) ─────────────────────────────────────
+// ─── Large article card (first 3 in feed) — full image overlay style ──────────
 
 function LargeArticleCard({ article, index }: { article: any; index: number }) {
   const nav = useNavigate();
   const img = article.imageUrl || "/assets/logo-lovebydgoszcz.png";
   const catColor = CAT_COLOR[article.category] || "bg-primary";
   const catLabel = CAT_LABEL[article.category] || article.category;
-  const catGradient = CAT_GRADIENT[article.category] || "from-gray-900/0 via-gray-900/60 to-gray-900/95";
 
   return (
     <motion.button
@@ -598,35 +594,30 @@ function LargeArticleCard({ article, index }: { article: any; index: number }) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, delay: index * 0.06 }}
       onClick={() => nav(articleHref(article))}
-      className="relative block w-full overflow-hidden rounded-[1.75rem] text-left active:scale-[0.985] transition-transform duration-150 bg-card border border-border/20 shadow-[0_8px_28px_-12px_rgba(0,0,0,0.22)]"
+      className="relative block h-[13rem] w-full overflow-hidden rounded-[1.75rem] text-left active:scale-[0.985] transition-transform duration-150 shadow-[0_8px_28px_-12px_rgba(0,0,0,0.28)]"
     >
-      {/* Image — top half */}
-      <div className="relative h-[9rem] w-full overflow-hidden rounded-t-[1.75rem]">
-        <img src={img} alt={article.title} className="h-full w-full object-cover" />
-        <div className={`absolute inset-0 bg-gradient-to-t ${catGradient} opacity-60`} />
-      </div>
-      {/* Text content — bottom half */}
-      <div className="px-4 pt-3 pb-4">
-        {/* Title */}
-        <h3 className="line-clamp-2 text-[15px] font-black leading-snug text-foreground">
+      <img src={img} alt={article.title} className="absolute inset-0 h-full w-full object-cover" />
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.55)_0%,rgba(0,0,0,0.15)_40%,rgba(0,0,0,0.55)_75%,rgba(0,0,0,0.88)_100%)]" />
+      {/* Title + excerpt at top */}
+      <div className="absolute inset-x-0 top-0 px-4 pt-4">
+        <h3 className="line-clamp-2 text-[15px] font-black leading-snug text-white drop-shadow-sm">
           {article.title}
         </h3>
-        {/* Excerpt */}
         {article.excerpt && (
-          <p className="mt-1.5 line-clamp-2 text-[12px] font-medium leading-relaxed text-foreground/60">
+          <p className="mt-1 line-clamp-2 text-[11px] font-medium leading-relaxed text-white/70">
             {article.excerpt}
           </p>
         )}
-        {/* Bottom row: category + date */}
-        <div className="mt-3 flex items-center justify-between">
-          <span className={`rounded-full px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.18em] text-white shadow-sm ${catColor}`}>
-            {catLabel}
-          </span>
-          <span className="flex items-center gap-1 text-[10px] font-medium text-foreground/45">
-            <Clock className="h-2.5 w-2.5" />
-            {timeAgo(article.publishedAt)}
-          </span>
-        </div>
+      </div>
+      {/* Category + date at bottom */}
+      <div className="absolute inset-x-0 bottom-0 flex items-center justify-between px-4 pb-4">
+        <span className={`rounded-full px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.18em] text-white shadow-sm ${catColor}`}>
+          {catLabel}
+        </span>
+        <span className="flex items-center gap-1 text-[10px] font-medium text-white/65">
+          <Clock className="h-2.5 w-2.5" />
+          {timeAgo(article.publishedAt)}
+        </span>
       </div>
     </motion.button>
   );
@@ -855,7 +846,7 @@ function MenuOverlay({ open, onClose }: { open: boolean; onClose: () => void }) 
           >
             <div className="p-5 pt-[calc(1.25rem+env(safe-area-inset-top,0px))]">
               <div className="flex items-center justify-between mb-6">
-                <img src="/assets/logo-lovebydgoszcz.png" alt="Love Bydgoszcz" className="h-7 object-contain" />
+                <img src="/assets/logo-lovebydgoszcz.png" alt="Love Bydgoszcz" className="h-8 object-contain" />
                 <button type="button" onClick={onClose} className="flex h-9 w-9 items-center justify-center rounded-full border border-border/50 bg-card active:scale-90 transition">
                   <ChevronRight className="h-4 w-4 text-foreground" />
                 </button>
@@ -926,20 +917,37 @@ export default function MobileLanding() {
         className="sticky top-0 z-[120] bg-background/95 border-b border-border/20"
         style={{ backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)" }}
       >
-        {/* Single row: Logo left, weather+search+date right */}
-        <div className="flex items-center justify-between px-4 py-2.5">
-          <img src="/assets/logo-lovebydgoszcz.png" alt="Love Bydgoszcz" className="h-7 object-contain" />
-          <div className="flex items-center gap-2">
-            <WeatherChip />
-            <Link
-              to="/szukaj"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-border/50 bg-card/80 active:scale-90 transition"
-            >
-              <Search className="h-4 w-4 text-foreground/70" />
-            </Link>
-            <div className="flex flex-col items-end leading-none">
-              <span className="text-[9px] font-semibold uppercase tracking-[0.12em] text-foreground/40 capitalize">{dayName}</span>
-              <span className="text-[10px] font-bold text-foreground/55 capitalize">{dateStr}</span>
+        <div className="flex items-start justify-between px-4 pt-3 pb-2.5">
+          {/* Logo — left */}
+          <img
+            src="/assets/logo-lovebydgoszcz.png"
+            alt="Love Bydgoszcz"
+            className="h-8 w-auto object-contain"
+            style={{ maxWidth: "140px" }}
+          />
+          {/* Right side: day+date on top, then weather+search+menu below */}
+          <div className="flex flex-col items-end gap-1.5">
+            {/* Day + date — one line */}
+            <div className="flex items-center gap-1.5">
+              <span className="text-[10px] font-semibold capitalize text-foreground/45">{dayName},</span>
+              <span className="text-[10px] font-bold capitalize text-foreground/65">{dateStr}</span>
+            </div>
+            {/* Weather + search + menu */}
+            <div className="flex items-center gap-1.5">
+              <WeatherChip />
+              <Link
+                to="/szukaj"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-border/50 bg-card/80 active:scale-90 transition"
+              >
+                <Search className="h-3.5 w-3.5 text-foreground/70" />
+              </Link>
+              <button
+                type="button"
+                onClick={() => setMenuOpen(true)}
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-border/50 bg-card/80 active:scale-90 transition"
+              >
+                <Menu className="h-3.5 w-3.5 text-foreground/70" />
+              </button>
             </div>
           </div>
         </div>
@@ -958,10 +966,10 @@ export default function MobileLanding() {
                 key={cat.key}
                 type="button"
                 onClick={() => setActiveCategory(cat.key)}
-                className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold transition-all duration-200 active:scale-95 ${
+                className={`flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-bold transition-all duration-200 active:scale-95 border ${
                   active
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "bg-muted/60 text-foreground/65 hover:bg-muted"
+                    ? "bg-foreground text-background border-foreground shadow-sm"
+                    : "bg-transparent text-foreground/60 border-border/50 hover:border-foreground/30"
                 }`}
               >
                 <Icon className="h-3 w-3 shrink-0" />
@@ -1026,9 +1034,6 @@ export default function MobileLanding() {
           </section>
         )}
 
-        {/* Najbliższe wydarzenia — from directory feed */}
-        <MobileDirectoryEventsSection />
-
         {/* Events from portal */}
         {events && events.length > 0 && (
           <section className="space-y-3">
@@ -1064,6 +1069,9 @@ export default function MobileLanding() {
 
         {/* Polecane miejsca */}
         <MobilePlacesSection />
+
+        {/* Najbliższe wydarzenia — from directory feed (at the bottom) */}
+        <MobileDirectoryEventsSection />
 
         {/* Authors */}
         {authors && authors.length > 0 && (
