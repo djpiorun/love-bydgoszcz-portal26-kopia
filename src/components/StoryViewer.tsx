@@ -253,10 +253,10 @@ export default function StoryViewer({ stories, initialStoryIndex, onClose }: Sto
               {currentItem.type === "image" ? (
                 <img src={currentItem.url} alt="Story content" className="h-full w-full object-cover" />
               ) : currentItem.type === "facebook_reel" ? (
-                <div className="flex h-full w-full items-center justify-center bg-black px-2 pb-20 pt-18 sm:px-3 sm:pb-22 sm:pt-20">
+                <div className="flex h-full w-full items-center justify-center bg-black px-0 py-0">
                   {facebookEmbedUrl ? (
                     <div className="relative z-20 h-full w-full">
-                      <div className="h-full w-full overflow-hidden rounded-[1.9rem] border border-white/8 bg-black shadow-[0_20px_50px_rgba(0,0,0,0.45)]">
+                      <div className="h-full w-full overflow-hidden bg-black shadow-[0_20px_50px_rgba(0,0,0,0.45)]">
                         <iframe
                           src={facebookEmbedUrl}
                           title="Facebook Reel"
