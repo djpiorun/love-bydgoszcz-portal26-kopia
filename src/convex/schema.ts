@@ -811,7 +811,7 @@ const schema = defineSchema(
       author: v.string(),
       items: v.array(
         v.object({
-          type: v.union(v.literal("image"), v.literal("video")),
+          type: v.union(v.literal("image"), v.literal("video"), v.literal("facebook_reel")),
           url: v.string(),
           duration: v.optional(v.number()),
           text: v.optional(v.string()),

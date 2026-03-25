@@ -9,7 +9,7 @@ import { uploadMediaAsset } from "@/lib/media-upload";
 import MediaLibraryPicker from "@/components/admin/MediaLibraryPicker";
 
 type StoryItem = {
-  type: "image" | "video";
+  type: "image" | "video" | "facebook_reel";
   url: string;
   duration?: number;
   text?: string;
@@ -76,12 +76,16 @@ export default function AdminStories() {
     "";
 
   const validateForm = () => {
-    if (!formData.title.trim()) return "Tytul jest wymagany";
-    if (!formData.author.trim()) return "Autor jest wymagany";
+    if (!formData.author.trim()) return "Autor / nazwa jest wymagana";
+    if (!formData.title.trim()) return "Tytul relacji jest wymagany";
     if (!getDerivedCoverImage()) return "Okladka jest wymagana lub pierwszy slajd musi byc obrazem";
     if (formData.items.length === 0) return "Relacja musi mieć co najmniej jeden slajd";
     for (let i = 0; i < formData.items.length; i++) {
-      if (!formData.items[i].url.trim()) return `Slajd ${i + 1} musi mieć plik (URL)`;
+      if (!formData.items[i].url.trim()) {
+        return formData.items[i].type === "facebook_reel"
+          ? `Slajd ${i + 1} musi mieć link do Facebook Reel`
+          : `Slajd ${i + 1} musi mieć plik (URL)`;
+      }
     }
     return null;
   };
@@ -143,7 +147,7 @@ export default function AdminStories() {
         url: item.url.trim(),
         duration: typeof item.duration === "number" && Number.isFinite(item.duration) && item.duration > 0 ? item.duration : 5,
         text: item.text?.trim() || undefined,
-        link: item.link?.trim() || undefined,
+        link: item.link?.trim() || (item.type === "facebook_reel" ? item.url.trim() : undefined),
       })),
     };
 
@@ -221,19 +225,6 @@ export default function AdminStories() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
             <div>
-              <label className="block text-sm font-semibold mb-2">Tytuł relacji</label>
-              <input
-                type="text"
-                value={formData.title}
-                onChange={e => {
-                  setFormError(null);
-                  setFormData({...formData, title: e.target.value});
-                }}
-                className="w-full px-4 py-2 rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-primary/20 outline-none"
-                placeholder="np. Koncert nad Brdą"
-              />
-            </div>
-            <div>
               <label className="block text-sm font-semibold mb-2">Autor / Nazwa</label>
               <input
                 type="text"
@@ -244,6 +235,19 @@ export default function AdminStories() {
                 }}
                 className="w-full px-4 py-2 rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-primary/20 outline-none"
                 placeholder="np. Kultura Bydgoszcz"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold mb-2">Tytuł relacji</label>
+              <input
+                type="text"
+                value={formData.title}
+                onChange={e => {
+                  setFormError(null);
+                  setFormData({...formData, title: e.target.value});
+                }}
+                className="w-full px-4 py-2 rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-primary/20 outline-none"
+                placeholder="np. Koncert nad Brdą"
               />
             </div>
             <div className="md:col-span-2">
@@ -329,6 +333,7 @@ export default function AdminStories() {
                       >
                         <option value="image">Obraz (Image)</option>
                         <option value="video">Wideo (Video)</option>
+                        <option value="facebook_reel">Facebook Reel</option>
                       </select>
                     </div>
                     <div>
@@ -342,7 +347,9 @@ export default function AdminStories() {
                       />
                     </div>
                     <div className="sm:col-span-2">
-                      <label className="block text-xs font-semibold mb-1 text-slate-500">URL pliku (Media)</label>
+                      <label className="block text-xs font-semibold mb-1 text-slate-500">
+                        {item.type === "facebook_reel" ? "Link do Facebook Reel" : "URL pliku (Media)"}
+                      </label>
                       <div className="flex gap-2">
                         <input
                           type="text"
@@ -352,36 +359,45 @@ export default function AdminStories() {
                             updateItem(index, "url", e.target.value);
                           }}
                           className="flex-1 px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm outline-none"
-                          placeholder="https://... lub wgraj plik"
+                          placeholder={item.type === "facebook_reel" ? "https://www.facebook.com/reel/..." : "https://... lub wgraj plik"}
                         />
-                        <input
-                          type="file"
-                          accept={item.type === "image" ? "image/*" : "video/*"}
-                          className="hidden"
-                          id={`slide-upload-${index}`}
-                          disabled={isUploading}
-                          onChange={async (e) => {
-                            const file = e.target.files?.[0];
-                            if (file) {
-                              const url = await handleFileUpload(file);
-                              if (url) updateItem(index, "url", url);
-                            }
-                          }}
-                        />
-                        <label
-                          htmlFor={`slide-upload-${index}`}
-                          className={`bg-slate-100 hover:bg-slate-200 text-slate-900 px-3 py-2 rounded-lg text-sm font-semibold cursor-pointer flex items-center gap-2 transition-colors ${isUploading ? 'opacity-50 pointer-events-none' : ''}`}
-                        >
-                          <Upload className="w-4 h-4" /> Wgraj
-                        </label>
-                        <button
-                          type="button"
-                          onClick={() => setPickerTarget(index)}
-                          className="bg-white hover:bg-slate-100 text-slate-900 px-3 py-2 rounded-lg text-sm font-semibold border border-slate-200 transition-colors"
-                        >
-                          Biblioteka
-                        </button>
+                        {item.type !== "facebook_reel" && (
+                          <>
+                            <input
+                              type="file"
+                              accept={item.type === "image" ? "image/*" : "video/*"}
+                              className="hidden"
+                              id={`slide-upload-${index}`}
+                              disabled={isUploading}
+                              onChange={async (e) => {
+                                const file = e.target.files?.[0];
+                                if (file) {
+                                  const url = await handleFileUpload(file);
+                                  if (url) updateItem(index, "url", url);
+                                }
+                              }}
+                            />
+                            <label
+                              htmlFor={`slide-upload-${index}`}
+                              className={`bg-slate-100 hover:bg-slate-200 text-slate-900 px-3 py-2 rounded-lg text-sm font-semibold cursor-pointer flex items-center gap-2 transition-colors ${isUploading ? 'opacity-50 pointer-events-none' : ''}`}
+                            >
+                              <Upload className="w-4 h-4" /> Wgraj
+                            </label>
+                            <button
+                              type="button"
+                              onClick={() => setPickerTarget(index)}
+                              className="bg-white hover:bg-slate-100 text-slate-900 px-3 py-2 rounded-lg text-sm font-semibold border border-slate-200 transition-colors"
+                            >
+                              Biblioteka
+                            </button>
+                          </>
+                        )}
                       </div>
+                      {item.type === "facebook_reel" && (
+                        <p className="mt-2 text-xs text-slate-500">
+                          Działa dla publicznych rolek Facebooka. Viewer spróbuje osadzić materiał przez player Meta.
+                        </p>
+                      )}
                     </div>
                     <div className="sm:col-span-2">
                       <label className="block text-xs font-semibold mb-1 text-slate-500">Tekst na slajdzie (Opcjonalnie)</label>

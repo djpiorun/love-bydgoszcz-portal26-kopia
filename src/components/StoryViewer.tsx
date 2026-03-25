@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
 
 interface StoryItem {
-  type: "image" | "video";
+  type: "image" | "video" | "facebook_reel";
   url: string;
   duration?: number;
   text?: string;
@@ -34,6 +34,16 @@ export default function StoryViewer({ stories, initialStoryIndex, onClose }: Sto
 
   const currentStory = stories[currentStoryIndex];
   const currentItem = currentStory?.items[currentItemIndex];
+
+  const getFacebookEmbedUrl = (url: string) => {
+    const trimmed = url.trim();
+    if (!trimmed) return null;
+    if (trimmed.includes("facebook.com/plugins/video.php")) return trimmed;
+    if (trimmed.includes("facebook.com/reel/") || trimmed.includes("facebook.com/share/r/") || trimmed.includes("facebook.com/watch/") || trimmed.includes("facebook.com/")) {
+      return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(trimmed)}&show_text=false&autoplay=false`;
+    }
+    return null;
+  };
 
   const goToNextItem = useCallback(() => {
     if (currentItemIndex < currentStory.items.length - 1) {
@@ -105,7 +115,7 @@ export default function StoryViewer({ stories, initialStoryIndex, onClose }: Sto
       {/* Background blur */}
       <div 
         className="absolute inset-0 scale-110 bg-cover bg-center opacity-35 blur-3xl"
-        style={{ backgroundImage: `url(${currentItem.url})` }}
+        style={{ backgroundImage: `url(${currentItem.type === "facebook_reel" ? currentStory.coverImage : currentItem.url})` }}
       />
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.12),transparent_30%),linear-gradient(180deg,rgba(2,6,23,0.22),rgba(2,6,23,0.82))]" />
 
@@ -165,6 +175,23 @@ export default function StoryViewer({ stories, initialStoryIndex, onClose }: Sto
                   alt="Story content" 
                   className="w-full h-full object-cover"
                 />
+              ) : currentItem.type === "facebook_reel" ? (
+                <div className="flex h-full w-full items-center justify-center bg-black px-3 py-24">
+                  {getFacebookEmbedUrl(currentItem.url) ? (
+                    <iframe
+                      src={getFacebookEmbedUrl(currentItem.url) || undefined}
+                      className="h-full w-full rounded-[1.5rem] bg-black"
+                      allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                      allowFullScreen
+                      title="Facebook Reel"
+                    />
+                  ) : (
+                    <div className="rounded-[1.5rem] border border-white/10 bg-white/5 p-6 text-center text-white">
+                      <p className="text-lg font-bold">Nie udało się osadzić tej rolki</p>
+                      <p className="mt-2 text-sm text-white/70">Otwórz materiał bezpośrednio na Facebooku.</p>
+                    </div>
+                  )}
+                </div>
               ) : (
                 <video 
                   src={currentItem.url} 
@@ -194,7 +221,7 @@ export default function StoryViewer({ stories, initialStoryIndex, onClose }: Sto
               )}
 
               {/* Link / Swipe Up */}
-              {currentItem.link && (
+              {(currentItem.link || currentItem.type === "facebook_reel") && (
                 <motion.div
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -202,7 +229,7 @@ export default function StoryViewer({ stories, initialStoryIndex, onClose }: Sto
                   className="absolute bottom-8 left-0 right-0 flex justify-center z-30"
                 >
                   <a 
-                    href={currentItem.link}
+                    href={currentItem.link || currentItem.url}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex flex-col items-center gap-1 text-white group"
