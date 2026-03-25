@@ -121,35 +121,36 @@ function WeatherChip() {
 }
 
 // ─── Slide Hero Carousel ──────────────────────────────────────────────────────
-// Cards slide left/right — current exits to the right, new enters from the left
+// Card-deck shuffle animation: current card slides/rotates out, new one comes in
 
 function HeroCarousel({ articles }: { articles: any[] }) {
   const nav = useNavigate();
   const [current, setCurrent] = useState(0);
-  const [direction, setDirection] = useState<1 | -1>(1); // 1 = forward (slide left), -1 = backward (slide right)
+  const [direction, setDirection] = useState<1 | -1>(1);
   const [isDragging, setIsDragging] = useState(false);
   const dragStartX = useRef(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const count = Math.min(articles.length, 4);
 
-  const goTo = useCallback((idx: number, dir: 1 | -1) => {
-    setDirection(dir);
-    setCurrent(idx);
+  const startTimer = useCallback(() => {
     if (timerRef.current) clearInterval(timerRef.current);
+    if (count < 2) return;
     timerRef.current = setInterval(() => {
-      setCurrent(c => (c + 1) % count);
       setDirection(1);
+      setCurrent(c => (c + 1) % count);
     }, 5000);
   }, [count]);
 
   useEffect(() => {
-    if (count < 2) return;
-    timerRef.current = setInterval(() => {
-      setCurrent(c => (c + 1) % count);
-      setDirection(1);
-    }, 5000);
+    startTimer();
     return () => { if (timerRef.current) clearInterval(timerRef.current); };
-  }, [count]);
+  }, [startTimer]);
+
+  const goTo = useCallback((idx: number, dir: 1 | -1) => {
+    setDirection(dir);
+    setCurrent(idx);
+    startTimer();
+  }, [startTimer]);
 
   const handleTouchStart = (e: React.TouchEvent) => {
     dragStartX.current = e.touches[0].clientX;
@@ -157,17 +158,14 @@ function HeroCarousel({ articles }: { articles: any[] }) {
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
-    if (Math.abs(e.touches[0].clientX - dragStartX.current) > 10) setIsDragging(true);
+    if (Math.abs(e.touches[0].clientX - dragStartX.current) > 8) setIsDragging(true);
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
     const dx = e.changedTouches[0].clientX - dragStartX.current;
-    if (Math.abs(dx) > 50) {
-      if (dx < 0) {
-        goTo((current + 1) % count, 1);
-      } else {
-        goTo((current - 1 + count) % count, -1);
-      }
+    if (Math.abs(dx) > 48) {
+      if (dx < 0) goTo((current + 1) % count, 1);
+      else goTo((current - 1 + count) % count, -1);
     }
   };
 
@@ -177,17 +175,32 @@ function HeroCarousel({ articles }: { articles: any[] }) {
   const catColor = CAT_COLOR[article.category] || "bg-primary";
   const catLabel = CAT_LABEL[article.category] || article.category;
 
-  // Slide animation: forward = exit right, enter from left; backward = exit left, enter from right
+  // Card-deck shuffle: exits with slight rotation + slide, enters from opposite side
   const variants = {
-    enter: (dir: number) => ({ x: dir > 0 ? "100%" : "-100%", opacity: 0 }),
-    center: { x: 0, opacity: 1 },
-    exit: (dir: number) => ({ x: dir > 0 ? "-100%" : "100%", opacity: 0 }),
+    enter: (dir: number) => ({
+      x: dir > 0 ? "105%" : "-105%",
+      rotate: dir > 0 ? 4 : -4,
+      scale: 0.92,
+      opacity: 0,
+    }),
+    center: {
+      x: 0,
+      rotate: 0,
+      scale: 1,
+      opacity: 1,
+    },
+    exit: (dir: number) => ({
+      x: dir > 0 ? "-105%" : "105%",
+      rotate: dir > 0 ? -4 : 4,
+      scale: 0.92,
+      opacity: 0,
+    }),
   };
 
   return (
-    <div className="relative select-none overflow-hidden rounded-[2rem] shadow-[0_24px_64px_-20px_rgba(0,0,0,0.4)]">
+    <div className="relative select-none">
       <div
-        className="relative h-[26rem] w-full"
+        className="relative h-[26rem] w-full overflow-hidden rounded-[2rem] shadow-[0_24px_64px_-20px_rgba(0,0,0,0.4)]"
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
@@ -200,7 +213,7 @@ function HeroCarousel({ articles }: { articles: any[] }) {
             initial="enter"
             animate="center"
             exit="exit"
-            transition={{ duration: 0.42, ease: [0.32, 0, 0.67, 0] }}
+            transition={{ duration: 0.44, ease: [0.25, 0.46, 0.45, 0.94] }}
             className="absolute inset-0"
           >
             <button
@@ -259,7 +272,7 @@ function HeroCarousel({ articles }: { articles: any[] }) {
             <button
               key={i}
               type="button"
-              onClick={() => goTo(i, i > current ? 1 : -1)}
+              onClick={() => goTo(i, i >= current ? 1 : -1)}
               className={`rounded-full transition-all duration-300 ${
                 i === current ? "h-2 w-6 bg-white" : "h-2 w-2 bg-white/45"
               }`}
@@ -318,34 +331,41 @@ function LargeArticleCard({ article, index }: { article: any; index: number }) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, delay: index * 0.06 }}
       onClick={() => nav(articleHref(article))}
-      className="relative block w-full overflow-hidden rounded-[1.75rem] text-left active:scale-[0.985] transition-transform duration-150 shadow-[0_12px_36px_-16px_rgba(0,0,0,0.28)]"
+      className="relative block w-full overflow-hidden rounded-[1.75rem] text-left active:scale-[0.985] transition-transform duration-150 bg-card border border-border/30 shadow-[0_8px_28px_-12px_rgba(0,0,0,0.22)]"
     >
-      {/* Image */}
-      <div className="relative h-[11.5rem] w-full overflow-hidden">
-        <img src={img} alt={article.title} className="h-full w-full object-cover" />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0)_40%,rgba(0,0,0,0.72)_100%)]" />
+      {/* Image with gradient overlay */}
+      <div className="relative h-[12rem] w-full overflow-hidden">
+        <img src={img} alt={article.title} className="h-full w-full object-cover transition-transform duration-500" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0)_30%,rgba(0,0,0,0.65)_100%)]" />
+        {/* Category badge */}
         <span className={`absolute left-3 top-3 rounded-full px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.18em] text-white shadow-md ${catColor}`}>
           {catLabel}
         </span>
+        {/* Time badge */}
         <span className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-black/50 px-2.5 py-1 text-[9px] font-semibold text-white/90">
           <Clock className="h-2.5 w-2.5" />
           {timeAgo(article.publishedAt)}
         </span>
+        {/* Title overlay on image bottom */}
+        <div className="absolute inset-x-0 bottom-0 px-4 pb-3">
+          <h3 className="line-clamp-2 text-[15.5px] font-black leading-snug text-white drop-shadow-sm">
+            {article.title}
+          </h3>
+        </div>
       </div>
-      {/* Text */}
-      <div className="bg-card px-4 py-3.5">
-        <h3 className="line-clamp-2 text-[15px] font-black leading-snug text-foreground">
-          {article.title}
-        </h3>
-        {article.excerpt ? (
-          <p className="mt-1.5 line-clamp-2 text-[12px] font-medium leading-relaxed text-foreground/55">
-            {article.excerpt}
-          </p>
-        ) : null}
-        {article.author ? (
-          <p className="mt-2 text-[10.5px] font-semibold text-foreground/45">{article.author}</p>
-        ) : null}
-      </div>
+      {/* Excerpt + author below image */}
+      {(article.excerpt || article.author) && (
+        <div className="px-4 py-3">
+          {article.excerpt && (
+            <p className="line-clamp-2 text-[12px] font-medium leading-relaxed text-foreground/60">
+              {article.excerpt}
+            </p>
+          )}
+          {article.author && (
+            <p className="mt-1.5 text-[10.5px] font-semibold text-foreground/40">{article.author}</p>
+          )}
+        </div>
+      )}
     </motion.button>
   );
 }
@@ -676,16 +696,14 @@ export default function MobileLanding() {
 
   const articles = useQuery(api.articles.list, {
     category: activeCategory === "all" ? undefined : (activeCategory as any),
-    limit: 14,
+    limit: 16,
   });
   const updates = useQuery(api.updates.list, {});
   const authors = useQuery(api.users.getAuthors, {});
   const events = useQuery(api.events.getUpcoming, { limit: 6 });
 
-  // Hero: first 4 articles
   const heroArticles = articles?.slice(0, 4) ?? [];
 
-  // Featured: 1 per category (latest from each)
   const featuredArticles = useMemo(() => {
     if (!articles) return [];
     const seen = new Set<string>();
@@ -700,11 +718,9 @@ export default function MobileLanding() {
     return result;
   }, [articles]);
 
-  // Feed: articles after hero (skip first 4)
   const feedArticles = articles?.slice(4) ?? [];
   const largeArticles = feedArticles.slice(0, 3);
   const listArticles = feedArticles.slice(3, 11);
-
   const latestUpdates = useMemo(() => (updates ?? []).slice(0, 4), [updates]);
   const tickerUpdates = useMemo(() => (updates ?? []).slice(0, 5), [updates]);
 
@@ -714,47 +730,96 @@ export default function MobileLanding() {
 
   return (
     <div className="min-h-screen bg-background pb-[calc(5rem+env(safe-area-inset-bottom,0px))]">
-      <MenuOverlay open={menuOpen} onClose={() => setMenuOpen(false)} />
 
       {/* ── Top bar ── */}
       <div
         className="sticky top-0 z-[130] bg-background/97"
         style={{ backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)" }}
       >
-        {/* logo row */}
-        <div className="flex items-center justify-between gap-3 border-b border-border/20 px-4 py-2.5">
-          {/* Logo only — no text */}
-          <button type="button" onClick={() => nav("/")} className="flex items-center min-w-0 active:opacity-70 transition-opacity">
-            <img
-              src="/assets/logo-lovebydgoszcz.png"
-              alt="Love Bydgoszcz"
-              className="h-8 w-auto object-contain"
-              style={{ maxWidth: "140px" }}
-            />
+        {/* logo + date + actions */}
+        <div className="flex items-center justify-between gap-2 border-b border-border/20 px-4 py-2.5">
+          {/* Logo only */}
+          <button type="button" onClick={() => nav("/")} className="flex items-center gap-2 min-w-0 shrink-0">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[0.85rem] border border-border/50 bg-card shadow-sm overflow-hidden">
+              <img
+                src="/assets/logo-lovebydgoszcz.png"
+                alt="Love Bydgoszcz"
+                className="h-7 w-7 object-contain"
+              />
+            </div>
           </button>
 
-          {/* Right side: date + weather + search + menu */}
-          <div className="flex items-center gap-2 shrink-0">
-            <p className="hidden xs:block text-[10px] font-bold uppercase tracking-[0.18em] text-foreground/45 capitalize">{today}</p>
+          {/* Date — center/right */}
+          <div className="flex-1 flex justify-end pr-2">
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-foreground/45 capitalize truncate">{today}</p>
+          </div>
+
+          {/* Actions */}
+          <div className="flex items-center gap-1.5 shrink-0">
             <WeatherChip />
             <button
               type="button"
               onClick={() => nav("/szukaj")}
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-muted text-foreground active:scale-90 transition"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-border/50 bg-card text-foreground shadow-sm active:scale-90 transition"
               aria-label="Szukaj"
             >
-              <Search className="h-4 w-4" />
+              <Search className="h-3.5 w-3.5" />
             </button>
             <button
               type="button"
-              onClick={() => setMenuOpen(true)}
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-muted text-foreground active:scale-90 transition"
+              onClick={() => setMenuOpen(o => !o)}
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-border/50 bg-card text-foreground shadow-sm active:scale-90 transition"
               aria-label="Menu"
             >
-              <Menu className="h-4 w-4" />
+              {menuOpen ? <X className="h-3.5 w-3.5" /> : <Menu className="h-3.5 w-3.5" />}
             </button>
           </div>
         </div>
+
+        {/* Slide-down menu */}
+        <AnimatePresence>
+          {menuOpen && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              className="overflow-hidden border-b border-border/20 bg-background/98"
+            >
+              <div className="grid grid-cols-4 gap-2 p-4">
+                {[
+                  { href: "/", icon: Home, label: "Główna" },
+                  { href: "/miasto", icon: Building2, label: "Miasto" },
+                  { href: "/rozrywka", icon: Music, label: "Rozrywka" },
+                  { href: "/kultura", icon: Palette, label: "Kultura" },
+                  { href: "/medyczna", icon: HeartPulse, label: "Medycyna" },
+                  { href: "/bydgoszczanie", icon: Users, label: "Bydgoszczanie" },
+                  { href: "/biznes", icon: TrendingUp, label: "Biznes" },
+                  { href: "/gastronomia", icon: Flame, label: "Gastro" },
+                  { href: "/pogoda", icon: CloudSun, label: "Pogoda" },
+                  { href: "/rozklad", icon: TramFront, label: "Rozkład" },
+                  { href: "/nekrolog", icon: Heart, label: "Pamięć" },
+                  { href: "/aktualizacje", icon: Bell, label: "Aktual." },
+                ].map(item => {
+                  const Icon = item.icon;
+                  return (
+                    <button
+                      key={item.href}
+                      type="button"
+                      onClick={() => { nav(item.href); setMenuOpen(false); }}
+                      className="flex flex-col items-center gap-1.5 rounded-[1rem] p-2.5 active:bg-muted/60 transition-colors"
+                    >
+                      <div className="flex h-10 w-10 items-center justify-center rounded-[0.75rem] bg-primary/10">
+                        <Icon className="h-4.5 w-4.5 text-primary" />
+                      </div>
+                      <span className="text-[9.5px] font-bold text-foreground/70">{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Category pills — no "Live" badge */}
         <div className="flex gap-2 overflow-x-auto px-4 py-2.5 scrollbar-hide border-b border-border/15">
@@ -766,10 +831,10 @@ export default function MobileLanding() {
                 key={cat.key}
                 type="button"
                 onClick={() => setActiveCategory(cat.key)}
-                className={`flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-bold transition-all duration-200 active:scale-95 ${
+                className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold transition-all duration-200 active:scale-95 ${
                   active
                     ? "bg-primary text-primary-foreground shadow-sm"
-                    : "bg-muted/70 text-foreground/65 hover:bg-muted"
+                    : "bg-muted/60 text-foreground/65 hover:bg-muted"
                 }`}
               >
                 <Icon className="h-3 w-3 shrink-0" />
@@ -786,12 +851,12 @@ export default function MobileLanding() {
         {/* Breaking ticker */}
         {tickerUpdates.length > 0 && <BreakingTicker updates={tickerUpdates} />}
 
-        {/* Hero carousel — slide animation */}
+        {/* Hero carousel */}
         {heroArticles.length > 0 && (
           <HeroCarousel articles={heroArticles} />
         )}
 
-        {/* Featured — 6 articles, 1 per category, "Polecamy" */}
+        {/* Featured — 6 articles, 1 per category */}
         {featuredArticles.length > 0 && (
           <section className="space-y-3">
             <SectionHead title="Polecamy" href="/miasto" icon={Star} />
@@ -829,10 +894,10 @@ export default function MobileLanding() {
           })}
         </section>
 
-        {/* Aktualizacje — each row is clickable */}
+        {/* Aktualizacje — no "Na żywo" badge, each row clickable */}
         {latestUpdates.length > 0 && (
           <section className="space-y-3">
-            <SectionHead title="Aktualizacje" href="/aktualizacje" icon={Zap} badge="Na żywo" />
+            <SectionHead title="Aktualizacje" href="/aktualizacje" icon={Zap} />
             <div className="rounded-[1.5rem] border border-border/35 bg-card p-4 shadow-sm">
               {latestUpdates.map((u, i) => (
                 <LiveRow key={u._id} update={u} last={i === latestUpdates.length - 1} />
@@ -857,7 +922,6 @@ export default function MobileLanding() {
         {feedArticles.length > 0 && (
           <section className="space-y-3">
             <SectionHead title="Najnowsze" href={activeCategory === "all" ? "/miasto" : `/${activeCategory}`} icon={Newspaper} />
-            {/* Large cards for first 3 */}
             {largeArticles.length > 0 && (
               <div className="space-y-3">
                 {largeArticles.map((a, i) => (
@@ -865,7 +929,6 @@ export default function MobileLanding() {
                 ))}
               </div>
             )}
-            {/* List cards for next 8 */}
             {listArticles.length > 0 && (
               <div className="mt-1">
                 {listArticles.map((a, i) => (
@@ -876,17 +939,14 @@ export default function MobileLanding() {
           </section>
         )}
 
-        {/* Polecane miejsca — from directory feed */}
-        <section className="space-y-3 -mx-4">
-          <div className="px-4">
-            <SectionHead title="Polecane miejsca" href="/miejsca" icon={MapPin} />
-          </div>
+        {/* Polecane miejsca — HomepageDirectoryFeedSections has its own header, no duplicate SectionHead */}
+        <section className="-mx-4">
           <HomepageDirectoryFeedSections sections={["places"]} />
         </section>
 
         {/* Authors */}
         {authors && authors.length > 0 && (
-          <section className="space-y-3 pb-2">
+          <section className="space-y-3 pb-2 px-0">
             <SectionHead title="Autorzy" href="/autor" icon={Users} />
             {authors.slice(0, 3).map(author => (
               <AuthorCard key={(author as any)._id} author={author} />
