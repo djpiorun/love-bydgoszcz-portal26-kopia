@@ -137,10 +137,10 @@ export default function ArticleQuiz({
     urban: "border-zinc-200 bg-[linear-gradient(180deg,rgba(250,250,250,1),rgba(244,244,245,0.95))]",
   }[quiz.styleVariant];
   const answerClass = {
-    soft: "border-transparent bg-white/80 hover:bg-white",
-    outline: "border-border bg-transparent hover:border-primary/40",
-    solid: "border-transparent bg-slate-100 hover:bg-slate-200",
-    glass: "border-white/30 bg-white/60 backdrop-blur",
+    soft: "border-transparent bg-white/80 hover:bg-white dark:bg-slate-900/62 dark:hover:bg-slate-900/82",
+    outline: "border-border bg-transparent hover:border-primary/40 dark:border-slate-700/70",
+    solid: "border-transparent bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/70 dark:hover:bg-slate-800/90",
+    glass: "border-white/30 bg-white/60 backdrop-blur dark:border-white/10 dark:bg-slate-900/56",
   }[quiz.answerCardStyle];
 
   const questionCount = preparedQuestions.length;

@@ -111,7 +111,7 @@ export default function ArticleAnalysis({
               <p className="mt-4 text-lg leading-relaxed text-muted-foreground">{analysis.summary}</p>
             ) : null}
           </div>
-          <div className={`min-w-[180px] rounded-[24px] border px-4 py-3 ${variant.panel}`}>
+          <div className={`min-w-[180px] rounded-[24px] border px-4 py-3 dark:border-slate-700/70 dark:bg-slate-900/76 ${variant.panel}`}>
             <p className="text-[11px] font-black uppercase tracking-[0.18em] text-muted-foreground">Poziom ekspercki</p>
             <p className={`mt-1 text-lg font-black ${variant.accent}`}>{analysis.expertLevel}</p>
           </div>
@@ -119,7 +119,7 @@ export default function ArticleAnalysis({
       </div>
 
       {(analysis.thesis || analysis.mainQuestion) && (
-        <div className={`mb-6 rounded-[30px] border px-5 py-5 sm:px-6 shadow-[0_18px_50px_rgba(15,23,42,0.05)] ${variant.panel}`}>
+        <div className={`mb-6 rounded-[30px] border px-5 py-5 sm:px-6 shadow-[0_18px_50px_rgba(15,23,42,0.05)] dark:border-slate-700/70 dark:bg-slate-900/76 ${variant.panel}`}>
           {analysis.mainQuestion ? (
             <div>
               <p className="text-[11px] font-black uppercase tracking-[0.18em] text-muted-foreground">Główne pytanie</p>
@@ -132,7 +132,7 @@ export default function ArticleAnalysis({
       {analysis.context ? (
         <section className="mb-6">
           <SectionTitle icon={<FileBarChart2 className="h-4 w-4" />} label="Kontekst" />
-          <div className={`rounded-[28px] border px-5 py-5 leading-relaxed text-foreground sm:px-6 ${variant.panel}`}>
+          <div className={`rounded-[28px] border px-5 py-5 leading-relaxed text-foreground sm:px-6 dark:border-slate-700/70 dark:bg-slate-900/76 ${variant.panel}`}>
             {analysis.context}
           </div>
         </section>
@@ -143,7 +143,7 @@ export default function ArticleAnalysis({
           <SectionTitle icon={<Gauge className="h-4 w-4" />} label="Dane / liczby" />
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {analysis.metrics.map((metric) => (
-              <div key={metric.id} className={`rounded-[30px] border px-5 py-4 shadow-[0_14px_32px_rgba(15,23,42,0.05)] ${variant.panel}`}>
+              <div key={metric.id} className={`rounded-[30px] border px-5 py-4 shadow-[0_14px_32px_rgba(15,23,42,0.05)] dark:border-slate-700/70 dark:bg-slate-900/76 ${variant.panel}`}>
                 <p className="text-[11px] font-black uppercase tracking-[0.18em] text-muted-foreground">{metric.label}</p>
                 <p className={`mt-2 text-3xl font-black leading-none ${variant.accent}`}>{metric.value}</p>
                 {metric.note ? <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{metric.note}</p> : null}
@@ -160,7 +160,7 @@ export default function ArticleAnalysis({
               <SectionTitle icon={<CheckCircle2 className="h-4 w-4" />} label="Kluczowe argumenty" />
               <div className="space-y-3">
                 {cleanArguments.map((argument, index) => (
-                  <div key={`${argument}-${index}`} className={`rounded-[28px] border px-5 py-4 shadow-[0_12px_30px_rgba(15,23,42,0.04)] ${variant.panel}`}>
+                  <div key={`${argument}-${index}`} className={`rounded-[28px] border px-5 py-4 shadow-[0_12px_30px_rgba(15,23,42,0.04)] dark:border-slate-700/70 dark:bg-slate-900/76 ${variant.panel}`}>
                     <p className="text-sm leading-relaxed text-foreground">{argument}</p>
                   </div>
                 ))}
@@ -173,13 +173,13 @@ export default function ArticleAnalysis({
               <SectionTitle icon={<Sparkles className="h-4 w-4" />} label="Bloki analizy" />
               <div className="space-y-3">
                 {visibleBlocks.map((block) => (
-                  <div key={block.id} className={`rounded-[30px] border px-5 py-4 shadow-[0_12px_30px_rgba(15,23,42,0.04)] ${variant.panel}`}>
+                  <div key={block.id} className={`rounded-[30px] border px-5 py-4 shadow-[0_12px_30px_rgba(15,23,42,0.04)] dark:border-slate-700/70 dark:bg-slate-900/76 ${variant.panel}`}>
                     {block.title ? <p className={`mb-2 text-sm font-black uppercase tracking-[0.16em] ${variant.accent}`}>{block.title}</p> : null}
                     {block.type === "chart" && block.value ? (
                       <p className={`mb-3 text-3xl font-black leading-none ${variant.accent}`}>{block.value}</p>
                     ) : null}
                     {block.type === "expert_quote" ? (
-                      <div className="rounded-[24px] bg-foreground/[0.03] px-4 py-4">
+                      <div className="rounded-[24px] bg-foreground/[0.03] px-4 py-4 dark:bg-white/[0.04]">
                         <div className="mb-2 flex items-center gap-2 text-primary">
                           <Quote className="h-4 w-4" />
                           <span className="text-[11px] font-black uppercase tracking-[0.18em]">Cytat eksperta</span>
@@ -206,7 +206,7 @@ export default function ArticleAnalysis({
               <SectionTitle icon={<BarChart2 className="h-4 w-4" />} label="Kontrargumenty" />
               <div className="space-y-3">
                 {cleanCounterarguments.map((item, index) => (
-                  <div key={`${item}-${index}`} className={`rounded-[24px] border px-5 py-4 ${variant.panel}`}>
+                  <div key={`${item}-${index}`} className={`rounded-[24px] border px-5 py-4 dark:border-slate-700/70 dark:bg-slate-900/76 ${variant.panel}`}>
                     <p className="text-sm leading-relaxed text-foreground">{item}</p>
                   </div>
                 ))}
@@ -217,7 +217,7 @@ export default function ArticleAnalysis({
           {analysis.conclusions ? (
             <section>
               <SectionTitle icon={<CheckCircle2 className="h-4 w-4" />} label="Wnioski" />
-              <div className={`rounded-[26px] border px-5 py-5 ${variant.panel}`}>
+              <div className={`rounded-[26px] border px-5 py-5 dark:border-slate-700/70 dark:bg-slate-900/76 ${variant.panel}`}>
                 <p className="text-sm leading-relaxed text-foreground">{analysis.conclusions}</p>
               </div>
             </section>
@@ -226,7 +226,7 @@ export default function ArticleAnalysis({
           {analysis.recommendations ? (
             <section>
               <SectionTitle icon={<Sparkles className="h-4 w-4" />} label="Rekomendacje" />
-              <div className={`rounded-[26px] border px-5 py-5 ${variant.panel}`}>
+              <div className={`rounded-[26px] border px-5 py-5 dark:border-slate-700/70 dark:bg-slate-900/76 ${variant.panel}`}>
                 <p className="text-sm leading-relaxed text-foreground">{analysis.recommendations}</p>
               </div>
             </section>
@@ -235,7 +235,7 @@ export default function ArticleAnalysis({
           {(cleanSources.length > 0 || analysis.bibliography) ? (
             <section>
               <SectionTitle icon={<BookOpen className="h-4 w-4" />} label="Źródła i bibliografia" />
-              <div className={`rounded-[26px] border px-5 py-5 ${variant.panel}`}>
+              <div className={`rounded-[26px] border px-5 py-5 dark:border-slate-700/70 dark:bg-slate-900/76 ${variant.panel}`}>
                 {cleanSources.length > 0 ? (
                   <ul className="space-y-2">
                     {cleanSources.map((source, index) => (

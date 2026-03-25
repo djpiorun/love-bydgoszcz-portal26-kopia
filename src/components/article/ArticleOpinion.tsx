@@ -42,8 +42,8 @@ export default function ArticleOpinion({
   const cleanArguments = opinion.arguments.filter((item) => item.trim());
 
   return (
-    <div className={`not-prose rounded-[36px] border p-5 sm:p-7 shadow-[0_28px_90px_rgba(15,23,42,0.08)] ${wrapperClass}`}>
-      <div className="relative mb-8 overflow-hidden rounded-[32px] border border-white/60 bg-white/80 p-5 shadow-[0_20px_60px_rgba(15,23,42,0.06)] sm:p-7">
+    <div className={`not-prose rounded-[36px] border p-5 sm:p-7 shadow-[0_28px_90px_rgba(15,23,42,0.08)] dark:border-slate-700/70 dark:shadow-[0_30px_90px_-36px_rgba(0,0,0,0.86)] ${wrapperClass}`}>
+      <div className="relative mb-8 overflow-hidden rounded-[32px] border border-white/60 bg-white/80 p-5 shadow-[0_20px_60px_rgba(15,23,42,0.06)] dark:border-white/8 dark:bg-slate-950/48 dark:shadow-[0_20px_60px_-34px_rgba(0,0,0,0.9)] sm:p-7">
         <div className="absolute inset-y-0 left-0 w-2 rounded-l-[32px] bg-[linear-gradient(180deg,#f59e0b,#fb7185,#8b5cf6)]" />
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="pl-2">
@@ -53,7 +53,7 @@ export default function ArticleOpinion({
             </div>
             {opinion.thesis ? <p className="mt-4 max-w-3xl text-3xl font-black leading-tight text-foreground sm:text-[2.35rem]">{opinion.thesis}</p> : null}
           </div>
-          <div className="rounded-[28px] border border-border bg-background/95 px-4 py-4 shadow-[0_16px_40px_rgba(15,23,42,0.06)]">
+          <div className="rounded-[28px] border border-border bg-background/95 px-4 py-4 shadow-[0_16px_40px_rgba(15,23,42,0.06)] dark:border-slate-700/70 dark:bg-slate-900/78">
             <p className="text-[11px] font-black uppercase tracking-[0.18em] text-muted-foreground">Autor opinii</p>
             <p className="mt-1 text-base font-black text-foreground">{article.author}</p>
             {opinion.authorBio ? <p className="mt-2 max-w-xs text-sm leading-relaxed text-muted-foreground">{opinion.authorBio}</p> : null}
@@ -64,21 +64,21 @@ export default function ArticleOpinion({
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.3fr)_minmax(300px,0.85fr)]">
         <div className="space-y-5">
           {opinion.position ? (
-            <section className="rounded-[30px] border border-border bg-background/90 p-5 shadow-[0_14px_30px_rgba(15,23,42,0.05)]">
+            <section className="rounded-[30px] border border-border bg-background/90 p-5 shadow-[0_14px_30px_rgba(15,23,42,0.05)] dark:border-slate-700/70 dark:bg-slate-900/74">
               <p className="mb-2 text-[11px] font-black uppercase tracking-[0.18em] text-muted-foreground">Stanowisko</p>
               <p className="text-base leading-relaxed text-foreground">{opinion.position}</p>
             </section>
           ) : null}
 
           {cleanArguments.length > 0 ? (
-            <section className="rounded-[30px] border border-border bg-background/90 p-5 shadow-[0_14px_30px_rgba(15,23,42,0.05)]">
+            <section className="rounded-[30px] border border-border bg-background/90 p-5 shadow-[0_14px_30px_rgba(15,23,42,0.05)] dark:border-slate-700/70 dark:bg-slate-900/74">
               <div className="mb-4 flex items-center gap-2">
                 <ShieldCheck className="h-4 w-4 text-primary" />
                 <p className="text-[11px] font-black uppercase tracking-[0.18em] text-muted-foreground">Argumentacja</p>
               </div>
               <div className="space-y-3">
                 {cleanArguments.map((argument, index) => (
-                  <div key={`${argument}-${index}`} className="rounded-[22px] bg-muted/20 px-4 py-3 text-sm leading-relaxed text-foreground">
+                  <div key={`${argument}-${index}`} className="rounded-[22px] bg-muted/20 px-4 py-3 text-sm leading-relaxed text-foreground dark:bg-slate-800/70">
                     {argument}
                   </div>
                 ))}
@@ -87,9 +87,9 @@ export default function ArticleOpinion({
           ) : null}
 
           {visibleBlocks.map((block) => (
-            <section key={block.id} className="rounded-[30px] border border-border bg-background/90 p-5 shadow-[0_14px_30px_rgba(15,23,42,0.05)]">
+            <section key={block.id} className="rounded-[30px] border border-border bg-background/90 p-5 shadow-[0_14px_30px_rgba(15,23,42,0.05)] dark:border-slate-700/70 dark:bg-slate-900/74">
               {block.type === "lead_quote" ? (
-                <div className="rounded-[24px] bg-primary/5 px-5 py-5">
+                <div className="rounded-[24px] bg-primary/5 px-5 py-5 dark:bg-primary/12">
                   <div className="mb-2 flex items-center gap-2 text-primary">
                     <Quote className="h-4 w-4" />
                     <span className="text-[11px] font-black uppercase tracking-[0.18em]">Cytat przewodni</span>
@@ -118,7 +118,7 @@ export default function ArticleOpinion({
 
         <aside className="space-y-5">
           {opinion.leadQuote ? (
-            <section className="rounded-[28px] border border-border bg-background/90 p-5">
+            <section className="rounded-[28px] border border-border bg-background/90 p-5 dark:border-slate-700/70 dark:bg-slate-900/74">
               <div className="mb-2 flex items-center gap-2 text-primary">
                 <MessageSquareQuote className="h-4 w-4" />
                 <p className="text-[11px] font-black uppercase tracking-[0.18em] text-muted-foreground">Wyróżniony cytat</p>
@@ -128,14 +128,14 @@ export default function ArticleOpinion({
           ) : null}
 
           {opinion.counterpoint ? (
-            <section className="rounded-[28px] border border-border bg-background/90 p-5">
+            <section className="rounded-[28px] border border-border bg-background/90 p-5 dark:border-slate-700/70 dark:bg-slate-900/74">
               <p className="mb-2 text-[11px] font-black uppercase tracking-[0.18em] text-muted-foreground">Kontrpunkt / polemika</p>
               <p className="text-sm leading-relaxed text-foreground">{opinion.counterpoint}</p>
             </section>
           ) : null}
 
           {opinion.authorNote ? (
-            <section className="rounded-[28px] border border-border bg-background/90 p-5">
+            <section className="rounded-[28px] border border-border bg-background/90 p-5 dark:border-slate-700/70 dark:bg-slate-900/74">
               <p className="mb-2 text-[11px] font-black uppercase tracking-[0.18em] text-muted-foreground">Nota autora</p>
               <p className="text-sm leading-relaxed text-foreground">{opinion.authorNote}</p>
             </section>

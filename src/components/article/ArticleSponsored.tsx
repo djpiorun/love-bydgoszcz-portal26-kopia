@@ -26,7 +26,7 @@ const styleMap = {
 
 function SponsorBox({ sponsored }: { sponsored: ArticleSponsoredData }) {
   return (
-    <section className="rounded-[30px] border border-white/70 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(249,250,251,0.96))] p-5 shadow-[0_18px_40px_rgba(15,23,42,0.06)]">
+    <section className="rounded-[30px] border border-white/70 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(249,250,251,0.96))] p-5 shadow-[0_18px_40px_rgba(15,23,42,0.06)] dark:border-white/10 dark:bg-slate-950/55 dark:shadow-[0_18px_40px_-28px_rgba(0,0,0,0.88)]">
       <p className="mb-3 text-[11px] font-black uppercase tracking-[0.18em] text-muted-foreground">{sponsored.sponsorBoxTitle || "Partner materialu"}</p>
       <div className="flex items-start gap-4">
         {sponsored.partnerLogo ? (
@@ -67,8 +67,8 @@ export default function ArticleSponsored({
   const sponsorBox = <SponsorBox sponsored={sponsored} />;
 
   return (
-    <div className={`not-prose rounded-[36px] border p-5 shadow-[0_28px_90px_rgba(15,23,42,0.08)] sm:p-7 ${wrapperClass}`}>
-      <div className="relative mb-8 overflow-hidden rounded-[32px] border border-white/60 bg-white/85 p-5 shadow-[0_20px_60px_rgba(15,23,42,0.06)] sm:p-7">
+    <div className={`not-prose rounded-[36px] border p-5 shadow-[0_28px_90px_rgba(15,23,42,0.08)] dark:border-slate-700/70 dark:shadow-[0_30px_90px_-36px_rgba(0,0,0,0.86)] sm:p-7 ${wrapperClass}`}>
+      <div className="relative mb-8 overflow-hidden rounded-[32px] border border-white/60 bg-white/85 p-5 shadow-[0_20px_60px_rgba(15,23,42,0.06)] dark:border-white/8 dark:bg-slate-950/48 dark:shadow-[0_20px_60px_-34px_rgba(0,0,0,0.9)] sm:p-7">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(244,114,182,0.14),transparent_34%),radial-gradient(circle_at_top_right,rgba(59,130,246,0.12),transparent_36%)]" />
         <div className="relative flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -79,7 +79,7 @@ export default function ArticleSponsored({
             <p className="mt-4 text-3xl font-black leading-tight text-foreground sm:text-[2.45rem]">{article.title}</p>
             {article.excerpt ? <p className="mt-3 max-w-3xl text-base leading-relaxed text-muted-foreground">{article.excerpt}</p> : null}
           </div>
-          <div className="rounded-[28px] border border-border bg-background/95 px-4 py-4 shadow-[0_14px_34px_rgba(15,23,42,0.06)]">
+          <div className="rounded-[28px] border border-border bg-background/95 px-4 py-4 shadow-[0_14px_34px_rgba(15,23,42,0.06)] dark:border-slate-700/70 dark:bg-slate-900/78">
             <p className="text-[11px] font-black uppercase tracking-[0.18em] text-muted-foreground">Partner</p>
             <p className="mt-1 text-base font-black text-foreground">{sponsored.partnerName || "Material partnerski"}</p>
           </div>
@@ -90,14 +90,14 @@ export default function ArticleSponsored({
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.25fr)_minmax(280px,0.85fr)]">
         <div className="space-y-5">
-          <section className="rounded-[28px] border border-border bg-background/90 p-5">
+          <section className="rounded-[28px] border border-border bg-background/90 p-5 dark:border-slate-700/70 dark:bg-slate-900/74">
             <div className="prose prose-lg max-w-none dark:prose-invert">
               <div dangerouslySetInnerHTML={{ __html: article.content }} />
             </div>
           </section>
 
           {sponsored.sponsorDisclaimer ? (
-            <section className="rounded-[26px] border border-border bg-background/90 p-5">
+            <section className="rounded-[26px] border border-border bg-background/90 p-5 dark:border-slate-700/70 dark:bg-slate-900/74">
               <div className="mb-2 flex items-center gap-2 text-primary">
                 <ShieldCheck className="h-4 w-4" />
                 <p className="text-[11px] font-black uppercase tracking-[0.18em] text-muted-foreground">Informacja o wspolpracy</p>
@@ -111,7 +111,7 @@ export default function ArticleSponsored({
           {sponsored.sectionPlacement === "end" ? sponsorBox : null}
 
           {sponsored.contactOffer ? (
-            <section className="rounded-[26px] border border-border bg-background/90 p-5">
+            <section className="rounded-[26px] border border-border bg-background/90 p-5 dark:border-slate-700/70 dark:bg-slate-900/74">
               <div className="mb-2 flex items-center gap-2 text-primary">
                 <Sparkles className="h-4 w-4" />
                 <p className="text-[11px] font-black uppercase tracking-[0.18em] text-muted-foreground">Kontakt / oferta</p>

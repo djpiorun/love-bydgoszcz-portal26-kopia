@@ -75,10 +75,10 @@ export default function ArticleInterview({
 
   return (
     <section className={`my-8 ${widthClass}`}>
-      <div className={`overflow-hidden rounded-[34px] border shadow-[0_24px_80px_rgba(15,23,42,0.08)] ${styleClass}`}>
+      <div className={`overflow-hidden rounded-[34px] border shadow-[0_24px_80px_rgba(15,23,42,0.08)] dark:border-slate-700/70 dark:shadow-[0_28px_90px_-34px_rgba(0,0,0,0.86)] ${styleClass}`}>
         <div className="relative border-b border-border px-5 py-6 sm:px-7">
           <div className="absolute inset-x-0 top-0 h-36 bg-[radial-gradient(circle_at_top_left,rgba(14,165,233,0.16),transparent_56%),radial-gradient(circle_at_top_right,rgba(249,115,22,0.14),transparent_48%)]" />
-          <div className="relative z-10 rounded-[30px] border border-white/75 bg-white/72 px-4 py-5 backdrop-blur-sm sm:px-6">
+          <div className="relative z-10 rounded-[30px] border border-white/75 bg-white/72 px-4 py-5 backdrop-blur-sm dark:border-white/8 dark:bg-slate-950/46 sm:px-6">
             <div className="flex items-start justify-between gap-4">
               <span className="inline-flex items-center gap-1 rounded-full bg-foreground px-3 py-1 text-[10px] font-black uppercase tracking-[0.22em] text-background shadow-sm">
                 <MessageSquareQuote className="h-3 w-3" />
@@ -91,7 +91,7 @@ export default function ArticleInterview({
             {article.excerpt && <p className="mt-4 max-w-3xl text-lg leading-relaxed text-muted-foreground">{article.excerpt}</p>}
           </div>
           {interview.intro && (
-            <div className="relative z-10 mt-6 rounded-[28px] border border-white/70 bg-white/90 px-5 py-5 shadow-[0_18px_50px_rgba(15,23,42,0.08)]">
+            <div className="relative z-10 mt-6 rounded-[28px] border border-white/70 bg-white/90 px-5 py-5 shadow-[0_18px_50px_rgba(15,23,42,0.08)] dark:border-white/8 dark:bg-slate-950/58 dark:shadow-[0_18px_50px_-30px_rgba(0,0,0,0.88)]">
               <p className="text-base leading-relaxed text-foreground/80">{interview.intro}</p>
             </div>
           )}
@@ -106,8 +106,8 @@ export default function ArticleInterview({
                   key={participant.id}
                   className={`rounded-[28px] border p-4 shadow-[0_18px_40px_rgba(15,23,42,0.06)] ${
                     participant.isHost
-                      ? "border-sky-200 bg-[linear-gradient(180deg,rgba(239,246,255,0.95),rgba(255,255,255,0.98))]"
-                      : "border-white/80 bg-white/95"
+                      ? "border-sky-200 bg-[linear-gradient(180deg,rgba(239,246,255,0.95),rgba(255,255,255,0.98))] dark:border-sky-400/28 dark:bg-[linear-gradient(180deg,rgba(18,38,52,0.92),rgba(16,18,28,0.94))]"
+                      : "border-white/80 bg-white/95 dark:border-white/10 dark:bg-slate-950/64"
                   }`}
                 >
                   <div className="flex items-center gap-3">
@@ -128,7 +128,7 @@ export default function ArticleInterview({
                           {participant.shortLabel || participant.name.slice(0, 2)}
                         </div>
                         {participant.isHost && (
-                          <span className="rounded-full border border-sky-200 bg-white px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-sky-700">
+                          <span className="rounded-full border border-sky-200 bg-white px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-sky-700 dark:border-sky-400/24 dark:bg-sky-500/10 dark:text-sky-200">
                             Prowadzacy
                           </span>
                         )}
@@ -159,7 +159,7 @@ export default function ArticleInterview({
                   )}
 
                   {block.type === "question" && (
-                    <div className={`${questionClass} rounded-[24px] bg-white/70`}>
+                    <div className={`${questionClass} rounded-[24px] bg-white/70 dark:bg-slate-900/56`}>
                       {speaker && <p className="mb-2 text-[11px] font-black uppercase tracking-[0.18em]" style={{ color: speaker.color || "#0f766e" }}>{speaker.shortLabel || speaker.name}</p>}
                       <p className="text-lg font-black leading-relaxed text-foreground">{block.content}</p>
                     </div>
@@ -173,7 +173,7 @@ export default function ArticleInterview({
                   )}
 
                   {block.type === "commentary" && (
-                    <aside className="rounded-[24px] border border-border bg-slate-50/90 px-4 py-4">
+                    <aside className="rounded-[24px] border border-border bg-slate-50/90 px-4 py-4 dark:border-slate-700/70 dark:bg-slate-900/62">
                       {block.title && <p className="mb-2 text-sm font-black text-foreground">{block.title}</p>}
                       <p className="text-sm leading-relaxed text-foreground/75">{block.content}</p>
                     </aside>
@@ -187,14 +187,14 @@ export default function ArticleInterview({
                   )}
 
                   {block.type === "teaser" && (
-                    <div className="rounded-[22px] bg-primary/6 px-4 py-3">
+                    <div className="rounded-[22px] bg-primary/6 px-4 py-3 dark:bg-primary/12">
                       {block.title && <p className="mb-2 text-sm font-black text-foreground">{block.title}</p>}
                       <p className="text-sm leading-relaxed text-foreground/80">{block.content}</p>
                     </div>
                   )}
 
                   {block.type === "info_box" && (
-                    <div className="rounded-[22px] border border-border bg-white/90 px-4 py-3">
+                    <div className="rounded-[22px] border border-border bg-white/90 px-4 py-3 dark:border-slate-700/70 dark:bg-slate-900/68">
                       {block.title && <p className="mb-2 text-sm font-black text-foreground">{block.title}</p>}
                       <p className="text-sm leading-relaxed text-foreground/80">{block.content}</p>
                     </div>

@@ -116,16 +116,16 @@ export default function ArticlePoll({
   const widthClass = poll.width === "narrow" ? "max-w-2xl" : poll.width === "container" ? "max-w-4xl" : "max-w-none";
 
   const variantClass = {
-    portal: "border-border bg-white",
-    minimal: "border-border bg-background",
-    featured: "border-primary/20 bg-primary/5",
-    editorial: "border-slate-200 bg-[linear-gradient(180deg,rgba(255,255,255,1),rgba(248,250,252,0.96))]",
+    portal: "border-border bg-white dark:border-slate-700/70 dark:bg-slate-900/72",
+    minimal: "border-border bg-background dark:border-slate-700/70 dark:bg-slate-900/72",
+    featured: "border-primary/20 bg-primary/5 dark:border-primary/25 dark:bg-primary/10",
+    editorial: "border-slate-200 bg-[linear-gradient(180deg,rgba(255,255,255,1),rgba(248,250,252,0.96))] dark:border-slate-700/70 dark:bg-slate-900/72",
   }[poll.styleVariant];
 
   const answerClass = {
-    soft: "border-transparent bg-muted/40 hover:bg-muted/60",
-    outline: "border-border bg-white hover:border-primary/30",
-    solid: "border-transparent bg-slate-100 hover:bg-slate-200",
+    soft: "border-transparent bg-muted/40 hover:bg-muted/60 dark:bg-slate-800/60 dark:hover:bg-slate-800/82",
+    outline: "border-border bg-white hover:border-primary/30 dark:border-slate-700/70 dark:bg-slate-900/74",
+    solid: "border-transparent bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/72 dark:hover:bg-slate-800/90",
   }[poll.answerCardStyle];
 
   const accent = poll.accentColor || "#d97706";
