@@ -1,25 +1,33 @@
 import { motion } from "framer-motion";
 import {
-  Bell,
-  CloudSun,
-  Heart,
+  Grid3X3,
   Home,
   Search,
-  TramFront,
-  Newspaper,
   User,
-  Grid3X3,
+  Users,
 } from "lucide-react";
 import { useLocation, useNavigate } from "react-router";
 import { useAuth } from "@/hooks/use-auth";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 const mobileNavItems = [
-  { label: "Start", path: "/", icon: Home, match: (pathname: string) => pathname === "/" },
-  { label: "Wiadomości", path: "/miasto", icon: Newspaper, match: (pathname: string) => pathname === "/miasto" || pathname === "/rozrywka" || pathname === "/kultura" || pathname === "/biznes" || pathname === "/gastronomia" },
+  { label: "Główna", path: "/", icon: Home, match: (pathname: string) => pathname === "/" },
+  {
+    label: "Kategorie",
+    path: "/miasto",
+    icon: Grid3X3,
+    match: (pathname: string) =>
+      pathname === "/miasto" ||
+      pathname === "/rozrywka" ||
+      pathname === "/kultura" ||
+      pathname === "/biznes" ||
+      pathname === "/gastronomia" ||
+      pathname === "/medyczna" ||
+      pathname === "/bydgoszczanie",
+  },
   { label: "Szukaj", path: "/szukaj", icon: Search, match: (pathname: string) => pathname.startsWith("/szukaj") },
-  { label: "Aktualne", path: "/aktualizacje", icon: Bell, match: (pathname: string) => pathname.startsWith("/aktualizacje") },
-  { label: "Więcej", path: "/profil", icon: User, match: (pathname: string) => pathname.startsWith("/profil") || pathname.startsWith("/autor") || pathname.startsWith("/nekrolog") || pathname.startsWith("/rozklad-jazdy") || pathname.startsWith("/pogoda") },
+  { label: "Autorzy", path: "/autor", icon: Users, match: (pathname: string) => pathname.startsWith("/autor") },
+  { label: "Profil", path: "/profil", icon: User, match: (pathname: string) => pathname.startsWith("/profil") || pathname.startsWith("/auth") || pathname.startsWith("/logowanie") },
 ] as const;
 
 export default function MobileBottomNav() {
@@ -29,11 +37,7 @@ export default function MobileBottomNav() {
   const { isAuthenticated } = useAuth();
 
   if (!isMobile) return null;
-  if (
-    location.pathname.startsWith("/panel") ||
-    location.pathname.startsWith("/auth") ||
-    location.pathname.startsWith("/logowanie")
-  ) {
+  if (location.pathname.startsWith("/panel")) {
     return null;
   }
 
@@ -49,18 +53,18 @@ export default function MobileBottomNav() {
         <div className="grid grid-cols-5 gap-1 rounded-[1.75rem] border border-border/60 bg-card/96 p-1.5 shadow-2xl backdrop-blur-xl">
           {mobileNavItems.map((item) => {
             const Icon = item.icon;
-            const active = item.match(location.pathname);
+            const isProfileItem = item.label === "Profil";
+            const targetPath = isProfileItem ? (isAuthenticated ? "/profil" : "/auth") : item.path;
+            const active = isProfileItem
+              ? location.pathname.startsWith("/profil") || location.pathname.startsWith("/auth") || location.pathname.startsWith("/logowanie")
+              : item.match(location.pathname);
 
             return (
               <button
                 key={item.label}
                 type="button"
                 onClick={() => {
-                  if (item.label === "Więcej") {
-                    navigate(isAuthenticated ? "/profil" : "/autor");
-                  } else {
-                    navigate(item.path);
-                  }
+                  navigate(targetPath);
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
                 className={`flex min-h-[3.5rem] flex-col items-center justify-center gap-1 rounded-2xl px-1 py-2 text-[10px] font-bold transition-all duration-200 ${
