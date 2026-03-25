@@ -20,20 +20,24 @@ import {
   TramFront,
   Users,
   Zap,
+  CalendarDays,
+  PlayCircle,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { fetchBydgoszczWeather, toWeatherSummary } from "@/lib/weather";
 import type { WeatherSummary } from "@/lib/weather";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const CATEGORIES = [
-  { key: "all",          label: "Dla Ciebie",    icon: Newspaper,  dot: "bg-primary" },
-  { key: "miasto",       label: "Miasto",         icon: Building2,  dot: "bg-blue-500" },
-  { key: "rozrywka",     label: "Rozrywka",       icon: Music,      dot: "bg-rose-500" },
-  { key: "kultura",      label: "Kultura",        icon: Palette,    dot: "bg-amber-500" },
-  { key: "medyczna",     label: "Medycyna",       icon: HeartPulse, dot: "bg-teal-500" },
-  { key: "bydgoszczanie",label: "Bydgoszczanie",  icon: Users,      dot: "bg-violet-500" },
+  { key: "all",           label: "Dla Ciebie",   dot: "bg-primary" },
+  { key: "miasto",        label: "Miasto",        dot: "bg-blue-500" },
+  { key: "rozrywka",      label: "Rozrywka",      dot: "bg-rose-500" },
+  { key: "kultura",       label: "Kultura",       dot: "bg-amber-500" },
+  { key: "medyczna",      label: "Medycyna",      dot: "bg-teal-500" },
+  { key: "bydgoszczanie", label: "Bydgoszczanie", dot: "bg-violet-500" },
+  { key: "biznes",        label: "Biznes",        dot: "bg-emerald-500" },
+  { key: "gastronomia",   label: "Gastro",        dot: "bg-orange-500" },
 ] as const;
 
 type CategoryKey = (typeof CATEGORIES)[number]["key"];
@@ -53,6 +57,7 @@ const CAT_COLOR: Record<string, string> = {
 const CAT_ROUTE: Record<string, string> = {
   all: "/miasto", miasto: "/miasto", rozrywka: "/rozrywka",
   kultura: "/kultura", medyczna: "/medyczna", bydgoszczanie: "/bydgoszczanie",
+  biznes: "/biznes", gastronomia: "/gastronomia",
 };
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -68,6 +73,8 @@ function timeAgo(ts: number) {
   if (m < 60) return `${m} min`;
   const h = Math.floor(m / 60);
   if (h < 24) return `${h} godz.`;
+  const d = Math.floor(h / 24);
+  if (d < 7) return `${d} dni`;
   return new Date(ts).toLocaleDateString("pl-PL", { day: "numeric", month: "short" });
 }
 
@@ -75,7 +82,7 @@ function fmtTime(ts: number) {
   return new Date(ts).toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" });
 }
 
-// ─── Weather badge ────────────────────────────────────────────────────────────
+// ─── Weather chip ─────────────────────────────────────────────────────────────
 
 function WeatherChip() {
   const [w, setW] = useState<WeatherSummary | null>(null);
@@ -87,7 +94,7 @@ function WeatherChip() {
     <button
       type="button"
       onClick={() => nav("/pogoda")}
-      className="flex h-9 items-center gap-1.5 rounded-full border border-sky-200/80 bg-sky-50 px-3 text-[11px] font-bold text-sky-700 transition active:scale-95 dark:border-sky-500/25 dark:bg-sky-500/10 dark:text-sky-300"
+      className="flex h-9 items-center gap-1.5 rounded-full border border-sky-200/80 bg-sky-50 px-3 text-[11px] font-bold text-sky-700 transition-all active:scale-95 dark:border-sky-500/25 dark:bg-sky-500/10 dark:text-sky-300"
     >
       <CloudSun className="h-3.5 w-3.5" />
       {w ? `${w.temp}°C` : "—"}
@@ -106,56 +113,55 @@ function HeroCard({ article }: { article: any }) {
   return (
     <motion.button
       type="button"
-      initial={{ opacity: 0, scale: 0.97 }}
+      initial={{ opacity: 0, scale: 0.96 }}
       animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
       onClick={() => nav(articleHref(article))}
-      className="relative block h-[22rem] w-full overflow-hidden rounded-[2.25rem] text-left active:scale-[0.982] transition-transform duration-150"
+      className="relative block h-[23rem] w-full overflow-hidden rounded-[2rem] text-left active:scale-[0.982] transition-transform duration-150 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.35)]"
     >
-      {/* image */}
       <img src={img} alt={article.title} className="absolute inset-0 h-full w-full object-cover" />
-      {/* gradient */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/5" />
-      {/* top badges */}
+      {/* multi-stop gradient for better readability */}
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.08)_0%,rgba(0,0,0,0.05)_25%,rgba(0,0,0,0.45)_60%,rgba(0,0,0,0.88)_100%)]" />
+
+      {/* top row */}
       <div className="absolute left-4 right-4 top-4 flex items-center justify-between">
-        <span className={`rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-[0.22em] text-white ${catColor}`}>
+        <span className={`rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-[0.22em] text-white shadow-sm ${catColor}`}>
           {catLabel}
         </span>
-        <span className="flex items-center gap-1.5 rounded-full bg-black/40 px-3 py-1 text-[10px] font-bold text-white/90 backdrop-blur-sm">
-          <Clock className="h-3 w-3" />
+        <span className="flex items-center gap-1.5 rounded-full bg-black/35 px-3 py-1 text-[10px] font-semibold text-white/90 backdrop-blur-md">
+          <Clock className="h-2.5 w-2.5" />
           {timeAgo(article.publishedAt)}
         </span>
       </div>
+
       {/* bottom content */}
       <div className="absolute inset-x-0 bottom-0 p-5">
-        <h2 className="line-clamp-3 text-[1.45rem] font-black leading-[1.22] text-white drop-shadow-sm">
+        <h2 className="line-clamp-3 text-[1.5rem] font-black leading-[1.2] text-white drop-shadow-sm">
           {article.title}
         </h2>
         {article.excerpt ? (
-          <p className="mt-2 line-clamp-2 text-[12px] font-medium leading-relaxed text-white/72">
+          <p className="mt-2 line-clamp-2 text-[12px] font-medium leading-relaxed text-white/70">
             {article.excerpt}
           </p>
         ) : null}
-        <div className="mt-3 flex items-center gap-3">
+        <div className="mt-3 flex items-center gap-2">
           {article.author ? (
-            <span className="text-[11px] font-semibold text-white/65">{article.author}</span>
-          ) : null}
-          <div className="ml-auto flex items-center gap-2">
-            <button
-              type="button"
-              onClick={e => { e.stopPropagation(); }}
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 backdrop-blur-sm active:scale-90 transition"
-            >
-              <Bookmark className="h-3.5 w-3.5 text-white" />
-            </button>
-            <button
-              type="button"
-              onClick={e => { e.stopPropagation(); }}
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 backdrop-blur-sm active:scale-90 transition"
-            >
-              <Share2 className="h-3.5 w-3.5 text-white" />
-            </button>
-          </div>
+            <span className="flex-1 truncate text-[11px] font-semibold text-white/60">{article.author}</span>
+          ) : <span className="flex-1" />}
+          <button
+            type="button"
+            onClick={e => { e.stopPropagation(); }}
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 backdrop-blur-sm active:scale-90 transition"
+          >
+            <Bookmark className="h-3.5 w-3.5 text-white" />
+          </button>
+          <button
+            type="button"
+            onClick={e => { e.stopPropagation(); }}
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 backdrop-blur-sm active:scale-90 transition"
+          >
+            <Share2 className="h-3.5 w-3.5 text-white" />
+          </button>
         </div>
       </div>
     </motion.button>
@@ -173,63 +179,63 @@ function FeaturedCard({ article, index }: { article: any; index: number }) {
   return (
     <motion.button
       type="button"
-      initial={{ opacity: 0, x: 20 }}
+      initial={{ opacity: 0, x: 16 }}
       animate={{ opacity: 1, x: 0 }}
-      transition={{ duration: 0.3, delay: index * 0.06 }}
+      transition={{ duration: 0.3, delay: index * 0.07 }}
       onClick={() => nav(articleHref(article))}
-      className="relative block h-[11.5rem] w-[9.5rem] shrink-0 overflow-hidden rounded-[1.75rem] text-left active:scale-[0.97] transition-transform duration-150"
+      className="relative block h-[12rem] w-[9rem] shrink-0 overflow-hidden rounded-[1.6rem] text-left active:scale-[0.97] transition-transform duration-150 shadow-[0_12px_32px_-16px_rgba(0,0,0,0.3)]"
     >
       <img src={img} alt={article.title} className="absolute inset-0 h-full w-full object-cover" />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/88 via-black/20 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 p-3">
-        <span className={`mb-1.5 inline-block rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.18em] text-white ${catColor}`}>
+        <span className={`mb-1.5 inline-block rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.16em] text-white ${catColor}`}>
           {catLabel}
         </span>
         <h3 className="line-clamp-3 text-[12px] font-black leading-snug text-white">
           {article.title}
         </h3>
-        <p className="mt-1.5 text-[10px] font-medium text-white/65">{timeAgo(article.publishedAt)}</p>
+        <p className="mt-1.5 text-[10px] font-medium text-white/60">{timeAgo(article.publishedAt)}</p>
       </div>
     </motion.button>
   );
 }
 
-// ─── List card ────────────────────────────────────────────────────────────────
+// ─── List card (news feed row) ────────────────────────────────────────────────
 
-function ListCard({ article, index }: { article: any; index: number }) {
+function ListCard({ article, index, showDivider = true }: { article: any; index: number; showDivider?: boolean }) {
   const nav = useNavigate();
   const img = article.imageUrl || "/assets/logo-lovebydgoszcz.png";
 
   return (
     <motion.button
       type="button"
-      initial={{ opacity: 0, y: 10 }}
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25, delay: index * 0.04 }}
+      transition={{ duration: 0.22, delay: index * 0.04 }}
       onClick={() => nav(articleHref(article))}
-      className="flex w-full items-center gap-3 border-b border-border/50 py-3 text-left last:border-0 active:bg-muted/40 transition-colors duration-100"
+      className={`flex w-full items-start gap-3 py-3 text-left active:bg-muted/50 transition-colors duration-100 rounded-xl px-1 ${showDivider ? "border-b border-border/40" : ""}`}
     >
       {/* thumbnail */}
-      <div className="h-[4.5rem] w-[4.5rem] shrink-0 overflow-hidden rounded-[1.1rem]">
+      <div className="h-[4.75rem] w-[4.75rem] shrink-0 overflow-hidden rounded-[1rem]">
         <img src={img} alt={article.title} className="h-full w-full object-cover" />
       </div>
       {/* text */}
-      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5 pt-0.5">
         <div className="flex items-center gap-1.5">
           <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${CAT_COLOR[article.category] || "bg-primary"}`} />
-          <span className="text-[10px] font-black uppercase tracking-[0.16em] text-muted-foreground">
+          <span className="text-[10px] font-black uppercase tracking-[0.14em] text-muted-foreground">
             {CAT_LABEL[article.category] || article.category}
           </span>
         </div>
         <h3 className="line-clamp-2 text-[13.5px] font-bold leading-snug text-foreground">
           {article.title}
         </h3>
-        <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
+        <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
           <Clock className="h-2.5 w-2.5 shrink-0" />
           <span>{timeAgo(article.publishedAt)}</span>
           {article.author ? (
             <>
-              <span>·</span>
+              <span className="opacity-40">·</span>
               <span className="truncate">{article.author}</span>
             </>
           ) : null}
@@ -242,21 +248,21 @@ function ListCard({ article, index }: { article: any; index: number }) {
 // ─── Quick access tile ────────────────────────────────────────────────────────
 
 function QuickTile({
-  href, icon: Icon, label, sublabel, bg, iconBg,
+  href, icon: Icon, label, sublabel, iconBg, tileBg,
 }: {
-  href: string; icon: any; label: string; sublabel: string; bg: string; iconBg: string;
+  href: string; icon: any; label: string; sublabel: string; iconBg: string; tileBg: string;
 }) {
   return (
     <Link
       to={href}
-      className={`flex flex-col gap-3 rounded-[1.6rem] border border-border/50 p-4 active:scale-[0.97] transition-transform duration-150 ${bg}`}
+      className={`flex flex-col gap-2.5 rounded-[1.5rem] border border-border/50 p-3.5 active:scale-[0.96] transition-transform duration-150 ${tileBg}`}
     >
-      <div className={`flex h-10 w-10 items-center justify-center rounded-[0.9rem] ${iconBg}`}>
+      <div className={`flex h-10 w-10 items-center justify-center rounded-[0.85rem] shadow-sm ${iconBg}`}>
         <Icon className="h-5 w-5 text-white" />
       </div>
       <div>
-        <p className="text-[13px] font-black text-foreground">{label}</p>
-        <p className="mt-0.5 text-[11px] font-medium text-muted-foreground">{sublabel}</p>
+        <p className="text-[12.5px] font-black leading-tight text-foreground">{label}</p>
+        <p className="mt-0.5 text-[10.5px] font-medium text-muted-foreground">{sublabel}</p>
       </div>
     </Link>
   );
@@ -267,17 +273,15 @@ function QuickTile({
 function LiveRow({ update, last }: { update: any; last: boolean }) {
   return (
     <div className="flex gap-3">
-      {/* timeline */}
-      <div className="flex w-5 shrink-0 flex-col items-center">
+      <div className="flex w-4 shrink-0 flex-col items-center pt-0.5">
         <span className="relative flex h-3 w-3 shrink-0 items-center justify-center">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-50" />
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-40" />
           <span className="relative h-2 w-2 rounded-full bg-primary" />
         </span>
-        {!last && <div className="mt-1 flex-1 w-px bg-border/60" />}
+        {!last && <div className="mt-1 flex-1 w-px bg-border/50" />}
       </div>
-      {/* content */}
-      <div className={`min-w-0 flex-1 ${last ? "" : "pb-3"}`}>
-        <div className="mb-1 flex items-center gap-2">
+      <div className={`min-w-0 flex-1 ${last ? "" : "pb-3.5"}`}>
+        <div className="mb-1 flex items-center gap-2 flex-wrap">
           <span className="text-[11px] font-black text-primary">{fmtTime(update.publishedAt)}</span>
           {update.category ? (
             <span className={`rounded-full px-2 py-0.5 text-[9px] font-bold text-white ${CAT_COLOR[update.category] || "bg-muted"}`}>
@@ -285,7 +289,7 @@ function LiveRow({ update, last }: { update: any; last: boolean }) {
             </span>
           ) : null}
         </div>
-        <p className="text-[13.5px] font-bold leading-snug text-foreground line-clamp-2">{update.title}</p>
+        <p className="text-[13px] font-bold leading-snug text-foreground line-clamp-2">{update.title}</p>
         {update.location ? (
           <p className="mt-1 flex items-center gap-1 text-[10px] text-muted-foreground">
             <MapPin className="h-2.5 w-2.5 shrink-0" />
@@ -299,17 +303,55 @@ function LiveRow({ update, last }: { update: any; last: boolean }) {
 
 // ─── Section header ───────────────────────────────────────────────────────────
 
-function SectionHead({ title, href, icon: Icon }: { title: string; href: string; icon?: any }) {
+function SectionHead({ title, href, icon: Icon, badge }: { title: string; href: string; icon?: any; badge?: string }) {
   return (
     <div className="flex items-center justify-between">
       <div className="flex items-center gap-2">
-        {Icon && <Icon className="h-4 w-4 text-primary" />}
+        {Icon && (
+          <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-primary/10">
+            <Icon className="h-3.5 w-3.5 text-primary" />
+          </div>
+        )}
         <h2 className="text-[15px] font-black tracking-[-0.02em] text-foreground">{title}</h2>
+        {badge && (
+          <span className="rounded-full bg-primary px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-primary-foreground">
+            {badge}
+          </span>
+        )}
       </div>
-      <Link to={href} className="flex items-center gap-0.5 text-[12px] font-bold text-primary">
+      <Link to={href} className="flex items-center gap-0.5 text-[12px] font-bold text-primary active:opacity-70">
         Więcej <ChevronRight className="h-3.5 w-3.5" />
       </Link>
     </div>
+  );
+}
+
+// ─── Author card ──────────────────────────────────────────────────────────────
+
+function AuthorCard({ author }: { author: any }) {
+  const nav = useNavigate();
+  const href = `/autor/${author.slug || (author.name ?? "autor").toLowerCase().replace(/\s+/g, "-")}`;
+  return (
+    <button
+      type="button"
+      onClick={() => nav(href)}
+      className="flex items-center gap-3 rounded-[1.4rem] border border-border/50 bg-background p-3.5 text-left active:scale-[0.985] transition-transform duration-150 w-full"
+    >
+      <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-[1rem] bg-primary/10">
+        {author.image ? (
+          <img src={author.image} alt={author.name ?? ""} className="h-full w-full object-cover" />
+        ) : (
+          <Users className="h-5 w-5 text-primary" />
+        )}
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-[13.5px] font-black text-foreground">{author.name || "Autor"}</p>
+        <p className="truncate text-[11px] font-medium text-muted-foreground">
+          {(author as any)?.subtitle || "Redakcja Love Bydgoszcz"}
+        </p>
+      </div>
+      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+    </button>
   );
 }
 
@@ -320,7 +362,7 @@ export default function MobileLanding() {
   const [activeCategory, setActiveCategory] = useState<CategoryKey>("all");
 
   const articles = useQuery(api.articles.list, {
-    category: activeCategory === "all" ? undefined : activeCategory,
+    category: activeCategory === "all" ? undefined : (activeCategory as any),
     limit: 10,
   });
   const updates = useQuery(api.updates.list, {});
@@ -340,19 +382,19 @@ export default function MobileLanding() {
     <div className="min-h-screen bg-background pb-28">
 
       {/* ── Top bar ── */}
-      <div className="sticky top-0 z-[130] bg-background/95 backdrop-blur-xl">
+      <div className="sticky top-0 z-[130] bg-background/96 backdrop-blur-xl">
         {/* date strip */}
-        <div className="border-b border-border/40 px-4 py-1.5">
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">{today}</p>
+        <div className="border-b border-border/30 px-4 py-1.5">
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground capitalize">{today}</p>
         </div>
-        {/* main bar */}
-        <div className="flex items-center justify-between gap-3 border-b border-border/40 px-4 py-2.5">
+        {/* logo + actions */}
+        <div className="flex items-center justify-between gap-3 border-b border-border/30 px-4 py-2.5">
           <button type="button" onClick={() => nav("/")} className="flex items-center gap-2.5 min-w-0">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[0.85rem] border border-border/60 bg-card shadow-sm">
               <img src="/assets/logo-lovebydgoszcz.png" alt="Love Bydgoszcz" className="h-6 w-auto object-contain" />
             </div>
             <div className="min-w-0">
-              <p className="truncate text-[13px] font-black leading-none text-foreground">Love Bydgoszcz</p>
+              <p className="truncate text-[13.5px] font-black leading-none text-foreground">Love Bydgoszcz</p>
               <p className="truncate text-[10px] font-medium text-muted-foreground">Portal miejski</p>
             </div>
           </button>
@@ -370,7 +412,7 @@ export default function MobileLanding() {
         </div>
 
         {/* ── Category pills ── */}
-        <div className="flex gap-2 overflow-x-auto px-4 py-2.5 scrollbar-hide border-b border-border/40">
+        <div className="flex gap-2 overflow-x-auto px-4 py-2.5 scrollbar-hide border-b border-border/30">
           {CATEGORIES.map(cat => {
             const active = activeCategory === cat.key;
             return (
@@ -381,10 +423,10 @@ export default function MobileLanding() {
                 className={`flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-bold transition-all duration-200 active:scale-95 ${
                   active
                     ? "bg-foreground text-background shadow-sm"
-                    : "bg-muted text-muted-foreground"
+                    : "bg-muted/70 text-muted-foreground hover:bg-muted"
                 }`}
               >
-                <span className={`h-1.5 w-1.5 rounded-full ${active ? "bg-background" : cat.dot}`} />
+                <span className={`h-1.5 w-1.5 rounded-full ${active ? "bg-background/60" : cat.dot}`} />
                 {cat.label}
               </button>
             );
@@ -393,25 +435,29 @@ export default function MobileLanding() {
       </div>
 
       {/* ── Content ── */}
-      <div className="px-4 pt-4 space-y-6">
+      <div className="px-4 pt-4 space-y-7">
 
         {/* Hero */}
         <AnimatePresence mode="wait">
           {heroArticle ? (
             <HeroCard key={heroArticle._id} article={heroArticle} />
           ) : (
-            <div className="h-[22rem] animate-pulse rounded-[2.25rem] bg-muted" />
+            <div className="h-[23rem] animate-pulse rounded-[2rem] bg-muted" />
           )}
         </AnimatePresence>
 
         {/* Featured horizontal strip */}
-        {featuredArticles.length > 0 && (
+        {(featuredArticles.length > 0 || articles === undefined) && (
           <section>
             <SectionHead title="Polecane" href={CAT_ROUTE[activeCategory] || "/miasto"} />
             <div className="-mx-4 mt-3 flex gap-3 overflow-x-auto px-4 pb-1 scrollbar-hide">
-              {featuredArticles.map((a, i) => (
-                <FeaturedCard key={a._id} article={a} index={i} />
-              ))}
+              {articles === undefined
+                ? [...Array(3)].map((_, i) => (
+                    <div key={i} className="h-[12rem] w-[9rem] shrink-0 animate-pulse rounded-[1.6rem] bg-muted" />
+                  ))
+                : featuredArticles.map((a, i) => (
+                    <FeaturedCard key={a._id} article={a} index={i} />
+                  ))}
             </div>
           </section>
         )}
@@ -420,89 +466,119 @@ export default function MobileLanding() {
         <section>
           <SectionHead title="Szybki dostęp" href="/" />
           <div className="mt-3 grid grid-cols-3 gap-2.5">
-            <QuickTile href="/rozklad-jazdy" icon={TramFront} label="Transport" sublabel="Rozkład" bg="bg-blue-50 dark:bg-blue-500/8" iconBg="bg-blue-500" />
-            <QuickTile href="/pogoda" icon={CloudSun} label="Pogoda" sublabel="Bydgoszcz" bg="bg-sky-50 dark:bg-sky-500/8" iconBg="bg-sky-500" />
-            <QuickTile href="/nekrolog" icon={Flame} label="Pamięć" sublabel="Nekrologi" bg="bg-slate-50 dark:bg-slate-500/8" iconBg="bg-slate-600" />
+            <QuickTile
+              href="/rozklad-jazdy"
+              icon={TramFront}
+              label="Transport"
+              sublabel="Rozkład jazdy"
+              iconBg="bg-blue-500"
+              tileBg="bg-blue-50 dark:bg-blue-500/8"
+            />
+            <QuickTile
+              href="/pogoda"
+              icon={CloudSun}
+              label="Pogoda"
+              sublabel="Bydgoszcz"
+              iconBg="bg-sky-500"
+              tileBg="bg-sky-50 dark:bg-sky-500/8"
+            />
+            <QuickTile
+              href="/nekrolog"
+              icon={Flame}
+              label="Pamięć"
+              sublabel="Nekrologi"
+              iconBg="bg-slate-600"
+              tileBg="bg-slate-50 dark:bg-slate-500/8"
+            />
           </div>
         </section>
 
         {/* Live updates */}
         <section>
-          <SectionHead title="Na żywo" href="/aktualizacje" icon={Zap} />
-          <div className="mt-3 rounded-[1.75rem] border border-border/60 bg-card p-4">
-            {latestUpdates.length === 0 ? (
-              <div className="space-y-3">
-                {[...Array(3)].map((_, i) => (
-                  <div key={i} className="h-12 animate-pulse rounded-xl bg-muted" />
-                ))}
-              </div>
-            ) : (
-              latestUpdates.map((u, i) => (
-                <LiveRow key={u._id} update={u} last={i === latestUpdates.length - 1} />
-              ))
-            )}
+          <SectionHead title="Na żywo" href="/aktualizacje" icon={Zap} badge="LIVE" />
+          <div className="mt-3 overflow-hidden rounded-[1.75rem] border border-border/60 bg-card">
+            <div className="p-4">
+              {latestUpdates.length === 0 ? (
+                <div className="space-y-3">
+                  {[...Array(3)].map((_, i) => (
+                    <div key={i} className="h-12 animate-pulse rounded-xl bg-muted" />
+                  ))}
+                </div>
+              ) : (
+                latestUpdates.map((u, i) => (
+                  <LiveRow key={u._id} update={u} last={i === latestUpdates.length - 1} />
+                ))
+              )}
+            </div>
+            <Link
+              to="/aktualizacje"
+              className="flex items-center justify-center gap-1.5 border-t border-border/50 py-3 text-[12px] font-bold text-primary active:bg-muted/40 transition-colors"
+            >
+              Wszystkie aktualizacje <ChevronRight className="h-3.5 w-3.5" />
+            </Link>
           </div>
         </section>
 
         {/* News feed */}
         <section>
           <SectionHead title="Wiadomości" href={CAT_ROUTE[activeCategory] || "/miasto"} icon={Newspaper} />
-          <div className="mt-3 rounded-[1.75rem] border border-border/60 bg-card px-4 py-2">
-            {feedArticles.length === 0 ? (
+          <div className="mt-3 overflow-hidden rounded-[1.75rem] border border-border/60 bg-card px-4 py-1">
+            {feedArticles.length === 0 && articles !== undefined ? (
+              <p className="py-6 text-center text-sm text-muted-foreground">Brak artykułów</p>
+            ) : feedArticles.length === 0 ? (
               <div className="space-y-3 py-2">
                 {[...Array(4)].map((_, i) => (
-                  <div key={i} className="h-[4.5rem] animate-pulse rounded-xl bg-muted" />
+                  <div key={i} className="h-[4.75rem] animate-pulse rounded-xl bg-muted" />
                 ))}
               </div>
             ) : (
               feedArticles.map((a, i) => (
-                <ListCard key={a._id} article={a} index={i} />
+                <ListCard key={a._id} article={a} index={i} showDivider={i < feedArticles.length - 1} />
               ))
             )}
           </div>
+          <Link
+            to={CAT_ROUTE[activeCategory] || "/miasto"}
+            className="mt-3 flex items-center justify-center gap-1.5 rounded-[1.4rem] border border-border/60 bg-card py-3 text-[12px] font-bold text-primary active:bg-muted/40 transition-colors"
+          >
+            Więcej artykułów <ChevronRight className="h-3.5 w-3.5" />
+          </Link>
         </section>
 
         {/* Authors */}
         <section>
-          <SectionHead title="Redakcja" href="/autor" icon={Users} />
-          <button
-            type="button"
-            onClick={() =>
-              nav(
-                featuredAuthor
-                  ? `/autor/${featuredAuthor.slug || (featuredAuthor.name ?? "autor").toLowerCase().replace(/\s+/g, "-")}`
-                  : "/autor",
-              )
-            }
-            className="mt-3 flex w-full items-center gap-3 rounded-[1.75rem] border border-border/60 bg-card p-4 text-left active:scale-[0.985] transition-transform duration-150"
-          >
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[1.1rem] bg-primary/10">
-              {featuredAuthor?.image ? (
-                <img src={featuredAuthor.image} alt={featuredAuthor.name ?? ""} className="h-full w-full object-cover" />
-              ) : (
-                <Users className="h-5 w-5 text-primary" />
-              )}
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-[13.5px] font-black text-foreground">
-                {featuredAuthor?.name || "Poznaj autorów portalu"}
-              </p>
-              <p className="truncate text-[11px] font-medium text-muted-foreground">
-                {(featuredAuthor as any)?.subtitle || "Reporterzy, publicyści i lifestyle"}
-              </p>
-            </div>
-            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-          </button>
+          <SectionHead title="Autorzy" href="/autor" icon={Users} />
+          <div className="mt-3">
+            {featuredAuthor ? (
+              <AuthorCard author={featuredAuthor} />
+            ) : (
+              <Link
+                to="/autor"
+                className="flex items-center justify-between rounded-[1.4rem] border border-border/50 bg-card p-4 active:scale-[0.985] transition-transform duration-150"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-[1rem] bg-primary/10">
+                    <Users className="h-5 w-5 text-primary" />
+                  </div>
+                  <div>
+                    <p className="text-[13.5px] font-black text-foreground">Poznaj autorów portalu</p>
+                    <p className="text-[11px] font-medium text-muted-foreground">Reporterzy, publicyści i lifestyle</p>
+                  </div>
+                </div>
+                <ChevronRight className="h-4 w-4 text-muted-foreground" />
+              </Link>
+            )}
+          </div>
         </section>
 
-        {/* Bottom promo tiles */}
+        {/* Bottom tiles */}
         <section className="grid grid-cols-2 gap-3 pb-2">
           <Link
             to="/wydarzenia"
             className="flex flex-col gap-3 rounded-[1.6rem] border border-border/60 bg-card p-4 active:scale-[0.97] transition-transform duration-150"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-[0.9rem] bg-primary/10">
-              <Newspaper className="h-5 w-5 text-primary" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-[0.85rem] bg-primary/10">
+              <CalendarDays className="h-5 w-5 text-primary" />
             </div>
             <div>
               <p className="text-[13px] font-black text-foreground">Wydarzenia</p>
@@ -513,12 +589,12 @@ export default function MobileLanding() {
             to="/rolka"
             className="flex flex-col gap-3 rounded-[1.6rem] border border-border/60 bg-card p-4 active:scale-[0.97] transition-transform duration-150"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-[0.9rem] bg-rose-500/10">
-              <Zap className="h-5 w-5 text-rose-500" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-[0.85rem] bg-rose-500/10">
+              <PlayCircle className="h-5 w-5 text-rose-500" />
             </div>
             <div>
               <p className="text-[13px] font-black text-foreground">Rolki</p>
-              <p className="mt-0.5 text-[11px] font-medium text-muted-foreground">Krótki format</p>
+              <p className="mt-0.5 text-[11px] font-medium text-muted-foreground">Krótki format wideo</p>
             </div>
           </Link>
         </section>

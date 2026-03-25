@@ -57,8 +57,8 @@ export default function MobileBottomNav() {
       aria-label="Dolna nawigacja"
     >
       {/* frosted glass bar */}
-      <div className="border-t border-border/50 bg-background/92 backdrop-blur-xl">
-        <div className="flex items-stretch">
+      <div className="border-t border-border/40 bg-background/94 backdrop-blur-2xl shadow-[0_-8px_32px_-8px_rgba(0,0,0,0.12)]">
+        <div className="flex items-stretch px-1">
           {NAV_ITEMS.map(item => {
             const Icon = item.icon;
             const isProfile = item.label === "Profil";
@@ -75,15 +75,15 @@ export default function MobileBottomNav() {
                   navigate(targetPath);
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
-                className="relative flex flex-1 flex-col items-center justify-center gap-1 pb-safe py-3 transition-all duration-200 active:scale-90"
+                className="relative flex flex-1 flex-col items-center justify-center gap-1 py-3 pb-5 transition-all duration-200 active:scale-90"
                 aria-current={active ? "page" : undefined}
               >
-                {/* active indicator dot */}
+                {/* active pill indicator */}
                 {active && (
                   <motion.span
-                    layoutId="nav-dot"
-                    className="absolute top-1.5 h-1 w-5 rounded-full bg-primary"
-                    transition={{ type: "spring", stiffness: 500, damping: 35 }}
+                    layoutId="nav-active-pill"
+                    className="absolute top-1 h-1 w-6 rounded-full bg-primary"
+                    transition={{ type: "spring", stiffness: 500, damping: 38 }}
                   />
                 )}
                 <Icon
@@ -103,8 +103,8 @@ export default function MobileBottomNav() {
             );
           })}
         </div>
-        {/* safe area spacer */}
-        <div className="h-safe-bottom" />
+        {/* iOS safe area spacer */}
+        <div className="h-[env(safe-area-inset-bottom,0px)]" />
       </div>
     </motion.nav>
   );

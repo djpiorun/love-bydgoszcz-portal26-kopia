@@ -116,6 +116,15 @@
   display: none;
 }
 
+/* scrollbar-hide utility for mobile horizontal scrolls */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
 /* mobile app shell */
 @media (max-width: 767px) {
   body.mobile-app-shell {
