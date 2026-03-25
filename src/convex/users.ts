@@ -1,5 +1,5 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
-import { query, mutation, QueryCtx } from "./_generated/server";
+import { query, mutation, internalQuery, QueryCtx } from "./_generated/server";
 import { v } from "convex/values";
 import { Id } from "./_generated/dataModel";
 import { Scrypt } from "lucia";
@@ -390,6 +390,25 @@ export const getByName = query({
       .query("users")
       .withIndex("name", (q) => q.eq("name", args.name))
       .first();
+  },
+});
+
+export const getAuthUserByIdentifier = internalQuery({
+  args: { identifier: v.string() },
+  handler: async (ctx, args) => {
+    const identifier = args.identifier.trim().toLowerCase();
+    if (!identifier) return null;
+
+    const user = identifier.includes("@")
+      ? await ctx.db.query("users").withIndex("email", (q) => q.eq("email", identifier)).first()
+      : await ctx.db.query("users").withIndex("usernameLowercase", (q) => q.eq("usernameLowercase", identifier)).first();
+
+    if (!user) return null;
+
+    return {
+      _id: user._id,
+      passwordHash: user.passwordHash,
+    };
   },
 });
 
