@@ -8,8 +8,10 @@ import { useUserMediaUpload } from "@/hooks/use-user-media-upload";
 
 export default function AdminUsers() {
   const users = useQuery(api.users.getAll);
+  const createUser = useMutation(api.users.create);
   const updateRole = useMutation(api.users.updateRole);
   const updateUser = useMutation(api.users.update);
+  const adminUpdateCredentials = useMutation(api.users.adminUpdateCredentials);
   const removeUser = useMutation(api.users.remove);
   const [currentPage, setCurrentPage] = useState(1);
   const [editingUser, setEditingUser] = useState<any>(null);
@@ -42,28 +44,67 @@ export default function AdminUsers() {
     if (!editingUser) return;
     
     try {
-      await updateUser({
-        id: editingUser._id,
-        name: editingUser.name,
-        email: editingUser.email,
-        role: editingUser.role,
-        image: editingUser.image,
-        subtitle: editingUser.subtitle,
-        status: editingUser.status,
-        description: editingUser.description,
-        contactEmail: editingUser.contactEmail,
-        contactPhone: editingUser.contactPhone,
-        facebookUrl: editingUser.facebookUrl,
-        instagramUrl: editingUser.instagramUrl,
-        twitterUrl: editingUser.twitterUrl,
-        websiteUrl: editingUser.websiteUrl,
-        coverImage: editingUser.coverImage,
-        isLoveBydgoszczTeam: editingUser.isLoveBydgoszczTeam,
-      });
-      toast.success("Dane użytkownika zaktualizowane");
+      if (!editingUser.email?.trim()) {
+        throw new Error("Email konta jest wymagany");
+      }
+      if (!editingUser.username?.trim()) {
+        throw new Error("Nazwa użytkownika jest wymagana");
+      }
+      if (editingUser.isNew && !editingUser.password?.trim()) {
+        throw new Error("Hasło jest wymagane dla nowego konta");
+      }
+
+      if (editingUser.isNew) {
+        await createUser({
+          name: editingUser.name,
+          username: editingUser.username,
+          email: editingUser.email,
+          password: editingUser.password,
+          role: editingUser.role || "user",
+          image: editingUser.image,
+          subtitle: editingUser.subtitle,
+          status: editingUser.status,
+          description: editingUser.description,
+          contactEmail: editingUser.contactEmail,
+          contactPhone: editingUser.contactPhone,
+          facebookUrl: editingUser.facebookUrl,
+          instagramUrl: editingUser.instagramUrl,
+          twitterUrl: editingUser.twitterUrl,
+          websiteUrl: editingUser.websiteUrl,
+          coverImage: editingUser.coverImage,
+          isLoveBydgoszczTeam: editingUser.isLoveBydgoszczTeam,
+        });
+        toast.success("Użytkownik został dodany");
+      } else {
+        await updateUser({
+          id: editingUser._id,
+          name: editingUser.name,
+          username: editingUser.username,
+          email: editingUser.email,
+          role: editingUser.role,
+          image: editingUser.image,
+          subtitle: editingUser.subtitle,
+          status: editingUser.status,
+          description: editingUser.description,
+          contactEmail: editingUser.contactEmail,
+          contactPhone: editingUser.contactPhone,
+          facebookUrl: editingUser.facebookUrl,
+          instagramUrl: editingUser.instagramUrl,
+          twitterUrl: editingUser.twitterUrl,
+          websiteUrl: editingUser.websiteUrl,
+          coverImage: editingUser.coverImage,
+          isLoveBydgoszczTeam: editingUser.isLoveBydgoszczTeam,
+        });
+        await adminUpdateCredentials({
+          id: editingUser._id,
+          username: editingUser.username,
+          password: editingUser.password?.trim() || undefined,
+        });
+        toast.success("Dane użytkownika zaktualizowane");
+      }
       setEditingUser(null);
-    } catch (error) {
-      toast.error("Błąd podczas aktualizacji użytkownika.");
+    } catch (error: any) {
+      toast.error(error?.message || "Błąd podczas zapisu użytkownika.");
     }
   };
 
@@ -90,13 +131,43 @@ export default function AdminUsers() {
         <p className="text-slate-500 mt-1">Zarządzanie kontami i uprawnieniami.</p>
       </div>
 
+      <div className="mb-6 flex justify-end">
+        <button
+          type="button"
+          onClick={() => setEditingUser({
+            isNew: true,
+            name: "",
+            username: "",
+            email: "",
+            password: "",
+            role: "user",
+            image: "",
+            subtitle: "",
+            status: "",
+            description: "",
+            contactEmail: "",
+            contactPhone: "",
+            facebookUrl: "",
+            instagramUrl: "",
+            twitterUrl: "",
+            websiteUrl: "",
+            coverImage: "",
+            isLoveBydgoszczTeam: false,
+          })}
+          className="rounded-2xl bg-slate-900 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-slate-800"
+        >
+          Dodaj użytkownika
+        </button>
+      </div>
+
       <div className="bg-white border border-slate-200 rounded-3xl shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse min-w-[600px]">
+          <table className="w-full text-left border-collapse min-w-[760px]">
             <thead>
               <tr className="bg-slate-50 text-slate-500 text-sm border-b border-slate-200">
                 <th className="p-4 font-semibold">Użytkownik</th>
                 <th className="p-4 font-semibold">Email</th>
+                <th className="p-4 font-semibold">Login</th>
                 <th className="p-4 font-semibold">Rola</th>
                 <th className="p-4 font-semibold text-right">Akcje</th>
               </tr>
@@ -113,7 +184,7 @@ export default function AdminUsers() {
                 ))
               ) : paginatedUsers?.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="p-8 text-center text-slate-500">
+                  <td colSpan={5} className="p-8 text-center text-slate-500">
                     Brak użytkowników.
                   </td>
                 </tr>
@@ -137,6 +208,11 @@ export default function AdminUsers() {
                         <Mail className="w-4 h-4" />
                         {user.email || "Brak emaila"}
                       </div>
+                    </td>
+                    <td className="p-4">
+                      <span className="inline-flex rounded-lg bg-slate-100 px-2.5 py-1 text-sm font-semibold text-slate-700">
+                        {user.username || "Brak"}
+                      </span>
                     </td>
                     <td className="p-4">
                       <select
@@ -221,7 +297,7 @@ export default function AdminUsers() {
                       <User className="h-5 w-5" />
                     </div>
                     <div>
-                      <h4 className="font-black text-slate-900">Profil publiczny autora</h4>
+                      <h4 className="font-black text-slate-900">{editingUser.isNew ? "Nowy użytkownik" : "Profil publiczny autora"}</h4>
                       <p className="text-sm text-slate-500">Te dane sa widoczne na stronie `/autor/...` oraz przy artykułach.</p>
                     </div>
                   </div>
@@ -333,6 +409,14 @@ export default function AdminUsers() {
                       <input type="email" value={editingUser.email || ""} onChange={(e) => setEditingUser({...editingUser, email: e.target.value})} className="w-full px-4 py-2.5 rounded-xl border border-white/10 bg-white/5 text-white outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20" placeholder="konto@..." />
                     </div>
                     <div>
+                      <label className="block text-sm font-semibold text-slate-200 mb-1">Nazwa użytkownika (login)</label>
+                      <input type="text" value={editingUser.username || ""} onChange={(e) => setEditingUser({...editingUser, username: e.target.value.toLowerCase()})} className="w-full px-4 py-2.5 rounded-xl border border-white/10 bg-white/5 text-white outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20" placeholder="login-uzytkownika" />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-slate-200 mb-1">Hasło</label>
+                      <input type="password" value={editingUser.password || ""} onChange={(e) => setEditingUser({...editingUser, password: e.target.value})} className="w-full px-4 py-2.5 rounded-xl border border-white/10 bg-white/5 text-white outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20" placeholder={editingUser.isNew ? "minimum 8 znaków" : "zostaw puste, aby nie zmieniać"} />
+                    </div>
+                    <div>
                       <label className="block text-sm font-semibold text-slate-200 mb-1">Rola i dostęp</label>
                       <select value={editingUser.role || "user"} onChange={(e) => setEditingUser({...editingUser, role: e.target.value})} className="w-full px-4 py-2.5 rounded-xl border border-white/10 bg-white/5 text-white outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20">
                         <option value="user">Użytkownik</option>
@@ -342,7 +426,7 @@ export default function AdminUsers() {
                     </div>
                   </div>
                   <p className="mt-4 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-slate-300">
-                    Logowanie działa przez jednorazowy kod wysyłany na email. W obecnej konfiguracji nie ma osobnego hasła konta.
+                    Użytkownik może logować się emailem albo nazwą użytkownika. Przy edycji zostaw pole hasła puste, jeśli nie chcesz go zmieniać.
                   </p>
                 </div>
               </form>

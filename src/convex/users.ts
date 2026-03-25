@@ -178,6 +178,118 @@ export const update = mutation({
   },
 });
 
+export const create = mutation({
+  args: {
+    name: v.optional(v.string()),
+    username: v.string(),
+    email: v.string(),
+    password: v.string(),
+    role: v.union(v.literal("admin"), v.literal("user"), v.literal("member")),
+    image: v.optional(v.string()),
+    subtitle: v.optional(v.string()),
+    status: v.optional(v.string()),
+    description: v.optional(v.string()),
+    contactEmail: v.optional(v.string()),
+    contactPhone: v.optional(v.string()),
+    facebookUrl: v.optional(v.string()),
+    instagramUrl: v.optional(v.string()),
+    twitterUrl: v.optional(v.string()),
+    websiteUrl: v.optional(v.string()),
+    coverImage: v.optional(v.string()),
+    isLoveBydgoszczTeam: v.optional(v.boolean()),
+  },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Unauthorized");
+    const user = await ctx.db.get(userId);
+    if (!user || user.role !== "admin") throw new Error("Unauthorized");
+
+    const email = args.email.trim().toLowerCase();
+    if (!email) throw new Error("Email jest wymagany");
+
+    const existingByEmail = await ctx.db
+      .query("users")
+      .withIndex("email", (q) => q.eq("email", email))
+      .first();
+    if (existingByEmail) {
+      throw new Error("Konto z tym emailem już istnieje");
+    }
+
+    const username = normalizeUsername(args.username);
+    validateUsername(username);
+    await ensureUsernameAvailable(ctx, username);
+
+    const password = args.password.trim();
+    if (password.length < 8) {
+      throw new Error("Hasło musi mieć co najmniej 8 znaków");
+    }
+
+    const name = normalizeOptionalString(args.name) || username || email.split("@")[0];
+
+    return await ctx.db.insert("users", {
+      name,
+      username,
+      usernameLowercase: username,
+      slug: slugify(name),
+      email,
+      passwordHash: await new Scrypt().hash(password),
+      passwordUpdatedAt: Date.now(),
+      role: args.role,
+      image: normalizeOptionalString(args.image),
+      subtitle: normalizeOptionalString(args.subtitle),
+      status: normalizeOptionalString(args.status),
+      description: normalizeOptionalString(args.description),
+      contactEmail: normalizeOptionalString(args.contactEmail),
+      contactPhone: normalizeOptionalString(args.contactPhone),
+      facebookUrl: normalizeOptionalString(args.facebookUrl),
+      instagramUrl: normalizeOptionalString(args.instagramUrl),
+      twitterUrl: normalizeOptionalString(args.twitterUrl),
+      websiteUrl: normalizeOptionalString(args.websiteUrl),
+      coverImage: normalizeOptionalString(args.coverImage),
+      isLoveBydgoszczTeam: args.isLoveBydgoszczTeam ?? false,
+      isAnonymous: false,
+    });
+  },
+});
+
+export const adminUpdateCredentials = mutation({
+  args: {
+    id: v.id("users"),
+    username: v.string(),
+    password: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Unauthorized");
+    const user = await ctx.db.get(userId);
+    if (!user || user.role !== "admin") throw new Error("Unauthorized");
+
+    const existingUser = await ctx.db.get(args.id);
+    if (!existingUser) throw new Error("User not found");
+
+    const username = normalizeUsername(args.username);
+    validateUsername(username);
+    await ensureUsernameAvailable(ctx, username, args.id);
+
+    const updates: Record<string, string | number | undefined> = {
+      username,
+      usernameLowercase: username,
+    };
+
+    const nextPassword = args.password?.trim();
+    if (nextPassword) {
+      if (nextPassword.length < 8) {
+        throw new Error("Hasło musi mieć co najmniej 8 znaków");
+      }
+      updates.passwordHash = await new Scrypt().hash(nextPassword);
+      updates.passwordUpdatedAt = Date.now();
+    }
+
+    await ctx.db.patch(args.id, updates);
+    return await ctx.db.get(args.id);
+  },
+});
+
 export const updateCurrentProfile = mutation({
   args: {
     name: v.string(),
