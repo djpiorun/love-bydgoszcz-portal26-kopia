@@ -334,31 +334,41 @@ function HeroCarousel({ articles }: { articles: any[] }) {
                   {timeAgo(article.publishedAt)}
                 </span>
               </div>
-              <div className="absolute inset-x-0 bottom-0 p-5 pb-12">
-                {article.author && (
-                  <div className="mb-2 flex items-center gap-2">
-                    <div className="h-5 w-5 shrink-0 rounded-full bg-white/25" />
-                    <span className="text-[11px] font-semibold text-white/70">{article.author}</span>
-                  </div>
-                )}
-                <h2 className="line-clamp-3 text-[1.65rem] font-black leading-[1.15] text-white drop-shadow-sm">
+              {/* Title + excerpt in the lower-middle area */}
+              <div className="absolute inset-x-0 bottom-[4.5rem] px-5">
+                <h2 className="line-clamp-3 text-[1.55rem] font-black leading-[1.18] text-white drop-shadow-sm">
                   {article.title}
                 </h2>
                 {article.excerpt && (
-                  <p className="mt-2 line-clamp-2 text-[12.5px] font-medium leading-relaxed text-white/70">
+                  <p className="mt-1.5 line-clamp-2 text-[12px] font-medium leading-relaxed text-white/70">
                     {article.excerpt}
                   </p>
                 )}
-                <div className="mt-3 flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={(e) => { e.stopPropagation(); nav(articleHref(article)); }}
-                    className="flex items-center gap-1.5 rounded-full bg-white/20 border border-white/30 px-4 py-1.5 text-[11px] font-bold text-white backdrop-blur-sm active:scale-95 transition"
-                  >
-                    <PlayCircle className="h-3.5 w-3.5" />
-                    Czytaj
-                  </button>
-                </div>
+              </div>
+              {/* Bottom row: author left, Czytaj right */}
+              <div className="absolute inset-x-0 bottom-0 flex items-end justify-between px-5 pb-12">
+                {article.author ? (
+                  <div className="flex items-center gap-2">
+                    <div className="h-7 w-7 shrink-0 overflow-hidden rounded-full border border-white/30 bg-white/20">
+                      {article.authorImage ? (
+                        <img src={article.authorImage} alt={article.author} className="h-full w-full object-cover" />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center text-[10px] font-black text-white/80">
+                          {article.author.charAt(0).toUpperCase()}
+                        </div>
+                      )}
+                    </div>
+                    <span className="text-[11px] font-semibold text-white/75">{article.author}</span>
+                  </div>
+                ) : <span />}
+                <button
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); nav(articleHref(article)); }}
+                  className="flex items-center gap-1.5 rounded-full bg-white/20 border border-white/30 px-4 py-1.5 text-[11px] font-bold text-white backdrop-blur-sm active:scale-95 transition"
+                >
+                  <PlayCircle className="h-3.5 w-3.5" />
+                  Czytaj
+                </button>
               </div>
             </button>
           </motion.div>
@@ -429,30 +439,34 @@ function LargeArticleCard({ article, index }: { article: any; index: number }) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, delay: index * 0.06 }}
       onClick={() => nav(articleHref(article))}
-      className="relative block w-full overflow-hidden rounded-[1.75rem] text-left active:scale-[0.985] transition-transform duration-150 shadow-[0_8px_28px_-12px_rgba(0,0,0,0.28)]"
+      className="relative block w-full overflow-hidden rounded-[1.75rem] text-left active:scale-[0.985] transition-transform duration-150 bg-card border border-border/20 shadow-[0_8px_28px_-12px_rgba(0,0,0,0.22)]"
     >
-      <div className="relative h-[13.5rem] w-full overflow-hidden rounded-[1.75rem]">
+      {/* Image — top half */}
+      <div className="relative h-[9rem] w-full overflow-hidden rounded-t-[1.75rem]">
         <img src={img} alt={article.title} className="h-full w-full object-cover" />
-        <div className={`absolute inset-0 bg-gradient-to-t ${catGradient}`} />
-        <span className={`absolute left-3 top-3 rounded-full px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.18em] text-white shadow-md ${catColor}`}>
-          {catLabel}
-        </span>
-        <span className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-black/50 px-2.5 py-1 text-[9px] font-semibold text-white/90">
-          <Clock className="h-2.5 w-2.5" />
-          {timeAgo(article.publishedAt)}
-        </span>
-        <div className="absolute inset-x-0 bottom-0 px-4 pb-4">
-          {article.author && (
-            <p className="mb-1 text-[10px] font-semibold text-white/60">{article.author}</p>
-          )}
-          <h3 className="line-clamp-2 text-[15.5px] font-black leading-snug text-white drop-shadow-sm">
-            {article.title}
-          </h3>
-          {article.excerpt && (
-            <p className="mt-1.5 line-clamp-2 text-[11.5px] font-medium leading-relaxed text-white/70">
-              {article.excerpt}
-            </p>
-          )}
+        <div className={`absolute inset-0 bg-gradient-to-t ${catGradient} opacity-60`} />
+      </div>
+      {/* Text content — bottom half */}
+      <div className="px-4 pt-3 pb-4">
+        {/* Title */}
+        <h3 className="line-clamp-2 text-[15px] font-black leading-snug text-foreground">
+          {article.title}
+        </h3>
+        {/* Excerpt */}
+        {article.excerpt && (
+          <p className="mt-1.5 line-clamp-2 text-[12px] font-medium leading-relaxed text-foreground/60">
+            {article.excerpt}
+          </p>
+        )}
+        {/* Bottom row: category + date */}
+        <div className="mt-3 flex items-center justify-between">
+          <span className={`rounded-full px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.18em] text-white shadow-sm ${catColor}`}>
+            {catLabel}
+          </span>
+          <span className="flex items-center gap-1 text-[10px] font-medium text-foreground/45">
+            <Clock className="h-2.5 w-2.5" />
+            {timeAgo(article.publishedAt)}
+          </span>
         </div>
       </div>
     </motion.button>
@@ -794,16 +808,16 @@ export default function MobileLanding() {
         className="sticky top-0 z-[120] bg-background/95 border-b border-border/20"
         style={{ backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)" }}
       >
-        {/* Date row — above icons */}
-        <div className="flex items-center justify-between px-4 pt-3 pb-1">
-          <div className="flex flex-col">
-            <span className="text-[11px] font-black uppercase tracking-[0.18em] text-foreground/40 capitalize">{dayName}</span>
-            <span className="text-[13px] font-black text-foreground/70 capitalize">{dateStr}</span>
-          </div>
+        {/* Top row: Logo left, date right */}
+        <div className="flex items-center justify-between px-4 pt-3 pb-1.5">
           <img src="/assets/logo-lovebydgoszcz.png" alt="Love Bydgoszcz" className="h-7 object-contain" />
+          <div className="flex flex-col items-end">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-foreground/40 capitalize">{dayName}</span>
+            <span className="text-[11px] font-bold text-foreground/55 capitalize">{dateStr}</span>
+          </div>
         </div>
-        {/* Icons row */}
-        <div className="flex items-center justify-between px-4 pb-3">
+        {/* Icons row: weather left, search+menu right */}
+        <div className="flex items-center justify-between px-4 pb-2.5">
           <WeatherChip />
           <div className="flex items-center gap-2">
             <Link
