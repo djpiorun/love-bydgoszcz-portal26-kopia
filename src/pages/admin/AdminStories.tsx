@@ -148,6 +148,10 @@ export default function AdminStories() {
         duration:
           item.type === "facebook_reel"
             ? undefined
+            : item.type === "video"
+              ? typeof item.duration === "number" && Number.isFinite(item.duration) && item.duration > 0
+                ? item.duration
+                : undefined
             : typeof item.duration === "number" && Number.isFinite(item.duration) && item.duration > 0
               ? item.duration
               : 5,
@@ -333,7 +337,19 @@ export default function AdminStories() {
                       <label className="block text-xs font-semibold mb-1 text-slate-500">Typ</label>
                       <select
                         value={item.type}
-                        onChange={e => updateItem(index, "type", e.target.value)}
+                        onChange={e => {
+                          const nextType = e.target.value as StoryItem["type"];
+                          updateItem(index, "type", nextType);
+                          updateItem(
+                            index,
+                            "duration",
+                            nextType === "image"
+                              ? typeof item.duration === "number" && item.duration > 0
+                                ? item.duration
+                                : 5
+                              : undefined,
+                          );
+                        }}
                         className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm outline-none"
                       >
                         <option value="image">Obraz (Image)</option>
@@ -345,17 +361,17 @@ export default function AdminStories() {
                       <label className="block text-xs font-semibold mb-1 text-slate-500">Czas trwania (s)</label>
                       <input
                         type="number"
-                        value={item.type === "facebook_reel" ? "" : item.duration || 5}
-                        onChange={e => updateItem(index, "duration", Number(e.target.value))}
+                        value={typeof item.duration === "number" ? item.duration : ""}
+                        onChange={e => updateItem(index, "duration", e.target.value ? Number(e.target.value) : undefined)}
                         className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm outline-none disabled:bg-slate-100 disabled:text-slate-400"
                         min="1"
                         disabled={item.type === "facebook_reel"}
-                        placeholder={item.type === "facebook_reel" ? "auto z Facebooka" : undefined}
+                        placeholder={item.type === "facebook_reel" ? "auto z Facebooka" : item.type === "video" ? "auto z pliku video" : "np. 5"}
                       />
                     </div>
                     <div className="sm:col-span-2">
                       <label className="block text-xs font-semibold mb-1 text-slate-500">
-                        {item.type === "facebook_reel" ? "Link do Facebook Reel" : "URL pliku (Media)"}
+                        {item.type === "facebook_reel" ? "Link do Facebook Reel" : item.type === "video" ? "URL pliku video lub media" : "URL pliku (Media)"}
                       </label>
                       <div className="flex gap-2">
                         <input
@@ -366,7 +382,13 @@ export default function AdminStories() {
                             updateItem(index, "url", e.target.value);
                           }}
                           className="flex-1 px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm outline-none"
-                          placeholder={item.type === "facebook_reel" ? "Link reel / share/r / cały kod iframe z Facebooka" : "https://... lub wgraj plik"}
+                          placeholder={
+                            item.type === "facebook_reel"
+                              ? "Link reel / share/r / cały kod iframe z Facebooka"
+                              : item.type === "video"
+                                ? "https://...mp4 / .webm / .mov lub wgraj plik"
+                                : "https://... lub wgraj plik"
+                          }
                         />
                         {item.type !== "facebook_reel" && (
                           <>
@@ -407,7 +429,12 @@ export default function AdminStories() {
                       )}
                       {item.type === "facebook_reel" && (
                         <p className="mt-1 text-xs text-slate-500">
-                          Czas trwania dla rolki pobierany jest automatycznie z playera Facebooka i nie trzeba go ustawiać ręcznie.
+                          Facebook renderowany jest jako osadzenie. Jesli Meta nie udostepni czasu materialu, relacja skorzysta z domyslnego czasu wyswietlenia.
+                        </p>
+                      )}
+                      {item.type === "video" && (
+                        <p className="mt-2 text-xs text-slate-500">
+                          Dla linku do pliku video czas może zostać pusty. Wtedy relacja odtworzy caly material automatycznie. Jesli wpiszesz sekundy, relacja utnie wyswietlanie do podanej wartosci.
                         </p>
                       )}
                     </div>
