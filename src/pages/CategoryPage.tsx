@@ -8,9 +8,9 @@ import Footer from "@/components/Footer";
 import ArticleCard from "@/components/ArticleCard";
 import SidebarWidgets from "@/components/landing/SidebarWidgets";
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
-import { motion } from "framer-motion";
-import { Building2, Music, Palette, Briefcase, UtensilsCrossed, Sparkles, Users, HeartPulse, Stethoscope, Activity, Syringe, ShieldPlus, Pill, Play } from "lucide-react";
-import { Link } from "react-router";
+import { motion, AnimatePresence } from "framer-motion";
+import { Building2, Music, Palette, Briefcase, UtensilsCrossed, Sparkles, Users, HeartPulse, Stethoscope, Activity, Syringe, ShieldPlus, Pill, Play, ArrowLeft, Clock, ChevronRight } from "lucide-react";
+import { Link, useNavigate } from "react-router";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 interface CategoryTheme {
@@ -164,6 +164,174 @@ const MedicalBackground = () => (
   </div>
 );
 
+const CAT_COLOR_BG: Record<string, string> = {
+  miasto: "bg-blue-500", rozrywka: "bg-rose-500", kultura: "bg-amber-500",
+  biznes: "bg-emerald-500", gastronomia: "bg-orange-500",
+  bydgoszczanie: "bg-violet-500", medyczna: "bg-teal-500",
+};
+
+function timeAgo(ts: number) {
+  const diff = Date.now() - ts;
+  const m = Math.floor(diff / 60000);
+  if (m < 1) return "Przed chwilą";
+  if (m < 60) return `${m} min`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h} godz.`;
+  const d = Math.floor(h / 24);
+  if (d < 7) return `${d} dni`;
+  return new Date(ts).toLocaleDateString("pl-PL", { day: "numeric", month: "short" });
+}
+
+function MobileArticleCard({ article, index, large = false }: { article: any; index: number; large?: boolean }) {
+  const nav = useNavigate();
+  const img = article.imageUrl || "/assets/logo-lovebydgoszcz.png";
+  const slug = article.slug || article._id;
+
+  if (large) {
+    return (
+      <motion.button
+        type="button"
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, delay: index * 0.06 }}
+        onClick={() => nav(`/${slug}`)}
+        className="relative block w-full overflow-hidden rounded-[1.75rem] text-left active:scale-[0.985] transition-transform duration-150 bg-card border border-border/30 shadow-[0_8px_28px_-12px_rgba(0,0,0,0.22)]"
+      >
+        <div className="relative h-[11.5rem] w-full overflow-hidden">
+          <img src={img} alt={article.title} className="h-full w-full object-cover" />
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0)_30%,rgba(0,0,0,0.65)_100%)]" />
+          <div className="absolute inset-x-0 bottom-0 px-4 pb-3">
+            <h3 className="line-clamp-2 text-[15.5px] font-black leading-snug text-white drop-shadow-sm">
+              {article.title}
+            </h3>
+          </div>
+          <span className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-black/50 px-2.5 py-1 text-[9px] font-semibold text-white/90">
+            <Clock className="h-2.5 w-2.5" />
+            {timeAgo(article.publishedAt)}
+          </span>
+        </div>
+        {article.excerpt && (
+          <div className="px-4 py-3">
+            <p className="line-clamp-2 text-[12px] font-medium leading-relaxed text-foreground/60">{article.excerpt}</p>
+            {article.author && <p className="mt-1.5 text-[10.5px] font-semibold text-foreground/40">{article.author}</p>}
+          </div>
+        )}
+      </motion.button>
+    );
+  }
+
+  return (
+    <motion.button
+      type="button"
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.22, delay: index * 0.04 }}
+      onClick={() => nav(`/${slug}`)}
+      className="flex w-full items-start gap-3.5 py-3.5 text-left active:bg-muted/40 transition-colors duration-100 rounded-xl px-1 border-b border-border/30 last:border-0"
+    >
+      <div className="h-[5rem] w-[5rem] shrink-0 overflow-hidden rounded-[1rem] shadow-sm">
+        <img src={img} alt={article.title} className="h-full w-full object-cover" />
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5 pt-0.5">
+        <h3 className="line-clamp-2 text-[13.5px] font-bold leading-snug text-foreground">{article.title}</h3>
+        <div className="flex items-center gap-1.5 text-[10.5px] text-foreground/50">
+          <Clock className="h-2.5 w-2.5 shrink-0" />
+          <span>{timeAgo(article.publishedAt)}</span>
+          {article.author && <><span className="opacity-50">·</span><span className="truncate">{article.author}</span></>}
+        </div>
+      </div>
+    </motion.button>
+  );
+}
+
+function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryConfig }) {
+  const nav = useNavigate();
+  const Icon = config.icon;
+  const [sortBy, setSortBy] = useState<"popular" | "newest" | "recommended">("newest");
+  const articles = useQuery(api.articles.list, { category: slug as any, limit: 30 });
+
+  let sorted = [...(articles || [])];
+  if (sortBy === "newest") sorted.sort((a, b) => b.publishedAt - a.publishedAt);
+  else if (sortBy === "popular") sorted.sort((a, b) => (b.title.length * b.publishedAt) - (a.title.length * a.publishedAt));
+  else sorted.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
+
+  const heroArticles = sorted.slice(0, 3);
+  const listArticles = sorted.slice(3);
+  const catBg = CAT_COLOR_BG[slug] || "bg-primary";
+
+  return (
+    <div className="min-h-screen bg-background pb-[calc(5rem+env(safe-area-inset-bottom,0px))]">
+      {/* Top bar */}
+      <div className="sticky top-0 z-[130] bg-background/97 border-b border-border/20"
+        style={{ backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)" }}>
+        <div className="flex items-center gap-3 px-4 py-3">
+          <button type="button" onClick={() => nav(-1 as any)}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border/50 bg-card active:scale-90 transition">
+            <ArrowLeft className="h-4 w-4 text-foreground" />
+          </button>
+          <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[0.75rem] ${catBg}`}>
+            <Icon className="h-4.5 w-4.5 text-white" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[15px] font-black text-foreground">{config.title}</p>
+            <p className="truncate text-[10px] font-medium text-foreground/50">{articles?.length ?? "…"} artykułów</p>
+          </div>
+          <Link to={`/rolka/${slug}`}
+            className={`flex h-9 items-center gap-1.5 rounded-full px-3 text-[11px] font-bold text-white ${catBg} active:scale-95 transition`}>
+            <Play className="h-3 w-3" />
+            Rolki
+          </Link>
+        </div>
+        {/* Sort pills */}
+        <div className="flex gap-2 overflow-x-auto px-4 pb-3 scrollbar-hide">
+          {(["newest", "popular", "recommended"] as const).map(s => (
+            <button key={s} type="button" onClick={() => setSortBy(s)}
+              className={`shrink-0 rounded-full px-3.5 py-1.5 text-[11px] font-bold transition-all ${
+                sortBy === s ? `${catBg} text-white shadow-sm` : "bg-muted text-foreground/60"
+              }`}>
+              {s === "newest" ? "Najnowsze" : s === "popular" ? "Popularne" : "Polecane"}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="space-y-4 px-4 pt-4">
+        {/* Description card */}
+        <div className={`rounded-[1.5rem] p-4 ${catBg}/10 border border-border/30`}>
+          <p className="text-[12.5px] font-medium leading-relaxed text-foreground/70">{config.description}</p>
+        </div>
+
+        {!articles ? (
+          <div className="space-y-3">
+            {[...Array(5)].map((_, i) => <div key={i} className="h-24 rounded-[1.5rem] bg-muted animate-pulse" />)}
+          </div>
+        ) : articles.length === 0 ? (
+          <div className="flex flex-col items-center py-16 text-foreground/40">
+            <Icon className="h-12 w-12 mb-3 opacity-30" />
+            <p className="font-bold">Brak artykułów</p>
+          </div>
+        ) : (
+          <>
+            {/* Hero cards */}
+            {heroArticles.length > 0 && (
+              <div className="space-y-3">
+                {heroArticles.map((a, i) => <MobileArticleCard key={a._id} article={a} index={i} large />)}
+              </div>
+            )}
+            {/* List */}
+            {listArticles.length > 0 && (
+              <div className="rounded-[1.5rem] border border-border/30 bg-card px-1 py-1 shadow-sm">
+                {listArticles.map((a, i) => <MobileArticleCard key={a._id} article={a} index={i} />)}
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default function CategoryPage() {
   const { slug } = useParams();
   const [currentPage, setCurrentPage] = useState(1);
@@ -177,6 +345,11 @@ export default function CategoryPage() {
 
   const config = categoryConfig[slug as keyof typeof categoryConfig];
   const Icon = config.icon;
+
+  // Mobile: render dedicated mobile view
+  if (isMobile) {
+    return <MobileCategoryPage slug={slug} config={config} />;
+  }
   
   // Fetch more articles to support pagination
   const articles = useQuery(api.articles.list, { category: slug as any, limit: 100 });
@@ -185,7 +358,6 @@ export default function CategoryPage() {
   if (sortBy === "newest") {
     sortedArticles.sort((a, b) => b.publishedAt - a.publishedAt);
   } else if (sortBy === "popular") {
-    // Mock popular sorting (e.g., by title length or just a stable pseudo-random sort)
     sortedArticles.sort((a, b) => (b.title.length * b.publishedAt) - (a.title.length * a.publishedAt));
   } else if (sortBy === "recommended") {
     sortedArticles.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));

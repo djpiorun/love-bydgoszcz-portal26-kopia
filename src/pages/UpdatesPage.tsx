@@ -1,7 +1,7 @@
 import { usePaginatedQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { Zap, MapPin, Link2, ArrowLeft, Filter, ChevronDown } from "lucide-react";
-import { Link } from "react-router";
+import { Zap, MapPin, Link2, ArrowLeft, Filter, ChevronDown, Clock } from "lucide-react";
+import { Link, useNavigate } from "react-router";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { motion, AnimatePresence } from "framer-motion";
@@ -40,12 +40,246 @@ const CATEGORY_ROUTE: Record<string, string> = {
 
 const ALL_CATEGORIES = Object.keys(CATEGORY_LABELS);
 
+function MobileUpdatesPage() {
+  const nav = useNavigate();
+  const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const { results: updates, status, loadMore } = usePaginatedQuery(
+    api.updates.listPaginated,
+    activeCategory ? { category: activeCategory as any } : {},
+    { initialNumItems: 30 }
+  );
+
+  const formatTime = (ts: number) => ({
+    time: new Date(ts).toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" }),
+    date: new Date(ts).toLocaleDateString("pl-PL", { day: "numeric", month: "long", year: "numeric" }),
+  });
+
+  // Group by date
+  const grouped: Record<string, typeof updates> = {};
+  for (const upd of updates ?? []) {
+    const key = new Date(upd.publishedAt).toLocaleDateString("pl-PL", {
+      weekday: "long", day: "numeric", month: "long",
+    });
+    if (!grouped[key]) grouped[key] = [];
+    grouped[key]!.push(upd);
+  }
+
+  return (
+    <div className="min-h-screen bg-background pb-[calc(5rem+env(safe-area-inset-bottom,0px))]">
+      {/* Top bar */}
+      <div
+        className="sticky top-0 z-[130] bg-background/97 border-b border-border/20"
+        style={{ backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)" }}
+      >
+        <div className="flex items-center gap-3 px-4 py-3">
+          <button
+            type="button"
+            onClick={() => nav(-1 as any)}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border/50 bg-card active:scale-90 transition"
+          >
+            <ArrowLeft className="h-4 w-4 text-foreground" />
+          </button>
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[0.75rem] bg-amber-500 shadow-sm">
+            <Zap className="h-4.5 w-4.5 text-white" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[15px] font-black text-foreground">Aktualizacje</p>
+            <p className="truncate text-[10px] font-medium text-foreground/50">Bieżące informacje z Bydgoszczy</p>
+          </div>
+          {/* Filter button */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setFilterOpen(v => !v)}
+              className={`flex h-9 items-center gap-1.5 rounded-full px-3 text-[11px] font-bold transition-all active:scale-95 ${
+                activeCategory
+                  ? `${CATEGORY_COLORS[activeCategory]?.bg ?? "bg-amber-500"} text-white`
+                  : "border border-border/50 bg-card text-foreground/70"
+              }`}
+            >
+              <Filter className="h-3 w-3" />
+              {activeCategory ? CATEGORY_LABELS[activeCategory] : "Filtruj"}
+              <ChevronDown className={`h-3 w-3 transition-transform ${filterOpen ? "rotate-180" : ""}`} />
+            </button>
+            <AnimatePresence>
+              {filterOpen && (
+                <motion.div
+                  initial={{ opacity: 0, y: -8, scale: 0.95 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -8, scale: 0.95 }}
+                  transition={{ duration: 0.15 }}
+                  className="absolute right-0 mt-2 w-44 rounded-[1.25rem] border border-border/50 bg-card shadow-xl overflow-hidden z-50"
+                >
+                  <button
+                    type="button"
+                    onClick={() => { setActiveCategory(null); setFilterOpen(false); }}
+                    className={`w-full px-4 py-2.5 text-left text-[12px] font-bold transition-colors ${
+                      activeCategory === null ? "bg-amber-500 text-white" : "text-foreground hover:bg-muted"
+                    }`}
+                  >
+                    Wszystkie
+                  </button>
+                  {ALL_CATEGORIES.map(cat => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => { setActiveCategory(activeCategory === cat ? null : cat); setFilterOpen(false); }}
+                      className={`w-full px-4 py-2.5 text-left text-[12px] font-bold transition-colors ${
+                        activeCategory === cat
+                          ? `${CATEGORY_COLORS[cat]?.bg ?? "bg-primary"} text-white`
+                          : "text-foreground hover:bg-muted"
+                      }`}
+                    >
+                      {CATEGORY_LABELS[cat]}
+                    </button>
+                  ))}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="px-4 pt-4 space-y-6">
+        {!updates ? (
+          <div className="space-y-3">
+            {[...Array(6)].map((_, i) => (
+              <div key={i} className="h-20 rounded-[1.5rem] bg-muted animate-pulse" />
+            ))}
+          </div>
+        ) : updates.length === 0 ? (
+          <div className="flex flex-col items-center py-16 text-foreground/40">
+            <Zap className="h-12 w-12 mb-3 opacity-30" />
+            <p className="font-bold text-[15px]">Brak aktualizacji</p>
+            <p className="text-[12px] mt-1">{activeCategory ? "Brak w tej kategorii" : "Sprawdź ponownie później"}</p>
+          </div>
+        ) : (
+          Object.entries(grouped).map(([dateKey, dayUpdates], gi) => (
+            <motion.div
+              key={dateKey}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: gi * 0.04 }}
+            >
+              {/* Date separator */}
+              <div className="flex items-center gap-3 mb-3">
+                <div className="h-px flex-1 bg-border/40" />
+                <span className="rounded-full border border-border/40 bg-card px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-foreground/50 shadow-sm capitalize">
+                  {dateKey}
+                </span>
+                <div className="h-px flex-1 bg-border/40" />
+              </div>
+
+              {/* Timeline */}
+              <div className="space-y-2.5">
+                {(dayUpdates ?? []).map((upd, i) => {
+                  const { time } = formatTime(upd.publishedAt);
+                  const catColors = upd.category ? CATEGORY_COLORS[upd.category] : null;
+                  const catRoute = upd.category ? CATEGORY_ROUTE[upd.category] : null;
+
+                  return (
+                    <motion.div
+                      key={upd._id}
+                      initial={{ opacity: 0, x: -8 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: i * 0.03 }}
+                      className="flex items-start gap-3"
+                    >
+                      {/* Time */}
+                      <div className="w-11 shrink-0 pt-2.5 text-right">
+                        <span className={`text-[11px] font-black ${catColors?.time ?? "text-amber-500"}`}>{time}</span>
+                      </div>
+                      {/* Dot + line */}
+                      <div className="flex flex-col items-center shrink-0 pt-3">
+                        <div className={`h-2.5 w-2.5 rounded-full border-2 border-background shadow-sm ${catColors?.bg ?? "bg-amber-500"}`} />
+                        {i < (dayUpdates?.length ?? 0) - 1 && (
+                          <div className="mt-1 w-px flex-1 min-h-[1.5rem] bg-border/40" />
+                        )}
+                      </div>
+                      {/* Card */}
+                      <div className="mb-1 flex-1 rounded-[1.25rem] border border-border/35 bg-card px-3.5 py-3 shadow-sm active:bg-muted/40 transition-colors">
+                        {/* Category badge */}
+                        {upd.category && (
+                          <div className="mb-1.5 flex items-center justify-between">
+                            {catRoute ? (
+                              <Link
+                                to={catRoute}
+                                className={`rounded-full px-2 py-0.5 text-[9px] font-bold ${catColors?.badge ?? "bg-muted text-foreground/60"}`}
+                              >
+                                {CATEGORY_LABELS[upd.category]}
+                              </Link>
+                            ) : (
+                              <span className={`rounded-full px-2 py-0.5 text-[9px] font-bold ${catColors?.badge ?? "bg-muted text-foreground/60"}`}>
+                                {CATEGORY_LABELS[upd.category]}
+                              </span>
+                            )}
+                          </div>
+                        )}
+                        <p className="text-[13px] font-black leading-snug text-foreground">{upd.title}</p>
+                        {upd.description && (
+                          <p className="mt-1 text-[11.5px] font-medium leading-relaxed text-foreground/60">{upd.description}</p>
+                        )}
+                        {upd.mediaUrl && upd.mediaType === "image" && (
+                          <img src={upd.mediaUrl} alt={upd.title} className="mt-2 rounded-xl w-full max-h-40 object-cover" />
+                        )}
+                        {upd.location && (
+                          <p className="mt-1.5 flex items-center gap-1 text-[10px] text-foreground/45">
+                            <MapPin className="h-2.5 w-2.5 shrink-0 text-amber-500" />
+                            {upd.location}
+                          </p>
+                        )}
+                        {upd.linkUrl && (
+                          <a
+                            href={upd.linkUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3 py-1.5 text-[11px] font-bold text-white shadow-sm active:scale-95 transition"
+                          >
+                            <Link2 className="h-3 w-3" />
+                            {upd.linkLabel || "Zobacz więcej"}
+                          </a>
+                        )}
+                      </div>
+                    </motion.div>
+                  );
+                })}
+              </div>
+            </motion.div>
+          ))
+        )}
+
+        {status === "CanLoadMore" && (
+          <div className="flex justify-center py-4">
+            <button
+              type="button"
+              onClick={() => loadMore(20)}
+              className="rounded-full border border-border/50 bg-card px-5 py-2.5 text-[12px] font-bold text-foreground/70 active:scale-95 transition shadow-sm"
+            >
+              Wczytaj więcej
+            </button>
+          </div>
+        )}
+        {status === "LoadingMore" && (
+          <div className="flex justify-center py-4">
+            <div className="h-5 w-5 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default function UpdatesPage() {
+  const isMobile = useIsMobile();
+
+  if (isMobile) return <MobileUpdatesPage />;
+
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const isMobile = useIsMobile();
-  const { results: updates, status, loadMore, isLoading } = usePaginatedQuery(
+  const { results: updates, status, loadMore } = usePaginatedQuery(
     api.updates.listPaginated,
     activeCategory ? { category: activeCategory as any } : {},
     { initialNumItems: 20 }
