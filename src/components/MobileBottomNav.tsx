@@ -50,14 +50,23 @@ export default function MobileBottomNav() {
 
   return (
     <motion.nav
-      initial={{ y: 32, opacity: 0 }}
+      initial={{ y: 40, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
       className="fixed inset-x-0 bottom-0 z-[160] md:hidden"
       aria-label="Dolna nawigacja"
     >
-      <div className="border-t border-border/30 bg-background/96 backdrop-blur-2xl shadow-[0_-16px_48px_-8px_rgba(0,0,0,0.10)]">
-        <div className="flex items-stretch px-1 pt-1">
+      {/* frosted glass bar */}
+      <div
+        className="border-t border-border/25"
+        style={{
+          background: "hsl(var(--background) / 0.94)",
+          backdropFilter: "blur(24px) saturate(1.6)",
+          WebkitBackdropFilter: "blur(24px) saturate(1.6)",
+          boxShadow: "0 -1px 0 hsl(var(--border) / 0.2), 0 -16px 48px rgba(0,0,0,0.08)",
+        }}
+      >
+        <div className="flex items-stretch px-2">
           {NAV_ITEMS.map(item => {
             const Icon = item.icon;
             const isProfile = item.label === "Profil";
@@ -74,26 +83,27 @@ export default function MobileBottomNav() {
                   navigate(targetPath);
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
-                className="relative flex flex-1 flex-col items-center justify-center gap-1 py-2 pb-3 transition-all duration-200 active:scale-90"
+                className="relative flex flex-1 flex-col items-center justify-center gap-1 py-2.5 pb-4 transition-all duration-200 active:scale-[0.88]"
                 aria-current={active ? "page" : undefined}
               >
                 {/* active background */}
                 {active && (
                   <motion.span
                     layoutId="nav-active-bg"
-                    className="absolute inset-x-1 inset-y-0.5 rounded-2xl bg-primary/10"
-                    transition={{ type: "spring", stiffness: 500, damping: 38 }}
+                    className="absolute inset-x-1.5 inset-y-1 rounded-2xl"
+                    style={{ background: "hsl(var(--primary) / 0.10)" }}
+                    transition={{ type: "spring", stiffness: 480, damping: 36 }}
                   />
                 )}
-                <div className="relative flex flex-col items-center gap-1">
+                <div className="relative flex flex-col items-center gap-[3px]">
                   <Icon
-                    className={`h-[1.25rem] w-[1.25rem] transition-colors duration-200 ${
+                    className={`h-[1.2rem] w-[1.2rem] transition-all duration-200 ${
                       active ? "text-primary" : "text-muted-foreground"
                     }`}
                     strokeWidth={active ? 2.5 : 1.8}
                   />
                   <span
-                    className={`text-[10px] font-bold leading-none transition-colors duration-200 ${
+                    className={`text-[9.5px] font-bold leading-none transition-colors duration-200 ${
                       active ? "text-primary" : "text-muted-foreground"
                     }`}
                   >
@@ -105,7 +115,7 @@ export default function MobileBottomNav() {
           })}
         </div>
         {/* iOS safe area spacer */}
-        <div className="h-[env(safe-area-inset-bottom,0px)]" />
+        <div style={{ height: "env(safe-area-inset-bottom, 0px)" }} />
       </div>
     </motion.nav>
   );
