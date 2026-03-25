@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { ExternalLink, X } from "lucide-react";
+import { ExternalLink, Play, X } from "lucide-react";
 
 interface StoryItem {
   type: "image" | "video" | "facebook_reel";
@@ -104,6 +104,8 @@ export default function StoryViewer({ stories, initialStoryIndex, onClose }: Sto
   const [isPaused, setIsPaused] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
   const [videoRuntime, setVideoRuntime] = useState({ duration: 0, currentTime: 0, ready: false });
+  const [facebookCountdown, setFacebookCountdown] = useState(5);
+  const [facebookActivated, setFacebookActivated] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
   const currentStory = stories[currentStoryIndex];
@@ -142,7 +144,26 @@ export default function StoryViewer({ stories, initialStoryIndex, onClose }: Sto
 
   useEffect(() => {
     setVideoRuntime({ duration: 0, currentTime: 0, ready: false });
+    setFacebookCountdown(5);
+    setFacebookActivated(false);
   }, [currentStoryIndex, currentItemIndex]);
+
+  useEffect(() => {
+    if (!isFacebookReel || facebookActivated) return;
+
+    const timer = window.setInterval(() => {
+      setFacebookCountdown((prev) => {
+        if (prev <= 1) {
+          window.clearInterval(timer);
+          goToNextItem();
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => window.clearInterval(timer);
+  }, [facebookActivated, goToNextItem, isFacebookReel]);
 
   useEffect(() => {
     if (isPaused || !currentItem) return;
@@ -197,11 +218,17 @@ export default function StoryViewer({ stories, initialStoryIndex, onClose }: Sto
 
   return createPortal(
     <div className="fixed inset-0 z-[260] flex items-center justify-center overflow-hidden overscroll-none bg-slate-950/70 backdrop-blur-2xl">
-      <div
-        className="absolute inset-0 scale-110 bg-cover bg-center opacity-35 blur-3xl"
-        style={{ backgroundImage: `url(${backgroundImageUrl})` }}
-      />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.12),transparent_30%),linear-gradient(180deg,rgba(2,6,23,0.22),rgba(2,6,23,0.82))]" />
+      {isFacebookReel ? (
+        <div className="absolute inset-0 bg-black" />
+      ) : (
+        <>
+          <div
+            className="absolute inset-0 scale-110 bg-cover bg-center opacity-35 blur-3xl"
+            style={{ backgroundImage: `url(${backgroundImageUrl})` }}
+          />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.12),transparent_30%),linear-gradient(180deg,rgba(2,6,23,0.22),rgba(2,6,23,0.82))]" />
+        </>
+      )}
 
       <div className="relative flex h-full w-full max-w-md flex-col overflow-hidden bg-black shadow-2xl sm:h-[90vh] sm:rounded-[2rem]">
         <div className="absolute left-0 right-0 top-0 z-20 flex gap-1 bg-gradient-to-b from-black/60 to-transparent p-4 pt-6">
@@ -219,13 +246,17 @@ export default function StoryViewer({ stories, initialStoryIndex, onClose }: Sto
 
         <div className="absolute left-0 right-0 top-10 z-20 flex items-center justify-between px-4">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 overflow-hidden rounded-full border-2 border-white/50">
-              <img src={currentStory.coverImage} alt={currentStory.author} className="h-full w-full object-cover" />
-            </div>
-            <div className="text-white drop-shadow-md">
-              <p className="text-sm font-bold leading-tight">{currentStory.author}</p>
-              <p className="text-xs text-white/80">{currentStory.title}</p>
-            </div>
+            {!isFacebookReel && (
+              <>
+                <div className="h-10 w-10 overflow-hidden rounded-full border-2 border-white/50">
+                  <img src={currentStory.coverImage} alt={currentStory.author} className="h-full w-full object-cover" />
+                </div>
+                <div className="text-white drop-shadow-md">
+                  <p className="text-sm font-bold leading-tight">{currentStory.author}</p>
+                  <p className="text-xs text-white/80">{currentStory.title}</p>
+                </div>
+              </>
+            )}
           </div>
           <button
             onClick={onClose}
@@ -267,6 +298,21 @@ export default function StoryViewer({ stories, initialStoryIndex, onClose }: Sto
                           allowFullScreen
                         />
                       </div>
+                      {!facebookActivated && (
+                        <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/45 backdrop-blur-[2px]">
+                          <button
+                            type="button"
+                            onClick={() => setFacebookActivated(true)}
+                            className="group flex flex-col items-center gap-3 rounded-[1.75rem] border border-white/12 bg-black/52 px-7 py-6 text-white shadow-[0_24px_60px_rgba(0,0,0,0.42)] backdrop-blur-md transition-colors hover:bg-black/62"
+                          >
+                            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-slate-950 shadow-[0_10px_30px_rgba(255,255,255,0.2)] transition-transform group-hover:scale-105">
+                              <Play className="ml-1 h-7 w-7 fill-current" />
+                            </span>
+                            <span className="text-sm font-black uppercase tracking-[0.18em]">Odtwórz rolkę</span>
+                            <span className="text-xs text-white/72">Automatyczne przejście za {facebookCountdown} s</span>
+                          </button>
+                        </div>
+                      )}
                     </div>
                   ) : (
                     <div className="rounded-[1.5rem] border border-white/10 bg-white/5 p-6 text-center text-white">
@@ -336,39 +382,20 @@ export default function StoryViewer({ stories, initialStoryIndex, onClose }: Sto
                     href={currentItem.link || currentItem.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex flex-col items-center gap-1 text-white"
+                    className="group inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/36 px-4 py-2 text-white shadow-[0_12px_30px_rgba(0,0,0,0.24)] backdrop-blur-md transition-colors hover:bg-black/54"
                     onClick={(event) => event.stopPropagation()}
                   >
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full border border-white/30 bg-white/20 backdrop-blur-md transition-transform duration-300 group-hover:-translate-y-2">
-                      <ExternalLink className="h-4 w-4" />
-                    </div>
                     <span className="text-xs font-bold uppercase tracking-widest drop-shadow-md">Zobacz więcej</span>
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-slate-950 opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100">
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </span>
                   </a>
                 </motion.div>
               )}
             </motion.div>
           </AnimatePresence>
 
-          {isFacebookReel ? (
-            <>
-              <button
-                type="button"
-                onClick={goToPrevItem}
-                className="absolute left-3 top-1/2 z-30 flex h-14 w-14 -translate-y-1/2 items-center justify-center rounded-full border border-white/18 bg-slate-500/55 text-white shadow-[0_12px_32px_rgba(15,23,42,0.24)] backdrop-blur-md transition-colors hover:bg-slate-500/72"
-                aria-label="Poprzednia relacja"
-              >
-                <span className="text-xl leading-none">‹</span>
-              </button>
-              <button
-                type="button"
-                onClick={goToNextItem}
-                className="absolute right-3 top-1/2 z-30 flex h-14 w-14 -translate-y-1/2 items-center justify-center rounded-full border border-white/18 bg-slate-500/55 text-white shadow-[0_12px_32px_rgba(15,23,42,0.24)] backdrop-blur-md transition-colors hover:bg-slate-500/72"
-                aria-label="Następna relacja"
-              >
-                <span className="text-xl leading-none">›</span>
-              </button>
-            </>
-          ) : (
+          {!isFacebookReel && (
             <>
               <div className="absolute inset-y-0 left-0 z-10 w-1/3 cursor-pointer" onClick={goToPrevItem} />
               <div className="absolute inset-y-0 right-0 z-10 w-2/3 cursor-pointer" onClick={goToNextItem} />
