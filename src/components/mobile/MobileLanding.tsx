@@ -1,4 +1,4 @@
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useMotionValue, useTransform } from "framer-motion";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Link, useNavigate } from "react-router";
@@ -11,6 +11,7 @@ import {
   Flame,
   HeartPulse,
   MapPin,
+  Menu,
   Music,
   Newspaper,
   Palette,
@@ -19,13 +20,15 @@ import {
   Share2,
   TramFront,
   Users,
-  Zap,
   Building2,
   TrendingUp,
   Radio,
   Star,
+  Zap,
+  Heart,
+  Ticket,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fetchBydgoszczWeather, toWeatherSummary } from "@/lib/weather";
 import type { WeatherSummary } from "@/lib/weather";
 
@@ -56,11 +59,17 @@ const CAT_COLOR: Record<string, string> = {
   bydgoszczanie: "bg-violet-500", medyczna: "bg-teal-500",
 };
 
-const CAT_ROUTE: Record<string, string> = {
-  all: "/miasto", miasto: "/miasto", rozrywka: "/rozrywka",
-  kultura: "/kultura", medyczna: "/medyczna", bydgoszczanie: "/bydgoszczanie",
-  biznes: "/biznes", gastronomia: "/gastronomia",
+const CAT_TEXT_COLOR: Record<string, string> = {
+  miasto: "text-blue-600 dark:text-blue-400",
+  rozrywka: "text-rose-600 dark:text-rose-400",
+  kultura: "text-amber-600 dark:text-amber-400",
+  biznes: "text-emerald-600 dark:text-emerald-400",
+  gastronomia: "text-orange-600 dark:text-orange-400",
+  bydgoszczanie: "text-violet-600 dark:text-violet-400",
+  medyczna: "text-teal-600 dark:text-teal-400",
 };
+
+const FEATURED_CATEGORIES = ["miasto", "rozrywka", "kultura", "biznes", "gastronomia", "bydgoszczanie"] as const;
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -84,6 +93,19 @@ function fmtTime(ts: number) {
   return new Date(ts).toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" });
 }
 
+function formatEventDate(ts: number) {
+  return new Date(ts).toLocaleDateString("pl-PL", { day: "numeric", month: "short" });
+}
+
+function getDaysUntil(ts: number) {
+  const diff = ts - Date.now();
+  const days = Math.ceil(diff / 86400000);
+  if (days === 0) return "Dziś";
+  if (days === 1) return "Jutro";
+  if (days <= 7) return `Za ${days} dni`;
+  return null;
+}
+
 // ─── Weather chip ─────────────────────────────────────────────────────────────
 
 function WeatherChip() {
@@ -104,78 +126,136 @@ function WeatherChip() {
   );
 }
 
-// ─── Hero card ────────────────────────────────────────────────────────────────
+// ─── Auto-sliding Hero Carousel ───────────────────────────────────────────────
 
-function HeroCard({ article }: { article: any }) {
+function HeroCarousel({ articles }: { articles: any[] }) {
   const nav = useNavigate();
+  const [current, setCurrent] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const dragStartX = useRef(0);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const count = Math.min(articles.length, 4);
+
+  const resetTimer = useCallback(() => {
+    if (timerRef.current) clearInterval(timerRef.current);
+    timerRef.current = setInterval(() => {
+      setCurrent(c => (c + 1) % count);
+    }, 5000);
+  }, [count]);
+
+  useEffect(() => {
+    if (count < 2) return;
+    resetTimer();
+    return () => { if (timerRef.current) clearInterval(timerRef.current); };
+  }, [count, resetTimer]);
+
+  const goTo = (idx: number) => {
+    setCurrent(idx);
+    resetTimer();
+  };
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    dragStartX.current = e.touches[0].clientX;
+    setDragging(true);
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (!dragging) return;
+    setDragging(false);
+    const dx = e.changedTouches[0].clientX - dragStartX.current;
+    if (Math.abs(dx) > 50) {
+      const next = dx < 0
+        ? (current + 1) % count
+        : (current - 1 + count) % count;
+      goTo(next);
+    }
+  };
+
+  if (articles.length === 0) return null;
+  const article = articles[current];
   const img = article.imageUrl || "/assets/logo-lovebydgoszcz.png";
   const catColor = CAT_COLOR[article.category] || "bg-primary";
   const catLabel = CAT_LABEL[article.category] || article.category;
 
   return (
-    <motion.button
-      type="button"
-      initial={{ opacity: 0, scale: 0.97 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-      onClick={() => nav(articleHref(article))}
-      className="relative block h-[26rem] w-full overflow-hidden rounded-[2rem] text-left active:scale-[0.983] transition-transform duration-200 shadow-[0_24px_64px_-20px_rgba(0,0,0,0.4)]"
-    >
-      <img src={img} alt={article.title} className="absolute inset-0 h-full w-full object-cover" />
-      {/* cinematic gradient — GPU-composited, no blur needed */}
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0)_0%,rgba(0,0,0,0)_15%,rgba(0,0,0,0.22)_42%,rgba(0,0,0,0.82)_72%,rgba(0,0,0,0.97)_100%)]" />
+    <div className="relative select-none">
+      <AnimatePresence mode="wait">
+        <motion.button
+          key={current}
+          type="button"
+          initial={{ opacity: 0, scale: 1.02 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.98 }}
+          transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+          onClick={() => { if (!dragging) nav(articleHref(article)); }}
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+          className="relative block h-[26rem] w-full overflow-hidden rounded-[2rem] text-left shadow-[0_24px_64px_-20px_rgba(0,0,0,0.4)]"
+        >
+          <img src={img} alt={article.title} className="absolute inset-0 h-full w-full object-cover" />
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0)_0%,rgba(0,0,0,0)_15%,rgba(0,0,0,0.22)_42%,rgba(0,0,0,0.82)_72%,rgba(0,0,0,0.97)_100%)]" />
 
-      {/* top row */}
-      <div className="absolute left-4 right-4 top-4 flex items-center justify-between">
-        <span className={`rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-[0.22em] text-white shadow-md ${catColor}`}>
-          {catLabel}
-        </span>
-        {/* Use solid bg instead of backdrop-blur for performance */}
-        <span className="flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1 text-[10px] font-semibold text-white/95">
-          <Clock className="h-2.5 w-2.5" />
-          {timeAgo(article.publishedAt)}
-        </span>
-      </div>
+          {/* top row */}
+          <div className="absolute left-4 right-4 top-4 flex items-center justify-between">
+            <span className={`rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-[0.22em] text-white shadow-md ${catColor}`}>
+              {catLabel}
+            </span>
+            <span className="flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1 text-[10px] font-semibold text-white/95">
+              <Clock className="h-2.5 w-2.5" />
+              {timeAgo(article.publishedAt)}
+            </span>
+          </div>
 
-      {/* bottom content */}
-      <div className="absolute inset-x-0 bottom-0 p-5 pb-6">
-        <h2 className="line-clamp-3 text-[1.65rem] font-black leading-[1.15] text-white drop-shadow-sm">
-          {article.title}
-        </h2>
-        {article.excerpt ? (
-          <p className="mt-2 line-clamp-2 text-[12.5px] font-medium leading-relaxed text-white/70">
-            {article.excerpt}
-          </p>
-        ) : null}
-        <div className="mt-4 flex items-center gap-2">
-          {article.author ? (
-            <div className="flex flex-1 min-w-0 items-center gap-2">
-              <div className="h-5 w-5 shrink-0 rounded-full bg-white/25" />
-              <span className="truncate text-[11px] font-semibold text-white/65">{article.author}</span>
+          {/* bottom content */}
+          <div className="absolute inset-x-0 bottom-0 p-5 pb-14">
+            <h2 className="line-clamp-3 text-[1.65rem] font-black leading-[1.15] text-white drop-shadow-sm">
+              {article.title}
+            </h2>
+            {article.excerpt ? (
+              <p className="mt-2 line-clamp-2 text-[12.5px] font-medium leading-relaxed text-white/70">
+                {article.excerpt}
+              </p>
+            ) : null}
+            <div className="mt-3 flex items-center gap-2">
+              {article.author ? (
+                <div className="flex flex-1 min-w-0 items-center gap-2">
+                  <div className="h-5 w-5 shrink-0 rounded-full bg-white/25" />
+                  <span className="truncate text-[11px] font-semibold text-white/65">{article.author}</span>
+                </div>
+              ) : <span className="flex-1" />}
+              <button type="button" onClick={e => e.stopPropagation()} className="flex h-8 w-8 items-center justify-center rounded-full bg-black/35 active:scale-90 transition">
+                <Bookmark className="h-3.5 w-3.5 text-white" />
+              </button>
+              <button type="button" onClick={e => e.stopPropagation()} className="flex h-8 w-8 items-center justify-center rounded-full bg-black/35 active:scale-90 transition">
+                <Share2 className="h-3.5 w-3.5 text-white" />
+              </button>
             </div>
-          ) : <span className="flex-1" />}
-          {/* Solid bg instead of backdrop-blur for performance */}
-          <button
-            type="button"
-            onClick={e => { e.stopPropagation(); }}
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-black/35 active:scale-90 transition"
-          >
-            <Bookmark className="h-3.5 w-3.5 text-white" />
-          </button>
-          <button
-            type="button"
-            onClick={e => { e.stopPropagation(); }}
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-black/35 active:scale-90 transition"
-          >
-            <Share2 className="h-3.5 w-3.5 text-white" />
-          </button>
+          </div>
+        </motion.button>
+      </AnimatePresence>
+
+      {/* Dot indicators */}
+      {count > 1 && (
+        <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-1.5">
+          {Array.from({ length: count }).map((_, i) => (
+            <button
+              key={i}
+              type="button"
+              onClick={() => goTo(i)}
+              className={`rounded-full transition-all duration-300 ${
+                i === current
+                  ? "h-2 w-6 bg-white"
+                  : "h-2 w-2 bg-white/45"
+              }`}
+            />
+          ))}
         </div>
-      </div>
-    </motion.button>
+      )}
+    </div>
   );
 }
 
-// ─── Featured horizontal card ─────────────────────────────────────────────────
+// ─── Featured horizontal card (1 per category) ────────────────────────────────
 
 function FeaturedCard({ article, index }: { article: any; index: number }) {
   const nav = useNavigate();
@@ -188,7 +268,7 @@ function FeaturedCard({ article, index }: { article: any; index: number }) {
       type="button"
       initial={{ opacity: 0, x: 18 }}
       animate={{ opacity: 1, x: 0 }}
-      transition={{ duration: 0.32, delay: index * 0.07 }}
+      transition={{ duration: 0.32, delay: index * 0.06 }}
       onClick={() => nav(articleHref(article))}
       className="relative block h-[14rem] w-[10.5rem] shrink-0 overflow-hidden rounded-[1.75rem] text-left active:scale-[0.97] transition-transform duration-150 shadow-[0_12px_32px_-12px_rgba(0,0,0,0.35)]"
     >
@@ -222,15 +302,12 @@ function ListCard({ article, index, showDivider = true }: { article: any; index:
       onClick={() => nav(articleHref(article))}
       className={`flex w-full items-start gap-3.5 py-3.5 text-left active:bg-muted/40 transition-colors duration-100 rounded-xl px-1 ${showDivider ? "border-b border-border/30" : ""}`}
     >
-      {/* thumbnail */}
       <div className="h-[5.25rem] w-[5.25rem] shrink-0 overflow-hidden rounded-[1.1rem] shadow-sm">
         <img src={img} alt={article.title} className="h-full w-full object-cover" />
       </div>
-      {/* text */}
       <div className="flex min-w-0 flex-1 flex-col gap-1.5 pt-0.5">
         <div className="flex items-center gap-1.5">
           <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${CAT_COLOR[article.category] || "bg-primary"}`} />
-          {/* Improved contrast: use foreground-based color instead of muted-foreground */}
           <span className="text-[10px] font-black uppercase tracking-[0.14em] text-foreground/55 dark:text-foreground/65">
             {CAT_LABEL[article.category] || article.category}
           </span>
@@ -253,26 +330,77 @@ function ListCard({ article, index, showDivider = true }: { article: any; index:
   );
 }
 
-// ─── Quick access tile ────────────────────────────────────────────────────────
+// ─── Mobile Event Card ────────────────────────────────────────────────────────
 
-function QuickTile({
-  href, icon: Icon, label, sublabel, iconBg, tileBg,
-}: {
-  href: string; icon: any; label: string; sublabel: string; iconBg: string; tileBg: string;
-}) {
+function MobileEventCard({ event, index }: { event: any; index: number }) {
+  const nav = useNavigate();
+  const [fav, setFav] = useState(false);
+  const daysUntil = getDaysUntil(event.startDate);
+  const dateStr = event.endDate
+    ? `${formatEventDate(event.startDate)} – ${formatEventDate(event.endDate)}`
+    : formatEventDate(event.startDate);
+
   return (
-    <Link
-      to={href}
-      className={`flex flex-col gap-2.5 rounded-[1.5rem] p-3.5 active:scale-[0.96] transition-transform duration-150 ${tileBg}`}
+    <motion.button
+      type="button"
+      initial={{ opacity: 0, x: 18 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ duration: 0.3, delay: index * 0.06 }}
+      onClick={() => nav(`/wydarzenie/${event._id}`)}
+      className="relative block w-[13rem] shrink-0 overflow-hidden rounded-[1.75rem] text-left active:scale-[0.97] transition-transform duration-150 bg-card border border-border/40 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.18)]"
     >
-      <div className={`flex h-10 w-10 items-center justify-center rounded-[0.85rem] shadow-sm ${iconBg}`}>
-        <Icon className="h-5 w-5 text-white" />
+      {event.imageUrl ? (
+        <div className="relative h-[8.5rem] overflow-hidden">
+          <img src={event.imageUrl} alt={event.title} className="h-full w-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
+          {/* Category badge */}
+          <span className={`absolute left-2.5 top-2.5 rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-white ${CAT_COLOR[event.category] || "bg-primary"}`}>
+            {CAT_LABEL[event.category] || event.category}
+          </span>
+          {/* Days until */}
+          {daysUntil && (
+            <span className="absolute bottom-2.5 left-2.5 flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[9px] font-bold text-white">
+              <Clock className="h-2.5 w-2.5" />
+              {daysUntil}
+            </span>
+          )}
+          {/* Price */}
+          {event.price && (
+            <span className="absolute right-2.5 top-2.5 flex items-center gap-1 rounded-full bg-white/95 px-2 py-0.5 text-[9px] font-bold text-foreground shadow-sm">
+              <Ticket className="h-2.5 w-2.5 text-primary" />
+              {event.price}
+            </span>
+          )}
+          {/* Fav */}
+          <button
+            type="button"
+            onClick={e => { e.stopPropagation(); setFav(f => !f); }}
+            className={`absolute bottom-2.5 right-2.5 flex h-7 w-7 items-center justify-center rounded-full transition-all ${fav ? "bg-primary text-white" : "bg-black/30 text-white"}`}
+          >
+            <Heart className={`h-3 w-3 ${fav ? "fill-white" : ""}`} />
+          </button>
+        </div>
+      ) : (
+        <div className={`h-[8.5rem] ${CAT_COLOR[event.category] || "bg-primary"} flex items-center justify-center`}>
+          <CalendarDays className="h-10 w-10 text-white/60" />
+        </div>
+      )}
+      <div className="p-3.5">
+        <h3 className="line-clamp-2 text-[13px] font-black leading-snug text-foreground mb-2">
+          {event.title}
+        </h3>
+        <div className="space-y-1.5 rounded-xl bg-muted/60 p-2.5 text-[10.5px] font-medium text-foreground/65">
+          <div className="flex items-center gap-1.5">
+            <CalendarDays className="h-3 w-3 shrink-0 text-primary" />
+            <span>{dateStr}</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <MapPin className="h-3 w-3 shrink-0 text-primary" />
+            <span className="line-clamp-1">{event.location}</span>
+          </div>
+        </div>
       </div>
-      <div>
-        <p className="text-[12.5px] font-black leading-tight text-foreground">{label}</p>
-        <p className="mt-0.5 text-[10.5px] font-medium text-foreground/55 dark:text-foreground/60">{sublabel}</p>
-      </div>
-    </Link>
+    </motion.button>
   );
 }
 
@@ -410,20 +538,51 @@ function BreakingTicker({ updates }: { updates: any[] }) {
 export default function MobileLanding() {
   const nav = useNavigate();
   const [activeCategory, setActiveCategory] = useState<CategoryKey>("all");
+  const [menuOpen, setMenuOpen] = useState(false);
 
-  const articles = useQuery(api.articles.list, {
+  // Fetch all articles for hero (latest 4) and feed
+  const allArticles = useQuery(api.articles.list, { limit: 16 });
+  // Fetch per-category for featured (1 per category)
+  const catMiasto = useQuery(api.articles.list, { category: "miasto" as any, limit: 1 });
+  const catRozrywka = useQuery(api.articles.list, { category: "rozrywka" as any, limit: 1 });
+  const catKultura = useQuery(api.articles.list, { category: "kultura" as any, limit: 1 });
+  const catBiznes = useQuery(api.articles.list, { category: "biznes" as any, limit: 1 });
+  const catGastronomia = useQuery(api.articles.list, { category: "gastronomia" as any, limit: 1 });
+  const catBydgoszczanie = useQuery(api.articles.list, { category: "bydgoszczanie" as any, limit: 1 });
+
+  // Filtered articles for feed
+  const filteredArticles = useQuery(api.articles.list, {
     category: activeCategory === "all" ? undefined : (activeCategory as any),
     limit: 12,
   });
+
   const updates = useQuery(api.updates.list, {});
   const authors = useQuery(api.users.getAuthors, {});
+  const events = useQuery(api.events.getUpcoming, { limit: 6 });
 
-  const heroArticle = articles?.[0];
-  const featuredArticles = articles?.slice(1, 4) ?? [];
-  const feedArticles = articles?.slice(4) ?? [];
+  // Hero: latest 4 articles
+  const heroArticles = useMemo(() => (allArticles ?? []).slice(0, 4), [allArticles]);
+
+  // Featured: 1 per category
+  const featuredArticles = useMemo(() => {
+    const items: any[] = [];
+    if (catMiasto?.[0]) items.push(catMiasto[0]);
+    if (catRozrywka?.[0]) items.push(catRozrywka[0]);
+    if (catKultura?.[0]) items.push(catKultura[0]);
+    if (catBiznes?.[0]) items.push(catBiznes[0]);
+    if (catGastronomia?.[0]) items.push(catGastronomia[0]);
+    if (catBydgoszczanie?.[0]) items.push(catBydgoszczanie[0]);
+    return items;
+  }, [catMiasto, catRozrywka, catKultura, catBiznes, catGastronomia, catBydgoszczanie]);
+
+  // Feed articles (skip first 4 used in hero when "all")
+  const feedArticles = useMemo(() => {
+    if (activeCategory === "all") return (filteredArticles ?? []).slice(4);
+    return filteredArticles ?? [];
+  }, [filteredArticles, activeCategory]);
+
   const latestUpdates = useMemo(() => (updates ?? []).slice(0, 4), [updates]);
   const tickerUpdates = useMemo(() => (updates ?? []).slice(0, 5), [updates]);
-  const featuredAuthor = authors?.[0];
 
   const today = new Date().toLocaleDateString("pl-PL", {
     weekday: "long", day: "numeric", month: "long",
@@ -432,41 +591,48 @@ export default function MobileLanding() {
   return (
     <div className="min-h-screen bg-background pb-[calc(5rem+env(safe-area-inset-bottom,0px))]">
 
-      {/* ── Top bar — single backdrop-blur layer only ── */}
+      {/* ── Top bar ── */}
       <div
         className="sticky top-0 z-[130] bg-background/97"
         style={{ backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)" }}
       >
-        {/* date strip */}
-        <div className="border-b border-border/20 px-4 py-1.5">
-          <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-foreground/45 dark:text-foreground/50 capitalize">{today}</p>
-        </div>
-        {/* logo + actions */}
-        <div className="flex items-center justify-between gap-3 border-b border-border/20 px-4 py-2.5">
-          <button type="button" onClick={() => nav("/")} className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[0.85rem] border border-border/50 bg-card shadow-sm">
+        <div className="flex items-center justify-between gap-2 border-b border-border/20 px-4 py-2.5">
+          {/* Logo only — no text */}
+          <button type="button" onClick={() => nav("/")} className="flex items-center shrink-0">
+            <div className="flex h-9 w-9 items-center justify-center rounded-[0.85rem] border border-border/50 bg-card shadow-sm">
               <img src="/assets/logo-lovebydgoszcz.png" alt="Love Bydgoszcz" className="h-6 w-auto object-contain" />
             </div>
-            <div className="min-w-0">
-              <p className="truncate text-[13.5px] font-black leading-none text-foreground">Love Bydgoszcz</p>
-              <p className="truncate text-[10px] font-medium text-foreground/50 dark:text-foreground/55">Portal miejski</p>
-            </div>
           </button>
-          <div className="flex items-center gap-2 shrink-0">
+
+          {/* Date — right side */}
+          <p className="flex-1 text-right text-[10px] font-bold uppercase tracking-[0.18em] text-foreground/45 dark:text-foreground/50 capitalize px-2 truncate">
+            {today}
+          </p>
+
+          {/* Actions */}
+          <div className="flex items-center gap-1.5 shrink-0">
             <WeatherChip />
             <button
               type="button"
               onClick={() => nav("/szukaj")}
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-border/50 bg-card text-foreground/70 shadow-sm active:scale-90 transition"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-border/50 bg-card text-foreground shadow-sm active:scale-90 transition"
               aria-label="Szukaj"
             >
               <Search className="h-4 w-4" />
             </button>
+            <button
+              type="button"
+              onClick={() => setMenuOpen(o => !o)}
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-border/50 bg-card text-foreground shadow-sm active:scale-90 transition"
+              aria-label="Menu"
+            >
+              <Menu className="h-4 w-4" />
+            </button>
           </div>
         </div>
 
-        {/* ── Category pills ── */}
-        <div className="flex gap-2 overflow-x-auto px-4 py-2.5 scrollbar-hide border-b border-border/20">
+        {/* Category pills — no "Live" badge */}
+        <div className="flex gap-2 overflow-x-auto px-4 py-2.5 scrollbar-hide border-b border-border/15">
           {CATEGORIES.map(cat => {
             const Icon = cat.icon;
             const active = activeCategory === cat.key;
@@ -475,13 +641,13 @@ export default function MobileLanding() {
                 key={cat.key}
                 type="button"
                 onClick={() => setActiveCategory(cat.key)}
-                className={`flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-bold transition-all duration-200 active:scale-95 ${
+                className={`flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-bold transition-all duration-200 active:scale-95 ${
                   active
-                    ? "bg-foreground text-background shadow-sm"
-                    : "bg-muted/60 text-foreground/60 dark:bg-muted/40 dark:text-foreground/65"
+                    ? `${cat.dot} text-white shadow-sm`
+                    : "bg-muted/70 text-foreground/65 dark:bg-muted/40"
                 }`}
               >
-                <Icon className={`h-3 w-3 ${active ? "opacity-80" : "opacity-70"}`} />
+                <Icon className="h-3 w-3 shrink-0" />
                 {cat.label}
               </button>
             );
@@ -489,154 +655,181 @@ export default function MobileLanding() {
         </div>
       </div>
 
+      {/* ── Slide-down menu ── */}
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-x-0 top-[calc(var(--top-bar-h,7rem))] z-[125] mx-4 rounded-[1.5rem] border border-border/50 bg-card/98 p-4 shadow-xl"
+            style={{ backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)" }}
+          >
+            <div className="grid grid-cols-3 gap-2">
+              {[
+                { href: "/", label: "Główna", icon: Newspaper },
+                { href: "/pogoda", label: "Pogoda", icon: CloudSun },
+                { href: "/rozklad", label: "Rozkład", icon: TramFront },
+                { href: "/nekrolog", label: "Pamięć", icon: Heart },
+                { href: "/autor", label: "Autorzy", icon: Users },
+                { href: "/aktualizacje", label: "Aktualności", icon: Zap },
+              ].map(item => {
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.href}
+                    to={item.href}
+                    onClick={() => setMenuOpen(false)}
+                    className="flex flex-col items-center gap-1.5 rounded-[1.1rem] bg-muted/60 p-3 active:scale-95 transition-transform"
+                  >
+                    <Icon className="h-5 w-5 text-primary" />
+                    <span className="text-[10.5px] font-bold text-foreground">{item.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      {menuOpen && (
+        <div className="fixed inset-0 z-[124]" onClick={() => setMenuOpen(false)} />
+      )}
+
       {/* ── Content ── */}
-      <div className="px-4 pt-4 space-y-7">
+      <div className="space-y-6 px-4 pt-4">
 
         {/* Breaking ticker */}
-        {tickerUpdates.length > 0 && <BreakingTicker updates={tickerUpdates} />}
+        <BreakingTicker updates={tickerUpdates} />
 
-        {/* Hero */}
-        <AnimatePresence mode="wait">
-          {heroArticle ? (
-            <HeroCard key={heroArticle._id} article={heroArticle} />
-          ) : (
-            <div className="h-[26rem] animate-pulse rounded-[2rem] bg-muted" />
-          )}
-        </AnimatePresence>
+        {/* Hero carousel */}
+        {heroArticles.length > 0 && (
+          <HeroCarousel articles={heroArticles} />
+        )}
 
-        {/* Featured horizontal strip */}
-        {(featuredArticles.length > 0 || articles === undefined) && (
-          <section>
-            <SectionHead title="Polecane" href={CAT_ROUTE[activeCategory] || "/miasto"} />
-            <div className="-mx-4 mt-3 flex gap-3 overflow-x-auto px-4 pb-1 scrollbar-hide">
-              {featuredArticles.length === 0
-                ? [...Array(3)].map((_, i) => (
-                    <div key={i} className="h-[14rem] w-[10.5rem] shrink-0 animate-pulse rounded-[1.75rem] bg-muted" />
-                  ))
-                : featuredArticles.map((a, i) => (
-                    <FeaturedCard key={a._id} article={a} index={i} />
-                  ))}
+        {/* Featured — 6 articles, 1 per category */}
+        {featuredArticles.length > 0 && (
+          <section className="space-y-3">
+            <SectionHead title="Polecane" href="/miasto" icon={Star} />
+            <div className="flex gap-3 overflow-x-auto pb-1 scrollbar-hide -mx-4 px-4">
+              {featuredArticles.map((a, i) => (
+                <FeaturedCard key={a._id} article={a} index={i} />
+              ))}
             </div>
           </section>
         )}
 
-        {/* Quick access */}
-        <section>
-          <SectionHead title="Szybki dostęp" href="/" />
-          <div className="mt-3 grid grid-cols-3 gap-2.5">
-            <QuickTile
-              href="/rozklad-jazdy"
-              icon={TramFront}
-              label="Transport"
-              sublabel="Rozkład"
-              iconBg="bg-blue-500"
-              tileBg="bg-blue-500/10 dark:bg-blue-500/15"
-            />
-            <QuickTile
-              href="/pogoda"
-              icon={CloudSun}
-              label="Pogoda"
-              sublabel="Bydgoszcz"
-              iconBg="bg-sky-500"
-              tileBg="bg-sky-500/10 dark:bg-sky-500/15"
-            />
-            <QuickTile
-              href="/nekrolog"
-              icon={Flame}
-              label="Pamięć"
-              sublabel="Nekrologi"
-              iconBg="bg-slate-600 dark:bg-slate-500"
-              tileBg="bg-slate-500/10 dark:bg-slate-500/15"
-            />
-          </div>
+        {/* Quick access tiles — no header, no "Więcej" */}
+        <section className="grid grid-cols-3 gap-2.5">
+          {[
+            { href: "/pogoda", icon: CloudSun, label: "Pogoda", sublabel: "Bydgoszcz", iconBg: "bg-sky-500", tileBg: "bg-sky-50/80 dark:bg-sky-500/10" },
+            { href: "/rozklad", icon: TramFront, label: "Rozkład", sublabel: "MZK", iconBg: "bg-blue-500", tileBg: "bg-blue-50/80 dark:bg-blue-500/10" },
+            { href: "/nekrolog", icon: Heart, label: "Pamięć", sublabel: "Nekrologi", iconBg: "bg-slate-500", tileBg: "bg-slate-50/80 dark:bg-slate-500/10" },
+          ].map(tile => {
+            const Icon = tile.icon;
+            return (
+              <Link
+                key={tile.href}
+                to={tile.href}
+                className={`flex flex-col gap-2 rounded-[1.4rem] p-3.5 active:scale-[0.96] transition-transform duration-150 ${tile.tileBg}`}
+              >
+                <div className={`flex h-9 w-9 items-center justify-center rounded-[0.75rem] shadow-sm ${tile.iconBg}`}>
+                  <Icon className="h-4.5 w-4.5 text-white" />
+                </div>
+                <div>
+                  <p className="text-[12px] font-black leading-tight text-foreground">{tile.label}</p>
+                  <p className="mt-0.5 text-[10px] font-medium text-foreground/55">{tile.sublabel}</p>
+                </div>
+              </Link>
+            );
+          })}
         </section>
 
-        {/* Live updates */}
-        <section>
-          <SectionHead title="Na żywo" href="/aktualizacje" icon={Zap} />
-          <div className="mt-3 rounded-[1.75rem] border border-border/40 bg-card p-4">
-            {latestUpdates.length === 0 ? (
-              <div className="space-y-3">
-                {[...Array(3)].map((_, i) => (
-                  <div key={i} className="h-12 animate-pulse rounded-xl bg-muted" />
-                ))}
-              </div>
-            ) : (
-              latestUpdates.map((u, i) => (
+        {/* Aktualizacje (was "Na żywo") */}
+        {latestUpdates.length > 0 && (
+          <section className="space-y-3">
+            <SectionHead title="Aktualizacje" href="/aktualizacje" icon={Zap} badge="Na żywo" />
+            <div className="rounded-[1.5rem] border border-border/35 bg-card p-4 shadow-sm">
+              {latestUpdates.map((u, i) => (
                 <LiveRow key={u._id} update={u} last={i === latestUpdates.length - 1} />
-              ))
-            )}
-          </div>
-        </section>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Events */}
+        {events && events.length > 0 && (
+          <section className="space-y-3">
+            <SectionHead title="Wydarzenia" href="/wydarzenia" icon={CalendarDays} />
+            <div className="flex gap-3 overflow-x-auto pb-1 scrollbar-hide -mx-4 px-4">
+              {events.map((event, i) => (
+                <MobileEventCard key={event._id} event={event} index={i} />
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* News feed */}
-        <section>
-          <SectionHead title="Wiadomości" href={CAT_ROUTE[activeCategory] || "/miasto"} icon={Newspaper} />
-          <div className="mt-3 rounded-[1.75rem] border border-border/40 bg-card px-4 py-2">
-            {feedArticles.length === 0 ? (
-              <div className="space-y-3 py-2">
-                {[...Array(4)].map((_, i) => (
-                  <div key={i} className="h-[5.25rem] animate-pulse rounded-xl bg-muted" />
-                ))}
-              </div>
-            ) : (
-              feedArticles.map((a, i) => (
+        {feedArticles.length > 0 && (
+          <section className="space-y-1">
+            <SectionHead title="Najnowsze" href={activeCategory === "all" ? "/miasto" : `/${activeCategory}`} icon={Newspaper} />
+            <div className="mt-1">
+              {feedArticles.map((a, i) => (
                 <ListCard key={a._id} article={a} index={i} showDivider={i < feedArticles.length - 1} />
-              ))
-            )}
-          </div>
-        </section>
+              ))}
+            </div>
+          </section>
+        )}
 
-        {/* Authors section */}
-        <section>
-          <SectionHead title="Redakcja" href="/autor" icon={Users} />
-          <div className="mt-3 space-y-2">
-            {featuredAuthor ? (
-              <AuthorCard author={featuredAuthor} />
-            ) : (
-              <Link
-                to="/autor"
-                className="flex items-center justify-between rounded-[1.4rem] border border-border/40 bg-card p-4 active:scale-[0.985] transition-transform duration-150"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-[1rem] bg-primary/10">
-                    <Users className="h-5 w-5 text-primary" />
-                  </div>
-                  <div>
-                    <p className="text-[13.5px] font-black text-foreground">Poznaj autorów portalu</p>
-                    <p className="text-[11px] font-medium text-foreground/55 dark:text-foreground/60">Reporterzy, publicyści i lifestyle</p>
-                  </div>
+        {/* Authors */}
+        {authors && authors.length > 0 && (
+          <section className="space-y-3 pb-2">
+            <SectionHead title="Autorzy" href="/autor" icon={Users} />
+            {authors.slice(0, 3).map(author => (
+              <AuthorCard key={(author as any)._id} author={author} />
+            ))}
+            <Link
+              to="/autor"
+              className="flex items-center justify-between rounded-[1.4rem] border border-border/40 bg-card p-4 active:scale-[0.985] transition-transform duration-150"
+            >
+              <div className="flex items-center gap-3">
+                <div className="flex h-11 w-11 items-center justify-center rounded-[1rem] bg-primary/10">
+                  <Users className="h-5 w-5 text-primary" />
                 </div>
-                <ChevronRight className="h-4 w-4 text-foreground/40" />
-              </Link>
-            )}
-          </div>
-        </section>
+                <div>
+                  <p className="text-[13.5px] font-black text-foreground">Poznaj autorów portalu</p>
+                  <p className="text-[11px] font-medium text-foreground/55">Reporterzy, publicyści i lifestyle</p>
+                </div>
+              </div>
+              <ChevronRight className="h-4 w-4 text-foreground/40" />
+            </Link>
+          </section>
+        )}
 
         {/* Bottom tiles */}
         <section className="grid grid-cols-2 gap-3 pb-2">
           <Link
             to="/wydarzenia"
-            className="flex flex-col gap-3 rounded-[1.6rem] border border-border/40 bg-card p-4 active:scale-[0.97] transition-transform duration-150"
+            className="flex flex-col gap-3 rounded-[1.6rem] border border-border/60 bg-card p-4 active:scale-[0.97] transition-transform duration-150"
           >
             <div className="flex h-10 w-10 items-center justify-center rounded-[0.85rem] bg-primary/10">
               <CalendarDays className="h-5 w-5 text-primary" />
             </div>
             <div>
               <p className="text-[13px] font-black text-foreground">Wydarzenia</p>
-              <p className="mt-0.5 text-[11px] font-medium text-foreground/55 dark:text-foreground/60">Kalendarz miasta</p>
+              <p className="mt-0.5 text-[11px] font-medium text-foreground/55">Kalendarz miasta</p>
             </div>
           </Link>
           <Link
             to="/rolka"
-            className="flex flex-col gap-3 rounded-[1.6rem] border border-border/40 bg-card p-4 active:scale-[0.97] transition-transform duration-150"
+            className="flex flex-col gap-3 rounded-[1.6rem] border border-border/60 bg-card p-4 active:scale-[0.97] transition-transform duration-150"
           >
             <div className="flex h-10 w-10 items-center justify-center rounded-[0.85rem] bg-rose-500/10">
               <PlayCircle className="h-5 w-5 text-rose-500" />
             </div>
             <div>
               <p className="text-[13px] font-black text-foreground">Rolki</p>
-              <p className="mt-0.5 text-[11px] font-medium text-foreground/55 dark:text-foreground/60">Krótki format wideo</p>
+              <p className="mt-0.5 text-[11px] font-medium text-foreground/55">Krótki format wideo</p>
             </div>
           </Link>
         </section>
