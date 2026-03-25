@@ -58,24 +58,21 @@ const QUICK_LINKS = [
     subtitle: "Rozkład jazdy",
     href: "/rozklad-jazdy",
     icon: TramFront,
-    image: "https://harmless-tapir-303.convex.cloud/api/storage/6673b54d-b46b-42f5-ab8b-6be8ac2ddf21",
-    tint: "from-blue-950/80 via-blue-950/45 to-transparent",
+    tone: "transport",
   },
   {
     title: "Pogoda",
     subtitle: "Na dziś",
     href: "/pogoda",
     icon: CloudSun,
-    image: "https://harmless-tapir-303.convex.cloud/api/storage/d42de462-2ad1-42a1-a4a0-2e489c809eff",
-    tint: "from-sky-950/80 via-sky-950/45 to-transparent",
+    tone: "weather",
   },
   {
     title: "Strefa Pamięci",
     subtitle: "Nekrologi",
     href: "/nekrolog",
     icon: Flame,
-    image: "https://harmless-tapir-303.convex.cloud/api/storage/92f66e58-c090-493b-956c-dd1ab68c6a09",
-    tint: "from-slate-950/85 via-slate-950/45 to-transparent",
+    tone: "memory",
   },
 ] as const;
 
@@ -127,9 +124,7 @@ function MobileHeroArticle({ article }: { article: any }) {
   const navigate = useNavigate();
   const categoryLabel = ARTICLE_CATEGORY_LABELS[article.category] || article.category;
   const categoryColor = ARTICLE_CATEGORY_COLORS[article.category] || "bg-primary";
-  const imageUrl =
-    article.imageUrl ||
-    "https://harmless-tapir-303.convex.cloud/api/storage/f88e22f2-57f7-424b-a98a-d93b06c69172";
+  const imageUrl = article.imageUrl || "/assets/logo-lovebydgoszcz.png";
 
   return (
     <motion.button
@@ -163,9 +158,7 @@ function MobileHeroArticle({ article }: { article: any }) {
 
 function MobileArticleCard({ article, index = 0 }: { article: any; index?: number }) {
   const navigate = useNavigate();
-  const imageUrl =
-    article.imageUrl ||
-    "https://harmless-tapir-303.convex.cloud/api/storage/cd680e9d-8c6e-44c8-a15e-716a52bacfaa";
+  const imageUrl = article.imageUrl || "/assets/logo-lovebydgoszcz.png";
 
   return (
     <motion.button
@@ -216,23 +209,34 @@ function MobileQuickLinkCard({
   subtitle,
   href,
   icon: Icon,
-  image,
-  tint,
+  tone,
 }: (typeof QUICK_LINKS)[number]) {
+  const toneClass =
+    tone === "transport"
+      ? "border-blue-200/70 bg-blue-50 dark:border-blue-500/20 dark:bg-blue-500/10"
+      : tone === "weather"
+        ? "border-sky-200/70 bg-sky-50 dark:border-sky-500/20 dark:bg-sky-500/10"
+        : "border-slate-200/70 bg-slate-50 dark:border-slate-500/20 dark:bg-slate-500/10";
+
+  const iconClass =
+    tone === "transport"
+      ? "bg-blue-500 text-primary-foreground"
+      : tone === "weather"
+        ? "bg-sky-500 text-primary-foreground"
+        : "bg-slate-700 text-primary-foreground";
+
   return (
     <Link
       to={href}
-      className="relative block h-[7.75rem] w-[10.75rem] shrink-0 overflow-hidden rounded-[1.6rem] active:scale-[0.985]"
+      className={`mobile-app-card block h-[7.75rem] w-[10.75rem] shrink-0 rounded-[1.6rem] border p-4 active:scale-[0.985] ${toneClass}`}
     >
-      <img src={image} alt={title} className="absolute inset-0 h-full w-full object-cover" />
-      <div className={`absolute inset-0 bg-gradient-to-r ${tint}`} />
-      <div className="absolute inset-0 flex flex-col justify-between p-4">
-        <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-background/90 text-foreground shadow-sm">
+      <div className="flex h-full flex-col justify-between">
+        <div className={`flex h-10 w-10 items-center justify-center rounded-2xl shadow-sm ${iconClass}`}>
           <Icon className="h-5 w-5" />
         </div>
         <div>
-          <p className="text-sm font-black leading-tight text-white">{title}</p>
-          <p className="mt-1 text-[11px] font-medium text-white/78">{subtitle}</p>
+          <p className="text-sm font-black leading-tight text-foreground">{title}</p>
+          <p className="mt-1 text-[11px] font-medium text-muted-foreground">{subtitle}</p>
         </div>
       </div>
     </Link>
@@ -458,44 +462,41 @@ export default function MobileLanding() {
         <section className="grid grid-cols-2 gap-3">
           <Link
             to="/wydarzenia"
-            className="mobile-app-card rounded-[1.6rem] p-4"
+            className="mobile-app-card rounded-[1.6rem] border border-border/60 p-4"
           >
-            <img
-              src="https://harmless-tapir-303.convex.cloud/api/storage/11dbdf44-f531-486f-ad46-aca637484167"
-              alt="Wydarzenia"
-              className="mb-3 h-24 w-full rounded-[1.2rem] object-cover"
-            />
+            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+              <BookOpen className="h-5 w-5" />
+            </div>
             <p className="text-sm font-black text-foreground">Wydarzenia</p>
-            <p className="mt-1 text-[11px] font-medium text-muted-foreground">Miasto, kultura i lifestyle</p>
+            <p className="mt-1 text-[11px] font-medium text-muted-foreground">Kalendarz miasta i lokalne eventy</p>
           </Link>
 
           <Link
             to="/rolka"
-            className="mobile-app-card rounded-[1.6rem] p-4"
+            className="mobile-app-card rounded-[1.6rem] border border-border/60 p-4"
           >
-            <img
-              src="https://harmless-tapir-303.convex.cloud/api/storage/7b27859d-e816-4253-b87c-e188c5249b03"
-              alt="Rolki"
-              className="mb-3 h-24 w-full rounded-[1.2rem] object-cover"
-            />
+            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+              <Newspaper className="h-5 w-5" />
+            </div>
             <p className="text-sm font-black text-foreground">Rolki</p>
-            <p className="mt-1 text-[11px] font-medium text-muted-foreground">Krótki format i wideo</p>
+            <p className="mt-1 text-[11px] font-medium text-muted-foreground">Krótki format portalu</p>
           </Link>
         </section>
 
-        <section className="mobile-app-card rounded-[1.8rem] overflow-hidden">
-          <div className="relative h-36">
-            <img
-              src="https://harmless-tapir-303.convex.cloud/api/storage/cd680e9d-8c6e-44c8-a15e-716a52bacfaa"
-              alt="Love Bydgoszcz"
-              className="absolute inset-0 h-full w-full object-cover"
-            />
-            <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,23,42,0.1),rgba(15,23,42,0.78))]" />
-            <div className="absolute inset-x-0 bottom-0 p-4">
-              <p className="mobile-app-section-title text-primary-foreground/80">Love Bydgoszcz</p>
-              <h3 className="mt-1 text-lg font-black text-white">Mobilna aplikacja portalu</h3>
-              <p className="mt-1 text-xs font-medium text-white/75">
-                Wiadomości, pogoda, transport, autorzy i strefa pamięci w jednym miejscu.
+        <section className="mobile-app-card rounded-[1.8rem] border border-border/60 p-4">
+          <div className="flex items-start gap-4">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[1.4rem] bg-primary/10">
+              <img
+                src="/assets/logo-lovebydgoszcz.png"
+                alt="Love Bydgoszcz"
+                className="h-9 w-auto object-contain"
+              />
+            </div>
+            <div className="min-w-0">
+              <p className="mobile-app-section-title">Love Bydgoszcz</p>
+              <h3 className="mt-1 text-lg font-black text-foreground">Mobilna wersja portalu</h3>
+              <p className="mt-1 text-xs font-medium leading-relaxed text-muted-foreground">
+                Natywny układ wiadomości, szybki dostęp do pogody, transportu, autorów i strefy pamięci — bez używania obcych przykładowych grafik.
               </p>
             </div>
           </div>
