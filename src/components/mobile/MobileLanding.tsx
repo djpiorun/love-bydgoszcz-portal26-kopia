@@ -76,6 +76,10 @@ const QUICK_LINKS = [
   },
 ] as const;
 
+function getArticleHref(article: { slug?: string; _id: string }) {
+  return `/${article.slug || article._id}`;
+}
+
 function timeAgo(ts: number) {
   const diff = Date.now() - ts;
   const minutes = Math.floor(diff / 60000);
@@ -112,7 +116,7 @@ function MobileWeatherBadge() {
     <button
       type="button"
       onClick={() => navigate("/pogoda")}
-      className="flex min-h-11 items-center gap-2 rounded-2xl border border-sky-200/70 bg-sky-50 px-3 py-2 text-xs font-black text-sky-700 transition-all duration-200 active:scale-95 dark:border-sky-500/20 dark:bg-sky-500/10 dark:text-sky-300"
+      className="flex min-h-11 items-center gap-2 rounded-full border border-sky-200/70 bg-sky-50 px-3 py-2 text-xs font-black text-sky-700 shadow-sm transition-all duration-200 active:scale-95 dark:border-sky-500/20 dark:bg-sky-500/10 dark:text-sky-300"
     >
       <CloudSun className="h-4 w-4" />
       <span>{weather ? `${weather.temp}°C` : "Pogoda"}</span>
@@ -132,25 +136,37 @@ function MobileHeroArticle({ article }: { article: any }) {
       initial={{ opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35 }}
-      onClick={() => navigate(`/${article.slug || article._id}`)}
-      className="relative block h-[20rem] w-full overflow-hidden rounded-[2rem] text-left active:scale-[0.985]"
+      onClick={() => navigate(getArticleHref(article))}
+      className="relative block h-[21rem] w-full overflow-hidden rounded-[2.15rem] border border-border/50 text-left shadow-[0_24px_60px_-28px_rgba(15,23,42,0.35)] active:scale-[0.985]"
     >
       <img
         src={imageUrl}
         alt={article.title}
         className="absolute inset-0 h-full w-full object-cover"
       />
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,23,42,0.04)_0%,rgba(15,23,42,0.16)_28%,rgba(15,23,42,0.92)_100%)]" />
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,23,42,0.02)_0%,rgba(15,23,42,0.18)_30%,rgba(15,23,42,0.92)_100%)]" />
+      <div className="absolute left-4 right-4 top-4 flex items-center justify-between">
+        <span className="rounded-full bg-background/85 px-3 py-1 text-[10px] font-black uppercase tracking-[0.24em] text-foreground backdrop-blur-sm">
+          Top story
+        </span>
+        <span className="rounded-full bg-background/85 px-3 py-1 text-[10px] font-bold text-muted-foreground backdrop-blur-sm">
+          {timeAgo(article.publishedAt)}
+        </span>
+      </div>
       <div className="absolute inset-x-0 bottom-0 space-y-3 p-5">
         <div className="flex items-center gap-2">
           <span className={`rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-primary-foreground ${categoryColor}`}>
             {categoryLabel}
           </span>
-          <span className="text-[11px] font-semibold text-white/75">{timeAgo(article.publishedAt)}</span>
         </div>
         <h2 className="line-clamp-3 text-[1.55rem] font-black leading-tight text-white">
           {article.title}
         </h2>
+        {article.excerpt ? (
+          <p className="line-clamp-2 text-[12px] font-medium leading-relaxed text-white/78">
+            {article.excerpt}
+          </p>
+        ) : null}
       </div>
     </motion.button>
   );
@@ -166,10 +182,10 @@ function MobileArticleCard({ article, index = 0 }: { article: any; index?: numbe
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.28, delay: index * 0.04 }}
-      onClick={() => navigate(`/${article.slug || article._id}`)}
-      className="mobile-app-card flex min-h-[6.5rem] w-full items-stretch gap-3 rounded-[1.6rem] p-3 text-left active:scale-[0.985]"
+      onClick={() => navigate(getArticleHref(article))}
+      className="mobile-app-card flex min-h-[6.9rem] w-full items-stretch gap-3 rounded-[1.7rem] border border-border/50 p-3 text-left shadow-[0_14px_36px_-24px_rgba(15,23,42,0.3)] active:scale-[0.985]"
     >
-      <div className="h-[5.3rem] w-[5.3rem] shrink-0 overflow-hidden rounded-[1.2rem]">
+      <div className="relative h-[5.3rem] w-[5.3rem] shrink-0 overflow-hidden rounded-[1.25rem]">
         <img
           src={imageUrl}
           alt={article.title}
@@ -228,7 +244,7 @@ function MobileQuickLinkCard({
   return (
     <Link
       to={href}
-      className={`mobile-app-card block h-[7.75rem] w-[10.75rem] shrink-0 rounded-[1.6rem] border p-4 active:scale-[0.985] ${toneClass}`}
+      className={`block h-[7.6rem] w-[10.5rem] shrink-0 rounded-[1.7rem] border p-4 shadow-[0_14px_32px_-22px_rgba(15,23,42,0.26)] transition-all duration-200 active:scale-[0.985] ${toneClass}`}
     >
       <div className="flex h-full flex-col justify-between">
         <div className={`flex h-10 w-10 items-center justify-center rounded-2xl shadow-sm ${iconClass}`}>
@@ -251,8 +267,8 @@ function SectionHeader({
   href: string;
 }) {
   return (
-    <div className="mb-3 flex items-center justify-between">
-      <h2 className="text-base font-black text-foreground">{title}</h2>
+    <div className="mb-3 flex items-center justify-between px-1">
+      <h2 className="text-[1.02rem] font-black tracking-[-0.02em] text-foreground">{title}</h2>
       <Link to={href} className="flex min-h-11 items-center gap-1 text-xs font-black text-primary">
         Więcej
         <ChevronRight className="h-3.5 w-3.5" />
@@ -280,17 +296,23 @@ export default function MobileLanding() {
   return (
     <div className="mobile-app-shell min-h-screen pb-28">
       <div className="sticky top-0 z-[130] border-b border-border/50 bg-background/92 px-4 pb-3 pt-3 backdrop-blur-xl">
+        <div className="mb-3 flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.22em] text-muted-foreground">
+          <span>Love Bydgoszcz</span>
+          <span>{new Date().toLocaleDateString("pl-PL", { weekday: "short", day: "numeric", month: "short" })}</span>
+        </div>
         <div className="flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => navigate("/")}
             className="flex min-h-11 min-w-0 items-center gap-3 text-left"
           >
-            <img
-              src="/assets/logo-lovebydgoszcz.png"
-              alt="Love Bydgoszcz"
-              className="h-9 w-auto object-contain"
-            />
+            <div className="flex h-11 w-11 items-center justify-center rounded-[1.35rem] border border-border/60 bg-card shadow-sm">
+              <img
+                src="/assets/logo-lovebydgoszcz.png"
+                alt="Love Bydgoszcz"
+                className="h-7 w-auto object-contain"
+              />
+            </div>
             <div className="min-w-0">
               <p className="truncate text-sm font-black text-foreground">Love Bydgoszcz</p>
               <p className="truncate text-[11px] font-medium text-muted-foreground">Mobilny portal miasta</p>
@@ -302,7 +324,7 @@ export default function MobileLanding() {
             <button
               type="button"
               onClick={() => navigate("/szukaj")}
-              className="flex h-11 w-11 items-center justify-center rounded-2xl border border-border/60 bg-card text-foreground shadow-sm transition-all duration-200 active:scale-95"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-border/60 bg-card text-foreground shadow-sm transition-all duration-200 active:scale-95"
               aria-label="Szukaj"
             >
               <Search className="h-4.5 w-4.5" />
@@ -323,10 +345,10 @@ export default function MobileLanding() {
                   key={category.key}
                   type="button"
                   onClick={() => setActiveCategory(category.key)}
-                  className={`flex min-h-11 shrink-0 items-center gap-2 rounded-2xl border px-4 py-2 text-xs font-black transition-all duration-200 active:scale-95 ${
+                  className={`flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-xs font-black transition-all duration-200 active:scale-95 ${
                     isActive
                       ? "border-primary bg-primary text-primary-foreground shadow-sm"
-                      : "border-border/60 bg-card text-foreground"
+                      : "border-border/60 bg-card text-foreground shadow-sm"
                   }`}
                 >
                   <span className={`flex h-6 w-6 items-center justify-center rounded-full ${isActive ? "bg-primary-foreground/16" : category.color}`}>
@@ -462,7 +484,7 @@ export default function MobileLanding() {
         <section className="grid grid-cols-2 gap-3">
           <Link
             to="/wydarzenia"
-            className="mobile-app-card rounded-[1.6rem] border border-border/60 p-4"
+            className="mobile-app-card rounded-[1.7rem] border border-border/60 p-4 shadow-[0_14px_36px_-24px_rgba(15,23,42,0.24)]"
           >
             <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
               <BookOpen className="h-5 w-5" />
@@ -473,7 +495,7 @@ export default function MobileLanding() {
 
           <Link
             to="/rolka"
-            className="mobile-app-card rounded-[1.6rem] border border-border/60 p-4"
+            className="mobile-app-card rounded-[1.7rem] border border-border/60 p-4 shadow-[0_14px_36px_-24px_rgba(15,23,42,0.24)]"
           >
             <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
               <Newspaper className="h-5 w-5" />
@@ -483,21 +505,42 @@ export default function MobileLanding() {
           </Link>
         </section>
 
-        <section className="mobile-app-card rounded-[1.8rem] border border-border/60 p-4">
-          <div className="flex items-start gap-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[1.4rem] bg-primary/10">
-              <img
-                src="/assets/logo-lovebydgoszcz.png"
-                alt="Love Bydgoszcz"
-                className="h-9 w-auto object-contain"
-              />
+        <section className="overflow-hidden rounded-[2rem] border border-border/60 bg-card shadow-[0_24px_48px_-28px_rgba(15,23,42,0.28)]">
+          <div className="border-b border-border/50 px-4 py-3">
+            <p className="mobile-app-section-title">Portal w telefonie</p>
+            <h3 className="mt-1 text-lg font-black text-foreground">Jedna aplikacyjna baza miasta</h3>
+          </div>
+
+          <div className="space-y-4 p-4">
+            <div className="grid grid-cols-3 gap-2">
+              <div className="rounded-[1.25rem] bg-muted p-3 text-center">
+                <p className="text-[10px] font-black uppercase tracking-[0.16em] text-muted-foreground">News</p>
+                <p className="mt-1 text-xs font-bold text-foreground">Artykuły</p>
+              </div>
+              <div className="rounded-[1.25rem] bg-muted p-3 text-center">
+                <p className="text-[10px] font-black uppercase tracking-[0.16em] text-muted-foreground">Live</p>
+                <p className="mt-1 text-xs font-bold text-foreground">Aktualizacje</p>
+              </div>
+              <div className="rounded-[1.25rem] bg-muted p-3 text-center">
+                <p className="text-[10px] font-black uppercase tracking-[0.16em] text-muted-foreground">City</p>
+                <p className="mt-1 text-xs font-bold text-foreground">Usługi</p>
+              </div>
             </div>
-            <div className="min-w-0">
-              <p className="mobile-app-section-title">Love Bydgoszcz</p>
-              <h3 className="mt-1 text-lg font-black text-foreground">Mobilna wersja portalu</h3>
-              <p className="mt-1 text-xs font-medium leading-relaxed text-muted-foreground">
-                Natywny układ wiadomości, szybki dostęp do pogody, transportu, autorów i strefy pamięci — bez używania obcych przykładowych grafik.
-              </p>
+
+            <div className="flex items-start gap-4 rounded-[1.5rem] border border-border/60 bg-background p-4">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[1.4rem] bg-primary/10">
+                <img
+                  src="/assets/logo-lovebydgoszcz.png"
+                  alt="Love Bydgoszcz"
+                  className="h-8 w-auto object-contain"
+                />
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-black text-foreground">Natywna mobilna forma</p>
+                <p className="mt-1 text-xs font-medium leading-relaxed text-muted-foreground">
+                  Feed, szybkie skróty, pogoda, autorzy i strefa pamięci w lekkim układzie przypominającym aplikację newsową.
+                </p>
+              </div>
             </div>
           </div>
         </section>
