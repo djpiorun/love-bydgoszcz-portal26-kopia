@@ -1,33 +1,42 @@
 import { motion } from "framer-motion";
-import {
-  Grid3X3,
-  Home,
-  Search,
-  User,
-  Users,
-} from "lucide-react";
+import { Bell, Grid3X3, Home, Search, User } from "lucide-react";
 import { useLocation, useNavigate } from "react-router";
 import { useAuth } from "@/hooks/use-auth";
 import { useIsMobile } from "@/hooks/use-mobile";
 
-const mobileNavItems = [
-  { label: "Główna", path: "/", icon: Home, match: (pathname: string) => pathname === "/" },
+const NAV_ITEMS = [
+  {
+    label: "Główna",
+    path: "/",
+    icon: Home,
+    match: (p: string) => p === "/",
+  },
   {
     label: "Kategorie",
     path: "/miasto",
     icon: Grid3X3,
-    match: (pathname: string) =>
-      pathname === "/miasto" ||
-      pathname === "/rozrywka" ||
-      pathname === "/kultura" ||
-      pathname === "/biznes" ||
-      pathname === "/gastronomia" ||
-      pathname === "/medyczna" ||
-      pathname === "/bydgoszczanie",
+    match: (p: string) =>
+      ["/miasto", "/rozrywka", "/kultura", "/biznes", "/gastronomia", "/medyczna", "/bydgoszczanie"].includes(p),
   },
-  { label: "Szukaj", path: "/szukaj", icon: Search, match: (pathname: string) => pathname.startsWith("/szukaj") },
-  { label: "Autorzy", path: "/autor", icon: Users, match: (pathname: string) => pathname.startsWith("/autor") },
-  { label: "Profil", path: "/profil", icon: User, match: (pathname: string) => pathname.startsWith("/profil") || pathname.startsWith("/auth") || pathname.startsWith("/logowanie") },
+  {
+    label: "Szukaj",
+    path: "/szukaj",
+    icon: Search,
+    match: (p: string) => p.startsWith("/szukaj"),
+  },
+  {
+    label: "Aktualności",
+    path: "/aktualizacje",
+    icon: Bell,
+    match: (p: string) => p.startsWith("/aktualizacje"),
+  },
+  {
+    label: "Profil",
+    path: "/profil",
+    icon: User,
+    match: (p: string) =>
+      p.startsWith("/profil") || p.startsWith("/autor") || p.startsWith("/auth") || p.startsWith("/logowanie"),
+  },
 ] as const;
 
 export default function MobileBottomNav() {
@@ -37,25 +46,24 @@ export default function MobileBottomNav() {
   const { isAuthenticated } = useAuth();
 
   if (!isMobile) return null;
-  if (location.pathname.startsWith("/panel")) {
-    return null;
-  }
+  if (location.pathname.startsWith("/panel")) return null;
 
   return (
     <motion.nav
-      initial={{ y: 24, opacity: 0 }}
+      initial={{ y: 32, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.28, ease: "easeOut" }}
+      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
       className="fixed inset-x-0 bottom-0 z-[160] md:hidden"
       aria-label="Dolna nawigacja"
     >
-      <div className="px-3 pb-4 pt-1">
-        <div className="grid grid-cols-5 gap-1 rounded-[1.75rem] border border-border/60 bg-card/96 p-1.5 shadow-2xl backdrop-blur-xl">
-          {mobileNavItems.map((item) => {
+      {/* frosted glass bar */}
+      <div className="border-t border-border/50 bg-background/92 backdrop-blur-xl">
+        <div className="flex items-stretch">
+          {NAV_ITEMS.map(item => {
             const Icon = item.icon;
-            const isProfileItem = item.label === "Profil";
-            const targetPath = isProfileItem ? (isAuthenticated ? "/profil" : "/auth") : item.path;
-            const active = isProfileItem
+            const isProfile = item.label === "Profil";
+            const targetPath = isProfile ? (isAuthenticated ? "/profil" : "/auth") : item.path;
+            const active = isProfile
               ? location.pathname.startsWith("/profil") || location.pathname.startsWith("/auth") || location.pathname.startsWith("/logowanie")
               : item.match(location.pathname);
 
@@ -67,19 +75,36 @@ export default function MobileBottomNav() {
                   navigate(targetPath);
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
-                className={`flex min-h-[3.5rem] flex-col items-center justify-center gap-1 rounded-2xl px-1 py-2 text-[10px] font-bold transition-all duration-200 ${
-                  active
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                }`}
+                className="relative flex flex-1 flex-col items-center justify-center gap-1 pb-safe py-3 transition-all duration-200 active:scale-90"
                 aria-current={active ? "page" : undefined}
               >
-                <Icon className="h-[1.1rem] w-[1.1rem]" />
-                <span className="leading-none">{item.label}</span>
+                {/* active indicator dot */}
+                {active && (
+                  <motion.span
+                    layoutId="nav-dot"
+                    className="absolute top-1.5 h-1 w-5 rounded-full bg-primary"
+                    transition={{ type: "spring", stiffness: 500, damping: 35 }}
+                  />
+                )}
+                <Icon
+                  className={`h-[1.2rem] w-[1.2rem] transition-colors duration-200 ${
+                    active ? "text-primary" : "text-muted-foreground"
+                  }`}
+                  strokeWidth={active ? 2.5 : 1.8}
+                />
+                <span
+                  className={`text-[10px] font-bold leading-none transition-colors duration-200 ${
+                    active ? "text-primary" : "text-muted-foreground"
+                  }`}
+                >
+                  {item.label}
+                </span>
               </button>
             );
           })}
         </div>
+        {/* safe area spacer */}
+        <div className="h-safe-bottom" />
       </div>
     </motion.nav>
   );
