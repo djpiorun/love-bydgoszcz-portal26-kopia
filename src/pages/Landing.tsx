@@ -18,6 +18,8 @@ import { Link } from "react-router";
 import { motion } from "framer-motion";
 import type { ReactNode } from "react";
 import { useIsMobile } from "@/hooks/use-mobile";
+import MobileLanding from "@/components/mobile/MobileLanding";
+import MobileBottomNav from "@/components/MobileBottomNav";
 
 const categorySections = [
   {
@@ -192,47 +194,21 @@ function HomepageFeedBand({
   );
 }
 
-function MobileQuickAccess() {
-  const items = [
-    { label: "Miasto", href: "/miasto" },
-    { label: "Aktualizacje", href: "/aktualizacje" },
-    { label: "Medyczna", href: "/medyczna" },
-    { label: "Nekrologi", href: "/nekrolog" },
-    { label: "Transport", href: "/rozklad-jazdy" },
-    { label: "Autorzy", href: "/autor" },
-  ];
-
-  return (
-    <section className="mx-auto max-w-md px-4 py-3 md:hidden">
-      <div className="rounded-[1.75rem] border border-border/60 bg-card/95 p-4 shadow-lg backdrop-blur-xl">
-        <div className="mb-3 flex items-center justify-between">
-          <div>
-            <p className="text-xs font-black uppercase tracking-[0.22em] text-primary">Mobilny skrót</p>
-            <h2 className="mt-1 text-lg font-black text-foreground">Szybki dostęp</h2>
-          </div>
-          <span className="rounded-full bg-primary/10 px-3 py-1 text-[11px] font-bold text-primary">
-            App
-          </span>
-        </div>
-
-        <div className="grid grid-cols-3 gap-2">
-          {items.map((item) => (
-            <Link
-              key={item.href}
-              to={item.href}
-              className="flex min-h-16 items-center justify-center rounded-2xl border border-border/60 bg-background px-3 py-3 text-center text-xs font-bold text-foreground transition-all duration-200 hover:border-primary/30 hover:bg-muted"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 export default function Landing() {
   const isMobile = useIsMobile();
+
+  if (isMobile) {
+    return (
+      <>
+        <SEO
+          title="Strona Główna"
+          description="Love Bydgoszcz - Najlepszy portal informacyjny o Bydgoszczy. Wiadomości, wydarzenia, kultura i biznes."
+        />
+        <MobileLanding />
+        <MobileBottomNav />
+      </>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">
@@ -249,14 +225,13 @@ export default function Landing() {
         <div className="pointer-events-none absolute left-[12%] top-[72%] h-24 w-24 rounded-full bg-sky-200/15 blur-3xl dark:bg-cyan-300/10" />
         <div className="pointer-events-none absolute right-[14%] top-[70%] h-20 w-20 rounded-full bg-amber-200/15 blur-3xl dark:bg-orange-300/10" />
         <div className="relative z-10">
-          {!isMobile ? <HomepageHeroAd /> : null}
+          <HomepageHeroAd />
           <HeroSection />
           <StoriesSection />
         </div>
       </div>
 
       <HomepageUpdatesStrip />
-      {isMobile ? <MobileQuickAccess /> : null}
 
       <div className="relative overflow-hidden">
         <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(248,250,252,0.94)_16%,rgba(255,255,255,0.92)_38%,rgba(248,250,252,0.96)_64%,rgba(255,255,255,0.98)_100%)] dark:bg-[linear-gradient(180deg,rgba(18,24,38,0.96),rgba(17,23,36,0.94)_16%,rgba(15,20,32,0.94)_42%,rgba(12,17,28,0.98)_100%)]" />
@@ -268,22 +243,18 @@ export default function Landing() {
             <div className="lg:col-span-2">
               <AktualnosciSection />
             </div>
-            {!isMobile ? (
-              <div className="lg:col-span-1">
-                <SidebarWidgets />
-              </div>
-            ) : null}
+            <div className="lg:col-span-1">
+              <SidebarWidgets />
+            </div>
           </div>
         </div>
 
-        {!isMobile ? (
-          <HomepageFeedBand
-            key="homepage-places-band"
-            shellClassName="relative z-10 pb-3"
-          >
-            <HomepageDirectoryFeedSections key="homepage-places-feed" sections={["places"]} backgroundClassName="bg-transparent" />
-          </HomepageFeedBand>
-        ) : null}
+        <HomepageFeedBand
+          key="homepage-places-band"
+          shellClassName="relative z-10 pb-3"
+        >
+          <HomepageDirectoryFeedSections key="homepage-places-feed" sections={["places"]} backgroundClassName="bg-transparent" />
+        </HomepageFeedBand>
 
         <div className="relative z-10">
           <StatsBanner />
@@ -321,14 +292,12 @@ export default function Landing() {
               />
             ))}
 
-            {!isMobile ? (
-              <HomepageFeedBand
-                key="homepage-businesses-band"
-                shellClassName="pt-4 pb-0"
-              >
-                <HomepageDirectoryFeedSections key="homepage-businesses-feed" sections={["businesses"]} backgroundClassName="bg-transparent" />
-              </HomepageFeedBand>
-            ) : null}
+            <HomepageFeedBand
+              key="homepage-businesses-band"
+              shellClassName="pt-4 pb-0"
+            >
+              <HomepageDirectoryFeedSections key="homepage-businesses-feed" sections={["businesses"]} backgroundClassName="bg-transparent" />
+            </HomepageFeedBand>
 
             <Footer />
           </div>
