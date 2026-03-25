@@ -145,7 +145,12 @@ export default function AdminStories() {
       items: formData.items.map((item) => ({
         type: item.type,
         url: item.url.trim(),
-        duration: typeof item.duration === "number" && Number.isFinite(item.duration) && item.duration > 0 ? item.duration : 5,
+        duration:
+          item.type === "facebook_reel"
+            ? undefined
+            : typeof item.duration === "number" && Number.isFinite(item.duration) && item.duration > 0
+              ? item.duration
+              : 5,
         text: item.text?.trim() || undefined,
         link: item.link?.trim() || (item.type === "facebook_reel" ? item.url.trim() : undefined),
       })),
@@ -340,10 +345,12 @@ export default function AdminStories() {
                       <label className="block text-xs font-semibold mb-1 text-slate-500">Czas trwania (s)</label>
                       <input
                         type="number"
-                        value={item.duration || 5}
+                        value={item.type === "facebook_reel" ? "" : item.duration || 5}
                         onChange={e => updateItem(index, "duration", Number(e.target.value))}
-                        className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm outline-none"
+                        className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm outline-none disabled:bg-slate-100 disabled:text-slate-400"
                         min="1"
+                        disabled={item.type === "facebook_reel"}
+                        placeholder={item.type === "facebook_reel" ? "auto z Facebooka" : undefined}
                       />
                     </div>
                     <div className="sm:col-span-2">
@@ -396,6 +403,11 @@ export default function AdminStories() {
                       {item.type === "facebook_reel" && (
                         <p className="mt-2 text-xs text-slate-500">
                           Działa dla publicznych rolek Facebooka. Możesz wkleić link `facebook.com/reel/...`, `facebook.com/share/r/...` albo cały kod `iframe`.
+                        </p>
+                      )}
+                      {item.type === "facebook_reel" && (
+                        <p className="mt-1 text-xs text-slate-500">
+                          Czas trwania dla rolki pobierany jest automatycznie z playera Facebooka i nie trzeba go ustawiać ręcznie.
                         </p>
                       )}
                     </div>

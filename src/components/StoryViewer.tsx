@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
@@ -25,17 +25,69 @@ interface StoryViewerProps {
   onClose: () => void;
 }
 
+declare global {
+  interface Window {
+    FB?: any;
+    fbAsyncInit?: () => void;
+  }
+}
+
+let facebookSdkPromise: Promise<any> | null = null;
+
+function loadFacebookSdk() {
+  if (typeof window === "undefined") {
+    return Promise.resolve(null);
+  }
+
+  if (window.FB) {
+    return Promise.resolve(window.FB);
+  }
+
+  if (facebookSdkPromise) {
+    return facebookSdkPromise;
+  }
+
+  facebookSdkPromise = new Promise((resolve) => {
+    window.fbAsyncInit = () => {
+      window.FB.init({
+        appId: "100",
+        xfbml: true,
+        version: "v23.0",
+      });
+      resolve(window.FB);
+    };
+
+    const existing = document.getElementById("facebook-jssdk");
+    if (existing) {
+      return;
+    }
+
+    const script = document.createElement("script");
+    script.id = "facebook-jssdk";
+    script.async = true;
+    script.defer = true;
+    script.crossOrigin = "anonymous";
+    script.src = "https://connect.facebook.net/pl_PL/sdk.js";
+    document.body.appendChild(script);
+  });
+
+  return facebookSdkPromise;
+}
+
 export default function StoryViewer({ stories, initialStoryIndex, onClose }: StoryViewerProps) {
   const [currentStoryIndex, setCurrentStoryIndex] = useState(initialStoryIndex);
   const [currentItemIndex, setCurrentItemIndex] = useState(0);
   const [progress, setProgress] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
+  const [facebookMetrics, setFacebookMetrics] = useState({ duration: 0, position: 0, ready: false, failed: false });
+  const facebookEmbedRef = useRef<HTMLDivElement | null>(null);
+  const facebookPollRef = useRef<number | null>(null);
 
   const currentStory = stories[currentStoryIndex];
   const currentItem = currentStory?.items[currentItemIndex];
 
-  const getFacebookEmbedUrl = (rawValue: string) => {
+  const getFacebookSourceUrl = (rawValue: string) => {
     const trimmed = rawValue.trim();
     if (!trimmed) return null;
 
@@ -45,7 +97,13 @@ export default function StoryViewer({ stories, initialStoryIndex, onClose }: Sto
     if (!candidate) return null;
 
     if (candidate.includes("facebook.com/plugins/video.php")) {
-      return candidate;
+      try {
+        const parsed = new URL(candidate);
+        const href = parsed.searchParams.get("href");
+        return href ? decodeURIComponent(href) : candidate;
+      } catch {
+        return candidate;
+      }
     }
 
     if (
@@ -54,7 +112,7 @@ export default function StoryViewer({ stories, initialStoryIndex, onClose }: Sto
       candidate.includes("facebook.com/watch/") ||
       candidate.includes("facebook.com/")
     ) {
-      return `https://www.facebook.com/plugins/video.php?height=476&href=${encodeURIComponent(candidate)}&show_text=false&width=267&t=0`;
+      return candidate;
     }
 
     return null;
@@ -86,6 +144,7 @@ export default function StoryViewer({ stories, initialStoryIndex, onClose }: Sto
 
   useEffect(() => {
     if (isPaused || !currentItem) return;
+    if (currentItem.type === "facebook_reel") return;
 
     const duration = (currentItem.duration || 5) * 1000;
     const interval = 50;
@@ -103,7 +162,106 @@ export default function StoryViewer({ stories, initialStoryIndex, onClose }: Sto
     }, interval);
 
     return () => clearInterval(timer);
-  }, [currentItem, currentItemIndex, currentStoryIndex, isPaused, goToNextItem]);
+  }, [currentItem, currentItemIndex, currentStoryIndex, isPaused, goToNextItem, facebookMetrics.ready]);
+
+  useEffect(() => {
+    if (facebookPollRef.current) {
+      window.clearInterval(facebookPollRef.current);
+      facebookPollRef.current = null;
+    }
+    setFacebookMetrics({ duration: 0, position: 0, ready: false, failed: false });
+  }, [currentStoryIndex, currentItemIndex]);
+
+  useEffect(() => {
+    if (!currentItem || currentItem.type !== "facebook_reel" || !facebookEmbedRef.current) return;
+
+    let cancelled = false;
+    const embedNode = facebookEmbedRef.current;
+    const sourceUrl = getFacebookSourceUrl(currentItem.url);
+
+    if (!sourceUrl) {
+      return;
+    }
+
+    const computedWidth = Math.max(240, Math.min(embedNode.clientWidth || 0, 420));
+    embedNode.innerHTML = `<div class="fb-video" data-href="${sourceUrl}" data-width="${computedWidth}" data-autoplay="true" data-allowfullscreen="true"></div>`;
+
+    const stopPolling = () => {
+      if (facebookPollRef.current) {
+        window.clearInterval(facebookPollRef.current);
+        facebookPollRef.current = null;
+      }
+    };
+
+    const bindPlayer = (player: any) => {
+      if (!player || cancelled) return;
+
+      const syncMetrics = () => {
+        try {
+          const duration = Number(player.getDuration?.() || 0);
+          const position = Number(player.getCurrentPosition?.() || 0);
+          if (cancelled) return;
+          setFacebookMetrics({
+            duration,
+            position,
+            ready: duration > 0,
+            failed: false,
+          });
+          if (duration > 0) {
+            setProgress(Math.min((position / duration) * 100, 100));
+          }
+        } catch {
+          // Ignore read errors from the external player.
+        }
+      };
+
+      syncMetrics();
+
+      try {
+        player.subscribe?.("startedPlaying", () => {
+          syncMetrics();
+        });
+        player.subscribe?.("finishedPlaying", () => {
+          stopPolling();
+          goToNextItem();
+        });
+        player.subscribe?.("paused", () => {
+          syncMetrics();
+        });
+        player.subscribe?.("error", () => {
+          stopPolling();
+          setFacebookMetrics((prev) => ({ ...prev, failed: true }));
+        });
+        player.play?.();
+      } catch {
+        // Best effort: Facebook player API availability depends on the embed.
+      }
+
+      stopPolling();
+      facebookPollRef.current = window.setInterval(syncMetrics, 250);
+    };
+
+    loadFacebookSdk().then((FB) => {
+      if (!FB || cancelled) return;
+
+      const onReady = (msg: any) => {
+        if (cancelled || msg?.type !== "video") return;
+        bindPlayer(msg.instance);
+      };
+
+      FB.Event.subscribe("xfbml.ready", onReady);
+      FB.XFBML.parse(embedNode);
+    }).catch(() => {
+      if (!cancelled) {
+        setFacebookMetrics((prev) => ({ ...prev, failed: true }));
+      }
+    });
+
+    return () => {
+      cancelled = true;
+      stopPolling();
+    };
+  }, [currentItem, goToNextItem]);
 
   useEffect(() => {
     setIsMounted(true);
@@ -191,19 +349,25 @@ export default function StoryViewer({ stories, initialStoryIndex, onClose }: Sto
                   className="w-full h-full object-cover"
                 />
               ) : currentItem.type === "facebook_reel" ? (
-                <div className="flex h-full w-full items-center justify-center bg-black px-3 py-24">
-                  {getFacebookEmbedUrl(currentItem.url) ? (
-                    <iframe
-                      src={getFacebookEmbedUrl(currentItem.url) || undefined}
-                      className="h-full w-full rounded-[1.5rem] bg-black"
-                      allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-                      allowFullScreen
-                      title="Facebook Reel"
-                    />
+                <div className="flex h-full w-full items-center justify-center bg-black px-3 py-14">
+                  {getFacebookSourceUrl(currentItem.url) ? (
+                    <div className="flex h-full w-full items-center justify-center">
+                      <div
+                        ref={facebookEmbedRef}
+                        className="facebook-reel-shell aspect-[9/16] h-full max-h-full w-full max-w-[26rem] overflow-hidden rounded-[1.65rem] bg-black"
+                      />
+                    </div>
                   ) : (
                     <div className="rounded-[1.5rem] border border-white/10 bg-white/5 p-6 text-center text-white">
                       <p className="text-lg font-bold">Nie udało się osadzić tej rolki</p>
                       <p className="mt-2 text-sm text-white/70">Otwórz materiał bezpośrednio na Facebooku.</p>
+                    </div>
+                  )}
+                  {!facebookMetrics.ready && !facebookMetrics.failed && getFacebookSourceUrl(currentItem.url) && (
+                    <div className="pointer-events-none absolute inset-x-0 bottom-24 flex justify-center">
+                      <div className="rounded-full border border-white/15 bg-black/55 px-4 py-2 text-xs font-semibold text-white/80 backdrop-blur-md">
+                        Ladowanie rolki z Facebooka...
+                      </div>
                     </div>
                   )}
                 </div>
