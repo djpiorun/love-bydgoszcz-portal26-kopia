@@ -1,4 +1,4 @@
-import { motion, AnimatePresence, useMotionValue, useTransform } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Link, useNavigate } from "react-router";
@@ -22,15 +22,19 @@ import {
   Users,
   Building2,
   TrendingUp,
-  Radio,
   Star,
   Zap,
   Heart,
   Ticket,
+  X,
+  Bell,
+  Grid3X3,
+  Home,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fetchBydgoszczWeather, toWeatherSummary } from "@/lib/weather";
 import type { WeatherSummary } from "@/lib/weather";
+import { HomepageDirectoryFeedSections } from "@/components/landing/HomepageDirectoryFeed";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -57,16 +61,6 @@ const CAT_COLOR: Record<string, string> = {
   miasto: "bg-blue-500", rozrywka: "bg-rose-500", kultura: "bg-amber-500",
   biznes: "bg-emerald-500", gastronomia: "bg-orange-500",
   bydgoszczanie: "bg-violet-500", medyczna: "bg-teal-500",
-};
-
-const CAT_TEXT_COLOR: Record<string, string> = {
-  miasto: "text-blue-600 dark:text-blue-400",
-  rozrywka: "text-rose-600 dark:text-rose-400",
-  kultura: "text-amber-600 dark:text-amber-400",
-  biznes: "text-emerald-600 dark:text-emerald-400",
-  gastronomia: "text-orange-600 dark:text-orange-400",
-  bydgoszczanie: "text-violet-600 dark:text-violet-400",
-  medyczna: "text-teal-600 dark:text-teal-400",
 };
 
 const FEATURED_CATEGORIES = ["miasto", "rozrywka", "kultura", "biznes", "gastronomia", "bydgoszczanie"] as const;
@@ -126,48 +120,54 @@ function WeatherChip() {
   );
 }
 
-// ─── Auto-sliding Hero Carousel ───────────────────────────────────────────────
+// ─── Slide Hero Carousel ──────────────────────────────────────────────────────
+// Cards slide left/right — current exits to the right, new enters from the left
 
 function HeroCarousel({ articles }: { articles: any[] }) {
   const nav = useNavigate();
   const [current, setCurrent] = useState(0);
-  const [dragging, setDragging] = useState(false);
+  const [direction, setDirection] = useState<1 | -1>(1); // 1 = forward (slide left), -1 = backward (slide right)
+  const [isDragging, setIsDragging] = useState(false);
   const dragStartX = useRef(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const count = Math.min(articles.length, 4);
 
-  const resetTimer = useCallback(() => {
+  const goTo = useCallback((idx: number, dir: 1 | -1) => {
+    setDirection(dir);
+    setCurrent(idx);
     if (timerRef.current) clearInterval(timerRef.current);
     timerRef.current = setInterval(() => {
       setCurrent(c => (c + 1) % count);
+      setDirection(1);
     }, 5000);
   }, [count]);
 
   useEffect(() => {
     if (count < 2) return;
-    resetTimer();
+    timerRef.current = setInterval(() => {
+      setCurrent(c => (c + 1) % count);
+      setDirection(1);
+    }, 5000);
     return () => { if (timerRef.current) clearInterval(timerRef.current); };
-  }, [count, resetTimer]);
-
-  const goTo = (idx: number) => {
-    setCurrent(idx);
-    resetTimer();
-  };
+  }, [count]);
 
   const handleTouchStart = (e: React.TouchEvent) => {
     dragStartX.current = e.touches[0].clientX;
-    setDragging(true);
+    setIsDragging(false);
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (Math.abs(e.touches[0].clientX - dragStartX.current) > 10) setIsDragging(true);
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
-    if (!dragging) return;
-    setDragging(false);
     const dx = e.changedTouches[0].clientX - dragStartX.current;
     if (Math.abs(dx) > 50) {
-      const next = dx < 0
-        ? (current + 1) % count
-        : (current - 1 + count) % count;
-      goTo(next);
+      if (dx < 0) {
+        goTo((current + 1) % count, 1);
+      } else {
+        goTo((current - 1 + count) % count, -1);
+      }
     }
   };
 
@@ -177,75 +177,91 @@ function HeroCarousel({ articles }: { articles: any[] }) {
   const catColor = CAT_COLOR[article.category] || "bg-primary";
   const catLabel = CAT_LABEL[article.category] || article.category;
 
+  // Slide animation: forward = exit right, enter from left; backward = exit left, enter from right
+  const variants = {
+    enter: (dir: number) => ({ x: dir > 0 ? "100%" : "-100%", opacity: 0 }),
+    center: { x: 0, opacity: 1 },
+    exit: (dir: number) => ({ x: dir > 0 ? "-100%" : "100%", opacity: 0 }),
+  };
+
   return (
-    <div className="relative select-none">
-      <AnimatePresence mode="wait">
-        <motion.button
-          key={current}
-          type="button"
-          initial={{ opacity: 0, scale: 1.02 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.98 }}
-          transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-          onClick={() => { if (!dragging) nav(articleHref(article)); }}
-          onTouchStart={handleTouchStart}
-          onTouchEnd={handleTouchEnd}
-          className="relative block h-[26rem] w-full overflow-hidden rounded-[2rem] text-left shadow-[0_24px_64px_-20px_rgba(0,0,0,0.4)]"
-        >
-          <img src={img} alt={article.title} className="absolute inset-0 h-full w-full object-cover" />
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0)_0%,rgba(0,0,0,0)_15%,rgba(0,0,0,0.22)_42%,rgba(0,0,0,0.82)_72%,rgba(0,0,0,0.97)_100%)]" />
+    <div className="relative select-none overflow-hidden rounded-[2rem] shadow-[0_24px_64px_-20px_rgba(0,0,0,0.4)]">
+      <div
+        className="relative h-[26rem] w-full"
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+      >
+        <AnimatePresence custom={direction} mode="popLayout" initial={false}>
+          <motion.div
+            key={current}
+            custom={direction}
+            variants={variants}
+            initial="enter"
+            animate="center"
+            exit="exit"
+            transition={{ duration: 0.42, ease: [0.32, 0, 0.67, 0] }}
+            className="absolute inset-0"
+          >
+            <button
+              type="button"
+              onClick={() => { if (!isDragging) nav(articleHref(article)); }}
+              className="relative block h-full w-full text-left"
+            >
+              <img src={img} alt={article.title} className="absolute inset-0 h-full w-full object-cover" />
+              <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0)_0%,rgba(0,0,0,0)_15%,rgba(0,0,0,0.22)_42%,rgba(0,0,0,0.82)_72%,rgba(0,0,0,0.97)_100%)]" />
 
-          {/* top row */}
-          <div className="absolute left-4 right-4 top-4 flex items-center justify-between">
-            <span className={`rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-[0.22em] text-white shadow-md ${catColor}`}>
-              {catLabel}
-            </span>
-            <span className="flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1 text-[10px] font-semibold text-white/95">
-              <Clock className="h-2.5 w-2.5" />
-              {timeAgo(article.publishedAt)}
-            </span>
-          </div>
+              {/* top row */}
+              <div className="absolute left-4 right-4 top-4 flex items-center justify-between">
+                <span className={`rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-[0.22em] text-white shadow-md ${catColor}`}>
+                  {catLabel}
+                </span>
+                <span className="flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1 text-[10px] font-semibold text-white/95">
+                  <Clock className="h-2.5 w-2.5" />
+                  {timeAgo(article.publishedAt)}
+                </span>
+              </div>
 
-          {/* bottom content */}
-          <div className="absolute inset-x-0 bottom-0 p-5 pb-14">
-            <h2 className="line-clamp-3 text-[1.65rem] font-black leading-[1.15] text-white drop-shadow-sm">
-              {article.title}
-            </h2>
-            {article.excerpt ? (
-              <p className="mt-2 line-clamp-2 text-[12.5px] font-medium leading-relaxed text-white/70">
-                {article.excerpt}
-              </p>
-            ) : null}
-            <div className="mt-3 flex items-center gap-2">
-              {article.author ? (
-                <div className="flex flex-1 min-w-0 items-center gap-2">
-                  <div className="h-5 w-5 shrink-0 rounded-full bg-white/25" />
-                  <span className="truncate text-[11px] font-semibold text-white/65">{article.author}</span>
+              {/* bottom content */}
+              <div className="absolute inset-x-0 bottom-0 p-5 pb-14">
+                <h2 className="line-clamp-3 text-[1.65rem] font-black leading-[1.15] text-white drop-shadow-sm">
+                  {article.title}
+                </h2>
+                {article.excerpt ? (
+                  <p className="mt-2 line-clamp-2 text-[12.5px] font-medium leading-relaxed text-white/70">
+                    {article.excerpt}
+                  </p>
+                ) : null}
+                <div className="mt-3 flex items-center gap-2">
+                  {article.author ? (
+                    <div className="flex flex-1 min-w-0 items-center gap-2">
+                      <div className="h-5 w-5 shrink-0 rounded-full bg-white/25" />
+                      <span className="truncate text-[11px] font-semibold text-white/65">{article.author}</span>
+                    </div>
+                  ) : <span className="flex-1" />}
+                  <button type="button" onClick={e => e.stopPropagation()} className="flex h-8 w-8 items-center justify-center rounded-full bg-black/35 active:scale-90 transition">
+                    <Bookmark className="h-3.5 w-3.5 text-white" />
+                  </button>
+                  <button type="button" onClick={e => e.stopPropagation()} className="flex h-8 w-8 items-center justify-center rounded-full bg-black/35 active:scale-90 transition">
+                    <Share2 className="h-3.5 w-3.5 text-white" />
+                  </button>
                 </div>
-              ) : <span className="flex-1" />}
-              <button type="button" onClick={e => e.stopPropagation()} className="flex h-8 w-8 items-center justify-center rounded-full bg-black/35 active:scale-90 transition">
-                <Bookmark className="h-3.5 w-3.5 text-white" />
-              </button>
-              <button type="button" onClick={e => e.stopPropagation()} className="flex h-8 w-8 items-center justify-center rounded-full bg-black/35 active:scale-90 transition">
-                <Share2 className="h-3.5 w-3.5 text-white" />
-              </button>
-            </div>
-          </div>
-        </motion.button>
-      </AnimatePresence>
+              </div>
+            </button>
+          </motion.div>
+        </AnimatePresence>
+      </div>
 
       {/* Dot indicators */}
       {count > 1 && (
-        <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-1.5">
+        <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-1.5 z-10">
           {Array.from({ length: count }).map((_, i) => (
             <button
               key={i}
               type="button"
-              onClick={() => goTo(i)}
+              onClick={() => goTo(i, i > current ? 1 : -1)}
               className={`rounded-full transition-all duration-300 ${
-                i === current
-                  ? "h-2 w-6 bg-white"
-                  : "h-2 w-2 bg-white/45"
+                i === current ? "h-2 w-6 bg-white" : "h-2 w-2 bg-white/45"
               }`}
             />
           ))}
@@ -282,6 +298,53 @@ function FeaturedCard({ article, index }: { article: any; index: number }) {
           {article.title}
         </h3>
         <p className="mt-1.5 text-[10px] font-medium text-white/65">{timeAgo(article.publishedAt)}</p>
+      </div>
+    </motion.button>
+  );
+}
+
+// ─── Large article card (first 3 in feed) ─────────────────────────────────────
+
+function LargeArticleCard({ article, index }: { article: any; index: number }) {
+  const nav = useNavigate();
+  const img = article.imageUrl || "/assets/logo-lovebydgoszcz.png";
+  const catColor = CAT_COLOR[article.category] || "bg-primary";
+  const catLabel = CAT_LABEL[article.category] || article.category;
+
+  return (
+    <motion.button
+      type="button"
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3, delay: index * 0.06 }}
+      onClick={() => nav(articleHref(article))}
+      className="relative block w-full overflow-hidden rounded-[1.75rem] text-left active:scale-[0.985] transition-transform duration-150 shadow-[0_12px_36px_-16px_rgba(0,0,0,0.28)]"
+    >
+      {/* Image */}
+      <div className="relative h-[11.5rem] w-full overflow-hidden">
+        <img src={img} alt={article.title} className="h-full w-full object-cover" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0)_40%,rgba(0,0,0,0.72)_100%)]" />
+        <span className={`absolute left-3 top-3 rounded-full px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.18em] text-white shadow-md ${catColor}`}>
+          {catLabel}
+        </span>
+        <span className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-black/50 px-2.5 py-1 text-[9px] font-semibold text-white/90">
+          <Clock className="h-2.5 w-2.5" />
+          {timeAgo(article.publishedAt)}
+        </span>
+      </div>
+      {/* Text */}
+      <div className="bg-card px-4 py-3.5">
+        <h3 className="line-clamp-2 text-[15px] font-black leading-snug text-foreground">
+          {article.title}
+        </h3>
+        {article.excerpt ? (
+          <p className="mt-1.5 line-clamp-2 text-[12px] font-medium leading-relaxed text-foreground/55">
+            {article.excerpt}
+          </p>
+        ) : null}
+        {article.author ? (
+          <p className="mt-2 text-[10.5px] font-semibold text-foreground/45">{article.author}</p>
+        ) : null}
       </div>
     </motion.button>
   );
@@ -347,31 +410,27 @@ function MobileEventCard({ event, index }: { event: any; index: number }) {
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.3, delay: index * 0.06 }}
       onClick={() => nav(`/wydarzenie/${event._id}`)}
-      className="relative block w-[13rem] shrink-0 overflow-hidden rounded-[1.75rem] text-left active:scale-[0.97] transition-transform duration-150 bg-card border border-border/40 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.18)]"
+      className="relative block w-[13.5rem] shrink-0 overflow-hidden rounded-[1.75rem] text-left active:scale-[0.97] transition-transform duration-150 bg-card border border-border/40 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.18)]"
     >
       {event.imageUrl ? (
-        <div className="relative h-[8.5rem] overflow-hidden">
+        <div className="relative h-[9rem] overflow-hidden">
           <img src={event.imageUrl} alt={event.title} className="h-full w-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
-          {/* Category badge */}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/55 to-transparent" />
           <span className={`absolute left-2.5 top-2.5 rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-white ${CAT_COLOR[event.category] || "bg-primary"}`}>
             {CAT_LABEL[event.category] || event.category}
           </span>
-          {/* Days until */}
           {daysUntil && (
             <span className="absolute bottom-2.5 left-2.5 flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[9px] font-bold text-white">
               <Clock className="h-2.5 w-2.5" />
               {daysUntil}
             </span>
           )}
-          {/* Price */}
           {event.price && (
             <span className="absolute right-2.5 top-2.5 flex items-center gap-1 rounded-full bg-white/95 px-2 py-0.5 text-[9px] font-bold text-foreground shadow-sm">
               <Ticket className="h-2.5 w-2.5 text-primary" />
               {event.price}
             </span>
           )}
-          {/* Fav */}
           <button
             type="button"
             onClick={e => { e.stopPropagation(); setFav(f => !f); }}
@@ -381,12 +440,12 @@ function MobileEventCard({ event, index }: { event: any; index: number }) {
           </button>
         </div>
       ) : (
-        <div className={`h-[8.5rem] ${CAT_COLOR[event.category] || "bg-primary"} flex items-center justify-center`}>
+        <div className={`h-[9rem] ${CAT_COLOR[event.category] || "bg-primary"} flex items-center justify-center`}>
           <CalendarDays className="h-10 w-10 text-white/60" />
         </div>
       )}
       <div className="p-3.5">
-        <h3 className="line-clamp-2 text-[13px] font-black leading-snug text-foreground mb-2">
+        <h3 className="line-clamp-2 text-[13px] font-black leading-snug text-foreground mb-2.5">
           {event.title}
         </h3>
         <div className="space-y-1.5 rounded-xl bg-muted/60 p-2.5 text-[10.5px] font-medium text-foreground/65">
@@ -404,11 +463,16 @@ function MobileEventCard({ event, index }: { event: any; index: number }) {
   );
 }
 
-// ─── Live update row ──────────────────────────────────────────────────────────
+// ─── Live update row (clickable) ──────────────────────────────────────────────
 
 function LiveRow({ update, last }: { update: any; last: boolean }) {
+  const nav = useNavigate();
   return (
-    <div className="flex gap-3">
+    <button
+      type="button"
+      onClick={() => nav("/aktualizacje")}
+      className={`flex w-full gap-3 text-left active:bg-muted/30 transition-colors rounded-lg px-1 ${last ? "" : "pb-3.5"}`}
+    >
       <div className="flex w-4 shrink-0 flex-col items-center pt-0.5">
         <span className="relative flex h-3 w-3 shrink-0 items-center justify-center">
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-35" />
@@ -416,7 +480,7 @@ function LiveRow({ update, last }: { update: any; last: boolean }) {
         </span>
         {!last && <div className="mt-1 flex-1 w-px bg-border/40" />}
       </div>
-      <div className={`min-w-0 flex-1 ${last ? "" : "pb-3.5"}`}>
+      <div className="min-w-0 flex-1">
         <div className="mb-1 flex items-center gap-2 flex-wrap">
           <span className="text-[11px] font-black text-primary">{fmtTime(update.publishedAt)}</span>
           {update.category ? (
@@ -433,7 +497,7 @@ function LiveRow({ update, last }: { update: any; last: boolean }) {
           </p>
         ) : null}
       </div>
-    </div>
+    </button>
   );
 }
 
@@ -513,8 +577,8 @@ function BreakingTicker({ updates }: { updates: any[] }) {
       className="flex w-full items-center gap-3 overflow-hidden rounded-[1.25rem] border border-primary/20 bg-primary/8 dark:bg-primary/12 px-3.5 py-2.5 text-left active:scale-[0.985] transition-transform duration-150"
     >
       <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-primary px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.2em] text-primary-foreground">
-        <Radio className="h-2.5 w-2.5" />
-        Live
+        <Bell className="h-2.5 w-2.5" />
+        Nowe
       </span>
       <AnimatePresence mode="wait">
         <motion.p
@@ -533,6 +597,76 @@ function BreakingTicker({ updates }: { updates: any[] }) {
   );
 }
 
+// ─── Menu overlay ─────────────────────────────────────────────────────────────
+
+function MenuOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const nav = useNavigate();
+  const items = [
+    { href: "/", icon: Home, label: "Strona główna" },
+    { href: "/miasto", icon: Building2, label: "Miasto" },
+    { href: "/rozrywka", icon: Music, label: "Rozrywka" },
+    { href: "/kultura", icon: Palette, label: "Kultura" },
+    { href: "/medyczna", icon: HeartPulse, label: "Medycyna" },
+    { href: "/bydgoszczanie", icon: Users, label: "Bydgoszczanie" },
+    { href: "/biznes", icon: TrendingUp, label: "Biznes" },
+    { href: "/gastronomia", icon: Flame, label: "Gastronomia" },
+    { href: "/pogoda", icon: CloudSun, label: "Pogoda" },
+    { href: "/rozklad", icon: TramFront, label: "Rozkład MZK" },
+    { href: "/nekrolog", icon: Heart, label: "Strefa Pamięci" },
+    { href: "/aktualizacje", icon: Bell, label: "Aktualizacje" },
+    { href: "/autor", icon: Users, label: "Autorzy" },
+  ];
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <>
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={onClose}
+            className="fixed inset-0 z-[140] bg-black/40"
+          />
+          <motion.div
+            initial={{ opacity: 0, y: -16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -16 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed left-0 right-0 top-0 z-[150] bg-background/98 shadow-xl"
+            style={{ backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)" }}
+          >
+            <div className="flex items-center justify-between border-b border-border/20 px-4 py-3">
+              <img src="/assets/logo-lovebydgoszcz.png" alt="Love Bydgoszcz" className="h-7 w-auto object-contain" />
+              <button type="button" onClick={onClose} className="flex h-8 w-8 items-center justify-center rounded-full bg-muted active:scale-90 transition">
+                <X className="h-4 w-4 text-foreground" />
+              </button>
+            </div>
+            <div className="grid grid-cols-3 gap-2 p-4 pb-6">
+              {items.map(item => {
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={item.href}
+                    type="button"
+                    onClick={() => { nav(item.href); onClose(); }}
+                    className="flex flex-col items-center gap-2 rounded-[1.25rem] bg-muted/60 p-3.5 active:scale-[0.95] transition-transform duration-150"
+                  >
+                    <div className="flex h-10 w-10 items-center justify-center rounded-[0.85rem] bg-primary/10">
+                      <Icon className="h-5 w-5 text-primary" />
+                    </div>
+                    <span className="text-center text-[10.5px] font-bold leading-tight text-foreground">{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </motion.div>
+        </>
+      )}
+    </AnimatePresence>
+  );
+}
+
 // ─── Main component ───────────────────────────────────────────────────────────
 
 export default function MobileLanding() {
@@ -540,46 +674,36 @@ export default function MobileLanding() {
   const [activeCategory, setActiveCategory] = useState<CategoryKey>("all");
   const [menuOpen, setMenuOpen] = useState(false);
 
-  // Fetch all articles for hero (latest 4) and feed
-  const allArticles = useQuery(api.articles.list, { limit: 16 });
-  // Fetch per-category for featured (1 per category)
-  const catMiasto = useQuery(api.articles.list, { category: "miasto" as any, limit: 1 });
-  const catRozrywka = useQuery(api.articles.list, { category: "rozrywka" as any, limit: 1 });
-  const catKultura = useQuery(api.articles.list, { category: "kultura" as any, limit: 1 });
-  const catBiznes = useQuery(api.articles.list, { category: "biznes" as any, limit: 1 });
-  const catGastronomia = useQuery(api.articles.list, { category: "gastronomia" as any, limit: 1 });
-  const catBydgoszczanie = useQuery(api.articles.list, { category: "bydgoszczanie" as any, limit: 1 });
-
-  // Filtered articles for feed
-  const filteredArticles = useQuery(api.articles.list, {
+  const articles = useQuery(api.articles.list, {
     category: activeCategory === "all" ? undefined : (activeCategory as any),
-    limit: 12,
+    limit: 14,
   });
-
   const updates = useQuery(api.updates.list, {});
   const authors = useQuery(api.users.getAuthors, {});
   const events = useQuery(api.events.getUpcoming, { limit: 6 });
 
-  // Hero: latest 4 articles
-  const heroArticles = useMemo(() => (allArticles ?? []).slice(0, 4), [allArticles]);
+  // Hero: first 4 articles
+  const heroArticles = articles?.slice(0, 4) ?? [];
 
-  // Featured: 1 per category
+  // Featured: 1 per category (latest from each)
   const featuredArticles = useMemo(() => {
-    const items: any[] = [];
-    if (catMiasto?.[0]) items.push(catMiasto[0]);
-    if (catRozrywka?.[0]) items.push(catRozrywka[0]);
-    if (catKultura?.[0]) items.push(catKultura[0]);
-    if (catBiznes?.[0]) items.push(catBiznes[0]);
-    if (catGastronomia?.[0]) items.push(catGastronomia[0]);
-    if (catBydgoszczanie?.[0]) items.push(catBydgoszczanie[0]);
-    return items;
-  }, [catMiasto, catRozrywka, catKultura, catBiznes, catGastronomia, catBydgoszczanie]);
+    if (!articles) return [];
+    const seen = new Set<string>();
+    const result: typeof articles = [];
+    for (const a of articles) {
+      if (!seen.has(a.category) && FEATURED_CATEGORIES.includes(a.category as any)) {
+        seen.add(a.category);
+        result.push(a);
+      }
+      if (result.length >= 6) break;
+    }
+    return result;
+  }, [articles]);
 
-  // Feed articles (skip first 4 used in hero when "all")
-  const feedArticles = useMemo(() => {
-    if (activeCategory === "all") return (filteredArticles ?? []).slice(4);
-    return filteredArticles ?? [];
-  }, [filteredArticles, activeCategory]);
+  // Feed: articles after hero (skip first 4)
+  const feedArticles = articles?.slice(4) ?? [];
+  const largeArticles = feedArticles.slice(0, 3);
+  const listArticles = feedArticles.slice(3, 11);
 
   const latestUpdates = useMemo(() => (updates ?? []).slice(0, 4), [updates]);
   const tickerUpdates = useMemo(() => (updates ?? []).slice(0, 5), [updates]);
@@ -590,40 +714,41 @@ export default function MobileLanding() {
 
   return (
     <div className="min-h-screen bg-background pb-[calc(5rem+env(safe-area-inset-bottom,0px))]">
+      <MenuOverlay open={menuOpen} onClose={() => setMenuOpen(false)} />
 
       {/* ── Top bar ── */}
       <div
         className="sticky top-0 z-[130] bg-background/97"
         style={{ backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)" }}
       >
-        <div className="flex items-center justify-between gap-2 border-b border-border/20 px-4 py-2.5">
+        {/* logo row */}
+        <div className="flex items-center justify-between gap-3 border-b border-border/20 px-4 py-2.5">
           {/* Logo only — no text */}
-          <button type="button" onClick={() => nav("/")} className="flex items-center shrink-0">
-            <div className="flex h-9 w-9 items-center justify-center rounded-[0.85rem] border border-border/50 bg-card shadow-sm">
-              <img src="/assets/logo-lovebydgoszcz.png" alt="Love Bydgoszcz" className="h-6 w-auto object-contain" />
-            </div>
+          <button type="button" onClick={() => nav("/")} className="flex items-center min-w-0 active:opacity-70 transition-opacity">
+            <img
+              src="/assets/logo-lovebydgoszcz.png"
+              alt="Love Bydgoszcz"
+              className="h-8 w-auto object-contain"
+              style={{ maxWidth: "140px" }}
+            />
           </button>
 
-          {/* Date — right side */}
-          <p className="flex-1 text-right text-[10px] font-bold uppercase tracking-[0.18em] text-foreground/45 dark:text-foreground/50 capitalize px-2 truncate">
-            {today}
-          </p>
-
-          {/* Actions */}
-          <div className="flex items-center gap-1.5 shrink-0">
+          {/* Right side: date + weather + search + menu */}
+          <div className="flex items-center gap-2 shrink-0">
+            <p className="hidden xs:block text-[10px] font-bold uppercase tracking-[0.18em] text-foreground/45 capitalize">{today}</p>
             <WeatherChip />
             <button
               type="button"
               onClick={() => nav("/szukaj")}
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-border/50 bg-card text-foreground shadow-sm active:scale-90 transition"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-muted text-foreground active:scale-90 transition"
               aria-label="Szukaj"
             >
               <Search className="h-4 w-4" />
             </button>
             <button
               type="button"
-              onClick={() => setMenuOpen(o => !o)}
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-border/50 bg-card text-foreground shadow-sm active:scale-90 transition"
+              onClick={() => setMenuOpen(true)}
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-muted text-foreground active:scale-90 transition"
               aria-label="Menu"
             >
               <Menu className="h-4 w-4" />
@@ -643,8 +768,8 @@ export default function MobileLanding() {
                 onClick={() => setActiveCategory(cat.key)}
                 className={`flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-bold transition-all duration-200 active:scale-95 ${
                   active
-                    ? `${cat.dot} text-white shadow-sm`
-                    : "bg-muted/70 text-foreground/65 dark:bg-muted/40"
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "bg-muted/70 text-foreground/65 hover:bg-muted"
                 }`}
               >
                 <Icon className="h-3 w-3 shrink-0" />
@@ -655,62 +780,21 @@ export default function MobileLanding() {
         </div>
       </div>
 
-      {/* ── Slide-down menu ── */}
-      <AnimatePresence>
-        {menuOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-x-0 top-[calc(var(--top-bar-h,7rem))] z-[125] mx-4 rounded-[1.5rem] border border-border/50 bg-card/98 p-4 shadow-xl"
-            style={{ backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)" }}
-          >
-            <div className="grid grid-cols-3 gap-2">
-              {[
-                { href: "/", label: "Główna", icon: Newspaper },
-                { href: "/pogoda", label: "Pogoda", icon: CloudSun },
-                { href: "/rozklad", label: "Rozkład", icon: TramFront },
-                { href: "/nekrolog", label: "Pamięć", icon: Heart },
-                { href: "/autor", label: "Autorzy", icon: Users },
-                { href: "/aktualizacje", label: "Aktualności", icon: Zap },
-              ].map(item => {
-                const Icon = item.icon;
-                return (
-                  <Link
-                    key={item.href}
-                    to={item.href}
-                    onClick={() => setMenuOpen(false)}
-                    className="flex flex-col items-center gap-1.5 rounded-[1.1rem] bg-muted/60 p-3 active:scale-95 transition-transform"
-                  >
-                    <Icon className="h-5 w-5 text-primary" />
-                    <span className="text-[10.5px] font-bold text-foreground">{item.label}</span>
-                  </Link>
-                );
-              })}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-      {menuOpen && (
-        <div className="fixed inset-0 z-[124]" onClick={() => setMenuOpen(false)} />
-      )}
-
       {/* ── Content ── */}
       <div className="space-y-6 px-4 pt-4">
 
         {/* Breaking ticker */}
-        <BreakingTicker updates={tickerUpdates} />
+        {tickerUpdates.length > 0 && <BreakingTicker updates={tickerUpdates} />}
 
-        {/* Hero carousel */}
+        {/* Hero carousel — slide animation */}
         {heroArticles.length > 0 && (
           <HeroCarousel articles={heroArticles} />
         )}
 
-        {/* Featured — 6 articles, 1 per category */}
+        {/* Featured — 6 articles, 1 per category, "Polecamy" */}
         {featuredArticles.length > 0 && (
           <section className="space-y-3">
-            <SectionHead title="Polecane" href="/miasto" icon={Star} />
+            <SectionHead title="Polecamy" href="/miasto" icon={Star} />
             <div className="flex gap-3 overflow-x-auto pb-1 scrollbar-hide -mx-4 px-4">
               {featuredArticles.map((a, i) => (
                 <FeaturedCard key={a._id} article={a} index={i} />
@@ -734,7 +818,7 @@ export default function MobileLanding() {
                 className={`flex flex-col gap-2 rounded-[1.4rem] p-3.5 active:scale-[0.96] transition-transform duration-150 ${tile.tileBg}`}
               >
                 <div className={`flex h-9 w-9 items-center justify-center rounded-[0.75rem] shadow-sm ${tile.iconBg}`}>
-                  <Icon className="h-4.5 w-4.5 text-white" />
+                  <Icon className="h-[1.1rem] w-[1.1rem] text-white" />
                 </div>
                 <div>
                   <p className="text-[12px] font-black leading-tight text-foreground">{tile.label}</p>
@@ -745,7 +829,7 @@ export default function MobileLanding() {
           })}
         </section>
 
-        {/* Aktualizacje (was "Na żywo") */}
+        {/* Aktualizacje — each row is clickable */}
         {latestUpdates.length > 0 && (
           <section className="space-y-3">
             <SectionHead title="Aktualizacje" href="/aktualizacje" icon={Zap} badge="Na żywo" />
@@ -757,7 +841,7 @@ export default function MobileLanding() {
           </section>
         )}
 
-        {/* Events */}
+        {/* Events — horizontally scrollable */}
         {events && events.length > 0 && (
           <section className="space-y-3">
             <SectionHead title="Wydarzenia" href="/wydarzenia" icon={CalendarDays} />
@@ -769,17 +853,36 @@ export default function MobileLanding() {
           </section>
         )}
 
-        {/* News feed */}
+        {/* Najnowsze — first 3 large, next 8 list */}
         {feedArticles.length > 0 && (
-          <section className="space-y-1">
+          <section className="space-y-3">
             <SectionHead title="Najnowsze" href={activeCategory === "all" ? "/miasto" : `/${activeCategory}`} icon={Newspaper} />
-            <div className="mt-1">
-              {feedArticles.map((a, i) => (
-                <ListCard key={a._id} article={a} index={i} showDivider={i < feedArticles.length - 1} />
-              ))}
-            </div>
+            {/* Large cards for first 3 */}
+            {largeArticles.length > 0 && (
+              <div className="space-y-3">
+                {largeArticles.map((a, i) => (
+                  <LargeArticleCard key={a._id} article={a} index={i} />
+                ))}
+              </div>
+            )}
+            {/* List cards for next 8 */}
+            {listArticles.length > 0 && (
+              <div className="mt-1">
+                {listArticles.map((a, i) => (
+                  <ListCard key={a._id} article={a} index={i} showDivider={i < listArticles.length - 1} />
+                ))}
+              </div>
+            )}
           </section>
         )}
+
+        {/* Polecane miejsca — from directory feed */}
+        <section className="space-y-3 -mx-4">
+          <div className="px-4">
+            <SectionHead title="Polecane miejsca" href="/miejsca" icon={MapPin} />
+          </div>
+          <HomepageDirectoryFeedSections sections={["places"]} />
+        </section>
 
         {/* Authors */}
         {authors && authors.length > 0 && (
