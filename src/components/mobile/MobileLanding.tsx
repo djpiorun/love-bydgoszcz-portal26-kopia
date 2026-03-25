@@ -137,50 +137,72 @@ function HeroCarousel({ articles }: { articles: any[] }) {
     if (count < 2) return;
     timerRef.current = setInterval(() => {
       setDirection(1);
-      setCurrent(c => (c + 1) % count);
+      setCurrent((c) => (c + 1) % count);
     }, 5000);
   }, [count]);
 
   useEffect(() => {
+    if (count === 0) {
+      setCurrent(0);
+      return;
+    }
+    setCurrent((prev) => (prev >= count ? 0 : prev));
+  }, [count]);
+
+  useEffect(() => {
     startTimer();
-    return () => { if (timerRef.current) clearInterval(timerRef.current); };
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+    };
   }, [startTimer]);
 
   const goTo = useCallback((idx: number, dir: 1 | -1) => {
+    if (count < 2) return;
+    const safeIndex = ((idx % count) + count) % count;
     setDirection(dir);
-    setCurrent(idx);
+    setCurrent(safeIndex);
     startTimer();
-  }, [startTimer]);
+  }, [count, startTimer]);
 
   const handleTouchStart = (e: React.TouchEvent) => {
     dragStartX.current = e.touches[0].clientX;
     setIsDragging(false);
+    if (timerRef.current) clearInterval(timerRef.current);
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
-    if (Math.abs(e.touches[0].clientX - dragStartX.current) > 8) setIsDragging(true);
+    if (Math.abs(e.touches[0].clientX - dragStartX.current) > 8) {
+      setIsDragging(true);
+    }
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
     const dx = e.changedTouches[0].clientX - dragStartX.current;
-    if (Math.abs(dx) > 48) {
-      if (dx < 0) goTo((current + 1) % count, 1);
-      else goTo((current - 1 + count) % count, -1);
+    if (Math.abs(dx) > 48 && count > 1) {
+      if (dx < 0) goTo(current + 1, 1);
+      else goTo(current - 1, -1);
+      return;
     }
+    startTimer();
+    requestAnimationFrame(() => setIsDragging(false));
   };
 
   if (articles.length === 0) return null;
+
   const article = articles[current];
+  const nextArticle = articles[(current + 1) % count] ?? article;
+  const prevArticle = articles[(current - 1 + count) % count] ?? article;
+  const backgroundArticle = direction > 0 ? nextArticle : prevArticle;
+
   const img = article.imageUrl || "/assets/logo-lovebydgoszcz.png";
   const catColor = CAT_COLOR[article.category] || "bg-primary";
   const catLabel = CAT_LABEL[article.category] || article.category;
 
-  // Card-deck shuffle: exits with slight rotation + slide, enters from opposite side
   const variants = {
     enter: (dir: number) => ({
-      x: dir > 0 ? "105%" : "-105%",
-      rotate: dir > 0 ? 4 : -4,
-      scale: 0.92,
+      x: dir > 0 ? "88%" : "-88%",
+      rotate: dir > 0 ? 7 : -7,
+      scale: 0.9,
       opacity: 0,
     }),
     center: {
@@ -190,9 +212,9 @@ function HeroCarousel({ articles }: { articles: any[] }) {
       opacity: 1,
     },
     exit: (dir: number) => ({
-      x: dir > 0 ? "-105%" : "105%",
-      rotate: dir > 0 ? -4 : 4,
-      scale: 0.92,
+      x: dir > 0 ? "-88%" : "88%",
+      rotate: dir > 0 ? -7 : 7,
+      scale: 0.9,
       opacity: 0,
     }),
   };
@@ -200,31 +222,45 @@ function HeroCarousel({ articles }: { articles: any[] }) {
   return (
     <div className="relative select-none">
       <div
-        className="relative h-[26rem] w-full overflow-hidden rounded-[2rem] shadow-[0_24px_64px_-20px_rgba(0,0,0,0.4)]"
+        className="relative h-[26rem] w-full overflow-hidden rounded-[2rem]"
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
       >
+        <div className="absolute inset-0 rounded-[2rem] bg-card shadow-[0_24px_64px_-20px_rgba(0,0,0,0.4)]" />
+
+        <div className="absolute inset-x-5 top-4 bottom-4 overflow-hidden rounded-[1.8rem] opacity-45 scale-[0.94]">
+          <img
+            src={(backgroundArticle?.imageUrl || "/assets/logo-lovebydgoszcz.png")}
+            alt=""
+            className="h-full w-full object-cover"
+          />
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.08)_0%,rgba(0,0,0,0.28)_100%)]" />
+        </div>
+
+        <div className="absolute inset-x-3 top-2 bottom-2 rounded-[1.9rem] border border-border/20 bg-black/10" />
+
         <AnimatePresence custom={direction} mode="popLayout" initial={false}>
           <motion.div
-            key={current}
+            key={`${article._id}-${current}`}
             custom={direction}
             variants={variants}
             initial="enter"
             animate="center"
             exit="exit"
-            transition={{ duration: 0.44, ease: [0.25, 0.46, 0.45, 0.94] }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
             className="absolute inset-0"
           >
             <button
               type="button"
-              onClick={() => { if (!isDragging) nav(articleHref(article)); }}
+              onClick={() => {
+                if (!isDragging) nav(articleHref(article));
+              }}
               className="relative block h-full w-full text-left"
             >
               <img src={img} alt={article.title} className="absolute inset-0 h-full w-full object-cover" />
               <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0)_0%,rgba(0,0,0,0)_15%,rgba(0,0,0,0.22)_42%,rgba(0,0,0,0.82)_72%,rgba(0,0,0,0.97)_100%)]" />
 
-              {/* top row */}
               <div className="absolute left-4 right-4 top-4 flex items-center justify-between">
                 <span className={`rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-[0.22em] text-white shadow-md ${catColor}`}>
                   {catLabel}
@@ -235,7 +271,6 @@ function HeroCarousel({ articles }: { articles: any[] }) {
                 </span>
               </div>
 
-              {/* bottom content */}
               <div className="absolute inset-x-0 bottom-0 p-5 pb-14">
                 <h2 className="line-clamp-3 text-[1.65rem] font-black leading-[1.15] text-white drop-shadow-sm">
                   {article.title}
@@ -252,10 +287,18 @@ function HeroCarousel({ articles }: { articles: any[] }) {
                       <span className="truncate text-[11px] font-semibold text-white/65">{article.author}</span>
                     </div>
                   ) : <span className="flex-1" />}
-                  <button type="button" onClick={e => e.stopPropagation()} className="flex h-8 w-8 items-center justify-center rounded-full bg-black/35 active:scale-90 transition">
+                  <button
+                    type="button"
+                    onClick={(e) => e.stopPropagation()}
+                    className="flex h-8 w-8 items-center justify-center rounded-full bg-black/35 active:scale-90 transition"
+                  >
                     <Bookmark className="h-3.5 w-3.5 text-white" />
                   </button>
-                  <button type="button" onClick={e => e.stopPropagation()} className="flex h-8 w-8 items-center justify-center rounded-full bg-black/35 active:scale-90 transition">
+                  <button
+                    type="button"
+                    onClick={(e) => e.stopPropagation()}
+                    className="flex h-8 w-8 items-center justify-center rounded-full bg-black/35 active:scale-90 transition"
+                  >
                     <Share2 className="h-3.5 w-3.5 text-white" />
                   </button>
                 </div>
@@ -265,14 +308,13 @@ function HeroCarousel({ articles }: { articles: any[] }) {
         </AnimatePresence>
       </div>
 
-      {/* Dot indicators */}
       {count > 1 && (
-        <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-1.5 z-10">
+        <div className="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5">
           {Array.from({ length: count }).map((_, i) => (
             <button
               key={i}
               type="button"
-              onClick={() => goTo(i, i >= current ? 1 : -1)}
+              onClick={() => goTo(i, i > current ? 1 : -1)}
               className={`rounded-full transition-all duration-300 ${
                 i === current ? "h-2 w-6 bg-white" : "h-2 w-2 bg-white/45"
               }`}
@@ -657,7 +699,7 @@ function MenuOverlay({ open, onClose }: { open: boolean; onClose: () => void }) 
             style={{ backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)" }}
           >
             <div className="flex items-center justify-between border-b border-border/20 px-4 py-3">
-              <img src="/assets/logo-lovebydgoszcz.png" alt="Love Bydgoszcz" className="h-7 w-auto object-contain" />
+              <img src="/assets/logo-lovebydgoszcz.png" alt="Love Bydgoszcz" className="h-9 w-9 object-contain" />
               <button type="button" onClick={onClose} className="flex h-8 w-8 items-center justify-center rounded-full bg-muted active:scale-90 transition">
                 <X className="h-4 w-4 text-foreground" />
               </button>
@@ -730,48 +772,45 @@ export default function MobileLanding() {
 
   return (
     <div className="min-h-screen bg-background pb-[calc(5rem+env(safe-area-inset-bottom,0px))]">
-
       {/* ── Top bar ── */}
-      <div
-        className="sticky top-0 z-[130] bg-background/97"
-        style={{ backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)" }}
-      >
-        {/* logo + date + actions */}
-        <div className="flex items-center justify-between gap-2 border-b border-border/20 px-4 py-2.5">
-          {/* Logo only */}
-          <button type="button" onClick={() => nav("/")} className="flex items-center gap-2 min-w-0 shrink-0">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[0.85rem] border border-border/50 bg-card shadow-sm overflow-hidden">
-              <img
-                src="/assets/logo-lovebydgoszcz.png"
-                alt="Love Bydgoszcz"
-                className="h-7 w-7 object-contain"
-              />
-            </div>
+      <div className="mobile-blur-budget sticky top-0 z-[130] border-b border-border/20 bg-background/95 pt-safe">
+        <div className="flex items-center justify-between gap-3 px-4 py-3">
+          <button
+            type="button"
+            onClick={() => nav("/")}
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[1rem] border border-border/40 bg-card/90 shadow-sm"
+            aria-label="Love Bydgoszcz"
+          >
+            <img
+              src="/assets/logo-lovebydgoszcz.png"
+              alt="Love Bydgoszcz"
+              className="h-9 w-9 object-contain"
+            />
           </button>
 
-          {/* Date — center/right */}
-          <div className="flex-1 flex justify-end pr-2">
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-foreground/45 capitalize truncate">{today}</p>
+          <div className="min-w-0 flex-1 text-right">
+            <p className="truncate text-[10px] font-black uppercase tracking-[0.18em] text-foreground/50">
+              {today}
+            </p>
           </div>
 
-          {/* Actions */}
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-2">
             <WeatherChip />
             <button
               type="button"
               onClick={() => nav("/szukaj")}
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-border/50 bg-card text-foreground shadow-sm active:scale-90 transition"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-border/50 bg-card text-foreground shadow-sm active:scale-95"
               aria-label="Szukaj"
             >
-              <Search className="h-3.5 w-3.5" />
+              <Search className="h-4 w-4" />
             </button>
             <button
               type="button"
-              onClick={() => setMenuOpen(o => !o)}
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-border/50 bg-card text-foreground shadow-sm active:scale-90 transition"
+              onClick={() => setMenuOpen((prev) => !prev)}
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-border/50 bg-card text-foreground shadow-sm active:scale-95"
               aria-label="Menu"
             >
-              {menuOpen ? <X className="h-3.5 w-3.5" /> : <Menu className="h-3.5 w-3.5" />}
+              {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
           </div>
         </div>
@@ -845,12 +884,7 @@ export default function MobileLanding() {
         </div>
       </div>
 
-      {/* ── Content ── */}
       <div className="space-y-6 px-4 pt-4">
-
-        {/* Breaking ticker */}
-        {tickerUpdates.length > 0 && <BreakingTicker updates={tickerUpdates} />}
-
         {/* Hero carousel */}
         {heroArticles.length > 0 && (
           <HeroCarousel articles={heroArticles} />
