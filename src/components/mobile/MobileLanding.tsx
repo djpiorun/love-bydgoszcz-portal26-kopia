@@ -32,14 +32,14 @@ import { fetchHomepageFeed, buildDirectoryHref, buildDirectoryListingHref, getPo
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const CATEGORIES = [
-  { key: "all",           label: "Dla Ciebie",   dot: "bg-primary",      icon: Star },
-  { key: "miasto",        label: "Miasto",        dot: "bg-blue-500",     icon: Building2 },
-  { key: "rozrywka",      label: "Rozrywka",      dot: "bg-rose-500",     icon: Music },
-  { key: "kultura",       label: "Kultura",       dot: "bg-amber-500",    icon: Palette },
-  { key: "medyczna",      label: "Medycyna",      dot: "bg-teal-500",     icon: HeartPulse },
-  { key: "bydgoszczanie", label: "Bydgoszczanie", dot: "bg-violet-500",   icon: Users },
-  { key: "biznes",        label: "Biznes",        dot: "bg-emerald-500",  icon: TrendingUp },
-  { key: "gastronomia",   label: "Gastro",        dot: "bg-orange-500",   icon: Flame },
+  { key: "all",           label: "Dla Ciebie",   dot: "bg-primary",      icon: Star,        href: null },
+  { key: "miasto",        label: "Miasto",        dot: "bg-blue-500",     icon: Building2,   href: "/miasto" },
+  { key: "rozrywka",      label: "Rozrywka",      dot: "bg-rose-500",     icon: Music,       href: "/rozrywka" },
+  { key: "kultura",       label: "Kultura",       dot: "bg-amber-500",    icon: Palette,     href: "/kultura" },
+  { key: "medyczna",      label: "Medycyna",      dot: "bg-teal-500",     icon: HeartPulse,  href: "/medyczna" },
+  { key: "bydgoszczanie", label: "Bydgoszczanie", dot: "bg-violet-500",   icon: Users,       href: "/bydgoszczanie" },
+  { key: "biznes",        label: "Biznes",        dot: "bg-emerald-500",  icon: TrendingUp,  href: "/biznes" },
+  { key: "gastronomia",   label: "Gastro",        dot: "bg-orange-500",   icon: Flame,       href: "/gastronomia" },
 ] as const;
 
 type CategoryKey = (typeof CATEGORIES)[number]["key"];
@@ -54,6 +54,16 @@ const CAT_COLOR: Record<string, string> = {
   miasto: "bg-blue-500", rozrywka: "bg-rose-500", kultura: "bg-amber-500",
   biznes: "bg-emerald-500", gastronomia: "bg-orange-500",
   bydgoszczanie: "bg-violet-500", medyczna: "bg-teal-500",
+};
+
+const CAT_GRADIENT_TOP: Record<string, string> = {
+  miasto: "from-blue-900/80 via-blue-900/30 to-transparent",
+  rozrywka: "from-rose-900/80 via-rose-900/30 to-transparent",
+  kultura: "from-amber-900/80 via-amber-900/30 to-transparent",
+  biznes: "from-emerald-900/80 via-emerald-900/30 to-transparent",
+  gastronomia: "from-orange-900/80 via-orange-900/30 to-transparent",
+  bydgoszczanie: "from-violet-900/80 via-violet-900/30 to-transparent",
+  medyczna: "from-teal-900/80 via-teal-900/30 to-transparent",
 };
 
 const CAT_GRADIENT: Record<string, string> = {
@@ -207,17 +217,18 @@ function MobilePlacesSection() {
                   ) : (
                     <div className="absolute inset-0 bg-gradient-to-br from-slate-700 to-slate-900" />
                   )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/5" />
-                  {/* Centered text content */}
-                  <div className="absolute inset-0 flex flex-col items-center justify-center px-4 text-center">
-                    <span className={`mb-2 inline-flex items-center gap-1 rounded-full bg-gradient-to-r ${tone.color} px-2.5 py-0.5 text-[9px] font-bold text-white shadow-sm`}>
+                  {/* Strong bottom gradient for text readability */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-black/10" />
+                  {/* Content pinned to bottom-center */}
+                  <div className="absolute inset-x-0 bottom-0 flex flex-col items-center px-4 pb-4 text-center">
+                    <span className={`mb-1.5 inline-flex items-center gap-1 rounded-full bg-gradient-to-r ${tone.color} px-2.5 py-0.5 text-[9px] font-bold text-white shadow-sm`}>
                       {tone.emoji} {place.category || "Miejsce"}
                     </span>
                     <h3 className="line-clamp-2 text-[14px] font-black leading-snug text-white drop-shadow-sm">
                       {place.brandName || place.name}
                     </h3>
                     {place.address && (
-                      <div className="mt-1.5 flex items-center gap-1 text-[10px] text-white/65">
+                      <div className="mt-1 flex items-center gap-1 text-[10px] text-white/65">
                         <MapPin className="h-2.5 w-2.5 shrink-0" />
                         <span className="truncate max-w-[12rem]">{place.address}</span>
                       </div>
@@ -297,75 +308,81 @@ function MobileDirectoryEventsSection() {
       </div>
 
       {loading ? (
-        <div className="space-y-2.5">
+        <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide -mx-4 px-4">
           {[...Array(3)].map((_, i) => (
-            <div key={i} className="h-20 rounded-[1.25rem] bg-muted animate-pulse" />
+            <div key={i} className="h-[13rem] w-[calc(72vw)] max-w-[15rem] shrink-0 rounded-[1.5rem] bg-muted animate-pulse" />
           ))}
         </div>
       ) : (
-        <div className="space-y-2.5">
+        <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide -mx-4 px-4">
           {events.map((event, i) => {
             const href = buildDirectoryHref("wydarzenia", event.slug, getPortalReturnUrl());
             const img = event.imageUrl;
             const daysRemaining = getDaysRemaining(event.startDate);
             const isSoon = typeof daysRemaining === "number" && daysRemaining >= 0 && daysRemaining <= 7;
             const CardTag = href ? "a" : "div";
+            const monthStr = event.startDate
+              ? new Date(event.startDate).toLocaleDateString("pl-PL", { month: "short" }).replace(".", "").toUpperCase()
+              : "—";
+            const dayStr = event.startDate
+              ? new Date(event.startDate).toLocaleDateString("pl-PL", { day: "2-digit" })
+              : "--";
+            const timeStr = formatEventTime(event.startDate);
+            const soonLabel = daysRemaining === 0 ? "Dziś" : daysRemaining === 1 ? "Jutro" : `Za ${daysRemaining} dni`;
 
             return (
               <motion.div
                 key={event._id}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.25, delay: i * 0.05 }}
+                initial={{ opacity: 0, x: 16 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.3, delay: i * 0.06 }}
+                className="relative w-[calc(72vw)] max-w-[15rem] shrink-0 overflow-hidden rounded-[1.5rem] border border-border/30 bg-card shadow-[0_8px_24px_-8px_rgba(0,0,0,0.18)] active:scale-[0.97] transition-transform duration-150"
               >
-                <CardTag
-                  {...(href ? { href } : {})}
-                  className="flex items-center gap-3.5 rounded-[1.25rem] border border-border/30 bg-card p-3 shadow-sm active:scale-[0.985] transition-transform duration-150"
-                >
-                  {/* Date badge */}
-                  <div className="flex h-14 w-11 shrink-0 flex-col overflow-hidden rounded-[0.85rem] border border-border/40 text-center shadow-sm">
-                    <div className="bg-primary px-1 py-0.5 text-[8px] font-black uppercase tracking-[0.08em] text-primary-foreground">
-                      {event.startDate ? new Date(event.startDate).toLocaleDateString("pl-PL", { month: "short" }).replace(".", "").toUpperCase() : "—"}
-                    </div>
-                    <div className="flex flex-1 items-center justify-center bg-card text-[1.3rem] font-black leading-none text-foreground">
-                      {event.startDate ? new Date(event.startDate).toLocaleDateString("pl-PL", { day: "2-digit" }) : "--"}
-                    </div>
-                  </div>
-
-                  {/* Image */}
-                  {img && (
-                    <div className="h-14 w-14 shrink-0 overflow-hidden rounded-[0.85rem]">
+                <CardTag {...(href ? { href } : {})} className="block">
+                  {/* Image area */}
+                  <div className="relative h-[8rem] overflow-hidden">
+                    {img ? (
                       <img src={img} alt={event.title} className="h-full w-full object-cover" />
+                    ) : (
+                      <div className="h-full w-full bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center">
+                        <CalendarDays className="h-10 w-10 text-primary/25" />
+                      </div>
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+                    {/* Date badge overlay */}
+                    <div className="absolute left-3 bottom-3 flex flex-col items-center overflow-hidden rounded-[0.7rem] border border-white/20 shadow-md min-w-[2.5rem]">
+                      <div className="bg-primary px-2 py-0.5 text-[8px] font-black uppercase tracking-[0.08em] text-primary-foreground w-full text-center">
+                        {monthStr}
+                      </div>
+                      <div className="bg-white/95 px-2 py-0.5 text-[1.1rem] font-black leading-none text-slate-900 w-full text-center">
+                        {dayStr}
+                      </div>
                     </div>
-                  )}
-
-                  {/* Info */}
-                  <div className="min-w-0 flex-1">
-                    <h4 className="line-clamp-2 text-[13px] font-black leading-snug text-foreground">{event.title}</h4>
-                    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                    {/* Soon badge */}
+                    {isSoon && (
+                      <span className="absolute right-3 top-3 rounded-full bg-rose-500 px-2 py-0.5 text-[9px] font-black text-white shadow-sm">
+                        {soonLabel}
+                      </span>
+                    )}
+                  </div>
+                  {/* Content */}
+                  <div className="p-3">
+                    <h4 className="line-clamp-2 text-[12.5px] font-black leading-snug text-foreground">{event.title}</h4>
+                    <div className="mt-2 space-y-1">
                       {event.location && (
-                        <span className="flex items-center gap-1 text-[10px] text-foreground/50">
-                          <MapPin className="h-2.5 w-2.5 shrink-0" />
-                          <span className="truncate max-w-[8rem]">{event.location}</span>
-                        </span>
+                        <div className="flex items-center gap-1.5 text-[10px] text-foreground/55">
+                          <MapPin className="h-3 w-3 shrink-0 text-primary" />
+                          <span className="truncate">{event.location}</span>
+                        </div>
                       )}
-                      {formatEventTime(event.startDate) && (
-                        <span className="flex items-center gap-1 text-[10px] text-foreground/50">
-                          <Clock className="h-2.5 w-2.5 shrink-0" />
-                          {formatEventTime(event.startDate)}
-                        </span>
+                      {timeStr && (
+                        <div className="flex items-center gap-1.5 text-[10px] text-foreground/55">
+                          <Clock className="h-3 w-3 shrink-0 text-primary" />
+                          <span>{timeStr}</span>
+                        </div>
                       )}
                     </div>
                   </div>
-
-                  {/* Soon badge */}
-                  {isSoon && (
-                    <div className="shrink-0">
-                      <span className="rounded-full bg-rose-50 px-2 py-0.5 text-[9px] font-bold text-rose-600 dark:bg-rose-500/15 dark:text-rose-400">
-                        {daysRemaining === 0 ? "Dziś" : daysRemaining === 1 ? "Jutro" : `Za ${daysRemaining} dni`}
-                      </span>
-                    </div>
-                  )}
                 </CardTag>
               </motion.div>
             );
@@ -442,11 +459,11 @@ function HeroCarousel({ articles }: { articles: any[] }) {
   const catColor = CAT_COLOR[article.category] || "bg-primary";
   const catLabel = CAT_LABEL[article.category] || article.category;
 
-  // Clean card-swap animation: slide fully in/out like a deck of cards
+  // Crossfade + subtle scale — similar to desktop carousel feel
   const variants = {
-    enter: (dir: number) => ({ x: dir > 0 ? "100%" : "-100%", opacity: 0 }),
-    center: { x: 0, opacity: 1 },
-    exit: (dir: number) => ({ x: dir > 0 ? "-100%" : "100%", opacity: 0 }),
+    enter: (dir: number) => ({ x: dir > 0 ? "60%" : "-60%", opacity: 0, scale: 0.96 }),
+    center: { x: 0, opacity: 1, scale: 1 },
+    exit: (dir: number) => ({ x: dir > 0 ? "-60%" : "60%", opacity: 0, scale: 0.96 }),
   };
 
   return (
@@ -465,7 +482,7 @@ function HeroCarousel({ articles }: { articles: any[] }) {
             initial="enter"
             animate="center"
             exit="exit"
-            transition={{ duration: 0.38, ease: [0.32, 0, 0.67, 0] }}
+            transition={{ duration: 0.45, ease: [0.25, 0.46, 0.45, 0.94] }}
             className="absolute inset-0"
           >
             <button
@@ -490,17 +507,14 @@ function HeroCarousel({ articles }: { articles: any[] }) {
 
               {/* Bottom content: title + excerpt + author + Czytaj */}
               <div className="absolute inset-x-0 bottom-0 px-5 pb-5">
-                {/* Title */}
                 <h2 className="line-clamp-2 text-[1.45rem] font-black leading-[1.2] text-white drop-shadow-sm">
                   {article.title}
                 </h2>
-                {/* Excerpt */}
                 {article.excerpt && (
                   <p className="mt-1.5 line-clamp-2 text-[12px] font-medium leading-relaxed text-white/70">
                     {article.excerpt}
                   </p>
                 )}
-                {/* Author + Czytaj */}
                 <div className="mt-3 flex items-center justify-between">
                   {article.author ? (
                     <div className="flex items-center gap-2">
@@ -547,7 +561,7 @@ function HeroCarousel({ articles }: { articles: any[] }) {
   );
 }
 
-// ─── Featured horizontal card (1 per category) ────────────────────────────────
+// ─── Featured horizontal card (Polecamy) ─────────────────────────────────────
 
 function FeaturedCard({ article, index }: { article: any; index: number }) {
   const nav = useNavigate();
@@ -565,27 +579,37 @@ function FeaturedCard({ article, index }: { article: any; index: number }) {
       className="relative block h-[14rem] w-[10.5rem] shrink-0 overflow-hidden rounded-[1.75rem] text-left active:scale-[0.97] transition-transform duration-150 shadow-[0_12px_32px_-12px_rgba(0,0,0,0.35)]"
     >
       <img src={img} alt={article.title} className="absolute inset-0 h-full w-full object-cover" />
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_0%,rgba(0,0,0,0.12)_40%,rgba(0,0,0,0.92)_100%)]" />
-      <div className="absolute inset-x-0 bottom-0 p-3.5">
-        <span className={`mb-2 inline-block rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.16em] text-white ${catColor}`}>
+      {/* Gradient: transparent top → dark bottom */}
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_0%,rgba(0,0,0,0.08)_45%,rgba(0,0,0,0.88)_100%)]" />
+      {/* Category badge at top */}
+      <div className="absolute left-3 top-3">
+        <span className={`inline-block rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.16em] text-white ${catColor}`}>
           {catLabel}
         </span>
+      </div>
+      {/* Title + excerpt pinned to bottom */}
+      <div className="absolute inset-x-0 bottom-0 p-3.5">
         <h3 className="line-clamp-3 text-[12.5px] font-black leading-snug text-white">
           {article.title}
         </h3>
-        <p className="mt-1.5 text-[10px] font-medium text-white/65">{timeAgo(article.publishedAt)}</p>
+        {article.excerpt && (
+          <p className="mt-1 line-clamp-2 text-[10px] font-medium leading-relaxed text-white/65">
+            {article.excerpt}
+          </p>
+        )}
       </div>
     </motion.button>
   );
 }
 
-// ─── Large article card (first 3 in feed) — full image overlay style ──────────
+// ─── Large article card (first 3 in feed) — category gradient top ─────────────
 
 function LargeArticleCard({ article, index }: { article: any; index: number }) {
   const nav = useNavigate();
   const img = article.imageUrl || "/assets/logo-lovebydgoszcz.png";
   const catColor = CAT_COLOR[article.category] || "bg-primary";
   const catLabel = CAT_LABEL[article.category] || article.category;
+  const topGradient = CAT_GRADIENT_TOP[article.category] || "from-slate-900/80 via-slate-900/30 to-transparent";
 
   return (
     <motion.button
@@ -597,14 +621,17 @@ function LargeArticleCard({ article, index }: { article: any; index: number }) {
       className="relative block h-[13rem] w-full overflow-hidden rounded-[1.75rem] text-left active:scale-[0.985] transition-transform duration-150 shadow-[0_8px_28px_-12px_rgba(0,0,0,0.28)]"
     >
       <img src={img} alt={article.title} className="absolute inset-0 h-full w-full object-cover" />
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.55)_0%,rgba(0,0,0,0.15)_40%,rgba(0,0,0,0.55)_75%,rgba(0,0,0,0.88)_100%)]" />
+      {/* Top gradient in category color */}
+      <div className={`absolute inset-x-0 top-0 h-[55%] bg-gradient-to-b ${topGradient}`} />
+      {/* Bottom dark gradient */}
+      <div className="absolute inset-x-0 bottom-0 h-[55%] bg-gradient-to-t from-black/90 via-black/50 to-transparent" />
       {/* Title + excerpt at top */}
       <div className="absolute inset-x-0 top-0 px-4 pt-4">
         <h3 className="line-clamp-2 text-[15px] font-black leading-snug text-white drop-shadow-sm">
           {article.title}
         </h3>
         {article.excerpt && (
-          <p className="mt-1 line-clamp-2 text-[11px] font-medium leading-relaxed text-white/70">
+          <p className="mt-1 line-clamp-1 text-[11px] font-medium leading-relaxed text-white/75">
             {article.excerpt}
           </p>
         )}
@@ -877,6 +904,7 @@ function MenuOverlay({ open, onClose }: { open: boolean; onClose: () => void }) 
 export default function MobileLanding() {
   const [activeCategory, setActiveCategory] = useState<CategoryKey>("all");
   const [menuOpen, setMenuOpen] = useState(false);
+  const nav = useNavigate();
 
   const allArticles = useQuery(api.articles.list, { limit: 20 });
   const updates = useQuery(api.updates.list, {});
@@ -956,7 +984,7 @@ export default function MobileLanding() {
       {/* ── Scrollable content ── */}
       <div className="space-y-5 px-4 pt-4 pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))]">
 
-        {/* Category pills */}
+        {/* Category pills — clicking navigates to category page */}
         <div className="flex gap-2 overflow-x-auto scrollbar-hide -mx-4 px-4 pb-1">
           {CATEGORIES.map(cat => {
             const Icon = cat.icon;
@@ -965,10 +993,13 @@ export default function MobileLanding() {
               <button
                 key={cat.key}
                 type="button"
-                onClick={() => setActiveCategory(cat.key)}
+                onClick={() => {
+                  setActiveCategory(cat.key);
+                  if (cat.href) nav(cat.href);
+                }}
                 className={`flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-bold transition-all duration-200 active:scale-95 border ${
                   active
-                    ? "bg-foreground text-background border-foreground shadow-sm"
+                    ? `text-white border-transparent shadow-sm ${cat.dot}`
                     : "bg-transparent text-foreground/60 border-border/50 hover:border-foreground/30"
                 }`}
               >
@@ -1070,7 +1101,7 @@ export default function MobileLanding() {
         {/* Polecane miejsca */}
         <MobilePlacesSection />
 
-        {/* Najbliższe wydarzenia — from directory feed (at the bottom) */}
+        {/* Najbliższe wydarzenia — from directory feed */}
         <MobileDirectoryEventsSection />
 
         {/* Authors */}
