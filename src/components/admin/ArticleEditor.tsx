@@ -126,19 +126,6 @@ const GRAPHICS_LAYOUTS = [
   { value: "none", label: "Bez zdjęcia", icon: ImageIcon, desc: "Artykuł bez zdjęcia głównego" },
 ];
 
-function toDateTimeLocalValue(value?: number | string | null) {
-  if (value === undefined || value === null || value === "") {
-    return "";
-  }
-
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    return "";
-  }
-
-  return date.toISOString().slice(0, 16);
-}
-
 const CATEGORY_LAYOUTS = [
   { value: "default", label: "Domyślny", icon: LayoutGrid, desc: "Standardowy układ kategorii" },
   { value: "highlight", label: "Wyróżnienie", icon: Star, desc: "Kolorowe tło kategorii" },
@@ -1532,7 +1519,7 @@ function CollapsibleSection({ title, children, defaultOpen = true, badge }: { ti
   return (
     <div>
       <button type="button" onClick={() => setOpen(o => !o)} className="w-full flex items-center justify-between py-2 text-left group">
-        <div className="relative z-[161] flex items-center gap-2">
+        <div className="flex items-center gap-2">
           <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground group-hover:text-foreground transition-colors">{title}</span>
           {badge && <span className="text-xs bg-primary/10 text-primary px-1.5 py-0.5 rounded-full font-semibold">{badge}</span>}
         </div>
@@ -1892,11 +1879,11 @@ function PollEditor({
           <div className="space-y-3">
             <div>
               <Label className="text-xs mb-1.5 block">Data rozpoczęcia</Label>
-              <input type="datetime-local" value={toDateTimeLocalValue(poll.startDate)} onChange={e => updatePoll({ startDate: e.target.value ? new Date(e.target.value).getTime() : undefined })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" />
+              <input type="datetime-local" value={poll.startDate ? new Date(poll.startDate).toISOString().slice(0, 16) : ""} onChange={e => updatePoll({ startDate: e.target.value ? new Date(e.target.value).getTime() : undefined })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" />
             </div>
             <div>
               <Label className="text-xs mb-1.5 block">Data zakończenia</Label>
-              <input type="datetime-local" value={toDateTimeLocalValue(poll.endDate)} onChange={e => updatePoll({ endDate: e.target.value ? new Date(e.target.value).getTime() : undefined })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" />
+              <input type="datetime-local" value={poll.endDate ? new Date(poll.endDate).toISOString().slice(0, 16) : ""} onChange={e => updatePoll({ endDate: e.target.value ? new Date(e.target.value).getTime() : undefined })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" />
             </div>
             <Textarea value={poll.endMessage ?? ""} onChange={e => updatePoll({ endMessage: e.target.value })} placeholder="Komunikat po zakończeniu ankiety" className="min-h-[80px] resize-none text-sm" />
           </div>
@@ -4375,8 +4362,8 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   return (
     <div className="flex flex-col h-full min-h-screen bg-background">
       {/* Top Bar */}
-      <div className="sticky top-0 z-[210] isolate bg-background/95 backdrop-blur border-b border-border px-4 py-3 flex items-center gap-3">
-        <button type="button" onClick={onCancel} className="relative z-[161] p-2 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors">
+      <div className="sticky top-0 z-20 bg-background/95 backdrop-blur border-b border-border px-4 py-3 flex items-center gap-3">
+        <button type="button" onClick={onCancel} className="p-2 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors">
           <ArrowLeft className="w-5 h-5" />
         </button>
         <div className="flex-1 min-w-0">
@@ -4496,7 +4483,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                           </div>
                           <input
                             type="datetime-local"
-                            value={toDateTimeLocalValue(update.publishedAt)}
+                            value={new Date(update.publishedAt).toISOString().slice(0, 16)}
                             onChange={(event) => updatePublicationUpdateDraft(index, { publishedAt: new Date(event.target.value).getTime() })}
                             className="mb-2 h-9 text-sm w-full rounded-md border border-input bg-background px-3 py-1 shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                           />
@@ -4966,7 +4953,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                           </p>
                           <input
                             type="datetime-local"
-                            value={toDateTimeLocalValue(form.publishedAt)}
+                            value={new Date(form.publishedAt).toISOString().slice(0, 16)}
                             onChange={e => set("publishedAt", new Date(e.target.value).getTime())}
                             className="h-9 text-sm w-full rounded-md border border-input bg-background px-3 py-1 shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                           />
@@ -4994,7 +4981,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                               <Label className="text-[11px] mb-1.5 block text-muted-foreground">Data i godzina aktualizacji artykułu</Label>
                               <input
                                 type="datetime-local"
-                                value={toDateTimeLocalValue(form.updatedAt ?? Date.now())}
+                                value={new Date(form.updatedAt ?? Date.now()).toISOString().slice(0, 16)}
                                 onChange={e => set("updatedAt", new Date(e.target.value).getTime())}
                                 className="h-9 text-sm w-full rounded-md border border-input bg-background px-3 py-1 shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                               />
@@ -5192,7 +5179,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                             <Label className="text-xs mb-1.5 block">Data i Godzina Publikacji</Label>
                             <input
                               type="datetime-local"
-                              value={toDateTimeLocalValue(form.publishedAt)}
+                              value={new Date(form.publishedAt).toISOString().slice(0, 16)}
                               onChange={e => set("publishedAt", new Date(e.target.value).getTime())}
                               className="h-9 text-sm w-full rounded-md border border-input bg-background px-3 py-1 shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                             />
@@ -5224,7 +5211,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                                 <div className="rounded-xl border border-border bg-muted/20 p-3">
                                   <input
                                     type="datetime-local"
-                                    value={toDateTimeLocalValue(form.updatedAt ?? Date.now())}
+                                    value={new Date(form.updatedAt ?? Date.now()).toISOString().slice(0, 16)}
                                     onChange={e => set("updatedAt", new Date(e.target.value).getTime())}
                                     className="h-9 text-sm w-full rounded-md border border-input bg-background px-3 py-1 shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                                   />

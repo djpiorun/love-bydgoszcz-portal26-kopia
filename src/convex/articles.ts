@@ -4,7 +4,7 @@ import { articleAnalysisValidator, articleAnnouncementValidator, articleBydgoszc
 import { paginationOptsValidator } from "convex/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
 
-const ARTICLE_TITLE_MAX_LENGTH = 130;
+const ARTICLE_TITLE_MAX_LENGTH = 120;
 
 function normalizeArticleTitle(title: string) {
   const normalized = title.trim().replace(/\s+/g, " ");
@@ -378,24 +378,15 @@ export const create = mutation({
     const articleId = await ctx.db.insert("articles", { ...args, title: normalizedTitle, slug });
 
     if (args.status === "published" || args.status === undefined) {
-      try {
-        await ctx.db.insert("updates", {
-          title: `Nowa Publikacja: ${normalizedTitle}`,
-          description: args.excerpt,
-          linkUrl: slug ? `/${slug}` : undefined,
-          linkLabel: "Czytaj",
-          category: args.category,
-          publishedAt: Date.now(),
-          author: args.author,
-        });
-      } catch (error) {
-        console.error("Failed to create update for published article", {
-          articleId,
-          slug,
-          category: args.category,
-          error,
-        });
-      }
+      await ctx.db.insert("updates", {
+        title: `Nowa Publikacja: ${normalizedTitle}`,
+        description: args.excerpt,
+        linkUrl: `/${slug || articleId}`,
+        linkLabel: "Czytaj",
+        category: args.category,
+        publishedAt: Date.now(),
+        author: args.author,
+      });
     }
 
     return articleId;

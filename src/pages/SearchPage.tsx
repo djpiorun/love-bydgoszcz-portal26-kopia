@@ -47,20 +47,20 @@ export default function SearchPage() {
   const hasResults = (articles?.length || 0) > 0 || (events?.length || 0) > 0;
 
   return (
-    <div className="min-h-screen flex flex-col bg-background dark:bg-[color:var(--bg-base)]">
+    <div className="min-h-screen flex flex-col bg-slate-50">
       <Navbar />
       
       <main className="flex-1 pt-32 pb-16">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           
           {/* Search Header & Input */}
-          <div className="portal-section portal-subtle-grid mb-12 overflow-hidden px-6 py-10 text-center dark:border-[color:var(--border-soft)] dark:bg-[image:none] dark:bg-[color:var(--bg-section)]">
-            <h1 className="text-4xl font-black mb-8 text-foreground">Czego szukasz?</h1>
+          <div className="mb-12 text-center">
+            <h1 className="text-4xl font-black mb-8 text-slate-900">Czego szukasz?</h1>
             
             <div className="relative max-w-2xl mx-auto">
               <form onSubmit={handleSearch} className="relative z-20">
-                <div className={`flex items-center rounded-2xl border-2 bg-background transition-all duration-300 ${isFocused ? 'border-primary shadow-lg shadow-primary/10' : 'border-border shadow-sm hover:border-primary/30'} dark:bg-[color:var(--bg-surface)] dark:border-[color:var(--border-soft)]`}>
-                  <SearchIcon className={`w-6 h-6 ml-4 ${isFocused ? 'text-primary' : 'text-muted-foreground'}`} />
+                <div className={`flex items-center bg-white rounded-2xl border-2 transition-all duration-300 ${isFocused ? 'border-primary shadow-lg shadow-primary/10' : 'border-slate-200 shadow-sm hover:border-slate-300'}`}>
+                  <SearchIcon className={`w-6 h-6 ml-4 ${isFocused ? 'text-primary' : 'text-slate-400'}`} />
                   <input
                     type="text"
                     value={searchInput}
@@ -68,11 +68,11 @@ export default function SearchPage() {
                     onFocus={() => setIsFocused(true)}
                     onBlur={() => setTimeout(() => setIsFocused(false), 200)}
                     placeholder="Wpisz szukaną frazę..."
-                    className="w-full bg-transparent px-4 py-4 text-lg font-medium text-foreground outline-none placeholder:text-muted-foreground dark:text-[color:var(--text-primary)] dark:placeholder:text-[color:var(--text-muted)]"
+                    className="w-full py-4 px-4 bg-transparent outline-none text-lg font-medium text-slate-900 placeholder:text-slate-400"
                   />
                   <button 
                     type="submit"
-                    className="mr-2 rounded-xl bg-primary px-6 py-2 font-bold text-primary-foreground transition-colors hover:opacity-90"
+                    className="mr-2 px-6 py-2 bg-primary text-white font-bold rounded-xl hover:bg-blue-600 transition-colors"
                   >
                     Szukaj
                   </button>
@@ -81,8 +81,8 @@ export default function SearchPage() {
 
               {/* Search History Dropdown */}
               {isFocused && searchHistory.length > 0 && (
-                <div className="absolute top-full left-0 right-0 z-10 mt-2 overflow-hidden rounded-2xl border border-border bg-background shadow-xl backdrop-blur-xl dark:border-[color:var(--border-soft)] dark:bg-[color:var(--bg-surface)]/96">
-                  <div className="flex items-center gap-2 border-b border-border bg-muted/50 p-3 text-sm font-bold text-muted-foreground dark:border-[color:var(--border-soft)] dark:bg-[color:var(--bg-surface-elevated)] dark:text-[color:var(--text-muted)]">
+                <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl border border-slate-200 shadow-xl z-10 overflow-hidden">
+                  <div className="p-3 bg-slate-50 border-b border-slate-100 flex items-center gap-2 text-sm font-bold text-slate-500">
                     <History className="w-4 h-4" />
                     Ostatnie wyszukiwania
                   </div>
@@ -94,12 +94,12 @@ export default function SearchPage() {
                             setSearchInput(item);
                             navigate(`/szukaj?q=${encodeURIComponent(item)}`);
                           }}
-                          className="group flex w-full items-center justify-between px-4 py-3 text-left transition-colors hover:bg-muted/50 dark:hover:bg-[color:var(--accent-soft)]"
+                          className="w-full flex items-center justify-between px-4 py-3 hover:bg-slate-50 transition-colors text-left group"
                         >
-                          <span className="font-medium text-foreground/85 transition-colors group-hover:text-primary dark:text-[color:var(--text-secondary)] dark:group-hover:text-[color:var(--text-primary)]">{item}</span>
+                          <span className="font-medium text-slate-700 group-hover:text-primary transition-colors">{item}</span>
                           <div 
                             onClick={(e) => removeHistoryItem(item, e)}
-                            className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                            className="p-1 rounded-md hover:bg-slate-200 text-slate-400 hover:text-slate-600 transition-colors"
                           >
                             <X className="w-4 h-4" />
                           </div>
@@ -115,8 +115,8 @@ export default function SearchPage() {
           {/* Results Section */}
           {query && (
             <div className="mt-8">
-              <p className="mb-8 text-center text-lg text-muted-foreground">
-                Wyniki dla: <span className="font-bold text-foreground">"{query}"</span>
+              <p className="text-lg text-slate-500 mb-8 text-center">
+                Wyniki dla: <span className="text-slate-900 font-bold">"{query}"</span>
               </p>
 
               {isLoading ? (
@@ -124,18 +124,18 @@ export default function SearchPage() {
                   <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
                 </div>
               ) : !hasResults ? (
-                <div className="portal-panel text-center py-20 rounded-[2rem] dark:border-[color:var(--border-soft)] dark:bg-[image:none] dark:bg-[color:var(--bg-section)]">
-                  <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-muted/60 dark:bg-[color:var(--bg-surface)]">
-                    <SearchIcon className="h-10 w-10 text-muted-foreground dark:text-[color:var(--text-muted)]" />
+                <div className="text-center py-20 bg-white rounded-[2rem] border border-slate-200 shadow-sm">
+                  <div className="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <SearchIcon className="w-10 h-10 text-slate-300" />
                   </div>
-                  <h2 className="mb-2 text-2xl font-bold text-foreground dark:text-[color:var(--text-primary)]">Brak wyników</h2>
-                  <p className="text-muted-foreground dark:text-[color:var(--text-secondary)]">Spróbuj wpisać inną frazę lub sprawdź pisownię.</p>
+                  <h2 className="text-2xl font-bold mb-2 text-slate-900">Brak wyników</h2>
+                  <p className="text-slate-500">Spróbuj wpisać inną frazę lub sprawdź pisownię.</p>
                 </div>
               ) : (
                 <div className="space-y-12">
                   {articles && articles.length > 0 && (
                     <section>
-                      <h2 className="text-2xl font-black mb-6 flex items-center gap-3 text-slate-900 dark:text-[color:var(--text-primary)]">
+                      <h2 className="text-2xl font-black mb-6 flex items-center gap-3 text-slate-900">
                         Artykuły
                         <span className="text-sm font-bold px-3 py-1 rounded-full bg-primary/10 text-primary">
                           {articles.length}
@@ -151,7 +151,7 @@ export default function SearchPage() {
 
                   {events && events.length > 0 && (
                     <section>
-                      <h2 className="text-2xl font-black mb-6 flex items-center gap-3 text-slate-900 dark:text-[color:var(--text-primary)]">
+                      <h2 className="text-2xl font-black mb-6 flex items-center gap-3 text-slate-900">
                         Wydarzenia
                         <span className="text-sm font-bold px-3 py-1 rounded-full bg-primary/10 text-primary">
                           {events.length}

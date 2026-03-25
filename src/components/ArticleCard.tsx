@@ -64,16 +64,6 @@ const categoryBorderColors: Record<string, string> = {
   medyczna: "border-teal-500 text-teal-600",
 };
 
-const categoryListShells: Record<string, string> = {
-  miasto: "border-slate-200 bg-white dark:border-white/8 dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.82),rgba(2,6,23,0.72))]",
-  rozrywka: "border-slate-200 bg-white dark:border-white/8 dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.82),rgba(2,6,23,0.72))]",
-  kultura: "border-slate-200 bg-white dark:border-white/8 dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.82),rgba(2,6,23,0.72))]",
-  biznes: "border-slate-200 bg-white dark:border-white/8 dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.82),rgba(2,6,23,0.72))]",
-  gastronomia: "border-slate-200 bg-white dark:border-white/8 dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.82),rgba(2,6,23,0.72))]",
-  bydgoszczanie: "border-slate-200 bg-white dark:border-white/8 dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.82),rgba(2,6,23,0.72))]",
-  medyczna: "border-slate-200 bg-white dark:border-white/8 dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.82),rgba(2,6,23,0.72))]",
-};
-
 interface ArticleCardProps {
   article: {
     _id: string;
@@ -276,10 +266,10 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
         initial={{ opacity: 0, x: -10 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.3, delay: index * 0.06 }}
-        className={`group flex gap-3 rounded-[1.15rem] border bg-white p-2.5 shadow-[0_10px_24px_-22px_rgba(15,23,42,0.22)] transition-all cursor-pointer ${article.labelUrgent ? 'border-red-200 bg-red-50/30' : article.labelImportant ? 'border-yellow-200 bg-yellow-50/30' : 'border-white hover:border-slate-200'}`}
+        className={`group flex gap-4 p-3 rounded-2xl hover:bg-white hover:shadow-md border transition-all cursor-pointer bg-slate-50/50 ${article.labelUrgent ? 'border-red-200 bg-red-50/30' : article.labelImportant ? 'border-yellow-200 bg-yellow-50/30' : 'border-transparent hover:border-slate-200'}`}
       >
         {article.imageUrl && (
-          <div className="h-[4.25rem] w-[4.25rem] shrink-0 overflow-hidden rounded-full shadow-sm">
+          <div className="w-20 h-20 rounded-xl overflow-hidden shrink-0 shadow-sm">
             <img
               src={article.imageUrl}
               alt={article.title}
@@ -287,24 +277,24 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
             />
           </div>
         )}
-        <div className="flex min-w-0 flex-1 flex-col justify-center py-0.5">
+        <div className="flex flex-col justify-center py-0.5 flex-1 min-w-0">
           {article.personName && (
             <span className="text-[10px] font-black text-rose-500 uppercase tracking-wider mb-0.5">
               {article.personName}
             </span>
           )}
-          <div className="mb-1 flex flex-wrap gap-1">
+          <div className="flex flex-wrap gap-1 mb-1">
             <ArticleLabels article={article} />
           </div>
-          <h4 className={`mb-1.5 line-clamp-2 text-[0.92rem] font-black leading-snug text-slate-900 transition-colors ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
+          <h4 className={`font-bold text-sm text-slate-900 leading-snug line-clamp-2 mb-2 transition-colors ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
             {article.title}
           </h4>
-          <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-            <span className={`rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-wider transition-colors duration-300 border bg-transparent ${categoryBorderColors[article.category] || "border-slate-400 text-slate-600"} ${categoryGroupHoverBg[article.category] || "group-hover:bg-slate-600 group-hover:text-white"}`}>
+          <div className="flex items-center justify-between gap-2 flex-wrap mt-auto">
+            <div className="flex items-center gap-2 flex-wrap">
+            <span className={`text-[9px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider transition-colors duration-300 border bg-transparent ${categoryBorderColors[article.category] || "border-slate-400 text-slate-600"} ${categoryGroupHoverBg[article.category] || "group-hover:bg-slate-600 group-hover:text-white"}`}>
               {categoryLabels[article.category] || article.category}
             </span>
-            <span className="flex items-center gap-1 text-[10px] font-medium text-slate-500">
+            <span className="text-[10px] text-slate-500 font-medium flex items-center gap-1">
               <Clock className="w-3 h-3" />
               {timeAgo(article.publishedAt)}
             </span>
@@ -328,13 +318,7 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: index * 0.1 }}
-        className={`group relative overflow-hidden rounded-3xl border shadow-sm hover:shadow-xl transition-all duration-500 cursor-pointer flex flex-col ${
-          article.labelUrgent
-            ? 'bg-red-50 border-red-200 dark:bg-red-950/20 dark:border-red-500/30'
-            : article.labelImportant
-              ? 'bg-yellow-50 border-yellow-200 dark:bg-amber-950/20 dark:border-amber-500/30'
-              : `${categoryListShells[article.category] || 'border-slate-200 bg-white dark:border-white/8 dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.82),rgba(2,6,23,0.72))]'} shadow-[0_20px_45px_-30px_rgba(15,23,42,0.18)] hover:shadow-[0_28px_55px_-32px_rgba(15,23,42,0.24)] dark:shadow-[0_25px_50px_-30px_rgba(8,145,178,0.35)]`
-        }`}
+        className={`group relative overflow-hidden rounded-3xl border shadow-sm hover:shadow-xl transition-all duration-500 cursor-pointer flex flex-col ${article.labelUrgent ? 'bg-red-50 border-red-200' : article.labelImportant ? 'bg-yellow-50 border-yellow-200' : 'bg-white border-slate-100'}`}
       >
         {/* Image Section */}
         <div className="relative w-full overflow-hidden shrink-0" style={{ height: '240px' }}>
@@ -345,10 +329,10 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
               className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
             />
           ) : (
-            <div className="absolute inset-0 bg-[linear-gradient(135deg,#e2e8f0,#f8fafc)] dark:bg-[linear-gradient(135deg,rgba(30,41,59,0.95),rgba(15,23,42,0.75))]" />
+            <div className="absolute inset-0 bg-slate-200" />
           )}
-          <div className="absolute inset-x-0 bottom-0 h-24 bg-[linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,0.08))] opacity-80 dark:bg-[linear-gradient(180deg,rgba(15,23,42,0),rgba(15,23,42,0.24))]" />
           
+          {/* Patronage Badge - Top Left */}
           {article.isPatronage && (
             <div className="absolute top-3 left-3 z-20">
               <span className="inline-flex items-center gap-1 text-[9px] font-bold px-2.5 py-1 rounded-full bg-amber-500 text-white shadow-sm uppercase tracking-wider">
@@ -358,17 +342,19 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
             </div>
           )}
 
+          {/* Type Badge - Top Left */}
           <div className="absolute top-4 left-4 z-20">
             <ArticleTypeBadge article={article} />
           </div>
 
+          {/* Category Badge - Top Right */}
           <div className="absolute top-4 right-4 z-20">
             <span 
               onClick={(e) => {
                 e.stopPropagation();
                 navigate(`/${article.category}`);
               }}
-              className={`inline-block rounded-full px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-white ${categoryColors[article.category]} shadow-[0_10px_25px_-12px_rgba(15,23,42,0.55)] ring-1 ring-white/35 backdrop-blur-sm transition-transform hover:scale-105 cursor-pointer`}
+              className={`inline-block text-[11px] font-bold px-4 py-1.5 rounded-full text-white ${categoryColors[article.category]} shadow-md uppercase tracking-wider hover:scale-105 transition-transform cursor-pointer`}
             >
               {categoryLabels[article.category] || article.category}
             </span>
@@ -376,34 +362,31 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
         </div>
 
         {/* Content Section */}
-        <div className="relative flex flex-1 flex-col overflow-hidden px-5 pb-3 pt-3">
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-[radial-gradient(circle_at_top_left,rgba(251,191,36,0.10),transparent_54%),radial-gradient(circle_at_top_right,rgba(56,189,248,0.08),transparent_46%)] opacity-80 dark:bg-[radial-gradient(circle_at_top_left,rgba(251,191,36,0.08),transparent_46%),radial-gradient(circle_at_top_right,rgba(34,211,238,0.12),transparent_42%)]" />
-          <div className="pointer-events-none absolute inset-x-5 top-0 h-px bg-[linear-gradient(90deg,rgba(255,255,255,0),rgba(226,232,240,0.95),rgba(255,255,255,0))] dark:bg-[linear-gradient(90deg,rgba(34,211,238,0),rgba(34,211,238,0.28),rgba(34,211,238,0))]" />
-          <div className="pointer-events-none absolute inset-x-4 bottom-1 h-px bg-[linear-gradient(90deg,rgba(148,163,184,0),rgba(148,163,184,0.45),rgba(148,163,184,0))] dark:bg-[linear-gradient(90deg,rgba(56,189,248,0),rgba(56,189,248,0.24),rgba(56,189,248,0))]" />
-
-          <div className="relative z-10 mb-1.5 flex flex-wrap gap-1.5">
+        <div className="px-5 pb-3 pt-3 flex flex-col flex-1 relative">
+          {/* Labels row */}
+          <div className="flex flex-wrap gap-1.5 mb-1.5">
             <ArticleLabels article={article} />
           </div>
 
           {article.personName && (
-            <span className="relative z-10 mb-0.5 block text-xs font-black uppercase tracking-wider text-rose-500 dark:text-primary">
+            <span className="text-xs font-black text-rose-500 uppercase tracking-wider mb-0.5 block">
               {article.personName}
             </span>
           )}
-          <h3 className={`relative z-10 mb-1.5 line-clamp-2 text-xl font-extrabold leading-tight text-slate-900 transition-colors sm:text-2xl dark:text-slate-50 ${categoryTextColors[article.category] || "group-hover:text-primary dark:group-hover:text-cyan-300"}`}>
+          <h3 className={`font-extrabold text-xl sm:text-2xl text-slate-900 leading-tight mb-1.5 transition-colors line-clamp-2 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
             {article.title}
           </h3>
 
-          <p className="relative z-10 mb-2.5 text-[15px] leading-relaxed text-slate-700 line-clamp-3 dark:text-slate-300">
-            {article.excerpt}
+          <p className="text-slate-700 text-[15px] mb-2.5 leading-relaxed relative z-10">
+            {article.excerpt.length > 600 ? article.excerpt.substring(0, 600) + '...' : article.excerpt}
           </p>
           
-          <div className="pointer-events-none absolute bottom-0 right-0 h-32 w-32 opacity-[0.05] dark:opacity-[0.08]" style={{ backgroundImage: 'radial-gradient(circle, currentColor 1px, transparent 1px)', backgroundSize: '8px 8px' }} />
+          <div className="absolute bottom-0 right-0 w-32 h-32 opacity-[0.03] pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle, #000 1px, transparent 1px)', backgroundSize: '8px 8px' }} />
           
-          <div className="relative z-10 mt-auto flex flex-row items-end justify-between gap-3 border-t border-slate-200/80 pt-3 dark:border-white/10">
+          <div className="pt-3 border-t border-slate-200 flex flex-row items-end justify-between gap-3 mt-auto relative z-10">
             <ArticleAuthorMeta authorName={article.author} publishedAt={article.publishedAt} />
             
-            <div className={`mb-0.5 flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-slate-600 shadow-[0_10px_25px_-18px_rgba(15,23,42,0.22)] transition-all duration-300 dark:border-[color:var(--border-soft)] dark:bg-[color:var(--bg-surface)] dark:text-[color:var(--text-secondary)] ${categoryHoverBg[article.category] || "group-hover:border-primary group-hover:text-primary dark:group-hover:border-primary/60 dark:group-hover:text-[color:var(--text-primary)]"}`}>
+            <div className={`mb-0.5 flex items-center gap-2 text-slate-600 transition-all duration-300 bg-white px-4 py-2 rounded-full border border-slate-200 ${categoryHoverBg[article.category] || "group-hover:border-primary group-hover:text-primary"}`}>
               <span className="text-xs font-bold uppercase tracking-wider transition-colors">
                 Czytaj
               </span>
@@ -465,7 +448,7 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
               <div className="flex flex-wrap gap-1 mb-2">
                 <ArticleLabels article={article} />
               </div>
-              <h3 className={`font-black leading-tight mb-2 drop-shadow-md line-clamp-2 ${large ? "text-xl sm:text-2xl" : wideCompact ? "text-base sm:text-lg" : "text-xl sm:text-2xl"}`}>
+              <h3 className={`font-black leading-tight mb-2 drop-shadow-md ${large ? "text-xl sm:text-2xl" : wideCompact ? "text-base sm:text-lg" : "text-xl sm:text-2xl"}`}>
                 {article.title}
               </h3>
               <div className={`flex items-center gap-3 text-white/80 font-medium ${wideCompact ? "text-[9px]" : "text-[10px]"}`}>
@@ -496,7 +479,7 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
           <h3 className={`font-black text-[1.02rem] leading-tight text-slate-900 mb-1 transition-colors line-clamp-2 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
             {article.title}
           </h3>
-          <p className="text-[13px] leading-relaxed text-slate-600 line-clamp-2">
+          <p className="text-[13px] leading-relaxed text-slate-600 line-clamp-3">
             {article.excerpt}
           </p>
           <div className="mt-auto">

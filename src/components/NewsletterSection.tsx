@@ -36,18 +36,18 @@ export default function NewsletterSection() {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.4 }}
-      className="rounded-[1.35rem] border border-[#f0d9eb] bg-[linear-gradient(180deg,#fff6fb,#fff0f8)] p-5 text-center shadow-[0_16px_36px_-28px_rgba(217,70,239,0.24)] dark:border-white/8 dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.82),rgba(2,6,23,0.72))]"
+      className="bg-primary/5 rounded-2xl border border-primary/10 p-4 text-center"
     >
-      <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#ffe0f5] text-[#d946ef] shadow-inner">
-        <Mail className="h-4.5 w-4.5" />
+      <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-2 text-primary">
+        <Mail className="w-5 h-5" />
       </div>
-      <h3 className="mb-1 text-[1.05rem] font-black tracking-[-0.03em] text-slate-900 dark:text-white">Bądź na bieżąco z nami</h3>
-      <p className="mb-4 text-[11px] text-slate-500 dark:text-slate-300">
+      <h3 className="font-bold text-sm text-foreground mb-1">Bądź na bieżąco z nami</h3>
+      <p className="text-xs text-muted-foreground mb-4">
         Podaj swój mail, a będziesz na bieżąco z aktualnościami.
       </p>
 
       {subscribed ? (
-        <div className="flex items-center justify-center gap-2 rounded-xl bg-green-50 py-2 text-xs font-bold text-green-600 dark:bg-green-500/10 dark:text-green-300">
+        <div className="flex items-center justify-center gap-2 text-green-600 bg-green-50 py-2 rounded-xl text-xs font-bold">
           <CheckCircle className="w-4 h-4" />
           Zapisano pomyślnie!
         </div>
@@ -58,13 +58,13 @@ export default function NewsletterSection() {
             placeholder="Twój adres email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="min-w-0 flex-1 rounded-full border border-[#e3e7ef] bg-white px-4 py-2.5 text-[11px] text-slate-700 shadow-inner focus:outline-none focus:ring-2 focus:ring-fuchsia-300/40 dark:border-white/10 dark:bg-white/6"
+            className="flex-1 min-w-0 px-3 py-2 bg-background border border-border rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-primary/20"
             required
           />
           <button
             type="submit"
             disabled={loading}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#c43cb6] text-white shadow-[0_14px_24px_-16px_rgba(196,60,182,0.52)] transition-colors hover:bg-[#b532a8]"
+            className="px-3 py-2 bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 transition-colors flex items-center justify-center shrink-0"
           >
             {loading ? "..." : <ArrowRight className="w-4 h-4" />}
           </button>
