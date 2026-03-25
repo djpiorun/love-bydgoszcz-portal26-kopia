@@ -570,8 +570,8 @@ body {
     -webkit-overflow-scrolling: touch;
   }
 
-  /* Better tap highlight */
-  button, a {
+  /* Remove tap highlight on all interactive elements */
+  button, a, [role="button"] {
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -579,4 +579,21 @@ body {
   html {
     -webkit-text-size-adjust: 100%;
   }
+
+  /* Limit backdrop-blur to top-level elements only for performance */
+  .mobile-blur-budget {
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+}
+
+/* Safe area utilities */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.mb-safe {
+  margin-bottom: env(safe-area-inset-bottom, 0px);
 }

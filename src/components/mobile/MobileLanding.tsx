@@ -23,7 +23,6 @@ import {
   Building2,
   TrendingUp,
   Radio,
-  Bell,
   Star,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -97,7 +96,7 @@ function WeatherChip() {
     <button
       type="button"
       onClick={() => nav("/pogoda")}
-      className="flex h-8 items-center gap-1.5 rounded-full bg-sky-500/12 px-3 text-[11px] font-bold text-sky-600 transition-all active:scale-95 dark:bg-sky-400/15 dark:text-sky-300"
+      className="flex h-8 items-center gap-1.5 rounded-full bg-sky-500/12 px-3 text-[11px] font-bold text-sky-700 transition-all active:scale-95 dark:bg-sky-400/20 dark:text-sky-200"
     >
       <CloudSun className="h-3.5 w-3.5" />
       {w ? `${w.temp}°C` : "—"}
@@ -120,21 +119,19 @@ function HeroCard({ article }: { article: any }) {
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
       onClick={() => nav(articleHref(article))}
-      className="relative block h-[26rem] w-full overflow-hidden rounded-[2rem] text-left active:scale-[0.983] transition-transform duration-200"
-      style={{ boxShadow: "0 32px 80px -24px rgba(0,0,0,0.45), 0 0 0 1px rgba(255,255,255,0.06)" }}
+      className="relative block h-[26rem] w-full overflow-hidden rounded-[2rem] text-left active:scale-[0.983] transition-transform duration-200 shadow-[0_24px_64px_-20px_rgba(0,0,0,0.4)]"
     >
       <img src={img} alt={article.title} className="absolute inset-0 h-full w-full object-cover" />
-      {/* cinematic gradient */}
-      <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 15%, rgba(0,0,0,0.22) 42%, rgba(0,0,0,0.82) 72%, rgba(0,0,0,0.97) 100%)" }} />
-      {/* subtle vignette */}
-      <div className="absolute inset-0" style={{ background: "radial-gradient(ellipse at center, transparent 35%, rgba(0,0,0,0.18) 100%)" }} />
+      {/* cinematic gradient — GPU-composited, no blur needed */}
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0)_0%,rgba(0,0,0,0)_15%,rgba(0,0,0,0.22)_42%,rgba(0,0,0,0.82)_72%,rgba(0,0,0,0.97)_100%)]" />
 
       {/* top row */}
       <div className="absolute left-4 right-4 top-4 flex items-center justify-between">
-        <span className={`rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-[0.22em] text-white shadow-lg ${catColor}`}>
+        <span className={`rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-[0.22em] text-white shadow-md ${catColor}`}>
           {catLabel}
         </span>
-        <span className="flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-semibold text-white/90" style={{ background: "rgba(0,0,0,0.42)", backdropFilter: "blur(12px)" }}>
+        {/* Use solid bg instead of backdrop-blur for performance */}
+        <span className="flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1 text-[10px] font-semibold text-white/95">
           <Clock className="h-2.5 w-2.5" />
           {timeAgo(article.publishedAt)}
         </span>
@@ -142,34 +139,33 @@ function HeroCard({ article }: { article: any }) {
 
       {/* bottom content */}
       <div className="absolute inset-x-0 bottom-0 p-5 pb-6">
-        <h2 className="line-clamp-3 text-[1.65rem] font-black leading-[1.15] text-white" style={{ textShadow: "0 2px 12px rgba(0,0,0,0.4)" }}>
+        <h2 className="line-clamp-3 text-[1.65rem] font-black leading-[1.15] text-white drop-shadow-sm">
           {article.title}
         </h2>
         {article.excerpt ? (
-          <p className="mt-2 line-clamp-2 text-[12.5px] font-medium leading-relaxed text-white/62">
+          <p className="mt-2 line-clamp-2 text-[12.5px] font-medium leading-relaxed text-white/70">
             {article.excerpt}
           </p>
         ) : null}
         <div className="mt-4 flex items-center gap-2">
           {article.author ? (
             <div className="flex flex-1 min-w-0 items-center gap-2">
-              <div className="h-5 w-5 shrink-0 rounded-full" style={{ background: "rgba(255,255,255,0.22)" }} />
-              <span className="truncate text-[11px] font-semibold text-white/55">{article.author}</span>
+              <div className="h-5 w-5 shrink-0 rounded-full bg-white/25" />
+              <span className="truncate text-[11px] font-semibold text-white/65">{article.author}</span>
             </div>
           ) : <span className="flex-1" />}
+          {/* Solid bg instead of backdrop-blur for performance */}
           <button
             type="button"
             onClick={e => { e.stopPropagation(); }}
-            className="flex h-8 w-8 items-center justify-center rounded-full active:scale-90 transition"
-            style={{ background: "rgba(255,255,255,0.16)", backdropFilter: "blur(8px)" }}
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-black/35 active:scale-90 transition"
           >
             <Bookmark className="h-3.5 w-3.5 text-white" />
           </button>
           <button
             type="button"
             onClick={e => { e.stopPropagation(); }}
-            className="flex h-8 w-8 items-center justify-center rounded-full active:scale-90 transition"
-            style={{ background: "rgba(255,255,255,0.16)", backdropFilter: "blur(8px)" }}
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-black/35 active:scale-90 transition"
           >
             <Share2 className="h-3.5 w-3.5 text-white" />
           </button>
@@ -194,11 +190,10 @@ function FeaturedCard({ article, index }: { article: any; index: number }) {
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.32, delay: index * 0.07 }}
       onClick={() => nav(articleHref(article))}
-      className="relative block h-[14rem] w-[10.5rem] shrink-0 overflow-hidden rounded-[1.75rem] text-left active:scale-[0.97] transition-transform duration-150"
-      style={{ boxShadow: "0 16px 40px -14px rgba(0,0,0,0.38)" }}
+      className="relative block h-[14rem] w-[10.5rem] shrink-0 overflow-hidden rounded-[1.75rem] text-left active:scale-[0.97] transition-transform duration-150 shadow-[0_12px_32px_-12px_rgba(0,0,0,0.35)]"
     >
       <img src={img} alt={article.title} className="absolute inset-0 h-full w-full object-cover" />
-      <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.12) 40%, rgba(0,0,0,0.92) 100%)" }} />
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_0%,rgba(0,0,0,0.12)_40%,rgba(0,0,0,0.92)_100%)]" />
       <div className="absolute inset-x-0 bottom-0 p-3.5">
         <span className={`mb-2 inline-block rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.16em] text-white ${catColor}`}>
           {catLabel}
@@ -206,7 +201,7 @@ function FeaturedCard({ article, index }: { article: any; index: number }) {
         <h3 className="line-clamp-3 text-[12.5px] font-black leading-snug text-white">
           {article.title}
         </h3>
-        <p className="mt-1.5 text-[10px] font-medium text-white/52">{timeAgo(article.publishedAt)}</p>
+        <p className="mt-1.5 text-[10px] font-medium text-white/65">{timeAgo(article.publishedAt)}</p>
       </div>
     </motion.button>
   );
@@ -228,26 +223,27 @@ function ListCard({ article, index, showDivider = true }: { article: any; index:
       className={`flex w-full items-start gap-3.5 py-3.5 text-left active:bg-muted/40 transition-colors duration-100 rounded-xl px-1 ${showDivider ? "border-b border-border/30" : ""}`}
     >
       {/* thumbnail */}
-      <div className="h-[5.25rem] w-[5.25rem] shrink-0 overflow-hidden rounded-[1.1rem]" style={{ boxShadow: "0 4px 12px rgba(0,0,0,0.12)" }}>
+      <div className="h-[5.25rem] w-[5.25rem] shrink-0 overflow-hidden rounded-[1.1rem] shadow-sm">
         <img src={img} alt={article.title} className="h-full w-full object-cover" />
       </div>
       {/* text */}
       <div className="flex min-w-0 flex-1 flex-col gap-1.5 pt-0.5">
         <div className="flex items-center gap-1.5">
           <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${CAT_COLOR[article.category] || "bg-primary"}`} />
-          <span className="text-[10px] font-black uppercase tracking-[0.14em] text-muted-foreground">
+          {/* Improved contrast: use foreground-based color instead of muted-foreground */}
+          <span className="text-[10px] font-black uppercase tracking-[0.14em] text-foreground/55 dark:text-foreground/65">
             {CAT_LABEL[article.category] || article.category}
           </span>
         </div>
         <h3 className="line-clamp-2 text-[13.5px] font-bold leading-snug text-foreground">
           {article.title}
         </h3>
-        <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+        <div className="flex items-center gap-1.5 text-[10.5px] text-foreground/50 dark:text-foreground/55">
           <Clock className="h-2.5 w-2.5 shrink-0" />
           <span>{timeAgo(article.publishedAt)}</span>
           {article.author ? (
             <>
-              <span className="opacity-40">·</span>
+              <span className="opacity-50">·</span>
               <span className="truncate">{article.author}</span>
             </>
           ) : null}
@@ -269,12 +265,12 @@ function QuickTile({
       to={href}
       className={`flex flex-col gap-2.5 rounded-[1.5rem] p-3.5 active:scale-[0.96] transition-transform duration-150 ${tileBg}`}
     >
-      <div className={`flex h-10 w-10 items-center justify-center rounded-[0.85rem] ${iconBg}`} style={{ boxShadow: "0 4px 12px rgba(0,0,0,0.18)" }}>
+      <div className={`flex h-10 w-10 items-center justify-center rounded-[0.85rem] shadow-sm ${iconBg}`}>
         <Icon className="h-5 w-5 text-white" />
       </div>
       <div>
         <p className="text-[12.5px] font-black leading-tight text-foreground">{label}</p>
-        <p className="mt-0.5 text-[10.5px] font-medium text-muted-foreground">{sublabel}</p>
+        <p className="mt-0.5 text-[10.5px] font-medium text-foreground/55 dark:text-foreground/60">{sublabel}</p>
       </div>
     </Link>
   );
@@ -303,7 +299,7 @@ function LiveRow({ update, last }: { update: any; last: boolean }) {
         </div>
         <p className="text-[13px] font-bold leading-snug text-foreground line-clamp-2">{update.title}</p>
         {update.location ? (
-          <p className="mt-1 flex items-center gap-1 text-[10px] text-muted-foreground">
+          <p className="mt-1 flex items-center gap-1 text-[10.5px] text-foreground/55 dark:text-foreground/60">
             <MapPin className="h-2.5 w-2.5 shrink-0" />
             {update.location}
           </p>
@@ -320,7 +316,7 @@ function SectionHead({ title, href, icon: Icon, badge }: { title: string; href: 
     <div className="flex items-center justify-between">
       <div className="flex items-center gap-2">
         {Icon && (
-          <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-primary/10">
+          <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-primary/12 dark:bg-primary/20">
             <Icon className="h-3.5 w-3.5 text-primary" />
           </div>
         )}
@@ -358,11 +354,11 @@ function AuthorCard({ author }: { author: any }) {
       </div>
       <div className="min-w-0 flex-1">
         <p className="truncate text-[13.5px] font-black text-foreground">{author.name || "Autor"}</p>
-        <p className="truncate text-[11px] font-medium text-muted-foreground">
+        <p className="truncate text-[11px] font-medium text-foreground/55 dark:text-foreground/60">
           {(author as any)?.subtitle || "Redakcja Love Bydgoszcz"}
         </p>
       </div>
-      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+      <ChevronRight className="h-4 w-4 shrink-0 text-foreground/40" />
     </button>
   );
 }
@@ -386,7 +382,7 @@ function BreakingTicker({ updates }: { updates: any[] }) {
     <button
       type="button"
       onClick={() => nav("/aktualizacje")}
-      className="flex w-full items-center gap-3 overflow-hidden rounded-[1.25rem] border border-primary/15 bg-primary/6 px-3.5 py-2.5 text-left active:scale-[0.985] transition-transform duration-150"
+      className="flex w-full items-center gap-3 overflow-hidden rounded-[1.25rem] border border-primary/20 bg-primary/8 dark:bg-primary/12 px-3.5 py-2.5 text-left active:scale-[0.985] transition-transform duration-150"
     >
       <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-primary px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.2em] text-primary-foreground">
         <Radio className="h-2.5 w-2.5" />
@@ -434,44 +430,37 @@ export default function MobileLanding() {
   });
 
   return (
-    <div className="min-h-screen pb-28" style={{ background: "hsl(var(--background))" }}>
+    <div className="min-h-screen bg-background pb-[calc(5rem+env(safe-area-inset-bottom,0px))]">
 
-      {/* ── Top bar ── */}
-      <div className="sticky top-0 z-[130]" style={{ background: "hsl(var(--background) / 0.97)", backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)" }}>
+      {/* ── Top bar — single backdrop-blur layer only ── */}
+      <div
+        className="sticky top-0 z-[130] bg-background/97"
+        style={{ backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)" }}
+      >
         {/* date strip */}
         <div className="border-b border-border/20 px-4 py-1.5">
-          <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-muted-foreground capitalize">{today}</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-foreground/45 dark:text-foreground/50 capitalize">{today}</p>
         </div>
         {/* logo + actions */}
         <div className="flex items-center justify-between gap-3 border-b border-border/20 px-4 py-2.5">
           <button type="button" onClick={() => nav("/")} className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[0.85rem] bg-card" style={{ boxShadow: "0 2px 8px rgba(0,0,0,0.10), 0 0 0 1px hsl(var(--border) / 0.5)" }}>
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[0.85rem] border border-border/50 bg-card shadow-sm">
               <img src="/assets/logo-lovebydgoszcz.png" alt="Love Bydgoszcz" className="h-6 w-auto object-contain" />
             </div>
             <div className="min-w-0">
               <p className="truncate text-[13.5px] font-black leading-none text-foreground">Love Bydgoszcz</p>
-              <p className="truncate text-[10px] font-medium text-muted-foreground">Portal miejski</p>
+              <p className="truncate text-[10px] font-medium text-foreground/50 dark:text-foreground/55">Portal miejski</p>
             </div>
           </button>
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             <WeatherChip />
             <button
               type="button"
               onClick={() => nav("/szukaj")}
-              className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition active:scale-90 hover:text-foreground"
-              style={{ background: "hsl(var(--muted) / 0.7)" }}
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-border/50 bg-card text-foreground/70 shadow-sm active:scale-90 transition"
               aria-label="Szukaj"
             >
               <Search className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => nav("/aktualizacje")}
-              className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition active:scale-90 hover:text-foreground"
-              style={{ background: "hsl(var(--muted) / 0.7)" }}
-              aria-label="Powiadomienia"
-            >
-              <Bell className="h-4 w-4" />
             </button>
           </div>
         </div>
@@ -479,8 +468,8 @@ export default function MobileLanding() {
         {/* ── Category pills ── */}
         <div className="flex gap-2 overflow-x-auto px-4 py-2.5 scrollbar-hide border-b border-border/20">
           {CATEGORIES.map(cat => {
-            const active = activeCategory === cat.key;
             const Icon = cat.icon;
+            const active = activeCategory === cat.key;
             return (
               <button
                 key={cat.key}
@@ -488,15 +477,11 @@ export default function MobileLanding() {
                 onClick={() => setActiveCategory(cat.key)}
                 className={`flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-bold transition-all duration-200 active:scale-95 ${
                   active
-                    ? "text-background shadow-sm"
-                    : "text-muted-foreground"
+                    ? "bg-foreground text-background shadow-sm"
+                    : "bg-muted/60 text-foreground/60 dark:bg-muted/40 dark:text-foreground/65"
                 }`}
-                style={active
-                  ? { background: "hsl(var(--foreground))" }
-                  : { background: "hsl(var(--muted) / 0.65)" }
-                }
               >
-                <Icon className={`h-3 w-3 ${active ? "opacity-80" : "opacity-60"}`} />
+                <Icon className={`h-3 w-3 ${active ? "opacity-80" : "opacity-70"}`} />
                 {cat.label}
               </button>
             );
@@ -505,12 +490,10 @@ export default function MobileLanding() {
       </div>
 
       {/* ── Content ── */}
-      <div className="px-4 pt-4 space-y-6">
+      <div className="px-4 pt-4 space-y-7">
 
         {/* Breaking ticker */}
-        {tickerUpdates.length > 0 && (
-          <BreakingTicker updates={tickerUpdates} />
-        )}
+        {tickerUpdates.length > 0 && <BreakingTicker updates={tickerUpdates} />}
 
         {/* Hero */}
         <AnimatePresence mode="wait">
@@ -532,8 +515,7 @@ export default function MobileLanding() {
                   ))
                 : featuredArticles.map((a, i) => (
                     <FeaturedCard key={a._id} article={a} index={i} />
-                  ))
-              }
+                  ))}
             </div>
           </section>
         )}
@@ -548,7 +530,7 @@ export default function MobileLanding() {
               label="Transport"
               sublabel="Rozkład"
               iconBg="bg-blue-500"
-              tileBg="bg-blue-500/8 dark:bg-blue-500/12 rounded-[1.5rem]"
+              tileBg="bg-blue-500/10 dark:bg-blue-500/15"
             />
             <QuickTile
               href="/pogoda"
@@ -556,23 +538,23 @@ export default function MobileLanding() {
               label="Pogoda"
               sublabel="Bydgoszcz"
               iconBg="bg-sky-500"
-              tileBg="bg-sky-500/8 dark:bg-sky-500/12 rounded-[1.5rem]"
+              tileBg="bg-sky-500/10 dark:bg-sky-500/15"
             />
             <QuickTile
               href="/nekrolog"
               icon={Flame}
               label="Pamięć"
               sublabel="Nekrologi"
-              iconBg="bg-slate-600"
-              tileBg="bg-slate-500/8 dark:bg-slate-500/12 rounded-[1.5rem]"
+              iconBg="bg-slate-600 dark:bg-slate-500"
+              tileBg="bg-slate-500/10 dark:bg-slate-500/15"
             />
           </div>
         </section>
 
         {/* Live updates */}
         <section>
-          <SectionHead title="Na żywo" href="/aktualizacje" icon={Zap} badge="LIVE" />
-          <div className="mt-3 rounded-[1.75rem] border border-border/40 bg-card p-4" style={{ boxShadow: "0 4px 24px rgba(0,0,0,0.06)" }}>
+          <SectionHead title="Na żywo" href="/aktualizacje" icon={Zap} />
+          <div className="mt-3 rounded-[1.75rem] border border-border/40 bg-card p-4">
             {latestUpdates.length === 0 ? (
               <div className="space-y-3">
                 {[...Array(3)].map((_, i) => (
@@ -590,7 +572,7 @@ export default function MobileLanding() {
         {/* News feed */}
         <section>
           <SectionHead title="Wiadomości" href={CAT_ROUTE[activeCategory] || "/miasto"} icon={Newspaper} />
-          <div className="mt-3 rounded-[1.75rem] border border-border/40 bg-card px-4 py-2" style={{ boxShadow: "0 4px 24px rgba(0,0,0,0.06)" }}>
+          <div className="mt-3 rounded-[1.75rem] border border-border/40 bg-card px-4 py-2">
             {feedArticles.length === 0 ? (
               <div className="space-y-3 py-2">
                 {[...Array(4)].map((_, i) => (
@@ -605,7 +587,7 @@ export default function MobileLanding() {
           </div>
         </section>
 
-        {/* Authors */}
+        {/* Authors section */}
         <section>
           <SectionHead title="Redakcja" href="/autor" icon={Users} />
           <div className="mt-3 space-y-2">
@@ -622,10 +604,10 @@ export default function MobileLanding() {
                   </div>
                   <div>
                     <p className="text-[13.5px] font-black text-foreground">Poznaj autorów portalu</p>
-                    <p className="text-[11px] font-medium text-muted-foreground">Reporterzy, publicyści i lifestyle</p>
+                    <p className="text-[11px] font-medium text-foreground/55 dark:text-foreground/60">Reporterzy, publicyści i lifestyle</p>
                   </div>
                 </div>
-                <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                <ChevronRight className="h-4 w-4 text-foreground/40" />
               </Link>
             )}
           </div>
@@ -636,27 +618,25 @@ export default function MobileLanding() {
           <Link
             to="/wydarzenia"
             className="flex flex-col gap-3 rounded-[1.6rem] border border-border/40 bg-card p-4 active:scale-[0.97] transition-transform duration-150"
-            style={{ boxShadow: "0 4px 16px rgba(0,0,0,0.05)" }}
           >
             <div className="flex h-10 w-10 items-center justify-center rounded-[0.85rem] bg-primary/10">
               <CalendarDays className="h-5 w-5 text-primary" />
             </div>
             <div>
               <p className="text-[13px] font-black text-foreground">Wydarzenia</p>
-              <p className="mt-0.5 text-[11px] font-medium text-muted-foreground">Kalendarz miasta</p>
+              <p className="mt-0.5 text-[11px] font-medium text-foreground/55 dark:text-foreground/60">Kalendarz miasta</p>
             </div>
           </Link>
           <Link
             to="/rolka"
             className="flex flex-col gap-3 rounded-[1.6rem] border border-border/40 bg-card p-4 active:scale-[0.97] transition-transform duration-150"
-            style={{ boxShadow: "0 4px 16px rgba(0,0,0,0.05)" }}
           >
             <div className="flex h-10 w-10 items-center justify-center rounded-[0.85rem] bg-rose-500/10">
               <PlayCircle className="h-5 w-5 text-rose-500" />
             </div>
             <div>
               <p className="text-[13px] font-black text-foreground">Rolki</p>
-              <p className="mt-0.5 text-[11px] font-medium text-muted-foreground">Krótki format wideo</p>
+              <p className="mt-0.5 text-[11px] font-medium text-foreground/55 dark:text-foreground/60">Krótki format wideo</p>
             </div>
           </Link>
         </section>
