@@ -85,7 +85,7 @@ function getFacebookEmbedUrl(rawValue: string) {
     embedUrl.searchParams.set("href", sourceUrl);
     if (isReelLike) {
       embedUrl.searchParams.set("show_text", "false");
-      embedUrl.searchParams.set("width", "420");
+      embedUrl.searchParams.set("width", "500");
     } else {
       embedUrl.searchParams.set("show_text", "false");
       embedUrl.searchParams.set("autoplay", "true");
@@ -253,10 +253,10 @@ export default function StoryViewer({ stories, initialStoryIndex, onClose }: Sto
               {currentItem.type === "image" ? (
                 <img src={currentItem.url} alt="Story content" className="h-full w-full object-cover" />
               ) : currentItem.type === "facebook_reel" ? (
-                <div className="flex h-full w-full items-center justify-center bg-black px-3 py-14">
+                <div className="flex h-full w-full items-center justify-center bg-black px-4 pb-24 pt-22 sm:px-5 sm:pb-24 sm:pt-24">
                   {facebookEmbedUrl ? (
                     <div className="relative z-20 h-full w-full">
-                      <div className="h-full w-full overflow-hidden rounded-[2rem] bg-black shadow-[0_20px_50px_rgba(0,0,0,0.45)]">
+                      <div className="h-full w-full overflow-hidden rounded-[2rem] border border-white/8 bg-black shadow-[0_20px_50px_rgba(0,0,0,0.45)]">
                         <iframe
                           src={facebookEmbedUrl}
                           title="Facebook Reel"
@@ -319,10 +319,27 @@ export default function StoryViewer({ stories, initialStoryIndex, onClose }: Sto
                   transition={{ delay: 0.2 }}
                   className="absolute bottom-28 left-0 right-0 z-20 px-6 text-center"
                 >
+                  {currentItem.type === "facebook_reel" && (
+                    <div className="mb-3 flex justify-center">
+                      <div className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-black/45 px-4 py-2 text-[11px] font-black uppercase tracking-[0.24em] text-white/82 shadow-[0_12px_30px_rgba(0,0,0,0.24)] backdrop-blur-md">
+                        <span className="h-2 w-2 rounded-full bg-[#1877F2]" />
+                        Facebook Reel
+                      </div>
+                    </div>
+                  )}
                   <div className="inline-block max-w-[90%] rounded-2xl border border-white/10 bg-black/40 px-6 py-3.5 text-lg font-medium text-white shadow-2xl backdrop-blur-md">
                     {currentItem.text}
                   </div>
                 </motion.div>
+              )}
+
+              {currentItem.type === "facebook_reel" && !currentItem.text && (
+                <div className="pointer-events-none absolute bottom-24 left-0 right-0 z-20 flex justify-center px-6">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-black/45 px-4 py-2 text-[11px] font-black uppercase tracking-[0.24em] text-white/82 shadow-[0_12px_30px_rgba(0,0,0,0.24)] backdrop-blur-md">
+                    <span className="h-2 w-2 rounded-full bg-[#1877F2]" />
+                    Facebook Reel
+                  </div>
+                </div>
               )}
 
               {(currentItem.link || currentItem.type === "facebook_reel") && (
