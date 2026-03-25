@@ -112,6 +112,7 @@ export default function StoryViewer({ stories, initialStoryIndex, onClose }: Sto
     () => (currentItem?.type === "facebook_reel" ? getFacebookEmbedUrl(currentItem.url) : null),
     [currentItem],
   );
+  const isFacebookReel = currentItem?.type === "facebook_reel";
 
   const goToNextItem = useCallback(() => {
     if (!currentStory) return;
@@ -254,7 +255,7 @@ export default function StoryViewer({ stories, initialStoryIndex, onClose }: Sto
               ) : currentItem.type === "facebook_reel" ? (
                 <div className="flex h-full w-full items-center justify-center bg-black px-3 py-14">
                   {facebookEmbedUrl ? (
-                    <div className="aspect-[9/16] h-full max-h-full w-full max-w-[26rem] overflow-hidden rounded-[1.65rem] bg-black shadow-[0_20px_50px_rgba(0,0,0,0.45)]">
+                    <div className="relative z-20 aspect-[9/16] h-full max-h-full w-full max-w-[26rem] overflow-hidden rounded-[1.65rem] bg-black shadow-[0_20px_50px_rgba(0,0,0,0.45)]">
                       <iframe
                         src={facebookEmbedUrl}
                         title="Facebook Reel"
@@ -303,7 +304,11 @@ export default function StoryViewer({ stories, initialStoryIndex, onClose }: Sto
                 />
               )}
 
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-80" />
+              {currentItem.type === "facebook_reel" ? (
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black/85 via-black/30 to-transparent opacity-90" />
+              ) : (
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-80" />
+              )}
 
               {currentItem.text && (
                 <motion.div
@@ -342,8 +347,31 @@ export default function StoryViewer({ stories, initialStoryIndex, onClose }: Sto
             </motion.div>
           </AnimatePresence>
 
-          <div className="absolute inset-y-0 left-0 z-10 w-1/3 cursor-pointer" onClick={goToPrevItem} />
-          <div className="absolute inset-y-0 right-0 z-10 w-2/3 cursor-pointer" onClick={goToNextItem} />
+          {isFacebookReel ? (
+            <>
+              <button
+                type="button"
+                onClick={goToPrevItem}
+                className="absolute left-2 top-1/2 z-30 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/16 bg-black/38 text-white backdrop-blur-md transition-colors hover:bg-black/55"
+                aria-label="Poprzednia relacja"
+              >
+                <span className="text-xl leading-none">‹</span>
+              </button>
+              <button
+                type="button"
+                onClick={goToNextItem}
+                className="absolute right-2 top-1/2 z-30 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/16 bg-black/38 text-white backdrop-blur-md transition-colors hover:bg-black/55"
+                aria-label="Następna relacja"
+              >
+                <span className="text-xl leading-none">›</span>
+              </button>
+            </>
+          ) : (
+            <>
+              <div className="absolute inset-y-0 left-0 z-10 w-1/3 cursor-pointer" onClick={goToPrevItem} />
+              <div className="absolute inset-y-0 right-0 z-10 w-2/3 cursor-pointer" onClick={goToNextItem} />
+            </>
+          )}
         </div>
       </div>
     </div>,
