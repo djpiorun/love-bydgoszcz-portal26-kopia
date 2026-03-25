@@ -21,10 +21,10 @@ export default function StoriesSection() {
         aria-hidden="true"
       >
         <div
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-[0.12] sm:opacity-[0.1]"
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-[0.14] sm:opacity-[0.12]"
           style={{ backgroundImage: `url(${STORIES_BACKGROUND_IMAGE})` }}
         />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.28),rgba(255,255,255,0.64)_42%,rgba(255,255,255,0.82))] dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.3),rgba(15,23,42,0.58)_42%,rgba(15,23,42,0.74))]" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.22),rgba(255,255,255,0.58)_42%,rgba(255,255,255,0.78))] dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.24),rgba(15,23,42,0.52)_42%,rgba(15,23,42,0.7))]" />
       </div>
 
       <div className="relative z-10 mx-auto max-w-7xl -translate-y-2 px-4 sm:px-6 lg:px-8">

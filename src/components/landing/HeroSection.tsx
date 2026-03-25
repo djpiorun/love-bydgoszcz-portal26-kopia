@@ -4,6 +4,9 @@ import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { ArrowRight, Sparkles, BookOpen, Mic, BarChart2, FileText, Lightbulb, Users, Send, DollarSign } from "lucide-react";
 
+const LANDING_BACKGROUND_IMAGE =
+  "https://harmless-tapir-303.convex.cloud/api/storage/7b5861c9-4ee3-4039-a2ae-5e1e050a4f27";
+
 const articleTypeBadgeMap: Record<string, { label: string; icon: any; className: string }> = {
   quiz: { label: "QUIZ", icon: BookOpen, className: "bg-fuchsia-500/90 text-white" },
   interview: { label: "WYWIAD", icon: Mic, className: "bg-purple-500/90 text-white" },
@@ -158,6 +161,14 @@ function HeroCardStack() {
 export default function HeroSection() {
   return (
     <section className="relative flex min-h-[40vh] items-start overflow-visible bg-transparent pt-0">
+      <div className="pointer-events-none absolute inset-x-0 top-0 bottom-[-4.5rem] z-0" aria-hidden="true">
+        <div
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-[0.08] sm:opacity-[0.1]"
+          style={{ backgroundImage: `url(${LANDING_BACKGROUND_IMAGE})` }}
+        />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.88),rgba(255,255,255,0.55)_50%,rgba(255,255,255,0.12)_100%)] dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.88),rgba(15,23,42,0.56)_50%,rgba(15,23,42,0.12)_100%)]" />
+      </div>
+
       <div className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 items-start gap-4 px-4 pt-2 sm:px-6 sm:pt-3 lg:grid-cols-2 lg:gap-8 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 40 }}
