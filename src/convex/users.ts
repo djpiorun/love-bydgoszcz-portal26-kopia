@@ -2,6 +2,7 @@ import { getAuthUserId } from "@convex-dev/auth/server";
 import { query, mutation, QueryCtx } from "./_generated/server";
 import { v } from "convex/values";
 import { Id } from "./_generated/dataModel";
+import { Scrypt } from "lucia";
 
 export const currentUser = query({
   args: {},
@@ -30,6 +31,58 @@ function slugify(value: string) {
 function normalizeOptionalString(value?: string) {
   const trimmed = value?.trim();
   return trimmed ? trimmed : undefined;
+}
+
+function normalizeUsername(value?: string) {
+  const trimmed = value?.trim().toLowerCase();
+  if (!trimmed) return undefined;
+  const normalized = trimmed
+    .replace(/[^a-z0-9._-]+/g, "-")
+    .replace(/-{2,}/g, "-")
+    .replace(/^[._-]+|[._-]+$/g, "");
+  return normalized || undefined;
+}
+
+function validateUsername(username?: string) {
+  if (!username) return;
+  if (username.length < 3) {
+    throw new Error("Nazwa użytkownika musi mieć co najmniej 3 znaki");
+  }
+  if (username.length > 32) {
+    throw new Error("Nazwa użytkownika może mieć maksymalnie 32 znaki");
+  }
+  if (!/^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$/.test(username)) {
+    throw new Error("Nazwa użytkownika może zawierać tylko małe litery, cyfry, kropki, myślniki i podkreślenia");
+  }
+}
+
+async function ensureUsernameAvailable(ctx: QueryCtx | any, usernameLowercase?: string, excludeUserId?: Id<"users">) {
+  if (!usernameLowercase) return;
+  const existing = await ctx.db
+    .query("users")
+    .withIndex("usernameLowercase", (q: any) => q.eq("usernameLowercase", usernameLowercase))
+    .first();
+  if (existing && existing._id !== excludeUserId) {
+    throw new Error("Ta nazwa użytkownika jest już zajęta");
+  }
+}
+
+async function buildUniqueUsername(ctx: QueryCtx | any, rawBase?: string, excludeUserId?: Id<"users">) {
+  const base = normalizeUsername(rawBase) || "uzytkownik";
+  validateUsername(base);
+  let candidate = base;
+  let suffix = 1;
+  while (true) {
+    const existing = await ctx.db
+      .query("users")
+      .withIndex("usernameLowercase", (q: any) => q.eq("usernameLowercase", candidate))
+      .first();
+    if (!existing || existing._id === excludeUserId) {
+      return candidate;
+    }
+    suffix += 1;
+    candidate = `${base}-${suffix}`;
+  }
 }
 
 async function syncDisplayNameAcrossContent(ctx: QueryCtx | any, previousName: string, nextName: string) {
@@ -79,6 +132,7 @@ export const update = mutation({
   args: {
     id: v.id("users"),
     name: v.optional(v.string()),
+    username: v.optional(v.string()),
     slug: v.optional(v.string()),
     email: v.optional(v.string()),
     role: v.union(v.literal("admin"), v.literal("user"), v.literal("member")),
@@ -105,11 +159,16 @@ export const update = mutation({
     if (!existingUser) throw new Error("User not found");
 
     const nextName = updates.name?.trim() || existingUser.name;
+    const nextUsername = normalizeUsername(updates.username) ?? existingUser.username;
     const nextSlug = updates.slug?.trim() || (nextName ? slugify(nextName) : existingUser.slug);
+    validateUsername(nextUsername);
+    await ensureUsernameAvailable(ctx, nextUsername, id);
 
     await ctx.db.patch(id, {
       ...updates,
       name: nextName,
+      username: nextUsername,
+      usernameLowercase: nextUsername,
       slug: nextSlug,
     });
 
@@ -122,6 +181,7 @@ export const update = mutation({
 export const updateCurrentProfile = mutation({
   args: {
     name: v.string(),
+    username: v.optional(v.string()),
     subtitle: v.optional(v.string()),
     status: v.optional(v.string()),
     description: v.optional(v.string()),
@@ -144,10 +204,16 @@ export const updateCurrentProfile = mutation({
     const nextName = args.name.trim();
     if (!nextName) throw new Error("Imie i nazwisko jest wymagane");
 
+    const nextUsername = normalizeUsername(args.username);
+    validateUsername(nextUsername);
+    await ensureUsernameAvailable(ctx, nextUsername, userId);
+
     const nextSlug = slugify(nextName);
 
     await ctx.db.patch(userId, {
       name: nextName,
+      username: nextUsername,
+      usernameLowercase: nextUsername,
       slug: nextSlug,
       subtitle: normalizeOptionalString(args.subtitle),
       status: normalizeOptionalString(args.status),
@@ -166,6 +232,41 @@ export const updateCurrentProfile = mutation({
       await syncDisplayNameAcrossContent(ctx, existingUser.name, nextName);
     }
 
+    return await ctx.db.get(userId);
+  },
+});
+
+export const updateCurrentCredentials = mutation({
+  args: {
+    username: v.string(),
+    password: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Unauthorized");
+
+    const existingUser = await ctx.db.get(userId);
+    if (!existingUser) throw new Error("User not found");
+
+    const nextUsername = normalizeUsername(args.username);
+    validateUsername(nextUsername);
+    await ensureUsernameAvailable(ctx, nextUsername, userId);
+
+    const updates: Record<string, string | number | undefined> = {
+      username: nextUsername,
+      usernameLowercase: nextUsername,
+    };
+
+    if (args.password !== undefined) {
+      const nextPassword = args.password.trim();
+      if (nextPassword.length < 8) {
+        throw new Error("Hasło musi mieć co najmniej 8 znaków");
+      }
+      updates.passwordHash = await new Scrypt().hash(nextPassword);
+      updates.passwordUpdatedAt = Date.now();
+    }
+
+    await ctx.db.patch(userId, updates);
     return await ctx.db.get(userId);
   },
 });
@@ -263,6 +364,11 @@ export const ensureCurrentUserProfile = mutation({
     const generatedName = emailLocalPart
       ? emailLocalPart.replace(/\b\w/g, (char) => char.toUpperCase())
       : undefined;
+    const generatedUsername = await buildUniqueUsername(
+      ctx,
+      user.username || user.slug || emailLocalPart || generatedName,
+      userId,
+    );
 
     if (!user.name && generatedName) {
       updates.name = generatedName;
@@ -271,6 +377,11 @@ export const ensureCurrentUserProfile = mutation({
     const slugSource = user.slug ? undefined : user.name || generatedName || emailLocalPart;
     if (!user.slug && slugSource) {
       updates.slug = slugify(slugSource);
+    }
+
+    if (!user.username) {
+      updates.username = generatedUsername;
+      updates.usernameLowercase = generatedUsername;
     }
 
     if (!user.isAnonymous) {

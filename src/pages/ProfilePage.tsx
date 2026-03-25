@@ -13,11 +13,13 @@ import { Navigate } from "react-router";
 export default function ProfilePage() {
   const { isAuthenticated, isLoading, user } = useAuth();
   const updateCurrentProfile = useMutation(api.users.updateCurrentProfile);
+  const updateCurrentCredentials = useMutation(api.users.updateCurrentCredentials);
   const uploadUserMedia = useUserMediaUpload();
   const [uploadingField, setUploadingField] = useState<"image" | "coverImage" | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [form, setForm] = useState({
     name: "",
+    username: "",
     subtitle: "",
     status: "",
     description: "",
@@ -29,12 +31,15 @@ export default function ProfilePage() {
     websiteUrl: "",
     image: "",
     coverImage: "",
+    password: "",
+    confirmPassword: "",
   });
 
   useEffect(() => {
     if (!user) return;
     setForm({
       name: user.name || "",
+      username: user.username || "",
       subtitle: user.subtitle || "",
       status: user.status || "",
       description: user.description || "",
@@ -46,6 +51,8 @@ export default function ProfilePage() {
       websiteUrl: user.websiteUrl || "",
       image: user.image || "",
       coverImage: user.coverImage || "",
+      password: "",
+      confirmPassword: "",
     });
   }, [user]);
 
@@ -76,10 +83,21 @@ export default function ProfilePage() {
       return;
     }
 
+    if (!form.username.trim()) {
+      toast.error("Nazwa użytkownika jest wymagana");
+      return;
+    }
+
+    if (form.password && form.password !== form.confirmPassword) {
+      toast.error("Hasła nie są takie same");
+      return;
+    }
+
     try {
       setIsSaving(true);
       const payload = {
         name: form.name.trim(),
+        username: form.username.trim(),
         subtitle: form.subtitle,
         status: form.status,
         description: form.description,
@@ -94,6 +112,12 @@ export default function ProfilePage() {
       };
 
       await updateCurrentProfile(payload);
+      await updateCurrentCredentials({
+        username: form.username.trim(),
+        password: form.password.trim() || undefined,
+      });
+      setField("password", "");
+      setField("confirmPassword", "");
       toast.success("Profil został zapisany");
     } catch (error: any) {
       toast.error(error?.message || "Nie udało się zapisać profilu");
@@ -128,6 +152,11 @@ export default function ProfilePage() {
                 <div>
                   <label className="mb-1 block text-sm font-semibold text-slate-700">Imię i nazwisko</label>
                   <input type="text" value={form.name} onChange={(e) => setField("name", e.target.value)} className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 outline-none transition-all focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/15" placeholder="np. Anna Kowalska" />
+                </div>
+                <div>
+                  <label className="mb-1 block text-sm font-semibold text-slate-700">Nazwa użytkownika</label>
+                  <input type="text" value={form.username} onChange={(e) => setField("username", e.target.value.toLowerCase())} className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 outline-none transition-all focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/15" placeholder="np. anna-kowalska" />
+                  <p className="mt-1 text-xs text-slate-500">Będzie działać jako login zamiast emaila.</p>
                 </div>
                 <div>
                   <label className="mb-1 block text-sm font-semibold text-slate-700">Podtytuł / rola redakcyjna</label>
@@ -228,13 +257,21 @@ export default function ProfilePage() {
                 <input type="text" value={user?.email || ""} disabled className="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-2.5 text-slate-200 outline-none" />
               </div>
               <div>
-                <label className="mb-1 block text-sm font-semibold text-slate-200">Sposób logowania</label>
-                <input type="text" value="Kod jednorazowy wysyłany na email" disabled className="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-2.5 text-slate-200 outline-none" />
+                <label className="mb-1 block text-sm font-semibold text-slate-200">Login</label>
+                <input type="text" value={form.username || ""} onChange={(e) => setField("username", e.target.value.toLowerCase())} className="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-2.5 text-slate-200 outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20" placeholder="twoj-login" />
+              </div>
+              <div>
+                <label className="mb-1 block text-sm font-semibold text-slate-200">Nowe hasło</label>
+                <input type="password" value={form.password} onChange={(e) => setField("password", e.target.value)} className="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-2.5 text-slate-200 outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20" placeholder="minimum 8 znaków" />
+              </div>
+              <div>
+                <label className="mb-1 block text-sm font-semibold text-slate-200">Powtórz hasło</label>
+                <input type="password" value={form.confirmPassword} onChange={(e) => setField("confirmPassword", e.target.value)} className="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-2.5 text-slate-200 outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20" placeholder="powtórz hasło" />
               </div>
             </div>
 
             <p className="mt-4 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-slate-300">
-              Ten portal nie używa osobnego hasła. Logowanie działa przez kod OTP wysyłany na email, dlatego w tej wersji możesz edytować tylko dane publiczne profilu, a nie hasło konta.
+              Po zapisaniu możesz logować się emailem albo nazwą użytkownika, a w następnym kroku podać hasło. Kod email może dalej działać awaryjnie, jeśli będzie potrzebny.
             </p>
           </section>
 

@@ -590,9 +590,13 @@ const schema = defineSchema(
 
     users: defineTable({
       name: v.optional(v.string()),
+      username: v.optional(v.string()),
+      usernameLowercase: v.optional(v.string()),
       slug: v.optional(v.string()),
       image: v.optional(v.string()),
       email: v.optional(v.string()),
+      passwordHash: v.optional(v.string()),
+      passwordUpdatedAt: v.optional(v.number()),
       emailVerificationTime: v.optional(v.number()),
       isAnonymous: v.optional(v.boolean()),
       role: v.optional(roleValidator),
@@ -607,7 +611,11 @@ const schema = defineSchema(
       websiteUrl: v.optional(v.string()),
       coverImage: v.optional(v.string()),
       isLoveBydgoszczTeam: v.optional(v.boolean()),
-    }).index("email", ["email"]).index("name", ["name"]).index("slug", ["slug"]),
+    })
+      .index("email", ["email"])
+      .index("name", ["name"])
+      .index("slug", ["slug"])
+      .index("usernameLowercase", ["usernameLowercase"]),
 
     articles: defineTable({
       title: v.string(),
