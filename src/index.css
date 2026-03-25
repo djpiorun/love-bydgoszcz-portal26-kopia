@@ -110,6 +110,8 @@
   --sidebar-accent-foreground: oklch(0.96 0.01 250);
   --sidebar-border: oklch(0.28 0.018 252);
   --sidebar-ring: oklch(0.74 0.12 24);
+
+  color-scheme: dark;
 }
 
 /* admin ads */
@@ -168,9 +170,10 @@ body {
 
 .dark body {
   background-image:
-    radial-gradient(circle at 12% 18%, color-mix(in oklab, hsl(var(--primary)) 16%, transparent), transparent 24%),
+    radial-gradient(circle at 12% 18%, color-mix(in oklab, hsl(var(--primary)) 18%, transparent), transparent 24%),
     radial-gradient(circle at 82% 14%, color-mix(in oklab, hsl(var(--primary)) 10%, transparent), transparent 20%),
-    radial-gradient(circle at 50% 120%, color-mix(in oklab, hsl(var(--accent-foreground)) 4%, transparent), transparent 36%);
+    radial-gradient(circle at 50% 120%, color-mix(in oklab, white 5%, transparent), transparent 36%),
+    linear-gradient(180deg, oklch(0.14 0.02 252), oklch(0.12 0.018 248));
   background-attachment: fixed;
 }
 
@@ -193,6 +196,28 @@ body {
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: color-mix(in oklab, hsl(var(--primary)) 48%, hsl(var(--muted)));
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--primary));
+}
+
+.dark .gradient-text {
+  background: linear-gradient(
+    135deg,
+    color-mix(in oklab, hsl(var(--primary)) 88%, white),
+    color-mix(in oklab, hsl(var(--primary)) 42%, white)
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.dark img {
+  filter: saturate(0.96) contrast(1.04) brightness(0.96);
 }
 
 @keyframes flicker {
@@ -312,8 +337,8 @@ body {
   gap: 0.5rem;
   padding: 0.85rem 1.1rem;
   border-radius: 1rem;
-  background: color-mix(in oklab, hsl(var(--primary)) 10%, white);
-  border: 1px solid color-mix(in oklab, hsl(var(--primary)) 20%, hsl(var(--border)));
+  background: color-mix(in oklab, hsl(var(--primary)) 14%, hsl(var(--card)));
+  border-color: color-mix(in oklab, hsl(var(--primary)) 24%, hsl(var(--border)));
   text-decoration: none;
   font-weight: 700;
 }
@@ -331,7 +356,7 @@ body {
   border-left: 0;
   padding: 1.5rem;
   border-radius: 1.25rem;
-  background: linear-gradient(135deg, color-mix(in oklab, hsl(var(--primary)) 10%, white), white);
+  background: linear-gradient(135deg, color-mix(in oklab, hsl(var(--primary)) 14%, hsl(var(--card))), color-mix(in oklab, white 2%, hsl(var(--card))));
   color: hsl(var(--foreground));
   font-size: 1.15rem;
 }
@@ -391,7 +416,7 @@ body {
 .article-content .article-stats-grid > div {
   padding: 1rem;
   border-radius: 1rem;
-  background: linear-gradient(180deg, hsl(var(--card)), color-mix(in oklab, hsl(var(--muted)) 70%, white));
+  background: color-mix(in oklab, hsl(var(--card)) 92%, black);
   border: 1px solid hsl(var(--border));
 }
 .article-content .article-stats-grid strong {
@@ -422,4 +447,22 @@ body {
   font-size: 0.8rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
+}
+.article-content .article-data-table td {
+  background: color-mix(in oklab, hsl(var(--card)) 94%, black);
+}
+
+.dark .shadow-xl,
+.dark .shadow-lg,
+.dark .shadow-md {
+  box-shadow:
+    0 24px 60px -30px rgba(0, 0, 0, 0.72),
+    0 0 0 1px color-mix(in oklab, hsl(var(--border)) 70%, transparent);
+}
+
+.dark [class*="bg-white/"],
+.dark [class*="from-white"],
+.dark [class*="to-white"],
+.dark [class*="via-white"] {
+  color: inherit;
 }

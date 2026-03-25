@@ -152,10 +152,10 @@ export default function Navbar() {
                 onClick={toggleTheme}
                 aria-label={isNightMode ? "Przełącz na tryb dzienny" : "Przełącz na tryb nocny"}
                 aria-pressed={isNightMode}
-                className="group relative flex h-10 items-center rounded-full border border-border/70 bg-card/90 px-1.5 shadow-sm backdrop-blur-sm transition-all duration-300 hover:border-primary/30 hover:shadow-md"
+                className="group relative flex h-10 items-center rounded-full border border-border/70 bg-card/90 px-1.5 shadow-sm backdrop-blur-sm transition-all duration-300 hover:border-primary/30 hover:shadow-md dark:border-primary/15 dark:bg-card/80 dark:shadow-[0_18px_35px_-24px_rgba(0,0,0,0.9)]"
               >
                 <div
-                  className={`absolute top-1 h-8 w-8 rounded-full bg-primary/12 transition-transform duration-300 ${
+                  className={`absolute top-1 h-8 w-8 rounded-full bg-primary/12 transition-transform duration-300 dark:bg-primary/20 ${
                     isNightMode ? "translate-x-8" : "translate-x-0"
                   }`}
                 />

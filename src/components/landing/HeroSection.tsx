@@ -169,7 +169,7 @@ export default function HeroSection() {
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.4, delay: 0.2 }}
-            className="mb-4 inline-flex items-center gap-2 rounded-full border border-border bg-white/88 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-foreground shadow-sm backdrop-blur"
+            className="mb-4 inline-flex items-center gap-2 rounded-full border border-border bg-white/88 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-foreground shadow-sm backdrop-blur dark:border-primary/20 dark:bg-card/80 dark:text-foreground dark:shadow-[0_20px_40px_-26px_rgba(0,0,0,0.8)]"
           >
             <Sparkles className="h-3 w-3 text-primary" />
             Od 10 lat z Wami
@@ -190,7 +190,7 @@ export default function HeroSection() {
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               onClick={() => document.getElementById("aktualnosci")?.scrollIntoView({ behavior: "smooth" })}
-              className="flex items-center gap-2 rounded-full bg-foreground px-6 py-3 text-sm font-bold text-background shadow-xl shadow-black/10 transition-all hover:shadow-2xl hover:shadow-black/20"
+              className="flex items-center gap-2 rounded-full bg-foreground px-6 py-3 text-sm font-bold text-background shadow-xl shadow-black/10 transition-all hover:shadow-2xl hover:shadow-black/20 dark:bg-primary dark:text-primary-foreground dark:shadow-[0_24px_40px_-24px_rgba(249,115,22,0.8)]"
             >
               Czytaj magazyn <ArrowRight className="h-4 w-4" />
             </motion.button>
