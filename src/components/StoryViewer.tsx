@@ -73,12 +73,24 @@ function getFacebookEmbedUrl(rawValue: string) {
   if (!sourceUrl) return null;
 
   try {
-    const embedUrl = new URL("https://www.facebook.com/plugins/video.php");
+    const isReelLike =
+      sourceUrl.includes("/reel/") ||
+      sourceUrl.includes("/share/r/") ||
+      sourceUrl.includes("/posts/");
+    const embedUrl = new URL(
+      isReelLike
+        ? "https://www.facebook.com/plugins/post.php"
+        : "https://www.facebook.com/plugins/video.php",
+    );
     embedUrl.searchParams.set("href", sourceUrl);
-    embedUrl.searchParams.set("show_text", "false");
-    embedUrl.searchParams.set("autoplay", "true");
-    embedUrl.searchParams.set("mute", "1");
-    embedUrl.searchParams.set("appId", "100");
+    if (isReelLike) {
+      embedUrl.searchParams.set("show_text", "false");
+      embedUrl.searchParams.set("width", "420");
+    } else {
+      embedUrl.searchParams.set("show_text", "false");
+      embedUrl.searchParams.set("autoplay", "true");
+      embedUrl.searchParams.set("mute", "1");
+    }
     return embedUrl.toString();
   } catch {
     return null;
@@ -248,6 +260,8 @@ export default function StoryViewer({ stories, initialStoryIndex, onClose }: Sto
                         title="Facebook Reel"
                         className="h-full w-full border-0"
                         allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                        referrerPolicy="origin-when-cross-origin"
+                        scrolling="no"
                         allowFullScreen
                       />
                     </div>
