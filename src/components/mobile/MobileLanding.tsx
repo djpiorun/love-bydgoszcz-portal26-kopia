@@ -24,11 +24,12 @@ import {
   Zap,
   Heart,
   ArrowRight,
+  Ticket,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fetchBydgoszczWeather, toWeatherSummary } from "@/lib/weather";
 import type { WeatherSummary } from "@/lib/weather";
-import { fetchHomepageFeed, buildDirectoryHref, getPortalReturnUrl, type HomepageFeedPlace } from "@/lib/homepage-feed";
+import { fetchHomepageFeed, buildDirectoryHref, buildDirectoryListingHref, getPortalReturnUrl, type HomepageFeedPlace, type HomepageFeedEvent } from "@/lib/homepage-feed";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -143,8 +144,11 @@ function WeatherChip() {
 function MobilePlacesSection() {
   const [places, setPlaces] = useState<HomepageFeedPlace[]>([]);
   const [loading, setLoading] = useState(true);
+  const [listingHref, setListingHref] = useState<string | null>(null);
 
   useEffect(() => {
+    const portalUrl = getPortalReturnUrl();
+    setListingHref(buildDirectoryListingHref("miejsca", portalUrl));
     fetchHomepageFeed()
       .then(feed => setPlaces(feed.featuredPlaces.slice(0, 6)))
       .catch(() => setPlaces([]))
@@ -162,6 +166,14 @@ function MobilePlacesSection() {
           </div>
           <span className="text-[14px] font-black text-foreground">Polecane miejsca</span>
         </div>
+        {listingHref && (
+          <a
+            href={listingHref}
+            className="flex items-center gap-1 text-[11px] font-bold text-primary/70 active:scale-95 transition"
+          >
+            Poznaj miejsca <ChevronRight className="h-3 w-3" />
+          </a>
+        )}
       </div>
 
       {loading ? (
@@ -193,7 +205,8 @@ function MobilePlacesSection() {
                     <div className="absolute inset-0 bg-gradient-to-br from-slate-700 to-slate-900" />
                   )}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/5" />
-                  <div className="absolute inset-x-0 bottom-0 p-4">
+                  {/* Centered text content */}
+                  <div className="absolute inset-0 flex flex-col items-center justify-center px-4 text-center">
                     <span className={`mb-2 inline-flex items-center gap-1 rounded-full bg-gradient-to-r ${tone.color} px-2.5 py-0.5 text-[9px] font-bold text-white shadow-sm`}>
                       {tone.emoji} {place.category || "Miejsce"}
                     </span>
@@ -201,12 +214,150 @@ function MobilePlacesSection() {
                       {place.brandName || place.name}
                     </h3>
                     {place.address && (
-                      <div className="mt-1 flex items-center gap-1 text-[10px] text-white/65">
+                      <div className="mt-1.5 flex items-center gap-1 text-[10px] text-white/65">
                         <MapPin className="h-2.5 w-2.5 shrink-0" />
-                        <span className="truncate">{place.address}</span>
+                        <span className="truncate max-w-[12rem]">{place.address}</span>
                       </div>
                     )}
                   </div>
+                </CardTag>
+              </motion.div>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}
+
+// ─── Mobile Directory Events Section ─────────────────────────────────────────
+
+function MobileDirectoryEventsSection() {
+  const [events, setEvents] = useState<HomepageFeedEvent[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [listingHref, setListingHref] = useState<string | null>(null);
+
+  useEffect(() => {
+    const portalUrl = getPortalReturnUrl();
+    setListingHref(buildDirectoryListingHref("wydarzenia", portalUrl));
+    fetchHomepageFeed()
+      .then(feed => setEvents(feed.featuredEvents.slice(0, 5)))
+      .catch(() => setEvents([]))
+      .finally(() => setLoading(false));
+  }, []);
+
+  if (!loading && events.length === 0) return null;
+
+  function formatEventDateShort(value?: string) {
+    if (!value) return "—";
+    const d = new Date(value);
+    if (isNaN(d.getTime())) return "—";
+    return d.toLocaleDateString("pl-PL", { day: "numeric", month: "short" });
+  }
+
+  function formatEventTime(value?: string) {
+    if (!value) return null;
+    const d = new Date(value);
+    if (isNaN(d.getTime())) return null;
+    return d.toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" });
+  }
+
+  function getDaysRemaining(value?: string) {
+    if (!value) return null;
+    const today = new Date();
+    const eventDate = new Date(value);
+    if (isNaN(eventDate.getTime())) return null;
+    today.setHours(0, 0, 0, 0);
+    eventDate.setHours(0, 0, 0, 0);
+    return Math.round((eventDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+  }
+
+  return (
+    <section className="space-y-3">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <div className="flex h-7 w-7 items-center justify-center rounded-[0.6rem] bg-primary/10">
+            <CalendarDays className="h-3.5 w-3.5 text-primary" />
+          </div>
+          <span className="text-[14px] font-black text-foreground">Najbliższe wydarzenia</span>
+        </div>
+        {listingHref && (
+          <a href={listingHref} className="flex items-center gap-1 text-[11px] font-bold text-primary/70 active:scale-95 transition">
+            Więcej <ChevronRight className="h-3 w-3" />
+          </a>
+        )}
+      </div>
+
+      {loading ? (
+        <div className="space-y-2.5">
+          {[...Array(3)].map((_, i) => (
+            <div key={i} className="h-20 rounded-[1.25rem] bg-muted animate-pulse" />
+          ))}
+        </div>
+      ) : (
+        <div className="space-y-2.5">
+          {events.map((event, i) => {
+            const href = buildDirectoryHref("wydarzenia", event.slug, getPortalReturnUrl());
+            const img = event.imageUrl;
+            const daysRemaining = getDaysRemaining(event.startDate);
+            const isSoon = typeof daysRemaining === "number" && daysRemaining >= 0 && daysRemaining <= 7;
+            const CardTag = href ? "a" : "div";
+
+            return (
+              <motion.div
+                key={event._id}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.25, delay: i * 0.05 }}
+              >
+                <CardTag
+                  {...(href ? { href } : {})}
+                  className="flex items-center gap-3.5 rounded-[1.25rem] border border-border/30 bg-card p-3 shadow-sm active:scale-[0.985] transition-transform duration-150"
+                >
+                  {/* Date badge */}
+                  <div className="flex h-14 w-11 shrink-0 flex-col overflow-hidden rounded-[0.85rem] border border-border/40 text-center shadow-sm">
+                    <div className="bg-primary px-1 py-0.5 text-[8px] font-black uppercase tracking-[0.08em] text-primary-foreground">
+                      {event.startDate ? new Date(event.startDate).toLocaleDateString("pl-PL", { month: "short" }).replace(".", "").toUpperCase() : "—"}
+                    </div>
+                    <div className="flex flex-1 items-center justify-center bg-card text-[1.3rem] font-black leading-none text-foreground">
+                      {event.startDate ? new Date(event.startDate).toLocaleDateString("pl-PL", { day: "2-digit" }) : "--"}
+                    </div>
+                  </div>
+
+                  {/* Image */}
+                  {img && (
+                    <div className="h-14 w-14 shrink-0 overflow-hidden rounded-[0.85rem]">
+                      <img src={img} alt={event.title} className="h-full w-full object-cover" />
+                    </div>
+                  )}
+
+                  {/* Info */}
+                  <div className="min-w-0 flex-1">
+                    <h4 className="line-clamp-2 text-[13px] font-black leading-snug text-foreground">{event.title}</h4>
+                    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                      {event.location && (
+                        <span className="flex items-center gap-1 text-[10px] text-foreground/50">
+                          <MapPin className="h-2.5 w-2.5 shrink-0" />
+                          <span className="truncate max-w-[8rem]">{event.location}</span>
+                        </span>
+                      )}
+                      {formatEventTime(event.startDate) && (
+                        <span className="flex items-center gap-1 text-[10px] text-foreground/50">
+                          <Clock className="h-2.5 w-2.5 shrink-0" />
+                          {formatEventTime(event.startDate)}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Soon badge */}
+                  {isSoon && (
+                    <div className="shrink-0">
+                      <span className="rounded-full bg-rose-50 px-2 py-0.5 text-[9px] font-bold text-rose-600 dark:bg-rose-500/15 dark:text-rose-400">
+                        {daysRemaining === 0 ? "Dziś" : daysRemaining === 1 ? "Jutro" : `Za ${daysRemaining} dni`}
+                      </span>
+                    </div>
+                  )}
                 </CardTag>
               </motion.div>
             );
@@ -657,46 +808,6 @@ function SectionHead({ title, href, icon: Icon }: { title: string; href: string;
   );
 }
 
-// ─── Breaking ticker ──────────────────────────────────────────────────────────
-
-function BreakingTicker({ updates }: { updates: any[] }) {
-  const [idx, setIdx] = useState(0);
-  const nav = useNavigate();
-  useEffect(() => {
-    if (updates.length < 2) return;
-    const t = setInterval(() => setIdx(i => (i + 1) % updates.length), 4500);
-    return () => clearInterval(t);
-  }, [updates.length]);
-
-  if (updates.length === 0) return null;
-  const current = updates[idx];
-
-  return (
-    <button
-      type="button"
-      onClick={() => nav("/aktualizacje")}
-      className="flex w-full items-center gap-3 overflow-hidden rounded-[1.25rem] border border-primary/20 bg-primary/8 dark:bg-primary/12 px-3.5 py-2.5 text-left active:scale-[0.985] transition-transform duration-150"
-    >
-      <span className="shrink-0 rounded-full bg-primary px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.18em] text-primary-foreground">
-        Na żywo
-      </span>
-      <AnimatePresence mode="wait">
-        <motion.p
-          key={idx}
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -6 }}
-          transition={{ duration: 0.25 }}
-          className="min-w-0 flex-1 truncate text-[12px] font-bold text-foreground"
-        >
-          {current.title}
-        </motion.p>
-      </AnimatePresence>
-      <ArrowRight className="h-3.5 w-3.5 shrink-0 text-primary/60" />
-    </button>
-  );
-}
-
 // ─── Menu overlay ─────────────────────────────────────────────────────────────
 
 function MenuOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -793,7 +904,6 @@ export default function MobileLanding() {
   const largeArticles = feedArticles.slice(0, 3);
   const listArticles = feedArticles.slice(3);
   const latestUpdates = useMemo(() => (updates ?? []).slice(0, 4), [updates]);
-  const tickerUpdates = useMemo(() => (updates ?? []).slice(0, 5), [updates]);
 
   const today = new Date();
   const dayName = today.toLocaleDateString("pl-PL", { weekday: "long" });
@@ -808,31 +918,21 @@ export default function MobileLanding() {
         className="sticky top-0 z-[120] bg-background/95 border-b border-border/20"
         style={{ backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)" }}
       >
-        {/* Top row: Logo left, date right */}
-        <div className="flex items-center justify-between px-4 pt-3 pb-1.5">
+        {/* Single row: Logo left, weather+search+date right */}
+        <div className="flex items-center justify-between px-4 py-2.5">
           <img src="/assets/logo-lovebydgoszcz.png" alt="Love Bydgoszcz" className="h-7 object-contain" />
-          <div className="flex flex-col items-end">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-foreground/40 capitalize">{dayName}</span>
-            <span className="text-[11px] font-bold text-foreground/55 capitalize">{dateStr}</span>
-          </div>
-        </div>
-        {/* Icons row: weather left, search+menu right */}
-        <div className="flex items-center justify-between px-4 pb-2.5">
-          <WeatherChip />
           <div className="flex items-center gap-2">
+            <WeatherChip />
             <Link
               to="/szukaj"
               className="flex h-9 w-9 items-center justify-center rounded-full border border-border/50 bg-card/80 active:scale-90 transition"
             >
               <Search className="h-4 w-4 text-foreground/70" />
             </Link>
-            <button
-              type="button"
-              onClick={() => setMenuOpen(true)}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-border/50 bg-card/80 active:scale-90 transition"
-            >
-              <Menu className="h-4 w-4 text-foreground/70" />
-            </button>
+            <div className="flex flex-col items-end leading-none">
+              <span className="text-[9px] font-semibold uppercase tracking-[0.12em] text-foreground/40 capitalize">{dayName}</span>
+              <span className="text-[10px] font-bold text-foreground/55 capitalize">{dateStr}</span>
+            </div>
           </div>
         </div>
       </div>
@@ -841,7 +941,7 @@ export default function MobileLanding() {
       <div className="space-y-5 px-4 pt-4 pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))]">
 
         {/* Category pills */}
-        <div className="flex gap-2 overflow-x-auto scrollbar-hide -mx-4 px-4 border-b border-border/15 pb-3">
+        <div className="flex gap-2 overflow-x-auto scrollbar-hide -mx-4 px-4 pb-1">
           {CATEGORIES.map(cat => {
             const Icon = cat.icon;
             const active = activeCategory === cat.key;
@@ -863,13 +963,12 @@ export default function MobileLanding() {
           })}
         </div>
 
-        {/* Breaking ticker */}
-        {tickerUpdates.length > 0 && <BreakingTicker updates={tickerUpdates} />}
-
         {/* Hero carousel */}
-        {heroArticles.length > 0 && <HeroCarousel articles={heroArticles} />}
+        {heroArticles.length > 0 && (
+          <HeroCarousel articles={heroArticles} />
+        )}
 
-        {/* Polecamy — horizontally scrollable */}
+        {/* Polecamy */}
         {featuredArticles.length > 0 && (
           <section className="space-y-3">
             <SectionHead title="Polecamy" href="/miasto" icon={Star} />
@@ -919,7 +1018,10 @@ export default function MobileLanding() {
           </section>
         )}
 
-        {/* Events */}
+        {/* Najbliższe wydarzenia — from directory feed */}
+        <MobileDirectoryEventsSection />
+
+        {/* Events from portal */}
         {events && events.length > 0 && (
           <section className="space-y-3">
             <SectionHead title="Wydarzenia" href="/wydarzenia" icon={CalendarDays} />
@@ -952,7 +1054,7 @@ export default function MobileLanding() {
           </section>
         )}
 
-        {/* Polecane miejsca — custom mobile full-width swipeable cards */}
+        {/* Polecane miejsca */}
         <MobilePlacesSection />
 
         {/* Authors */}
