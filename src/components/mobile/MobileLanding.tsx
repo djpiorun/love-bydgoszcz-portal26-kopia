@@ -23,8 +23,6 @@ import {
   Star,
   Zap,
   Heart,
-  ArrowRight,
-  Ticket,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fetchBydgoszczWeather, toWeatherSummary } from "@/lib/weather";
@@ -149,10 +147,15 @@ function MobilePlacesSection() {
   useEffect(() => {
     const portalUrl = getPortalReturnUrl();
     setListingHref(buildDirectoryListingHref("miejsca", portalUrl));
-    fetchHomepageFeed()
-      .then(feed => setPlaces(feed.featuredPlaces.slice(0, 6)))
-      .catch(() => setPlaces([]))
-      .finally(() => setLoading(false));
+    try {
+      fetchHomepageFeed()
+        .then(feed => setPlaces(feed.featuredPlaces.slice(0, 6)))
+        .catch(() => setPlaces([]))
+        .finally(() => setLoading(false));
+    } catch {
+      setPlaces([]);
+      setLoading(false);
+    }
   }, []);
 
   if (!loading && places.length === 0) return null;
@@ -240,10 +243,15 @@ function MobileDirectoryEventsSection() {
   useEffect(() => {
     const portalUrl = getPortalReturnUrl();
     setListingHref(buildDirectoryListingHref("wydarzenia", portalUrl));
-    fetchHomepageFeed()
-      .then(feed => setEvents(feed.featuredEvents.slice(0, 5)))
-      .catch(() => setEvents([]))
-      .finally(() => setLoading(false));
+    try {
+      fetchHomepageFeed()
+        .then(feed => setEvents(feed.featuredEvents.slice(0, 5)))
+        .catch(() => setEvents([]))
+        .finally(() => setLoading(false));
+    } catch {
+      setEvents([]);
+      setLoading(false);
+    }
   }, []);
 
   if (!loading && events.length === 0) return null;
