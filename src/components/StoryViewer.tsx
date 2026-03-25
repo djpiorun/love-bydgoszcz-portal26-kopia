@@ -395,8 +395,11 @@ export default function StoryViewer({ stories, initialStoryIndex, onClose }: Sto
                       </span>
                     </a>
                     {currentItem.type === "facebook_reel" && !facebookActivated && (
-                      <div className="rounded-full border border-white/10 bg-black/30 px-3 py-1.5 text-[11px] font-semibold text-white/78 backdrop-blur-md">
-                        Automatyczne przejście za {facebookCountdown} s
+                      <div className="flex items-center gap-3 rounded-full border border-white/10 bg-black/30 px-3 py-1.5 text-white/82 backdrop-blur-md">
+                        <span className="text-[11px] font-semibold">Automatyczne przejście za</span>
+                        <span className="min-w-7 rounded-full bg-white px-2 py-0.5 text-center text-sm font-black text-slate-950">
+                          {facebookCountdown}
+                        </span>
                       </div>
                     )}
                   </div>

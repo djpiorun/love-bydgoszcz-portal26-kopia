@@ -39,6 +39,7 @@ import AuthorsListPage from "./pages/AuthorsListPage.tsx";
 import UpdatesPage from "./pages/UpdatesPage.tsx";
 import AdminUpdates from "./pages/admin/AdminUpdates.tsx";
 import ProfilePage from "./pages/ProfilePage.tsx";
+import MobileBottomNav from "./components/MobileBottomNav.tsx";
 
 function RouteLoading() {
   return (
@@ -83,6 +84,25 @@ function ConditionalVlyToolbar() {
   return <VlyToolbar />;
 }
 
+function MobileViewportPadding() {
+  const location = useLocation();
+
+  useEffect(() => {
+    const shouldPad =
+      !location.pathname.startsWith("/panel") &&
+      !location.pathname.startsWith("/auth") &&
+      !location.pathname.startsWith("/logowanie");
+
+    document.body.classList.toggle("mobile-app-shell", shouldPad);
+
+    return () => {
+      document.body.classList.remove("mobile-app-shell");
+    };
+  }, [location.pathname]);
+
+  return null;
+}
+
 createRoot(document.getElementById("root")!).render(
   <>
     <InstrumentationProvider>
@@ -90,6 +110,7 @@ createRoot(document.getElementById("root")!).render(
         <BrowserRouter>
           <ConditionalVlyToolbar />
           <RouteSyncer />
+          <MobileViewportPadding />
           <Suspense fallback={<RouteLoading />}>
             <Routes>
               <Route path="/" element={<Landing />} />
@@ -127,6 +148,7 @@ createRoot(document.getElementById("root")!).render(
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
+          <MobileBottomNav />
         </BrowserRouter>
       </ConvexAuthProvider>
     </InstrumentationProvider>
