@@ -276,10 +276,10 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
         initial={{ opacity: 0, x: -10 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.3, delay: index * 0.06 }}
-        className={`group flex gap-4 p-3 rounded-2xl hover:bg-white hover:shadow-md border transition-all cursor-pointer bg-slate-50/50 ${article.labelUrgent ? 'border-red-200 bg-red-50/30' : article.labelImportant ? 'border-yellow-200 bg-yellow-50/30' : 'border-transparent hover:border-slate-200'}`}
+        className={`group flex gap-3 rounded-[1.15rem] border bg-white p-2.5 shadow-[0_10px_24px_-22px_rgba(15,23,42,0.22)] transition-all cursor-pointer ${article.labelUrgent ? 'border-red-200 bg-red-50/30' : article.labelImportant ? 'border-yellow-200 bg-yellow-50/30' : 'border-white hover:border-slate-200'}`}
       >
         {article.imageUrl && (
-          <div className="w-20 h-20 rounded-xl overflow-hidden shrink-0 shadow-sm">
+          <div className="h-[4.25rem] w-[4.25rem] shrink-0 overflow-hidden rounded-full shadow-sm">
             <img
               src={article.imageUrl}
               alt={article.title}
@@ -287,24 +287,24 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
             />
           </div>
         )}
-        <div className="flex flex-col justify-center py-0.5 flex-1 min-w-0">
+        <div className="flex min-w-0 flex-1 flex-col justify-center py-0.5">
           {article.personName && (
             <span className="text-[10px] font-black text-rose-500 uppercase tracking-wider mb-0.5">
               {article.personName}
             </span>
           )}
-          <div className="flex flex-wrap gap-1 mb-1">
+          <div className="mb-1 flex flex-wrap gap-1">
             <ArticleLabels article={article} />
           </div>
-          <h4 className={`font-bold text-sm text-slate-900 leading-snug line-clamp-2 mb-2 transition-colors ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
+          <h4 className={`mb-1.5 line-clamp-2 text-[0.92rem] font-black leading-snug text-slate-900 transition-colors ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
             {article.title}
           </h4>
-          <div className="flex items-center justify-between gap-2 flex-wrap mt-auto">
-            <div className="flex items-center gap-2 flex-wrap">
-            <span className={`text-[9px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider transition-colors duration-300 border bg-transparent ${categoryBorderColors[article.category] || "border-slate-400 text-slate-600"} ${categoryGroupHoverBg[article.category] || "group-hover:bg-slate-600 group-hover:text-white"}`}>
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+            <span className={`rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-wider transition-colors duration-300 border bg-transparent ${categoryBorderColors[article.category] || "border-slate-400 text-slate-600"} ${categoryGroupHoverBg[article.category] || "group-hover:bg-slate-600 group-hover:text-white"}`}>
               {categoryLabels[article.category] || article.category}
             </span>
-            <span className="text-[10px] text-slate-500 font-medium flex items-center gap-1">
+            <span className="flex items-center gap-1 text-[10px] font-medium text-slate-500">
               <Clock className="w-3 h-3" />
               {timeAgo(article.publishedAt)}
             </span>

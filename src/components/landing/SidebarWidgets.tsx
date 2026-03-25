@@ -27,11 +27,11 @@ export default function SidebarWidgets() {
   const featured = useQuery(api.articles.getFeatured);
   const navigate = useNavigate();
   const sectionTitleClassName =
-    "inline-flex items-center gap-3 rounded-full border border-[#eff3f7] bg-[linear-gradient(90deg,rgba(255,245,194,0.88),rgba(239,248,243,0.94))] px-9 py-4 text-slate-900 shadow-[0_14px_34px_-26px_rgba(148,163,184,0.45)] dark:border-white/10 dark:bg-[linear-gradient(90deg,rgba(68,54,14,0.72),rgba(24,34,24,0.72))] dark:text-white";
+    "inline-flex items-center gap-2.5 rounded-full border border-[#eef2e8] bg-[linear-gradient(90deg,#fff4c7_0%,#edf7ef_100%)] px-5 py-2.5 text-slate-900 shadow-[0_12px_26px_-22px_rgba(148,163,184,0.42)] dark:border-white/10 dark:bg-[linear-gradient(90deg,rgba(68,54,14,0.72),rgba(24,34,24,0.72))] dark:text-white";
   const sidebarButtonClassName =
-    "group flex w-full items-center gap-5 rounded-[2rem] border border-[#dbe5f1] bg-white px-5 py-6 shadow-[0_14px_32px_-24px_rgba(148,163,184,0.5)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-24px_rgba(148,163,184,0.58)] dark:border-white/8 dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.82),rgba(2,6,23,0.72))]";
+    "group flex w-full items-center gap-4 rounded-[1.15rem] border border-[#dfe7f1] bg-white px-4 py-3.5 shadow-[0_10px_24px_-22px_rgba(15,23,42,0.28)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_-22px_rgba(15,23,42,0.34)] dark:border-white/8 dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.82),rgba(2,6,23,0.72))]";
   const sidebarArrowClassName =
-    "flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-slate-50 text-slate-400 transition-colors group-hover:bg-slate-100 dark:bg-white/8 dark:text-slate-300 dark:hover:bg-white/12";
+    "flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-50 text-slate-400 transition-colors group-hover:bg-slate-100 dark:bg-white/8 dark:text-slate-300 dark:hover:bg-white/12";
 
   return (
     <aside className="flex flex-col space-y-6">
@@ -45,48 +45,48 @@ export default function SidebarWidgets() {
       <div className="p-0">
         <div className="relative mb-5">
           <div className={sectionTitleClassName}>
-            <Sparkles className="h-5 w-5 text-[#ffb84d]" />
-            <h3 className="text-[1.05rem] font-black uppercase tracking-[0.18em]">Polecane działy</h3>
+            <Sparkles className="h-3.5 w-3.5 text-[#ffb84d]" />
+            <h3 className="text-[0.82rem] font-black uppercase tracking-[0.18em]">Polecane działy</h3>
           </div>
         </div>
         
         <div className="flex flex-col gap-3">
           <button onClick={() => navigate('/miasto')} className={sidebarButtonClassName}>
-            <div className="flex h-[4.25rem] w-[4.25rem] items-center justify-center rounded-full bg-[#eaf2ff] text-[#3478f6] transition-all duration-300 group-hover:scale-105 dark:bg-blue-400/12 dark:text-blue-300">
-              <Activity className="h-7 w-7" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#f4f8ff] text-[#4b83ff] transition-all duration-300 group-hover:scale-105 dark:bg-blue-400/12 dark:text-blue-300">
+              <Activity className="h-4 w-4" />
             </div>
             <div className="flex-1 text-left">
-              <h4 className="text-[1.15rem] font-black tracking-[-0.03em] text-slate-900 dark:text-white">Medyczna Bydgoszcz</h4>
-              <p className="mt-1 text-[0.95rem] font-semibold text-[#64748b] dark:text-slate-300">Zdrowie i medycyna</p>
+              <h4 className="text-[0.95rem] font-bold tracking-[-0.02em] text-slate-900 dark:text-white">Medyczna Bydgoszcz</h4>
+              <p className="mt-0.5 text-[0.72rem] font-medium text-[#64748b] dark:text-slate-300">Zdrowie i medycyna</p>
             </div>
             <div className={sidebarArrowClassName}>
-              <ChevronRight className="h-5 w-5 transition-all group-hover:translate-x-0.5" />
+              <ChevronRight className="h-3.5 w-3.5 transition-all group-hover:translate-x-0.5" />
             </div>
           </button>
 
           <button onClick={() => navigate('/rozrywka')} className={sidebarButtonClassName}>
-            <div className="flex h-[4.25rem] w-[4.25rem] items-center justify-center rounded-full bg-[#f4ebff] text-[#a447ff] transition-all duration-300 group-hover:scale-105 dark:bg-fuchsia-400/12 dark:text-fuchsia-300">
-              <Music className="h-7 w-7" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#fbf5ff] text-[#be53ff] transition-all duration-300 group-hover:scale-105 dark:bg-fuchsia-400/12 dark:text-fuchsia-300">
+              <Music className="h-4 w-4" />
             </div>
             <div className="flex-1 text-left">
-              <h4 className="text-[1.15rem] font-black tracking-[-0.03em] text-slate-900 dark:text-white">Klubowa Bydgoszcz</h4>
-              <p className="mt-1 text-[0.95rem] font-semibold text-[#64748b] dark:text-slate-300">Życie nocne i imprezy</p>
+              <h4 className="text-[0.95rem] font-bold tracking-[-0.02em] text-slate-900 dark:text-white">Klubowa Bydgoszcz</h4>
+              <p className="mt-0.5 text-[0.72rem] font-medium text-[#64748b] dark:text-slate-300">Życie nocne i imprezy</p>
             </div>
             <div className={sidebarArrowClassName}>
-              <ChevronRight className="h-5 w-5 transition-all group-hover:translate-x-0.5" />
+              <ChevronRight className="h-3.5 w-3.5 transition-all group-hover:translate-x-0.5" />
             </div>
           </button>
 
           <button onClick={() => navigate('/gastronomia')} className={sidebarButtonClassName}>
-            <div className="flex h-[4.25rem] w-[4.25rem] items-center justify-center rounded-full bg-[#fff3e8] text-[#f97316] transition-all duration-300 group-hover:scale-105 dark:bg-orange-400/12 dark:text-orange-300">
-              <UtensilsCrossed className="h-7 w-7" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#fff5ec] text-[#ff8a2c] transition-all duration-300 group-hover:scale-105 dark:bg-orange-400/12 dark:text-orange-300">
+              <UtensilsCrossed className="h-4 w-4" />
             </div>
             <div className="flex-1 text-left">
-              <h4 className="text-[1.15rem] font-black tracking-[-0.03em] text-slate-900 dark:text-white">Kuchnia Bydgoska</h4>
-              <p className="mt-1 text-[0.95rem] font-semibold text-[#64748b] dark:text-slate-300">Lokalne smaki</p>
+              <h4 className="text-[0.95rem] font-bold tracking-[-0.02em] text-slate-900 dark:text-white">Kuchnia Bydgoska</h4>
+              <p className="mt-0.5 text-[0.72rem] font-medium text-[#64748b] dark:text-slate-300">Lokalne smaki</p>
             </div>
             <div className={sidebarArrowClassName}>
-              <ChevronRight className="h-5 w-5 transition-all group-hover:translate-x-0.5" />
+              <ChevronRight className="h-3.5 w-3.5 transition-all group-hover:translate-x-0.5" />
             </div>
           </button>
         </div>
@@ -99,15 +99,15 @@ export default function SidebarWidgets() {
         onClick={() => navigate('/rozklad-jazdy')} 
         className={sidebarButtonClassName}
       >
-        <div className="flex h-[4.25rem] w-[4.25rem] shrink-0 items-center justify-center rounded-full bg-[#3478f6] text-white shadow-[0_16px_28px_-18px_rgba(52,120,246,0.55)] transition-all duration-300 group-hover:scale-105">
-          <Bus className="h-7 w-7" />
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#3d82ff] text-white shadow-[0_16px_28px_-18px_rgba(52,120,246,0.55)] transition-all duration-300 group-hover:scale-105">
+          <Bus className="h-4.5 w-4.5" />
         </div>
         <div className="flex-1 text-left">
-          <h3 className="text-[1.15rem] font-black tracking-[-0.03em] text-slate-900 dark:text-white">Rozkład Jazdy MZK</h3>
-          <p className="mt-1 text-[0.95rem] font-semibold text-[#64748b] dark:text-slate-300">Sprawdź odjazdy na żywo</p>
+          <h3 className="text-[0.95rem] font-bold tracking-[-0.02em] text-slate-900 dark:text-white">Rozkład Jazdy MZK</h3>
+          <p className="mt-0.5 text-[0.72rem] font-medium text-[#64748b] dark:text-slate-300">Sprawdź odjazdy na żywo</p>
         </div>
         <div className={sidebarArrowClassName}>
-          <ChevronRight className="h-5 w-5 transition-all group-hover:translate-x-0.5" />
+          <ChevronRight className="h-3.5 w-3.5 transition-all group-hover:translate-x-0.5" />
         </div>
       </button>
 
@@ -117,8 +117,8 @@ export default function SidebarWidgets() {
       <div className="p-0">
         <div className="relative mb-5">
           <div className={sectionTitleClassName}>
-            <Star className="h-5 w-5 fill-current text-[#ffb84d]" />
-            <h3 className="text-[1.05rem] font-black uppercase tracking-[0.18em]">Polecane publikacje</h3>
+            <Star className="h-3.5 w-3.5 fill-current text-[#ffb84d]" />
+            <h3 className="text-[0.82rem] font-black uppercase tracking-[0.18em]">Polecane publikacje</h3>
           </div>
         </div>
         <div className="flex flex-col gap-3">
