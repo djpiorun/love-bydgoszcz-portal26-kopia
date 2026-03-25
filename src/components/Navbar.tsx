@@ -165,32 +165,6 @@ export default function Navbar() {
                   <Search className="w-5 h-5" />
                 </button>
 
-                {/* Mobile theme toggle */}
-                <button
-                  type="button"
-                  onClick={toggleTheme}
-                  aria-label={isNightMode ? "Przełącz na tryb dzienny" : "Przełącz na tryb nocny"}
-                  aria-pressed={isNightMode}
-                  className="group relative flex h-8 items-center rounded-full border border-border/70 bg-card/90 px-1 shadow-sm backdrop-blur-sm transition-all duration-300 hover:border-primary/30 hover:shadow-md dark:border-primary/15 dark:bg-card/80 dark:shadow-[0_18px_35px_-24px_rgba(0,0,0,0.9)] lg:hidden"
-                >
-                  <div
-                    className={`absolute top-1 h-6 w-6 rounded-full bg-primary/12 transition-transform duration-300 dark:bg-primary/20 ${
-                      isNightMode ? "translate-x-6" : "translate-x-0"
-                    }`}
-                  />
-                  <span className={`relative z-10 flex h-6 w-6 items-center justify-center rounded-full transition-colors duration-300 ${
-                    !isNightMode ? "text-primary" : "text-muted-foreground"
-                  }`}>
-                    <Sun className="h-3.5 w-3.5" />
-                  </span>
-                  <span className={`relative z-10 flex h-6 w-6 items-center justify-center rounded-full transition-colors duration-300 ${
-                    isNightMode ? "text-primary" : "text-muted-foreground"
-                  }`}>
-                    <Moon className="h-3.5 w-3.5" />
-                  </span>
-                  <span className="sr-only">Przełącznik dzień / noc</span>
-                </button>
-
                 {/* Mobile menu */}
                 <button
                   onClick={() => setMobileOpen(!mobileOpen)}
@@ -200,31 +174,6 @@ export default function Navbar() {
                 </button>
               </div>
             </div>
-
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={isNightMode ? "Przełącz na tryb dzienny" : "Przełącz na tryb nocny"}
-              aria-pressed={isNightMode}
-              className="hidden lg:flex group relative h-9 items-center rounded-full border border-border/70 bg-card/85 px-1 shadow-sm backdrop-blur-sm transition-all duration-300 hover:border-primary/30 hover:shadow-md dark:border-primary/15 dark:bg-card/72 dark:shadow-[0_18px_35px_-24px_rgba(0,0,0,0.9)]"
-            >
-              <div
-                className={`absolute top-1 h-7 w-7 rounded-full bg-primary/12 transition-transform duration-300 dark:bg-primary/20 ${
-                  isNightMode ? "translate-x-7" : "translate-x-0"
-                }`}
-              />
-              <span className={`relative z-10 flex h-7 w-7 items-center justify-center rounded-full transition-colors duration-300 ${
-                !isNightMode ? "text-primary" : "text-muted-foreground"
-              }`}>
-                <Sun className="h-3.5 w-3.5" />
-              </span>
-              <span className={`relative z-10 flex h-7 w-7 items-center justify-center rounded-full transition-colors duration-300 ${
-                isNightMode ? "text-primary" : "text-muted-foreground"
-              }`}>
-                <Moon className="h-3.5 w-3.5" />
-              </span>
-              <span className="sr-only">Przełącznik dzień / noc</span>
-            </button>
           </div>
 
           {/* Search bar */}
@@ -290,6 +239,31 @@ export default function Navbar() {
           )}
         </AnimatePresence>
       </motion.header>
+
+      <button
+        type="button"
+        onClick={toggleTheme}
+        aria-label={isNightMode ? "Przełącz na tryb dzienny" : "Przełącz na tryb nocny"}
+        aria-pressed={isNightMode}
+        className="fixed right-4 top-4 z-[170] group flex h-9 items-center rounded-full border border-border/70 bg-card/90 px-1 shadow-sm backdrop-blur-sm transition-all duration-300 hover:border-primary/30 hover:shadow-md dark:border-primary/15 dark:bg-card/78 dark:shadow-[0_18px_35px_-24px_rgba(0,0,0,0.9)] sm:right-6 sm:top-5"
+      >
+        <div
+          className={`absolute top-1 h-7 w-7 rounded-full bg-primary/12 transition-transform duration-300 dark:bg-primary/20 ${
+            isNightMode ? "translate-x-7" : "translate-x-0"
+          }`}
+        />
+        <span className={`relative z-10 flex h-7 w-7 items-center justify-center rounded-full transition-colors duration-300 ${
+          !isNightMode ? "text-primary" : "text-muted-foreground"
+        }`}>
+          <Sun className="h-3.5 w-3.5" />
+        </span>
+        <span className={`relative z-10 flex h-7 w-7 items-center justify-center rounded-full transition-colors duration-300 ${
+          isNightMode ? "text-primary" : "text-muted-foreground"
+        }`}>
+          <Moon className="h-3.5 w-3.5" />
+        </span>
+        <span className="sr-only">Przełącznik dzień / noc</span>
+      </button>
     </>
   );
 }
