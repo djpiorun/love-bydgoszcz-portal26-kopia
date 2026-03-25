@@ -35,13 +35,28 @@ export default function StoryViewer({ stories, initialStoryIndex, onClose }: Sto
   const currentStory = stories[currentStoryIndex];
   const currentItem = currentStory?.items[currentItemIndex];
 
-  const getFacebookEmbedUrl = (url: string) => {
-    const trimmed = url.trim();
+  const getFacebookEmbedUrl = (rawValue: string) => {
+    const trimmed = rawValue.trim();
     if (!trimmed) return null;
-    if (trimmed.includes("facebook.com/plugins/video.php")) return trimmed;
-    if (trimmed.includes("facebook.com/reel/") || trimmed.includes("facebook.com/share/r/") || trimmed.includes("facebook.com/watch/") || trimmed.includes("facebook.com/")) {
-      return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(trimmed)}&show_text=false&autoplay=false`;
+
+    const iframeSrcMatch = trimmed.match(/src=["']([^"']+)["']/i);
+    const candidate = iframeSrcMatch?.[1]?.trim() || trimmed;
+
+    if (!candidate) return null;
+
+    if (candidate.includes("facebook.com/plugins/video.php")) {
+      return candidate;
     }
+
+    if (
+      candidate.includes("facebook.com/reel/") ||
+      candidate.includes("facebook.com/share/r/") ||
+      candidate.includes("facebook.com/watch/") ||
+      candidate.includes("facebook.com/")
+    ) {
+      return `https://www.facebook.com/plugins/video.php?height=476&href=${encodeURIComponent(candidate)}&show_text=false&width=267&t=0`;
+    }
+
     return null;
   };
 

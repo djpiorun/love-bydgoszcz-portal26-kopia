@@ -359,7 +359,7 @@ export default function AdminStories() {
                             updateItem(index, "url", e.target.value);
                           }}
                           className="flex-1 px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm outline-none"
-                          placeholder={item.type === "facebook_reel" ? "https://www.facebook.com/reel/..." : "https://... lub wgraj plik"}
+                          placeholder={item.type === "facebook_reel" ? "Link reel / share/r / cały kod iframe z Facebooka" : "https://... lub wgraj plik"}
                         />
                         {item.type !== "facebook_reel" && (
                           <>
@@ -395,7 +395,7 @@ export default function AdminStories() {
                       </div>
                       {item.type === "facebook_reel" && (
                         <p className="mt-2 text-xs text-slate-500">
-                          Działa dla publicznych rolek Facebooka. Viewer spróbuje osadzić materiał przez player Meta.
+                          Działa dla publicznych rolek Facebooka. Możesz wkleić link `facebook.com/reel/...`, `facebook.com/share/r/...` albo cały kod `iframe`.
                         </p>
                       )}
                     </div>
