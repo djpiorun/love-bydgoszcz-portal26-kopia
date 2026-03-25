@@ -12,6 +12,8 @@ import {
   Search,
   Menu,
   X,
+  Sun,
+  Moon,
 } from "lucide-react";
 import { useNavigate, useLocation } from "react-router";
 
@@ -30,14 +32,32 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [isNightMode, setIsNightMode] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+
+  useEffect(() => {
+    const savedTheme = window.localStorage.getItem("lovebydgoszcz-theme");
+    const shouldUseNight = savedTheme === "night";
+    document.documentElement.classList.toggle("dark", shouldUseNight);
+    setIsNightMode(shouldUseNight);
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  const toggleTheme = () => {
+    const nextIsNight = !isNightMode;
+    setIsNightMode(nextIsNight);
+    document.documentElement.classList.toggle("dark", nextIsNight);
+    window.localStorage.setItem(
+      "lovebydgoszcz-theme",
+      nextIsNight ? "night" : "day",
+    );
+  };
 
   const scrollTo = (href: string) => {
     setMobileOpen(false);
@@ -127,6 +147,31 @@ export default function Navbar() {
 
             {/* Right actions */}
             <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={isNightMode ? "Przełącz na tryb dzienny" : "Przełącz na tryb nocny"}
+                aria-pressed={isNightMode}
+                className="group relative flex h-10 items-center rounded-full border border-border/70 bg-card/90 px-1.5 shadow-sm backdrop-blur-sm transition-all duration-300 hover:border-primary/30 hover:shadow-md"
+              >
+                <div
+                  className={`absolute top-1 h-8 w-8 rounded-full bg-primary/12 transition-transform duration-300 ${
+                    isNightMode ? "translate-x-8" : "translate-x-0"
+                  }`}
+                />
+                <span className={`relative z-10 flex h-8 w-8 items-center justify-center rounded-full transition-colors duration-300 ${
+                  !isNightMode ? "text-primary" : "text-muted-foreground"
+                }`}>
+                  <Sun className="h-4 w-4" />
+                </span>
+                <span className={`relative z-10 flex h-8 w-8 items-center justify-center rounded-full transition-colors duration-300 ${
+                  isNightMode ? "text-primary" : "text-muted-foreground"
+                }`}>
+                  <Moon className="h-4 w-4" />
+                </span>
+                <span className="sr-only">Przełącznik dzień / noc</span>
+              </button>
+
               {/* Reels */}
               <button
                 onClick={() => navigate("/rolka")}
