@@ -203,11 +203,7 @@ export default function StoryViewer({ stories, initialStoryIndex, onClose }: Sto
       />
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.12),transparent_30%),linear-gradient(180deg,rgba(2,6,23,0.22),rgba(2,6,23,0.82))]" />
 
-      <div
-        className={`relative flex h-full w-full flex-col overflow-hidden bg-black shadow-2xl sm:h-[90vh] sm:rounded-[2rem] ${
-          isFacebookReel ? "max-w-[30rem] sm:max-w-[32rem]" : "max-w-md"
-        }`}
-      >
+      <div className="relative flex h-full w-full max-w-md flex-col overflow-hidden bg-black shadow-2xl sm:h-[90vh] sm:rounded-[2rem]">
         <div className="absolute left-0 right-0 top-0 z-20 flex gap-1 bg-gradient-to-b from-black/60 to-transparent p-4 pt-6">
           {currentStory.items.map((_, idx) => (
             <div key={idx} className="h-1 flex-1 overflow-hidden rounded-full bg-white/30 backdrop-blur-sm">
@@ -257,31 +253,19 @@ export default function StoryViewer({ stories, initialStoryIndex, onClose }: Sto
               {currentItem.type === "image" ? (
                 <img src={currentItem.url} alt="Story content" className="h-full w-full object-cover" />
               ) : currentItem.type === "facebook_reel" ? (
-                <div className="flex h-full w-full items-center justify-center bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.1),transparent_35%),linear-gradient(180deg,#0b0b0f,#08090d)] px-3 py-16 sm:px-5 sm:py-20">
+                <div className="flex h-full w-full items-center justify-center bg-black px-3 py-14">
                   {facebookEmbedUrl ? (
-                    <div className="relative z-20 w-full max-w-[27rem]">
-                      <div className="mb-3 px-2 text-center text-[11px] font-semibold uppercase tracking-[0.24em] text-white/42">
-                        Odtwarzacz Facebook
-                      </div>
-                      <div className="overflow-hidden rounded-[2rem] border border-white/10 bg-[#f5f6f8] p-2 shadow-[0_28px_80px_rgba(0,0,0,0.5)]">
-                        <div className="overflow-hidden rounded-[1.5rem] bg-white shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]">
-                          <div className="flex items-center gap-1 border-b border-slate-200 bg-slate-50 px-4 py-2.5">
-                            <span className="h-2.5 w-2.5 rounded-full bg-[#fb7185]" />
-                            <span className="h-2.5 w-2.5 rounded-full bg-[#fbbf24]" />
-                            <span className="h-2.5 w-2.5 rounded-full bg-[#4ade80]" />
-                          </div>
-                          <div className="aspect-[9/16] max-h-[calc(100vh-13rem)] w-full sm:max-h-[calc(90vh-10rem)]">
-                            <iframe
-                              src={facebookEmbedUrl}
-                              title="Facebook Reel"
-                              className="h-full w-full border-0"
-                              allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-                              referrerPolicy="origin-when-cross-origin"
-                              scrolling="no"
-                              allowFullScreen
-                            />
-                          </div>
-                        </div>
+                    <div className="relative z-20 h-full w-full">
+                      <div className="h-full w-full overflow-hidden rounded-[2rem] bg-black shadow-[0_20px_50px_rgba(0,0,0,0.45)]">
+                        <iframe
+                          src={facebookEmbedUrl}
+                          title="Facebook Reel"
+                          className="h-full w-full border-0"
+                          allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                          referrerPolicy="origin-when-cross-origin"
+                          scrolling="no"
+                          allowFullScreen
+                        />
                       </div>
                     </div>
                   ) : (
@@ -370,7 +354,7 @@ export default function StoryViewer({ stories, initialStoryIndex, onClose }: Sto
               <button
                 type="button"
                 onClick={goToPrevItem}
-                className="absolute left-2 top-1/2 z-30 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/16 bg-black/42 text-white backdrop-blur-md transition-colors hover:bg-black/60 sm:left-3 sm:h-12 sm:w-12"
+                className="absolute left-3 top-1/2 z-30 flex h-14 w-14 -translate-y-1/2 items-center justify-center rounded-full border border-white/18 bg-slate-500/55 text-white shadow-[0_12px_32px_rgba(15,23,42,0.24)] backdrop-blur-md transition-colors hover:bg-slate-500/72"
                 aria-label="Poprzednia relacja"
               >
                 <span className="text-xl leading-none">‹</span>
@@ -378,7 +362,7 @@ export default function StoryViewer({ stories, initialStoryIndex, onClose }: Sto
               <button
                 type="button"
                 onClick={goToNextItem}
-                className="absolute right-2 top-1/2 z-30 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/16 bg-black/42 text-white backdrop-blur-md transition-colors hover:bg-black/60 sm:right-3 sm:h-12 sm:w-12"
+                className="absolute right-3 top-1/2 z-30 flex h-14 w-14 -translate-y-1/2 items-center justify-center rounded-full border border-white/18 bg-slate-500/55 text-white shadow-[0_12px_32px_rgba(15,23,42,0.24)] backdrop-blur-md transition-colors hover:bg-slate-500/72"
                 aria-label="Następna relacja"
               >
                 <span className="text-xl leading-none">›</span>
