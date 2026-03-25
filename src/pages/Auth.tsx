@@ -2,7 +2,7 @@ import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { useConvexAuth } from "convex/react";
 import { useAuthActions } from "@convex-dev/auth/react";
-import { ArrowLeft, ArrowRight, KeyRound, Loader2, Mail, UserRound } from "lucide-react";
+import { AlertCircle, ArrowLeft, ArrowRight, KeyRound, Loader2, LockKeyhole, Mail, UserRound } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,9 +13,9 @@ interface AuthProps {
 }
 
 const LOGIN_BACKGROUND_URL = "https://harmless-tapir-303.convex.cloud/api/storage/26397ddd-aeaa-4b97-9ad0-99ff757fc17f";
-const primaryButtonClass = "h-12 rounded-[1rem] border-0 bg-[linear-gradient(135deg,#f59e0b,#f97316)] px-5 text-sm font-black text-slate-950 shadow-[0_18px_40px_-20px_rgba(249,115,22,0.75)] hover:opacity-95";
-const secondaryButtonClass = "h-12 rounded-[1rem] border border-white/12 bg-white/6 px-5 text-sm font-bold text-white hover:bg-white/10";
-const inputClass = "h-13 rounded-[1rem] border border-white/10 bg-white/6 pl-11 text-white placeholder:text-white/34 focus-visible:border-amber-300/30 focus-visible:ring-amber-300/20";
+const primaryButtonClass = "h-12 rounded-[1rem] border-0 bg-[linear-gradient(135deg,#fbbf24,#f97316)] px-5 text-sm font-black text-slate-950 shadow-[0_20px_45px_-18px_rgba(249,115,22,0.82)] transition-all duration-300 hover:-translate-y-0.5 hover:brightness-105";
+const secondaryButtonClass = "h-12 rounded-[1rem] border border-white/14 bg-white/8 px-5 text-sm font-bold text-white transition-colors duration-300 hover:bg-white/14";
+const inputClass = "h-14 rounded-[1.1rem] border border-white/14 bg-black/24 pl-12 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] placeholder:text-white/38 focus-visible:border-amber-300/40 focus-visible:bg-black/30 focus-visible:ring-2 focus-visible:ring-amber-300/18";
 
 function LoginLayout({ children }: { children: ReactNode }) {
   return (
@@ -24,11 +24,12 @@ function LoginLayout({ children }: { children: ReactNode }) {
         className="absolute inset-0 bg-cover bg-center"
         style={{ backgroundImage: `url(${LOGIN_BACKGROUND_URL})` }}
       />
-      <div className="absolute inset-0 bg-[linear-gradient(140deg,rgba(4,6,12,0.82),rgba(6,10,20,0.74)_36%,rgba(7,10,18,0.92)_100%)]" />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_18%,rgba(245,158,11,0.16),transparent_22%),radial-gradient(circle_at_80%_16%,rgba(239,68,68,0.1),transparent_24%),radial-gradient(circle_at_50%_82%,rgba(56,189,248,0.08),transparent_28%)]" />
+      <div className="absolute inset-0 bg-[linear-gradient(145deg,rgba(4,6,12,0.55),rgba(6,10,20,0.38)_34%,rgba(7,10,18,0.72)_100%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_18%,rgba(245,158,11,0.2),transparent_22%),radial-gradient(circle_at_80%_16%,rgba(239,68,68,0.12),transparent_24%),radial-gradient(circle_at_50%_82%,rgba(56,189,248,0.1),transparent_28%)]" />
+      <div className="absolute inset-0 backdrop-brightness-[0.92]" />
 
       <div className="relative z-10 flex min-h-screen items-center justify-center px-4 py-8 sm:px-6">
-        <div className="w-full max-w-[28rem]">{children}</div>
+        <div className="w-full max-w-[29rem]">{children}</div>
       </div>
     </div>
   );
@@ -46,16 +47,19 @@ function LoginPanel({
   children: ReactNode;
 }) {
   return (
-    <Card className="border-white/10 bg-[linear-gradient(180deg,rgba(12,18,31,0.92),rgba(14,22,38,0.84))] text-white shadow-[0_30px_90px_-34px_rgba(0,0,0,0.9)] backdrop-blur-2xl">
-      <CardHeader className="space-y-5 border-b border-white/10 px-6 pb-5 pt-6 sm:px-7">
+    <Card className="overflow-hidden border-white/14 bg-[linear-gradient(180deg,rgba(9,14,24,0.72),rgba(13,19,33,0.56))] text-white shadow-[0_30px_90px_-34px_rgba(0,0,0,0.9)] backdrop-blur-[22px]">
+      <CardHeader className="relative space-y-5 border-b border-white/10 px-6 pb-5 pt-6 sm:px-7">
+        <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/28 to-transparent" />
         <div className="flex items-center justify-center">
-          <img
-            src="/logo-love-bydgoszcz.png"
-            alt="Love Bydgoszcz"
-            className="h-20 w-auto object-contain drop-shadow-[0_10px_30px_rgba(0,0,0,0.35)]"
-          />
+          <div className="rounded-[1.75rem] border border-white/14 bg-black/18 px-5 py-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+            <img
+              src="/logo-love-bydgoszcz.png"
+              alt="Love Bydgoszcz"
+              className="h-16 w-auto object-contain drop-shadow-[0_10px_30px_rgba(0,0,0,0.35)] sm:h-20"
+            />
+          </div>
         </div>
-        <div className="inline-flex w-fit items-center rounded-full border border-amber-300/22 bg-amber-400/12 px-3 py-1 text-[11px] font-black uppercase tracking-[0.24em] text-amber-100">
+        <div className="inline-flex w-fit items-center rounded-full border border-amber-300/24 bg-amber-400/12 px-3 py-1 text-[11px] font-black uppercase tracking-[0.24em] text-amber-100">
           {eyebrow}
         </div>
         <div className="text-center">
@@ -69,6 +73,20 @@ function LoginPanel({
       </CardHeader>
       <CardContent className="px-6 py-6 sm:px-7">{children}</CardContent>
     </Card>
+  );
+}
+
+function ErrorMessage({ message }: { message: string | null }) {
+  if (!message) return <div className="mt-3 h-[22px]" aria-hidden="true" />;
+
+  return (
+    <div className="mt-3 flex items-start gap-3 rounded-[1rem] border border-red-400/25 bg-red-500/10 px-4 py-3 text-sm text-red-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-300" />
+      <div>
+        <p className="font-semibold">Nie udało się zalogować</p>
+        <p className="text-red-100/85">{message}</p>
+      </div>
+    </div>
   );
 }
 
@@ -192,6 +210,9 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
                   required
                 />
               </div>
+              <div className="rounded-[1rem] border border-white/10 bg-black/18 px-4 py-3 text-sm text-white/72">
+                Login działa po adresie email albo nazwie użytkownika.
+              </div>
               <Button type="submit" disabled={isLoading} className={`w-full ${primaryButtonClass}`}>
                 <Loader2 className={`mr-2 h-4 w-4 animate-spin ${isLoading ? "inline-block" : "hidden"}`} />
                 <span className={isLoading ? "hidden" : "inline-block"}>Przejdź dalej</span>
@@ -199,7 +220,7 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
                 <ArrowRight className={`ml-2 h-4 w-4 ${!isLoading ? "inline-block" : "hidden"}`} />
               </Button>
             </div>
-            <p className={`mt-3 text-sm text-red-400 ${error ? "block" : "hidden"}`}>{error || " "}</p>
+            <ErrorMessage message={error} />
             <button
               type="button"
               onClick={() => {
@@ -219,7 +240,7 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
               <Input
                 value={identifier}
                 disabled
-                className="h-12 rounded-[1rem] border border-white/8 bg-white/[0.04] text-white/66"
+                className="h-12 rounded-[1rem] border border-white/10 bg-white/[0.04] text-white/66"
               />
               <div className="relative">
                 <KeyRound className="absolute left-4 top-4 h-4 w-4 text-white/42" />
@@ -234,8 +255,14 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
                   className={inputClass}
                 />
               </div>
+              <div className="rounded-[1rem] border border-white/10 bg-black/18 px-4 py-3 text-sm text-white/72">
+                <div className="flex items-center gap-2">
+                  <LockKeyhole className="h-4 w-4 text-amber-200" />
+                  <span>Hasło jest sprawdzane bez ujawniania, czy konto istnieje w systemie.</span>
+                </div>
+              </div>
             </div>
-            <p className={`mt-3 text-sm text-red-400 ${error ? "block" : "hidden"}`}>{error || " "}</p>
+            <ErrorMessage message={error} />
             <div className="mt-4 flex gap-2">
               <Button
                 type="button"
@@ -280,7 +307,7 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
                 />
               </div>
             </div>
-            <p className={`mt-3 text-sm text-red-400 ${error ? "block" : "hidden"}`}>{error || " "}</p>
+            <ErrorMessage message={error} />
             <div className="mt-4 flex gap-2">
               <Button
                 type="button"
@@ -318,7 +345,7 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
                 className="h-16 rounded-[1rem] border border-white/10 bg-white/6 text-center text-2xl font-bold tracking-[0.45em] text-white placeholder:text-white/20"
               />
             </div>
-            <p className={`mt-3 text-sm text-red-400 ${error ? "block" : "hidden"}`}>{error || " "}</p>
+            <ErrorMessage message={error} />
             <div className="mt-4 flex gap-2">
               <Button
                 type="button"

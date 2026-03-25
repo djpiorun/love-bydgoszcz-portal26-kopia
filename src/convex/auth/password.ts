@@ -14,9 +14,10 @@ export const passwordAuth: ConvexCredentialsConfig = ConvexCredentials<DataModel
   authorize: async (params, ctx): Promise<{ userId: Id<"users"> } | null> => {
     const identifier = normalizeIdentifier(params.identifier);
     const password = String(params.password || "");
+    const genericAuthError = "Nieprawidłowy login lub hasło";
 
     if (!identifier || !password) {
-      throw new Error("Podaj login i hasło");
+      throw new Error(genericAuthError);
     }
 
     const user: { _id: Id<"users">; passwordHash?: string } | null = await ctx.runQuery(internal.users.getAuthUserByIdentifier, {
@@ -24,12 +25,12 @@ export const passwordAuth: ConvexCredentialsConfig = ConvexCredentials<DataModel
     });
 
     if (!user?.passwordHash) {
-      throw new Error("To konto nie ma jeszcze ustawionego hasła");
+      throw new Error(genericAuthError);
     }
 
     const valid = await new Scrypt().verify(user.passwordHash, password);
     if (!valid) {
-      throw new Error("Nieprawidłowy login lub hasło");
+      throw new Error(genericAuthError);
     }
 
     return { userId: user._id };
