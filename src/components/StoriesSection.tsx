@@ -5,9 +5,6 @@ import { motion } from "framer-motion";
 import StoryViewer from "./StoryViewer";
 import { Play } from "lucide-react";
 
-const STORIES_BACKGROUND_IMAGE =
-  "https://harmless-tapir-303.convex.cloud/api/storage/7b5861c9-4ee3-4039-a2ae-5e1e050a4f27";
-
 export default function StoriesSection() {
   const stories = useQuery(api.stories.getActive);
   const [activeStoryIndex, setActiveStoryIndex] = useState<number | null>(null);
@@ -16,17 +13,6 @@ export default function StoriesSection() {
 
   return (
     <section className="relative z-10 -mt-20 overflow-visible border-b border-border bg-transparent pb-6 pt-10">
-      <div
-        className="pointer-events-none absolute inset-x-0 -top-[14rem] bottom-0 z-0 sm:-top-[16rem] lg:-top-[20rem]"
-        aria-hidden="true"
-      >
-        <div
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-[0.14] sm:opacity-[0.12]"
-          style={{ backgroundImage: `url(${STORIES_BACKGROUND_IMAGE})` }}
-        />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.9),rgba(255,255,255,0.28)_26%,rgba(255,255,255,0.58)_56%,rgba(255,255,255,0.78))] dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.88),rgba(15,23,42,0.24)_26%,rgba(15,23,42,0.52)_56%,rgba(15,23,42,0.7))]" />
-      </div>
-
       <div className="relative z-10 mx-auto max-w-7xl -translate-y-2 px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-2 mb-4">
           <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center">
