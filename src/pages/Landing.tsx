@@ -84,13 +84,13 @@ function HomepageUpdatesStrip() {
   };
 
   const CATEGORY_COLORS: Record<string, string> = {
-    miasto: "bg-blue-100 text-blue-700",
-    rozrywka: "bg-pink-100 text-pink-700",
-    kultura: "bg-purple-100 text-purple-700",
-    biznes: "bg-green-100 text-green-700",
-    gastronomia: "bg-orange-100 text-orange-700",
-    bydgoszczanie: "bg-cyan-100 text-cyan-700",
-    medyczna: "bg-teal-100 text-teal-700",
+    miasto: "bg-blue-100 text-blue-700 dark:bg-blue-500/18 dark:text-blue-200",
+    rozrywka: "bg-pink-100 text-pink-700 dark:bg-pink-500/18 dark:text-pink-200",
+    kultura: "bg-purple-100 text-purple-700 dark:bg-purple-500/18 dark:text-purple-200",
+    biznes: "bg-green-100 text-green-700 dark:bg-emerald-500/18 dark:text-emerald-200",
+    gastronomia: "bg-orange-100 text-orange-700 dark:bg-orange-500/18 dark:text-orange-200",
+    bydgoszczanie: "bg-cyan-100 text-cyan-700 dark:bg-cyan-500/18 dark:text-cyan-200",
+    medyczna: "bg-teal-100 text-teal-700 dark:bg-teal-500/18 dark:text-teal-200",
   };
 
   const CATEGORY_LABELS: Record<string, string> = {
@@ -112,21 +112,21 @@ function HomepageUpdatesStrip() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ duration: 0.4 }}
-        className="bg-gradient-to-r from-amber-50 via-white to-orange-50 border border-amber-200/60 rounded-3xl p-5 shadow-sm"
+        className="rounded-3xl border border-amber-200/60 bg-gradient-to-r from-amber-50 via-white to-orange-50 p-5 shadow-sm dark:border-amber-300/20 dark:bg-[linear-gradient(130deg,rgba(57,34,18,0.72),rgba(24,30,46,0.8)_46%,rgba(43,26,16,0.72))] dark:shadow-[0_22px_56px_-34px_rgba(0,0,0,0.8)]"
       >
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 bg-amber-500 rounded-xl flex items-center justify-center shadow-sm shadow-amber-200">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500 shadow-sm shadow-amber-200 dark:shadow-amber-700/30">
               <Zap className="w-4.5 h-4.5 text-white" />
             </div>
             <div>
-              <h3 className="font-black text-slate-900 text-base">Najnowsze aktualizacje</h3>
-              <p className="text-xs text-slate-500">Bieżące informacje z Bydgoszczy</p>
+              <h3 className="text-base font-black text-slate-900 dark:text-amber-100">Najnowsze aktualizacje</h3>
+              <p className="text-xs text-slate-500 dark:text-amber-50/70">Bieżące informacje z Bydgoszczy</p>
             </div>
           </div>
           <Link
             to="/aktualizacje"
-            className="flex items-center gap-1.5 text-xs font-bold text-amber-600 hover:text-amber-700 bg-amber-100 hover:bg-amber-200 px-3 py-1.5 rounded-xl transition-colors"
+            className="flex items-center gap-1.5 rounded-xl bg-amber-100 px-3 py-1.5 text-xs font-bold text-amber-700 transition-colors hover:bg-amber-200 hover:text-amber-800 dark:bg-amber-500/16 dark:text-amber-100 dark:hover:bg-amber-500/28"
           >
             Wszystkie
             <ChevronRight className="w-3.5 h-3.5" />
@@ -136,11 +136,11 @@ function HomepageUpdatesStrip() {
         {!updates ? (
           <div className="flex gap-3 overflow-hidden">
             {[...Array(5)].map((_, i) => (
-              <div key={i} className="h-20 w-48 shrink-0 rounded-2xl bg-amber-100/50 animate-pulse" />
+              <div key={i} className="h-20 w-48 shrink-0 animate-pulse rounded-2xl bg-amber-100/50 dark:bg-amber-500/14" />
             ))}
           </div>
         ) : latest.length === 0 ? (
-          <p className="text-sm text-slate-400 text-center py-4">Brak aktualizacji</p>
+          <p className="py-4 text-center text-sm text-slate-400 dark:text-amber-50/60">Brak aktualizacji</p>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             {latest.map((upd, i) => (
@@ -150,19 +150,19 @@ function HomepageUpdatesStrip() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.06 }}
-                className="bg-white rounded-2xl border border-amber-100 p-3 hover:shadow-md hover:-translate-y-0.5 transition-all"
+                className="rounded-2xl border border-amber-100 bg-white p-3 transition-all hover:-translate-y-0.5 hover:shadow-md dark:border-amber-300/16 dark:bg-slate-950/42 dark:hover:border-amber-300/30 dark:hover:bg-slate-950/58"
               >
                 <div className="flex items-center gap-1.5 mb-1.5 flex-wrap">
-                  <span className="text-xs font-black text-amber-500">{formatTime(upd.publishedAt)}</span>
+                  <span className="text-xs font-black text-amber-500 dark:text-amber-300">{formatTime(upd.publishedAt)}</span>
                   {upd.category && (
-                    <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${CATEGORY_COLORS[upd.category] || "bg-slate-100 text-slate-600"}`}>
+                    <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${CATEGORY_COLORS[upd.category] || "bg-slate-100 text-slate-600 dark:bg-slate-700/50 dark:text-slate-200"}`}>
                       {CATEGORY_LABELS[upd.category] || upd.category}
                     </span>
                   )}
                 </div>
-                <p className="text-sm font-bold text-slate-900 leading-snug line-clamp-2">{upd.title}</p>
+                <p className="line-clamp-2 text-sm font-bold leading-snug text-slate-900 dark:text-slate-100">{upd.title}</p>
                 {upd.location && (
-                  <p className="text-[10px] text-slate-400 mt-1 flex items-center gap-0.5">
+                  <p className="mt-1 flex items-center gap-0.5 text-[10px] text-slate-400 dark:text-slate-300/70">
                     <MapPin className="w-2.5 h-2.5 shrink-0" /> {upd.location}
                   </p>
                 )}
