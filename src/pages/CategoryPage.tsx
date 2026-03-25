@@ -346,13 +346,13 @@ export default function CategoryPage() {
   const config = categoryConfig[slug as keyof typeof categoryConfig];
   const Icon = config.icon;
 
+  // Always call hooks unconditionally
+  const articles = useQuery(api.articles.list, { category: slug as any, limit: 100 });
+
   // Mobile: render dedicated mobile view
   if (isMobile) {
     return <MobileCategoryPage slug={slug} config={config} />;
   }
-  
-  // Fetch more articles to support pagination
-  const articles = useQuery(api.articles.list, { category: slug as any, limit: 100 });
 
   let sortedArticles = [...(articles || [])];
   if (sortBy === "newest") {

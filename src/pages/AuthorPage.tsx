@@ -305,15 +305,16 @@ export default function AuthorPage() {
   const name = params.name || params.slug;
   const decodedName = name ? decodeURIComponent(name) : "";
 
-  if (isMobile) return <MobileAuthorPage decodedName={decodedName} />;
-
+  // Always call hooks unconditionally
   const author = useQuery(api.users.getBySlugOrName, { identifier: decodedName });
 
   const { results, status, loadMore } = usePaginatedQuery(
     api.articles.getByAuthor,
     { author: author?.name || (author === null ? decodedName.replace(/-/g, ' ') : "") },
-    { initialNumItems: 13 } // 3 featured + 10 list
+    { initialNumItems: 13 }
   );
+
+  if (isMobile) return <MobileAuthorPage decodedName={decodedName} />;
 
   const latestArticles = results.slice(0, 3);
   const otherArticles = results.slice(3);
