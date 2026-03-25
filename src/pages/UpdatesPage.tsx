@@ -6,6 +6,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useRef, useEffect } from "react";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const CATEGORY_LABELS: Record<string, string> = {
   miasto: "Miasto",
@@ -43,6 +44,7 @@ export default function UpdatesPage() {
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const isMobile = useIsMobile();
   const { results: updates, status, loadMore, isLoading } = usePaginatedQuery(
     api.updates.listPaginated,
     activeCategory ? { category: activeCategory as any } : {},
@@ -85,7 +87,7 @@ export default function UpdatesPage() {
   const activeCatColors = activeCategory ? CATEGORY_COLORS[activeCategory] : null;
 
   return (
-    <div className="min-h-screen bg-slate-50 relative overflow-hidden">
+    <div className={`min-h-screen relative overflow-hidden ${isMobile ? "bg-background" : "bg-slate-50"}`}>
       {/* Decorative background */}
       <div className="absolute inset-0 pointer-events-none">
         <div
@@ -102,30 +104,33 @@ export default function UpdatesPage() {
       </div>
 
       <Navbar />
-      <div className="relative z-10 pt-28 pb-16 max-w-2xl mx-auto px-4">
+      <div className={`relative z-10 ${isMobile ? "mx-auto max-w-md px-4 pt-24 pb-28" : "pt-28 pb-16 max-w-2xl mx-auto px-4"}`}>
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-6"
+          className={isMobile ? "mb-4" : "mb-6"}
         >
-          <Link to="/" className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-700 mb-6 transition-colors">
-            <ArrowLeft className="w-4 h-4" />
-            Strona główna
-          </Link>
-          <div className="flex items-center justify-between">
+          {isMobile ? null : (
+            <Link to="/" className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-700 mb-6 transition-colors">
+              <ArrowLeft className="w-4 h-4" />
+              Strona główna
+            </Link>
+          )}
+
+          <div className={`${isMobile ? "rounded-[1.9rem] border border-border/60 bg-card/96 p-4 shadow-lg backdrop-blur-xl" : "flex items-center justify-between"}`}>
             <div className="flex items-center gap-4">
-              <div className="w-14 h-14 bg-amber-500 rounded-3xl flex items-center justify-center shadow-lg shadow-amber-200">
-                <Zap className="w-7 h-7 text-white" />
+              <div className={`${isMobile ? "h-12 w-12 rounded-2xl" : "w-14 h-14 rounded-3xl"} bg-amber-500 flex items-center justify-center shadow-lg shadow-amber-200`}>
+                <Zap className={`${isMobile ? "h-6 w-6" : "w-7 h-7"} text-white`} />
               </div>
               <div>
-                <h1 className="text-3xl font-black text-slate-900">Aktualizacje</h1>
+                <h1 className={`${isMobile ? "text-2xl" : "text-3xl"} font-black text-slate-900`}>Aktualizacje</h1>
                 <p className="text-slate-500 mt-0.5">Bieżące informacje z Bydgoszczy</p>
               </div>
             </div>
 
             {/* Filter dropdown — right side, small subtle button */}
-            <div className="relative" ref={dropdownRef}>
+            <div className={`${isMobile ? "mt-4" : "relative"}`} ref={dropdownRef}>
               <button
                 onClick={() => setDropdownOpen((v) => !v)}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border ${
@@ -182,12 +187,15 @@ export default function UpdatesPage() {
         {/* Content */}
         {!updates ? (
           <div className="space-y-3">
-            {[...Array(4)].map((_, i) => (
-              <div key={i} className="animate-pulse bg-white rounded-2xl border border-slate-200 h-20" />
+            {[...Array(isMobile ? 6 : 4)].map((_, i) => (
+              <div
+                key={i}
+                className={`animate-pulse border ${isMobile ? "h-24 rounded-[1.5rem] border-border/60 bg-card/90" : "bg-white rounded-2xl border-slate-200 h-20"}`}
+              />
             ))}
           </div>
         ) : updates.length === 0 ? (
-          <div className="text-center py-20 text-slate-400">
+          <div className={`text-center ${isMobile ? "rounded-[1.75rem] border border-border/60 bg-card/96 py-16" : "py-20"} text-slate-400`}>
             <Zap className="w-14 h-14 mx-auto mb-4 opacity-20" />
             <p className="font-semibold text-lg">Brak aktualizacji</p>
             <p className="text-sm mt-1">
@@ -195,7 +203,7 @@ export default function UpdatesPage() {
             </p>
           </div>
         ) : (
-          <div className="space-y-8">
+          <div className={isMobile ? "space-y-5" : "space-y-8"}>
             {Object.entries(grouped).map(([dateKey, dayUpdates], gi) => (
               <motion.div
                 key={dateKey}
@@ -204,16 +212,16 @@ export default function UpdatesPage() {
                 transition={{ delay: gi * 0.05 }}
               >
                 {/* Date header */}
-                <div className="flex items-center gap-3 mb-4">
+                <div className={`flex items-center gap-3 ${isMobile ? "mb-3" : "mb-4"}`}>
                   <div className="h-px flex-1 bg-slate-200" />
-                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider px-3 py-1 bg-white border border-slate-200 rounded-full shadow-sm">
+                  <span className={`${isMobile ? "rounded-2xl px-3 py-1.5 text-[11px]" : "rounded-full px-3 py-1 text-xs"} font-bold text-slate-500 uppercase tracking-wider bg-white border border-slate-200 shadow-sm`}>
                     {dateKey}
                   </span>
                   <div className="h-px flex-1 bg-slate-200" />
                 </div>
 
                 {/* Updates for this day — timeline layout */}
-                <div className="space-y-2">
+                <div className={isMobile ? "space-y-3" : "space-y-2"}>
                   {(dayUpdates || []).map((upd, i) => {
                     const { time } = formatTime(upd.publishedAt);
                     const catColors = upd.category ? CATEGORY_COLORS[upd.category] : null;

@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { Calendar, MapPin, Ticket, Heart, Clock, ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const categoryColors: Record<string, string> = {
   miasto: "bg-blue-500",
@@ -55,6 +56,7 @@ function getDaysUntil(ts: number) {
 export default function EventCard({ event, index = 0 }: EventCardProps) {
   const [isFavorite, setIsFavorite] = useState(false);
   const navigate = useNavigate();
+  const isMobile = useIsMobile();
   const dateStr = event.endDate
     ? `${formatEventDate(event.startDate)} – ${formatEventDate(event.endDate)}`
     : formatEventDate(event.startDate);
@@ -66,7 +68,11 @@ export default function EventCard({ event, index = 0 }: EventCardProps) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: index * 0.1 }}
-      className="group relative overflow-hidden rounded-[1.5rem] bg-card border border-border shadow-sm hover:shadow-xl transition-all duration-500 cursor-pointer flex flex-col h-full"
+      className={`group relative overflow-hidden border cursor-pointer flex flex-col h-full transition-all duration-500 ${
+        isMobile
+          ? "rounded-[1.6rem] border-border/60 bg-card/96 shadow-[0_14px_40px_rgba(15,23,42,0.10)] backdrop-blur-sm"
+          : "rounded-[1.5rem] bg-card border-border shadow-sm hover:shadow-xl"
+      }`}
     >
       {event.imageUrl && (
         <div className="relative h-48 overflow-hidden shrink-0 p-2.5">
@@ -117,13 +123,13 @@ export default function EventCard({ event, index = 0 }: EventCardProps) {
           </div>
         </div>
       )}
-      <div className="px-4 pb-4 pt-1 flex flex-col flex-1">
+      <div className={`${isMobile ? "px-4 pb-4 pt-1.5" : "px-4 pb-4 pt-1"} flex flex-col flex-1`}>
         <h3 className="font-bold text-base leading-tight mb-1.5 group-hover:text-primary transition-colors line-clamp-2">
           {event.title}
         </h3>
         <p className="text-xs text-muted-foreground line-clamp-2 mb-4 flex-1 leading-relaxed">{event.description}</p>
         
-        <div className="space-y-2 text-xs font-medium text-foreground mt-auto bg-muted/50 p-2.5 rounded-xl">
+        <div className={`space-y-2 text-xs font-medium text-foreground mt-auto ${isMobile ? "bg-muted/60 p-3 rounded-2xl" : "bg-muted/50 p-2.5 rounded-xl"}`}>
           <div className="flex items-center gap-2">
             <div className="w-6 h-6 rounded-full bg-background flex items-center justify-center shadow-sm">
               <Calendar className="w-3 h-3 text-primary" />

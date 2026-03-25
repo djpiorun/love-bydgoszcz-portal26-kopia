@@ -3,6 +3,7 @@ import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { User, ArrowRight, Clock, Star, AlertCircle, AlertTriangle, Newspaper, Info, PenLine, BookOpen, Mic, BarChart2, FileText, Lightbulb, Users, Send, DollarSign } from "lucide-react";
 import { useNavigate } from "react-router";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const categoryLabels: Record<string, string> = {
   miasto: "Miasto",
@@ -255,7 +256,16 @@ function ArticleAuthorMeta({ authorName, publishedAt }: { authorName: string; pu
   );
 }
 
-export default function ArticleCard({ article, featured = false, index = 0, large = false, wide = false, wideCompact = false, compact = false, list = false }: ArticleCardProps) {
+export default function ArticleCard({
+  article,
+  index = 0,
+  large = false,
+  wide = false,
+  wideCompact = false,
+  compact = false,
+  list = false,
+}: ArticleCardProps) {
+  const isMobile = useIsMobile();
   const navigate = useNavigate();
 
   // Compact list style (sidebar)
@@ -405,10 +415,10 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: index * 0.1 }}
-      className={`group relative overflow-hidden border transition-all duration-500 cursor-pointer flex flex-col ${
-        large || wide || wideCompact
-          ? `${article.labelUrgent ? 'bg-red-50 border-red-200' : article.labelImportant ? 'bg-yellow-50 border-yellow-200' : 'bg-card border-border'} self-start rounded-[1.5rem] shadow-sm hover:shadow-xl`
-          : `${article.labelUrgent ? 'bg-red-50 border-red-200' : article.labelImportant ? 'bg-yellow-50 border-yellow-200' : 'border-slate-200/80 bg-[linear-gradient(180deg,#ffffff,#fffdf9)]'} h-full rounded-[1.75rem] shadow-[0_14px_34px_rgba(15,23,42,0.06)] hover:-translate-y-1 hover:shadow-[0_22px_50px_rgba(15,23,42,0.10)]`
+      className={`group relative overflow-hidden border transition-all duration-500 cursor-pointer ${
+        isMobile
+          ? "rounded-[1.6rem] border-border/60 bg-card/96 shadow-[0_14px_40px_rgba(15,23,42,0.10)] backdrop-blur-sm"
+          : "rounded-[1.8rem] bg-card border-border shadow-sm hover:shadow-xl"
       }`}
     >
       <div className={`relative overflow-hidden shrink-0 ${large ? "h-64 sm:h-72" : wide ? "h-56 sm:h-60 lg:h-64" : wideCompact ? "h-40 sm:h-44 lg:h-48" : "h-56"}`}>
@@ -475,7 +485,7 @@ export default function ArticleCard({ article, featured = false, index = 0, larg
       
       {/* Content below image (only for non-large cards) */}
       {!large && !wide && !wideCompact && (
-        <div className="flex flex-1 flex-col px-4 pb-4 pt-2">
+        <div className={`${isMobile ? "px-4 pb-4 pt-2" : "px-5 pb-5 pt-2"} flex flex-col`}>
           <h3 className={`font-black text-[1.02rem] leading-tight text-slate-900 mb-1 transition-colors line-clamp-2 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
             {article.title}
           </h3>

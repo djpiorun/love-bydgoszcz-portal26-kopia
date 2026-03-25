@@ -11,6 +11,7 @@ import RealisticCandle from "@/components/obituaries/RealisticCandle";
 import SEO from "@/components/SEO";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const CrossIcon = ({ className }: { className?: string }) => (
   <svg viewBox="0 0 24 36" fill="currentColor" className={className} xmlns="http://www.w3.org/2000/svg">
@@ -204,6 +205,7 @@ export default function ObituariesPage() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [activeType, setActiveType] = useState<"all" | "nekrolog" | "wspomnienie" | "pozegnanie">("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const isMobile = useIsMobile();
 
   const getTitleForType = (type: string) => {
     switch(type) {
@@ -215,14 +217,26 @@ export default function ObituariesPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col font-serif bg-background text-foreground">
-      <SEO
-        title="Strefa Pamięci - Nekrologi i Wspomnienia | Love Bydgoszcz"
-        description="Miejsce poświęcone osobom, których nie ma już z nami. Publikujemy nekrologi, wspomnienia oraz pożegnania mieszkańców Bydgoszczy."
-      />
+    <div className="min-h-screen bg-background">
       <Navbar />
 
-      <main className="flex-1 pt-24 pb-16">
+      <main className={`${isMobile ? "mx-auto max-w-md px-4 pt-24 pb-28" : "pt-28 pb-16"}`}>
+        {isMobile ? (
+          <section className="mb-4 rounded-[1.9rem] border border-border/60 bg-card/96 p-4 shadow-lg backdrop-blur-xl">
+            <div className="flex items-start gap-3">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                <Flame className="w-6 h-6" />
+              </div>
+              <div>
+                <h1 className="text-2xl font-black text-foreground">Strefa Pamięci</h1>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Nekrologi, wspomnienia i możliwość zapalenia wirtualnego znicza.
+                </p>
+              </div>
+            </div>
+          </section>
+        ) : null}
+
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           {/* Hero Section */}

@@ -11,6 +11,7 @@ import { Pagination, PaginationContent, PaginationItem, PaginationLink, Paginati
 import { motion } from "framer-motion";
 import { Building2, Music, Palette, Briefcase, UtensilsCrossed, Sparkles, Users, HeartPulse, Stethoscope, Activity, Syringe, ShieldPlus, Pill, Play } from "lucide-react";
 import { Link } from "react-router";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface CategoryTheme {
   primary: string;
@@ -164,9 +165,9 @@ const MedicalBackground = () => (
 );
 
 export default function CategoryPage() {
-  const params = useParams<{ slug?: string }>();
-  const slug = params.slug;
+  const { slug } = useParams();
   const [currentPage, setCurrentPage] = useState(1);
+  const isMobile = useIsMobile();
   const [sortBy, setSortBy] = useState<"popular" | "newest" | "recommended">("popular");
   const articlesPerPage = 15;
   
@@ -197,237 +198,256 @@ export default function CategoryPage() {
   const gridArticles = currentArticles.slice(7);
 
   return (
-    <div className={`min-h-screen flex flex-col ${config.theme.lightBg}`}>
+    <div className={`min-h-screen ${isMobile ? "bg-background" : config.theme.lightBg}`}>
       <Navbar />
-      
-      {/* Category Hero */}
-      <div className={`relative pt-28 pb-16 overflow-hidden ${config.theme.bg} border-b ${config.theme.border}`}>
-        {/* Decorative background pattern */}
-        {slug === 'medyczna' ? (
-          <MedicalBackground />
-        ) : (
-          <div className="absolute inset-0 overflow-hidden pointer-events-none">
-            <div className={`absolute -top-24 -right-24 w-96 h-96 rounded-full blur-3xl opacity-20 ${config.theme.accent}`} />
-            <div className={`absolute top-1/2 -left-24 w-72 h-72 rounded-full blur-3xl opacity-20 ${config.theme.accent}`} />
-            <div 
-              className={`absolute inset-0 ${config.theme.patternOpacity || 'opacity-[0.03]'}`} 
-              style={{ 
-                backgroundImage: config.theme.pattern !== 'none' ? config.theme.pattern : undefined, 
-                backgroundSize: config.theme.patternSize || '24px 24px' 
-              }}
-            />
-          </div>
-        )}
-        
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          {/* 1. Button Kategoria na lewo pod logotypem */}
-          <motion.div 
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            className="flex justify-start mb-4"
-          >
-            <div className={`inline-flex items-center gap-2 text-xs font-bold px-3 py-1.5 rounded-full border ${config.theme.badge} bg-white/80 backdrop-blur-sm shadow-sm`}>
-              <Sparkles className="w-3.5 h-3.5" />
-              Kategoria
-            </div>
-          </motion.div>
 
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: "easeOut" }}
-            className="flex flex-col items-center text-center mt-2"
-          >
-            {/* 2. Ikonka nad nazwą kategorii, wyśrodkowane */}
-            <div className="flex flex-col items-center gap-4 mb-4">
-              <div className={`w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white shadow-lg flex items-center justify-center ${config.theme.primary} transform -rotate-3 hover:rotate-0 transition-transform duration-300 shrink-0`}>
-                <Icon className="w-8 h-8 sm:w-10 sm:h-10" />
+      <main className={isMobile ? "mx-auto max-w-md px-4 pt-24 pb-28" : ""}>
+        {isMobile ? (
+          <section className="mb-4 rounded-[1.9rem] border border-border/60 bg-card/96 p-4 shadow-lg backdrop-blur-xl">
+            <div className="flex items-start gap-3">
+              <div className={`flex h-12 w-12 items-center justify-center rounded-2xl ${config.theme.accent} text-white shadow-sm`}>
+                <Icon className="h-6 w-6" />
               </div>
-              <h1 className={`text-4xl sm:text-5xl md:text-6xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r ${config.theme.gradient} pb-2`}>
-                {config.title}
-              </h1>
+              <div>
+                <p className="text-[11px] font-black uppercase tracking-[0.22em] text-primary">Mobilna sekcja</p>
+                <h1 className="mt-1 text-2xl font-black text-foreground">{config.title}</h1>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{config.description}</p>
+              </div>
             </div>
-            
-            <p className="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto font-medium leading-relaxed">
-              {config.description}
-            </p>
-          </motion.div>
+          </section>
+        ) : null}
 
-          {/* Reel Button */}
-          <div className="absolute right-4 sm:right-8 lg:right-12 top-1/2 -translate-y-1/2 flex flex-col items-center gap-2 z-20 hidden md:flex">
-            <Link to={`/rolka/${slug}`} className="group relative flex flex-col items-center gap-2">
-              <div className={`w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 ${config.theme.border} flex items-center justify-center bg-white/50 backdrop-blur-sm group-hover:scale-110 transition-all duration-300 shadow-lg`}>
-                <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full ${config.theme.accent} flex items-center justify-center text-white shadow-inner`}>
-                  <Play className="w-5 h-5 sm:w-6 sm:h-6 ml-1" />
+        {/* Category Hero */}
+        <div className={`relative pt-28 pb-16 overflow-hidden ${config.theme.bg} border-b ${config.theme.border}`}>
+          {/* Decorative background pattern */}
+          {slug === 'medyczna' ? (
+            <MedicalBackground />
+          ) : (
+            <div className="absolute inset-0 overflow-hidden pointer-events-none">
+              <div className={`absolute -top-24 -right-24 w-96 h-96 rounded-full blur-3xl opacity-20 ${config.theme.accent}`} />
+              <div className={`absolute top-1/2 -left-24 w-72 h-72 rounded-full blur-3xl opacity-20 ${config.theme.accent}`} />
+              <div 
+                className={`absolute inset-0 ${config.theme.patternOpacity || 'opacity-[0.03]'}`} 
+                style={{ 
+                  backgroundImage: config.theme.pattern !== 'none' ? config.theme.pattern : undefined, 
+                  backgroundSize: config.theme.patternSize || '24px 24px' 
+                }}
+              />
+            </div>
+          )}
+          
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            {/* 1. Button Kategoria na lewo pod logotypem */}
+            <motion.div 
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              className="flex justify-start mb-4"
+            >
+              <div className={`inline-flex items-center gap-2 text-xs font-bold px-3 py-1.5 rounded-full border ${config.theme.badge} bg-white/80 backdrop-blur-sm shadow-sm`}>
+                <Sparkles className="w-3.5 h-3.5" />
+                Kategoria
+              </div>
+            </motion.div>
+
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, ease: "easeOut" }}
+              className="flex flex-col items-center text-center mt-2"
+            >
+              {/* 2. Ikonka nad nazwą kategorii, wyśrodkowane */}
+              <div className="flex flex-col items-center gap-4 mb-4">
+                <div className={`w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white shadow-lg flex items-center justify-center ${config.theme.primary} transform -rotate-3 hover:rotate-0 transition-transform duration-300 shrink-0`}>
+                  <Icon className="w-8 h-8 sm:w-10 sm:h-10" />
                 </div>
+                <h1 className={`text-4xl sm:text-5xl md:text-6xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r ${config.theme.gradient} pb-2`}>
+                  {config.title}
+                </h1>
               </div>
-              <span className={`text-xs sm:text-sm font-bold ${config.theme.primary} bg-white/80 px-2 py-1 rounded-lg backdrop-blur-sm shadow-sm`}>
-                Zobacz rolkę
-              </span>
-            </Link>
+              
+              <p className="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto font-medium leading-relaxed">
+                {config.description}
+              </p>
+            </motion.div>
+
+            {/* Reel Button */}
+            <div className="absolute right-4 sm:right-8 lg:right-12 top-1/2 -translate-y-1/2 flex flex-col items-center gap-2 z-20 hidden md:flex">
+              <Link to={`/rolka/${slug}`} className="group relative flex flex-col items-center gap-2">
+                <div className={`w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 ${config.theme.border} flex items-center justify-center bg-white/50 backdrop-blur-sm group-hover:scale-110 transition-all duration-300 shadow-lg`}>
+                  <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full ${config.theme.accent} flex items-center justify-center text-white shadow-inner`}>
+                    <Play className="w-5 h-5 sm:w-6 sm:h-6 ml-1" />
+                  </div>
+                </div>
+                <span className={`text-xs sm:text-sm font-bold ${config.theme.primary} bg-white/80 px-2 py-1 rounded-lg backdrop-blur-sm shadow-sm`}>
+                  Zobacz rolkę
+                </span>
+              </Link>
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* 3. Menu kategorii w połowie na tle */}
-      <div className="relative z-20 -mt-6 flex justify-center px-4">
-        <div className="flex flex-wrap justify-center items-center gap-1.5 sm:gap-2 bg-white/90 backdrop-blur-md p-1.5 rounded-2xl shadow-md border border-slate-100">
-          <button 
-            onClick={() => setSortBy("popular")}
-            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${sortBy === "popular" ? `bg-white border ${config.theme.border} ${config.theme.primary} shadow-sm scale-105` : "bg-transparent border border-transparent text-slate-600 hover:bg-slate-50"}`}
-          >
-            Najczęściej czytane
-          </button>
-          <button 
-            onClick={() => setSortBy("newest")}
-            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${sortBy === "newest" ? `bg-white border ${config.theme.border} ${config.theme.primary} shadow-sm scale-105` : "bg-transparent border border-transparent text-slate-600 hover:bg-slate-50"}`}
-          >
-            Najnowsze
-          </button>
-          <button 
-            onClick={() => setSortBy("recommended")}
-            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${sortBy === "recommended" ? `bg-white border ${config.theme.border} ${config.theme.primary} shadow-sm scale-105` : "bg-transparent border border-transparent text-slate-600 hover:bg-slate-50"}`}
-          >
-            Polecane
-          </button>
+        {/* 3. Menu kategorii w połowie na tle */}
+        <div className="relative z-20 -mt-6 flex justify-center px-4">
+          <div className="flex flex-wrap justify-center items-center gap-1.5 sm:gap-2 bg-white/90 backdrop-blur-md p-1.5 rounded-2xl shadow-md border border-slate-100">
+            <button 
+              onClick={() => setSortBy("popular")}
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${sortBy === "popular" ? `bg-white border ${config.theme.border} ${config.theme.primary} shadow-sm scale-105` : "bg-transparent border border-transparent text-slate-600 hover:bg-slate-50"}`}
+            >
+              Najczęściej czytane
+            </button>
+            <button 
+              onClick={() => setSortBy("newest")}
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${sortBy === "newest" ? `bg-white border ${config.theme.border} ${config.theme.primary} shadow-sm scale-105` : "bg-transparent border border-transparent text-slate-600 hover:bg-slate-50"}`}
+            >
+              Najnowsze
+            </button>
+            <button 
+              onClick={() => setSortBy("recommended")}
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${sortBy === "recommended" ? `bg-white border ${config.theme.border} ${config.theme.primary} shadow-sm scale-105` : "bg-transparent border border-transparent text-slate-600 hover:bg-slate-50"}`}
+            >
+              Polecane
+            </button>
+          </div>
         </div>
-      </div>
 
-      {/* Mobile Reel Button */}
-      <div className="md:hidden flex justify-center mt-6 px-4">
-        <Link to={`/rolka/${slug}`} className={`w-full flex items-center justify-center gap-2 py-3 rounded-xl border ${config.theme.border} ${config.theme.bg} ${config.theme.primary} font-bold shadow-sm`}>
-          <Play className="w-5 h-5" />
-          Zobacz rolkę
-        </Link>
-      </div>
+        {/* Mobile Reel Button */}
+        <div className="md:hidden flex justify-center mt-6 px-4">
+          <Link to={`/rolka/${slug}`} className={`w-full flex items-center justify-center gap-2 py-3 rounded-xl border ${config.theme.border} ${config.theme.bg} ${config.theme.primary} font-bold shadow-sm`}>
+            <Play className="w-5 h-5" />
+            Zobacz rolkę
+          </Link>
+        </div>
 
-      {/* Articles Content */}
-      <div className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 w-full">
-        <div className="flex flex-col lg:flex-row gap-8">
-          {/* Main Content - Left Side */}
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center justify-between mb-8">
-              <h2 className="text-2xl font-bold flex items-center gap-3">
-                Publikacje
-                <span className={`text-sm font-semibold px-3 py-1 rounded-full bg-white border ${config.theme.border} ${config.theme.primary}`}>
-                  {articles?.length || 0}
-                </span>
-              </h2>
-            </div>
-
-            {!articles ? (
-              <div className="flex flex-col gap-8">
-                {[...Array(5)].map((_, i) => (
-                  <div key={i} className="h-[240px] rounded-3xl bg-white/60 animate-pulse border border-slate-100" />
-                ))}
+        {/* Articles Content */}
+        <div className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 w-full">
+          <div className="flex flex-col lg:flex-row gap-8">
+            {/* Main Content - Left Side */}
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center justify-between mb-8">
+                <h2 className="text-2xl font-bold flex items-center gap-3">
+                  Publikacje
+                  <span className={`text-sm font-semibold px-3 py-1 rounded-full bg-white border ${config.theme.border} ${config.theme.primary}`}>
+                    {articles?.length || 0}
+                  </span>
+                </h2>
               </div>
-            ) : articles.length === 0 ? (
-              <motion.div 
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="text-center py-24 bg-white rounded-[3rem] border border-slate-100 shadow-sm"
-              >
-                <Icon className={`w-16 h-16 mx-auto mb-4 opacity-20 ${config.theme.primary}`} />
-                <h3 className="text-2xl font-bold mb-2">Brak publikacji</h3>
-                <p className="text-muted-foreground">W tej kategorii nie ma jeszcze żadnych publikacji.</p>
-              </motion.div>
-            ) : (
-              <>
-                {/* Top 7 articles in list view */}
-                <div className="flex flex-col gap-6 mb-10">
-                  {topArticles.map((article, i) => (
-                    <motion.div
-                      key={article._id}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.5, delay: i * 0.1 }}
-                    >
-                      <ArticleCard article={article} index={i} list />
-                    </motion.div>
+
+              {!articles ? (
+                <div className="flex flex-col gap-8">
+                  {[...Array(5)].map((_, i) => (
+                    <div key={i} className="h-[240px] rounded-3xl bg-white/60 animate-pulse border border-slate-100" />
                   ))}
                 </div>
-
-                {/* Remaining articles in grid view */}
-                {gridArticles.length > 0 && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-10">
-                    {gridArticles.map((article, i) => (
+              ) : articles.length === 0 ? (
+                <motion.div 
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  className="text-center py-24 bg-white rounded-[3rem] border border-slate-100 shadow-sm"
+                >
+                  <Icon className={`w-16 h-16 mx-auto mb-4 opacity-20 ${config.theme.primary}`} />
+                  <h3 className="text-2xl font-bold mb-2">Brak publikacji</h3>
+                  <p className="text-muted-foreground">W tej kategorii nie ma jeszcze żadnych publikacji.</p>
+                </motion.div>
+              ) : (
+                <>
+                  {/* Top 7 articles in list view */}
+                  <div className="flex flex-col gap-6 mb-10">
+                    {topArticles.map((article, i) => (
                       <motion.div
                         key={article._id}
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.5, delay: i * 0.1 }}
-                        className="h-full"
                       >
-                        <ArticleCard article={article} index={i + 7} />
+                        <ArticleCard article={article} index={i} list />
                       </motion.div>
                     ))}
                   </div>
-                )}
 
-                {/* Pagination */}
-                {totalPages > 1 && (
-                  <Pagination className="mt-12 mb-8">
-                    <PaginationContent>
-                      <PaginationItem>
-                        <PaginationPrevious 
-                          href="#" 
-                          onClick={(e) => {
-                            e.preventDefault();
-                            if (currentPage > 1) {
-                              setCurrentPage(p => p - 1);
-                              window.scrollTo({ top: 0, behavior: 'smooth' });
-                            }
-                          }}
-                          className={currentPage === 1 ? "pointer-events-none opacity-50" : ""}
-                        />
-                      </PaginationItem>
-                      
-                      {[...Array(totalPages)].map((_, i) => (
-                        <PaginationItem key={i}>
-                          <PaginationLink 
+                  {/* Remaining articles in grid view */}
+                  {gridArticles.length > 0 && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-10">
+                      {gridArticles.map((article, i) => (
+                        <motion.div
+                          key={article._id}
+                          initial={{ opacity: 0, y: 20 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.5, delay: i * 0.1 }}
+                          className="h-full"
+                        >
+                          <ArticleCard article={article} index={i + 7} />
+                        </motion.div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Pagination */}
+                  {totalPages > 1 && (
+                    <Pagination className="mt-12 mb-8">
+                      <PaginationContent>
+                        <PaginationItem>
+                          <PaginationPrevious 
                             href="#" 
-                            isActive={currentPage === i + 1}
                             onClick={(e) => {
                               e.preventDefault();
-                              setCurrentPage(i + 1);
-                              window.scrollTo({ top: 0, behavior: 'smooth' });
+                              if (currentPage > 1) {
+                                setCurrentPage(p => p - 1);
+                                window.scrollTo({ top: 0, behavior: 'smooth' });
+                              }
                             }}
-                          >
-                            {i + 1}
-                          </PaginationLink>
+                            className={currentPage === 1 ? "pointer-events-none opacity-50" : ""}
+                          />
                         </PaginationItem>
-                      ))}
+                        
+                        {[...Array(totalPages)].map((_, i) => (
+                          <PaginationItem key={i}>
+                            <PaginationLink 
+                              href="#" 
+                              isActive={currentPage === i + 1}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                setCurrentPage(i + 1);
+                                window.scrollTo({ top: 0, behavior: 'smooth' });
+                              }}
+                            >
+                              {i + 1}
+                            </PaginationLink>
+                          </PaginationItem>
+                        ))}
 
-                      <PaginationItem>
-                        <PaginationNext 
-                          href="#" 
-                          onClick={(e) => {
-                            e.preventDefault();
-                            if (currentPage < totalPages) {
-                              setCurrentPage(p => p + 1);
-                              window.scrollTo({ top: 0, behavior: 'smooth' });
-                            }
-                          }}
-                          className={currentPage === totalPages ? "pointer-events-none opacity-50" : ""}
-                        />
-                      </PaginationItem>
-                    </PaginationContent>
-                  </Pagination>
-                )}
-              </>
-            )}
-          </div>
+                        <PaginationItem>
+                          <PaginationNext 
+                            href="#" 
+                            onClick={(e) => {
+                              e.preventDefault();
+                              if (currentPage < totalPages) {
+                                setCurrentPage(p => p + 1);
+                                window.scrollTo({ top: 0, behavior: 'smooth' });
+                              }
+                            }}
+                            className={currentPage === totalPages ? "pointer-events-none opacity-50" : ""}
+                          />
+                        </PaginationItem>
+                      </PaginationContent>
+                    </Pagination>
+                  )}
+                </>
+              )}
+            </div>
 
-          {/* Sidebar - Right Side */}
-          <div className="w-full lg:w-[340px] shrink-0">
-            <div className="sticky top-24">
-              <SidebarWidgets />
+            {/* Sidebar - Right Side */}
+            <div className="w-full lg:w-[340px] shrink-0">
+              <div className="sticky top-24">
+                <SidebarWidgets />
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <Footer />
+        {isMobile ? null : <Footer />}
+      </main>
+
+      {isMobile ? <Footer /> : null}
     </div>
   );
 }
