@@ -3,7 +3,6 @@ import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Link, useNavigate } from "react-router";
 import {
-  Bookmark,
   CalendarDays,
   ChevronRight,
   Clock,
@@ -17,7 +16,6 @@ import {
   Palette,
   PlayCircle,
   Search,
-  Share2,
   TramFront,
   Users,
   Building2,
@@ -25,16 +23,12 @@ import {
   Star,
   Zap,
   Heart,
-  Ticket,
-  X,
-  Bell,
-  Grid3X3,
-  Home,
+  ArrowRight,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fetchBydgoszczWeather, toWeatherSummary } from "@/lib/weather";
 import type { WeatherSummary } from "@/lib/weather";
-import { HomepageDirectoryFeedSections } from "@/components/landing/HomepageDirectoryFeed";
+import { fetchHomepageFeed, buildDirectoryHref, getPortalReturnUrl, type HomepageFeedPlace } from "@/lib/homepage-feed";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -61,6 +55,16 @@ const CAT_COLOR: Record<string, string> = {
   miasto: "bg-blue-500", rozrywka: "bg-rose-500", kultura: "bg-amber-500",
   biznes: "bg-emerald-500", gastronomia: "bg-orange-500",
   bydgoszczanie: "bg-violet-500", medyczna: "bg-teal-500",
+};
+
+const CAT_GRADIENT: Record<string, string> = {
+  miasto: "from-blue-900/0 via-blue-900/60 to-blue-900/95",
+  rozrywka: "from-rose-900/0 via-rose-900/60 to-rose-900/95",
+  kultura: "from-amber-900/0 via-amber-900/60 to-amber-900/95",
+  biznes: "from-emerald-900/0 via-emerald-900/60 to-emerald-900/95",
+  gastronomia: "from-orange-900/0 via-orange-900/60 to-orange-900/95",
+  bydgoszczanie: "from-violet-900/0 via-violet-900/60 to-violet-900/95",
+  medyczna: "from-teal-900/0 via-teal-900/60 to-teal-900/95",
 };
 
 const FEATURED_CATEGORIES = ["miasto", "rozrywka", "kultura", "biznes", "gastronomia", "bydgoszczanie"] as const;
@@ -100,6 +104,20 @@ function getDaysUntil(ts: number) {
   return null;
 }
 
+function getPlaceCategoryTone(category?: string) {
+  const tones: Record<string, { color: string; emoji: string }> = {
+    Kultura: { color: "from-purple-500 to-violet-600", emoji: "🎭" },
+    Muzea: { color: "from-indigo-500 to-blue-600", emoji: "🏛️" },
+    Gastronomia: { color: "from-orange-500 to-amber-600", emoji: "🍽️" },
+    Rozrywka: { color: "from-pink-500 to-rose-600", emoji: "🎬" },
+    Sport: { color: "from-green-500 to-emerald-600", emoji: "💪" },
+    Edukacja: { color: "from-blue-500 to-cyan-600", emoji: "📚" },
+    Kawiarnie: { color: "from-amber-500 to-yellow-600", emoji: "☕" },
+    Parki: { color: "from-teal-500 to-green-600", emoji: "🌿" },
+  };
+  return tones[category || ""] ?? { color: "from-slate-500 to-slate-700", emoji: "📍" };
+}
+
 // ─── Weather chip ─────────────────────────────────────────────────────────────
 
 function WeatherChip() {
@@ -117,6 +135,85 @@ function WeatherChip() {
       <CloudSun className="h-3.5 w-3.5" />
       {w ? `${w.temp}°C` : "—"}
     </button>
+  );
+}
+
+// ─── Mobile Places Section ────────────────────────────────────────────────────
+
+function MobilePlacesSection() {
+  const [places, setPlaces] = useState<HomepageFeedPlace[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchHomepageFeed()
+      .then(feed => setPlaces(feed.featuredPlaces.slice(0, 6)))
+      .catch(() => setPlaces([]))
+      .finally(() => setLoading(false));
+  }, []);
+
+  if (!loading && places.length === 0) return null;
+
+  return (
+    <section className="space-y-3">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <div className="flex h-7 w-7 items-center justify-center rounded-[0.6rem] bg-primary/10">
+            <MapPin className="h-3.5 w-3.5 text-primary" />
+          </div>
+          <span className="text-[14px] font-black text-foreground">Polecane miejsca</span>
+        </div>
+      </div>
+
+      {loading ? (
+        <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide -mx-4 px-4">
+          {[...Array(3)].map((_, i) => (
+            <div key={i} className="h-[11rem] w-[calc(80vw)] shrink-0 rounded-[1.5rem] bg-muted animate-pulse" />
+          ))}
+        </div>
+      ) : (
+        <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide -mx-4 px-4">
+          {places.map((place, i) => {
+            const href = buildDirectoryHref("miejsca", place.slug, getPortalReturnUrl());
+            const img = place.coverImage || place.imageUrl;
+            const tone = getPlaceCategoryTone(place.category);
+            const CardTag = href ? "a" : "div";
+
+            return (
+              <motion.div
+                key={place._id}
+                initial={{ opacity: 0, x: 16 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.3, delay: i * 0.06 }}
+                className="relative h-[11rem] w-[calc(80vw)] max-w-[18rem] shrink-0 overflow-hidden rounded-[1.5rem] shadow-[0_8px_24px_-8px_rgba(0,0,0,0.25)] active:scale-[0.97] transition-transform duration-150"
+              >
+                <CardTag {...(href ? { href } : {})} className="block h-full w-full">
+                  {img ? (
+                    <img src={img} alt={place.brandName || place.name} className="absolute inset-0 h-full w-full object-cover" />
+                  ) : (
+                    <div className="absolute inset-0 bg-gradient-to-br from-slate-700 to-slate-900" />
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/5" />
+                  <div className="absolute inset-x-0 bottom-0 p-4">
+                    <span className={`mb-2 inline-flex items-center gap-1 rounded-full bg-gradient-to-r ${tone.color} px-2.5 py-0.5 text-[9px] font-bold text-white shadow-sm`}>
+                      {tone.emoji} {place.category || "Miejsce"}
+                    </span>
+                    <h3 className="line-clamp-2 text-[14px] font-black leading-snug text-white drop-shadow-sm">
+                      {place.brandName || place.name}
+                    </h3>
+                    {place.address && (
+                      <div className="mt-1 flex items-center gap-1 text-[10px] text-white/65">
+                        <MapPin className="h-2.5 w-2.5 shrink-0" />
+                        <span className="truncate">{place.address}</span>
+                      </div>
+                    )}
+                  </div>
+                </CardTag>
+              </motion.div>
+            );
+          })}
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -141,18 +238,13 @@ function HeroCarousel({ articles }: { articles: any[] }) {
   }, [count]);
 
   useEffect(() => {
-    if (count === 0) {
-      setCurrent(0);
-      return;
-    }
+    if (count === 0) { setCurrent(0); return; }
     setCurrent((prev) => (prev >= count ? 0 : prev));
   }, [count]);
 
   useEffect(() => {
     startTimer();
-    return () => {
-      if (timerRef.current) clearInterval(timerRef.current);
-    };
+    return () => { if (timerRef.current) clearInterval(timerRef.current); };
   }, [startTimer]);
 
   const goTo = useCallback((idx: number, dir: 1 | -1) => {
@@ -170,9 +262,7 @@ function HeroCarousel({ articles }: { articles: any[] }) {
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
-    if (Math.abs(e.touches[0].clientX - dragStartX.current) > 8) {
-      setIsDragging(true);
-    }
+    if (Math.abs(e.touches[0].clientX - dragStartX.current) > 8) setIsDragging(true);
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
@@ -192,25 +282,14 @@ function HeroCarousel({ articles }: { articles: any[] }) {
   const nextArticle = articles[(current + 1) % count] ?? article;
   const prevArticle = articles[(current - 1 + count) % count] ?? article;
   const backgroundArticle = direction > 0 ? nextArticle : prevArticle;
-
   const img = article.imageUrl || "/assets/logo-lovebydgoszcz.png";
   const catColor = CAT_COLOR[article.category] || "bg-primary";
   const catLabel = CAT_LABEL[article.category] || article.category;
 
   const variants = {
-    enter: (dir: number) => ({
-      x: dir > 0 ? "88%" : "-88%",
-      rotate: dir > 0 ? 7 : -7,
-      scale: 0.9,
-      opacity: 0,
-    }),
+    enter: (dir: number) => ({ x: dir > 0 ? "88%" : "-88%", rotate: dir > 0 ? 7 : -7, scale: 0.9, opacity: 0 }),
     center: { x: 0, rotate: 0, scale: 1, opacity: 1 },
-    exit: (dir: number) => ({
-      x: dir > 0 ? "-88%" : "88%",
-      rotate: dir > 0 ? -7 : 7,
-      scale: 0.9,
-      opacity: 0,
-    }),
+    exit: (dir: number) => ({ x: dir > 0 ? "-88%" : "88%", rotate: dir > 0 ? -7 : 7, scale: 0.9, opacity: 0 }),
   };
 
   return (
@@ -222,16 +301,10 @@ function HeroCarousel({ articles }: { articles: any[] }) {
         onTouchEnd={handleTouchEnd}
       >
         <div className="absolute inset-0 rounded-[2rem] bg-card shadow-[0_24px_64px_-20px_rgba(0,0,0,0.4)]" />
-
         <div className="absolute inset-x-5 top-4 bottom-4 overflow-hidden rounded-[1.8rem] opacity-45 scale-[0.94]">
-          <img
-            src={(backgroundArticle?.imageUrl || "/assets/logo-lovebydgoszcz.png")}
-            alt=""
-            className="h-full w-full object-cover"
-          />
+          <img src={backgroundArticle?.imageUrl || "/assets/logo-lovebydgoszcz.png"} alt="" className="h-full w-full object-cover" />
           <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.08)_0%,rgba(0,0,0,0.28)_100%)]" />
         </div>
-
         <div className="absolute inset-x-3 top-2 bottom-2 rounded-[1.9rem] border border-border/20 bg-black/10" />
 
         <AnimatePresence custom={direction} mode="popLayout" initial={false}>
@@ -247,16 +320,11 @@ function HeroCarousel({ articles }: { articles: any[] }) {
           >
             <button
               type="button"
-              onClick={() => {
-                if (!isDragging) nav(articleHref(article));
-              }}
+              onClick={() => { if (!isDragging) nav(articleHref(article)); }}
               className="relative block h-full w-full text-left"
             >
               <img src={img} alt={article.title} className="absolute inset-0 h-full w-full object-cover" />
-              {/* Deep gradient from bottom */}
               <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0)_0%,rgba(0,0,0,0.05)_20%,rgba(0,0,0,0.35)_50%,rgba(0,0,0,0.88)_80%,rgba(0,0,0,0.97)_100%)]" />
-
-              {/* Category + time at top */}
               <div className="absolute left-4 right-4 top-4 flex items-center justify-between">
                 <span className={`rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-[0.22em] text-white shadow-md ${catColor}`}>
                   {catLabel}
@@ -266,8 +334,6 @@ function HeroCarousel({ articles }: { articles: any[] }) {
                   {timeAgo(article.publishedAt)}
                 </span>
               </div>
-
-              {/* Text content at bottom */}
               <div className="absolute inset-x-0 bottom-0 p-5 pb-12">
                 {article.author && (
                   <div className="mb-2 flex items-center gap-2">
@@ -283,7 +349,6 @@ function HeroCarousel({ articles }: { articles: any[] }) {
                     {article.excerpt}
                   </p>
                 )}
-                {/* Read button */}
                 <div className="mt-3 flex items-center gap-2">
                   <button
                     type="button"
@@ -307,9 +372,7 @@ function HeroCarousel({ articles }: { articles: any[] }) {
               key={i}
               type="button"
               onClick={() => goTo(i, i > current ? 1 : -1)}
-              className={`rounded-full transition-all duration-300 ${
-                i === current ? "h-2 w-6 bg-white" : "h-2 w-2 bg-white/45"
-              }`}
+              className={`rounded-full transition-all duration-300 ${i === current ? "h-2 w-6 bg-white" : "h-2 w-2 bg-white/45"}`}
             />
           ))}
         </div>
@@ -350,17 +413,7 @@ function FeaturedCard({ article, index }: { article: any; index: number }) {
   );
 }
 
-// ─── Large article card (first 3 in feed) — full image with category gradient overlay ─────────────────────────────────────
-
-const CAT_GRADIENT: Record<string, string> = {
-  miasto: "from-blue-900/0 via-blue-900/60 to-blue-900/95",
-  rozrywka: "from-rose-900/0 via-rose-900/60 to-rose-900/95",
-  kultura: "from-amber-900/0 via-amber-900/60 to-amber-900/95",
-  biznes: "from-emerald-900/0 via-emerald-900/60 to-emerald-900/95",
-  gastronomia: "from-orange-900/0 via-orange-900/60 to-orange-900/95",
-  bydgoszczanie: "from-violet-900/0 via-violet-900/60 to-violet-900/95",
-  medyczna: "from-teal-900/0 via-teal-900/60 to-teal-900/95",
-};
+// ─── Large article card (first 3 in feed) ─────────────────────────────────────
 
 function LargeArticleCard({ article, index }: { article: any; index: number }) {
   const nav = useNavigate();
@@ -378,21 +431,16 @@ function LargeArticleCard({ article, index }: { article: any; index: number }) {
       onClick={() => nav(articleHref(article))}
       className="relative block w-full overflow-hidden rounded-[1.75rem] text-left active:scale-[0.985] transition-transform duration-150 shadow-[0_8px_28px_-12px_rgba(0,0,0,0.28)]"
     >
-      {/* Full image */}
       <div className="relative h-[13.5rem] w-full overflow-hidden rounded-[1.75rem]">
         <img src={img} alt={article.title} className="h-full w-full object-cover" />
-        {/* Category-colored gradient overlay from bottom */}
         <div className={`absolute inset-0 bg-gradient-to-t ${catGradient}`} />
-        {/* Category badge top-left */}
         <span className={`absolute left-3 top-3 rounded-full px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.18em] text-white shadow-md ${catColor}`}>
           {catLabel}
         </span>
-        {/* Time badge top-right */}
         <span className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-black/50 px-2.5 py-1 text-[9px] font-semibold text-white/90">
           <Clock className="h-2.5 w-2.5" />
           {timeAgo(article.publishedAt)}
         </span>
-        {/* Text at bottom of image */}
         <div className="absolute inset-x-0 bottom-0 px-4 pb-4">
           {article.author && (
             <p className="mb-1 text-[10px] font-semibold text-white/60">{article.author}</p>
@@ -476,48 +524,45 @@ function MobileEventCard({ event, index }: { event: any; index: number }) {
       {event.imageUrl ? (
         <div className="relative h-[9rem] overflow-hidden">
           <img src={event.imageUrl} alt={event.title} className="h-full w-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/55 to-transparent" />
-          <span className={`absolute left-2.5 top-2.5 rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-white ${CAT_COLOR[event.category] || "bg-primary"}`}>
-            {CAT_LABEL[event.category] || event.category}
-          </span>
+          <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
           {daysUntil && (
-            <span className="absolute bottom-2.5 left-2.5 flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[9px] font-bold text-white">
-              <Clock className="h-2.5 w-2.5" />
+            <span className="absolute left-3 top-3 rounded-full bg-rose-500 px-2.5 py-1 text-[9px] font-black text-white shadow-sm">
               {daysUntil}
             </span>
           )}
-          {event.price && (
-            <span className="absolute right-2.5 top-2.5 flex items-center gap-1 rounded-full bg-white/95 px-2 py-0.5 text-[9px] font-bold text-foreground shadow-sm">
-              <Ticket className="h-2.5 w-2.5 text-primary" />
-              {event.price}
-            </span>
-          )}
-          <button
-            type="button"
-            onClick={e => { e.stopPropagation(); setFav(f => !f); }}
-            className={`absolute bottom-2.5 right-2.5 flex h-7 w-7 items-center justify-center rounded-full transition-all ${fav ? "bg-primary text-white" : "bg-black/30 text-white"}`}
-          >
-            <Heart className={`h-3 w-3 ${fav ? "fill-white" : ""}`} />
-          </button>
         </div>
       ) : (
-        <div className={`h-[9rem] ${CAT_COLOR[event.category] || "bg-primary"} flex items-center justify-center`}>
-          <CalendarDays className="h-10 w-10 text-white/60" />
+        <div className="h-[9rem] bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center">
+          <CalendarDays className="h-10 w-10 text-primary/30" />
         </div>
       )}
-      <div className="p-3.5">
-        <h3 className="line-clamp-2 text-[13px] font-black leading-snug text-foreground mb-2.5">
-          {event.title}
-        </h3>
-        <div className="space-y-1.5 rounded-xl bg-muted/60 p-2.5 text-[10.5px] font-medium text-foreground/65">
-          <div className="flex items-center gap-1.5">
+      <div className="p-3">
+        <h3 className="line-clamp-2 text-[12.5px] font-black leading-snug text-foreground">{event.title}</h3>
+        <div className="mt-2 space-y-1">
+          <div className="flex items-center gap-1.5 text-[10px] text-foreground/55">
             <CalendarDays className="h-3 w-3 shrink-0 text-primary" />
             <span>{dateStr}</span>
           </div>
-          <div className="flex items-center gap-1.5">
-            <MapPin className="h-3 w-3 shrink-0 text-primary" />
-            <span className="line-clamp-1">{event.location}</span>
-          </div>
+          {event.location && (
+            <div className="flex items-center gap-1.5 text-[10px] text-foreground/55">
+              <MapPin className="h-3 w-3 shrink-0 text-primary" />
+              <span className="truncate">{event.location}</span>
+            </div>
+          )}
+        </div>
+        <div className="mt-2 flex items-center justify-between">
+          {event.price ? (
+            <span className="text-[10px] font-bold text-primary">{event.price}</span>
+          ) : (
+            <span className="text-[10px] font-bold text-emerald-600">Bezpłatne</span>
+          )}
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); setFav(v => !v); }}
+            className={`flex h-7 w-7 items-center justify-center rounded-full transition-all active:scale-90 ${fav ? "bg-rose-500 text-white" : "bg-muted text-foreground/40"}`}
+          >
+            <Heart className={`h-3.5 w-3.5 ${fav ? "fill-current" : ""}`} />
+          </button>
         </div>
       </div>
     </motion.button>
@@ -532,58 +577,24 @@ function LiveRow({ update, last }: { update: any; last: boolean }) {
     <button
       type="button"
       onClick={() => nav("/aktualizacje")}
-      className={`flex w-full gap-3 text-left active:bg-muted/30 transition-colors rounded-lg px-1 ${last ? "" : "pb-3.5"}`}
+      className={`flex w-full items-start gap-3 py-2.5 text-left active:bg-muted/30 transition-colors rounded-lg ${!last ? "border-b border-border/25" : ""}`}
     >
-      <div className="flex w-4 shrink-0 flex-col items-center pt-0.5">
-        <span className="relative flex h-3 w-3 shrink-0 items-center justify-center">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-35" />
-          <span className="relative h-2 w-2 rounded-full bg-primary" />
-        </span>
-        {!last && <div className="mt-1 flex-1 w-px bg-border/40" />}
-      </div>
-      <div className="min-w-0 flex-1">
-        <div className="mb-1 flex items-center gap-2 flex-wrap">
-          <span className="text-[11px] font-black text-primary">{fmtTime(update.publishedAt)}</span>
-          {update.category ? (
-            <span className={`rounded-full px-2 py-0.5 text-[9px] font-bold text-white ${CAT_COLOR[update.category] || "bg-muted"}`}>
-              {CAT_LABEL[update.category] || update.category}
-            </span>
-          ) : null}
-        </div>
-        <p className="text-[13px] font-bold leading-snug text-foreground line-clamp-2">{update.title}</p>
-        {update.location ? (
-          <p className="mt-1 flex items-center gap-1 text-[10.5px] text-foreground/55 dark:text-foreground/60">
-            <MapPin className="h-2.5 w-2.5 shrink-0" />
-            {update.location}
-          </p>
+      <div className="flex flex-col items-center gap-1 pt-0.5 shrink-0">
+        <span className="text-[11px] font-black text-primary">{fmtTime(update.publishedAt)}</span>
+        {update.category ? (
+          <span className={`rounded-full px-2 py-0.5 text-[9px] font-bold text-white ${CAT_COLOR[update.category] || "bg-muted"}`}>
+            {CAT_LABEL[update.category] || update.category}
+          </span>
         ) : null}
       </div>
+      <p className="text-[13px] font-bold leading-snug text-foreground line-clamp-2">{update.title}</p>
+      {update.location ? (
+        <div className="ml-auto shrink-0 flex items-center gap-1 text-[10px] text-foreground/45">
+          <MapPin className="h-2.5 w-2.5 shrink-0" />
+          <span className="max-w-[5rem] truncate">{update.location}</span>
+        </div>
+      ) : null}
     </button>
-  );
-}
-
-// ─── Section header ───────────────────────────────────────────────────────────
-
-function SectionHead({ title, href, icon: Icon, badge }: { title: string; href: string; icon?: any; badge?: string }) {
-  return (
-    <div className="flex items-center justify-between">
-      <div className="flex items-center gap-2">
-        {Icon && (
-          <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-primary/12 dark:bg-primary/20">
-            <Icon className="h-3.5 w-3.5 text-primary" />
-          </div>
-        )}
-        <h2 className="text-[15px] font-black tracking-[-0.02em] text-foreground">{title}</h2>
-        {badge && (
-          <span className="rounded-full bg-primary px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-primary-foreground">
-            {badge}
-          </span>
-        )}
-      </div>
-      <Link to={href} className="flex items-center gap-0.5 text-[12px] font-bold text-primary active:opacity-70">
-        Więcej <ChevronRight className="h-3.5 w-3.5" />
-      </Link>
-    </div>
   );
 }
 
@@ -591,37 +602,52 @@ function SectionHead({ title, href, icon: Icon, badge }: { title: string; href: 
 
 function AuthorCard({ author }: { author: any }) {
   const nav = useNavigate();
-  const href = `/autor/${author.slug || (author.name ?? "autor").toLowerCase().replace(/\s+/g, "-")}`;
+  const slug = author.slug || author.name?.toLowerCase().replace(/\s+/g, "-") || author._id;
   return (
     <button
       type="button"
-      onClick={() => nav(href)}
-      className="flex items-center gap-3 rounded-[1.4rem] border border-border/40 bg-card p-3.5 text-left active:scale-[0.985] transition-transform duration-150 w-full"
+      onClick={() => nav(`/autor/${slug}`)}
+      className="flex w-full items-center gap-3.5 rounded-[1.4rem] border border-border/40 bg-card p-3.5 active:scale-[0.985] transition-transform duration-150"
     >
       <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-[1rem] bg-primary/10">
         {author.image ? (
-          <img src={author.image} alt={author.name ?? ""} className="h-full w-full object-cover" />
+          <img src={author.image} alt={author.name} className="h-full w-full object-cover" />
         ) : (
-          <Users className="h-5 w-5 text-primary" />
+          <Users className="h-5 w-5 text-primary/50" />
         )}
       </div>
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-[13.5px] font-black text-foreground">{author.name || "Autor"}</p>
-        <p className="truncate text-[11px] font-medium text-foreground/55 dark:text-foreground/60">
-          {(author as any)?.subtitle || "Redakcja Love Bydgoszcz"}
-        </p>
+      <div className="min-w-0 flex-1 text-left">
+        <p className="truncate text-[13.5px] font-black text-foreground">{author.name}</p>
+        {author.subtitle && <p className="truncate text-[11px] font-medium text-foreground/55">{author.subtitle}</p>}
       </div>
-      <ChevronRight className="h-4 w-4 shrink-0 text-foreground/40" />
+      <ChevronRight className="h-4 w-4 shrink-0 text-foreground/30" />
     </button>
   );
 }
 
-// ─── Breaking news ticker ─────────────────────────────────────────────────────
+// ─── Section head ─────────────────────────────────────────────────────────────
+
+function SectionHead({ title, href, icon: Icon }: { title: string; href: string; icon: React.ElementType }) {
+  return (
+    <div className="flex items-center justify-between">
+      <div className="flex items-center gap-2">
+        <div className="flex h-7 w-7 items-center justify-center rounded-[0.6rem] bg-primary/10">
+          <Icon className="h-3.5 w-3.5 text-primary" />
+        </div>
+        <span className="text-[14px] font-black text-foreground">{title}</span>
+      </div>
+      <Link to={href} className="flex items-center gap-1 text-[11px] font-bold text-primary/70 active:scale-95 transition">
+        Więcej <ChevronRight className="h-3 w-3" />
+      </Link>
+    </div>
+  );
+}
+
+// ─── Breaking ticker ──────────────────────────────────────────────────────────
 
 function BreakingTicker({ updates }: { updates: any[] }) {
   const [idx, setIdx] = useState(0);
   const nav = useNavigate();
-
   useEffect(() => {
     if (updates.length < 2) return;
     const t = setInterval(() => setIdx(i => (i + 1) % updates.length), 4500);
@@ -637,23 +663,22 @@ function BreakingTicker({ updates }: { updates: any[] }) {
       onClick={() => nav("/aktualizacje")}
       className="flex w-full items-center gap-3 overflow-hidden rounded-[1.25rem] border border-primary/20 bg-primary/8 dark:bg-primary/12 px-3.5 py-2.5 text-left active:scale-[0.985] transition-transform duration-150"
     >
-      <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-primary px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.2em] text-primary-foreground">
-        <Bell className="h-2.5 w-2.5" />
-        Nowe
+      <span className="shrink-0 rounded-full bg-primary px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.18em] text-primary-foreground">
+        Na żywo
       </span>
       <AnimatePresence mode="wait">
         <motion.p
           key={idx}
-          initial={{ opacity: 0, y: 5 }}
+          initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -5 }}
-          transition={{ duration: 0.2 }}
+          exit={{ opacity: 0, y: -6 }}
+          transition={{ duration: 0.25 }}
           className="min-w-0 flex-1 truncate text-[12px] font-bold text-foreground"
         >
-          {current?.title}
+          {current.title}
         </motion.p>
       </AnimatePresence>
-      <ChevronRight className="h-3.5 w-3.5 shrink-0 text-primary" />
+      <ArrowRight className="h-3.5 w-3.5 shrink-0 text-primary/60" />
     </button>
   );
 }
@@ -662,20 +687,19 @@ function BreakingTicker({ updates }: { updates: any[] }) {
 
 function MenuOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {
   const nav = useNavigate();
-  const items = [
-    { href: "/", icon: Home, label: "Strona główna" },
-    { href: "/miasto", icon: Building2, label: "Miasto" },
-    { href: "/rozrywka", icon: Music, label: "Rozrywka" },
-    { href: "/kultura", icon: Palette, label: "Kultura" },
-    { href: "/medyczna", icon: HeartPulse, label: "Medycyna" },
-    { href: "/bydgoszczanie", icon: Users, label: "Bydgoszczanie" },
-    { href: "/biznes", icon: TrendingUp, label: "Biznes" },
-    { href: "/gastronomia", icon: Flame, label: "Gastronomia" },
-    { href: "/pogoda", icon: CloudSun, label: "Pogoda" },
-    { href: "/rozklad", icon: TramFront, label: "Rozkład MZK" },
-    { href: "/nekrolog", icon: Heart, label: "Strefa Pamięci" },
-    { href: "/aktualizacje", icon: Bell, label: "Aktualizacje" },
-    { href: "/autor", icon: Users, label: "Autorzy" },
+  const menuItems = [
+    { href: "/miasto", label: "Miasto", color: "bg-blue-500" },
+    { href: "/rozrywka", label: "Rozrywka", color: "bg-rose-500" },
+    { href: "/kultura", label: "Kultura", color: "bg-amber-500" },
+    { href: "/biznes", label: "Biznes", color: "bg-emerald-500" },
+    { href: "/gastronomia", label: "Gastronomia", color: "bg-orange-500" },
+    { href: "/bydgoszczanie", label: "Bydgoszczanie", color: "bg-violet-500" },
+    { href: "/medyczna", label: "Medycyna", color: "bg-teal-500" },
+    { href: "/aktualizacje", label: "Aktualizacje", color: "bg-yellow-500" },
+    { href: "/pogoda", label: "Pogoda", color: "bg-sky-500" },
+    { href: "/rozklad", label: "Rozkład MZK", color: "bg-blue-600" },
+    { href: "/nekrolog", label: "Strefa Pamięci", color: "bg-slate-500" },
+    { href: "/autor", label: "Autorzy", color: "bg-primary" },
   ];
 
   return (
@@ -687,39 +711,35 @@ function MenuOverlay({ open, onClose }: { open: boolean; onClose: () => void }) 
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 z-[140] bg-black/40"
+            className="fixed inset-0 z-[200] bg-black/50 backdrop-blur-sm"
           />
           <motion.div
-            initial={{ opacity: 0, y: -16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -16 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed left-0 right-0 top-0 z-[150] bg-background/98 shadow-xl"
-            style={{ backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)" }}
+            initial={{ x: "100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: "100%" }}
+            transition={{ type: "spring", damping: 28, stiffness: 300 }}
+            className="fixed right-0 top-0 bottom-0 z-[210] w-[80vw] max-w-xs bg-background border-l border-border/30 shadow-2xl overflow-y-auto"
           >
-            <div className="flex items-center justify-between border-b border-border/20 px-4 py-3">
-              <img src="/assets/logo-lovebydgoszcz.png" alt="Love Bydgoszcz" className="h-9 w-9 object-contain" />
-              <button type="button" onClick={onClose} className="flex h-8 w-8 items-center justify-center rounded-full bg-muted active:scale-90 transition">
-                <X className="h-4 w-4 text-foreground" />
-              </button>
-            </div>
-            <div className="grid grid-cols-3 gap-2 p-4 pb-6">
-              {items.map(item => {
-                const Icon = item.icon;
-                return (
+            <div className="p-5 pt-[calc(1.25rem+env(safe-area-inset-top,0px))]">
+              <div className="flex items-center justify-between mb-6">
+                <img src="/assets/logo-lovebydgoszcz.png" alt="Love Bydgoszcz" className="h-7 object-contain" />
+                <button type="button" onClick={onClose} className="flex h-9 w-9 items-center justify-center rounded-full border border-border/50 bg-card active:scale-90 transition">
+                  <ChevronRight className="h-4 w-4 text-foreground" />
+                </button>
+              </div>
+              <div className="space-y-1">
+                {menuItems.map(item => (
                   <button
                     key={item.href}
                     type="button"
                     onClick={() => { nav(item.href); onClose(); }}
-                    className="flex flex-col items-center gap-2 rounded-[1.25rem] bg-muted/60 p-3.5 active:scale-[0.95] transition-transform duration-150"
+                    className="flex w-full items-center gap-3 rounded-[1rem] px-3 py-3 text-left active:bg-muted/50 transition-colors"
                   >
-                    <div className="flex h-10 w-10 items-center justify-center rounded-[0.85rem] bg-primary/10">
-                      <Icon className="h-5 w-5 text-primary" />
-                    </div>
-                    <span className="text-center text-[10.5px] font-bold leading-tight text-foreground">{item.label}</span>
+                    <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${item.color}`} />
+                    <span className="text-[14px] font-bold text-foreground">{item.label}</span>
                   </button>
-                );
-              })}
+                ))}
+              </div>
             </div>
           </motion.div>
         </>
@@ -731,37 +751,33 @@ function MenuOverlay({ open, onClose }: { open: boolean; onClose: () => void }) 
 // ─── Main component ───────────────────────────────────────────────────────────
 
 export default function MobileLanding() {
-  const nav = useNavigate();
   const [activeCategory, setActiveCategory] = useState<CategoryKey>("all");
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const articles = useQuery(api.articles.list, {
-    category: activeCategory === "all" ? undefined : (activeCategory as any),
-    limit: 16,
-  });
+  const allArticles = useQuery(api.articles.list, { limit: 20 });
   const updates = useQuery(api.updates.list, {});
+  const events = useQuery(api.events.list, { limit: 8 });
   const authors = useQuery(api.users.getAuthors, {});
-  const events = useQuery(api.events.getUpcoming, { limit: 6 });
 
-  const heroArticles = articles?.slice(0, 4) ?? [];
+  const heroArticles = useMemo(() => (allArticles ?? []).slice(0, 4), [allArticles]);
 
   const featuredArticles = useMemo(() => {
-    if (!articles) return [];
     const seen = new Set<string>();
-    const result: typeof articles = [];
-    for (const a of articles) {
-      if (!seen.has(a.category) && FEATURED_CATEGORIES.includes(a.category as any)) {
-        seen.add(a.category);
-        result.push(a);
-      }
-      if (result.length >= 6) break;
+    const result: any[] = [];
+    for (const cat of FEATURED_CATEGORIES) {
+      const a = (allArticles ?? []).find(x => x.category === cat && !seen.has(x._id));
+      if (a) { seen.add(a._id); result.push(a); }
     }
     return result;
-  }, [articles]);
+  }, [allArticles]);
 
-  const feedArticles = articles?.slice(4) ?? [];
+  const feedArticles = useMemo(() => {
+    const base = activeCategory === "all" ? (allArticles ?? []) : (allArticles ?? []).filter(a => a.category === activeCategory);
+    return base.slice(0, 11);
+  }, [allArticles, activeCategory]);
+
   const largeArticles = feedArticles.slice(0, 3);
-  const listArticles = feedArticles.slice(3, 11);
+  const listArticles = feedArticles.slice(3);
   const latestUpdates = useMemo(() => (updates ?? []).slice(0, 4), [updates]);
   const tickerUpdates = useMemo(() => (updates ?? []).slice(0, 5), [updates]);
 
@@ -771,6 +787,8 @@ export default function MobileLanding() {
 
   return (
     <div className="min-h-screen bg-background">
+      <MenuOverlay open={menuOpen} onClose={() => setMenuOpen(false)} />
+
       {/* ── Top bar ── */}
       <div
         className="sticky top-0 z-[120] bg-background/95 border-b border-border/20"
@@ -796,6 +814,7 @@ export default function MobileLanding() {
             </Link>
             <button
               type="button"
+              onClick={() => setMenuOpen(true)}
               className="flex h-9 w-9 items-center justify-center rounded-full border border-border/50 bg-card/80 active:scale-90 transition"
             >
               <Menu className="h-4 w-4 text-foreground/70" />
@@ -808,7 +827,7 @@ export default function MobileLanding() {
       <div className="space-y-5 px-4 pt-4 pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))]">
 
         {/* Category pills */}
-        <div className="flex gap-2 overflow-x-auto -mx-4 px-4 py-2.5 scrollbar-hide border-b border-border/15">
+        <div className="flex gap-2 overflow-x-auto scrollbar-hide -mx-4 px-4 border-b border-border/15 pb-3">
           {CATEGORIES.map(cat => {
             const Icon = cat.icon;
             const active = activeCategory === cat.key;
@@ -830,16 +849,17 @@ export default function MobileLanding() {
           })}
         </div>
 
-        {/* Hero carousel */}
-        {heroArticles.length > 0 && (
-          <HeroCarousel articles={heroArticles} />
-        )}
+        {/* Breaking ticker */}
+        {tickerUpdates.length > 0 && <BreakingTicker updates={tickerUpdates} />}
 
-        {/* Polecamy — horizontally scrollable, bleeds into tiles below */}
+        {/* Hero carousel */}
+        {heroArticles.length > 0 && <HeroCarousel articles={heroArticles} />}
+
+        {/* Polecamy — horizontally scrollable */}
         {featuredArticles.length > 0 && (
-          <section className="space-y-3 -mb-2">
+          <section className="space-y-3">
             <SectionHead title="Polecamy" href="/miasto" icon={Star} />
-            <div className="flex gap-3 overflow-x-auto pb-6 scrollbar-hide -mx-4 px-4">
+            <div className="flex gap-3 overflow-x-auto pb-4 scrollbar-hide -mx-4 px-4">
               {featuredArticles.map((a, i) => (
                 <FeaturedCard key={a._id} article={a} index={i} />
               ))}
@@ -848,7 +868,7 @@ export default function MobileLanding() {
         )}
 
         {/* Quick access tiles */}
-        <section className="grid grid-cols-3 gap-2.5 -mt-2">
+        <section className="grid grid-cols-3 gap-2.5">
           {[
             { href: "/pogoda", icon: CloudSun, label: "Pogoda", sublabel: "Bydgoszcz", iconBg: "bg-sky-500", tileBg: "bg-sky-50/80 dark:bg-sky-500/10" },
             { href: "/rozklad", icon: TramFront, label: "Rozkład", sublabel: "MZK", iconBg: "bg-blue-500", tileBg: "bg-blue-50/80 dark:bg-blue-500/10" },
@@ -918,17 +938,15 @@ export default function MobileLanding() {
           </section>
         )}
 
-        {/* Polecane miejsca */}
-        <section className="-mx-4">
-          <HomepageDirectoryFeedSections sections={["places"]} />
-        </section>
+        {/* Polecane miejsca — custom mobile full-width swipeable cards */}
+        <MobilePlacesSection />
 
         {/* Authors */}
         {authors && authors.length > 0 && (
           <section className="space-y-3 pb-2 px-0">
             <SectionHead title="Autorzy" href="/autor" icon={Users} />
-            {authors.slice(0, 3).map(author => (
-              <AuthorCard key={(author as any)._id} author={author} />
+            {authors.slice(0, 3).map((author: any) => (
+              <AuthorCard key={author._id} author={author} />
             ))}
             <Link
               to="/autor"
