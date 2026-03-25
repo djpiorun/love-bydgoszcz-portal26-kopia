@@ -7,6 +7,8 @@ import Footer from "@/components/Footer";
 import ArticleCard from "@/components/ArticleCard";
 import EventCard from "@/components/EventCard";
 import { Search as SearchIcon, History, X } from "lucide-react";
+import { motion } from "framer-motion";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 export default function SearchPage() {
   const [searchParams] = useSearchParams();
@@ -15,6 +17,7 @@ export default function SearchPage() {
   const [searchInput, setSearchInput] = useState(query);
   const [searchHistory, setSearchHistory] = useState<string[]>([]);
   const [isFocused, setIsFocused] = useState(false);
+  const isMobile = useIsMobile();
 
   useEffect(() => {
     const history = JSON.parse(localStorage.getItem("searchHistory") || "[]");
@@ -47,20 +50,35 @@ export default function SearchPage() {
   const hasResults = (articles?.length || 0) > 0 || (events?.length || 0) > 0;
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50">
+    <div className="min-h-screen flex flex-col bg-background">
       <Navbar />
       
-      <main className="flex-1 pt-32 pb-16">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-          {/* Search Header & Input */}
-          <div className="mb-12 text-center">
-            <h1 className="text-4xl font-black mb-8 text-slate-900">Czego szukasz?</h1>
+      <main className={`flex-1 ${isMobile ? "pb-28 pt-24" : "pt-32 pb-16"}`}>
+        <div className={`${isMobile ? "max-w-md" : "max-w-4xl"} mx-auto px-4 sm:px-6 lg:px-8`}>
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            className={isMobile ? "mb-6" : "mb-12 text-center"}
+          >
+            <div className={isMobile ? "mb-4" : ""}>
+              <h1 className={`${isMobile ? "text-2xl" : "text-4xl"} font-black mb-3 text-foreground`}>
+                Czego szukasz?
+              </h1>
+              <p className={`${isMobile ? "text-sm" : "text-base"} text-muted-foreground`}>
+                Szukaj artykułów, wydarzeń i tematów z Bydgoszczy.
+              </p>
+            </div>
             
-            <div className="relative max-w-2xl mx-auto">
+            <div className={`relative ${isMobile ? "" : "max-w-2xl mx-auto"}`}>
               <form onSubmit={handleSearch} className="relative z-20">
-                <div className={`flex items-center bg-white rounded-2xl border-2 transition-all duration-300 ${isFocused ? 'border-primary shadow-lg shadow-primary/10' : 'border-slate-200 shadow-sm hover:border-slate-300'}`}>
-                  <SearchIcon className={`w-6 h-6 ml-4 ${isFocused ? 'text-primary' : 'text-slate-400'}`} />
+                <div className={`flex items-center rounded-[1.5rem] border transition-all duration-300 ${
+                  isMobile
+                    ? "border-border bg-card px-1 py-1 shadow-sm"
+                    : isFocused
+                      ? "border-primary bg-white shadow-lg shadow-primary/10"
+                      : "border-slate-200 bg-white shadow-sm hover:border-slate-300"
+                }`}>
+                  <SearchIcon className={`ml-4 h-5 w-5 ${isMobile ? "text-muted-foreground" : isFocused ? "text-primary" : "text-slate-400"}`} />
                   <input
                     type="text"
                     value={searchInput}
@@ -68,21 +86,32 @@ export default function SearchPage() {
                     onFocus={() => setIsFocused(true)}
                     onBlur={() => setTimeout(() => setIsFocused(false), 200)}
                     placeholder="Wpisz szukaną frazę..."
-                    className="w-full py-4 px-4 bg-transparent outline-none text-lg font-medium text-slate-900 placeholder:text-slate-400"
+                    className={`w-full bg-transparent outline-none ${
+                      isMobile
+                        ? "px-3 py-3 text-sm font-medium text-foreground placeholder:text-muted-foreground"
+                        : "px-4 py-4 text-lg font-medium text-slate-900 placeholder:text-slate-400"
+                    }`}
                   />
                   <button 
                     type="submit"
-                    className="mr-2 px-6 py-2 bg-primary text-white font-bold rounded-xl hover:bg-blue-600 transition-colors"
+                    className={`mr-1 rounded-[1.1rem] font-bold transition-colors ${
+                      isMobile
+                        ? "px-4 py-2.5 text-sm bg-primary text-primary-foreground"
+                        : "px-6 py-2 bg-primary text-white hover:bg-blue-600"
+                    }`}
                   >
                     Szukaj
                   </button>
                 </div>
               </form>
 
-              {/* Search History Dropdown */}
               {isFocused && searchHistory.length > 0 && (
-                <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl border border-slate-200 shadow-xl z-10 overflow-hidden">
-                  <div className="p-3 bg-slate-50 border-b border-slate-100 flex items-center gap-2 text-sm font-bold text-slate-500">
+                <div className={`absolute top-full left-0 right-0 mt-2 overflow-hidden rounded-[1.5rem] border shadow-xl z-10 ${
+                  isMobile ? "border-border bg-card" : "border-slate-200 bg-white"
+                }`}>
+                  <div className={`flex items-center gap-2 border-b px-4 py-3 text-sm font-bold ${
+                    isMobile ? "border-border bg-muted/50 text-muted-foreground" : "border-slate-100 bg-slate-50 text-slate-500"
+                  }`}>
                     <History className="w-4 h-4" />
                     Ostatnie wyszukiwania
                   </div>
@@ -94,12 +123,20 @@ export default function SearchPage() {
                             setSearchInput(item);
                             navigate(`/szukaj?q=${encodeURIComponent(item)}`);
                           }}
-                          className="w-full flex items-center justify-between px-4 py-3 hover:bg-slate-50 transition-colors text-left group"
+                          className={`w-full flex items-center justify-between px-4 py-3 text-left transition-colors group ${
+                            isMobile ? "hover:bg-muted" : "hover:bg-slate-50"
+                          }`}
                         >
-                          <span className="font-medium text-slate-700 group-hover:text-primary transition-colors">{item}</span>
+                          <span className={`font-medium transition-colors ${
+                            isMobile ? "text-foreground group-hover:text-primary" : "text-slate-700 group-hover:text-primary"
+                          }`}>
+                            {item}
+                          </span>
                           <div 
                             onClick={(e) => removeHistoryItem(item, e)}
-                            className="p-1 rounded-md hover:bg-slate-200 text-slate-400 hover:text-slate-600 transition-colors"
+                            className={`p-1 rounded-md transition-colors ${
+                              isMobile ? "text-muted-foreground hover:bg-muted" : "text-slate-400 hover:bg-slate-200 hover:text-slate-600"
+                            }`}
                           >
                             <X className="w-4 h-4" />
                           </div>
@@ -110,13 +147,12 @@ export default function SearchPage() {
                 </div>
               )}
             </div>
-          </div>
+          </motion.div>
 
-          {/* Results Section */}
           {query && (
-            <div className="mt-8">
-              <p className="text-lg text-slate-500 mb-8 text-center">
-                Wyniki dla: <span className="text-slate-900 font-bold">"{query}"</span>
+            <div className={isMobile ? "mt-6 space-y-8" : "mt-8"}>
+              <p className={`${isMobile ? "mb-6 text-sm" : "mb-8 text-lg text-center"} text-muted-foreground`}>
+                Wyniki dla: <span className="font-bold text-foreground">"{query}"</span>
               </p>
 
               {isLoading ? (
@@ -124,24 +160,30 @@ export default function SearchPage() {
                   <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
                 </div>
               ) : !hasResults ? (
-                <div className="text-center py-20 bg-white rounded-[2rem] border border-slate-200 shadow-sm">
-                  <div className="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-6">
-                    <SearchIcon className="w-10 h-10 text-slate-300" />
+                <div className={`text-center border shadow-sm ${
+                  isMobile
+                    ? "rounded-[1.75rem] border-border bg-card px-5 py-12"
+                    : "rounded-[2rem] border-slate-200 bg-white py-20"
+                }`}>
+                  <div className={`mx-auto mb-6 flex items-center justify-center rounded-full ${
+                    isMobile ? "h-16 w-16 bg-muted" : "h-20 w-20 bg-slate-50"
+                  }`}>
+                    <SearchIcon className={`${isMobile ? "h-8 w-8 text-muted-foreground" : "w-10 h-10 text-slate-300"}`} />
                   </div>
-                  <h2 className="text-2xl font-bold mb-2 text-slate-900">Brak wyników</h2>
-                  <p className="text-slate-500">Spróbuj wpisać inną frazę lub sprawdź pisownię.</p>
+                  <h2 className={`${isMobile ? "text-xl" : "text-2xl"} font-bold mb-2 text-foreground`}>Brak wyników</h2>
+                  <p className="text-muted-foreground">Spróbuj wpisać inną frazę lub sprawdź pisownię.</p>
                 </div>
               ) : (
-                <div className="space-y-12">
+                <div className={isMobile ? "space-y-8" : "space-y-12"}>
                   {articles && articles.length > 0 && (
                     <section>
-                      <h2 className="text-2xl font-black mb-6 flex items-center gap-3 text-slate-900">
+                      <h2 className={`mb-5 flex items-center gap-3 font-black text-foreground ${isMobile ? "text-xl" : "text-2xl"}`}>
                         Artykuły
                         <span className="text-sm font-bold px-3 py-1 rounded-full bg-primary/10 text-primary">
                           {articles.length}
                         </span>
                       </h2>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div className={`grid ${isMobile ? "grid-cols-1 gap-4" : "grid-cols-1 md:grid-cols-2 gap-6"}`}>
                         {articles.map((article, i) => (
                           <ArticleCard key={article._id} article={article} index={i} />
                         ))}
@@ -151,13 +193,13 @@ export default function SearchPage() {
 
                   {events && events.length > 0 && (
                     <section>
-                      <h2 className="text-2xl font-black mb-6 flex items-center gap-3 text-slate-900">
+                      <h2 className={`mb-5 flex items-center gap-3 font-black text-foreground ${isMobile ? "text-xl" : "text-2xl"}`}>
                         Wydarzenia
                         <span className="text-sm font-bold px-3 py-1 rounded-full bg-primary/10 text-primary">
                           {events.length}
                         </span>
                       </h2>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div className={`grid ${isMobile ? "grid-cols-1 gap-4" : "grid-cols-1 md:grid-cols-2 gap-6"}`}>
                         {events.map((event, i) => (
                           <EventCard key={event._id} event={event} index={i} />
                         ))}

@@ -9,10 +9,12 @@ import RouteCategory from "@/components/timetable/RouteCategory";
 import StopSearch from "@/components/timetable/StopSearch";
 import TimetableHero from "@/components/timetable/TimetableHero";
 import TimetableEmptyState from "@/components/timetable/TimetableEmptyState";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 export default function TimetablePage() {
   const [searchQuery, setSearchQuery] = useState("");
   const navigate = useNavigate();
+  const isMobile = useIsMobile();
 
   const metadata = useQuery(api.gtfs.getMetadata);
   const routes = useQuery(api.gtfs.getRoutes);
@@ -38,27 +40,42 @@ export default function TimetablePage() {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="min-h-screen bg-background flex flex-col">
       <Navbar />
 
-      <main className="flex-1 pt-24 pb-12 relative z-10 bg-slate-50/80">
-        {/* Background graphics */}
+      <main className={`relative z-10 flex-1 ${isMobile ? "pb-28 pt-24" : "pt-24 pb-12"} bg-background`}>
         <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
           <img src="https://harmless-tapir-303.convex.cloud/api/storage/279b9aed-06a2-4f90-8ec6-6631b64751e7" alt="" className="absolute left-0 top-1/4 h-[60vh] object-contain opacity-[0.03] -translate-x-1/4" />
           <img src="https://harmless-tapir-303.convex.cloud/api/storage/3fa75e41-1cde-48ef-88ad-cd2da549887a" alt="" className="absolute right-0 bottom-0 h-[50vh] object-contain opacity-[0.03] translate-x-1/4" />
         </div>
 
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div className={`${isMobile ? "max-w-md" : "max-w-5xl"} mx-auto px-4 sm:px-6 lg:px-8 relative z-10`}>
+          {isMobile ? (
+            <div className="mb-4 rounded-[1.75rem] border border-border/60 bg-card/95 p-4 shadow-lg backdrop-blur-xl">
+              <div className="mb-2 flex items-center justify-between">
+                <h1 className="text-xl font-black text-foreground">Rozkład jazdy</h1>
+                <button
+                  onClick={() => navigate(-1)}
+                  className="rounded-full bg-muted px-3 py-1.5 text-xs font-bold text-muted-foreground"
+                >
+                  Powrót
+                </button>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Linie tramwajowe, autobusy i szybkie wyszukiwanie przystanków.
+              </p>
+            </div>
+          ) : null}
           
-          {/* Hero Section */}
           <TimetableHero />
 
-          {/* Search */}
-          <StopSearch searchQuery={searchQuery} setSearchQuery={setSearchQuery} stopResults={stopResults} />
+          <div className={isMobile ? "mb-4" : ""}>
+            <StopSearch searchQuery={searchQuery} setSearchQuery={setSearchQuery} stopResults={stopResults} />
+          </div>
 
           {!routes && (
             <div className="flex justify-center py-12">
-              <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
+              <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin" />
             </div>
           )}
 
@@ -67,7 +84,7 @@ export default function TimetablePage() {
           )}
 
           {routes && routes.length > 0 && (
-            <div className="space-y-4 sm:space-y-6">
+            <div className={isMobile ? "space-y-3" : "space-y-4 sm:space-y-6"}>
               <RouteCategory
                 title="Tramwaje"
                 subtitle="Linie dzienne"
@@ -115,14 +132,14 @@ export default function TimetablePage() {
             </div>
           )}
 
-          <div className="mt-12 text-center pb-4 flex flex-col items-center gap-2">
-            <p className="text-xs text-slate-500 font-medium uppercase tracking-wider">
+          <div className={`flex flex-col items-center gap-2 text-center ${isMobile ? "mt-8 pb-2" : "mt-12 pb-4"}`}>
+            <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">
               Rozkład Jazdy dostępny dzięki ZDMiKP w Bydgoszczy.
             </p>
             {metadata && (
-              <div className="inline-flex items-center gap-1.5 text-xs text-slate-600 font-medium">
+              <div className={`inline-flex items-center gap-1.5 font-medium ${isMobile ? "rounded-full bg-muted px-3 py-2 text-[11px] text-foreground" : "text-xs text-slate-600"}`}>
                 <span>Stan danych:</span>
-                <span className="font-bold text-slate-700">
+                <span className="font-bold">
                   {new Date(metadata.last_update).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}
                 </span>
               </div>
