@@ -1,15 +1,15 @@
 {
-  "name": "vly.ai application",
-  "short_name": "vly.ai",
-  "description": "vly.ai application",
+  "name": "Love Bydgoszcz",
+  "short_name": "Love Bydgoszcz",
+  "description": "Portal Love Bydgoszcz",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#000000",
   "icons": [
     {
-      "src": "/logo.png",
-      "sizes": "any",
+      "src": "/favicon.png",
+      "sizes": "1200x1200",
       "type": "image/png",
       "purpose": "any maskable"
     }
