@@ -56,9 +56,8 @@ export default function MobileBottomNav() {
       className="fixed inset-x-0 bottom-0 z-[160] md:hidden"
       aria-label="Dolna nawigacja"
     >
-      {/* frosted glass bar */}
-      <div className="border-t border-border/40 bg-background/94 backdrop-blur-2xl shadow-[0_-8px_32px_-8px_rgba(0,0,0,0.12)]">
-        <div className="flex items-stretch px-1">
+      <div className="border-t border-border/30 bg-background/96 backdrop-blur-2xl shadow-[0_-16px_48px_-8px_rgba(0,0,0,0.10)]">
+        <div className="flex items-stretch px-1 pt-1">
           {NAV_ITEMS.map(item => {
             const Icon = item.icon;
             const isProfile = item.label === "Profil";
@@ -75,30 +74,32 @@ export default function MobileBottomNav() {
                   navigate(targetPath);
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
-                className="relative flex flex-1 flex-col items-center justify-center gap-1 py-3 pb-5 transition-all duration-200 active:scale-90"
+                className="relative flex flex-1 flex-col items-center justify-center gap-1 py-2 pb-3 transition-all duration-200 active:scale-90"
                 aria-current={active ? "page" : undefined}
               >
-                {/* active pill indicator */}
+                {/* active background */}
                 {active && (
                   <motion.span
-                    layoutId="nav-active-pill"
-                    className="absolute top-1 h-1 w-6 rounded-full bg-primary"
+                    layoutId="nav-active-bg"
+                    className="absolute inset-x-1 inset-y-0.5 rounded-2xl bg-primary/10"
                     transition={{ type: "spring", stiffness: 500, damping: 38 }}
                   />
                 )}
-                <Icon
-                  className={`h-[1.2rem] w-[1.2rem] transition-colors duration-200 ${
-                    active ? "text-primary" : "text-muted-foreground"
-                  }`}
-                  strokeWidth={active ? 2.5 : 1.8}
-                />
-                <span
-                  className={`text-[10px] font-bold leading-none transition-colors duration-200 ${
-                    active ? "text-primary" : "text-muted-foreground"
-                  }`}
-                >
-                  {item.label}
-                </span>
+                <div className="relative flex flex-col items-center gap-1">
+                  <Icon
+                    className={`h-[1.25rem] w-[1.25rem] transition-colors duration-200 ${
+                      active ? "text-primary" : "text-muted-foreground"
+                    }`}
+                    strokeWidth={active ? 2.5 : 1.8}
+                  />
+                  <span
+                    className={`text-[10px] font-bold leading-none transition-colors duration-200 ${
+                      active ? "text-primary" : "text-muted-foreground"
+                    }`}
+                  >
+                    {item.label}
+                  </span>
+                </div>
               </button>
             );
           })}
