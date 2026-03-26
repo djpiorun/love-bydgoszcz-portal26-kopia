@@ -299,13 +299,7 @@ function MobileAuthorPage({ decodedName }: { decodedName: string }) {
   );
 }
 
-export default function AuthorPage() {
-  const params = useParams<{ name?: string; slug?: string }>();
-  const isMobile = useIsMobile();
-  const name = params.name || params.slug;
-  const decodedName = name ? decodeURIComponent(name) : "";
-
-  // Always call hooks unconditionally
+function DesktopAuthorPage({ decodedName }: { decodedName: string }) {
   const author = useQuery(api.users.getBySlugOrName, { identifier: decodedName });
 
   const { results, status, loadMore } = usePaginatedQuery(
@@ -313,8 +307,6 @@ export default function AuthorPage() {
     { author: author?.name || (author === null ? decodedName.replace(/-/g, ' ') : "") },
     { initialNumItems: 13 }
   );
-
-  if (isMobile) return <MobileAuthorPage decodedName={decodedName} />;
 
   const latestArticles = results.slice(0, 3);
   const otherArticles = results.slice(3);
@@ -515,4 +507,13 @@ export default function AuthorPage() {
       <Footer />
     </div>
   );
+}
+
+export default function AuthorPage() {
+  const params = useParams<{ name?: string; slug?: string }>();
+  const isMobile = useIsMobile();
+  const name = params.name || params.slug;
+  const decodedName = name ? decodeURIComponent(name) : "";
+  if (isMobile) return <MobileAuthorPage decodedName={decodedName} />;
+  return <DesktopAuthorPage decodedName={decodedName} />;
 }
