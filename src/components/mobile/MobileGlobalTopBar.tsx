@@ -163,10 +163,9 @@ export default function MobileGlobalTopBar() {
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
 
-  // Don't render on desktop, admin pages, or the home page (which has its own top bar)
   if (!isMobile) return null;
   if (location.pathname.startsWith("/panel")) return null;
-  if (location.pathname === "/") return null; // Home page has its own top bar with menu
+  if (location.pathname === "/") return null;
 
   const today = new Date();
   const dayName = today.toLocaleDateString("pl-PL", { weekday: "long" });
@@ -179,38 +178,39 @@ export default function MobileGlobalTopBar() {
         className="sticky top-0 z-[120] bg-background/95 border-b border-border/20"
         style={{ backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)" }}
       >
-        {/* Logo row — centered */}
-        <div className="flex items-center justify-center px-4 pt-3 pb-1">
+        {/* Single row: logo left, date+controls right */}
+        <div className="flex items-center justify-between px-4 py-2.5">
+          {/* Logo — left, vertically centered */}
           <Link to="/">
             <img
               src="/logo-love-bydgoszcz.png"
               alt="Love Bydgoszcz"
-              className="h-10 w-auto object-contain block"
-              style={{ maxWidth: "180px" }}
+              className="h-9 w-auto object-contain block"
+              style={{ maxWidth: "160px" }}
             />
           </Link>
-        </div>
-        {/* Bottom row: date left, weather+search+menu right */}
-        <div className="flex items-center justify-between px-4 pb-2.5">
-          <div className="flex items-center gap-1.5">
-            <span className="text-[10px] font-semibold capitalize text-foreground/45">{dayName},</span>
-            <span className="text-[10px] font-bold capitalize text-foreground/65">{dateStr}</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <WeatherChip />
-            <Link
-              to="/szukaj"
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-border/50 bg-card/80 active:scale-90 transition"
-            >
-              <Search className="h-3.5 w-3.5 text-foreground/70" />
-            </Link>
-            <button
-              type="button"
-              onClick={() => setMenuOpen(true)}
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-border/50 bg-card/80 active:scale-90 transition"
-            >
-              <Menu className="h-3.5 w-3.5 text-foreground/70" />
-            </button>
+          {/* Right: date on top, controls below */}
+          <div className="flex flex-col items-end gap-1">
+            <div className="flex items-center gap-1">
+              <span className="text-[10px] font-semibold capitalize text-foreground/45">{dayName},</span>
+              <span className="text-[10px] font-bold capitalize text-foreground/65">{dateStr}</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <WeatherChip />
+              <Link
+                to="/szukaj"
+                className="flex h-7 w-7 items-center justify-center rounded-full border border-border/50 bg-card/80 active:scale-90 transition"
+              >
+                <Search className="h-3.5 w-3.5 text-foreground/70" />
+              </Link>
+              <button
+                type="button"
+                onClick={() => setMenuOpen(true)}
+                className="flex h-7 w-7 items-center justify-center rounded-full border border-border/50 bg-card/80 active:scale-90 transition"
+              >
+                <Menu className="h-3.5 w-3.5 text-foreground/70" />
+              </button>
+            </div>
           </div>
         </div>
       </div>
