@@ -21,6 +21,8 @@ import {
   Star,
   Zap,
   Heart,
+  Search,
+  Menu,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fetchBydgoszczWeather, toWeatherSummary } from "@/lib/weather";
@@ -765,31 +767,29 @@ function LiveRow({ update, last }: { update: any; last: boolean }) {
     <button
       type="button"
       onClick={() => nav("/aktualizacje")}
-      className="flex w-full items-stretch gap-0 text-left active:bg-muted/20 transition-colors rounded-xl"
+      className="flex w-full items-stretch gap-0 text-left transition-colors rounded-xl"
     >
-      <div className="flex w-10 shrink-0 flex-col items-start pl-0 pt-0.5">
-        <span className="text-[10px] font-black tabular-nums leading-none text-primary">{fmtTime(update.publishedAt)}</span>
-        <div className="mt-2 flex items-center justify-center">
-          <div className="h-3 w-3 rounded-full border-2 border-background bg-primary shadow-[0_0_0_4px_hsl(var(--primary)/0.12)]" />
+      <div className="flex flex-col items-center shrink-0 w-10 pt-1">
+        <span className="text-[10px] font-black text-primary tabular-nums leading-none">{fmtTime(update.publishedAt)}</span>
+        <div className="mt-1.5 relative flex items-center justify-center">
+          <div className="h-3 w-3 rounded-full bg-primary shadow-[0_0_0_3px_hsl(var(--primary)/0.15)]" />
         </div>
-        {!last && <div className="ml-[5px] mt-1 w-px flex-1 min-h-[2.8rem] bg-gradient-to-b from-primary/45 via-primary/15 to-border/20" />}
+        {!last && <div className="mt-1 w-[1.5px] flex-1 bg-gradient-to-b from-primary/35 to-border/20 min-h-[2.5rem]" />}
       </div>
 
-      <div className="min-w-0 flex-1 pb-4 pl-2">
-        <div className="rounded-[1.2rem] border border-border/35 bg-card/90 px-3.5 py-3 shadow-sm">
-          {update.category && (
-            <span className={`mb-1.5 inline-block rounded-full px-2 py-0.5 text-[9px] font-bold text-white ${CAT_COLOR[update.category] || "bg-muted"}`}>
-              {CAT_LABEL[update.category] || update.category}
-            </span>
-          )}
-          <p className="text-[13px] font-bold leading-snug text-foreground line-clamp-2">{update.title}</p>
-          {update.location && (
-            <div className="mt-1.5 flex items-center gap-1 text-[10px] text-foreground/45">
-              <MapPin className="h-2.5 w-2.5 shrink-0" />
-              <span className="truncate">{update.location}</span>
-            </div>
-          )}
-        </div>
+      <div className="flex-1 min-w-0 pl-2.5 pb-4 pt-0.5">
+        {update.category && (
+          <span className={`inline-block rounded-full px-2 py-0.5 text-[9px] font-bold text-white mb-1 ${CAT_COLOR[update.category] || "bg-muted"}`}>
+            {CAT_LABEL[update.category] || update.category}
+          </span>
+        )}
+        <p className="text-[13px] font-bold leading-snug text-foreground line-clamp-2">{update.title}</p>
+        {update.location && (
+          <div className="mt-1 flex items-center gap-1 text-[10px] text-foreground/45">
+            <MapPin className="h-2.5 w-2.5 shrink-0" />
+            <span className="truncate">{update.location}</span>
+          </div>
+        )}
       </div>
     </button>
   );
@@ -845,6 +845,8 @@ function SectionHead({ title, href, icon: Icon }: { title: string; href: string;
 export default function MobileLanding() {
   const [activeCategory, setActiveCategory] = useState<CategoryKey>("all");
   const nav = useNavigate();
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const allArticles = useQuery(api.articles.list, { limit: 20 });
   const updates = useQuery(api.updates.list, {});
@@ -884,6 +886,47 @@ export default function MobileLanding() {
 
   return (
     <div className="min-h-screen bg-background">
+      <div
+        className="sticky top-0 z-[120] border-b border-border/20 bg-background/90"
+        style={{ backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)" }}
+      >
+        <div className="mx-3 my-2 rounded-[1.4rem] border border-border/30 bg-card/85 px-4 py-2.5 shadow-[0_10px_30px_-20px_rgba(0,0,0,0.35)]">
+          <div className="flex items-center justify-between gap-3">
+            <Link to="/" className="flex items-center">
+              <img
+                src="/logo-love-bydgoszcz.png"
+                alt="Love Bydgoszcz"
+                className="h-11 w-auto object-contain block"
+                style={{ maxWidth: "190px" }}
+              />
+            </Link>
+            <div className="flex flex-col items-end gap-1">
+              <div className="flex items-center gap-1">
+                <span className="text-[10px] font-semibold capitalize text-foreground/45">{dayName},</span>
+                <span className="text-[10px] font-bold capitalize text-foreground/65">{dateStr}</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <WeatherChip />
+                <button
+                  type="button"
+                  onClick={() => setSearchOpen(true)}
+                  className="flex h-7 w-7 items-center justify-center rounded-full border border-border/50 bg-background/90 active:scale-90 transition"
+                >
+                  <Search className="h-3.5 w-3.5 text-foreground/70" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMenuOpen(true)}
+                  className="flex h-7 w-7 items-center justify-center rounded-full border border-border/50 bg-background/90 active:scale-90 transition"
+                >
+                  <Menu className="h-3.5 w-3.5 text-foreground/70" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div className="space-y-5 px-4 pt-4 pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))]">
 
         {/* Category pills */}
@@ -959,7 +1002,7 @@ export default function MobileLanding() {
         {latestUpdates.length > 0 && (
           <section className="space-y-3">
             <SectionHead title="Aktualizacje" href="/aktualizacje" icon={Zap} />
-            <div className="rounded-[1.5rem] border border-border/35 bg-card px-3 py-3 shadow-sm">
+            <div className="px-0.5">
               {latestUpdates.map((u, i) => (
                 <LiveRow key={u._id} update={u} last={i === latestUpdates.length - 1} />
               ))}
