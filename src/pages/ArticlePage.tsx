@@ -95,6 +95,21 @@ function AgeGate({ onConfirm }: { onConfirm: () => void }) {
   );
 }
 
+function MobileMetaPill({
+  icon: Icon,
+  label,
+}: {
+  icon: any;
+  label: string;
+}) {
+  return (
+    <div className="inline-flex items-center gap-1.5 rounded-full border border-border/50 bg-background/80 px-3 py-1.5 text-[11px] font-bold text-foreground/70 backdrop-blur-sm">
+      <Icon className="h-3.5 w-3.5 text-primary" />
+      <span>{label}</span>
+    </div>
+  );
+}
+
 const categoryColors: Record<string, string> = {
   miasto: "bg-blue-500",
   rozrywka: "bg-purple-500",
@@ -1271,6 +1286,18 @@ export default function ArticlePage() {
   const [ageVerified, setAgeVerified] = useState(false);
   const isMobile = useIsMobile();
 
+  const handleMobileShare = async () => {
+    const url = window.location.href;
+    const title = article?.title || "Love Bydgoszcz";
+
+    if (navigator.share) {
+      await navigator.share({ title, url });
+      return;
+    }
+
+    await navigator.clipboard.writeText(url);
+  };
+
   const isValidId = id ? /^[a-zA-Z0-9]{15,30}$/.test(id) && !id.includes("-") && !id.includes("_") : false;
   const articleById = useQuery(api.articles.get, isValidId && id ? { id: id as Id<"articles"> } : "skip");
   const articleBySlug = useQuery(api.articles.getBySlug, id ? { slug: id } : "skip");
@@ -1384,6 +1411,187 @@ export default function ArticlePage() {
   const pageThemeClass = article.category === "bydgoszczanie"
     ? "bg-[radial-gradient(circle_at_top_left,rgba(244,63,94,0.14),transparent_24%),radial-gradient(circle_at_top_right,rgba(251,191,36,0.10),transparent_18%),radial-gradient(circle_at_bottom_right,rgba(236,72,153,0.08),transparent_22%),linear-gradient(180deg,#fff4f8_0%,#ffffff_38%)]"
     : articleTypePageThemes[article.articleType ?? ""] ?? "bg-background";
+
+  if (isMobile) {
+    const heroImage = article.imageUrl || "/logo-love-bydgoszcz.png";
+    const articleCategoryColor = categoryColors[article.category] || "bg-primary";
+
+    return (
+      <div className={`min-h-screen ${pageThemeClass}`}>
+        <AnimatePresence>
+          {showAgeGate && <AgeGate onConfirm={() => setAgeVerified(true)} />}
+        </AnimatePresence>
+        <SEO
+          title={article.seoTitle || article.title}
+          description={article.seoDescription || article.excerpt}
+          image={article.imageUrl}
+        />
+
+        <main className="pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))]">
+          <section className="relative overflow-hidden">
+            <div className="relative h-[23rem]">
+              <img src={heroImage} alt={article.title} className="h-full w-full object-cover" />
+              <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,23,42,0.18)_0%,rgba(15,23,42,0.34)_24%,rgba(15,23,42,0.72)_68%,rgba(15,23,42,0.95)_100%)]" />
+
+              <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between px-4 pb-6 pt-[calc(1rem+env(safe-area-inset-top,0px))]">
+                <button
+                  type="button"
+                  onClick={() => navigate(-1 as any)}
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/30 text-white backdrop-blur-md active:scale-95"
+                >
+                  <ArrowLeft className="h-4 w-4" />
+                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void handleMobileShare()}
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/30 text-white backdrop-blur-md active:scale-95"
+                  >
+                    <Share2 className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="absolute inset-x-0 bottom-0 z-10 px-4 pb-5">
+                <div className="mb-3 flex flex-wrap items-center gap-2">
+                  <span className={`rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-white ${articleCategoryColor}`}>
+                    {categoryLabels[article.category]}
+                  </span>
+                  {articleTypeInfo && (
+                    <span className={`rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-[0.14em] ${articleTypeInfo.color}`}>
+                      {articleTypeInfo.label}
+                    </span>
+                  )}
+                </div>
+
+                <h1 className="text-[1.95rem] font-black leading-[1.04] tracking-tight text-white drop-shadow-sm">
+                  {article.title}
+                </h1>
+
+                {article.excerpt && (
+                  <p className="mt-3 max-w-[92%] text-[13px] font-medium leading-relaxed text-white/78">
+                    {article.excerpt}
+                  </p>
+                )}
+              </div>
+            </div>
+          </section>
+
+          <div className="-mt-5 relative z-20 px-4">
+            <div className="space-y-4 rounded-[2rem] border border-border/40 bg-background/96 p-4 shadow-[0_20px_45px_-24px_rgba(0,0,0,0.35)] backdrop-blur-xl">
+              <div className="flex items-start gap-3">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-[1rem] bg-primary/10">
+                  {article.authorImage ? (
+                    <img src={article.authorImage} alt={article.author || "Autor"} className="h-full w-full object-cover" />
+                  ) : (
+                    <User className="h-5 w-5 text-primary/55" />
+                  )}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[13px] font-black text-foreground">
+                    {article.author || "Redakcja Love Bydgoszcz"}
+                  </p>
+                  <div className="mt-1 flex flex-wrap items-center gap-2">
+                    <MobileMetaPill icon={Calendar} label={formatDate(article.publishedAt)} />
+                    <MobileMetaPill icon={Clock} label={new Date(article.publishedAt).toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" })} />
+                  </div>
+                </div>
+              </div>
+
+              <div className="rounded-[1.5rem] border border-border/40 bg-muted/40 p-3">
+                <ArticleTTS article={article} />
+              </div>
+
+              {article.tags && article.tags.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {article.tags.map((tag: string) => (
+                    <span
+                      key={tag}
+                      className="rounded-full border border-border/50 bg-background px-3 py-1 text-[10px] font-bold text-foreground/65"
+                    >
+                      #{tag}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="px-4 pt-4">
+            <div className="rounded-[2rem] border border-border/35 bg-background p-4 shadow-[0_18px_40px_-28px_rgba(0,0,0,0.28)]">
+              <CategoryLayoutWrapper category={article.category} categoryLayout={categoryLayout}>
+                {elementOrder.map((elementId) =>
+                  renderElement(
+                    elementId,
+                    article,
+                    updates,
+                    commentCount,
+                    hasSource,
+                    hasPartner,
+                    hasFooter,
+                    graphicsLayout,
+                  )
+                )}
+              </CategoryLayoutWrapper>
+            </div>
+          </div>
+
+          <div className="px-4 pt-4">
+            <div className="rounded-[1.75rem] border border-border/35 bg-card p-3 shadow-sm">
+              <ArticleInlineAd placement="below_article" />
+            </div>
+          </div>
+
+          {article.labelOurNews && (
+            <div className="px-4 pt-4">
+              <div className="rounded-[1.75rem] border border-border/35 bg-card p-4 shadow-sm">
+                <OurNewsFooterBlock title={article.title} />
+              </div>
+            </div>
+          )}
+
+          {article.articleType === "press_release" && (
+            <div className="px-4 pt-4">
+              <div className="rounded-[1.75rem] border border-border/35 bg-card p-4 shadow-sm">
+                <PressReleaseFooterBlock title={article.title} />
+              </div>
+            </div>
+          )}
+        </main>
+
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border/40 bg-background/95 px-4 py-3 backdrop-blur-xl">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => navigate("/aktualizacje")}
+              className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-muted text-[12px] font-black text-foreground active:scale-[0.98]"
+            >
+              <Zap className="h-4 w-4 text-primary" />
+              Aktualizacje
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const el = document.getElementById("comments");
+                if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+              }}
+              className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-card text-[12px] font-black text-foreground shadow-sm active:scale-[0.98]"
+            >
+              <MessageSquare className="h-4 w-4 text-primary" />
+              Komentarze {typeof commentCount === "number" ? `(${commentCount})` : ""}
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleMobileShare()}
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm active:scale-[0.98]"
+            >
+              <Share2 className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
