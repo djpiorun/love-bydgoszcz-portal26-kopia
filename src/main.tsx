@@ -40,6 +40,7 @@ import UpdatesPage from "./pages/UpdatesPage.tsx";
 import AdminUpdates from "./pages/admin/AdminUpdates.tsx";
 import ProfilePage from "./pages/ProfilePage.tsx";
 import MobileBottomNav from "./components/MobileBottomNav.tsx";
+import MobileGlobalTopBar from "./components/mobile/MobileGlobalTopBar.tsx";
 
 function RouteLoading() {
   return (
@@ -148,6 +149,7 @@ createRoot(document.getElementById("root")!).render(
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
+          <MobileGlobalTopBar />
           <MobileBottomNav />
         </BrowserRouter>
       </ConvexAuthProvider>
