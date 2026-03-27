@@ -217,20 +217,20 @@ function MobilePlacesSection() {
                   ) : (
                     <div className="absolute inset-0 bg-gradient-to-br from-slate-700 to-slate-900" />
                   )}
-                  {/* Strong bottom gradient for text readability */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-black/10" />
-                  {/* Content pinned to bottom-center */}
-                  <div className="absolute inset-x-0 bottom-0 flex flex-col items-center px-4 pb-4 text-center">
-                    <span className={`mb-1.5 inline-flex items-center gap-1 rounded-full bg-gradient-to-r ${tone.color} px-2.5 py-0.5 text-[9px] font-bold text-white shadow-sm`}>
+                  {/* Very strong bottom gradient */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/55 to-black/5" />
+                  {/* Content pinned to very bottom: category → name → address */}
+                  <div className="absolute inset-x-0 bottom-0 flex flex-col items-center px-3 pb-3 text-center">
+                    <span className={`mb-1 inline-flex items-center gap-1 rounded-full bg-gradient-to-r ${tone.color} px-2 py-0.5 text-[8.5px] font-bold text-white shadow-sm`}>
                       {tone.emoji} {place.category || "Miejsce"}
                     </span>
-                    <h3 className="line-clamp-2 text-[14px] font-black leading-snug text-white drop-shadow-sm">
+                    <h3 className="line-clamp-1 text-[13px] font-black leading-tight text-white drop-shadow-sm">
                       {place.brandName || place.name}
                     </h3>
                     {place.address && (
-                      <div className="mt-1 flex items-center gap-1 text-[10px] text-white/65">
-                        <MapPin className="h-2.5 w-2.5 shrink-0" />
-                        <span className="truncate max-w-[12rem]">{place.address}</span>
+                      <div className="mt-0.5 flex items-center gap-1 text-[9px] text-white/55">
+                        <MapPin className="h-2 w-2 shrink-0" />
+                        <span className="truncate max-w-[11rem]">{place.address}</span>
                       </div>
                     )}
                   </div>
@@ -455,7 +455,7 @@ function HeroCarousel({ articles }: { articles: any[] }) {
   if (articles.length === 0) return null;
 
   const article = articles[current];
-  const img = article.imageUrl || "/assets/logo-lovebydgoszcz.png";
+  const img = article.imageUrl || "/logo-love-bydgoszcz.png";
   const catColor = CAT_COLOR[article.category] || "bg-primary";
   const catLabel = CAT_LABEL[article.category] || article.category;
 
@@ -561,11 +561,11 @@ function HeroCarousel({ articles }: { articles: any[] }) {
   );
 }
 
-// ─── Featured horizontal card (Polecamy) ─────────────────────────────────────
+// ─── Featured horizontal card (1 per category) ────────────────────────────────
 
 function FeaturedCard({ article, index }: { article: any; index: number }) {
   const nav = useNavigate();
-  const img = article.imageUrl || "/assets/logo-lovebydgoszcz.png";
+  const img = article.imageUrl || "/logo-love-bydgoszcz.png";
   const catColor = CAT_COLOR[article.category] || "bg-primary";
   const catLabel = CAT_LABEL[article.category] || article.category;
 
@@ -602,11 +602,11 @@ function FeaturedCard({ article, index }: { article: any; index: number }) {
   );
 }
 
-// ─── Large article card (first 3 in feed) — category gradient top ─────────────
+// ─── Large article card (first 3 in feed) — full image overlay style ──────────
 
 function LargeArticleCard({ article, index }: { article: any; index: number }) {
   const nav = useNavigate();
-  const img = article.imageUrl || "/assets/logo-lovebydgoszcz.png";
+  const img = article.imageUrl || "/logo-love-bydgoszcz.png";
   const catColor = CAT_COLOR[article.category] || "bg-primary";
   const catLabel = CAT_LABEL[article.category] || article.category;
   const topGradient = CAT_GRADIENT_TOP[article.category] || "from-slate-900/80 via-slate-900/30 to-transparent";
@@ -622,22 +622,22 @@ function LargeArticleCard({ article, index }: { article: any; index: number }) {
     >
       <img src={img} alt={article.title} className="absolute inset-0 h-full w-full object-cover" />
       {/* Top gradient in category color */}
-      <div className={`absolute inset-x-0 top-0 h-[55%] bg-gradient-to-b ${topGradient}`} />
-      {/* Bottom dark gradient */}
-      <div className="absolute inset-x-0 bottom-0 h-[55%] bg-gradient-to-t from-black/90 via-black/50 to-transparent" />
+      <div className={`absolute inset-x-0 top-0 h-[60%] bg-gradient-to-b ${topGradient}`} />
+      {/* Bottom gradient for category/date */}
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0)_45%,rgba(0,0,0,0.75)_80%,rgba(0,0,0,0.92)_100%)]" />
       {/* Title + excerpt at top */}
-      <div className="absolute inset-x-0 top-0 px-4 pt-4">
-        <h3 className="line-clamp-2 text-[15px] font-black leading-snug text-white drop-shadow-sm">
+      <div className="absolute inset-x-0 top-0 px-4 pt-2.5">
+        <h3 className="line-clamp-2 text-[15px] font-black leading-tight text-white drop-shadow-sm">
           {article.title}
         </h3>
         {article.excerpt && (
-          <p className="mt-1 line-clamp-1 text-[11px] font-medium leading-relaxed text-white/75">
+          <p className="mt-0.5 line-clamp-2 text-[11px] font-medium leading-snug text-white/70">
             {article.excerpt}
           </p>
         )}
       </div>
       {/* Category + date at bottom */}
-      <div className="absolute inset-x-0 bottom-0 flex items-center justify-between px-4 pb-4">
+      <div className="absolute inset-x-0 bottom-0 flex items-center justify-between px-4 pb-3.5">
         <span className={`rounded-full px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.18em] text-white shadow-sm ${catColor}`}>
           {catLabel}
         </span>
@@ -654,7 +654,7 @@ function LargeArticleCard({ article, index }: { article: any; index: number }) {
 
 function ListCard({ article, index, showDivider = true }: { article: any; index: number; showDivider?: boolean }) {
   const nav = useNavigate();
-  const img = article.imageUrl || "/assets/logo-lovebydgoszcz.png";
+  const img = article.imageUrl || "/logo-love-bydgoszcz.png";
 
   return (
     <motion.button
@@ -838,59 +838,103 @@ function SectionHead({ title, href, icon: Icon }: { title: string; href: string;
 
 function MenuOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {
   const nav = useNavigate();
-  const menuItems = [
-    { href: "/miasto", label: "Miasto", color: "bg-blue-500" },
-    { href: "/rozrywka", label: "Rozrywka", color: "bg-rose-500" },
-    { href: "/kultura", label: "Kultura", color: "bg-amber-500" },
-    { href: "/biznes", label: "Biznes", color: "bg-emerald-500" },
-    { href: "/gastronomia", label: "Gastronomia", color: "bg-orange-500" },
-    { href: "/bydgoszczanie", label: "Bydgoszczanie", color: "bg-violet-500" },
-    { href: "/medyczna", label: "Medycyna", color: "bg-teal-500" },
-    { href: "/aktualizacje", label: "Aktualizacje", color: "bg-yellow-500" },
-    { href: "/pogoda", label: "Pogoda", color: "bg-sky-500" },
-    { href: "/rozklad", label: "Rozkład MZK", color: "bg-blue-600" },
-    { href: "/nekrolog", label: "Strefa Pamięci", color: "bg-slate-500" },
-    { href: "/autor", label: "Autorzy", color: "bg-primary" },
+
+  const sections = [
+    {
+      title: "Kategorie",
+      items: [
+        { href: "/miasto", label: "Miasto", color: "bg-blue-500", icon: Building2 },
+        { href: "/rozrywka", label: "Rozrywka", color: "bg-rose-500", icon: Music },
+        { href: "/kultura", label: "Kultura", color: "bg-amber-500", icon: Palette },
+        { href: "/biznes", label: "Biznes", color: "bg-emerald-500", icon: TrendingUp },
+        { href: "/gastronomia", label: "Gastronomia", color: "bg-orange-500", icon: Flame },
+        { href: "/bydgoszczanie", label: "Bydgoszczanie", color: "bg-violet-500", icon: Users },
+        { href: "/medyczna", label: "Medycyna", color: "bg-teal-500", icon: HeartPulse },
+      ],
+    },
+    {
+      title: "Usługi",
+      items: [
+        { href: "/aktualizacje", label: "Aktualizacje", color: "bg-yellow-500", icon: Zap },
+        { href: "/pogoda", label: "Pogoda", color: "bg-sky-500", icon: CloudSun },
+        { href: "/rozklad", label: "Rozkład MZK", color: "bg-blue-600", icon: TramFront },
+        { href: "/nekrolog", label: "Strefa Pamięci", color: "bg-slate-500", icon: Heart },
+        { href: "/autor", label: "Autorzy", color: "bg-primary", icon: Users },
+      ],
+    },
   ];
 
   return (
     <AnimatePresence>
       {open && (
         <>
+          {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
             onClick={onClose}
-            className="fixed inset-0 z-[200] bg-black/50 backdrop-blur-sm"
+            className="fixed inset-0 z-[200] bg-black/60 backdrop-blur-sm"
           />
+          {/* Drawer */}
           <motion.div
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
-            transition={{ type: "spring", damping: 28, stiffness: 300 }}
-            className="fixed right-0 top-0 bottom-0 z-[210] w-[80vw] max-w-xs bg-background border-l border-border/30 shadow-2xl overflow-y-auto"
+            transition={{ type: "spring", damping: 30, stiffness: 320 }}
+            className="fixed right-0 top-0 bottom-0 z-[210] w-[82vw] max-w-[320px] flex flex-col bg-background shadow-2xl"
+            style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
           >
-            <div className="p-5 pt-[calc(1.25rem+env(safe-area-inset-top,0px))]">
-              <div className="flex items-center justify-between mb-6">
-                <img src="/assets/logo-lovebydgoszcz.png" alt="Love Bydgoszcz" className="h-8 object-contain" />
-                <button type="button" onClick={onClose} className="flex h-9 w-9 items-center justify-center rounded-full border border-border/50 bg-card active:scale-90 transition">
-                  <ChevronRight className="h-4 w-4 text-foreground" />
-                </button>
-              </div>
-              <div className="space-y-1">
-                {menuItems.map(item => (
-                  <button
-                    key={item.href}
-                    type="button"
-                    onClick={() => { nav(item.href); onClose(); }}
-                    className="flex w-full items-center gap-3 rounded-[1rem] px-3 py-3 text-left active:bg-muted/50 transition-colors"
-                  >
-                    <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${item.color}`} />
-                    <span className="text-[14px] font-bold text-foreground">{item.label}</span>
-                  </button>
-                ))}
-              </div>
+            {/* Header */}
+            <div className="flex items-center justify-between px-5 pt-5 pb-4 border-b border-border/20">
+              <img
+                src="/logo-love-bydgoszcz.png"
+                alt="Love Bydgoszcz"
+                className="h-7 w-auto object-contain"
+                style={{ maxWidth: "130px" }}
+              />
+              <button
+                type="button"
+                onClick={onClose}
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-muted text-foreground/60 active:scale-90 transition"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+
+            {/* Scrollable content */}
+            <div className="flex-1 overflow-y-auto px-4 py-4 space-y-5">
+              {sections.map(section => (
+                <div key={section.title}>
+                  <p className="mb-2 px-1 text-[10px] font-black uppercase tracking-[0.18em] text-foreground/35">
+                    {section.title}
+                  </p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {section.items.map(item => {
+                      const Icon = item.icon;
+                      return (
+                        <button
+                          key={item.href}
+                          type="button"
+                          onClick={() => { nav(item.href); onClose(); }}
+                          className="flex items-center gap-2.5 rounded-[1rem] border border-border/30 bg-card px-3 py-2.5 text-left active:scale-[0.97] transition-transform duration-150"
+                        >
+                          <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-[0.6rem] ${item.color}`}>
+                            <Icon className="h-3.5 w-3.5 text-white" />
+                          </span>
+                          <span className="text-[12px] font-bold text-foreground leading-tight">{item.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Footer */}
+            <div className="px-5 py-4 border-t border-border/20" style={{ paddingBottom: "calc(1rem + env(safe-area-inset-bottom, 0px))" }}>
+              <p className="text-center text-[10px] font-medium text-foreground/30">Love Bydgoszcz · Portal miejski</p>
             </div>
           </motion.div>
         </>
@@ -946,12 +990,12 @@ export default function MobileLanding() {
         style={{ backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)" }}
       >
         <div className="flex items-start justify-between px-4 pt-3 pb-2.5">
-          {/* Logo — left */}
+          {/* Logo — left, no border/box */}
           <img
-            src="/assets/logo-lovebydgoszcz.png"
+            src="/logo-love-bydgoszcz.png"
             alt="Love Bydgoszcz"
-            className="h-8 w-auto object-contain"
-            style={{ maxWidth: "140px" }}
+            className="h-8 w-auto object-contain block"
+            style={{ maxWidth: "150px" }}
           />
           {/* Right side: day+date on top, then weather+search+menu below */}
           <div className="flex flex-col items-end gap-1.5">
@@ -984,7 +1028,7 @@ export default function MobileLanding() {
       {/* ── Scrollable content ── */}
       <div className="space-y-5 px-4 pt-4 pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))]">
 
-        {/* Category pills — clicking navigates to category page */}
+        {/* Category pills */}
         <div className="flex gap-2 overflow-x-auto scrollbar-hide -mx-4 px-4 pb-1">
           {CATEGORIES.map(cat => {
             const Icon = cat.icon;
@@ -999,7 +1043,7 @@ export default function MobileLanding() {
                 }}
                 className={`flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-bold transition-all duration-200 active:scale-95 border ${
                   active
-                    ? `text-white border-transparent shadow-sm ${cat.dot}`
+                    ? `${cat.dot} text-white border-transparent shadow-sm`
                     : "bg-transparent text-foreground/60 border-border/50 hover:border-foreground/30"
                 }`}
               >
