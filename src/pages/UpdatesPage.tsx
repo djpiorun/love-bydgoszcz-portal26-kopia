@@ -65,7 +65,7 @@ function MobileUpdatesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background pb-[calc(5rem+env(safe-area-inset-bottom,0px))]">
+    <div className="min-h-screen bg-background pb-[calc(5rem+env(safe-area-inset-bottom,0px))] pt-[calc(4.9rem+env(safe-area-inset-top,0px))]">
       <div className="px-4 pt-4 space-y-5">
         <div className="rounded-[1.8rem] border border-border/40 bg-card p-4 shadow-sm">
           <div className="flex items-start justify-between gap-3">

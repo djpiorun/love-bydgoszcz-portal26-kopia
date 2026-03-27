@@ -1427,13 +1427,13 @@ export default function ArticlePage() {
           image={article.imageUrl}
         />
 
-        <main className="pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))]">
+        <main className="pt-[calc(4.9rem+env(safe-area-inset-top,0px))] pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))]">
           <section className="relative overflow-hidden">
             <div className="relative h-[23rem]">
               <img src={heroImage} alt={article.title} className="h-full w-full object-cover" />
               <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,23,42,0.18)_0%,rgba(15,23,42,0.34)_24%,rgba(15,23,42,0.72)_68%,rgba(15,23,42,0.95)_100%)]" />
 
-              <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between px-4 pb-6 pt-[calc(1rem+env(safe-area-inset-top,0px))]">
+              <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between px-4 pb-6 pt-5">
                 <button
                   type="button"
                   onClick={() => navigate(-1 as any)}

@@ -40,7 +40,7 @@ function useDarkMode() {
   return { isDark, toggle };
 }
 
-function SearchOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {
   const navigate = useNavigate();
   const [value, setValue] = useState("");
   const [history, setHistory] = useState<string[]>([]);
@@ -209,7 +209,7 @@ function SearchOverlay({ open, onClose }: { open: boolean; onClose: () => void }
   );
 }
 
-function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {
   const nav = useNavigate();
   const { isDark, toggle: toggleDark } = useDarkMode();
 
@@ -347,10 +347,12 @@ export default function MobileGlobalTopBar() {
       <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
       <GlobalMenuOverlay open={menuOpen} onClose={() => setMenuOpen(false)} />
       <div
-        className="sticky top-0 z-[120] bg-background/95 border-b border-border/20"
-        style={{ backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)" }}
+        className="fixed inset-x-0 top-0 z-[180] border-b border-border/20 bg-background/78 shadow-[0_12px_40px_-24px_rgba(0,0,0,0.35)] supports-[backdrop-filter]:bg-background/62"
+        style={{ backdropFilter: "blur(22px)", WebkitBackdropFilter: "blur(22px)" }}
       >
-        <div className="flex items-center justify-between px-4 py-2.5">
+        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,hsl(var(--background)/0.92),hsl(var(--background)/0.72))]" />
+        <div className="pointer-events-none absolute inset-x-6 bottom-0 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
+        <div className="relative flex items-center justify-between px-4 py-2.5">
           <Link to="/" className="flex items-center">
             <img
               src="/logo-love-bydgoszcz.png"
