@@ -457,14 +457,15 @@ function HeroCarousel({ articles }: { articles: any[] }) {
 
   const handleTouchMove = (e: React.TouchEvent) => {
     dragCurrentX.current = e.touches[0].clientX;
-    if (Math.abs(e.touches[0].clientX - dragStartX.current) > 8) setIsDragging(true);
+    if (Math.abs(dragCurrentX.current - dragStartX.current) > 8) setIsDragging(true);
   };
 
-  const handleTouchEnd = (e: React.TouchEvent) => {
-    const dx = e.changedTouches[0].clientX - dragStartX.current;
+  const handleTouchEnd = () => {
+    const dx = dragCurrentX.current - dragStartX.current;
     if (Math.abs(dx) > 44 && count > 1) {
       if (dx < 0) goTo(current + 1, 1);
       else goTo(current - 1, -1);
+      requestAnimationFrame(() => setIsDragging(false));
       return;
     }
     startTimer();
@@ -478,37 +479,30 @@ function HeroCarousel({ articles }: { articles: any[] }) {
   const catColor = CAT_COLOR[article.category] || "bg-primary";
   const catLabel = CAT_LABEL[article.category] || article.category;
 
-  // Card-shuffle: cards fly out beyond frame with rotation, like shuffling a deck
   const variants = {
     enter: (dir: number) => ({
-      x: dir > 0 ? "115%" : "-115%",
-      rotate: dir > 0 ? 10 : -10,
-      scale: 0.88,
-      opacity: 0.5,
+      x: dir > 0 ? "110%" : "-110%",
+      rotate: dir > 0 ? 8 : -8,
+      scale: 0.92,
+      opacity: 0.6,
     }),
-    center: {
-      x: 0,
-      rotate: 0,
-      scale: 1,
-      opacity: 1,
-    },
+    center: { x: 0, rotate: 0, scale: 1, opacity: 1 },
     exit: (dir: number) => ({
-      x: dir > 0 ? "-115%" : "115%",
-      rotate: dir > 0 ? -10 : 10,
-      scale: 0.88,
-      opacity: 0.5,
+      x: dir > 0 ? "-110%" : "110%",
+      rotate: dir > 0 ? -8 : 8,
+      scale: 0.92,
+      opacity: 0.6,
     }),
   };
 
   return (
     <div className="relative select-none">
-      {/* Outer wrapper: overflow-hidden clips the flying cards */}
       <div
-        className="relative overflow-hidden rounded-[2rem]"
-        style={{ height: "28rem" }}
+        className="relative h-[28rem] w-full overflow-hidden rounded-[2rem]"
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
+        style={{ perspective: "1200px" }}
       >
         <AnimatePresence custom={direction} mode="popLayout" initial={false}>
           <motion.div
@@ -519,67 +513,62 @@ function HeroCarousel({ articles }: { articles: any[] }) {
             animate="center"
             exit="exit"
             transition={{
-              duration: 0.38,
-              ease: [0.22, 0.68, 0.36, 1.0],
-              opacity: { duration: 0.22 },
+              duration: 0.42,
+              ease: [0.22, 0.68, 0.36, 1],
+              opacity: { duration: 0.28 },
             }}
-            className="absolute inset-0 shadow-[0_16px_48px_-16px_rgba(0,0,0,0.35)]"
+            className="absolute inset-0 overflow-hidden rounded-[2rem] shadow-[0_16px_48px_-16px_rgba(0,0,0,0.35)]"
             style={{ transformOrigin: "center bottom" }}
           >
             <button
               type="button"
               onClick={() => { if (!isDragging) nav(articleHref(article)); }}
-              className="relative block h-full w-full text-left overflow-hidden rounded-[2rem]"
+              className="relative block h-full w-full text-left"
             >
               <img src={img} alt={article.title} className="absolute inset-0 h-full w-full object-cover" />
-              {/* Strong gradient from bottom */}
-              <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0)_0%,rgba(0,0,0,0.05)_28%,rgba(0,0,0,0.5)_58%,rgba(0,0,0,0.88)_82%,rgba(0,0,0,0.97)_100%)]" />
+              <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0)_0%,rgba(0,0,0,0.08)_30%,rgba(0,0,0,0.55)_60%,rgba(0,0,0,0.92)_85%,rgba(0,0,0,0.98)_100%)]" />
 
-              {/* Category + time — top */}
               <div className="absolute left-4 right-4 top-4 flex items-center justify-between">
                 <span className={`rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-[0.22em] text-white shadow-md ${catColor}`}>
                   {catLabel}
                 </span>
-                <span className="flex items-center gap-1.5 rounded-full bg-black/50 px-3 py-1 text-[10px] font-semibold text-white/90 backdrop-blur-sm">
+                <span className="flex items-center gap-1.5 rounded-full bg-black/50 px-3 py-1 text-[10px] font-semibold text-white/90">
                   <Clock className="h-2.5 w-2.5" />
                   {timeAgo(article.publishedAt)}
                 </span>
               </div>
 
-              {/* Bottom content: title + excerpt + author + Czytaj */}
-              <div className="absolute inset-x-0 bottom-0 px-4 pb-4">
-                <h2 className="line-clamp-2 text-[1.4rem] font-black leading-[1.2] text-white drop-shadow-sm">
+              <div className="absolute inset-x-0 bottom-0 px-5 pb-3.5">
+                <h2 className="line-clamp-2 text-[1.45rem] font-black leading-[1.2] text-white drop-shadow-sm">
                   {article.title}
                 </h2>
                 {article.excerpt && (
-                  <p className="mt-1 line-clamp-2 text-[11.5px] font-medium leading-relaxed text-white/65">
+                  <p className="mt-1.5 line-clamp-2 text-[12px] font-medium leading-relaxed text-white/70">
                     {article.excerpt}
                   </p>
                 )}
-                {/* Author + Czytaj button — pinned to very bottom */}
-                <div className="mt-2.5 flex items-center justify-between">
+                <div className="mt-3.5 flex items-center justify-between">
                   {article.author ? (
-                    <div className="flex items-center gap-2">
-                      <div className="h-8 w-8 shrink-0 overflow-hidden rounded-full border-2 border-white/40 bg-white/20 shadow-sm">
+                    <div className="flex items-center gap-2.5">
+                      <div className="h-8 w-8 shrink-0 overflow-hidden rounded-full border border-white/40 bg-white/20 shadow-sm">
                         {article.authorImage ? (
                           <img src={article.authorImage} alt={article.author} className="h-full w-full object-cover" />
                         ) : (
-                          <div className="flex h-full w-full items-center justify-center text-[11px] font-black text-white/90">
+                          <div className="flex h-full w-full items-center justify-center text-[10px] font-black text-white/80">
                             {article.author.charAt(0).toUpperCase()}
                           </div>
                         )}
                       </div>
-                      <span className="text-[11px] font-semibold text-white/80">{article.author}</span>
+                      <span className="max-w-[8.5rem] truncate text-[11px] font-semibold text-white/80">{article.author}</span>
                     </div>
                   ) : <span />}
-                  {/* Redesigned Czytaj button */}
                   <button
                     type="button"
                     onClick={(e) => { e.stopPropagation(); nav(articleHref(article)); }}
-                    className="flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-[11px] font-black text-slate-900 shadow-lg active:scale-95 transition-transform duration-150"
+                    className="flex items-center gap-2 rounded-full bg-background/95 px-4 py-2 text-[11px] font-black text-foreground shadow-lg active:scale-95"
                   >
+                    <PlayCircle className="h-3.5 w-3.5 text-primary" />
                     Czytaj
-                    <ChevronRight className="h-3.5 w-3.5" />
                   </button>
                 </div>
               </div>
@@ -588,9 +577,8 @@ function HeroCarousel({ articles }: { articles: any[] }) {
         </AnimatePresence>
       </div>
 
-      {/* Dots — directly below the card, close to it */}
       {count > 1 && (
-        <div className="mt-2 flex items-center justify-center gap-1.5">
+        <div className="-mt-1 flex items-center justify-center gap-1.5">
           {Array.from({ length: count }).map((_, i) => (
             <button
               key={i}
@@ -1033,7 +1021,18 @@ export default function MobileLanding() {
   const events = useQuery(api.events.list, { limit: 8 });
   const authors = useQuery(api.users.getAuthors, {});
 
-  const heroArticles = useMemo(() => (allArticles ?? []).slice(0, 4), [allArticles]);
+  const heroArticles = useMemo(() => {
+    const authorImageByName = new Map(
+      (authors ?? []).map((author: any) => [author.name?.trim().toLowerCase(), author.image] as const),
+    );
+
+    return (allArticles ?? []).slice(0, 4).map((article: any) => ({
+      ...article,
+      authorImage:
+        article.authorImage ||
+        (article.author ? authorImageByName.get(article.author.trim().toLowerCase()) : undefined),
+    }));
+  }, [allArticles, authors]);
 
   const featuredArticles = useMemo(() => {
     const seen = new Set<string>();
@@ -1067,25 +1066,20 @@ export default function MobileLanding() {
         className="sticky top-0 z-[120] bg-background/95 border-b border-border/20"
         style={{ backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)" }}
       >
-        {/* Single row: logo left (vertically centered), date+controls right */}
         <div className="flex items-center justify-between px-4 py-2.5">
-          {/* Logo — left, vertically centered */}
-          <Link to="/">
+          <Link to="/" className="flex items-center">
             <img
               src="/logo-love-bydgoszcz.png"
               alt="Love Bydgoszcz"
-              className="h-9 w-auto object-contain block"
-              style={{ maxWidth: "160px" }}
+              className="h-11 w-auto object-contain block"
+              style={{ maxWidth: "190px" }}
             />
           </Link>
-          {/* Right side: date row on top, controls below */}
           <div className="flex flex-col items-end gap-1">
-            {/* Day + date */}
             <div className="flex items-center gap-1">
               <span className="text-[10px] font-semibold capitalize text-foreground/45">{dayName},</span>
               <span className="text-[10px] font-bold capitalize text-foreground/65">{dateStr}</span>
             </div>
-            {/* Weather + search + menu */}
             <div className="flex items-center gap-1.5">
               <WeatherChip />
               <Link

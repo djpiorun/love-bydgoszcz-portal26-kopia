@@ -178,18 +178,15 @@ export default function MobileGlobalTopBar() {
         className="sticky top-0 z-[120] bg-background/95 border-b border-border/20"
         style={{ backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)" }}
       >
-        {/* Single row: logo left, date+controls right */}
         <div className="flex items-center justify-between px-4 py-2.5">
-          {/* Logo — left, vertically centered */}
-          <Link to="/">
+          <Link to="/" className="flex items-center">
             <img
               src="/logo-love-bydgoszcz.png"
               alt="Love Bydgoszcz"
-              className="h-9 w-auto object-contain block"
-              style={{ maxWidth: "160px" }}
+              className="h-11 w-auto object-contain block"
+              style={{ maxWidth: "190px" }}
             />
           </Link>
-          {/* Right: date on top, controls below */}
           <div className="flex flex-col items-end gap-1">
             <div className="flex items-center gap-1">
               <span className="text-[10px] font-semibold capitalize text-foreground/45">{dayName},</span>
