@@ -1,29 +1,26 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { ArrowLeft, ArrowDown, X } from "lucide-react";
+import { X } from "lucide-react";
 import { useNavigate, useParams } from "react-router";
 import { motion, AnimatePresence } from "framer-motion";
 import Comments from "@/components/Comments";
 import ReelItem from "@/components/ReelItem";
 
 const categories = [
-  { key: "miasto", label: "Miasto" },
-  { key: "rozrywka", label: "Rozrywka" },
-  { key: "kultura", label: "Kultura" },
-  { key: "biznes", label: "Biznes" },
-  { key: "gastronomia", label: "Gastronomia" },
+  { key: "miasto",        label: "Miasto",        color: "bg-blue-500" },
+  { key: "rozrywka",      label: "Rozrywka",      color: "bg-rose-500" },
+  { key: "kultura",       label: "Kultura",       color: "bg-amber-500" },
+  { key: "biznes",        label: "Biznes",        color: "bg-emerald-500" },
+  { key: "gastronomia",   label: "Gastronomia",   color: "bg-orange-500" },
+  { key: "bydgoszczanie", label: "Bydgoszczanie", color: "bg-violet-500" },
+  { key: "medyczna",      label: "Medycyna",      color: "bg-teal-500" },
 ] as const;
-
-const categoryLabels = Object.fromEntries(categories.map((category) => [category.key, category.label])) as Record<string, string>;
 
 export default function ReelsPage() {
   const { category } = useParams<{ category?: string }>();
-  const activeCategory = categories.some((item) => item.key === category) ? category : categories[0].key;
-  const articles = useQuery(api.articles.getReels, {
-    limit: 20,
-    category: activeCategory as any,
-  });
+  const activeCategory = categories.some((c) => c.key === category) ? category! : categories[0].key;
+  const articles = useQuery(api.articles.getReels, { limit: 20, category: activeCategory as any });
   const navigate = useNavigate();
   const containerRef = useRef<HTMLDivElement>(null);
   const tabsRef = useRef<HTMLDivElement>(null);
@@ -35,159 +32,91 @@ export default function ReelsPage() {
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const currentCategoryIndex = useMemo(
-    () => Math.max(0, categories.findIndex((item) => item.key === activeCategory)),
+    () => Math.max(0, categories.findIndex((c) => c.key === activeCategory)),
     [activeCategory],
   );
 
   useEffect(() => {
     setActiveIndex(0);
-    if (containerRef.current) {
-      containerRef.current.scrollTo({ top: 0, behavior: "auto" });
-    }
+    containerRef.current?.scrollTo({ top: 0, behavior: "auto" });
   }, [activeCategory]);
 
   useEffect(() => {
-    const savedLikes = localStorage.getItem("reels_liked_articles");
-    if (!savedLikes) return;
-    try {
-      setLiked(JSON.parse(savedLikes));
-    } catch {
-      localStorage.removeItem("reels_liked_articles");
-    }
+    const saved = localStorage.getItem("reels_liked_articles");
+    if (!saved) return;
+    try { setLiked(JSON.parse(saved)); } catch { localStorage.removeItem("reels_liked_articles"); }
   }, []);
 
   useEffect(() => {
-    const activeTab = tabsRef.current?.querySelector<HTMLButtonElement>(`[data-category='${activeCategory}']`);
+    const activeTab = tabsRef.current?.querySelector<HTMLButtonElement>(`[data-cat='${activeCategory}']`);
     activeTab?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
   }, [activeCategory]);
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
-    const handleScroll = () => {
-      const index = Math.round(container.scrollTop / container.clientHeight);
-      if (index !== activeIndex && index >= 0 && index < (articles?.length || 0)) {
-        setActiveIndex(index);
-      }
+    const onScroll = () => {
+      const idx = Math.round(container.scrollTop / container.clientHeight);
+      if (idx !== activeIndex && idx >= 0 && idx < (articles?.length ?? 0)) setActiveIndex(idx);
     };
-    container.addEventListener("scroll", handleScroll, { passive: true });
-    return () => container.removeEventListener("scroll", handleScroll);
+    container.addEventListener("scroll", onScroll, { passive: true });
+    return () => container.removeEventListener("scroll", onScroll);
   }, [activeIndex, articles]);
 
-  const goToCategory = (nextIndex: number) => {
-    const next = categories[nextIndex];
+  const goToCategory = (idx: number) => {
+    const next = categories[idx];
     if (!next) return;
     navigate(next.key === categories[0].key ? "/rolka" : `/rolka/${next.key}`);
   };
 
   const toggleLike = async (id: string) => {
-    const isCurrentlyLiked = liked[id];
-    const newLikedState = !isCurrentlyLiked;
-    const nextLiked = { ...liked, [id]: newLikedState };
-    setLiked(nextLiked);
-    localStorage.setItem("reels_liked_articles", JSON.stringify(nextLiked));
-    try {
-      await updateLikeMutation({ id: id as any, isLiked: newLikedState });
-    } catch {
-      const restored = { ...liked, [id]: isCurrentlyLiked };
-      setLiked(restored);
-      localStorage.setItem("reels_liked_articles", JSON.stringify(restored));
-    }
+    const was = liked[id];
+    const next = { ...liked, [id]: !was };
+    setLiked(next);
+    localStorage.setItem("reels_liked_articles", JSON.stringify(next));
+    try { await updateLikeMutation({ id: id as any, isLiked: !was }); }
+    catch { const r = { ...liked, [id]: was }; setLiked(r); localStorage.setItem("reels_liked_articles", JSON.stringify(r)); }
   };
 
-  const toggleExpand = (id: string) => {
-    setExpandedText((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
+  const toggleExpand = (id: string) => setExpandedText((p) => ({ ...p, [id]: !p[id] }));
 
-  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+  const handleTouchStart = (e: React.TouchEvent) => {
     touchStartRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
   };
-
-  const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+  const handleTouchEnd = (e: React.TouchEvent) => {
     if (!touchStartRef.current) return;
-    const deltaX = e.changedTouches[0].clientX - touchStartRef.current.x;
-    const deltaY = e.changedTouches[0].clientY - touchStartRef.current.y;
+    const dx = e.changedTouches[0].clientX - touchStartRef.current.x;
+    const dy = e.changedTouches[0].clientY - touchStartRef.current.y;
     touchStartRef.current = null;
-
-    if (Math.abs(deltaX) < 46 || Math.abs(deltaX) < Math.abs(deltaY)) return;
-
-    if (deltaX < 0 && currentCategoryIndex < categories.length - 1) {
-      goToCategory(currentCategoryIndex + 1);
-    }
-    if (deltaX > 0 && currentCategoryIndex > 0) {
-      goToCategory(currentCategoryIndex - 1);
-    }
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy)) return;
+    if (dx < 0 && currentCategoryIndex < categories.length - 1) goToCategory(currentCategoryIndex + 1);
+    if (dx > 0 && currentCategoryIndex > 0) goToCategory(currentCategoryIndex - 1);
   };
 
   if (articles === undefined) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-background">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+      <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black">
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-white border-t-transparent" />
       </div>
     );
   }
 
+  const activeCat = categories.find((c) => c.key === activeCategory);
+
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden bg-background" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,hsl(var(--primary)/0.14),transparent_30%),linear-gradient(180deg,hsl(var(--background)),color-mix(in_oklab,hsl(var(--muted))_35%,hsl(var(--background))))]" />
-
-      <div className="absolute inset-x-0 top-0 z-40 px-4 pt-[calc(env(safe-area-inset-top,0px)+0.7rem)]">
-        <div className="mobile-app-card rounded-[1.7rem] px-4 py-3">
-          <div className="flex items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={() => navigate(-1)}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-border/40 bg-background/70 text-foreground active:scale-95"
-            >
-              <ArrowLeft className="h-5 w-5" />
-            </button>
-
-            <img
-              src="/logo-love-bydgoszcz.png"
-              alt="Love Bydgoszcz"
-              className="mobile-logo-boost h-9 w-auto object-contain"
-            />
-
-            <div className="flex h-10 w-10 items-center justify-center rounded-full border border-border/40 bg-background/60 text-[10px] font-black uppercase tracking-[0.16em] text-muted-foreground">
-              {currentCategoryIndex + 1}/{categories.length}
-            </div>
-          </div>
-
-          <div ref={tabsRef} className="mt-3 flex gap-2 overflow-x-auto scrollbar-hide pb-1">
-            {categories.map((item) => {
-              const isActive = item.key === activeCategory;
-              return (
-                <button
-                  key={item.key}
-                  data-category={item.key}
-                  type="button"
-                  onClick={() => goToCategory(categories.findIndex((entry) => entry.key === item.key))}
-                  className={`shrink-0 rounded-full px-4 py-2 text-[11px] font-black transition-all ${
-                    isActive
-                      ? "bg-primary text-primary-foreground shadow-[0_12px_30px_-18px_hsl(var(--primary)/0.8)]"
-                      : "border border-border/40 bg-background/60 text-foreground/65"
-                  }`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      <div className="absolute right-4 top-[calc(env(safe-area-inset-top,0px)+6.7rem)] z-30 rounded-full border border-border/40 bg-background/55 px-3 py-1.5 text-[10px] font-bold text-foreground/70 backdrop-blur-md">
-        Przesuń w bok, aby zmienić kategorię
-      </div>
-
+    <div
+      className="fixed inset-0 z-[200] overflow-hidden bg-black"
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+    >
+      {/* ── Scrollable reels ── */}
       <div
         ref={containerRef}
         className="absolute inset-0 overflow-y-scroll snap-y snap-mandatory scrollbar-hide"
         style={{ WebkitOverflowScrolling: "touch" }}
       >
-        <div className="h-[calc(7.8rem+env(safe-area-inset-top,0px))] shrink-0" />
-        {articles.map((article, index) => (
-          <div key={article._id} className="h-[calc(100dvh-7.8rem-env(safe-area-inset-top,0px))] w-full snap-start">
+        {(articles ?? []).map((article, index) => (
+          <div key={article._id} className="h-[100dvh] w-full snap-start snap-always">
             <ReelItem
               article={article}
               index={index}
@@ -200,48 +129,108 @@ export default function ReelsPage() {
             />
           </div>
         ))}
-
         {articles.length === 0 && (
-          <div className="flex h-[calc(100dvh-7.8rem-env(safe-area-inset-top,0px))] items-center justify-center px-6 text-center">
-            <div className="mobile-app-card max-w-sm rounded-[2rem] p-6">
-              <p className="text-sm font-black text-foreground">Brak rolek w tej kategorii</p>
-              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">Przesuń w lewo lub w prawo, aby przejść do innej kategorii.</p>
+          <div className="flex h-[100dvh] items-center justify-center px-8 text-center">
+            <div>
+              <p className="text-lg font-black text-white">Brak rolek</p>
+              <p className="mt-2 text-sm text-white/60">Przesuń w lewo lub prawo, aby zmienić kategorię.</p>
             </div>
           </div>
         )}
       </div>
 
-      <div className="pointer-events-none absolute bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] left-1/2 z-20 -translate-x-1/2 rounded-full border border-border/30 bg-background/55 px-3 py-1.5 text-[10px] font-bold text-foreground/65 backdrop-blur-md">
-        <span className="inline-flex items-center gap-1">
-          <ArrowDown className="h-3 w-3" />
-          Przewiń w dół po kolejne rolki
-        </span>
+      {/* ── Top overlay: logo + category pills ── */}
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 z-30"
+        style={{ background: "linear-gradient(to bottom, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.38) 55%, rgba(0,0,0,0) 100%)" }}
+      >
+        <div className="pointer-events-auto px-4 pt-[calc(env(safe-area-inset-top,0px)+0.75rem)]">
+          {/* Logo row */}
+          <div className="flex items-center justify-between">
+            <button
+              type="button"
+              onClick={() => navigate(-1)}
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-sm active:scale-90 transition"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+
+            <img
+              src="/logo-love-bydgoszcz.png"
+              alt="Love Bydgoszcz"
+              className="h-9 w-auto object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]"
+              style={{ filter: "brightness(0) invert(1)" }}
+            />
+
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-[10px] font-black text-white backdrop-blur-sm">
+              {currentCategoryIndex + 1}/{categories.length}
+            </div>
+          </div>
+
+          {/* Category pills */}
+          <div ref={tabsRef} className="mt-3 flex gap-2 overflow-x-auto scrollbar-hide pb-2">
+            {categories.map((cat) => {
+              const isActive = cat.key === activeCategory;
+              return (
+                <button
+                  key={cat.key}
+                  data-cat={cat.key}
+                  type="button"
+                  onClick={() => goToCategory(categories.findIndex((c) => c.key === cat.key))}
+                  className={`shrink-0 rounded-full px-4 py-1.5 text-[11px] font-black transition-all duration-200 active:scale-95 ${
+                    isActive
+                      ? `${cat.color} text-white shadow-[0_4px_16px_-6px_rgba(0,0,0,0.5)]`
+                      : "bg-white/18 text-white/80 backdrop-blur-sm"
+                  }`}
+                >
+                  {cat.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </div>
 
+      {/* ── Category swipe indicator (fades after 3s) ── */}
+      <AnimatePresence>
+        {activeCat && (
+          <motion.div
+            key={activeCategory}
+            initial={{ opacity: 0, scale: 0.85 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.85 }}
+            transition={{ duration: 0.25 }}
+            className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center"
+          >
+            <motion.div
+              initial={{ opacity: 1 }}
+              animate={{ opacity: 0 }}
+              transition={{ delay: 0.8, duration: 0.5 }}
+              className={`rounded-[2rem] px-8 py-4 text-2xl font-black text-white shadow-2xl ${activeCat.color}`}
+            >
+              {activeCat.label}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* ── Comments sheet ── */}
       <AnimatePresence>
         {showComments && (
           <>
             <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
+              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               onClick={() => setShowComments(null)}
               className="absolute inset-0 z-50 bg-black/60 backdrop-blur-sm"
             />
             <motion.div
-              initial={{ y: "100%" }}
-              animate={{ y: 0 }}
-              exit={{ y: "100%" }}
-              transition={{ type: "spring", damping: 25, stiffness: 220 }}
-              className="absolute bottom-0 left-0 right-0 z-50 flex h-[75%] flex-col overflow-hidden rounded-t-[2rem] bg-background shadow-[0_-24px_60px_rgba(0,0,0,0.28)]"
+              initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }}
+              transition={{ type: "spring", damping: 26, stiffness: 220 }}
+              className="absolute bottom-0 left-0 right-0 z-50 flex h-[75%] flex-col overflow-hidden rounded-t-[2rem] bg-background shadow-[0_-24px_60px_rgba(0,0,0,0.4)]"
             >
               <div className="flex items-center justify-between border-b border-border/50 px-5 py-4">
                 <h3 className="text-base font-black text-foreground">Komentarze</h3>
-                <button
-                  type="button"
-                  onClick={() => setShowComments(null)}
-                  className="flex h-8 w-8 items-center justify-center rounded-full bg-muted text-muted-foreground active:scale-95"
-                >
+                <button type="button" onClick={() => setShowComments(null)} className="flex h-8 w-8 items-center justify-center rounded-full bg-muted text-muted-foreground active:scale-95">
                   <X className="h-4 w-4" />
                 </button>
               </div>

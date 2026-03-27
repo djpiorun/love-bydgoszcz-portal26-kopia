@@ -3,11 +3,8 @@ import { Heart, MessageCircle, ArrowRight, BookOpen, Mic, BarChart2, FileText, L
 import { useNavigate } from "react-router";
 
 const categoryLabels: Record<string, string> = {
-  miasto: "Miasto",
-  rozrywka: "Rozrywka",
-  kultura: "Kultura",
-  biznes: "Biznes",
-  gastronomia: "Gastronomia",
+  miasto: "Miasto", rozrywka: "Rozrywka", kultura: "Kultura",
+  biznes: "Biznes", gastronomia: "Gastronomia", bydgoszczanie: "Bydgoszczanie", medyczna: "Medycyna",
 };
 
 const categoryBadgeClasses: Record<string, string> = {
@@ -16,6 +13,8 @@ const categoryBadgeClasses: Record<string, string> = {
   kultura: "bg-amber-500 text-black",
   biznes: "bg-emerald-500 text-white",
   gastronomia: "bg-orange-500 text-white",
+  bydgoszczanie: "bg-violet-500 text-white",
+  medyczna: "bg-teal-500 text-white",
 };
 
 const articleTypeLabels: Record<string, { label: string; icon: any; className: string }> = {
@@ -31,186 +30,134 @@ const articleTypeLabels: Record<string, { label: string; icon: any; className: s
 
 interface ReelItemProps {
   article: {
-    _id: string;
-    slug?: string;
-    title: string;
-    excerpt: string;
-    category: string;
-    articleType?: string;
-    imageUrl?: string;
-    author: string;
-    publishedAt: number;
-    likes?: number;
+    _id: string; slug?: string; title: string; excerpt: string;
+    category: string; articleType?: string; imageUrl?: string;
+    author: string; publishedAt: number; likes?: number;
   };
-  index: number;
-  activeIndex: number;
-  isLiked: boolean;
-  expandedText: boolean;
+  index: number; activeIndex: number; isLiked: boolean; expandedText: boolean;
   onToggleLike: (id: string) => void;
   onToggleExpand: (id: string) => void;
   onShowComments: (id: string) => void;
 }
 
 export default function ReelItem({
-  article,
-  index,
-  activeIndex,
-  isLiked,
-  expandedText,
-  onToggleLike,
-  onToggleExpand,
-  onShowComments,
+  article, index, activeIndex, isLiked, expandedText, onToggleLike, onToggleExpand, onShowComments,
 }: ReelItemProps) {
   const navigate = useNavigate();
   const isActive = index === activeIndex;
   const likeCount = Math.max(0, (article.likes ?? 0) + (isLiked ? 1 : 0));
 
   return (
-    <div className="relative flex h-full w-full overflow-hidden bg-black">
-      {/* Blurred background image */}
+    <div className="relative h-full w-full overflow-hidden bg-black">
+      {/* ── Background: sharp image + blurred ambient layer ── */}
       <div className="absolute inset-0">
         {article.imageUrl ? (
           <>
-            {/* Sharp foreground image */}
             <motion.img
               initial={{ scale: 1 }}
-              animate={{ scale: isActive ? 1.05 : 1 }}
+              animate={{ scale: isActive ? 1.06 : 1 }}
               transition={{ duration: 10, ease: "linear" }}
               src={article.imageUrl}
               alt={article.title}
-              className="absolute inset-0 h-full w-full object-cover opacity-90"
+              className="absolute inset-0 h-full w-full object-cover"
             />
-            {/* Blurred background layer for depth */}
+            {/* Blurred ambient layer behind the sharp image for depth */}
             <img
               src={article.imageUrl}
               alt=""
               aria-hidden="true"
-              className="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl opacity-30"
+              className="absolute inset-0 h-full w-full scale-110 object-cover blur-3xl opacity-35"
             />
           </>
         ) : (
-          <div className="h-full w-full bg-gradient-to-br from-purple-900/40 to-pink-900/40" />
+          <div className="h-full w-full bg-gradient-to-br from-slate-800 to-slate-950" />
         )}
         {/* Strong bottom gradient for text readability */}
         <div
           className="absolute inset-0"
-          style={{ background: 'linear-gradient(to bottom, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0) 40%, rgba(0,0,0,0.95) 100%)' }}
+          style={{ background: "linear-gradient(to bottom, rgba(0,0,0,0.18) 0%, rgba(0,0,0,0) 35%, rgba(0,0,0,0.72) 65%, rgba(0,0,0,0.97) 100%)" }}
         />
       </div>
 
-      {/* Progress bar */}
+      {/* ── Progress bar ── */}
       {isActive && (
-        <div className="absolute inset-x-0 top-0 z-20 h-1 bg-white/10">
+        <div className="absolute inset-x-0 top-0 z-20 h-[3px] bg-white/15">
           <motion.div
             initial={{ width: "0%" }}
             animate={{ width: "100%" }}
             transition={{ duration: 8, ease: "linear" }}
-            className="h-full bg-gradient-to-r from-purple-500 to-pink-500"
+            className="h-full bg-white/70"
           />
         </div>
       )}
 
-      {/* Content overlay — bottom left text + right sidebar actions */}
-      <div
-        className="absolute bottom-0 left-0 right-0 z-10 flex items-end justify-between p-4 pb-6 pt-40"
-        style={{ background: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,0.8) 40%, rgba(0,0,0,0) 100%)' }}
-      >
-        {/* Left: text content */}
-        <div className="flex-1 pr-4">
-          {/* Category badge */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: isActive ? 1 : 0, y: isActive ? 0 : 20 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="mb-3 flex flex-wrap items-center gap-2"
-          >
-            <span className={`rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-[0.16em] shadow-lg ${categoryBadgeClasses[article.category] ?? "bg-white/20 text-white"}`}>
+      {/* ── Bottom content area ── */}
+      <div className="absolute inset-x-0 bottom-0 z-10 flex items-end gap-3 px-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
+        {/* Left: text */}
+        <motion.div
+          initial={{ opacity: 0, y: 28 }}
+          animate={{ opacity: isActive ? 1 : 0.6, y: isActive ? 0 : 14 }}
+          transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+          className="flex-1 min-w-0"
+        >
+          {/* Category + type badges */}
+          <div className="mb-2.5 flex flex-wrap items-center gap-1.5">
+            <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-[0.14em] shadow-sm ${categoryBadgeClasses[article.category] ?? "bg-white/20 text-white"}`}>
               {categoryLabels[article.category] || article.category}
             </span>
             {article.articleType && article.articleType !== "news" && articleTypeLabels[article.articleType] ? (
-              <span className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-[10px] font-black uppercase tracking-wider shadow-lg backdrop-blur-md ${articleTypeLabels[article.articleType].className}`}>
-                {(() => {
-                  const Icon = articleTypeLabels[article.articleType].icon;
-                  return <Icon className="h-3 w-3" />;
-                })()}
+              <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider backdrop-blur-md ${articleTypeLabels[article.articleType].className}`}>
+                {(() => { const Icon = articleTypeLabels[article.articleType].icon; return <Icon className="h-3 w-3" />; })()}
                 {articleTypeLabels[article.articleType].label}
               </span>
             ) : null}
-          </motion.div>
+          </div>
 
           {/* Title */}
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: isActive ? 1 : 0, y: isActive ? 0 : 20 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="mb-2 text-lg font-extrabold leading-tight text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]"
-          >
+          <h2 className="text-[1.2rem] font-black leading-snug text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.8)]">
             {article.title}
-          </motion.h2>
+          </h2>
 
           {/* Excerpt */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: isActive ? 1 : 0, y: isActive ? 0 : 20 }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-            className="mb-3"
-          >
-            <p className={`text-xs text-white/90 drop-shadow-md transition-all duration-300 ${expandedText ? "" : "line-clamp-2"}`}>
+          <div className="mt-2">
+            <p className={`text-[12.5px] leading-relaxed text-white/85 drop-shadow-md ${expandedText ? "" : "line-clamp-2"}`}>
               {article.excerpt}
             </p>
-            <button
-              type="button"
-              onClick={() => onToggleExpand(article._id)}
-              className="mt-2 cursor-pointer py-1 text-xs font-bold uppercase tracking-wider text-white/80 transition-colors hover:text-white"
-            >
-              {expandedText ? "Zwiń" : "Czytaj więcej"}
-            </button>
-          </motion.div>
+          </div>
 
-          {/* Author */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: isActive ? 1 : 0, y: isActive ? 0 : 20 }}
-            transition={{ duration: 0.5, delay: 0.4 }}
-            className="mb-4 flex items-center gap-2"
-          >
-            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-purple-500 to-pink-500 text-[10px] font-bold text-white shadow-[0_0_10px_rgba(236,72,153,0.5)]">
-              {article.author.charAt(0)}
+          {/* Author + read more row */}
+          <div className="mt-3 flex items-center gap-3">
+            <div className="flex items-center gap-1.5">
+              <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/20 text-[9px] font-bold text-white">
+                {article.author.charAt(0)}
+              </div>
+              <span className="text-[11px] font-semibold text-white/70">{article.author}</span>
             </div>
-            <span className="text-xs font-bold text-white drop-shadow-md">{article.author}</span>
-          </motion.div>
-
-          {/* Read more button */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: isActive ? 1 : 0, y: isActive ? 0 : 20 }}
-            transition={{ duration: 0.5, delay: 0.5 }}
-          >
             <button
               type="button"
               onClick={() => navigate(`/${article.slug || article._id}`)}
-              className="flex cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-purple-600 to-pink-600 px-6 py-2.5 text-xs font-bold text-white shadow-[0_0_20px_rgba(236,72,153,0.4)] transition-all hover:scale-105 hover:shadow-[0_0_25px_rgba(236,72,153,0.6)] active:scale-95"
+              className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-white/18 px-3.5 py-1.5 text-[11px] font-black text-white backdrop-blur-sm active:scale-95 transition"
             >
-              Przeczytaj <ArrowRight className="h-4 w-4" />
+              Czytaj więcej <ArrowRight className="h-3 w-3" />
             </button>
-          </motion.div>
-        </div>
+          </div>
+        </motion.div>
 
         {/* Right: action sidebar */}
         <motion.div
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: isActive ? 1 : 0, x: isActive ? 0 : 20 }}
-          transition={{ duration: 0.5, delay: 0.6 }}
-          className="flex flex-col items-center gap-3 pb-1"
+          initial={{ opacity: 0, x: 16 }}
+          animate={{ opacity: isActive ? 1 : 0, x: isActive ? 0 : 16 }}
+          transition={{ duration: 0.38, delay: 0.12 }}
+          className="flex shrink-0 flex-col items-center gap-4 pb-1"
         >
           {/* Like */}
           <button
             type="button"
             onClick={() => onToggleLike(article._id)}
-            className="group flex cursor-pointer flex-col items-center gap-1"
+            className="flex flex-col items-center gap-1 active:scale-90 transition"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-black/20 backdrop-blur-sm transition-all duration-300 group-active:scale-90 group-hover:bg-black/40">
-              <Heart className={`h-5 w-5 transition-colors duration-300 ${isLiked ? "fill-red-500 text-red-500 scale-110" : "text-white group-hover:text-red-400"}`} />
+            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-black/30 backdrop-blur-sm border border-white/15">
+              <Heart className={`h-5 w-5 transition-colors ${isLiked ? "fill-rose-500 text-rose-500" : "text-white"}`} />
             </div>
             <span className="text-[10px] font-bold text-white drop-shadow-md">{likeCount}</span>
           </button>
@@ -219,12 +166,12 @@ export default function ReelItem({
           <button
             type="button"
             onClick={() => onShowComments(article._id)}
-            className="group flex cursor-pointer flex-col items-center gap-1"
+            className="flex flex-col items-center gap-1 active:scale-90 transition"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-black/20 backdrop-blur-sm transition-all duration-300 group-active:scale-90 group-hover:bg-black/40">
-              <MessageCircle className="h-5 w-5 text-white transition-colors group-hover:text-blue-400" />
+            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-black/30 backdrop-blur-sm border border-white/15">
+              <MessageCircle className="h-5 w-5 text-white" />
             </div>
-            <span className="text-[10px] font-bold text-white drop-shadow-md">Komentarze</span>
+            <span className="text-[10px] font-bold text-white drop-shadow-md">Komentuj</span>
           </button>
         </motion.div>
       </div>

@@ -47,6 +47,7 @@ export default function MobileBottomNav() {
 
   if (!isMobile) return null;
   if (location.pathname.startsWith("/panel")) return null;
+  if (location.pathname.startsWith("/rolka")) return null;
 
   return (
     <motion.nav

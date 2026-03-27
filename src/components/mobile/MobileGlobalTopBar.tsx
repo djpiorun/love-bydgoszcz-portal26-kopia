@@ -337,6 +337,7 @@ export default function MobileGlobalTopBar() {
 
   if (!isMobile) return null;
   if (location.pathname.startsWith("/panel")) return null;
+  if (location.pathname.startsWith("/rolka")) return null;
 
   const today = new Date();
   const dayName = today.toLocaleDateString("pl-PL", { weekday: "long" });
