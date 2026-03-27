@@ -21,14 +21,11 @@ import {
   Star,
   Zap,
   Heart,
-  Search,
-  Menu,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fetchBydgoszczWeather, toWeatherSummary } from "@/lib/weather";
 import type { WeatherSummary } from "@/lib/weather";
 import { fetchHomepageFeed, buildDirectoryHref, buildDirectoryListingHref, getPortalReturnUrl, type HomepageFeedPlace, type HomepageFeedEvent } from "@/lib/homepage-feed";
-import { SearchOverlay, GlobalMenuOverlay } from "@/components/mobile/MobileGlobalTopBar";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -845,8 +842,6 @@ function SectionHead({ title, href, icon: Icon }: { title: string; href: string;
 
 export default function MobileLanding() {
   const [activeCategory, setActiveCategory] = useState<CategoryKey>("all");
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
   const nav = useNavigate();
 
   const allArticles = useQuery(api.articles.list, { limit: 20 });
@@ -881,58 +876,8 @@ export default function MobileLanding() {
   const listArticles = feedArticles.slice(3);
   const latestUpdates = useMemo(() => (updates ?? []).slice(0, 4), [updates]);
 
-  const today = new Date();
-  const dayName = today.toLocaleDateString("pl-PL", { weekday: "long" });
-  const dateStr = today.toLocaleDateString("pl-PL", { day: "numeric", month: "long" });
-
   return (
     <div className="min-h-screen bg-background">
-      <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
-      <GlobalMenuOverlay open={menuOpen} onClose={() => setMenuOpen(false)} />
-
-      <div
-        className="fixed inset-x-0 top-0 z-[180] border-b border-border/20 bg-background/78 shadow-[0_12px_40px_-24px_rgba(0,0,0,0.35)] supports-[backdrop-filter]:bg-background/62"
-        style={{ backdropFilter: "blur(22px)", WebkitBackdropFilter: "blur(22px)" }}
-      >
-        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,hsl(var(--background)/0.92),hsl(var(--background)/0.72))]" />
-        <div className="pointer-events-none absolute inset-x-6 bottom-0 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
-        <div className="relative mx-3 my-2 rounded-[1.4rem] border border-border/30 bg-card/85 px-4 py-2.5 shadow-[0_10px_30px_-20px_rgba(0,0,0,0.35)]">
-          <div className="flex items-center justify-between gap-3">
-            <Link to="/" className="flex items-center">
-              <img
-                src="/logo-love-bydgoszcz.png"
-                alt="Love Bydgoszcz"
-                className="h-11 w-auto object-contain block"
-                style={{ maxWidth: "190px" }}
-              />
-            </Link>
-            <div className="flex flex-col items-end gap-1">
-              <div className="flex items-center gap-1">
-                <span className="text-[10px] font-semibold capitalize text-foreground/45">{dayName},</span>
-                <span className="text-[10px] font-bold capitalize text-foreground/65">{dateStr}</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <WeatherChip />
-                <button
-                  type="button"
-                  onClick={() => setSearchOpen(true)}
-                  className="flex h-7 w-7 items-center justify-center rounded-full border border-border/50 bg-card/80 active:scale-90 transition"
-                >
-                  <Search className="h-3.5 w-3.5 text-foreground/70" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMenuOpen(true)}
-                  className="flex h-7 w-7 items-center justify-center rounded-full border border-border/50 bg-card/80 active:scale-90 transition"
-                >
-                  <Menu className="h-3.5 w-3.5 text-foreground/70" />
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
       <div className="space-y-5 px-4 pt-[calc(6.4rem+env(safe-area-inset-top,0px))] pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))]">
 
         {/* Category pills */}
