@@ -1,12 +1,14 @@
-import { CloudSun, Menu, Search } from "lucide-react";
+import { CloudSun, Menu, Search, ArrowUpRight, Clock3, X } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api";
 import { fetchBydgoszczWeather, toWeatherSummary } from "@/lib/weather";
 import type { WeatherSummary } from "@/lib/weather";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Building2, Flame, HeartPulse, Heart, Music, Palette, TramFront, Users, TrendingUp, Zap, CloudSun as CloudSunIcon, Moon, Sun, X,
+  Building2, Flame, HeartPulse, Heart, Music, Palette, TramFront, Users, TrendingUp, Zap, CloudSun as CloudSunIcon, Moon, Sun,
 } from "lucide-react";
 
 function WeatherChip() {
@@ -36,6 +38,175 @@ function useDarkMode() {
     localStorage.setItem("theme", next ? "dark" : "light");
   };
   return { isDark, toggle };
+}
+
+function SearchOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const navigate = useNavigate();
+  const [value, setValue] = useState("");
+  const [history, setHistory] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (!open) return;
+    setHistory(JSON.parse(localStorage.getItem("searchHistory") || "[]"));
+  }, [open]);
+
+  const normalized = value.trim();
+  const suggestions = useQuery(
+    api.articles.search,
+    open && normalized.length >= 2 ? { query: normalized } : "skip",
+  );
+
+  const saveHistory = (query: string) => {
+    const next = [query, ...history.filter((item) => item !== query)].slice(0, 6);
+    setHistory(next);
+    localStorage.setItem("searchHistory", JSON.stringify(next));
+  };
+
+  const openResult = (slug?: string, id?: string) => {
+    if (!slug && !id) return;
+    navigate(`/${slug || id}`);
+    onClose();
+    setValue("");
+  };
+
+  const submitSearch = (query: string) => {
+    const next = query.trim();
+    if (!next) return;
+    saveHistory(next);
+    navigate(`/szukaj?q=${encodeURIComponent(next)}`);
+    onClose();
+    setValue("");
+  };
+
+  const removeHistoryItem = (item: string) => {
+    const next = history.filter((entry) => entry !== item);
+    setHistory(next);
+    localStorage.setItem("searchHistory", JSON.stringify(next));
+  };
+
+  const items = useMemo(() => {
+    if (normalized.length >= 2 && suggestions) {
+      return suggestions.slice(0, 6).map((article) => ({
+        key: article._id,
+        title: article.title,
+        subtitle: article.author || "Artykuł",
+        onClick: () => openResult(article.slug, article._id),
+      }));
+    }
+
+    return history.map((item) => ({
+      key: item,
+      title: item,
+      subtitle: "Ostatnie wyszukiwanie",
+      onClick: () => submitSearch(item),
+    }));
+  }, [history, normalized, suggestions]);
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <>
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={onClose}
+            className="fixed inset-0 z-[230] bg-background/70 backdrop-blur-md"
+          />
+          <motion.div
+            initial={{ opacity: 0, y: -18 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -18 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed inset-x-0 top-0 z-[240] px-4 pt-[calc(env(safe-area-inset-top,0px)+0.85rem)]"
+          >
+            <div className="mx-auto max-w-md rounded-[1.9rem] border border-border/50 bg-background/95 p-3 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.32)]">
+              <div className="flex items-center gap-2 rounded-[1.35rem] border border-border/50 bg-card px-3">
+                <Search className="h-4 w-4 text-muted-foreground" />
+                <input
+                  autoFocus
+                  value={value}
+                  onChange={(e) => setValue(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") submitSearch(value);
+                  }}
+                  placeholder="Szukaj artykułów i tematów..."
+                  className="h-12 flex-1 bg-transparent text-[14px] font-medium text-foreground outline-none placeholder:text-muted-foreground"
+                />
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-muted text-muted-foreground active:scale-90"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="mt-3 space-y-2">
+                <div className="flex items-center justify-between px-1">
+                  <p className="text-[10px] font-black uppercase tracking-[0.18em] text-muted-foreground">
+                    {normalized.length >= 2 ? "Podpowiedzi" : "Ostatnie wyszukiwania"}
+                  </p>
+                  {normalized.length >= 2 ? (
+                    <button
+                      type="button"
+                      onClick={() => submitSearch(value)}
+                      className="text-[11px] font-bold text-primary"
+                    >
+                      Szukaj pełnie
+                    </button>
+                  ) : null}
+                </div>
+
+                <div className="overflow-hidden rounded-[1.35rem] border border-border/40 bg-card">
+                  {items.length === 0 ? (
+                    <div className="px-4 py-5 text-[12px] text-muted-foreground">
+                      Zacznij wpisywać, aby zobaczyć podpowiedzi.
+                    </div>
+                  ) : (
+                    items.map((item, index) => (
+                      <div
+                        key={item.key}
+                        className={`flex items-center gap-3 px-4 py-3 ${index < items.length - 1 ? "border-b border-border/35" : ""}`}
+                      >
+                        <button
+                          type="button"
+                          onClick={item.onClick}
+                          className="flex flex-1 items-center gap-3 text-left"
+                        >
+                          <span className="flex h-9 w-9 items-center justify-center rounded-[0.9rem] bg-primary/10">
+                            {normalized.length >= 2 ? (
+                              <ArrowUpRight className="h-4 w-4 text-primary" />
+                            ) : (
+                              <Clock3 className="h-4 w-4 text-primary" />
+                            )}
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-[13px] font-bold text-foreground">{item.title}</span>
+                            <span className="block truncate text-[11px] text-muted-foreground">{item.subtitle}</span>
+                          </span>
+                        </button>
+
+                        {normalized.length < 2 ? (
+                          <button
+                            type="button"
+                            onClick={() => removeHistoryItem(item.title)}
+                            className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground active:scale-90"
+                          >
+                            <X className="h-4 w-4" />
+                          </button>
+                        ) : null}
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        </>
+      )}
+    </AnimatePresence>
+  );
 }
 
 function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -162,10 +333,10 @@ export default function MobileGlobalTopBar() {
   const isMobile = useIsMobile();
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
 
   if (!isMobile) return null;
   if (location.pathname.startsWith("/panel")) return null;
-  if (location.pathname === "/") return null;
 
   const today = new Date();
   const dayName = today.toLocaleDateString("pl-PL", { weekday: "long" });
@@ -173,6 +344,7 @@ export default function MobileGlobalTopBar() {
 
   return (
     <>
+      <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
       <GlobalMenuOverlay open={menuOpen} onClose={() => setMenuOpen(false)} />
       <div
         className="sticky top-0 z-[120] bg-background/95 border-b border-border/20"
@@ -194,12 +366,13 @@ export default function MobileGlobalTopBar() {
             </div>
             <div className="flex items-center gap-1.5">
               <WeatherChip />
-              <Link
-                to="/szukaj"
+              <button
+                type="button"
+                onClick={() => setSearchOpen(true)}
                 className="flex h-7 w-7 items-center justify-center rounded-full border border-border/50 bg-card/80 active:scale-90 transition"
               >
                 <Search className="h-3.5 w-3.5 text-foreground/70" />
-              </Link>
+              </button>
               <button
                 type="button"
                 onClick={() => setMenuOpen(true)}

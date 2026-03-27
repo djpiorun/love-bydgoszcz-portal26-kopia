@@ -10,14 +10,10 @@ import {
   Flame,
   HeartPulse,
   MapPin,
-  Menu,
-  Moon,
   Music,
   Newspaper,
   Palette,
   PlayCircle,
-  Search,
-  Sun,
   TramFront,
   Users,
   Building2,
@@ -25,7 +21,6 @@ import {
   Star,
   Zap,
   Heart,
-  X,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fetchBydgoszczWeather, toWeatherSummary } from "@/lib/weather";
@@ -128,19 +123,6 @@ function getPlaceCategoryTone(category?: string) {
     Parki: { color: "from-teal-500 to-green-600", emoji: "🌿" },
   };
   return tones[category || ""] ?? { color: "from-slate-500 to-slate-700", emoji: "📍" };
-}
-
-// ─── Dark mode hook ───────────────────────────────────────────────────────────
-
-function useDarkMode() {
-  const [isDark, setIsDark] = useState(() => document.documentElement.classList.contains("dark"));
-  const toggle = () => {
-    const next = !isDark;
-    setIsDark(next);
-    document.documentElement.classList.toggle("dark", next);
-    localStorage.setItem("theme", next ? "dark" : "light");
-  };
-  return { isDark, toggle };
 }
 
 // ─── Weather chip ─────────────────────────────────────────────────────────────
@@ -641,7 +623,7 @@ function LargeArticleCard({ article, index }: { article: any; index: number }) {
   const img = article.imageUrl || "/logo-love-bydgoszcz.png";
   const catColor = CAT_COLOR[article.category] || "bg-primary";
   const catLabel = CAT_LABEL[article.category] || article.category;
-  const topGradient = CAT_GRADIENT_TOP[article.category] || "from-slate-900/85 via-slate-900/40 to-transparent";
+  const topGradient = CAT_GRADIENT_TOP[article.category] || "from-slate-900/80 via-slate-900/30 to-transparent";
 
   return (
     <motion.button
@@ -653,11 +635,8 @@ function LargeArticleCard({ article, index }: { article: any; index: number }) {
       className="relative block h-[13rem] w-full overflow-hidden rounded-[1.75rem] text-left active:scale-[0.985] transition-transform duration-150 shadow-[0_8px_28px_-12px_rgba(0,0,0,0.28)]"
     >
       <img src={img} alt={article.title} className="absolute inset-0 h-full w-full object-cover" />
-      {/* Top gradient in category color — extends to 50% of image */}
-      <div className={`absolute inset-x-0 top-0 h-[50%] bg-gradient-to-b ${topGradient}`} />
-      {/* Bottom gradient for category/date */}
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0)_45%,rgba(0,0,0,0.75)_80%,rgba(0,0,0,0.92)_100%)]" />
-      {/* Title + excerpt at top */}
+      <div className={`absolute inset-x-0 top-0 h-[72%] bg-gradient-to-b ${topGradient}`} />
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0)_38%,rgba(0,0,0,0.75)_78%,rgba(0,0,0,0.92)_100%)]" />
       <div className="absolute inset-x-0 top-0 px-4 pt-2.5">
         <h3 className="line-clamp-2 text-[16px] font-black leading-tight text-white drop-shadow-sm">
           {article.title}
@@ -668,7 +647,6 @@ function LargeArticleCard({ article, index }: { article: any; index: number }) {
           </p>
         )}
       </div>
-      {/* Category + date at bottom */}
       <div className="absolute inset-x-0 bottom-0 flex items-center justify-between px-4 pb-3.5">
         <span className={`rounded-full px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.18em] text-white shadow-sm ${catColor}`}>
           {catLabel}
@@ -789,32 +767,29 @@ function LiveRow({ update, last }: { update: any; last: boolean }) {
       onClick={() => nav("/aktualizacje")}
       className="flex w-full items-stretch gap-0 text-left active:bg-muted/20 transition-colors rounded-xl"
     >
-      {/* Timeline column */}
-      <div className="flex flex-col items-center shrink-0 w-12 pt-1">
-        {/* Time */}
-        <span className="text-[10px] font-black text-primary tabular-nums leading-none">{fmtTime(update.publishedAt)}</span>
-        {/* Dot with ring */}
-        <div className="mt-1.5 relative flex items-center justify-center">
-          <div className="h-3 w-3 rounded-full bg-primary shadow-[0_0_0_3px_hsl(var(--primary)/0.15)]" />
+      <div className="flex w-10 shrink-0 flex-col items-start pl-0 pt-0.5">
+        <span className="text-[10px] font-black tabular-nums leading-none text-primary">{fmtTime(update.publishedAt)}</span>
+        <div className="mt-2 flex items-center justify-center">
+          <div className="h-3 w-3 rounded-full border-2 border-background bg-primary shadow-[0_0_0_4px_hsl(var(--primary)/0.12)]" />
         </div>
-        {/* Vertical connector */}
-        {!last && <div className="mt-1 w-[1.5px] flex-1 bg-gradient-to-b from-primary/40 to-border/30 min-h-[2.5rem]" />}
+        {!last && <div className="ml-[5px] mt-1 w-px flex-1 min-h-[2.8rem] bg-gradient-to-b from-primary/45 via-primary/15 to-border/20" />}
       </div>
 
-      {/* Content */}
-      <div className={`flex-1 min-w-0 pl-2 pb-4 pt-0.5 ${!last ? "" : ""}`}>
-        {update.category && (
-          <span className={`inline-block rounded-full px-2 py-0.5 text-[9px] font-bold text-white mb-1 ${CAT_COLOR[update.category] || "bg-muted"}`}>
-            {CAT_LABEL[update.category] || update.category}
-          </span>
-        )}
-        <p className="text-[13px] font-bold leading-snug text-foreground line-clamp-2">{update.title}</p>
-        {update.location && (
-          <div className="mt-1 flex items-center gap-1 text-[10px] text-foreground/45">
-            <MapPin className="h-2.5 w-2.5 shrink-0" />
-            <span className="truncate">{update.location}</span>
-          </div>
-        )}
+      <div className="min-w-0 flex-1 pb-4 pl-2">
+        <div className="rounded-[1.2rem] border border-border/35 bg-card/90 px-3.5 py-3 shadow-sm">
+          {update.category && (
+            <span className={`mb-1.5 inline-block rounded-full px-2 py-0.5 text-[9px] font-bold text-white ${CAT_COLOR[update.category] || "bg-muted"}`}>
+              {CAT_LABEL[update.category] || update.category}
+            </span>
+          )}
+          <p className="text-[13px] font-bold leading-snug text-foreground line-clamp-2">{update.title}</p>
+          {update.location && (
+            <div className="mt-1.5 flex items-center gap-1 text-[10px] text-foreground/45">
+              <MapPin className="h-2.5 w-2.5 shrink-0" />
+              <span className="truncate">{update.location}</span>
+            </div>
+          )}
+        </div>
       </div>
     </button>
   );
@@ -865,155 +840,10 @@ function SectionHead({ title, href, icon: Icon }: { title: string; href: string;
   );
 }
 
-// ─── Menu overlay — app-like full-screen style ────────────────────────────────
-
-function MenuOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const nav = useNavigate();
-  const { isDark, toggle: toggleDark } = useDarkMode();
-
-  const categories = [
-    { href: "/miasto", label: "Miasto", color: "bg-blue-500", textColor: "text-blue-600 dark:text-blue-400", bgLight: "bg-blue-50 dark:bg-blue-500/10", icon: Building2 },
-    { href: "/rozrywka", label: "Rozrywka", color: "bg-rose-500", textColor: "text-rose-600 dark:text-rose-400", bgLight: "bg-rose-50 dark:bg-rose-500/10", icon: Music },
-    { href: "/kultura", label: "Kultura", color: "bg-amber-500", textColor: "text-amber-600 dark:text-amber-400", bgLight: "bg-amber-50 dark:bg-amber-500/10", icon: Palette },
-    { href: "/biznes", label: "Biznes", color: "bg-emerald-500", textColor: "text-emerald-600 dark:text-emerald-400", bgLight: "bg-emerald-50 dark:bg-emerald-500/10", icon: TrendingUp },
-    { href: "/gastronomia", label: "Gastronomia", color: "bg-orange-500", textColor: "text-orange-600 dark:text-orange-400", bgLight: "bg-orange-50 dark:bg-orange-500/10", icon: Flame },
-    { href: "/bydgoszczanie", label: "Bydgoszczanie", color: "bg-violet-500", textColor: "text-violet-600 dark:text-violet-400", bgLight: "bg-violet-50 dark:bg-violet-500/10", icon: Users },
-    { href: "/medyczna", label: "Medycyna", color: "bg-teal-500", textColor: "text-teal-600 dark:text-teal-400", bgLight: "bg-teal-50 dark:bg-teal-500/10", icon: HeartPulse },
-  ];
-
-  const services = [
-    { href: "/aktualizacje", label: "Aktualizacje", sublabel: "Na żywo", color: "bg-yellow-500", icon: Zap },
-    { href: "/pogoda", label: "Pogoda", sublabel: "Bydgoszcz", color: "bg-sky-500", icon: CloudSun },
-    { href: "/rozklad", label: "Rozkład MZK", sublabel: "Komunikacja", color: "bg-blue-600", icon: TramFront },
-    { href: "/nekrolog", label: "Strefa Pamięci", sublabel: "Nekrologi", color: "bg-slate-500", icon: Heart },
-    { href: "/autor", label: "Autorzy", sublabel: "Redakcja", color: "bg-primary", icon: Users },
-  ];
-
-  return (
-    <AnimatePresence>
-      {open && (
-        <>
-          {/* Backdrop */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
-            onClick={onClose}
-            className="fixed inset-0 z-[200] bg-black/65 backdrop-blur-[6px]"
-          />
-          {/* Full-height drawer from right */}
-          <motion.div
-            initial={{ x: "100%" }}
-            animate={{ x: 0 }}
-            exit={{ x: "100%" }}
-            transition={{ type: "spring", damping: 28, stiffness: 300 }}
-            className="fixed right-0 top-0 bottom-0 z-[210] w-[88vw] max-w-[340px] flex flex-col bg-background"
-            style={{ paddingTop: "env(safe-area-inset-top, 0px)", boxShadow: "-8px 0 40px rgba(0,0,0,0.25)" }}
-          >
-            {/* Header with logo + close */}
-            <div className="flex items-center justify-between px-5 pt-5 pb-3">
-              <img
-                src="/logo-love-bydgoszcz.png"
-                alt="Love Bydgoszcz"
-                className="h-8 w-auto object-contain"
-                style={{ maxWidth: "140px" }}
-              />
-              <button
-                type="button"
-                onClick={onClose}
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-muted/80 text-foreground/60 active:scale-90 transition"
-              >
-                <X className="h-4.5 w-4.5" />
-              </button>
-            </div>
-
-            {/* Scrollable content */}
-            <div className="flex-1 overflow-y-auto px-4 pb-4 space-y-5">
-              {/* Categories — 3-column icon grid */}
-              <div>
-                <p className="mb-2.5 px-1 text-[10px] font-black uppercase tracking-[0.2em] text-foreground/35">Kategorie</p>
-                <div className="grid grid-cols-3 gap-2">
-                  {categories.map(item => {
-                    const Icon = item.icon;
-                    return (
-                      <button
-                        key={item.href}
-                        type="button"
-                        onClick={() => { nav(item.href); onClose(); }}
-                        className={`flex flex-col items-center gap-2 rounded-[1.2rem] p-3 active:scale-[0.95] transition-transform duration-150 ${item.bgLight}`}
-                      >
-                        <span className={`flex h-10 w-10 items-center justify-center rounded-[0.85rem] ${item.color} shadow-sm`}>
-                          <Icon className="h-5 w-5 text-white" />
-                        </span>
-                        <span className={`text-[10.5px] font-bold leading-tight text-center ${item.textColor}`}>{item.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Services — list style */}
-              <div>
-                <p className="mb-2.5 px-1 text-[10px] font-black uppercase tracking-[0.2em] text-foreground/35">Usługi</p>
-                <div className="space-y-1.5">
-                  {services.map(item => {
-                    const Icon = item.icon;
-                    return (
-                      <button
-                        key={item.href}
-                        type="button"
-                        onClick={() => { nav(item.href); onClose(); }}
-                        className="flex w-full items-center gap-3 rounded-[1rem] bg-muted/50 px-3.5 py-3 active:scale-[0.98] transition-transform duration-150"
-                      >
-                        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[0.75rem] ${item.color}`}>
-                          <Icon className="h-4.5 w-4.5 text-white" />
-                        </span>
-                        <div className="flex-1 text-left">
-                          <p className="text-[13px] font-bold text-foreground leading-tight">{item.label}</p>
-                          <p className="text-[10px] font-medium text-foreground/45">{item.sublabel}</p>
-                        </div>
-                        <ChevronRight className="h-4 w-4 text-foreground/25 shrink-0" />
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-
-            {/* Footer — dark/light toggle */}
-            <div className="px-4 py-3 border-t border-border/20 space-y-2" style={{ paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom, 0px))" }}>
-              <button
-                type="button"
-                onClick={toggleDark}
-                className="flex w-full items-center justify-between rounded-[1rem] bg-muted/60 px-4 py-3 active:scale-[0.98] transition-transform duration-150"
-              >
-                <div className="flex items-center gap-3">
-                  <span className={`flex h-8 w-8 items-center justify-center rounded-[0.65rem] ${isDark ? "bg-amber-500" : "bg-slate-700"}`}>
-                    {isDark ? <Sun className="h-4 w-4 text-white" /> : <Moon className="h-4 w-4 text-white" />}
-                  </span>
-                  <span className="text-[13px] font-bold text-foreground">
-                    {isDark ? "Tryb dzienny" : "Tryb nocny"}
-                  </span>
-                </div>
-                <div className={`relative h-6 w-11 rounded-full transition-colors duration-300 ${isDark ? "bg-amber-500" : "bg-slate-300 dark:bg-slate-600"}`}>
-                  <div className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-300 ${isDark ? "translate-x-5" : "translate-x-0.5"}`} />
-                </div>
-              </button>
-              <p className="text-center text-[10px] font-medium text-foreground/25">Love Bydgoszcz · Portal miejski</p>
-            </div>
-          </motion.div>
-        </>
-      )}
-    </AnimatePresence>
-  );
-}
-
 // ─── Main component ───────────────────────────────────────────────────────────
 
 export default function MobileLanding() {
   const [activeCategory, setActiveCategory] = useState<CategoryKey>("all");
-  const [menuOpen, setMenuOpen] = useState(false);
   const nav = useNavigate();
 
   const allArticles = useQuery(api.articles.list, { limit: 20 });
@@ -1022,15 +852,10 @@ export default function MobileLanding() {
   const authors = useQuery(api.users.getAuthors, {});
 
   const heroArticles = useMemo(() => {
-    const authorImageByName = new Map(
-      (authors ?? []).map((author: any) => [author.name?.trim().toLowerCase(), author.image] as const),
-    );
-
+    const authorMap = new Map((authors ?? []).map((author: any) => [author.name, author.image]));
     return (allArticles ?? []).slice(0, 4).map((article: any) => ({
       ...article,
-      authorImage:
-        article.authorImage ||
-        (article.author ? authorImageByName.get(article.author.trim().toLowerCase()) : undefined),
+      authorImage: article.authorImage || (article.author ? authorMap.get(article.author) : undefined),
     }));
   }, [allArticles, authors]);
 
@@ -1059,48 +884,6 @@ export default function MobileLanding() {
 
   return (
     <div className="min-h-screen bg-background">
-      <MenuOverlay open={menuOpen} onClose={() => setMenuOpen(false)} />
-
-      {/* ── Top bar ── */}
-      <div
-        className="sticky top-0 z-[120] bg-background/95 border-b border-border/20"
-        style={{ backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)" }}
-      >
-        <div className="flex items-center justify-between px-4 py-2.5">
-          <Link to="/" className="flex items-center">
-            <img
-              src="/logo-love-bydgoszcz.png"
-              alt="Love Bydgoszcz"
-              className="h-11 w-auto object-contain block"
-              style={{ maxWidth: "190px" }}
-            />
-          </Link>
-          <div className="flex flex-col items-end gap-1">
-            <div className="flex items-center gap-1">
-              <span className="text-[10px] font-semibold capitalize text-foreground/45">{dayName},</span>
-              <span className="text-[10px] font-bold capitalize text-foreground/65">{dateStr}</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <WeatherChip />
-              <Link
-                to="/szukaj"
-                className="flex h-7 w-7 items-center justify-center rounded-full border border-border/50 bg-card/80 active:scale-90 transition"
-              >
-                <Search className="h-3.5 w-3.5 text-foreground/70" />
-              </Link>
-              <button
-                type="button"
-                onClick={() => setMenuOpen(true)}
-                className="flex h-7 w-7 items-center justify-center rounded-full border border-border/50 bg-card/80 active:scale-90 transition"
-              >
-                <Menu className="h-3.5 w-3.5 text-foreground/70" />
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* ── Scrollable content ── */}
       <div className="space-y-5 px-4 pt-4 pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))]">
 
         {/* Category pills */}

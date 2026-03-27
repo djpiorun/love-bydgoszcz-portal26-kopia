@@ -184,7 +184,7 @@ function timeAgo(ts: number) {
 
 function MobileArticleCard({ article, index, large = false }: { article: any; index: number; large?: boolean }) {
   const nav = useNavigate();
-  const img = article.imageUrl || "/assets/logo-lovebydgoszcz.png";
+  const img = article.imageUrl || "/logo-love-bydgoszcz.png";
   const slug = article.slug || article._id;
 
   if (large) {
@@ -261,45 +261,40 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
 
   return (
     <div className="min-h-screen bg-background pb-[calc(5rem+env(safe-area-inset-bottom,0px))]">
-      {/* Top bar */}
-      <div className="sticky top-0 z-[130] bg-background/97 border-b border-border/20"
-        style={{ backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)" }}>
-        <div className="flex items-center gap-3 px-4 py-3">
-          <button type="button" onClick={() => nav(-1 as any)}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border/50 bg-card active:scale-90 transition">
-            <ArrowLeft className="h-4 w-4 text-foreground" />
-          </button>
-          <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[0.75rem] ${catBg}`}>
-            <Icon className="h-4.5 w-4.5 text-white" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-[15px] font-black text-foreground">{config.title}</p>
-            <p className="truncate text-[10px] font-medium text-foreground/50">{articles?.length ?? "…"} artykułów</p>
-          </div>
-          <Link to={`/rolka/${slug}`}
-            className={`flex h-9 items-center gap-1.5 rounded-full px-3 text-[11px] font-bold text-white ${catBg} active:scale-95 transition`}>
-            <Play className="h-3 w-3" />
-            Rolki
-          </Link>
-        </div>
-        {/* Sort pills */}
-        <div className="flex gap-2 overflow-x-auto px-4 pb-3 scrollbar-hide">
-          {(["newest", "popular", "recommended"] as const).map(s => (
-            <button key={s} type="button" onClick={() => setSortBy(s)}
-              className={`shrink-0 rounded-full px-3.5 py-1.5 text-[11px] font-bold transition-all ${
-                sortBy === s ? `${catBg} text-white shadow-sm` : "bg-muted text-foreground/60"
-              }`}>
-              {s === "newest" ? "Najnowsze" : s === "popular" ? "Popularne" : "Polecane"}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Content */}
       <div className="space-y-4 px-4 pt-4">
-        {/* Description card */}
-        <div className={`rounded-[1.5rem] p-4 ${catBg}/10 border border-border/30`}>
-          <p className="text-[12.5px] font-medium leading-relaxed text-foreground/70">{config.description}</p>
+        <div className={`rounded-[1.8rem] border border-border/40 bg-card p-4 shadow-sm`}>
+          <div className="flex items-start gap-3">
+            <button
+              type="button"
+              onClick={() => nav(-1 as any)}
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[1rem] border border-border/50 bg-background active:scale-90 transition"
+            >
+              <ArrowLeft className="h-4 w-4 text-foreground" />
+            </button>
+            <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-[1rem] ${catBg}`}>
+              <Icon className="h-5 w-5 text-white" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-[11px] font-black uppercase tracking-[0.16em] text-foreground/45">Kategoria</p>
+              <p className="truncate text-[17px] font-black text-foreground">{config.title}</p>
+              <p className="mt-1 text-[12px] leading-relaxed text-foreground/60">{config.description}</p>
+            </div>
+          </div>
+
+          <div className="mt-4 flex gap-2 overflow-x-auto scrollbar-hide">
+            {(["newest", "popular", "recommended"] as const).map(s => (
+              <button
+                key={s}
+                type="button"
+                onClick={() => setSortBy(s)}
+                className={`shrink-0 rounded-full px-3.5 py-1.5 text-[11px] font-bold transition-all ${
+                  sortBy === s ? `${catBg} text-white shadow-sm` : "bg-muted text-foreground/60"
+                }`}
+              >
+                {s === "newest" ? "Najnowsze" : s === "popular" ? "Popularne" : "Polecane"}
+              </button>
+            ))}
+          </div>
         </div>
 
         {!articles ? (

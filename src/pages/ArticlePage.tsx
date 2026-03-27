@@ -28,6 +28,7 @@ import {
   RefreshCw, Link2, ShieldCheck, Flame, Home, ZoomIn, X
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 // AgeGate overlay component
 function AgeGate({ onConfirm }: { onConfirm: () => void }) {
@@ -1268,6 +1269,7 @@ export default function ArticlePage() {
   const id = params.id || params.slug;
   const navigate = useNavigate();
   const [ageVerified, setAgeVerified] = useState(false);
+  const isMobile = useIsMobile();
 
   const isValidId = id ? /^[a-zA-Z0-9]{15,30}$/.test(id) && !id.includes("-") && !id.includes("_") : false;
   const articleById = useQuery(api.articles.get, isValidId && id ? { id: id as Id<"articles"> } : "skip");
@@ -1287,14 +1289,14 @@ export default function ArticlePage() {
   if (article === undefined) {
     return (
       <div className="min-h-screen bg-background flex flex-col">
-        <Navbar />
+        {isMobile ? null : <Navbar />}
         <div className="flex-1 flex items-center justify-center">
           <div className="animate-pulse flex flex-col items-center gap-4">
             <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
             <p className="text-muted-foreground font-medium">Ładowanie artykułu...</p>
           </div>
         </div>
-        <Footer />
+        {isMobile ? null : <Footer />}
       </div>
     );
   }
@@ -1393,10 +1395,10 @@ export default function ArticlePage() {
         description={article.seoDescription || article.excerpt}
         image={article.imageUrl}
       />
-      <Navbar />
+      {isMobile ? null : <Navbar />}
 
       {article.isPatronage && (
-        <div className="w-full bg-gradient-to-r from-amber-500 to-orange-500 text-white py-2 mt-16 z-40 relative shadow-md">
+        <div className={`w-full bg-gradient-to-r from-amber-500 to-orange-500 text-white py-2 ${isMobile ? "mt-0" : "mt-16"} z-40 relative shadow-md`}>
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-center gap-2 text-xs sm:text-sm font-black uppercase tracking-widest">
             <Star className="w-4 h-4 fill-current" />
             Patronat Redakcji Love Bydgoszcz
@@ -1405,24 +1407,24 @@ export default function ArticlePage() {
         </div>
       )}
 
-	      <main className={`flex-1 ${article.isPatronage ? 'pt-8' : 'pt-24'} pb-16 ${pageThemeClass}`}>
-	        <article className={articleLayout === "hero" ? "w-full" : articleContainerClass}>
+      <main className={`flex-1 ${article.isPatronage ? "pt-8" : isMobile ? "pt-4" : "pt-24"} ${isMobile ? "pb-28" : "pb-16"} ${pageThemeClass}`}>
+        <article className={articleLayout === "hero" ? "w-full" : articleContainerClass}>
           {articleLayout === "hero" ? (
             <div className={articleContainerClass} />
           ) : (
-	            <div className="h-0" />
-	          )}
+            <div className="h-0" />
+          )}
 
-              {showPartnerCard && (
-                <div className="mb-6 flex justify-end">
-                  <div className="w-full sm:max-w-[320px]">
-                    <PartnerSponsorCard article={article} />
-                  </div>
-                </div>
-              )}
+          {showPartnerCard && (
+            <div className="mb-6 flex justify-end">
+              <div className="w-full sm:max-w-[320px]">
+                <PartnerSponsorCard article={article} />
+              </div>
+            </div>
+          )}
 
-	          <motion.div
-	            initial={{ opacity: 0, y: 20 }}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
           >
@@ -1646,7 +1648,7 @@ export default function ArticlePage() {
         </article>
       </main>
 
-      <Footer />
+      {isMobile ? null : <Footer />}
     </div>
   );
 }
