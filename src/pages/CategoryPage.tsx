@@ -398,7 +398,7 @@ function HeroSlider({ articles, chipColor, heroGradient }: { articles: any[]; ch
           exit={{ opacity: 0, scale: 0.97 }}
           transition={{ duration: 0.38, ease: "easeOut" }}
           onClick={() => nav(`/${slug}`)}
-          className="relative block h-[20rem] w-full overflow-hidden text-left active:scale-[0.985] transition-transform duration-150"
+          className="relative block h-[22rem] w-full overflow-hidden text-left active:scale-[0.985] transition-transform duration-150"
         >
           <img src={img} alt={article.title} className="h-full w-full object-cover" />
           {/* Dark gradient */}
@@ -629,9 +629,13 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
 
           {/* Category identity */}
           <div className="flex items-center gap-3.5 mb-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[1.3rem] bg-white/20 backdrop-blur-sm border border-white/30 shadow-lg">
+            <motion.div
+              animate={{ scale: [1, 1.08, 1] }}
+              transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
+              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[1.3rem] bg-white/20 backdrop-blur-sm border border-white/30 shadow-lg animate-pulse-slow"
+            >
               <Icon className="h-7 w-7 text-white" />
-            </div>
+            </motion.div>
             <div>
               <p className="text-[10px] font-black uppercase tracking-[0.22em] text-white/60">Love Bydgoszcz</p>
               <h1 className="text-[1.75rem] font-black leading-[0.95] tracking-[-0.04em] text-white">
@@ -665,7 +669,7 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
       </div>
 
       {/* ── Sort chips ── */}
-      <div className="sticky top-[calc(4.55rem+env(safe-area-inset-top,0px))] z-20 bg-background/95 backdrop-blur-xl border-b border-border/30 px-4 py-3">
+      <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top,0px))] z-20 bg-background/95 backdrop-blur-xl border-b border-border/30 px-4 py-3">
         <div className="flex gap-2 overflow-x-auto scrollbar-hide">
           {(["newest", "popular", "recommended"] as const).map((s) => (
             <button
@@ -745,12 +749,13 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
                     onClick={handleLoadMore}
                     disabled={isLoadingMore}
                     whileTap={{ scale: 0.97 }}
-                    className="mt-3 flex w-full items-center justify-center gap-2 rounded-[1.4rem] border border-border/40 bg-card py-3.5 text-[12.5px] font-black text-foreground/70 shadow-sm transition active:bg-muted/50 disabled:opacity-60"
+                    className="mt-3 flex w-full items-center justify-center gap-2 rounded-[1.4rem] py-3.5 text-[12.5px] font-black text-white shadow-sm transition active:opacity-80 disabled:opacity-60"
+                  style={{ background: `linear-gradient(135deg, ${config.headerFrom}, ${config.headerTo})` }}
                   >
                     {isLoadingMore ? (
                       <><Loader2 className="h-4 w-4 animate-spin" /> Ładowanie...</>
                     ) : (
-                      <><ChevronRight className="h-4 w-4" /> Załaduj więcej</>
+                      <><ChevronRight className="h-4 w-4" /> Załaduj więcej ({sorted.length - visibleCount} pozostało)</>
                     )}
                   </motion.button>
                 )}
@@ -780,7 +785,7 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
                   </div>
                 </div>
 
-                <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide -mx-1 px-1">
+                <div className="flex gap-3 overflow-x-auto pb-3 scrollbar-hide -mx-4 px-4 pr-8">
                   {popularArticles.map((article, i) => (
                     <PopularCard key={article._id} article={article} rank={i} chipColor={config.chipColor} />
                   ))}
