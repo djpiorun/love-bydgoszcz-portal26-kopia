@@ -561,6 +561,17 @@ body {
     -webkit-backdrop-filter: blur(14px);
   }
 
+  .mobile-app-card-premium {
+    border: 1px solid color-mix(in oklab, hsl(var(--border)) 72%, transparent);
+    background:
+      linear-gradient(180deg, color-mix(in oklab, hsl(var(--card)) 96%, transparent), color-mix(in oklab, hsl(var(--muted)) 28%, hsl(var(--card))));
+    box-shadow:
+      0 22px 54px -30px rgba(15, 23, 42, 0.38),
+      0 1px 0 color-mix(in oklab, hsl(var(--border)) 54%, transparent) inset;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+
   .mobile-app-section-title {
     font-size: 0.72rem;
     font-weight: 900;

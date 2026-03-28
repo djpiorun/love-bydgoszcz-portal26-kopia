@@ -33,6 +33,53 @@ interface CategoryConfig {
   theme: CategoryTheme;
 }
 
+const MedicalBackground = () => (
+  <div className="absolute inset-0 overflow-hidden pointer-events-none">
+    <motion.div
+      animate={{ y: [0, -10, 0], rotate: [0, 5, 0] }}
+      transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+      className="absolute top-[15%] left-[10%] opacity-[0.08] text-teal-600"
+    >
+      <Stethoscope className="w-16 h-16" />
+    </motion.div>
+    <motion.div
+      animate={{ y: [0, 15, 0], rotate: [0, -5, 0] }}
+      transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+      className="absolute top-[25%] right-[15%] opacity-[0.08] text-cyan-600"
+    >
+      <Syringe className="w-20 h-20" />
+    </motion.div>
+    <motion.div
+      animate={{ y: [0, -15, 0], rotate: [0, 10, 0] }}
+      transition={{ duration: 8, repeat: Infinity, ease: "easeInOut", delay: 2 }}
+      className="absolute bottom-[20%] left-[25%] opacity-[0.08] text-teal-500"
+    >
+      <Pill className="w-12 h-12" />
+    </motion.div>
+    <motion.div
+      animate={{ y: [0, 10, 0], rotate: [0, -10, 0] }}
+      transition={{ duration: 6.5, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
+      className="absolute bottom-[25%] right-[25%] opacity-[0.08] text-cyan-500"
+    >
+      <ShieldPlus className="w-16 h-16" />
+    </motion.div>
+    <motion.div
+      animate={{ scale: [1, 1.05, 1], opacity: [0.04, 0.08, 0.04] }}
+      transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+      className="absolute top-1/2 left-[50%] -translate-x-1/2 -translate-y-1/2 text-teal-700"
+    >
+      <Activity className="w-48 h-48" />
+    </motion.div>
+    <motion.div
+      animate={{ y: [0, -10, 0], rotate: [0, 15, 0] }}
+      transition={{ duration: 7.5, repeat: Infinity, ease: "easeInOut", delay: 1.5 }}
+      className="absolute top-[10%] left-[40%] opacity-[0.08] text-teal-600"
+    >
+      <HeartPulse className="w-14 h-14" />
+    </motion.div>
+  </div>
+);
+
 const categoryConfig: Record<string, CategoryConfig> = {
   miasto: {
     title: "Miasto",
@@ -141,28 +188,45 @@ const categoryConfig: Record<string, CategoryConfig> = {
   }
 };
 
-const MedicalBackground = () => (
-  <div className="absolute inset-0 overflow-hidden pointer-events-none">
-    <motion.div animate={{ y: [0, -10, 0], rotate: [0, 5, 0] }} transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }} className="absolute top-[15%] left-[10%] opacity-[0.08] text-teal-600">
-      <Stethoscope className="w-16 h-16" />
-    </motion.div>
-    <motion.div animate={{ y: [0, 15, 0], rotate: [0, -5, 0] }} transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay: 1 }} className="absolute top-[25%] right-[15%] opacity-[0.08] text-cyan-600">
-      <Syringe className="w-20 h-20" />
-    </motion.div>
-    <motion.div animate={{ y: [0, -15, 0], rotate: [0, 10, 0] }} transition={{ duration: 8, repeat: Infinity, ease: "easeInOut", delay: 2 }} className="absolute bottom-[20%] left-[25%] opacity-[0.08] text-teal-500">
-      <Pill className="w-12 h-12" />
-    </motion.div>
-    <motion.div animate={{ y: [0, 10, 0], rotate: [0, -10, 0] }} transition={{ duration: 6.5, repeat: Infinity, ease: "easeInOut", delay: 0.5 }} className="absolute bottom-[25%] right-[25%] opacity-[0.08] text-cyan-500">
-      <ShieldPlus className="w-16 h-16" />
-    </motion.div>
-    <motion.div animate={{ scale: [1, 1.05, 1], opacity: [0.04, 0.08, 0.04] }} transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }} className="absolute top-1/2 left-[50%] -translate-x-1/2 -translate-y-1/2 text-teal-700">
-      <Activity className="w-48 h-48" />
-    </motion.div>
-    <motion.div animate={{ y: [0, -10, 0], rotate: [0, 15, 0] }} transition={{ duration: 7.5, repeat: Infinity, ease: "easeInOut", delay: 1.5 }} className="absolute top-[10%] left-[40%] opacity-[0.08] text-teal-600">
-      <HeartPulse className="w-14 h-14" />
-    </motion.div>
-  </div>
-);
+const CATEGORY_LABELS: Record<string, string> = {
+  miasto: "Miejskie tempo",
+  rozrywka: "Po godzinach",
+  kultura: "Scena miasta",
+  biznes: "Ruch w biznesie",
+  gastronomia: "Smaki miasta",
+  bydgoszczanie: "Ludzie i historie",
+  medyczna: "Zdrowie blisko Ciebie",
+};
+
+const CATEGORY_MOBILE_LABELS: Record<string, string> = {
+  miasto: "Miejskie tempo",
+  rozrywka: "Po godzinach",
+  kultura: "Scena miasta",
+  biznes: "Ruch w biznesie",
+  gastronomia: "Smaki miasta",
+  bydgoszczanie: "Ludzie i historie",
+  medyczna: "Zdrowie blisko Ciebie",
+};
+
+const CATEGORY_MOBILE_ACCENTS: Record<string, string> = {
+  miasto: "bg-blue-500",
+  rozrywka: "bg-rose-500",
+  kultura: "bg-amber-500",
+  biznes: "bg-emerald-500",
+  gastronomia: "bg-orange-500",
+  bydgoszczanie: "bg-violet-500",
+  medyczna: "bg-teal-500",
+};
+
+const CATEGORY_MOBILE_GLOWS: Record<string, string> = {
+  miasto: "from-blue-500/18 via-cyan-500/8 to-transparent",
+  rozrywka: "from-rose-500/18 via-pink-500/10 to-transparent",
+  kultura: "from-amber-500/18 via-orange-500/10 to-transparent",
+  biznes: "from-emerald-500/18 via-teal-500/10 to-transparent",
+  gastronomia: "from-orange-500/18 via-red-500/10 to-transparent",
+  bydgoszczanie: "from-violet-500/18 via-fuchsia-500/10 to-transparent",
+  medyczna: "from-teal-500/18 via-cyan-500/10 to-transparent",
+};
 
 const CAT_COLOR_BG: Record<string, string> = {
   miasto: "bg-blue-500", rozrywka: "bg-rose-500", kultura: "bg-amber-500",
@@ -196,6 +260,7 @@ function MobileArticleCard({
   const nav = useNavigate();
   const img = article.imageUrl || "/logo-love-bydgoszcz.png";
   const slug = article.slug || article._id;
+  const categoryLabel = CATEGORY_LABELS[article.category] || article.category;
 
   if (large) {
     return (
@@ -205,45 +270,49 @@ function MobileArticleCard({
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, delay: index * 0.06 }}
         onClick={() => nav(`/${slug}`)}
-        className="group relative block w-full overflow-hidden rounded-[1.9rem] border border-border/40 bg-card text-left shadow-[0_18px_40px_-24px_rgba(15,23,42,0.4)] transition-transform duration-200 active:scale-[0.985]"
+        className="group relative block w-full overflow-hidden rounded-[2rem] border border-border/40 bg-card text-left shadow-[0_24px_60px_-34px_rgba(15,23,42,0.45)] transition-transform duration-200 active:scale-[0.985]"
       >
-        <div className="relative h-[13.5rem] w-full overflow-hidden">
+        <div className="relative h-[15rem] w-full overflow-hidden">
           <img
             src={img}
             alt={article.title}
             className="h-full w-full object-cover transition-transform duration-500 group-active:scale-[1.03]"
           />
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.02)_0%,rgba(0,0,0,0.18)_36%,rgba(0,0,0,0.78)_100%)]" />
-          <div className="absolute left-3 top-3">
-            <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.12em] text-white shadow-sm ${accentClass}`}>
-              {article.category}
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,23,42,0.04)_0%,rgba(15,23,42,0.18)_35%,rgba(15,23,42,0.84)_100%)]" />
+
+          <div className="absolute inset-x-0 top-0 flex items-center justify-between p-4">
+            <span className={`inline-flex items-center rounded-full px-3 py-1 text-[9px] font-black uppercase tracking-[0.14em] text-white shadow-sm ${accentClass}`}>
+              {categoryLabel}
             </span>
+            <div className="inline-flex items-center gap-1 rounded-full bg-black/45 px-2.5 py-1 text-[9px] font-semibold text-white backdrop-blur-sm">
+              <Clock className="h-2.5 w-2.5" />
+              {timeAgo(article.publishedAt)}
+            </div>
           </div>
-          <div className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-black/45 px-2.5 py-1 text-[9px] font-semibold text-white backdrop-blur-sm">
-            <Clock className="h-2.5 w-2.5" />
-            {timeAgo(article.publishedAt)}
-          </div>
+
           <div className="absolute inset-x-0 bottom-0 p-4">
-            <h3 className="line-clamp-3 text-[17px] font-black leading-[1.02] tracking-[-0.03em] text-white drop-shadow-sm">
+            <h3 className="line-clamp-3 text-[18px] font-black leading-[1.02] tracking-[-0.035em] text-white drop-shadow-sm">
               {article.title}
             </h3>
             {article.excerpt ? (
-              <p className="mt-2 line-clamp-2 max-w-[90%] text-[11px] leading-relaxed text-white/80">
+              <p className="mt-2 line-clamp-2 max-w-[92%] text-[11.5px] leading-relaxed text-white/80">
                 {article.excerpt}
               </p>
             ) : null}
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-3 px-4 py-3">
+        <div className="flex items-center justify-between gap-3 px-4 py-3.5">
           <div className="min-w-0">
             {article.author ? (
               <p className="truncate text-[11px] font-bold text-foreground/70">{article.author}</p>
-            ) : null}
+            ) : (
+              <p className="text-[11px] font-bold text-foreground/45">Love Bydgoszcz</p>
+            )}
           </div>
           <div className="flex items-center gap-1 text-[10px] font-medium text-foreground/45">
             <ChevronRight className="h-3.5 w-3.5" />
-            Otwórz
+            Czytaj
           </div>
         </div>
       </motion.button>
@@ -257,17 +326,17 @@ function MobileArticleCard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.22, delay: index * 0.04 }}
       onClick={() => nav(`/${slug}`)}
-      className="group flex w-full items-start gap-3 rounded-[1.1rem] px-2 py-3 text-left transition-colors duration-150 active:bg-muted/50"
+      className="group flex w-full items-start gap-3 rounded-[1.25rem] px-2 py-3.5 text-left transition-colors duration-150 active:bg-muted/50"
     >
-      <div className="relative h-[5.35rem] w-[5.35rem] shrink-0 overflow-hidden rounded-[1.05rem] border border-border/40 shadow-sm">
+      <div className="relative h-[5.6rem] w-[5.6rem] shrink-0 overflow-hidden rounded-[1.15rem] border border-border/40 shadow-sm">
         <img src={img} alt={article.title} className="h-full w-full object-cover" />
-        <div className="absolute inset-x-0 bottom-0 h-10 bg-[linear-gradient(180deg,transparent,rgba(0,0,0,0.55))]" />
+        <div className="absolute inset-x-0 bottom-0 h-10 bg-[linear-gradient(180deg,transparent,rgba(0,0,0,0.58))]" />
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col gap-2 pt-0.5">
         <div className="flex items-center gap-2">
           <span className={`inline-flex rounded-full px-2 py-0.5 text-[8px] font-black uppercase tracking-[0.14em] text-white ${accentClass}`}>
-            {article.category}
+            {categoryLabel}
           </span>
           <div className="flex min-w-0 items-center gap-1 text-[10px] text-foreground/45">
             <Clock className="h-2.5 w-2.5 shrink-0" />
@@ -275,12 +344,12 @@ function MobileArticleCard({
           </div>
         </div>
 
-        <h3 className="line-clamp-2 text-[13.5px] font-black leading-[1.16] text-foreground">
+        <h3 className="line-clamp-2 text-[14px] font-black leading-[1.16] tracking-[-0.02em] text-foreground">
           {article.title}
         </h3>
 
         <div className="flex items-center gap-1.5 text-[10.5px] text-foreground/50">
-          {article.author ? <span className="truncate font-medium">{article.author}</span> : null}
+          {article.author ? <span className="truncate font-medium">{article.author}</span> : <span className="font-medium">Love Bydgoszcz</span>}
           <ChevronRight className="h-3.5 w-3.5 shrink-0 text-foreground/35 transition-transform duration-200 group-active:translate-x-0.5" />
         </div>
       </div>
@@ -300,16 +369,19 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
   else sorted.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
 
   const heroArticle = sorted[0];
-  const featuredArticles = sorted.slice(1, 3);
+  const spotlightArticles = sorted.slice(1, 3);
   const listArticles = sorted.slice(3);
-  const catBg = CAT_COLOR_BG[slug] || "bg-primary";
+  const catBg = CATEGORY_MOBILE_ACCENTS[slug] || "bg-primary";
+  const catGlow = CATEGORY_MOBILE_GLOWS[slug] || "from-primary/20 via-primary/8 to-transparent";
+  const categoryMood = CATEGORY_MOBILE_LABELS[slug] || "Historie dnia";
 
   return (
-    <div className="mobile-app-shell relative min-h-screen overflow-hidden bg-background pb-[calc(5.75rem+env(safe-area-inset-bottom,0px))] pt-[calc(4.9rem+env(safe-area-inset-top,0px))]">
+    <div className="mobile-app-shell relative min-h-screen overflow-hidden bg-background pb-[calc(5.9rem+env(safe-area-inset-bottom,0px))] pt-[calc(4.9rem+env(safe-area-inset-top,0px))]">
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className={`absolute left-[-4rem] top-[-2rem] h-36 w-36 rounded-full blur-3xl opacity-20 ${catBg}`} />
-        <div className={`absolute right-[-3rem] top-24 h-40 w-40 rounded-full blur-3xl opacity-15 ${catBg}`} />
-        <div className="absolute bottom-20 left-10 h-28 w-28 rounded-full bg-primary/10 blur-3xl" />
+        <div className={`absolute inset-x-0 top-0 h-56 bg-gradient-to-b ${catGlow}`} />
+        <div className={`absolute left-[-3rem] top-8 h-40 w-40 rounded-full blur-3xl opacity-70 ${catBg}/20`} />
+        <div className={`absolute right-[-2rem] top-20 h-36 w-36 rounded-full blur-3xl opacity-50 ${catBg}/15`} />
+        <div className="absolute bottom-28 left-10 h-24 w-24 rounded-full bg-primary/10 blur-3xl" />
       </div>
 
       <div className="relative space-y-4 px-4 pt-4">
@@ -317,7 +389,7 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.28 }}
-          className="overflow-hidden rounded-[2rem] border border-border/50 bg-card/92 p-4 shadow-[0_20px_50px_-26px_rgba(15,23,42,0.38)] backdrop-blur-xl"
+          className="overflow-hidden rounded-[2.1rem] border border-border/50 bg-card/92 p-4 shadow-[0_24px_70px_-34px_rgba(15,23,42,0.42)] backdrop-blur-xl"
         >
           <div className="flex items-start gap-3">
             <button
@@ -334,10 +406,8 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
             </div>
 
             <div className="min-w-0 flex-1">
-              <p className="text-[11px] font-black uppercase tracking-[0.18em] text-muted-foreground">
-                Kategoria
-              </p>
-              <h1 className="mt-1 text-[1.3rem] font-black leading-none tracking-[-0.03em] text-foreground">
+              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">Love Bydgoszcz</p>
+              <h1 className="mt-1 text-[1.4rem] font-black leading-[0.95] tracking-[-0.04em] text-foreground">
                 {config.title}
               </h1>
               <p className="mt-2 text-[12px] leading-relaxed text-muted-foreground">
@@ -346,33 +416,26 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
             </div>
           </div>
 
-          <div className="mt-4 grid grid-cols-3 gap-2.5">
-            <div className="rounded-[1.1rem] border border-border/50 bg-background/70 px-3 py-2.5">
-              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Widok</p>
-              <p className="mt-1 truncate text-[12px] font-black text-foreground">Artykuły</p>
+          <div className="mt-4 grid grid-cols-2 gap-2.5">
+            <div className="rounded-[1.2rem] border border-border/50 bg-background/70 px-3 py-3">
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Klimat</p>
+              <p className="mt-1 text-[13px] font-black text-foreground">{categoryMood}</p>
             </div>
-            <div className="rounded-[1.1rem] border border-border/50 bg-background/70 px-3 py-2.5">
-              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Liczba</p>
-              <p className="mt-1 text-[12px] font-black text-foreground">{sorted.length}</p>
-            </div>
-            <div className="rounded-[1.1rem] border border-border/50 bg-background/70 px-3 py-2.5">
-              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Tryb</p>
-              <p className="mt-1 text-[12px] font-black text-foreground">
-                {sortBy === "newest" ? "Nowe" : sortBy === "popular" ? "Top" : "Polecane"}
-              </p>
+            <div className="rounded-[1.2rem] border border-border/50 bg-background/70 px-3 py-3">
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Artykuły</p>
+              <p className="mt-1 text-[13px] font-black text-foreground">{sorted.length}</p>
             </div>
           </div>
         </motion.section>
 
         <section className="sticky top-[calc(4.55rem+env(safe-area-inset-top,0px))] z-20 -mx-1">
-          <div className="rounded-[1.5rem] border border-border/50 bg-background/92 px-3 py-3 shadow-sm backdrop-blur-xl">
+          <div className="rounded-[1.55rem] border border-border/50 bg-background/92 px-3 py-3 shadow-sm backdrop-blur-xl">
             <div className="mb-2 flex items-center justify-between gap-3">
               <p className="text-[11px] font-black uppercase tracking-[0.18em] text-muted-foreground">
-                Przeglądaj
+                Odkrywaj
               </p>
-              <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
-                <Play className="h-3 w-3" />
-                mobilny feed
+              <div className="text-[10px] font-medium text-muted-foreground">
+                lifestyle feed
               </div>
             </div>
 
@@ -388,7 +451,7 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
                       : "border border-border/50 bg-card text-foreground/65"
                   }`}
                 >
-                  {s === "newest" ? "Najnowsze" : s === "popular" ? "Popularne" : "Polecane"}
+                  {s === "newest" ? "Najnowsze" : s === "popular" ? "Na topie" : "Polecane"}
                 </button>
               ))}
             </div>
@@ -397,15 +460,15 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
 
         {!articles ? (
           <div className="space-y-3">
-            <div className="h-[13.5rem] rounded-[1.9rem] bg-muted/80 animate-pulse" />
+            <div className="h-[15rem] rounded-[2rem] bg-muted/80 animate-pulse" />
             <div className="grid grid-cols-2 gap-3">
               {[...Array(2)].map((_, i) => (
-                <div key={i} className="h-40 rounded-[1.6rem] bg-muted/80 animate-pulse" />
+                <div key={i} className="h-44 rounded-[1.6rem] bg-muted/80 animate-pulse" />
               ))}
             </div>
-            <div className="rounded-[1.6rem] bg-card p-2">
+            <div className="rounded-[1.75rem] bg-card p-2">
               {[...Array(4)].map((_, i) => (
-                <div key={i} className="h-24 rounded-[1.2rem] bg-muted/70 animate-pulse not-last:mb-2" />
+                <div key={i} className="mb-2 h-24 rounded-[1.2rem] bg-muted/70 animate-pulse last:mb-0" />
               ))}
             </div>
           </div>
@@ -430,24 +493,21 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
               />
             ) : null}
 
-            {featuredArticles.length > 0 ? (
+            {spotlightArticles.length > 0 ? (
               <section className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <p className="text-[11px] font-black uppercase tracking-[0.18em] text-muted-foreground">
-                    Wyróżnione
-                  </p>
-                  <span className="text-[10px] font-medium text-foreground/45">
-                    {featuredArticles.length} artykuły
-                  </span>
+                <div className="flex items-center justify-between px-1">
+                  <div>
+                    <p className="text-[10px] font-black uppercase tracking-[0.18em] text-muted-foreground">Warte chwili</p>
+                    <h2 className="mt-1 text-[1rem] font-black tracking-[-0.02em] text-foreground">Wybrane historie</h2>
+                  </div>
                 </div>
 
-                <div className="grid grid-cols-1 gap-3">
-                  {featuredArticles.map((a, i) => (
+                <div className="grid grid-cols-2 gap-3">
+                  {spotlightArticles.map((article, index) => (
                     <MobileArticleCard
-                      key={a._id}
-                      article={a}
-                      index={i + 1}
-                      large
+                      key={article._id}
+                      article={article}
+                      index={index + 1}
                       accentClass={catBg}
                     />
                   ))}
@@ -457,23 +517,22 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
 
             {listArticles.length > 0 ? (
               <section className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <p className="text-[11px] font-black uppercase tracking-[0.18em] text-muted-foreground">
-                    Więcej w kategorii
-                  </p>
-                  <span className="text-[10px] font-medium text-foreground/45">
-                    przewijaj dalej
-                  </span>
+                <div className="flex items-center justify-between px-1">
+                  <div>
+                    <p className="text-[10px] font-black uppercase tracking-[0.18em] text-muted-foreground">Najnowsze</p>
+                    <h2 className="mt-1 text-[1rem] font-black tracking-[-0.02em] text-foreground">Więcej z kategorii</h2>
+                  </div>
                 </div>
 
-                <div className="overflow-hidden rounded-[1.6rem] border border-border/40 bg-card/94 px-1 py-1 shadow-sm">
-                  {listArticles.map((a, i) => (
-                    <MobileArticleCard
-                      key={a._id}
-                      article={a}
-                      index={i}
-                      accentClass={catBg}
-                    />
+                <div className="mobile-app-card rounded-[1.75rem] p-2">
+                  {listArticles.map((article, index) => (
+                    <div key={article._id} className="border-b border-border/30 last:border-b-0">
+                      <MobileArticleCard
+                        article={article}
+                        index={index + 3}
+                        accentClass={catBg}
+                      />
+                    </div>
                   ))}
                 </div>
               </section>
