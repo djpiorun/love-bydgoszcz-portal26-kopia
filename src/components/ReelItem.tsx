@@ -85,7 +85,7 @@ export default function ReelItem({
           transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
           className="relative min-h-[17.75rem]"
         >
-          <div className="pr-[3.55rem] pt-5">
+          <div className="pr-[3.55rem] pt-11">
             <div className="mb-3 flex flex-wrap items-center gap-1.5">
               <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-[0.14em] shadow-sm ${categoryBadgeClasses[article.category] ?? "bg-white/20 text-white"}`}>
                 {categoryLabels[article.category] || article.category}
@@ -151,7 +151,7 @@ export default function ReelItem({
             </div>
           </div>
 
-          <div className="absolute inset-x-0 bottom-0 pr-[3.55rem]">
+          <div className="absolute bottom-0 right-0 flex justify-end">
             <button
               type="button"
               onClick={() => navigate(`/${article.slug || article._id}`)}
