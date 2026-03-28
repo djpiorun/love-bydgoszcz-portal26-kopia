@@ -58,9 +58,9 @@ export default function ReelItem({
         {article.imageUrl ? (
           <>
             <motion.img
-              initial={{ scale: 1 }}
-              animate={{ scale: isActive ? 1.04 : 1 }}
-              transition={{ duration: 8, ease: "linear" }}
+              initial={{ scale: 1.02 }}
+              animate={{ scale: isActive ? 1.1 : 1.04 }}
+              transition={{ duration: 6, ease: "easeOut" }}
               src={article.imageUrl}
               alt={article.title}
               className="absolute inset-0 h-full w-full object-cover"
@@ -75,16 +75,16 @@ export default function ReelItem({
         ) : (
           <div className="h-full w-full bg-gradient-to-br from-slate-800 to-slate-950" />
         )}
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.18)_0%,rgba(0,0,0,0)_34%,rgba(0,0,0,0.78)_70%,rgba(0,0,0,0.98)_100%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.14)_0%,rgba(0,0,0,0)_34%,rgba(0,0,0,0.78)_70%,rgba(0,0,0,0.98)_100%)]" />
       </div>
 
       {isActive && (
-        <div className="absolute inset-x-0 top-0 z-20 h-[3px] bg-white/15">
+        <div className="absolute inset-x-0 top-0 z-20 h-[3px] bg-blue-500/25">
           <motion.div
             initial={{ width: "0%" }}
             animate={{ width: "100%" }}
-            transition={{ duration: 8, ease: "linear" }}
-            className="h-full bg-white/80"
+            transition={{ duration: 6, ease: "linear" }}
+            className="h-full bg-blue-500"
           />
         </div>
       )}
@@ -94,7 +94,7 @@ export default function ReelItem({
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: isActive ? 1 : 0.72, y: isActive ? 0 : 10 }}
           transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-          className="min-w-0 flex-1"
+          className="min-w-0 flex-1 pr-1"
         >
           <div className="mb-2 flex flex-wrap items-center gap-1.5">
             <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-[0.14em] shadow-sm ${categoryBadgeClasses[article.category] ?? "bg-white/20 text-white"}`}>
@@ -111,13 +111,17 @@ export default function ReelItem({
             ) : null}
           </div>
 
-          <h2 className="text-[1.45rem] font-black leading-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] sm:text-[1.6rem]">
+          <h2 className="text-[1.45rem] font-black leading-[1.02] tracking-[-0.02em] text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] sm:text-[1.6rem]">
             {article.title}
           </h2>
 
           <div className="mt-3 flex items-center gap-2">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/20 text-sm font-bold text-white backdrop-blur-sm">
-              {article.author.charAt(0)}
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/20 text-sm font-bold text-white backdrop-blur-sm">
+              {article.imageUrl ? (
+                <img src={article.imageUrl} alt={article.author} className="h-full w-full object-cover" />
+              ) : (
+                article.author.charAt(0)
+              )}
             </div>
             <div className="min-w-0">
               <div className="truncate text-[12px] font-semibold text-white">{article.author}</div>
@@ -130,17 +134,17 @@ export default function ReelItem({
           initial={{ opacity: 0, x: 12 }}
           animate={{ opacity: isActive ? 1 : 0, x: isActive ? 0 : 12 }}
           transition={{ duration: 0.3, delay: 0.08 }}
-          className="flex shrink-0 flex-col items-center gap-2 pb-1"
+          className="ml-auto flex shrink-0 flex-col items-center gap-2 pb-1"
         >
           <button
             type="button"
             onClick={() => onToggleLike(article._id)}
             className="flex flex-col items-center gap-1 transition active:scale-90"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/28 backdrop-blur-sm">
-              <Heart className={`h-4 w-4 transition-colors ${isLiked ? "fill-rose-500 text-rose-500" : "text-white"}`} />
+            <div className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-black/28 backdrop-blur-sm">
+              <Heart className={`h-3.5 w-3.5 transition-colors ${isLiked ? "fill-rose-500 text-rose-500" : "text-white"}`} />
             </div>
-            <span className="text-[10px] font-bold text-white">{likeCount}</span>
+            <span className="text-[9px] font-bold text-white">{likeCount}</span>
           </button>
 
           <button
@@ -148,10 +152,10 @@ export default function ReelItem({
             onClick={() => onShowComments(article._id)}
             className="flex flex-col items-center gap-1 transition active:scale-90"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/28 backdrop-blur-sm">
-              <MessageCircle className="h-4 w-4 text-white" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-black/28 backdrop-blur-sm">
+              <MessageCircle className="h-3.5 w-3.5 text-white" />
             </div>
-            <span className="text-[10px] font-bold text-white">Komentuj</span>
+            <span className="text-[9px] font-bold text-white">Komentuj</span>
           </button>
 
           <button

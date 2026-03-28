@@ -38,6 +38,7 @@ export default function ReelsPage() {
   const [liked, setLiked] = useState<Record<string, boolean>>({});
   const [expandedText, setExpandedText] = useState<Record<string, boolean>>({});
   const [showComments, setShowComments] = useState<string | null>(null);
+  const [visibleCategoryBadge, setVisibleCategoryBadge] = useState<CategoryKey | null>(null);
   const updateLikeMutation = useMutation(api.articles.updateLike);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
@@ -61,6 +62,9 @@ export default function ReelsPage() {
   useEffect(() => {
     setActiveIndex(0);
     containerRef.current?.scrollTo({ top: 0, behavior: "auto" });
+    setVisibleCategoryBadge(activeCategory);
+    const timeout = window.setTimeout(() => setVisibleCategoryBadge(null), 850);
+    return () => window.clearTimeout(timeout);
   }, [activeCategory]);
 
   useEffect(() => {
@@ -123,7 +127,7 @@ export default function ReelsPage() {
     );
   }
 
-  const activeCat = categories.find((c) => c.key === activeCategory);
+  const activeCat = categories.find((c) => c.key === visibleCategoryBadge);
 
   return (
     <div
@@ -131,7 +135,6 @@ export default function ReelsPage() {
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
-      {/* ── Scrollable reels ── */}
       <div
         ref={containerRef}
         className="absolute inset-0 overflow-y-scroll snap-y snap-mandatory scrollbar-hide"
@@ -161,13 +164,11 @@ export default function ReelsPage() {
         )}
       </div>
 
-      {/* ── Top overlay: logo + category pills ── */}
       <div
         className="pointer-events-none absolute inset-x-0 top-0 z-30"
         style={{ background: "linear-gradient(to bottom, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.38) 55%, rgba(0,0,0,0) 100%)" }}
       >
         <div className="pointer-events-auto px-4 pt-[calc(env(safe-area-inset-top,0px)+0.75rem)]">
-          {/* Logo row */}
           <div className="flex items-center justify-between">
             <button
               type="button"
@@ -181,13 +182,12 @@ export default function ReelsPage() {
             <img
               src="/assets/logo-lovebydgoszcz.png"
               alt="Love Bydgoszcz"
-              className="h-10 w-auto max-w-[11rem] object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]"
+              className="h-10 w-auto max-w-[12rem] object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,0.55)]"
             />
 
             <div className="h-9 w-9 shrink-0" />
           </div>
 
-          {/* Category pills */}
           <div ref={tabsRef} className="mt-2.5 flex gap-1.5 overflow-x-auto scrollbar-hide pb-2">
             {categories.map((cat) => {
               const isActive = cat.key === activeCategory;
@@ -211,23 +211,22 @@ export default function ReelsPage() {
         </div>
       </div>
 
-      {/* ── Category swipe indicator ── */}
       <AnimatePresence>
         {activeCat && (
           <motion.div
-            key={activeCategory}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.16 }}
-            className="pointer-events-none absolute inset-x-0 top-[calc(env(safe-area-inset-top,0px)+4.7rem)] z-20 flex justify-center"
+            key={visibleCategoryBadge}
+            initial={{ opacity: 0, scale: 0.92 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.92 }}
+            transition={{ duration: 0.18 }}
+            className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center"
           >
             <motion.div
-              initial={{ y: -6, opacity: 0 }}
+              initial={{ y: 10, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
-              exit={{ y: -6, opacity: 0 }}
-              transition={{ duration: 0.16 }}
-              className={`rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-white shadow-lg ${activeCat.color}`}
+              exit={{ y: -10, opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className={`rounded-full px-4 py-2 text-sm font-black uppercase tracking-[0.16em] text-white shadow-xl ${activeCat.color}`}
             >
               {activeCat.label}
             </motion.div>
@@ -235,7 +234,6 @@ export default function ReelsPage() {
         )}
       </AnimatePresence>
 
-      {/* ── Comments sheet ── */}
       <AnimatePresence>
         {showComments && (
           <>
@@ -256,7 +254,7 @@ export default function ReelsPage() {
                 </button>
               </div>
               <div className="flex-1 overflow-hidden bg-background">
-                <Comments targetId={showComments} targetType="reel" />
+                <Comments targetId={showComments} targetType="article" />
               </div>
             </motion.div>
           </>
