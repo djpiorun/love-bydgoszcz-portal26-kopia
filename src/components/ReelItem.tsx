@@ -79,7 +79,7 @@ export default function ReelItem({
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.14)_0%,rgba(0,0,0,0)_34%,rgba(0,0,0,0.78)_70%,rgba(0,0,0,0.98)_100%)]" />
       </div>
 
-      <div className="absolute inset-x-0 bottom-0 z-10 flex items-end gap-2 px-4 pb-[calc(1.2rem+env(safe-area-inset-bottom,0px))] pt-24">
+      <div className="absolute inset-x-0 bottom-0 z-10 flex items-end gap-2 px-4 pb-[calc(1.2rem+env(safe-area-inset-bottom,0px))] pt-16">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: isActive ? 1 : 0.72, y: isActive ? 0 : 10 }}
@@ -101,7 +101,7 @@ export default function ReelItem({
             ) : null}
           </div>
 
-          <h2 className="max-w-full pr-12 text-[1.45rem] font-black leading-[0.96] tracking-[-0.03em] text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] sm:text-[1.6rem]">
+          <h2 className="max-w-full pr-14 text-[1.48rem] font-black leading-[0.94] tracking-[-0.03em] text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] sm:text-[1.6rem]">
             {article.title}
           </h2>
 
@@ -124,7 +124,7 @@ export default function ReelItem({
           initial={{ opacity: 0, x: 12 }}
           animate={{ opacity: isActive ? 1 : 0, x: isActive ? 0 : 12 }}
           transition={{ duration: 0.3, delay: 0.08 }}
-          className="absolute bottom-[calc(1.3rem+env(safe-area-inset-bottom,0px))] right-2 flex shrink-0 flex-col items-center gap-2"
+          className="absolute bottom-[calc(1.2rem+env(safe-area-inset-bottom,0px))] right-0 flex shrink-0 flex-col items-center gap-2"
         >
           <button
             type="button"

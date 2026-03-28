@@ -265,9 +265,9 @@ export default function ReelsPage() {
             </button>
 
             <img
-              src="/logo_white.png"
+              src="/logo-love-bydgoszcz.png"
               alt="Love Bydgoszcz"
-              className="h-10 w-auto max-w-[12rem] object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,0.55)]"
+              className="h-11 w-auto max-w-[13rem] object-contain drop-shadow-[0_3px_12px_rgba(0,0,0,0.6)]"
             />
 
             <div className="h-9 w-9 shrink-0" />
