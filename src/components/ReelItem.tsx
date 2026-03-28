@@ -78,14 +78,14 @@ export default function ReelItem({
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.14)_0%,rgba(0,0,0,0)_34%,rgba(0,0,0,0.78)_70%,rgba(0,0,0,0.98)_100%)]" />
       </div>
 
-      <div className="absolute inset-x-0 bottom-0 z-10 px-4 pb-[calc(0.65rem+env(safe-area-inset-bottom,0px))] pt-6">
+      <div className="absolute inset-x-0 bottom-0 z-10 px-4 pb-[calc(0.7rem+env(safe-area-inset-bottom,0px))] pt-6">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: isActive ? 1 : 0.72, y: isActive ? 0 : 10 }}
           transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-          className="relative min-h-[16.5rem]"
+          className="relative min-h-[17.75rem]"
         >
-          <div className="pr-[4.35rem]">
+          <div className="pr-[3.55rem] pt-5">
             <div className="mb-3 flex flex-wrap items-center gap-1.5">
               <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-[0.14em] shadow-sm ${categoryBadgeClasses[article.category] ?? "bg-white/20 text-white"}`}>
                 {categoryLabels[article.category] || article.category}
@@ -104,27 +104,13 @@ export default function ReelItem({
             <h2 className="max-w-full text-[1.45rem] font-black leading-[0.94] tracking-[-0.03em] text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] sm:text-[1.6rem]">
               {article.title}
             </h2>
-
-            <div className="mt-3 flex items-center gap-2">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/20 text-sm font-bold text-white backdrop-blur-sm">
-                {article.imageUrl ? (
-                  <img src={article.imageUrl} alt={article.author} className="h-full w-full object-cover" />
-                ) : (
-                  article.author.charAt(0)
-                )}
-              </div>
-              <div className="min-w-0">
-                <div className="truncate text-[12px] font-semibold text-white">{article.author}</div>
-                <div className="text-[10px] text-white/65">Dodano {publishedDate}</div>
-              </div>
-            </div>
           </div>
 
           <motion.div
             initial={{ opacity: 0, x: 12 }}
             animate={{ opacity: isActive ? 1 : 0, x: isActive ? 0 : 12 }}
             transition={{ duration: 0.3, delay: 0.08 }}
-            className="absolute right-[-0.15rem] top-0 flex w-[3.4rem] shrink-0 flex-col items-center gap-2"
+            className="absolute bottom-[calc(2.65rem+env(safe-area-inset-bottom,0px))] right-0 flex w-[3rem] shrink-0 flex-col items-center gap-2"
           >
             <button
               type="button"
@@ -149,7 +135,23 @@ export default function ReelItem({
             </button>
           </motion.div>
 
-          <div className="absolute inset-x-0 bottom-0 pr-[4.35rem]">
+          <div className="absolute inset-x-0 bottom-[calc(2.75rem+env(safe-area-inset-bottom,0px))] pr-[3.55rem]">
+            <div className="flex items-center gap-2">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/20 text-sm font-bold text-white backdrop-blur-sm">
+                {article.imageUrl ? (
+                  <img src={article.imageUrl} alt={article.author} className="h-full w-full object-cover" />
+                ) : (
+                  article.author.charAt(0)
+                )}
+              </div>
+              <div className="min-w-0">
+                <div className="truncate text-[12px] font-semibold text-white">{article.author}</div>
+                <div className="text-[10px] text-white/65">Dodano {publishedDate}</div>
+              </div>
+            </div>
+          </div>
+
+          <div className="absolute inset-x-0 bottom-0 pr-[3.55rem]">
             <button
               type="button"
               onClick={() => navigate(`/${article.slug || article._id}`)}

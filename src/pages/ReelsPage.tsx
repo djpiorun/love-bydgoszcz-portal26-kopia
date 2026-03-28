@@ -263,7 +263,7 @@ export default function ReelsPage() {
             </button>
 
             <img
-              src="/assets/logo-lovebydgoszcz.png"
+              src="/logo-love-bydgoszcz.png"
               alt="Love Bydgoszcz"
               className="h-11 w-auto max-w-[13rem] object-contain drop-shadow-[0_3px_12px_rgba(0,0,0,0.6)]"
             />
