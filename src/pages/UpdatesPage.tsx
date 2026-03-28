@@ -81,23 +81,22 @@ function MobileUpdatesPage() {
           className="space-y-5"
         >
           <section className="relative overflow-hidden rounded-[2rem] border border-border/50 bg-card/90 p-4 shadow-[0_20px_50px_-26px_rgba(15,23,42,0.38)] backdrop-blur-xl">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(251,191,36,0.14),transparent_32%),radial-gradient(circle_at_left,rgba(14,165,233,0.12),transparent_28%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(251,191,36,0.16),transparent_34%),radial-gradient(circle_at_left,rgba(14,165,233,0.14),transparent_28%),linear-gradient(135deg,rgba(255,255,255,0.02),transparent_55%)]" />
+            <div className="absolute -right-8 top-6 h-24 w-24 rounded-full border border-border/30 bg-background/20 blur-2xl" />
+            <div className="absolute bottom-0 left-0 h-20 w-full bg-[linear-gradient(180deg,transparent,rgba(15,23,42,0.05))]" />
             <div className="relative flex items-start justify-between gap-4">
               <div className="min-w-0">
                 <div className="inline-flex items-center gap-2 rounded-full border border-border/50 bg-background/75 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-muted-foreground">
                   <span className="h-2 w-2 rounded-full bg-primary" />
                   Aktualizacje
                 </div>
-                <h1 className="mt-3 text-[1.7rem] font-black leading-[0.92] tracking-[-0.05em] text-foreground">
-                  Mobilny feed
-                  <span className="mt-1 block text-[1rem] font-bold tracking-[-0.02em] text-muted-foreground">
-                    szybki, czytelny i na bieżąco
-                  </span>
+                <h1 className="mt-3 max-w-[15rem] text-[1.72rem] font-black leading-[0.95] tracking-[-0.05em] text-foreground">
+                  Bądź na bieżąco z informacjami.
                 </h1>
               </div>
 
               <motion.div
-                animate={{ y: [0, -4, 0] }}
+                animate={{ y: [0, -4, 0], rotate: [0, 3, 0] }}
                 transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
                 className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[1.35rem] bg-primary text-primary-foreground shadow-sm"
               >
@@ -107,7 +106,7 @@ function MobileUpdatesPage() {
           </section>
 
           <section className="sticky top-[calc(4.55rem+env(safe-area-inset-top,0px))] z-20 -mx-1">
-            <div className="rounded-[1.6rem] border border-border/50 bg-background/92 px-3 py-3 shadow-sm backdrop-blur-xl">
+            <div className="rounded-[1.7rem] border border-border/50 bg-background/88 px-3 py-3 shadow-[0_12px_30px_-18px_rgba(15,23,42,0.32)] backdrop-blur-xl">
               <div className="flex items-center justify-between gap-3">
                 <p className="text-[11px] font-black uppercase tracking-[0.18em] text-muted-foreground">
                   Kategorie
@@ -172,10 +171,10 @@ function MobileUpdatesPage() {
                 <button
                   type="button"
                   onClick={() => setActiveCategory(null)}
-                  className={`shrink-0 rounded-full px-3 py-2 text-[11px] font-black transition active:scale-95 ${
+                  className={`shrink-0 rounded-full border px-3.5 py-2 text-[11px] font-black transition active:scale-95 ${
                     activeCategory === null
-                      ? "bg-primary text-primary-foreground shadow-sm"
-                      : "border border-border/50 bg-card text-muted-foreground"
+                      ? "border-primary/30 bg-primary text-primary-foreground shadow-sm"
+                      : "border-border/50 bg-card text-muted-foreground"
                   }`}
                 >
                   Wszystkie
@@ -186,10 +185,10 @@ function MobileUpdatesPage() {
                     key={cat}
                     type="button"
                     onClick={() => setActiveCategory(activeCategory === cat ? null : cat)}
-                    className={`shrink-0 rounded-full px-3 py-2 text-[11px] font-black transition active:scale-95 ${
+                    className={`shrink-0 rounded-full border px-3.5 py-2 text-[11px] font-black transition active:scale-95 ${
                       activeCategory === cat
-                        ? `${CATEGORY_COLORS[cat]?.bg ?? "bg-primary"} text-white shadow-sm`
-                        : "border border-border/50 bg-card text-foreground/70"
+                        ? `${CATEGORY_COLORS[cat]?.bg ?? "bg-primary"} border-transparent text-white shadow-sm`
+                        : "border-border/50 bg-card text-foreground/80"
                     }`}
                   >
                     {CATEGORY_LABELS[cat]}
@@ -231,7 +230,8 @@ function MobileUpdatesPage() {
                     </div>
                   </div>
 
-                  <div className="space-y-3">
+                  <div className="relative space-y-3">
+                    <div className="absolute bottom-0 left-[1.05rem] top-0 w-[2px] rounded-full bg-[linear-gradient(180deg,hsl(var(--primary)/0.24),hsl(var(--border)),hsl(var(--primary)/0.1))]" />
                     {(dayUpdates ?? []).map((upd, i) => {
                       const { time, date } = formatTime(upd.publishedAt);
                       const catColors = upd.category ? CATEGORY_COLORS[upd.category] : null;
@@ -243,20 +243,17 @@ function MobileUpdatesPage() {
                           initial={{ opacity: 0, y: 12 }}
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ delay: i * 0.03 }}
-                          className="relative pl-11"
+                          className="relative pl-12"
                         >
-                          {i < (dayUpdates?.length ?? 0) - 1 && (
-                            <div className="absolute left-[0.78rem] top-16 bottom-[-1rem] w-px bg-border/55" />
-                          )}
-
-                          <div className={`absolute left-0 top-10 flex h-6 w-6 items-center justify-center rounded-full border-4 border-background shadow-sm ${catColors?.bg ?? "bg-primary"}`}>
-                            <div className="h-1.5 w-1.5 rounded-full bg-background/90" />
-                          </div>
-
-                          <div className="mb-2 pl-1">
-                            <span className={`text-[11px] font-black tabular-nums ${catColors?.time ?? "text-primary"}`}>
-                              {time}
-                            </span>
+                          <div className="absolute left-0 top-4 flex w-9 flex-col items-center">
+                            <div className="rounded-full border border-border/60 bg-background/95 px-1.5 py-1 shadow-sm backdrop-blur-sm">
+                              <span className={`block text-[11px] font-black leading-none tabular-nums ${catColors?.time ?? "text-primary"}`}>
+                                {time}
+                              </span>
+                            </div>
+                            <div className={`mt-2 flex h-5 w-5 items-center justify-center rounded-full border-[3px] border-background shadow-sm ${catColors?.bg ?? "bg-primary"}`}>
+                              <div className="h-1.5 w-1.5 rounded-full bg-background/90" />
+                            </div>
                           </div>
 
                           <div className="mobile-app-card rounded-[1.75rem] p-3.5">
