@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { X } from "lucide-react";
+import { ChevronLeft, X } from "lucide-react";
 import { useNavigate, useParams } from "react-router";
 import { motion, AnimatePresence } from "framer-motion";
 import Comments from "@/components/Comments";
@@ -17,10 +17,20 @@ const categories = [
   { key: "medyczna",      label: "Medycyna",      color: "bg-teal-500" },
 ] as const;
 
+type CategoryKey = (typeof categories)[number]["key"];
+
 export default function ReelsPage() {
   const { category } = useParams<{ category?: string }>();
-  const activeCategory = categories.some((c) => c.key === category) ? category! : categories[0].key;
-  const articles = useQuery(api.articles.getReels, { limit: 20, category: activeCategory as any });
+  const activeCategory: CategoryKey = categories.some((c) => c.key === category)
+    ? (category as CategoryKey)
+    : categories[0].key;
+  const miastoArticles = useQuery(api.articles.getReels, { limit: 20, category: "miasto" as any });
+  const rozrywkaArticles = useQuery(api.articles.getReels, { limit: 20, category: "rozrywka" as any });
+  const kulturaArticles = useQuery(api.articles.getReels, { limit: 20, category: "kultura" as any });
+  const biznesArticles = useQuery(api.articles.getReels, { limit: 20, category: "biznes" as any });
+  const gastronomiaArticles = useQuery(api.articles.getReels, { limit: 20, category: "gastronomia" as any });
+  const bydgoszczanieArticles = useQuery(api.articles.getReels, { limit: 20, category: "bydgoszczanie" as any });
+  const medycznaArticles = useQuery(api.articles.getReels, { limit: 20, category: "medyczna" as any });
   const navigate = useNavigate();
   const containerRef = useRef<HTMLDivElement>(null);
   const tabsRef = useRef<HTMLDivElement>(null);
@@ -30,6 +40,18 @@ export default function ReelsPage() {
   const [showComments, setShowComments] = useState<string | null>(null);
   const updateLikeMutation = useMutation(api.articles.updateLike);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+
+  const categoryArticles: Record<CategoryKey, typeof miastoArticles> = {
+    miasto: miastoArticles,
+    rozrywka: rozrywkaArticles,
+    kultura: kulturaArticles,
+    biznes: biznesArticles,
+    gastronomia: gastronomiaArticles,
+    bydgoszczanie: bydgoszczanieArticles,
+    medyczna: medycznaArticles,
+  };
+
+  const articles = categoryArticles[activeCategory];
 
   const currentCategoryIndex = useMemo(
     () => Math.max(0, categories.findIndex((c) => c.key === activeCategory)),
@@ -115,7 +137,7 @@ export default function ReelsPage() {
         className="absolute inset-0 overflow-y-scroll snap-y snap-mandatory scrollbar-hide"
         style={{ WebkitOverflowScrolling: "touch" }}
       >
-        {(articles ?? []).map((article, index) => (
+        {((articles as typeof miastoArticles) ?? []).map((article, index) => (
           <div key={article._id} className="h-[100dvh] w-full snap-start snap-always">
             <ReelItem
               article={article}
@@ -129,7 +151,7 @@ export default function ReelsPage() {
             />
           </div>
         ))}
-        {articles.length === 0 && (
+        {articles !== undefined && articles.length === 0 && (
           <div className="flex h-[100dvh] items-center justify-center px-8 text-center">
             <div>
               <p className="text-lg font-black text-white">Brak rolek</p>
@@ -149,26 +171,24 @@ export default function ReelsPage() {
           <div className="flex items-center justify-between">
             <button
               type="button"
-              onClick={() => navigate(-1)}
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-sm active:scale-90 transition"
+              onClick={() => navigate("/")}
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-black/30 text-white backdrop-blur-sm transition active:scale-90"
+              aria-label="Wróć do strony głównej"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+              <ChevronLeft className="h-4.5 w-4.5" />
             </button>
 
             <img
-              src="/logo-love-bydgoszcz.png"
+              src="/assets/logo-lovebydgoszcz.png"
               alt="Love Bydgoszcz"
-              className="h-9 w-auto object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]"
-              style={{ filter: "brightness(0) invert(1)" }}
+              className="h-10 w-auto max-w-[11rem] object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]"
             />
 
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-[10px] font-black text-white backdrop-blur-sm">
-              {currentCategoryIndex + 1}/{categories.length}
-            </div>
+            <div className="h-9 w-9 shrink-0" />
           </div>
 
           {/* Category pills */}
-          <div ref={tabsRef} className="mt-3 flex gap-2 overflow-x-auto scrollbar-hide pb-2">
+          <div ref={tabsRef} className="mt-2.5 flex gap-1.5 overflow-x-auto scrollbar-hide pb-2">
             {categories.map((cat) => {
               const isActive = cat.key === activeCategory;
               return (
@@ -177,7 +197,7 @@ export default function ReelsPage() {
                   data-cat={cat.key}
                   type="button"
                   onClick={() => goToCategory(categories.findIndex((c) => c.key === cat.key))}
-                  className={`shrink-0 rounded-full px-4 py-1.5 text-[11px] font-black transition-all duration-200 active:scale-95 ${
+                  className={`shrink-0 rounded-full px-3 py-1 text-[10px] font-black transition-all duration-150 active:scale-95 ${
                     isActive
                       ? `${cat.color} text-white shadow-[0_4px_16px_-6px_rgba(0,0,0,0.5)]`
                       : "bg-white/18 text-white/80 backdrop-blur-sm"
@@ -191,22 +211,23 @@ export default function ReelsPage() {
         </div>
       </div>
 
-      {/* ── Category swipe indicator (fades after 3s) ── */}
+      {/* ── Category swipe indicator ── */}
       <AnimatePresence>
         {activeCat && (
           <motion.div
             key={activeCategory}
-            initial={{ opacity: 0, scale: 0.85 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.85 }}
-            transition={{ duration: 0.25 }}
-            className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
+            className="pointer-events-none absolute inset-x-0 top-[calc(env(safe-area-inset-top,0px)+4.7rem)] z-20 flex justify-center"
           >
             <motion.div
-              initial={{ opacity: 1 }}
-              animate={{ opacity: 0 }}
-              transition={{ delay: 0.8, duration: 0.5 }}
-              className={`rounded-[2rem] px-8 py-4 text-2xl font-black text-white shadow-2xl ${activeCat.color}`}
+              initial={{ y: -6, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: -6, opacity: 0 }}
+              transition={{ duration: 0.16 }}
+              className={`rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-white shadow-lg ${activeCat.color}`}
             >
               {activeCat.label}
             </motion.div>

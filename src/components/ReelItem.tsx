@@ -46,132 +46,123 @@ export default function ReelItem({
   const navigate = useNavigate();
   const isActive = index === activeIndex;
   const likeCount = Math.max(0, (article.likes ?? 0) + (isLiked ? 1 : 0));
+  const publishedDate = new Date(article.publishedAt).toLocaleDateString("pl-PL", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-black">
-      {/* ── Background: sharp image + blurred ambient layer ── */}
       <div className="absolute inset-0">
         {article.imageUrl ? (
           <>
             <motion.img
               initial={{ scale: 1 }}
-              animate={{ scale: isActive ? 1.06 : 1 }}
-              transition={{ duration: 10, ease: "linear" }}
+              animate={{ scale: isActive ? 1.04 : 1 }}
+              transition={{ duration: 8, ease: "linear" }}
               src={article.imageUrl}
               alt={article.title}
               className="absolute inset-0 h-full w-full object-cover"
             />
-            {/* Blurred ambient layer behind the sharp image for depth */}
             <img
               src={article.imageUrl}
               alt=""
               aria-hidden="true"
-              className="absolute inset-0 h-full w-full scale-110 object-cover blur-3xl opacity-35"
+              className="absolute inset-0 h-full w-full scale-110 object-cover blur-3xl opacity-30"
             />
           </>
         ) : (
           <div className="h-full w-full bg-gradient-to-br from-slate-800 to-slate-950" />
         )}
-        {/* Strong bottom gradient for text readability */}
-        <div
-          className="absolute inset-0"
-          style={{ background: "linear-gradient(to bottom, rgba(0,0,0,0.18) 0%, rgba(0,0,0,0) 35%, rgba(0,0,0,0.72) 65%, rgba(0,0,0,0.97) 100%)" }}
-        />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.18)_0%,rgba(0,0,0,0)_34%,rgba(0,0,0,0.78)_70%,rgba(0,0,0,0.98)_100%)]" />
       </div>
 
-      {/* ── Progress bar ── */}
       {isActive && (
         <div className="absolute inset-x-0 top-0 z-20 h-[3px] bg-white/15">
           <motion.div
             initial={{ width: "0%" }}
             animate={{ width: "100%" }}
             transition={{ duration: 8, ease: "linear" }}
-            className="h-full bg-white/70"
+            className="h-full bg-white/80"
           />
         </div>
       )}
 
-      {/* ── Bottom content area ── */}
-      <div className="absolute inset-x-0 bottom-0 z-10 flex items-end gap-3 px-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
-        {/* Left: text */}
+      <div className="absolute inset-x-0 bottom-0 z-10 flex items-end gap-3 px-4 pb-[calc(1.2rem+env(safe-area-inset-bottom,0px))] pt-24">
         <motion.div
-          initial={{ opacity: 0, y: 28 }}
-          animate={{ opacity: isActive ? 1 : 0.6, y: isActive ? 0 : 14 }}
-          transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-          className="flex-1 min-w-0"
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: isActive ? 1 : 0.72, y: isActive ? 0 : 10 }}
+          transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+          className="min-w-0 flex-1"
         >
-          {/* Category + type badges */}
-          <div className="mb-2.5 flex flex-wrap items-center gap-1.5">
+          <div className="mb-2 flex flex-wrap items-center gap-1.5">
             <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-[0.14em] shadow-sm ${categoryBadgeClasses[article.category] ?? "bg-white/20 text-white"}`}>
               {categoryLabels[article.category] || article.category}
             </span>
             {article.articleType && article.articleType !== "news" && articleTypeLabels[article.articleType] ? (
               <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider backdrop-blur-md ${articleTypeLabels[article.articleType].className}`}>
-                {(() => { const Icon = articleTypeLabels[article.articleType].icon; return <Icon className="h-3 w-3" />; })()}
+                {(() => {
+                  const Icon = articleTypeLabels[article.articleType].icon;
+                  return <Icon className="h-3 w-3" />;
+                })()}
                 {articleTypeLabels[article.articleType].label}
               </span>
             ) : null}
           </div>
 
-          {/* Title */}
-          <h2 className="text-[1.2rem] font-black leading-snug text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.8)]">
+          <h2 className="text-[1.45rem] font-black leading-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] sm:text-[1.6rem]">
             {article.title}
           </h2>
 
-          {/* Excerpt */}
-          <div className="mt-2">
-            <p className={`text-[12.5px] leading-relaxed text-white/85 drop-shadow-md ${expandedText ? "" : "line-clamp-2"}`}>
-              {article.excerpt}
-            </p>
-          </div>
-
-          {/* Author + read more row */}
-          <div className="mt-3 flex items-center gap-3">
-            <div className="flex items-center gap-1.5">
-              <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/20 text-[9px] font-bold text-white">
-                {article.author.charAt(0)}
-              </div>
-              <span className="text-[11px] font-semibold text-white/70">{article.author}</span>
+          <div className="mt-3 flex items-center gap-2">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/20 text-sm font-bold text-white backdrop-blur-sm">
+              {article.author.charAt(0)}
             </div>
-            <button
-              type="button"
-              onClick={() => navigate(`/${article.slug || article._id}`)}
-              className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-white/18 px-3.5 py-1.5 text-[11px] font-black text-white backdrop-blur-sm active:scale-95 transition"
-            >
-              Czytaj więcej <ArrowRight className="h-3 w-3" />
-            </button>
+            <div className="min-w-0">
+              <div className="truncate text-[12px] font-semibold text-white">{article.author}</div>
+              <div className="text-[10px] text-white/65">Dodano {publishedDate}</div>
+            </div>
           </div>
         </motion.div>
 
-        {/* Right: action sidebar */}
         <motion.div
-          initial={{ opacity: 0, x: 16 }}
-          animate={{ opacity: isActive ? 1 : 0, x: isActive ? 0 : 16 }}
-          transition={{ duration: 0.38, delay: 0.12 }}
-          className="flex shrink-0 flex-col items-center gap-4 pb-1"
+          initial={{ opacity: 0, x: 12 }}
+          animate={{ opacity: isActive ? 1 : 0, x: isActive ? 0 : 12 }}
+          transition={{ duration: 0.3, delay: 0.08 }}
+          className="flex shrink-0 flex-col items-center gap-2 pb-1"
         >
-          {/* Like */}
           <button
             type="button"
             onClick={() => onToggleLike(article._id)}
-            className="flex flex-col items-center gap-1 active:scale-90 transition"
+            className="flex flex-col items-center gap-1 transition active:scale-90"
           >
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-black/30 backdrop-blur-sm border border-white/15">
-              <Heart className={`h-5 w-5 transition-colors ${isLiked ? "fill-rose-500 text-rose-500" : "text-white"}`} />
+            <div className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/28 backdrop-blur-sm">
+              <Heart className={`h-4 w-4 transition-colors ${isLiked ? "fill-rose-500 text-rose-500" : "text-white"}`} />
             </div>
-            <span className="text-[10px] font-bold text-white drop-shadow-md">{likeCount}</span>
+            <span className="text-[10px] font-bold text-white">{likeCount}</span>
           </button>
 
-          {/* Comment */}
           <button
             type="button"
             onClick={() => onShowComments(article._id)}
-            className="flex flex-col items-center gap-1 active:scale-90 transition"
+            className="flex flex-col items-center gap-1 transition active:scale-90"
           >
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-black/30 backdrop-blur-sm border border-white/15">
-              <MessageCircle className="h-5 w-5 text-white" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/28 backdrop-blur-sm">
+              <MessageCircle className="h-4 w-4 text-white" />
             </div>
-            <span className="text-[10px] font-bold text-white drop-shadow-md">Komentuj</span>
+            <span className="text-[10px] font-bold text-white">Komentuj</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigate(`/${article.slug || article._id}`)}
+            className="mt-1 rounded-full border border-white/15 bg-black/28 px-3 py-2 text-[10px] font-black uppercase tracking-[0.14em] text-white backdrop-blur-sm transition active:scale-95"
+          >
+            <span className="inline-flex items-center gap-1">
+              Czytaj więcej
+              <ArrowRight className="h-3 w-3" />
+            </span>
           </button>
         </motion.div>
       </div>
