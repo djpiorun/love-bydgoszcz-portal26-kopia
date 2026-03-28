@@ -36,7 +36,6 @@ export default function ReelsPage() {
   const tabsRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [liked, setLiked] = useState<Record<string, boolean>>({});
-  const [expandedText, setExpandedText] = useState<Record<string, boolean>>({});
   const [showComments, setShowComments] = useState<string | null>(null);
   const [visibleCategoryBadge, setVisibleCategoryBadge] = useState<CategoryKey | null>(null);
   const [timerProgress, setTimerProgress] = useState(0);
@@ -181,8 +180,6 @@ export default function ReelsPage() {
     catch { const r = { ...liked, [id]: was }; setLiked(r); localStorage.setItem("reels_liked_articles", JSON.stringify(r)); }
   };
 
-  const toggleExpand = (id: string) => setExpandedText((p) => ({ ...p, [id]: !p[id] }));
-
   const handleTouchStart = (e: React.TouchEvent) => {
     setIsTouching(true);
     touchStartRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
@@ -234,9 +231,7 @@ export default function ReelsPage() {
               index={index}
               activeIndex={activeIndex}
               isLiked={!!liked[article._id]}
-              expandedText={!!expandedText[article._id]}
               onToggleLike={toggleLike}
-              onToggleExpand={toggleExpand}
               onShowComments={setShowComments}
               showNextHint={showNextHint && index === activeIndex}
             />
@@ -271,10 +266,6 @@ export default function ReelsPage() {
               src="/assets/logo-lovebydgoszcz.png"
               alt="Love Bydgoszcz"
               className="h-11 w-auto max-w-[13rem] object-contain drop-shadow-[0_3px_12px_rgba(0,0,0,0.6)]"
-              onError={(event) => {
-                event.currentTarget.onerror = null;
-                event.currentTarget.src = "/logo_white.png";
-              }}
             />
 
             <div className="h-9 w-9 shrink-0" />
