@@ -50,6 +50,7 @@ function MobileUpdatesPage() {
   );
 
   const filteredCount = updates?.length ?? 0;
+  const latestUpdate = updates?.[0];
 
   const formatTime = (ts: number) => ({
     time: new Date(ts).toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" }),
@@ -68,56 +69,66 @@ function MobileUpdatesPage() {
   }
 
   return (
-    <div className="mobile-app-shell min-h-screen bg-background pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] pt-[calc(4.85rem+env(safe-area-inset-top,0px))]">
-      <div className="px-4 pb-6 pt-4">
+    <div className="mobile-app-shell min-h-screen bg-background pb-[calc(5.75rem+env(safe-area-inset-bottom,0px))] pt-[calc(4.8rem+env(safe-area-inset-top,0px))]">
+      <div className="px-4 pb-8 pt-4">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.28 }}
-          className="space-y-4"
+          className="space-y-5"
         >
-          <div className="mobile-app-card overflow-hidden rounded-[2rem] p-4">
-            <div className="flex items-start justify-between gap-3">
+          <section className="mobile-app-card overflow-hidden rounded-[2rem] p-4">
+            <div className="flex items-start justify-between gap-4">
               <div className="min-w-0">
-                <p className="mobile-app-section-title">Live updates</p>
-                <h1 className="mt-2 text-[1.55rem] font-black leading-none tracking-[-0.03em] text-foreground">
-                  Aktualizacje
+                <p className="mobile-app-section-title">Aktualizacje miasta</p>
+                <h1 className="mt-2 text-[1.65rem] font-black leading-[0.95] tracking-[-0.04em] text-foreground">
+                  Szybki feed
+                  <span className="block text-primary">Love Bydgoszcz</span>
                 </h1>
-                <p className="mt-2 max-w-[18rem] text-[12px] leading-relaxed text-muted-foreground">
-                  Najważniejsze informacje z miasta w szybkim, mobilnym feedzie.
+                <p className="mt-2 max-w-[17.5rem] text-[12px] leading-relaxed text-muted-foreground">
+                  Krótkie, czytelne wpisy z najnowszymi informacjami i odnośnikami do ważnych tematów.
                 </p>
               </div>
 
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[1.4rem] bg-primary text-primary-foreground shadow-sm">
                 <Zap className="h-5 w-5" />
               </div>
             </div>
 
-            <div className="mt-4 grid grid-cols-2 gap-2.5">
+            <div className="mt-4 grid grid-cols-3 gap-2">
               <div className="rounded-[1.25rem] border border-border/50 bg-background/80 px-3 py-2.5">
-                <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
-                  <Clock className="h-3 w-3" />
-                  Feed
-                </div>
-                <p className="mt-1 text-[13px] font-black text-foreground">
+                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Feed</p>
+                <p className="mt-1 truncate text-[12px] font-black text-foreground">
                   {activeCategory ? CATEGORY_LABELS[activeCategory] : "Wszystkie"}
                 </p>
               </div>
               <div className="rounded-[1.25rem] border border-border/50 bg-background/80 px-3 py-2.5">
-                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
-                  Wpisy
+                <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
+                  <Clock className="h-3 w-3" />
+                  Live
+                </div>
+                <p className="mt-1 text-[12px] font-black text-foreground">
+                  {latestUpdate ? formatTime(latestUpdate.publishedAt).time : "--:--"}
                 </p>
-                <p className="mt-1 text-[13px] font-black text-foreground">{filteredCount}</p>
+              </div>
+              <div className="rounded-[1.25rem] border border-border/50 bg-background/80 px-3 py-2.5">
+                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Wpisy</p>
+                <p className="mt-1 text-[12px] font-black text-foreground">{filteredCount}</p>
               </div>
             </div>
-          </div>
+          </section>
 
-          <div className="sticky top-[calc(4.65rem+env(safe-area-inset-top,0px))] z-20 -mx-1">
-            <div className="rounded-[1.6rem] border border-border/50 bg-background/92 px-3 py-3 shadow-sm backdrop-blur-xl">
+          <section className="sticky top-[calc(4.55rem+env(safe-area-inset-top,0px))] z-20 -mx-1">
+            <div className="rounded-[1.6rem] border border-border/50 bg-background/94 px-3 py-3 shadow-sm backdrop-blur-xl">
               <div className="flex items-center justify-between gap-3">
-                <p className="text-[11px] font-black uppercase tracking-[0.18em] text-muted-foreground">
-                  Kategorie
-                </p>
+                <div>
+                  <p className="text-[11px] font-black uppercase tracking-[0.18em] text-muted-foreground">
+                    Kategorie
+                  </p>
+                  <p className="mt-1 text-[11px] text-muted-foreground">
+                    Przełącz widok feedu jednym tapnięciem
+                  </p>
+                </div>
 
                 <div className="relative">
                   <button
@@ -126,7 +137,7 @@ function MobileUpdatesPage() {
                     className="flex h-9 items-center gap-1.5 rounded-full border border-border/60 bg-card px-3 text-[11px] font-bold text-foreground transition active:scale-95"
                   >
                     <Filter className="h-3 w-3" />
-                    Więcej
+                    Filtr
                     <ChevronDown className={`h-3 w-3 transition-transform ${filterOpen ? "rotate-180" : ""}`} />
                   </button>
 
@@ -180,7 +191,7 @@ function MobileUpdatesPage() {
                   onClick={() => setActiveCategory(null)}
                   className={`shrink-0 rounded-full px-3 py-2 text-[11px] font-black transition active:scale-95 ${
                     activeCategory === null
-                      ? "bg-primary text-primary-foreground"
+                      ? "bg-primary text-primary-foreground shadow-sm"
                       : "border border-border/50 bg-card text-muted-foreground"
                   }`}
                 >
@@ -194,7 +205,7 @@ function MobileUpdatesPage() {
                     onClick={() => setActiveCategory(activeCategory === cat ? null : cat)}
                     className={`shrink-0 rounded-full px-3 py-2 text-[11px] font-black transition active:scale-95 ${
                       activeCategory === cat
-                        ? `${CATEGORY_COLORS[cat]?.bg ?? "bg-primary"} text-white`
+                        ? `${CATEGORY_COLORS[cat]?.bg ?? "bg-primary"} text-white shadow-sm`
                         : "border border-border/50 bg-card text-foreground/70"
                     }`}
                   >
@@ -203,12 +214,12 @@ function MobileUpdatesPage() {
                 ))}
               </div>
             </div>
-          </div>
+          </section>
 
           {!updates ? (
-            <div className="space-y-3 pt-1">
+            <div className="space-y-3">
               {[...Array(6)].map((_, i) => (
-                <div key={i} className="mobile-app-card h-28 rounded-[1.6rem] animate-pulse" />
+                <div key={i} className="mobile-app-card h-32 rounded-[1.7rem] animate-pulse" />
               ))}
             </div>
           ) : updates.length === 0 ? (
@@ -218,11 +229,11 @@ function MobileUpdatesPage() {
               </div>
               <p className="mt-4 text-[15px] font-black text-foreground">Brak aktualizacji</p>
               <p className="mt-1 text-[12px] text-muted-foreground">
-                {activeCategory ? "W tej kategorii nic jeszcze nie ma." : "Sprawdź ponownie za chwilę."}
+                {activeCategory ? "W tej kategorii nie ma jeszcze nowych wpisów." : "Sprawdź ponownie za chwilę."}
               </p>
             </div>
           ) : (
-            <div className="space-y-5">
+            <div className="space-y-6">
               {Object.entries(grouped).map(([dateKey, dayUpdates], gi) => (
                 <motion.section
                   key={dateKey}
@@ -231,15 +242,15 @@ function MobileUpdatesPage() {
                   transition={{ delay: gi * 0.04 }}
                   className="space-y-3"
                 >
-                  <div className="sticky top-[calc(8.8rem+env(safe-area-inset-top,0px))] z-10">
-                    <div className="inline-flex rounded-full border border-border/50 bg-background/92 px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.16em] text-muted-foreground shadow-sm backdrop-blur-xl capitalize">
+                  <div className="sticky top-[calc(8.9rem+env(safe-area-inset-top,0px))] z-10">
+                    <div className="inline-flex rounded-full border border-border/50 bg-background/94 px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.16em] text-muted-foreground shadow-sm backdrop-blur-xl capitalize">
                       {dateKey}
                     </div>
                   </div>
 
                   <div className="space-y-3">
                     {(dayUpdates ?? []).map((upd, i) => {
-                      const { time, date } = formatTime(upd.publishedAt);
+                      const { time } = formatTime(upd.publishedAt);
                       const catColors = upd.category ? CATEGORY_COLORS[upd.category] : null;
                       const catRoute = upd.category ? CATEGORY_ROUTE[upd.category] : null;
 
@@ -249,26 +260,28 @@ function MobileUpdatesPage() {
                           initial={{ opacity: 0, y: 12 }}
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ delay: i * 0.03 }}
-                          className="relative pl-12"
+                          className="relative pl-11"
                         >
-                          <div className="absolute left-[0.72rem] top-12 bottom-[-1rem] w-px bg-border/50" />
-                          <div className={`absolute left-0 top-8 flex h-6 w-6 items-center justify-center rounded-full border-4 border-background shadow-sm ${catColors?.bg ?? "bg-primary"}`}>
+                          {i < (dayUpdates?.length ?? 0) - 1 && (
+                            <div className="absolute left-[0.78rem] top-14 bottom-[-1rem] w-px bg-border/55" />
+                          )}
+
+                          <div className={`absolute left-0 top-9 flex h-6 w-6 items-center justify-center rounded-full border-4 border-background shadow-sm ${catColors?.bg ?? "bg-primary"}`}>
                             <div className="h-1.5 w-1.5 rounded-full bg-background/90" />
                           </div>
 
-                          <div className="mb-1 flex items-center gap-2 pl-1">
+                          <div className="mb-1.5 flex items-center gap-2 pl-1">
                             <span className={`text-[11px] font-black tabular-nums ${catColors?.time ?? "text-primary"}`}>
                               {time}
                             </span>
-                            <span className="text-[10px] text-muted-foreground">{date}</span>
                           </div>
 
-                          <div className="mobile-app-card rounded-[1.6rem] p-3.5">
+                          <div className="mobile-app-card rounded-[1.7rem] p-3.5">
                             <div className="flex items-start justify-between gap-3">
-                              <div className="min-w-0">
-                                {upd.category && (
-                                  <div className="mb-2">
-                                    {catRoute ? (
+                              <div className="min-w-0 flex-1">
+                                <div className="mb-2 flex items-center justify-between gap-2">
+                                  {upd.category ? (
+                                    catRoute ? (
                                       <Link
                                         to={catRoute}
                                         className={`inline-flex rounded-full px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.12em] ${catColors?.badge ?? "bg-muted text-muted-foreground"}`}
@@ -279,18 +292,24 @@ function MobileUpdatesPage() {
                                       <span className={`inline-flex rounded-full px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.12em] ${catColors?.badge ?? "bg-muted text-muted-foreground"}`}>
                                         {CATEGORY_LABELS[upd.category]}
                                       </span>
-                                    )}
-                                  </div>
-                                )}
+                                    )
+                                  ) : (
+                                    <span className="inline-flex rounded-full bg-muted px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.12em] text-muted-foreground">
+                                      Aktualizacja
+                                    </span>
+                                  )}
 
-                                <p className="text-[14px] font-black leading-snug text-foreground">
+                                  <span className="text-[10px] font-medium text-muted-foreground">{time}</span>
+                                </div>
+
+                                <p className="text-[14px] font-black leading-[1.15] text-foreground">
                                   {upd.title}
                                 </p>
                               </div>
                             </div>
 
                             {upd.description && (
-                              <p className="mt-2 text-[12px] leading-relaxed text-muted-foreground">
+                              <p className="mt-2.5 text-[12px] leading-relaxed text-muted-foreground">
                                 {upd.description}
                               </p>
                             )}
@@ -299,7 +318,7 @@ function MobileUpdatesPage() {
                               <img
                                 src={upd.mediaUrl}
                                 alt={upd.title}
-                                className="mt-3 h-44 w-full rounded-[1.2rem] object-cover"
+                                className="mt-3 h-48 w-full rounded-[1.25rem] object-cover"
                               />
                             )}
 
@@ -307,30 +326,32 @@ function MobileUpdatesPage() {
                               <video
                                 src={upd.mediaUrl}
                                 controls
-                                className="mt-3 w-full rounded-[1.2rem]"
+                                className="mt-3 w-full rounded-[1.25rem]"
                               />
                             )}
 
-                            <div className="mt-3 flex flex-wrap items-center gap-2">
-                              {upd.location && (
-                                <span className="inline-flex items-center gap-1.5 rounded-full border border-border/50 bg-background px-2.5 py-1 text-[10px] font-medium text-muted-foreground">
-                                  <MapPin className="h-3 w-3 text-primary" />
-                                  {upd.location}
-                                </span>
-                              )}
+                            {(upd.location || upd.linkUrl) && (
+                              <div className="mt-3 flex flex-wrap items-center gap-2">
+                                {upd.location && (
+                                  <span className="inline-flex items-center gap-1.5 rounded-full border border-border/50 bg-background px-2.5 py-1.5 text-[10px] font-medium text-muted-foreground">
+                                    <MapPin className="h-3 w-3 text-primary" />
+                                    {upd.location}
+                                  </span>
+                                )}
 
-                              {upd.linkUrl && (
-                                <a
-                                  href={upd.linkUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-2 text-[11px] font-black text-primary-foreground shadow-sm transition active:scale-95"
-                                >
-                                  <Link2 className="h-3 w-3" />
-                                  {upd.linkLabel || "Zobacz więcej"}
-                                </a>
-                              )}
-                            </div>
+                                {upd.linkUrl && (
+                                  <a
+                                    href={upd.linkUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3.5 py-2 text-[11px] font-black text-primary-foreground shadow-sm transition active:scale-95"
+                                  >
+                                    <Link2 className="h-3 w-3" />
+                                    {upd.linkLabel || "Zobacz więcej"}
+                                  </a>
+                                )}
+                              </div>
+                            )}
                           </div>
                         </motion.article>
                       );
@@ -342,7 +363,7 @@ function MobileUpdatesPage() {
           )}
 
           {status === "CanLoadMore" && (
-            <div className="flex justify-center pt-2">
+            <div className="flex justify-center pt-1">
               <button
                 type="button"
                 onClick={() => loadMore(20)}
