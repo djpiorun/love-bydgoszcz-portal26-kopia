@@ -89,7 +89,8 @@ export default function ReelsPage() {
     const container = containerRef.current;
     if (!container) return;
     const onScroll = () => {
-      const idx = Math.round(container.scrollTop / container.clientHeight);
+      const viewportHeight = container.clientHeight || window.innerHeight;
+      const idx = Math.round(container.scrollTop / viewportHeight);
       if (idx !== activeIndex && idx >= 0 && idx < (articles?.length ?? 0)) {
         setActiveIndex(idx);
         setTimerProgress(0);
@@ -132,8 +133,9 @@ export default function ReelsPage() {
 
     if (!isLastVisibleArticle && !reachedCategoryStep) {
       const nextIndex = activeIndex + 1;
+      const viewportHeight = containerRef.current?.clientHeight || window.innerHeight;
       containerRef.current?.scrollTo({
-        top: nextIndex * window.innerHeight,
+        top: nextIndex * viewportHeight,
         behavior: "smooth",
       });
       setActiveIndex(nextIndex);
@@ -151,8 +153,9 @@ export default function ReelsPage() {
 
     if (!isLastVisibleArticle) {
       const nextIndex = activeIndex + 1;
+      const viewportHeight = containerRef.current?.clientHeight || window.innerHeight;
       containerRef.current?.scrollTo({
-        top: nextIndex * window.innerHeight,
+        top: nextIndex * viewportHeight,
         behavior: "smooth",
       });
       setActiveIndex(nextIndex);
@@ -265,9 +268,13 @@ export default function ReelsPage() {
             </button>
 
             <img
-              src="/logo-love-bydgoszcz.png"
+              src="/assets/logo-lovebydgoszcz.png"
               alt="Love Bydgoszcz"
               className="h-11 w-auto max-w-[13rem] object-contain drop-shadow-[0_3px_12px_rgba(0,0,0,0.6)]"
+              onError={(event) => {
+                event.currentTarget.onerror = null;
+                event.currentTarget.src = "/logo_white.png";
+              }}
             />
 
             <div className="h-9 w-9 shrink-0" />
