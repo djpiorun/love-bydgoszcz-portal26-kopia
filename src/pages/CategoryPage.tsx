@@ -182,7 +182,17 @@ function timeAgo(ts: number) {
   return new Date(ts).toLocaleDateString("pl-PL", { day: "numeric", month: "short" });
 }
 
-function MobileArticleCard({ article, index, large = false }: { article: any; index: number; large?: boolean }) {
+function MobileArticleCard({
+  article,
+  index,
+  large = false,
+  accentClass,
+}: {
+  article: any;
+  index: number;
+  large?: boolean;
+  accentClass: string;
+}) {
   const nav = useNavigate();
   const img = article.imageUrl || "/logo-love-bydgoszcz.png";
   const slug = article.slug || article._id;
@@ -195,27 +205,47 @@ function MobileArticleCard({ article, index, large = false }: { article: any; in
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, delay: index * 0.06 }}
         onClick={() => nav(`/${slug}`)}
-        className="relative block w-full overflow-hidden rounded-[1.75rem] text-left active:scale-[0.985] transition-transform duration-150 bg-card border border-border/30 shadow-[0_8px_28px_-12px_rgba(0,0,0,0.22)]"
+        className="group relative block w-full overflow-hidden rounded-[1.9rem] border border-border/40 bg-card text-left shadow-[0_18px_40px_-24px_rgba(15,23,42,0.4)] transition-transform duration-200 active:scale-[0.985]"
       >
-        <div className="relative h-[11.5rem] w-full overflow-hidden">
-          <img src={img} alt={article.title} className="h-full w-full object-cover" />
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0)_30%,rgba(0,0,0,0.65)_100%)]" />
-          <div className="absolute inset-x-0 bottom-0 px-4 pb-3">
-            <h3 className="line-clamp-2 text-[15.5px] font-black leading-snug text-white drop-shadow-sm">
-              {article.title}
-            </h3>
+        <div className="relative h-[13.5rem] w-full overflow-hidden">
+          <img
+            src={img}
+            alt={article.title}
+            className="h-full w-full object-cover transition-transform duration-500 group-active:scale-[1.03]"
+          />
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.02)_0%,rgba(0,0,0,0.18)_36%,rgba(0,0,0,0.78)_100%)]" />
+          <div className="absolute left-3 top-3">
+            <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.12em] text-white shadow-sm ${accentClass}`}>
+              {article.category}
+            </span>
           </div>
-          <span className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-black/50 px-2.5 py-1 text-[9px] font-semibold text-white/90">
+          <div className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-black/45 px-2.5 py-1 text-[9px] font-semibold text-white backdrop-blur-sm">
             <Clock className="h-2.5 w-2.5" />
             {timeAgo(article.publishedAt)}
-          </span>
-        </div>
-        {article.excerpt && (
-          <div className="px-4 py-3">
-            <p className="line-clamp-2 text-[12px] font-medium leading-relaxed text-foreground/60">{article.excerpt}</p>
-            {article.author && <p className="mt-1.5 text-[10.5px] font-semibold text-foreground/40">{article.author}</p>}
           </div>
-        )}
+          <div className="absolute inset-x-0 bottom-0 p-4">
+            <h3 className="line-clamp-3 text-[17px] font-black leading-[1.02] tracking-[-0.03em] text-white drop-shadow-sm">
+              {article.title}
+            </h3>
+            {article.excerpt ? (
+              <p className="mt-2 line-clamp-2 max-w-[90%] text-[11px] leading-relaxed text-white/80">
+                {article.excerpt}
+              </p>
+            ) : null}
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between gap-3 px-4 py-3">
+          <div className="min-w-0">
+            {article.author ? (
+              <p className="truncate text-[11px] font-bold text-foreground/70">{article.author}</p>
+            ) : null}
+          </div>
+          <div className="flex items-center gap-1 text-[10px] font-medium text-foreground/45">
+            <ChevronRight className="h-3.5 w-3.5" />
+            Otwórz
+          </div>
+        </div>
       </motion.button>
     );
   }
@@ -227,17 +257,31 @@ function MobileArticleCard({ article, index, large = false }: { article: any; in
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.22, delay: index * 0.04 }}
       onClick={() => nav(`/${slug}`)}
-      className="flex w-full items-start gap-3.5 py-3.5 text-left active:bg-muted/40 transition-colors duration-100 rounded-xl px-1 border-b border-border/30 last:border-0"
+      className="group flex w-full items-start gap-3 rounded-[1.1rem] px-2 py-3 text-left transition-colors duration-150 active:bg-muted/50"
     >
-      <div className="h-[5rem] w-[5rem] shrink-0 overflow-hidden rounded-[1rem] shadow-sm">
+      <div className="relative h-[5.35rem] w-[5.35rem] shrink-0 overflow-hidden rounded-[1.05rem] border border-border/40 shadow-sm">
         <img src={img} alt={article.title} className="h-full w-full object-cover" />
+        <div className="absolute inset-x-0 bottom-0 h-10 bg-[linear-gradient(180deg,transparent,rgba(0,0,0,0.55))]" />
       </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-1.5 pt-0.5">
-        <h3 className="line-clamp-2 text-[13.5px] font-bold leading-snug text-foreground">{article.title}</h3>
+
+      <div className="flex min-w-0 flex-1 flex-col gap-2 pt-0.5">
+        <div className="flex items-center gap-2">
+          <span className={`inline-flex rounded-full px-2 py-0.5 text-[8px] font-black uppercase tracking-[0.14em] text-white ${accentClass}`}>
+            {article.category}
+          </span>
+          <div className="flex min-w-0 items-center gap-1 text-[10px] text-foreground/45">
+            <Clock className="h-2.5 w-2.5 shrink-0" />
+            <span>{timeAgo(article.publishedAt)}</span>
+          </div>
+        </div>
+
+        <h3 className="line-clamp-2 text-[13.5px] font-black leading-[1.16] text-foreground">
+          {article.title}
+        </h3>
+
         <div className="flex items-center gap-1.5 text-[10.5px] text-foreground/50">
-          <Clock className="h-2.5 w-2.5 shrink-0" />
-          <span>{timeAgo(article.publishedAt)}</span>
-          {article.author && <><span className="opacity-50">·</span><span className="truncate">{article.author}</span></>}
+          {article.author ? <span className="truncate font-medium">{article.author}</span> : null}
+          <ChevronRight className="h-3.5 w-3.5 shrink-0 text-foreground/35 transition-transform duration-200 group-active:translate-x-0.5" />
         </div>
       </div>
     </motion.button>
@@ -255,72 +299,186 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
   else if (sortBy === "popular") sorted.sort((a, b) => (b.title.length * b.publishedAt) - (a.title.length * a.publishedAt));
   else sorted.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
 
-  const heroArticles = sorted.slice(0, 3);
+  const heroArticle = sorted[0];
+  const featuredArticles = sorted.slice(1, 3);
   const listArticles = sorted.slice(3);
   const catBg = CAT_COLOR_BG[slug] || "bg-primary";
 
   return (
-    <div className="min-h-screen bg-background pb-[calc(5rem+env(safe-area-inset-bottom,0px))] pt-[calc(4.9rem+env(safe-area-inset-top,0px))]">
-      <div className="space-y-4 px-4 pt-4">
-        <div className={`rounded-[1.8rem] border border-border/40 bg-card p-4 shadow-sm`}>
+    <div className="mobile-app-shell relative min-h-screen overflow-hidden bg-background pb-[calc(5.75rem+env(safe-area-inset-bottom,0px))] pt-[calc(4.9rem+env(safe-area-inset-top,0px))]">
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className={`absolute left-[-4rem] top-[-2rem] h-36 w-36 rounded-full blur-3xl opacity-20 ${catBg}`} />
+        <div className={`absolute right-[-3rem] top-24 h-40 w-40 rounded-full blur-3xl opacity-15 ${catBg}`} />
+        <div className="absolute bottom-20 left-10 h-28 w-28 rounded-full bg-primary/10 blur-3xl" />
+      </div>
+
+      <div className="relative space-y-4 px-4 pt-4">
+        <motion.section
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.28 }}
+          className="overflow-hidden rounded-[2rem] border border-border/50 bg-card/92 p-4 shadow-[0_20px_50px_-26px_rgba(15,23,42,0.38)] backdrop-blur-xl"
+        >
           <div className="flex items-start gap-3">
             <button
               type="button"
               onClick={() => nav(-1 as any)}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[1rem] border border-border/50 bg-background active:scale-90 transition"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[1rem] border border-border/50 bg-background/80 transition active:scale-90"
+              aria-label="Wróć"
             >
               <ArrowLeft className="h-4 w-4 text-foreground" />
             </button>
-            <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-[1rem] ${catBg}`}>
-              <Icon className="h-5 w-5 text-white" />
+
+            <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-[1rem] text-white shadow-sm ${catBg}`}>
+              <Icon className="h-5 w-5" />
             </div>
+
             <div className="min-w-0 flex-1">
-              <p className="text-[11px] font-black uppercase tracking-[0.16em] text-foreground/45">Kategoria</p>
-              <p className="truncate text-[17px] font-black text-foreground">{config.title}</p>
-              <p className="mt-1 text-[12px] leading-relaxed text-foreground/60">{config.description}</p>
+              <p className="text-[11px] font-black uppercase tracking-[0.18em] text-muted-foreground">
+                Kategoria
+              </p>
+              <h1 className="mt-1 text-[1.3rem] font-black leading-none tracking-[-0.03em] text-foreground">
+                {config.title}
+              </h1>
+              <p className="mt-2 text-[12px] leading-relaxed text-muted-foreground">
+                {config.description}
+              </p>
             </div>
           </div>
 
-          <div className="mt-4 flex gap-2 overflow-x-auto scrollbar-hide">
-            {(["newest", "popular", "recommended"] as const).map(s => (
-              <button
-                key={s}
-                type="button"
-                onClick={() => setSortBy(s)}
-                className={`shrink-0 rounded-full px-3.5 py-1.5 text-[11px] font-bold transition-all ${
-                  sortBy === s ? `${catBg} text-white shadow-sm` : "bg-muted text-foreground/60"
-                }`}
-              >
-                {s === "newest" ? "Najnowsze" : s === "popular" ? "Popularne" : "Polecane"}
-              </button>
-            ))}
+          <div className="mt-4 grid grid-cols-3 gap-2.5">
+            <div className="rounded-[1.1rem] border border-border/50 bg-background/70 px-3 py-2.5">
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Widok</p>
+              <p className="mt-1 truncate text-[12px] font-black text-foreground">Artykuły</p>
+            </div>
+            <div className="rounded-[1.1rem] border border-border/50 bg-background/70 px-3 py-2.5">
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Liczba</p>
+              <p className="mt-1 text-[12px] font-black text-foreground">{sorted.length}</p>
+            </div>
+            <div className="rounded-[1.1rem] border border-border/50 bg-background/70 px-3 py-2.5">
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Tryb</p>
+              <p className="mt-1 text-[12px] font-black text-foreground">
+                {sortBy === "newest" ? "Nowe" : sortBy === "popular" ? "Top" : "Polecane"}
+              </p>
+            </div>
           </div>
-        </div>
+        </motion.section>
+
+        <section className="sticky top-[calc(4.55rem+env(safe-area-inset-top,0px))] z-20 -mx-1">
+          <div className="rounded-[1.5rem] border border-border/50 bg-background/92 px-3 py-3 shadow-sm backdrop-blur-xl">
+            <div className="mb-2 flex items-center justify-between gap-3">
+              <p className="text-[11px] font-black uppercase tracking-[0.18em] text-muted-foreground">
+                Przeglądaj
+              </p>
+              <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
+                <Play className="h-3 w-3" />
+                mobilny feed
+              </div>
+            </div>
+
+            <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
+              {(["newest", "popular", "recommended"] as const).map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => setSortBy(s)}
+                  className={`shrink-0 rounded-full px-3.5 py-2 text-[11px] font-black transition active:scale-95 ${
+                    sortBy === s
+                      ? `${catBg} text-white shadow-sm`
+                      : "border border-border/50 bg-card text-foreground/65"
+                  }`}
+                >
+                  {s === "newest" ? "Najnowsze" : s === "popular" ? "Popularne" : "Polecane"}
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
 
         {!articles ? (
           <div className="space-y-3">
-            {[...Array(5)].map((_, i) => <div key={i} className="h-24 rounded-[1.5rem] bg-muted animate-pulse" />)}
+            <div className="h-[13.5rem] rounded-[1.9rem] bg-muted/80 animate-pulse" />
+            <div className="grid grid-cols-2 gap-3">
+              {[...Array(2)].map((_, i) => (
+                <div key={i} className="h-40 rounded-[1.6rem] bg-muted/80 animate-pulse" />
+              ))}
+            </div>
+            <div className="rounded-[1.6rem] bg-card p-2">
+              {[...Array(4)].map((_, i) => (
+                <div key={i} className="h-24 rounded-[1.2rem] bg-muted/70 animate-pulse not-last:mb-2" />
+              ))}
+            </div>
           </div>
         ) : articles.length === 0 ? (
-          <div className="flex flex-col items-center py-16 text-foreground/40">
-            <Icon className="h-12 w-12 mb-3 opacity-30" />
-            <p className="font-bold">Brak artykułów</p>
+          <div className="mobile-app-card flex flex-col items-center rounded-[2rem] px-6 py-16 text-center">
+            <div className={`flex h-14 w-14 items-center justify-center rounded-full text-white ${catBg}`}>
+              <Icon className="h-6 w-6" />
+            </div>
+            <p className="mt-4 text-[15px] font-black text-foreground">Brak artykułów</p>
+            <p className="mt-1 text-[12px] text-muted-foreground">
+              Ta kategoria czeka na nowe publikacje.
+            </p>
           </div>
         ) : (
-          <>
-            {/* Hero cards */}
-            {heroArticles.length > 0 && (
-              <div className="space-y-3">
-                {heroArticles.map((a, i) => <MobileArticleCard key={a._id} article={a} index={i} large />)}
-              </div>
-            )}
-            {/* List */}
-            {listArticles.length > 0 && (
-              <div className="rounded-[1.5rem] border border-border/30 bg-card px-1 py-1 shadow-sm">
-                {listArticles.map((a, i) => <MobileArticleCard key={a._id} article={a} index={i} />)}
-              </div>
-            )}
-          </>
+          <div className="space-y-4">
+            {heroArticle ? (
+              <MobileArticleCard
+                article={heroArticle}
+                index={0}
+                large
+                accentClass={catBg}
+              />
+            ) : null}
+
+            {featuredArticles.length > 0 ? (
+              <section className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <p className="text-[11px] font-black uppercase tracking-[0.18em] text-muted-foreground">
+                    Wyróżnione
+                  </p>
+                  <span className="text-[10px] font-medium text-foreground/45">
+                    {featuredArticles.length} artykuły
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3">
+                  {featuredArticles.map((a, i) => (
+                    <MobileArticleCard
+                      key={a._id}
+                      article={a}
+                      index={i + 1}
+                      large
+                      accentClass={catBg}
+                    />
+                  ))}
+                </div>
+              </section>
+            ) : null}
+
+            {listArticles.length > 0 ? (
+              <section className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <p className="text-[11px] font-black uppercase tracking-[0.18em] text-muted-foreground">
+                    Więcej w kategorii
+                  </p>
+                  <span className="text-[10px] font-medium text-foreground/45">
+                    przewijaj dalej
+                  </span>
+                </div>
+
+                <div className="overflow-hidden rounded-[1.6rem] border border-border/40 bg-card/94 px-1 py-1 shadow-sm">
+                  {listArticles.map((a, i) => (
+                    <MobileArticleCard
+                      key={a._id}
+                      article={a}
+                      index={i}
+                      accentClass={catBg}
+                    />
+                  ))}
+                </div>
+              </section>
+            ) : null}
+          </div>
         )}
       </div>
     </div>
