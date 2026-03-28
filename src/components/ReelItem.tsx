@@ -83,7 +83,7 @@ export default function ReelItem({
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: isActive ? 1 : 0.72, y: isActive ? 0 : 10 }}
           transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-          className="relative min-h-[17.75rem]"
+          className="relative flex min-h-[17.75rem] flex-col justify-end"
         >
           <div className="pr-[3.55rem] pt-[7.5rem]">
             <div className="mb-2 flex flex-wrap items-center gap-1.5">
@@ -104,6 +104,33 @@ export default function ReelItem({
             <h2 className="max-w-full text-[1.45rem] font-black leading-[0.94] tracking-[-0.03em] text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] sm:text-[1.6rem]">
               {article.title}
             </h2>
+
+            <div className="mt-5 flex items-center gap-2.5">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/20 text-sm font-bold text-white backdrop-blur-sm">
+                {article.imageUrl ? (
+                  <img src={article.imageUrl} alt={article.author} className="h-full w-full object-cover" />
+                ) : (
+                  article.author.charAt(0)
+                )}
+              </div>
+              <div className="min-w-0">
+                <div className="truncate text-[12px] font-semibold text-white">{article.author}</div>
+                <div className="text-[10px] text-white/65">Dodano {publishedDate}</div>
+              </div>
+            </div>
+
+            <div className="mt-4 flex justify-end">
+              <button
+                type="button"
+                onClick={() => navigate(`/${article.slug || article._id}`)}
+                className="rounded-full border border-white/15 bg-black/28 px-3 py-2 text-[10px] font-black uppercase tracking-[0.14em] text-white backdrop-blur-sm transition active:scale-95"
+              >
+                <span className="inline-flex items-center gap-1">
+                  Czytaj więcej
+                  <ArrowRight className="h-3 w-3" />
+                </span>
+              </button>
+            </div>
           </div>
 
           <motion.div
@@ -134,35 +161,6 @@ export default function ReelItem({
               <span className="text-[8px] font-bold text-white">Komentuj</span>
             </button>
           </motion.div>
-
-          <div className="absolute inset-x-0 bottom-[calc(2.15rem+env(safe-area-inset-bottom,0px))] pr-[3.55rem]">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/20 text-sm font-bold text-white backdrop-blur-sm">
-                {article.imageUrl ? (
-                  <img src={article.imageUrl} alt={article.author} className="h-full w-full object-cover" />
-                ) : (
-                  article.author.charAt(0)
-                )}
-              </div>
-              <div className="min-w-0">
-                <div className="truncate text-[12px] font-semibold text-white">{article.author}</div>
-                <div className="text-[10px] text-white/65">Dodano {publishedDate}</div>
-              </div>
-            </div>
-          </div>
-
-          <div className="absolute bottom-[0.15rem] right-0 flex justify-end">
-            <button
-              type="button"
-              onClick={() => navigate(`/${article.slug || article._id}`)}
-              className="rounded-full border border-white/15 bg-black/28 px-3 py-2 text-[10px] font-black uppercase tracking-[0.14em] text-white backdrop-blur-sm transition active:scale-95"
-            >
-              <span className="inline-flex items-center gap-1">
-                Czytaj więcej
-                <ArrowRight className="h-3 w-3" />
-              </span>
-            </button>
-          </div>
 
           <AnimatePresence>
             {showNextHint ? (
