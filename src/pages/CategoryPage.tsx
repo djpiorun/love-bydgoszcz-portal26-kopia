@@ -402,7 +402,9 @@ function HeroSlider({ articles, chipColor, heroGradient }: { articles: any[]; ch
           className="relative block h-[22rem] w-full overflow-hidden text-left active:scale-[0.985] transition-transform duration-150"
         >
           <img src={img} alt={article.title} className="h-full w-full object-cover" />
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.04)_0%,rgba(0,0,0,0.08)_20%,rgba(0,0,0,0.28)_52%,rgba(0,0,0,0.94)_100%)]" />
+          {/* Only bottom gradient — no top tint */}
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_0%,transparent_30%,rgba(0,0,0,0.55)_60%,rgba(0,0,0,0.95)_100%)]" />
+
           {/* Category badge */}
           <div className="absolute left-4 top-9 z-10">
             <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[9px] font-black uppercase tracking-[0.16em] text-white shadow-lg ${chipColor}`}>
@@ -478,47 +480,43 @@ function HeroSlider({ articles, chipColor, heroGradient }: { articles: any[]; ch
 }
 
 // ─── Article list item ────────────────────────────────────────────────────────
-function ArticleListItem({ article, index, chipColor, accentHex }: { article: any; index: number; chipColor: string; accentHex: string }) {
+function ArticleListItem({ article, index, chipColor }: { article: any; index: number; chipColor: string }) {
   const nav = useNavigate();
   const img = article.imageUrl || "/assets/logo-lovebydgoszcz.png";
   const slug = article.slug || article._id;
   return (
     <motion.button
       type="button"
-      initial={{ opacity: 0, y: 8 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.2, delay: Math.min(index * 0.04, 0.24) }}
+      transition={{ duration: 0.22, delay: Math.min(index * 0.04, 0.28) }}
       onClick={() => nav(`/${slug}`)}
-      className="group flex w-full items-start gap-3.5 py-3.5 text-left active:bg-muted/30 border-b border-border/15 last:border-0 transition-colors duration-100"
+      className="group flex w-full items-start gap-3.5 py-3.5 text-left transition-colors duration-150 active:bg-muted/40 border-b border-border/20 last:border-0"
     >
-      <div className="relative h-[5.2rem] w-[5.2rem] shrink-0 overflow-hidden rounded-[1.1rem] shadow-md">
+      <div className="relative h-[5.5rem] w-[5.5rem] shrink-0 overflow-hidden rounded-[1.15rem] shadow-sm">
         <img src={img} alt={article.title} className="h-full w-full object-cover transition-transform duration-300 group-active:scale-105" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_50%,rgba(0,0,0,0.5))]" />
       </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-1 pt-0.5">
-        <div className="flex items-center gap-1.5 text-[9.5px] font-semibold text-muted-foreground">
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5 pt-0.5">
+        <div className="flex items-center gap-1.5 text-[10px] text-foreground/45">
           <Clock className="h-2.5 w-2.5 shrink-0" />
           <span>{timeAgo(article.publishedAt)}</span>
-          {article.author && <><span className="opacity-40">·</span><span className="truncate max-w-[7rem] opacity-80">{article.author}</span></>}
+          {article.author && <><span>·</span><span className="truncate max-w-[8rem]">{article.author}</span></>}
         </div>
-        <h3 className="line-clamp-2 text-[13.5px] font-black leading-[1.2] tracking-[-0.025em] text-foreground">
+        <h3 className="line-clamp-2 text-[14px] font-black leading-[1.18] tracking-[-0.025em] text-foreground">
           {article.title}
         </h3>
         {article.excerpt && (
-          <p className="line-clamp-1 text-[11px] text-muted-foreground leading-relaxed">{article.excerpt}</p>
+          <p className="line-clamp-1 text-[11.5px] text-foreground/55 leading-relaxed">{article.excerpt}</p>
         )}
       </div>
-      <div className="shrink-0 self-center mt-1">
-        <div className="flex h-6 w-6 items-center justify-center rounded-full bg-muted/60">
-          <ChevronRight className="h-3.5 w-3.5 text-muted-foreground group-active:translate-x-0.5 transition-transform" />
-        </div>
-      </div>
+      <ChevronRight className="h-4 w-4 shrink-0 self-center text-foreground/25 group-active:translate-x-0.5 transition-transform mt-1" />
     </motion.button>
   );
 }
 
 // ─── Popular card (horizontal scroll) ────────────────────────────────────────
-function PopularCard({ article, rank, chipColor, headerFrom, headerTo }: { article: any; rank: number; chipColor: string; headerFrom: string; headerTo: string }) {
+function PopularCard({ article, rank, chipColor }: { article: any; rank: number; chipColor: string }) {
   const nav = useNavigate();
   const img = article.imageUrl || "/assets/logo-lovebydgoszcz.png";
   const slug = article.slug || article._id;
@@ -527,28 +525,156 @@ function PopularCard({ article, rank, chipColor, headerFrom, headerTo }: { artic
       type="button"
       initial={{ opacity: 0, x: 16 }}
       animate={{ opacity: 1, x: 0 }}
-      transition={{ duration: 0.25, delay: rank * 0.05 }}
+      transition={{ duration: 0.25, delay: rank * 0.06 }}
       onClick={() => nav(`/${slug}`)}
-      className="group relative w-[10.5rem] shrink-0 overflow-visible rounded-[1.6rem] text-left active:scale-[0.97] transition-transform duration-150"
+      className="group relative w-[11rem] shrink-0 text-left active:scale-[0.97] transition-transform duration-150"
     >
-      <div className="overflow-hidden rounded-[1.6rem] border border-border/30 bg-card shadow-[0_12px_32px_-16px_rgba(15,23,42,0.32)]">
-        <div className="relative h-[7.5rem] w-full overflow-hidden">
+      <div className="overflow-hidden rounded-[1.7rem] border border-border/40 bg-card shadow-[0_14px_36px_-18px_rgba(15,23,42,0.38)]">
+        <div className="relative h-[8rem] w-full overflow-hidden">
           <img src={img} alt={article.title} className="h-full w-full object-cover transition-transform duration-300 group-active:scale-105" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_25%,rgba(0,0,0,0.75)_100%)]" />
           {/* Rank badge */}
-          <div
-            className="absolute left-2.5 top-2.5 flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-black text-white shadow-lg"
-            style={{ background: `linear-gradient(135deg, ${headerFrom}, ${headerTo})` }}
-          >
+          <div className={`absolute left-2.5 top-2.5 flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-black text-white shadow-lg ${chipColor}`}>
             {rank + 1}
           </div>
+          {/* Eye icon */}
+          <div className="absolute right-2.5 top-2.5 flex items-center gap-1 rounded-full bg-black/45 px-2 py-1 text-[8px] text-white backdrop-blur-sm">
+            <Eye className="h-2.5 w-2.5" />
+          </div>
         </div>
-        <div className="p-2.5">
-          <h4 className="line-clamp-2 text-[12px] font-black leading-[1.22] tracking-[-0.02em] text-foreground">{article.title}</h4>
-          <div className="mt-1.5 flex items-center gap-1 text-[9.5px] text-muted-foreground">
+        <div className="p-3">
+          <h4 className="line-clamp-2 text-[12.5px] font-black leading-[1.22] tracking-[-0.02em] text-foreground">{article.title}</h4>
+          <div className="mt-1.5 flex items-center gap-1 text-[10px] text-foreground/45">
             <Clock className="h-2.5 w-2.5 shrink-0" />
             <span>{timeAgo(article.publishedAt)}</span>
           </div>
+        </div>
+      </div>
+    </motion.button>
+  );
+}
+
+// ─── Category Reel Button — magazine style ────────────────────────────────────
+function CategoryReelButton({
+  slug,
+  title,
+  chipColor,
+  headerFrom,
+  headerTo,
+  Icon,
+}: {
+  slug: string;
+  title: string;
+  chipColor: string;
+  headerFrom: string;
+  headerTo: string;
+  Icon: React.ElementType;
+}) {
+  const nav = useNavigate();
+
+  return (
+    <button
+      type="button"
+      onClick={() => nav(`/rolka/${slug}`)}
+      className="group flex min-h-11 flex-col items-center gap-1.5 text-center"
+      aria-label={`Otwórz rolkę kategorii ${title}`}
+    >
+      {/* Magazine-style card */}
+      <div
+        className="relative flex h-[3.8rem] w-[3.8rem] items-center justify-center overflow-hidden rounded-[1.1rem] shadow-lg border-[2.5px] border-white/80 transition-transform duration-200 group-active:scale-90"
+        style={{ background: `linear-gradient(135deg, ${headerFrom}, ${headerTo})` }}
+      >
+        {/* Subtle noise texture */}
+        <div className="absolute inset-0 opacity-[0.08]" style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E\")", backgroundSize: "32px 32px" }} />
+        <Icon className="h-6 w-6 text-white drop-shadow-sm relative z-10" />
+        {/* Play badge */}
+        <div className="absolute bottom-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-white/90 shadow-sm">
+          <Play className="h-2 w-2 fill-current" style={{ color: headerFrom }} />
+        </div>
+      </div>
+      <span className="text-[9.5px] font-black uppercase tracking-[0.2em] text-white/85">
+        Rolka
+      </span>
+    </button>
+  );
+}
+
+// ─── Editorial Overlay Card — full image with gradient title ─────────────────
+function EditorialOverlayCard({
+  article,
+  index,
+  headerFrom,
+  headerTo,
+}: {
+  article: any;
+  index: number;
+  headerFrom: string;
+  headerTo: string;
+}) {
+  const nav = useNavigate();
+  const img = article.imageUrl || "/assets/logo-lovebydgoszcz.png";
+  const slug = article.slug || article._id;
+
+  // First card is tall/featured, others are shorter
+  const isFeatured = index === 0;
+
+  return (
+    <motion.button
+      type="button"
+      initial={{ opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3, delay: Math.min(index * 0.08, 0.22) }}
+      onClick={() => nav(`/${slug}`)}
+      className={`group relative block min-h-11 w-full overflow-hidden text-left active:scale-[0.985] transition-transform duration-150 ${isFeatured ? "rounded-[2rem]" : "rounded-[1.6rem]"} shadow-[0_18px_44px_-22px_rgba(15,23,42,0.55)]`}
+    >
+      {/* Full image */}
+      <div className={`relative w-full overflow-hidden ${isFeatured ? "h-[15rem]" : "h-[11rem]"}`}>
+        <img
+          src={img}
+          alt={article.title}
+          className="h-full w-full object-cover transition-transform duration-500 group-active:scale-[1.04]"
+        />
+        {/* Strong bottom gradient for text readability */}
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0)_0%,rgba(0,0,0,0.08)_30%,rgba(0,0,0,0.72)_70%,rgba(0,0,0,0.96)_100%)]" />
+
+        {/* Category accent line at top */}
+        <div
+          className="absolute inset-x-0 top-0 h-[3px]"
+          style={{ background: `linear-gradient(90deg, ${headerFrom}, ${headerTo})` }}
+        />
+
+        {/* Time badge */}
+        <div className="absolute left-3.5 top-3.5 inline-flex items-center gap-1 rounded-full bg-black/40 px-2.5 py-1 text-[9px] font-bold text-white backdrop-blur-sm">
+          <Clock className="h-2.5 w-2.5" />
+          {timeAgo(article.publishedAt)}
+        </div>
+
+        {/* Number badge for non-featured */}
+        {!isFeatured && (
+          <div
+            className="absolute right-3.5 top-3.5 flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-black text-white shadow-md"
+            style={{ background: `linear-gradient(135deg, ${headerFrom}, ${headerTo})` }}
+          >
+            {index + 1}
+          </div>
+        )}
+
+        {/* Bottom text */}
+        <div className="absolute inset-x-0 bottom-0 p-4">
+          {isFeatured && (
+            <div
+              className="mb-2 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[8.5px] font-black uppercase tracking-[0.18em] text-white"
+              style={{ background: `linear-gradient(135deg, ${headerFrom}cc, ${headerTo}cc)` }}
+            >
+              <Star className="h-2 w-2 fill-current" /> Polecane
+            </div>
+          )}
+          <h3 className={`text-white drop-shadow-lg font-black tracking-[-0.03em] leading-[1.06] ${isFeatured ? "text-[17px] line-clamp-3" : "text-[14.5px] line-clamp-2"}`}>
+            {article.title}
+          </h3>
+          {article.author && (
+            <p className="mt-1.5 text-[10px] font-semibold text-white/65">{article.author}</p>
+          )}
         </div>
       </div>
     </motion.button>
@@ -560,7 +686,7 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
   const nav = useNavigate();
   const Icon = config.icon;
   const [sortBy, setSortBy] = useState<"newest" | "popular" | "recommended">("newest");
-  const [visibleCount, setVisibleCount] = useState(6);
+  const [visibleCount, setVisibleCount] = useState(5);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const articles = useQuery(api.articles.list, { category: slug as any, limit: 60 });
 
@@ -569,21 +695,19 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
   else if (sortBy === "popular") sorted.sort((a, b) => (b.title.length + b.publishedAt / 1e10) - (a.title.length + a.publishedAt / 1e10));
   else sorted.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || b.publishedAt - a.publishedAt);
 
-  const heroArticles = sorted.slice(0, 4);
-  const editorialArticles = sorted.slice(4, 7);
-  const listArticles = sorted.slice(7);
+  const heroArticles = sorted.slice(0, 3);
+  const topThreeArticles = sorted.slice(3, 6);
+  const remainingArticles = sorted.slice(6);
+  const hasMore = visibleCount < remainingArticles.length;
   const popularArticles = [...sorted].sort((a, b) => b.publishedAt - a.publishedAt).slice(0, 8);
 
-  const visibleListArticles = listArticles.slice(0, visibleCount);
-  const hasMore = visibleCount < listArticles.length;
-
   const handleLoadMore = () => {
-    if (isLoadingMore) return;
+    if (isLoadingMore || visibleCount >= sorted.length) return;
     setIsLoadingMore(true);
     window.setTimeout(() => {
-      setVisibleCount((c) => Math.min(c + 6, listArticles.length));
+      setVisibleCount((current) => Math.min(current + 5, sorted.length));
       setIsLoadingMore(false);
-    }, 280);
+    }, 320);
   };
 
   return (
@@ -592,74 +716,80 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
       <div
         className="relative overflow-hidden"
         style={{
-          background: `linear-gradient(150deg, ${config.headerFrom} 0%, ${config.headerTo} 100%)`,
+          background: `linear-gradient(135deg, ${config.headerFrom} 0%, ${config.headerTo} 100%)`,
           paddingTop: "calc(4.9rem + env(safe-area-inset-top, 0px))",
         }}
       >
+        {/* Animated background icons */}
         <CategoryBackground slug={slug} />
 
-        {/* Subtle noise texture */}
+        {/* Noise texture overlay */}
         <div
-          className="absolute inset-0 opacity-[0.035] pointer-events-none mix-blend-overlay"
+          className="absolute inset-0 opacity-[0.04] pointer-events-none"
           style={{
             backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E")`,
             backgroundSize: "128px 128px",
           }}
         />
 
-        {/* Bottom fade */}
-        <div className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-background to-transparent" />
+        {/* Bottom fade to background */}
+        <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-background to-transparent" />
 
-        <div className="relative z-10 px-4 pb-7 pt-3">
-          {/* Top row: back + reel */}
+        <div className="relative z-10 px-4 pb-8 pt-4">
           <div className="flex items-center justify-between mb-5">
             <button
               type="button"
               onClick={() => nav(-1 as any)}
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-sm active:scale-90 transition border border-white/25"
+              className="flex min-h-11 min-w-11 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-sm active:scale-90 transition border border-white/25"
               aria-label="Wróć"
             >
-              <ArrowLeft className="h-5 w-5" />
+              <ArrowLeft className="h-4.5 w-4.5" />
             </button>
 
-            <CategoryReelButton slug={slug} title={config.title} chipColor={config.chipColor} />
+            <CategoryReelButton
+              slug={slug}
+              title={config.title}
+              chipColor={config.chipColor}
+              headerFrom={config.headerFrom}
+              headerTo={config.headerTo}
+              Icon={Icon}
+            />
           </div>
 
-          {/* Category identity */}
-          <div className="flex items-end gap-4 mb-3">
+          <div className="mb-4 flex items-center gap-3.5">
             <motion.div
               animate={{ scale: [1, 1.04, 1] }}
-              transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-              className="flex h-[3.8rem] w-[3.8rem] shrink-0 items-center justify-center rounded-[1.2rem] bg-white/22 backdrop-blur-sm border border-white/30 shadow-xl"
+              transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
+              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[1.3rem] bg-white/20 backdrop-blur-sm border border-white/30 shadow-lg"
             >
               <Icon className="h-7 w-7 text-white" />
             </motion.div>
-            <div className="pb-0.5">
-              <p className="text-[9.5px] font-black uppercase tracking-[0.24em] text-white/55 mb-0.5">Love Bydgoszcz</p>
-              <h1 className="text-[2rem] font-black leading-[0.92] tracking-[-0.045em] text-white">
+            <div>
+              <p className="text-[10px] font-black uppercase tracking-[0.22em] text-white/60">Love Bydgoszcz</p>
+              <h1 className="text-[1.75rem] font-black leading-[0.95] tracking-[-0.04em] text-white">
                 {config.title}
               </h1>
             </div>
           </div>
 
-          <p className="text-[12px] leading-[1.55] text-white/70 max-w-[88%]">
+          <p className="text-[12.5px] leading-relaxed text-white/75 mb-5 max-w-[85%]">
             {config.description}
           </p>
         </div>
       </div>
 
-      {/* ── Sort chips ── */}
-      <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top,0px))] z-20 bg-background/96 backdrop-blur-xl border-b border-border/25 px-4 py-2.5">
+      {/* ── Sort chips — centered ── */}
+      <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top,0px))] z-20 bg-background/95 backdrop-blur-xl border-b border-border/30 px-4 py-3">
         <div className="flex justify-center gap-2">
           {(["newest", "popular", "recommended"] as const).map((s) => (
             <button
               key={s}
               type="button"
-              onClick={() => { setSortBy(s); setVisibleCount(6); }}
-              className={`min-h-[2.4rem] shrink-0 rounded-full px-4 py-1.5 text-[11px] font-black tracking-wide transition-all duration-200 active:scale-95 ${
+              onClick={() => { setSortBy(s); setVisibleCount(5); }}
+              className={`min-h-11 shrink-0 rounded-full px-4 py-2 text-[11.5px] font-black transition-all duration-200 active:scale-95 ${
                 sortBy === s
                   ? `${config.chipColor} text-white shadow-sm`
-                  : "border border-border/40 bg-card/80 text-foreground/60"
+                  : "border border-border/50 bg-card text-foreground/65 hover:bg-muted/50"
               }`}
             >
               {s === "newest" ? "Najnowsze" : s === "popular" ? "Na topie" : "Polecane"}
@@ -669,7 +799,7 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
       </div>
 
       {/* ── Content ── */}
-      <div className="px-4 pt-4 space-y-6">
+      <div className="px-4 pt-4 space-y-5">
         {!articles ? (
           <SkeletonLoader />
         ) : articles.length === 0 ? (
@@ -691,95 +821,82 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
           </motion.div>
         ) : (
           <>
-            {/* ── Hero slider ── */}
+            {/* Hero slider */}
             {heroArticles.length > 0 && (
-              <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
+              <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
                 <HeroSlider articles={heroArticles} chipColor={config.chipColor} heroGradient={config.heroGradient} />
               </motion.div>
             )}
 
-            {/* ── Editorial top 3 ── */}
-            {editorialArticles.length > 0 && (
-              <section>
-                <div className="flex items-center justify-between mb-3 px-0.5">
+            {/* "Więcej z [Kategoria]" section — full image overlay cards */}
+            {topThreeArticles.length > 0 && (
+              <section className="space-y-3">
+                <div className="flex items-center justify-between px-1">
                   <div>
-                    <p className="text-[9.5px] font-black uppercase tracking-[0.22em] text-muted-foreground">Dalej w kategorii</p>
-                    <h2 className="text-[15.5px] font-black tracking-[-0.025em] text-foreground">
+                    <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">Dalej w kategorii</p>
+                    <h2 className="text-[16px] font-black tracking-[-0.025em] text-foreground">
                       Więcej z <span style={{ color: config.headerFrom }}>{config.title}</span>
                     </h2>
-                  </div>
-                  <div
-                    className="flex items-center gap-1 rounded-full px-2.5 py-1 text-[9px] font-black text-white"
-                    style={{ background: `linear-gradient(135deg, ${config.headerFrom}, ${config.headerTo})` }}
-                  >
-                    <Star className="h-2.5 w-2.5 fill-white" /> Wybrane
                   </div>
                 </div>
 
                 <div className="space-y-3">
-                  {editorialArticles.map((article, index) => (
-                    <EditorialOverlayCard key={article._id} article={article} index={index} />
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {/* ── Article list ── */}
-            {listArticles.length > 0 && (
-              <section>
-                <div className="flex items-center justify-between mb-3 px-0.5">
-                  <div>
-                    <p className="text-[9.5px] font-black uppercase tracking-[0.22em] text-muted-foreground">Wszystkie artykuły</p>
-                    <h2 className="text-[15.5px] font-black tracking-[-0.025em] text-foreground">Lista publikacji</h2>
-                  </div>
-                  <span className="rounded-full border border-border/40 bg-muted/50 px-2.5 py-1 text-[10px] font-bold text-muted-foreground">
-                    {sorted.length}
-                  </span>
-                </div>
-
-                <div className="rounded-[1.8rem] border border-border/25 bg-card/95 px-4 py-1 shadow-sm">
-                  {visibleListArticles.map((article, index) => (
-                    <ArticleListItem
+                  {topThreeArticles.map((article, index) => (
+                    <EditorialOverlayCard
                       key={article._id}
                       article={article}
                       index={index}
-                      chipColor={config.chipColor}
-                      accentHex={config.accentHex}
+                      headerFrom={config.headerFrom}
+                      headerTo={config.headerTo}
                     />
                   ))}
                 </div>
 
-                {hasMore && (
-                  <motion.button
-                    type="button"
-                    onClick={handleLoadMore}
-                    disabled={isLoadingMore}
-                    whileTap={{ scale: 0.97 }}
-                    className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-[1.4rem] py-3 text-[12px] font-black text-white shadow-sm transition disabled:opacity-60"
-                    style={{ background: `linear-gradient(135deg, ${config.headerFrom}, ${config.headerTo})` }}
-                  >
-                    {isLoadingMore ? (
-                      <><Loader2 className="h-4 w-4 animate-spin" /> Ładowanie...</>
-                    ) : (
-                      <>Załaduj więcej <span className="opacity-70">({listArticles.length - visibleCount} pozostało)</span></>
+                {remainingArticles.length > 0 && (
+                  <div className="rounded-[1.8rem] border border-border/30 bg-card/92 p-4 shadow-sm">
+                    {remainingArticles.slice(0, visibleCount).map((article, index) => (
+                      <ArticleListItem
+                        key={article._id}
+                        article={article}
+                        index={index}
+                        chipColor={config.chipColor}
+                      />
+                    ))}
+
+                    {hasMore && (
+                      <motion.button
+                        type="button"
+                        onClick={handleLoadMore}
+                        disabled={isLoadingMore}
+                        whileTap={{ scale: 0.97 }}
+                        className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-[1.4rem] py-3.5 text-[12.5px] font-black text-white shadow-sm transition disabled:opacity-60"
+                        style={{ background: `linear-gradient(135deg, ${config.headerFrom}, ${config.headerTo})` }}
+                      >
+                        {isLoadingMore ? (
+                          <><Loader2 className="h-4 w-4 animate-spin" /> Ładowanie...</>
+                        ) : (
+                          <><ChevronRight className="h-4 w-4" /> Załaduj więcej ({remainingArticles.length - visibleCount} pozostało)</>
+                        )}
+                      </motion.button>
                     )}
-                  </motion.button>
+                  </div>
                 )}
               </section>
             )}
 
-            {/* ── Najczęściej oglądane ── */}
+            {/* "Najczęściej oglądane" — overflow-visible for shadow bleed */}
             {popularArticles.length > 0 && (
               <motion.section
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3, delay: 0.15 }}
-                className="overflow-visible"
+                transition={{ duration: 0.3, delay: 0.2 }}
               >
-                <div className="flex items-center justify-between mb-3 px-0.5">
+                <div className="flex items-center justify-between mb-3 px-1">
                   <div>
-                    <p className="text-[9.5px] font-black uppercase tracking-[0.22em] text-muted-foreground">Ranking</p>
-                    <h2 className="text-[15.5px] font-black tracking-[-0.025em] text-foreground">Najczęściej oglądane</h2>
+                    <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">Ranking</p>
+                    <h2 className="text-[16px] font-black tracking-[-0.025em] text-foreground">
+                      Najczęściej oglądane
+                    </h2>
                   </div>
                   <div
                     className="flex items-center gap-1 rounded-full px-2.5 py-1 text-[9px] font-black text-white"
@@ -789,29 +906,25 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
                   </div>
                 </div>
 
-                <div className="overflow-visible pb-2">
-                  <div className="flex gap-3 overflow-x-auto overflow-y-visible scrollbar-hide -mx-4 px-4 pr-8 pt-1 pb-4">
+                {/* overflow-visible so cards can bleed shadow above/below */}
+                <div className="-mx-4 px-4 overflow-x-auto overflow-y-visible scrollbar-hide">
+                  <div className="flex gap-3 pb-4 pt-2 pr-8" style={{ width: "max-content" }}>
                     {popularArticles.map((article, i) => (
-                      <PopularCard
-                        key={article._id}
-                        article={article}
-                        rank={i}
-                        chipColor={config.chipColor}
-                        headerFrom={config.headerFrom}
-                        headerTo={config.headerTo}
-                      />
+                      <PopularCard key={article._id} article={article} rank={i} chipColor={config.chipColor} />
                     ))}
                   </div>
                 </div>
               </motion.section>
             )}
 
-            {/* ── Patronat medialny ── */}
-            <section className="pb-2">
-              <div className="flex items-center justify-between mb-3 px-0.5">
+            {/* Patronat medialny */}
+            <section className="pt-2 pb-2">
+              <div className="flex items-center justify-between mb-3 px-1">
                 <div>
-                  <p className="text-[9.5px] font-black uppercase tracking-[0.22em] text-muted-foreground">Partnerzy</p>
-                  <h2 className="text-[15.5px] font-black tracking-[-0.025em] text-foreground">Patronat medialny</h2>
+                  <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">Partnerzy</p>
+                  <h2 className="text-[16px] font-black tracking-[-0.025em] text-foreground">
+                    Patronat medialny
+                  </h2>
                 </div>
               </div>
               <PatronageSlider />
@@ -1011,79 +1124,5 @@ export default function CategoryPage() {
         <Footer />
       </main>
     </div>
-  );
-}
-
-function CategoryReelButton({
-  slug,
-  title,
-  chipColor,
-}: {
-  slug: string;
-  title: string;
-  chipColor: string;
-}) {
-  const nav = useNavigate();
-
-  return (
-    <button
-      type="button"
-      onClick={() => nav(`/rolka/${slug}`)}
-      className="group flex min-h-11 flex-col items-center justify-center gap-2 text-center"
-      aria-label={`Otwórz rolkę kategorii ${title}`}
-    >
-      <div className={`relative flex h-16 w-16 items-center justify-center rounded-full border-[3px] border-white/85 bg-background/12 shadow-lg backdrop-blur-sm ${chipColor}`}>
-        <div className="absolute inset-[3px] rounded-full border border-white/30" />
-        <Play className="h-6 w-6 fill-white text-white transition-transform duration-300 group-active:scale-90" />
-      </div>
-      <span className="text-[10px] font-black uppercase tracking-[0.22em] text-white/88">
-        Rolka
-      </span>
-    </button>
-  );
-}
-
-function EditorialOverlayCard({
-  article,
-  index,
-}: {
-  article: any;
-  index: number;
-}) {
-  const nav = useNavigate();
-  const img = article.imageUrl || "/assets/logo-lovebydgoszcz.png";
-  const slug = article.slug || article._id;
-
-  return (
-    <motion.button
-      type="button"
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.28, delay: Math.min(index * 0.06, 0.18) }}
-      onClick={() => nav(`/${slug}`)}
-      className="group relative block min-h-11 w-full overflow-hidden rounded-[1.65rem] text-left shadow-[0_22px_48px_-28px_rgba(15,23,42,0.5)] active:scale-[0.985] transition-transform duration-150"
-    >
-      <div className="relative h-[12.5rem] w-full overflow-hidden">
-        <img
-          src={img}
-          alt={article.title}
-          className="h-full w-full object-cover transition-transform duration-500 group-active:scale-[1.03]"
-        />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,23,42,0.02)_0%,rgba(15,23,42,0.14)_35%,rgba(15,23,42,0.88)_100%)]" />
-        <div className="absolute inset-x-0 top-0 flex items-center justify-between p-3.5">
-          <div className="inline-flex min-h-11 items-center rounded-full bg-black/28 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.14em] text-white backdrop-blur-sm">
-            {timeAgo(article.publishedAt)}
-          </div>
-        </div>
-        <div className="absolute inset-x-0 bottom-0 p-4">
-          <h3 className="line-clamp-3 text-[16px] font-black leading-[1.04] tracking-[-0.03em] text-white drop-shadow-lg">
-            {article.title}
-          </h3>
-          {article.author ? (
-            <p className="mt-2 text-[10.5px] font-bold text-white/72">{article.author}</p>
-          ) : null}
-        </div>
-      </div>
-    </motion.button>
   );
 }
