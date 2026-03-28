@@ -14,9 +14,9 @@ import {
   HeartPulse, Stethoscope, Activity, Syringe, ShieldPlus, Pill,
   Play, ArrowLeft, Clock, ChevronRight, ChevronLeft, TrendingUp,
   Flame, Star, MapPin, Coffee, Theater, Landmark, Utensils,
-  Zap, Heart, BookOpen, Camera, Mic2, Loader2
+  Zap, Heart, BookOpen, Camera, Mic2, Eye, Loader2, BarChart2
 } from "lucide-react";
-import { Link, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -44,6 +44,8 @@ interface CategoryConfig {
   heroGradient: string;
   chipColor: string;
   headerGradient: string;
+  headerFrom: string;
+  headerTo: string;
 }
 
 // ─── Medical animated background ─────────────────────────────────────────────
@@ -60,7 +62,7 @@ const MedicalBackground = () => (
         key={i}
         animate={{ y: [0, -10, 0], rotate: [0, 5, 0] }}
         transition={{ duration: dur, repeat: Infinity, ease: "easeInOut", delay }}
-        className="absolute opacity-[0.12] text-white"
+        className="absolute opacity-[0.14] text-white"
         style={pos as any}
       >
         <Icon className="w-14 h-14" />
@@ -71,7 +73,7 @@ const MedicalBackground = () => (
       transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
       className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-white"
     >
-      <Activity className="w-48 h-48" />
+      <Activity className="w-52 h-52" />
     </motion.div>
   </div>
 );
@@ -92,12 +94,12 @@ function CategoryBackground({ slug }: { slug: string }) {
   const cfg = CAT_BG_ICONS[slug];
   if (!cfg) return null;
   const positions = [
-    { top: "8%", left: "6%", size: "w-12 h-12", dur: 7, delay: 0 },
-    { top: "18%", right: "8%", size: "w-16 h-16", dur: 9, delay: 1.2 },
-    { top: "42%", left: "3%", size: "w-10 h-10", dur: 8, delay: 0.6 },
-    { bottom: "30%", right: "5%", size: "w-14 h-14", dur: 6.5, delay: 2 },
-    { bottom: "12%", left: "18%", size: "w-11 h-11", dur: 10, delay: 0.3 },
-    { top: "60%", right: "20%", size: "w-9 h-9", dur: 7.5, delay: 1.8 },
+    { top: "8%", left: "5%", size: "w-12 h-12", dur: 7, delay: 0 },
+    { top: "20%", right: "6%", size: "w-16 h-16", dur: 9, delay: 1.2 },
+    { top: "45%", left: "2%", size: "w-10 h-10", dur: 8, delay: 0.6 },
+    { bottom: "28%", right: "4%", size: "w-14 h-14", dur: 6.5, delay: 2 },
+    { bottom: "10%", left: "16%", size: "w-11 h-11", dur: 10, delay: 0.3 },
+    { top: "62%", right: "18%", size: "w-9 h-9", dur: 7.5, delay: 1.8 },
   ];
   return (
     <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -107,7 +109,7 @@ function CategoryBackground({ slug }: { slug: string }) {
         return (
           <motion.div
             key={i}
-            animate={{ y: [0, -12, 0], rotate: [0, i % 2 === 0 ? 8 : -8, 0], opacity: [0.1, 0.18, 0.1] }}
+            animate={{ y: [0, -14, 0], rotate: [0, i % 2 === 0 ? 10 : -10, 0], opacity: [0.1, 0.18, 0.1] }}
             transition={{ duration: dur, repeat: Infinity, ease: "easeInOut", delay }}
             className="absolute text-white"
             style={style as any}
@@ -131,6 +133,8 @@ const categoryConfig: Record<string, CategoryConfig> = {
     accentHex: "#3b82f6",
     heroGradient: "from-blue-900 via-blue-700 to-cyan-600",
     headerGradient: "from-blue-600 via-blue-500 to-cyan-500",
+    headerFrom: "#2563eb",
+    headerTo: "#0891b2",
     chipColor: "bg-blue-500",
     theme: {
       primary: "text-blue-600",
@@ -152,6 +156,8 @@ const categoryConfig: Record<string, CategoryConfig> = {
     accentHex: "#f43f5e",
     heroGradient: "from-rose-900 via-rose-700 to-pink-600",
     headerGradient: "from-rose-600 via-rose-500 to-pink-500",
+    headerFrom: "#e11d48",
+    headerTo: "#db2777",
     chipColor: "bg-rose-500",
     theme: {
       primary: "text-rose-600",
@@ -173,6 +179,8 @@ const categoryConfig: Record<string, CategoryConfig> = {
     accentHex: "#f59e0b",
     heroGradient: "from-amber-900 via-amber-700 to-orange-600",
     headerGradient: "from-amber-600 via-amber-500 to-orange-500",
+    headerFrom: "#d97706",
+    headerTo: "#ea580c",
     chipColor: "bg-amber-500",
     theme: {
       primary: "text-amber-600",
@@ -194,6 +202,8 @@ const categoryConfig: Record<string, CategoryConfig> = {
     accentHex: "#10b981",
     heroGradient: "from-emerald-900 via-emerald-700 to-teal-600",
     headerGradient: "from-emerald-600 via-emerald-500 to-teal-500",
+    headerFrom: "#059669",
+    headerTo: "#0d9488",
     chipColor: "bg-emerald-500",
     theme: {
       primary: "text-emerald-600",
@@ -215,6 +225,8 @@ const categoryConfig: Record<string, CategoryConfig> = {
     accentHex: "#f97316",
     heroGradient: "from-orange-900 via-orange-700 to-red-600",
     headerGradient: "from-orange-600 via-orange-500 to-red-500",
+    headerFrom: "#ea580c",
+    headerTo: "#dc2626",
     chipColor: "bg-orange-500",
     theme: {
       primary: "text-orange-600",
@@ -236,6 +248,8 @@ const categoryConfig: Record<string, CategoryConfig> = {
     accentHex: "#8b5cf6",
     heroGradient: "from-violet-900 via-violet-700 to-purple-600",
     headerGradient: "from-violet-600 via-violet-500 to-purple-500",
+    headerFrom: "#7c3aed",
+    headerTo: "#9333ea",
     chipColor: "bg-violet-500",
     theme: {
       primary: "text-violet-600",
@@ -257,6 +271,8 @@ const categoryConfig: Record<string, CategoryConfig> = {
     accentHex: "#14b8a6",
     heroGradient: "from-teal-900 via-teal-700 to-cyan-600",
     headerGradient: "from-teal-600 via-teal-500 to-cyan-500",
+    headerFrom: "#0d9488",
+    headerTo: "#0891b2",
     chipColor: "bg-teal-500",
     theme: {
       primary: "text-teal-600",
@@ -284,12 +300,38 @@ function timeAgo(ts: number) {
   return new Date(ts).toLocaleDateString("pl-PL", { day: "numeric", month: "short" });
 }
 
+// ─── Skeleton loader ──────────────────────────────────────────────────────────
+function SkeletonLoader() {
+  return (
+    <div className="space-y-4 px-4">
+      <div className="h-[19rem] rounded-[2.2rem] bg-muted/70 animate-pulse" />
+      <div className="flex gap-2">
+        {[...Array(3)].map((_, i) => <div key={i} className="h-8 flex-1 rounded-full bg-muted/60 animate-pulse" />)}
+      </div>
+      <div className="rounded-[1.8rem] bg-card border border-border/30 p-4 space-y-3">
+        {[...Array(4)].map((_, i) => (
+          <div key={i} className="flex gap-3">
+            <div className="h-[5.5rem] w-[5.5rem] shrink-0 rounded-[1.15rem] bg-muted/70 animate-pulse" />
+            <div className="flex-1 space-y-2 pt-1">
+              <div className="h-3 w-1/3 rounded-full bg-muted/60 animate-pulse" />
+              <div className="h-4 w-full rounded-full bg-muted/70 animate-pulse" />
+              <div className="h-4 w-4/5 rounded-full bg-muted/70 animate-pulse" />
+              <div className="h-3 w-1/2 rounded-full bg-muted/50 animate-pulse" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 // ─── Hero Slider ──────────────────────────────────────────────────────────────
 function HeroSlider({ articles, chipColor, heroGradient }: { articles: any[]; chipColor: string; heroGradient: string }) {
   const [active, setActive] = useState(0);
   const nav = useNavigate();
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const touchStartX = useRef(0);
+  const touchStartY = useRef(0);
 
   const resetTimer = useCallback(() => {
     if (timerRef.current) clearInterval(timerRef.current);
@@ -304,13 +346,17 @@ function HeroSlider({ articles, chipColor, heroGradient }: { articles: any[]; ch
 
   if (!articles.length) return null;
   const article = articles[active];
-  const img = article.imageUrl || "/logo-love-bydgoszcz.png";
+  const img = article.imageUrl || "/assets/logo-lovebydgoszcz.png";
   const slug = article.slug || article._id;
 
-  const handleTouchStart = (e: React.TouchEvent) => { touchStartX.current = e.touches[0].clientX; };
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX;
+    touchStartY.current = e.touches[0].clientY;
+  };
   const handleTouchEnd = (e: React.TouchEvent) => {
     const dx = e.changedTouches[0].clientX - touchStartX.current;
-    if (Math.abs(dx) > 40) {
+    const dy = Math.abs(e.changedTouches[0].clientY - touchStartY.current);
+    if (Math.abs(dx) > 44 && dy < 30) {
       if (dx < 0) setActive(p => (p + 1) % articles.length);
       else setActive(p => (p - 1 + articles.length) % articles.length);
       resetTimer();
@@ -319,13 +365,13 @@ function HeroSlider({ articles, chipColor, heroGradient }: { articles: any[]; ch
 
   return (
     <div
-      className="relative overflow-hidden rounded-[2.2rem] shadow-[0_32px_80px_-28px_rgba(15,23,42,0.6)]"
+      className="relative overflow-hidden rounded-[2.2rem] shadow-[0_32px_80px_-24px_rgba(15,23,42,0.65)]"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
       {/* Progress bars */}
       {articles.length > 1 && (
-        <div className="absolute top-0 inset-x-0 z-20 flex gap-1 px-4 pt-3">
+        <div className="absolute top-0 inset-x-0 z-20 flex gap-1 px-4 pt-3.5">
           {articles.map((_, i) => (
             <div key={i} className="h-[3px] flex-1 rounded-full overflow-hidden bg-white/25">
               {i === active && (
@@ -347,29 +393,34 @@ function HeroSlider({ articles, chipColor, heroGradient }: { articles: any[]; ch
         <motion.button
           key={active}
           type="button"
-          initial={{ opacity: 0, scale: 1.05 }}
+          initial={{ opacity: 0, scale: 1.04 }}
           animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.96 }}
-          transition={{ duration: 0.4, ease: "easeOut" }}
+          exit={{ opacity: 0, scale: 0.97 }}
+          transition={{ duration: 0.38, ease: "easeOut" }}
           onClick={() => nav(`/${slug}`)}
-          className="relative block h-[19rem] w-full overflow-hidden text-left active:scale-[0.985] transition-transform duration-150"
+          className="relative block h-[20rem] w-full overflow-hidden text-left active:scale-[0.985] transition-transform duration-150"
         >
           <img src={img} alt={article.title} className="h-full w-full object-cover" />
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.08)_0%,rgba(0,0,0,0.15)_35%,rgba(0,0,0,0.9)_100%)]" />
-          <div className={`absolute inset-x-0 top-0 h-24 bg-gradient-to-b ${heroGradient} opacity-35`} />
+          {/* Dark gradient */}
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.06)_0%,rgba(0,0,0,0.12)_30%,rgba(0,0,0,0.92)_100%)]" />
+          {/* Category color tint at top */}
+          <div className={`absolute inset-x-0 top-0 h-28 bg-gradient-to-b ${heroGradient} opacity-30`} />
 
-          <div className="absolute left-4 top-8 z-10">
+          {/* Category badge */}
+          <div className="absolute left-4 top-9 z-10">
             <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[9px] font-black uppercase tracking-[0.16em] text-white shadow-lg ${chipColor}`}>
               <Flame className="h-2.5 w-2.5" /> Wyróżnione
             </span>
           </div>
-          <div className="absolute right-4 top-8 z-10">
+          {/* Time badge */}
+          <div className="absolute right-4 top-9 z-10">
             <div className="inline-flex items-center gap-1 rounded-full bg-black/50 px-2.5 py-1.5 text-[9px] font-semibold text-white backdrop-blur-sm">
               <Clock className="h-2.5 w-2.5" />
               {timeAgo(article.publishedAt)}
             </div>
           </div>
 
+          {/* Bottom content */}
           <div className="absolute inset-x-0 bottom-0 p-5">
             <h3 className="line-clamp-3 text-[19px] font-black leading-[1.04] tracking-[-0.04em] text-white drop-shadow-lg">
               {article.title}
@@ -378,8 +429,13 @@ function HeroSlider({ articles, chipColor, heroGradient }: { articles: any[]; ch
               <p className="mt-2 line-clamp-2 text-[11.5px] leading-relaxed text-white/75">{article.excerpt}</p>
             )}
             <div className="mt-3 flex items-center justify-between">
-              <span className="text-[10.5px] font-bold text-white/70">{article.author || "Love Bydgoszcz"}</span>
-              <div className="flex items-center gap-1 rounded-full bg-white/15 px-3 py-1 text-[10px] font-bold text-white backdrop-blur-sm">
+              <div className="flex items-center gap-2">
+                <div className="h-5 w-5 rounded-full bg-white/20 flex items-center justify-center">
+                  <span className="text-[8px] font-black text-white">LB</span>
+                </div>
+                <span className="text-[10.5px] font-bold text-white/75">{article.author || "Love Bydgoszcz"}</span>
+              </div>
+              <div className="flex items-center gap-1 rounded-full bg-white/18 px-3 py-1.5 text-[10px] font-bold text-white backdrop-blur-sm border border-white/20">
                 Czytaj <ChevronRight className="h-3 w-3" />
               </div>
             </div>
@@ -407,14 +463,14 @@ function HeroSlider({ articles, chipColor, heroGradient }: { articles: any[]; ch
           <button
             type="button"
             onClick={() => { setActive(p => (p - 1 + articles.length) % articles.length); resetTimer(); }}
-            className="absolute left-3 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-sm active:scale-90 transition z-10"
+            className="absolute left-3 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-sm active:scale-90 transition z-10 border border-white/15"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
           <button
             type="button"
             onClick={() => { setActive(p => (p + 1) % articles.length); resetTimer(); }}
-            className="absolute right-3 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-sm active:scale-90 transition z-10"
+            className="absolute right-3 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-sm active:scale-90 transition z-10 border border-white/15"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
@@ -427,14 +483,14 @@ function HeroSlider({ articles, chipColor, heroGradient }: { articles: any[]; ch
 // ─── Article list item ────────────────────────────────────────────────────────
 function ArticleListItem({ article, index, chipColor }: { article: any; index: number; chipColor: string }) {
   const nav = useNavigate();
-  const img = article.imageUrl || "/logo-love-bydgoszcz.png";
+  const img = article.imageUrl || "/assets/logo-lovebydgoszcz.png";
   const slug = article.slug || article._id;
   return (
     <motion.button
       type="button"
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.22, delay: Math.min(index * 0.04, 0.3) }}
+      transition={{ duration: 0.22, delay: Math.min(index * 0.04, 0.28) }}
       onClick={() => nav(`/${slug}`)}
       className="group flex w-full items-start gap-3.5 py-3.5 text-left transition-colors duration-150 active:bg-muted/40 border-b border-border/20 last:border-0"
     >
@@ -446,7 +502,7 @@ function ArticleListItem({ article, index, chipColor }: { article: any; index: n
         <div className="flex items-center gap-1.5 text-[10px] text-foreground/45">
           <Clock className="h-2.5 w-2.5 shrink-0" />
           <span>{timeAgo(article.publishedAt)}</span>
-          {article.author && <><span>·</span><span className="truncate">{article.author}</span></>}
+          {article.author && <><span>·</span><span className="truncate max-w-[8rem]">{article.author}</span></>}
         </div>
         <h3 className="line-clamp-2 text-[14px] font-black leading-[1.18] tracking-[-0.025em] text-foreground">
           {article.title}
@@ -463,7 +519,7 @@ function ArticleListItem({ article, index, chipColor }: { article: any; index: n
 // ─── Popular card (horizontal scroll) ────────────────────────────────────────
 function PopularCard({ article, rank, chipColor }: { article: any; rank: number; chipColor: string }) {
   const nav = useNavigate();
-  const img = article.imageUrl || "/logo-love-bydgoszcz.png";
+  const img = article.imageUrl || "/assets/logo-lovebydgoszcz.png";
   const slug = article.slug || article._id;
   return (
     <motion.button
@@ -472,22 +528,26 @@ function PopularCard({ article, rank, chipColor }: { article: any; rank: number;
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.25, delay: rank * 0.06 }}
       onClick={() => nav(`/${slug}`)}
-      className="group relative w-[11rem] shrink-0 overflow-hidden rounded-[1.7rem] border border-border/40 bg-card shadow-[0_14px_36px_-18px_rgba(15,23,42,0.38)] active:scale-[0.97] transition-transform duration-150 text-left"
+      className="group relative w-[11.5rem] shrink-0 overflow-hidden rounded-[1.7rem] border border-border/40 bg-card shadow-[0_14px_36px_-18px_rgba(15,23,42,0.38)] active:scale-[0.97] transition-transform duration-150 text-left"
     >
-      <div className="relative h-[7.5rem] w-full overflow-hidden">
+      <div className="relative h-[8rem] w-full overflow-hidden">
         <img src={img} alt={article.title} className="h-full w-full object-cover transition-transform duration-300 group-active:scale-105" />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_30%,rgba(0,0,0,0.72)_100%)]" />
-        <div className={`absolute left-2 top-2 flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-black text-white shadow-sm ${chipColor}`}>
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_25%,rgba(0,0,0,0.75)_100%)]" />
+        {/* Rank badge */}
+        <div className={`absolute left-2.5 top-2.5 flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-black text-white shadow-lg ${chipColor}`}>
           {rank + 1}
         </div>
-        <div className="absolute right-2 bottom-2 flex items-center gap-0.5 text-[9px] text-white/80">
-          <Star className="h-2.5 w-2.5 fill-white/60" />
-          <span className="font-bold">Top</span>
+        {/* Eye icon */}
+        <div className="absolute right-2.5 top-2.5 flex items-center gap-1 rounded-full bg-black/45 px-2 py-1 text-[8px] text-white backdrop-blur-sm">
+          <Eye className="h-2.5 w-2.5" />
         </div>
       </div>
-      <div className="p-2.5">
-        <h4 className="line-clamp-2 text-[12px] font-black leading-[1.2] text-foreground">{article.title}</h4>
-        <p className="mt-1 text-[10px] text-foreground/45">{timeAgo(article.publishedAt)}</p>
+      <div className="p-3">
+        <h4 className="line-clamp-2 text-[12.5px] font-black leading-[1.22] tracking-[-0.02em] text-foreground">{article.title}</h4>
+        <div className="mt-1.5 flex items-center gap-1 text-[10px] text-foreground/45">
+          <Clock className="h-2.5 w-2.5 shrink-0" />
+          <span>{timeAgo(article.publishedAt)}</span>
+        </div>
       </div>
     </motion.button>
   );
@@ -499,95 +559,123 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
   const Icon = config.icon;
   const [sortBy, setSortBy] = useState<"newest" | "popular" | "recommended">("newest");
   const [visibleCount, setVisibleCount] = useState(5);
-  const [loadingMore, setLoadingMore] = useState(false);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
   const articles = useQuery(api.articles.list, { category: slug as any, limit: 60 });
 
   let sorted = [...(articles || [])];
   if (sortBy === "newest") sorted.sort((a, b) => b.publishedAt - a.publishedAt);
-  else if (sortBy === "popular") sorted.sort((a, b) => (b.title.length * b.publishedAt) - (a.title.length * a.publishedAt));
-  else sorted.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
+  else if (sortBy === "popular") sorted.sort((a, b) => (b.title.length + b.publishedAt / 1e10) - (a.title.length + a.publishedAt / 1e10));
+  else sorted.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || b.publishedAt - a.publishedAt);
 
   const sliderArticles = sorted.slice(0, 3);
   const listArticles = sorted.slice(3, 3 + visibleCount);
   const hasMore = sorted.length > 3 + visibleCount;
-  const popularArticles = [...sorted].sort((a, b) => b.title.length - a.title.length).slice(0, 6);
+  const popularArticles = [...sorted].sort((a, b) => b.publishedAt - a.publishedAt).slice(0, 8);
 
   const handleLoadMore = () => {
-    setLoadingMore(true);
+    setIsLoadingMore(true);
     setTimeout(() => {
       setVisibleCount(v => v + 5);
-      setLoadingMore(false);
-    }, 600);
+      setIsLoadingMore(false);
+    }, 400);
   };
 
   return (
     <div className="relative min-h-screen bg-background pb-[calc(5.9rem+env(safe-area-inset-bottom,0px))]">
       {/* ── Immersive header ── */}
-      <div className={`relative overflow-hidden bg-gradient-to-br ${config.headerGradient} pt-[calc(4.9rem+env(safe-area-inset-top,0px))]`} style={{ minHeight: "13rem" }}>
+      <div
+        className="relative overflow-hidden"
+        style={{
+          background: `linear-gradient(135deg, ${config.headerFrom} 0%, ${config.headerTo} 100%)`,
+          paddingTop: "calc(4.9rem + env(safe-area-inset-top, 0px))",
+        }}
+      >
+        {/* Animated background icons */}
         <CategoryBackground slug={slug} />
+
         {/* Noise texture overlay */}
-        <div className="absolute inset-0 opacity-[0.04]" style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E\")" }} />
-        {/* Bottom fade */}
+        <div
+          className="absolute inset-0 opacity-[0.04] pointer-events-none"
+          style={{
+            backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E")`,
+            backgroundSize: "128px 128px",
+          }}
+        />
+
+        {/* Bottom fade to background */}
         <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-background to-transparent" />
 
-        <div className="relative px-4 pb-6 pt-3">
-          {/* Back + Reels row */}
-          <div className="flex items-center justify-between mb-4">
+        <div className="relative z-10 px-4 pb-8 pt-4">
+          {/* Top row: back + rolka button */}
+          <div className="flex items-center justify-between mb-5">
             <button
               type="button"
               onClick={() => nav(-1 as any)}
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-sm active:scale-90 transition"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-sm active:scale-90 transition border border-white/25"
               aria-label="Wróć"
             >
-              <ArrowLeft className="h-4 w-4" />
+              <ArrowLeft className="h-4.5 w-4.5" />
             </button>
-            <Link
-              to={`/rolka/${slug}`}
-              className="flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-2 text-[11px] font-black text-white backdrop-blur-sm active:scale-95 transition border border-white/20"
+
+            <button
+              type="button"
+              onClick={() => nav(`/rolka/${slug}`)}
+              className="flex items-center gap-2 rounded-full bg-white/20 px-4 py-2 text-[11px] font-black text-white backdrop-blur-sm active:scale-95 transition border border-white/25"
             >
-              <Play className="h-3 w-3 fill-white" />
+              <Play className="h-3.5 w-3.5 fill-white" />
               Rolka kategorii
-            </Link>
+            </button>
           </div>
 
           {/* Category identity */}
-          <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[1.1rem] bg-white/20 text-white backdrop-blur-sm border border-white/25 shadow-lg">
-              <Icon className="h-6 w-6" />
+          <div className="flex items-center gap-3.5 mb-4">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[1.3rem] bg-white/20 backdrop-blur-sm border border-white/30 shadow-lg">
+              <Icon className="h-7 w-7 text-white" />
             </div>
             <div>
               <p className="text-[10px] font-black uppercase tracking-[0.22em] text-white/60">Love Bydgoszcz</p>
-              <h1 className="text-[1.55rem] font-black leading-[0.95] tracking-[-0.04em] text-white">{config.title}</h1>
-              <p className="mt-1 text-[11.5px] text-white/70 leading-relaxed max-w-[80%]">{config.description}</p>
+              <h1 className="text-[1.75rem] font-black leading-[0.95] tracking-[-0.04em] text-white">
+                {config.title}
+              </h1>
             </div>
           </div>
 
+          <p className="text-[12.5px] leading-relaxed text-white/75 mb-5 max-w-[85%]">
+            {config.description}
+          </p>
+
           {/* Stats row */}
-          <div className="mt-4 flex gap-2">
-            <div className="flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-[10px] font-bold text-white backdrop-blur-sm border border-white/15">
-              <Flame className="h-3 w-3" />
-              {config.moodLabel}
+          <div className="flex gap-2.5">
+            <div className="flex-1 rounded-[1.1rem] bg-white/15 backdrop-blur-sm border border-white/20 px-3 py-2.5">
+              <p className="text-[9px] font-black uppercase tracking-[0.18em] text-white/55">Klimat</p>
+              <p className="mt-0.5 text-[12px] font-black text-white">{config.moodLabel}</p>
             </div>
-            <div className="flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-[10px] font-bold text-white backdrop-blur-sm border border-white/15">
-              <BookOpen className="h-3 w-3" />
-              {articles ? `${articles.length} artykułów` : "Ładowanie..."}
+            <div className="flex-1 rounded-[1.1rem] bg-white/15 backdrop-blur-sm border border-white/20 px-3 py-2.5">
+              <p className="text-[9px] font-black uppercase tracking-[0.18em] text-white/55">Artykuły</p>
+              <p className="mt-0.5 text-[12px] font-black text-white">{articles?.length ?? "—"}</p>
+            </div>
+            <div className="flex-1 rounded-[1.1rem] bg-white/15 backdrop-blur-sm border border-white/20 px-3 py-2.5">
+              <p className="text-[9px] font-black uppercase tracking-[0.18em] text-white/55">Tryb</p>
+              <p className="mt-0.5 text-[12px] font-black text-white">
+                {sortBy === "newest" ? "Nowe" : sortBy === "popular" ? "Top" : "Polecane"}
+              </p>
             </div>
           </div>
         </div>
       </div>
 
-      {/* ── Sticky sort bar ── */}
-      <div className="sticky top-[calc(4.55rem+env(safe-area-inset-top,0px))] z-20 bg-background/95 backdrop-blur-xl border-b border-border/30 px-4 py-2.5">
+      {/* ── Sort chips ── */}
+      <div className="sticky top-[calc(4.55rem+env(safe-area-inset-top,0px))] z-20 bg-background/95 backdrop-blur-xl border-b border-border/30 px-4 py-3">
         <div className="flex gap-2 overflow-x-auto scrollbar-hide">
           {(["newest", "popular", "recommended"] as const).map((s) => (
             <button
               key={s}
               type="button"
               onClick={() => { setSortBy(s); setVisibleCount(5); }}
-              className={`shrink-0 rounded-full px-3.5 py-1.5 text-[11px] font-black transition active:scale-95 ${
+              className={`shrink-0 rounded-full px-4 py-2 text-[11.5px] font-black transition-all duration-200 active:scale-95 ${
                 sortBy === s
                   ? `${config.chipColor} text-white shadow-sm`
-                  : "border border-border/50 bg-card text-foreground/65"
+                  : "border border-border/50 bg-card text-foreground/65 hover:bg-muted/50"
               }`}
             >
               {s === "newest" ? "Najnowsze" : s === "popular" ? "Na topie" : "Polecane"}
@@ -597,46 +685,52 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
       </div>
 
       {/* ── Content ── */}
-      <div className="space-y-5 px-4 pt-5">
+      <div className="px-4 pt-4 space-y-5">
         {!articles ? (
-          /* Skeleton */
-          <div className="space-y-4">
-            <div className="h-[19rem] rounded-[2.2rem] bg-muted/80 animate-pulse" />
-            <div className="rounded-[1.75rem] bg-card p-3 space-y-3">
-              {[...Array(4)].map((_, i) => (
-                <div key={i} className="h-20 rounded-[1.2rem] bg-muted/70 animate-pulse" />
-              ))}
-            </div>
-          </div>
+          <SkeletonLoader />
         ) : articles.length === 0 ? (
-          <div className="mobile-app-card flex flex-col items-center rounded-[2rem] px-6 py-16 text-center">
-            <div className={`flex h-14 w-14 items-center justify-center rounded-full text-white ${config.chipColor}`}>
-              <Icon className="h-6 w-6" />
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="flex flex-col items-center rounded-[2rem] border border-border/30 bg-card px-6 py-16 text-center shadow-sm"
+          >
+            <div
+              className="flex h-16 w-16 items-center justify-center rounded-full text-white mb-4"
+              style={{ background: `linear-gradient(135deg, ${config.headerFrom}, ${config.headerTo})` }}
+            >
+              <Icon className="h-7 w-7" />
             </div>
-            <p className="mt-4 text-[15px] font-black text-foreground">Brak artykułów</p>
-            <p className="mt-1 text-[12px] text-muted-foreground">Ta kategoria czeka na nowe publikacje.</p>
-          </div>
+            <p className="text-[16px] font-black text-foreground">Brak artykułów</p>
+            <p className="mt-1.5 text-[12.5px] text-muted-foreground leading-relaxed">
+              Ta kategoria czeka na nowe publikacje.
+            </p>
+          </motion.div>
         ) : (
           <>
             {/* Hero slider */}
             {sliderArticles.length > 0 && (
-              <HeroSlider articles={sliderArticles} chipColor={config.chipColor} heroGradient={config.heroGradient} />
+              <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
+                <HeroSlider articles={sliderArticles} chipColor={config.chipColor} heroGradient={config.heroGradient} />
+              </motion.div>
             )}
 
             {/* "Więcej z [Kategoria]" section */}
             {listArticles.length > 0 && (
-              <section>
-                <div className="mb-3 flex items-center justify-between px-1">
+              <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: 0.1 }}>
+                <div className="flex items-center justify-between mb-3 px-1">
                   <div>
-                    <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">Więcej z</p>
-                    <h2 className="text-[17px] font-black leading-tight tracking-[-0.03em] text-foreground">{config.title}</h2>
+                    <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">Odkrywaj</p>
+                    <h2 className="text-[16px] font-black tracking-[-0.025em] text-foreground">
+                      Więcej z <span style={{ color: config.headerFrom }}>{config.title}</span>
+                    </h2>
                   </div>
-                  <span className={`rounded-full px-2.5 py-1 text-[10px] font-black text-white ${config.chipColor}`}>
-                    {sorted.length - 3}
-                  </span>
+                  <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
+                    <BarChart2 className="h-3.5 w-3.5" />
+                    {sorted.length} art.
+                  </div>
                 </div>
 
-                <div className="rounded-[1.75rem] border border-border/30 bg-card px-3 py-1 shadow-sm">
+                <div className="rounded-[1.8rem] border border-border/30 bg-card px-3 py-1 shadow-sm">
                   <AnimatePresence>
                     {listArticles.map((article, i) => (
                       <ArticleListItem key={article._id} article={article} index={i} chipColor={config.chipColor} />
@@ -649,38 +743,49 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
                   <motion.button
                     type="button"
                     onClick={handleLoadMore}
-                    disabled={loadingMore}
+                    disabled={isLoadingMore}
                     whileTap={{ scale: 0.97 }}
-                    className={`mt-3 flex w-full items-center justify-center gap-2 rounded-[1.4rem] border border-border/40 bg-card py-3.5 text-[12px] font-black text-foreground/70 shadow-sm transition active:bg-muted/50 ${loadingMore ? "opacity-60" : ""}`}
+                    className="mt-3 flex w-full items-center justify-center gap-2 rounded-[1.4rem] border border-border/40 bg-card py-3.5 text-[12.5px] font-black text-foreground/70 shadow-sm transition active:bg-muted/50 disabled:opacity-60"
                   >
-                    {loadingMore ? (
+                    {isLoadingMore ? (
                       <><Loader2 className="h-4 w-4 animate-spin" /> Ładowanie...</>
                     ) : (
-                      <><ChevronRight className="h-4 w-4 rotate-90" /> Załaduj więcej artykułów</>
+                      <><ChevronRight className="h-4 w-4" /> Załaduj więcej</>
                     )}
                   </motion.button>
                 )}
-              </section>
+              </motion.section>
             )}
 
             {/* "Najczęściej oglądane" */}
             {popularArticles.length > 0 && (
-              <section className="pb-2">
-                <div className="mb-3 flex items-center justify-between px-1">
+              <motion.section
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3, delay: 0.2 }}
+                className="pb-2"
+              >
+                <div className="flex items-center justify-between mb-3 px-1">
                   <div>
                     <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">Ranking</p>
-                    <h2 className="text-[17px] font-black leading-tight tracking-[-0.03em] text-foreground">Najczęściej oglądane</h2>
+                    <h2 className="text-[16px] font-black tracking-[-0.025em] text-foreground">
+                      Najczęściej oglądane
+                    </h2>
                   </div>
-                  <div className="flex items-center gap-1 text-[10px] font-bold text-muted-foreground">
-                    <TrendingUp className="h-3.5 w-3.5" /> Top 6
+                  <div
+                    className="flex items-center gap-1 rounded-full px-2.5 py-1 text-[9px] font-black text-white"
+                    style={{ background: `linear-gradient(135deg, ${config.headerFrom}, ${config.headerTo})` }}
+                  >
+                    <Flame className="h-2.5 w-2.5" /> Top
                   </div>
                 </div>
+
                 <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide -mx-1 px-1">
                   {popularArticles.map((article, i) => (
                     <PopularCard key={article._id} article={article} rank={i} chipColor={config.chipColor} />
                   ))}
                 </div>
-              </section>
+              </motion.section>
             )}
           </>
         )}
@@ -723,20 +828,21 @@ export default function CategoryPage() {
   return (
     <div className={`min-h-screen ${config.theme.lightBg}`}>
       <Navbar />
+
       <main>
         {/* Category Hero */}
         <div className={`relative pt-28 pb-16 overflow-hidden ${config.theme.bg} border-b ${config.theme.border}`}>
-          {slug === "medyczna" ? (
+          {slug === 'medyczna' ? (
             <MedicalBackground />
           ) : (
             <div className="absolute inset-0 overflow-hidden pointer-events-none">
               <div className={`absolute -top-24 -right-24 w-96 h-96 rounded-full blur-3xl opacity-20 ${config.theme.accent}`} />
               <div className={`absolute top-1/2 -left-24 w-72 h-72 rounded-full blur-3xl opacity-20 ${config.theme.accent}`} />
               <div
-                className={`absolute inset-0 ${config.theme.patternOpacity || "opacity-[0.03]"}`}
+                className={`absolute inset-0 ${config.theme.patternOpacity || 'opacity-[0.03]'}`}
                 style={{
-                  backgroundImage: config.theme.pattern !== "none" ? config.theme.pattern : undefined,
-                  backgroundSize: config.theme.patternSize || "24px 24px"
+                  backgroundImage: config.theme.pattern !== 'none' ? config.theme.pattern : undefined,
+                  backgroundSize: config.theme.patternSize || '24px 24px'
                 }}
               />
             </div>
@@ -845,7 +951,7 @@ export default function CategoryPage() {
                             <PaginationLink
                               href="#"
                               isActive={currentPage === i + 1}
-                              onClick={(e) => { e.preventDefault(); setCurrentPage(i + 1); window.scrollTo({ top: 0, behavior: "smooth" }); } }
+                              onClick={(e) => { e.preventDefault(); setCurrentPage(i + 1); window.scrollTo({ top: 0, behavior: "smooth" }); }}
                             >
                               {i + 1}
                             </PaginationLink>
