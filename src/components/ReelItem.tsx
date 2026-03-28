@@ -1,5 +1,5 @@
-import { motion } from "framer-motion";
-import { Heart, MessageCircle, ArrowRight, BookOpen, Mic, BarChart2, FileText, Lightbulb, Users, Send, DollarSign } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Heart, MessageCircle, ArrowRight, BookOpen, Mic, BarChart2, FileText, Lightbulb, Users, Send, DollarSign, ChevronDown } from "lucide-react";
 import { useNavigate } from "react-router";
 
 const categoryLabels: Record<string, string> = {
@@ -38,10 +38,11 @@ interface ReelItemProps {
   onToggleLike: (id: string) => void;
   onToggleExpand: (id: string) => void;
   onShowComments: (id: string) => void;
+  showNextHint?: boolean;
 }
 
 export default function ReelItem({
-  article, index, activeIndex, isLiked, expandedText, onToggleLike, onToggleExpand, onShowComments,
+  article, index, activeIndex, isLiked, expandedText, onToggleLike, onToggleExpand, onShowComments, showNextHint,
 }: ReelItemProps) {
   const navigate = useNavigate();
   const isActive = index === activeIndex;
@@ -58,18 +59,18 @@ export default function ReelItem({
         {article.imageUrl ? (
           <>
             <motion.img
-              initial={{ scale: 1.02 }}
-              animate={{ scale: isActive ? 1.1 : 1.04 }}
-              transition={{ duration: 6, ease: "easeOut" }}
+              initial={{ scale: 1.08, x: 0 }}
+              animate={{ scale: isActive ? 1.22 : 1.12, x: isActive ? 18 : 6 }}
+              transition={{ duration: 6, ease: "easeInOut" }}
               src={article.imageUrl}
               alt={article.title}
-              className="absolute inset-0 h-full w-full object-cover"
+              className="absolute inset-0 h-full w-full object-cover will-change-transform"
             />
             <img
               src={article.imageUrl}
               alt=""
               aria-hidden="true"
-              className="absolute inset-0 h-full w-full scale-110 object-cover blur-3xl opacity-30"
+              className="absolute inset-0 h-full w-full scale-125 object-cover blur-3xl opacity-30"
             />
           </>
         ) : (
@@ -78,23 +79,12 @@ export default function ReelItem({
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.14)_0%,rgba(0,0,0,0)_34%,rgba(0,0,0,0.78)_70%,rgba(0,0,0,0.98)_100%)]" />
       </div>
 
-      {isActive && (
-        <div className="absolute inset-x-0 top-0 z-20 h-[3px] bg-blue-500/25">
-          <motion.div
-            initial={{ width: "0%" }}
-            animate={{ width: "100%" }}
-            transition={{ duration: 6, ease: "linear" }}
-            className="h-full bg-blue-500"
-          />
-        </div>
-      )}
-
-      <div className="absolute inset-x-0 bottom-0 z-10 flex items-end gap-3 px-4 pb-[calc(1.2rem+env(safe-area-inset-bottom,0px))] pt-24">
+      <div className="absolute inset-x-0 bottom-0 z-10 flex items-end gap-2 px-4 pb-[calc(1.2rem+env(safe-area-inset-bottom,0px))] pt-24">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: isActive ? 1 : 0.72, y: isActive ? 0 : 10 }}
           transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-          className="min-w-0 flex-1 pr-1"
+          className="min-w-0 flex-1 pr-0"
         >
           <div className="mb-2 flex flex-wrap items-center gap-1.5">
             <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-[0.14em] shadow-sm ${categoryBadgeClasses[article.category] ?? "bg-white/20 text-white"}`}>
@@ -111,7 +101,7 @@ export default function ReelItem({
             ) : null}
           </div>
 
-          <h2 className="text-[1.45rem] font-black leading-[1.02] tracking-[-0.02em] text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] sm:text-[1.6rem]">
+          <h2 className="max-w-full pr-12 text-[1.45rem] font-black leading-[0.96] tracking-[-0.03em] text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] sm:text-[1.6rem]">
             {article.title}
           </h2>
 
@@ -134,28 +124,28 @@ export default function ReelItem({
           initial={{ opacity: 0, x: 12 }}
           animate={{ opacity: isActive ? 1 : 0, x: isActive ? 0 : 12 }}
           transition={{ duration: 0.3, delay: 0.08 }}
-          className="ml-auto flex shrink-0 flex-col items-center gap-2 pb-1"
+          className="absolute bottom-[calc(1.3rem+env(safe-area-inset-bottom,0px))] right-2 flex shrink-0 flex-col items-center gap-2"
         >
           <button
             type="button"
             onClick={() => onToggleLike(article._id)}
-            className="flex flex-col items-center gap-1 transition active:scale-90"
+            className="flex flex-col items-center gap-0.5 transition active:scale-90"
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-black/28 backdrop-blur-sm">
-              <Heart className={`h-3.5 w-3.5 transition-colors ${isLiked ? "fill-rose-500 text-rose-500" : "text-white"}`} />
+            <div className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-black/28 backdrop-blur-sm">
+              <Heart className={`h-3 w-3 transition-colors ${isLiked ? "fill-rose-500 text-rose-500" : "text-white"}`} />
             </div>
-            <span className="text-[9px] font-bold text-white">{likeCount}</span>
+            <span className="text-[8px] font-bold text-white">{likeCount}</span>
           </button>
 
           <button
             type="button"
             onClick={() => onShowComments(article._id)}
-            className="flex flex-col items-center gap-1 transition active:scale-90"
+            className="flex flex-col items-center gap-0.5 transition active:scale-90"
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-black/28 backdrop-blur-sm">
-              <MessageCircle className="h-3.5 w-3.5 text-white" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-black/28 backdrop-blur-sm">
+              <MessageCircle className="h-3 w-3 text-white" />
             </div>
-            <span className="text-[9px] font-bold text-white">Komentuj</span>
+            <span className="text-[8px] font-bold text-white">Komentuj</span>
           </button>
 
           <button
@@ -169,6 +159,26 @@ export default function ReelItem({
             </span>
           </button>
         </motion.div>
+
+        <AnimatePresence>
+          {showNextHint ? (
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 8 }}
+              transition={{ duration: 0.2 }}
+              className="pointer-events-none absolute bottom-[calc(0.4rem+env(safe-area-inset-bottom,0px))] left-1/2 -translate-x-1/2"
+            >
+              <motion.div
+                animate={{ y: [0, 5, 0], opacity: [0.55, 1, 0.55] }}
+                transition={{ duration: 0.9, repeat: Infinity, ease: "easeInOut" }}
+                className="flex items-center justify-center text-white/70"
+              >
+                <ChevronDown className="h-4 w-4" />
+              </motion.div>
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
       </div>
     </div>
   );

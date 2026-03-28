@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { ChevronLeft, X } from "lucide-react";
+import { ChevronLeft, ChevronDown, X } from "lucide-react";
 import { useNavigate, useParams } from "react-router";
 import { motion, AnimatePresence } from "framer-motion";
 import Comments from "@/components/Comments";
@@ -39,6 +39,11 @@ export default function ReelsPage() {
   const [expandedText, setExpandedText] = useState<Record<string, boolean>>({});
   const [showComments, setShowComments] = useState<string | null>(null);
   const [visibleCategoryBadge, setVisibleCategoryBadge] = useState<CategoryKey | null>(null);
+  const [timerProgress, setTimerProgress] = useState(0);
+  const [isTouching, setIsTouching] = useState(false);
+  const [autoAdvancedCount, setAutoAdvancedCount] = useState(0);
+  const [showNextHint, setShowNextHint] = useState(false);
+  const progressIntervalRef = useRef<number | null>(null);
   const updateLikeMutation = useMutation(api.articles.updateLike);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
@@ -61,6 +66,8 @@ export default function ReelsPage() {
 
   useEffect(() => {
     setActiveIndex(0);
+    setTimerProgress(0);
+    setAutoAdvancedCount(0);
     containerRef.current?.scrollTo({ top: 0, behavior: "auto" });
     setVisibleCategoryBadge(activeCategory);
     const timeout = window.setTimeout(() => setVisibleCategoryBadge(null), 850);
@@ -83,11 +90,78 @@ export default function ReelsPage() {
     if (!container) return;
     const onScroll = () => {
       const idx = Math.round(container.scrollTop / container.clientHeight);
-      if (idx !== activeIndex && idx >= 0 && idx < (articles?.length ?? 0)) setActiveIndex(idx);
+      if (idx !== activeIndex && idx >= 0 && idx < (articles?.length ?? 0)) {
+        setActiveIndex(idx);
+        setTimerProgress(0);
+      }
     };
     container.addEventListener("scroll", onScroll, { passive: true });
     return () => container.removeEventListener("scroll", onScroll);
   }, [activeIndex, articles]);
+
+  useEffect(() => {
+    if (progressIntervalRef.current) {
+      window.clearInterval(progressIntervalRef.current);
+      progressIntervalRef.current = null;
+    }
+
+    if (!articles || articles.length === 0 || isTouching || showComments) return;
+
+    progressIntervalRef.current = window.setInterval(() => {
+      setTimerProgress((prev) => {
+        const next = prev + 100 / 60;
+        return next >= 100 ? 100 : next;
+      });
+    }, 100);
+
+    return () => {
+      if (progressIntervalRef.current) {
+        window.clearInterval(progressIntervalRef.current);
+        progressIntervalRef.current = null;
+      }
+    };
+  }, [activeIndex, activeCategory, articles, isTouching, showComments]);
+
+  useEffect(() => {
+    setShowNextHint(timerProgress >= 83);
+
+    if (timerProgress < 100 || !articles || articles.length === 0) return;
+
+    const isLastVisibleArticle = activeIndex >= articles.length - 1;
+    const reachedCategoryStep = autoAdvancedCount + 1 >= 8;
+
+    if (!isLastVisibleArticle && !reachedCategoryStep) {
+      const nextIndex = activeIndex + 1;
+      containerRef.current?.scrollTo({
+        top: nextIndex * window.innerHeight,
+        behavior: "smooth",
+      });
+      setActiveIndex(nextIndex);
+      setAutoAdvancedCount((prev) => prev + 1);
+      setTimerProgress(0);
+      return;
+    }
+
+    if (currentCategoryIndex < categories.length - 1) {
+      setTimerProgress(0);
+      setAutoAdvancedCount(0);
+      goToCategory(currentCategoryIndex + 1);
+      return;
+    }
+
+    if (!isLastVisibleArticle) {
+      const nextIndex = activeIndex + 1;
+      containerRef.current?.scrollTo({
+        top: nextIndex * window.innerHeight,
+        behavior: "smooth",
+      });
+      setActiveIndex(nextIndex);
+      setTimerProgress(0);
+      return;
+    }
+
+    setTimerProgress(0);
+  }, [timerProgress, articles, activeIndex, autoAdvancedCount, currentCategoryIndex]);
 
   const goToCategory = (idx: number) => {
     const next = categories[idx];
@@ -107,9 +181,11 @@ export default function ReelsPage() {
   const toggleExpand = (id: string) => setExpandedText((p) => ({ ...p, [id]: !p[id] }));
 
   const handleTouchStart = (e: React.TouchEvent) => {
+    setIsTouching(true);
     touchStartRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
   };
   const handleTouchEnd = (e: React.TouchEvent) => {
+    setIsTouching(false);
     if (!touchStartRef.current) return;
     const dx = e.changedTouches[0].clientX - touchStartRef.current.x;
     const dy = e.changedTouches[0].clientY - touchStartRef.current.y;
@@ -135,6 +211,14 @@ export default function ReelsPage() {
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
+      <div className="absolute inset-x-0 top-0 z-40 h-[3px] bg-white/15">
+        <motion.div
+          className="h-full bg-blue-500 shadow-[0_0_16px_rgba(59,130,246,0.6)]"
+          animate={{ width: `${timerProgress}%` }}
+          transition={{ duration: 0.08, ease: "linear" }}
+        />
+      </div>
+
       <div
         ref={containerRef}
         className="absolute inset-0 overflow-y-scroll snap-y snap-mandatory scrollbar-hide"
@@ -151,6 +235,7 @@ export default function ReelsPage() {
               onToggleLike={toggleLike}
               onToggleExpand={toggleExpand}
               onShowComments={setShowComments}
+              showNextHint={showNextHint && index === activeIndex}
             />
           </div>
         ))}
@@ -180,7 +265,7 @@ export default function ReelsPage() {
             </button>
 
             <img
-              src="/assets/logo-lovebydgoszcz.png"
+              src="/logo_white.png"
               alt="Love Bydgoszcz"
               className="h-10 w-auto max-w-[12rem] object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,0.55)]"
             />
