@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useParams } from "react-router";
 import NotFound from "@/pages/NotFound";
 import { useQuery } from "convex/react";
@@ -9,7 +9,13 @@ import ArticleCard from "@/components/ArticleCard";
 import SidebarWidgets from "@/components/landing/SidebarWidgets";
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
 import { motion, AnimatePresence } from "framer-motion";
-import { Building2, Music, Palette, Briefcase, UtensilsCrossed, Sparkles, Users, HeartPulse, Stethoscope, Activity, Syringe, ShieldPlus, Pill, Play, ArrowLeft, Clock, ChevronRight } from "lucide-react";
+import {
+  Building2, Music, Palette, Briefcase, UtensilsCrossed, Sparkles, Users,
+  HeartPulse, Stethoscope, Activity, Syringe, ShieldPlus, Pill,
+  Play, ArrowLeft, Clock, ChevronRight, ChevronLeft, TrendingUp,
+  Eye, Flame, Star, MapPin, Coffee, Theater, Landmark, Utensils,
+  Zap, Heart, BookOpen, Camera, Mic2, Dumbbell, TreePine, Waves
+} from "lucide-react";
 import { Link, useNavigate } from "react-router";
 import { useIsMobile } from "@/hooks/use-mobile";
 
@@ -31,60 +37,94 @@ interface CategoryConfig {
   description: string;
   icon: React.ElementType;
   theme: CategoryTheme;
+  moodLabel: string;
+  bgIcons: React.ElementType[];
+  accentHex: string;
 }
 
+// ─── Medical animated background ────────────────────────────────────────────
 const MedicalBackground = () => (
   <div className="absolute inset-0 overflow-hidden pointer-events-none">
+    {[
+      { Icon: Stethoscope, top: "15%", left: "10%", dur: 6, delay: 0 },
+      { Icon: Syringe, top: "25%", right: "15%", dur: 7, delay: 1 },
+      { Icon: Pill, bottom: "20%", left: "25%", dur: 8, delay: 2 },
+      { Icon: ShieldPlus, bottom: "25%", right: "25%", dur: 6.5, delay: 0.5 },
+      { Icon: HeartPulse, top: "10%", left: "40%", dur: 7.5, delay: 1.5 },
+    ].map(({ Icon, dur, delay, ...pos }, i) => (
+      <motion.div
+        key={i}
+        animate={{ y: [0, -10, 0], rotate: [0, 5, 0] }}
+        transition={{ duration: dur, repeat: Infinity, ease: "easeInOut", delay }}
+        className="absolute opacity-[0.07] text-teal-500"
+        style={pos as any}
+      >
+        <Icon className="w-14 h-14" />
+      </motion.div>
+    ))}
     <motion.div
-      animate={{ y: [0, -10, 0], rotate: [0, 5, 0] }}
-      transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-      className="absolute top-[15%] left-[10%] opacity-[0.08] text-teal-600"
-    >
-      <Stethoscope className="w-16 h-16" />
-    </motion.div>
-    <motion.div
-      animate={{ y: [0, 15, 0], rotate: [0, -5, 0] }}
-      transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-      className="absolute top-[25%] right-[15%] opacity-[0.08] text-cyan-600"
-    >
-      <Syringe className="w-20 h-20" />
-    </motion.div>
-    <motion.div
-      animate={{ y: [0, -15, 0], rotate: [0, 10, 0] }}
-      transition={{ duration: 8, repeat: Infinity, ease: "easeInOut", delay: 2 }}
-      className="absolute bottom-[20%] left-[25%] opacity-[0.08] text-teal-500"
-    >
-      <Pill className="w-12 h-12" />
-    </motion.div>
-    <motion.div
-      animate={{ y: [0, 10, 0], rotate: [0, -10, 0] }}
-      transition={{ duration: 6.5, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
-      className="absolute bottom-[25%] right-[25%] opacity-[0.08] text-cyan-500"
-    >
-      <ShieldPlus className="w-16 h-16" />
-    </motion.div>
-    <motion.div
-      animate={{ scale: [1, 1.05, 1], opacity: [0.04, 0.08, 0.04] }}
+      animate={{ scale: [1, 1.06, 1], opacity: [0.03, 0.07, 0.03] }}
       transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-      className="absolute top-1/2 left-[50%] -translate-x-1/2 -translate-y-1/2 text-teal-700"
+      className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-teal-700"
     >
       <Activity className="w-48 h-48" />
-    </motion.div>
-    <motion.div
-      animate={{ y: [0, -10, 0], rotate: [0, 15, 0] }}
-      transition={{ duration: 7.5, repeat: Infinity, ease: "easeInOut", delay: 1.5 }}
-      className="absolute top-[10%] left-[40%] opacity-[0.08] text-teal-600"
-    >
-      <HeartPulse className="w-14 h-14" />
     </motion.div>
   </div>
 );
 
+// ─── Per-category decorative background ─────────────────────────────────────
+const CAT_BG_ICONS: Record<string, { icons: React.ElementType[]; color: string }> = {
+  miasto: { icons: [Building2, Landmark, MapPin, Zap], color: "text-blue-400" },
+  rozrywka: { icons: [Music, Mic2, Camera, Star], color: "text-rose-400" },
+  kultura: { icons: [Palette, Theater, BookOpen, Sparkles], color: "text-amber-400" },
+  biznes: { icons: [Briefcase, TrendingUp, Zap, Star], color: "text-emerald-400" },
+  gastronomia: { icons: [UtensilsCrossed, Coffee, Utensils, Heart], color: "text-orange-400" },
+  bydgoszczanie: { icons: [Users, Heart, Camera, Mic2], color: "text-violet-400" },
+  medyczna: { icons: [HeartPulse, Stethoscope, ShieldPlus, Activity], color: "text-teal-400" },
+};
+
+function CategoryBackground({ slug }: { slug: string }) {
+  if (slug === "medyczna") return <MedicalBackground />;
+  const cfg = CAT_BG_ICONS[slug];
+  if (!cfg) return null;
+  const positions = [
+    { top: "8%", left: "6%", size: "w-12 h-12", dur: 7, delay: 0 },
+    { top: "18%", right: "8%", size: "w-16 h-16", dur: 9, delay: 1.2 },
+    { top: "42%", left: "3%", size: "w-10 h-10", dur: 8, delay: 0.6 },
+    { bottom: "30%", right: "5%", size: "w-14 h-14", dur: 6.5, delay: 2 },
+    { bottom: "12%", left: "18%", size: "w-11 h-11", dur: 10, delay: 0.3 },
+    { top: "60%", right: "20%", size: "w-9 h-9", dur: 7.5, delay: 1.8 },
+  ];
+  return (
+    <div className="absolute inset-0 overflow-hidden pointer-events-none">
+      {positions.map((pos, i) => {
+        const Icon = cfg.icons[i % cfg.icons.length];
+        const { size, dur, delay, ...style } = pos;
+        return (
+          <motion.div
+            key={i}
+            animate={{ y: [0, -12, 0], rotate: [0, i % 2 === 0 ? 8 : -8, 0], opacity: [0.06, 0.1, 0.06] }}
+            transition={{ duration: dur, repeat: Infinity, ease: "easeInOut", delay }}
+            className={`absolute ${cfg.color}`}
+            style={style as any}
+          >
+            <Icon className={size} />
+          </motion.div>
+        );
+      })}
+    </div>
+  );
+}
+
+// ─── Category config ─────────────────────────────────────────────────────────
 const categoryConfig: Record<string, CategoryConfig> = {
   miasto: {
     title: "Miasto",
     description: "Rozwój, inwestycje i życie miejskie. Bądź na bieżąco z tym, co dzieje się w Bydgoszczy.",
     icon: Building2,
+    moodLabel: "Miejskie tempo",
+    bgIcons: [Building2, Landmark, MapPin],
+    accentHex: "#3b82f6",
     theme: {
       primary: "text-blue-600",
       bg: "bg-blue-50/50",
@@ -100,21 +140,27 @@ const categoryConfig: Record<string, CategoryConfig> = {
     title: "Rozrywka",
     description: "Koncerty, wystawy i życie nocne. Odkryj najlepsze miejsca na spędzenie wolnego czasu.",
     icon: Music,
+    moodLabel: "Po godzinach",
+    bgIcons: [Music, Mic2, Camera],
+    accentHex: "#f43f5e",
     theme: {
-      primary: "text-purple-600",
-      bg: "bg-purple-50/50",
-      accent: "bg-purple-600",
-      gradient: "from-purple-600 to-pink-500",
+      primary: "text-rose-600",
+      bg: "bg-rose-50/50",
+      accent: "bg-rose-600",
+      gradient: "from-rose-600 to-pink-500",
       lightBg: "bg-slate-50",
-      border: "border-purple-100",
-      badge: "bg-purple-100 text-purple-700 border-purple-200",
-      pattern: "radial-gradient(#a855f7 1px, transparent 1px)"
+      border: "border-rose-100",
+      badge: "bg-rose-100 text-rose-700 border-rose-200",
+      pattern: "radial-gradient(#f43f5e 1px, transparent 1px)"
     }
   },
   kultura: {
     title: "Kultura",
     description: "Teatr, muzea i festiwale. Zanurz się w bogatym życiu kulturalnym naszego miasta.",
     icon: Palette,
+    moodLabel: "Scena miasta",
+    bgIcons: [Palette, Theater, BookOpen],
+    accentHex: "#f59e0b",
     theme: {
       primary: "text-amber-600",
       bg: "bg-amber-50/50",
@@ -130,6 +176,9 @@ const categoryConfig: Record<string, CategoryConfig> = {
     title: "Biznes",
     description: "Gospodarka, przedsiębiorczość i innowacje. Śledź rozwój bydgoskiego rynku.",
     icon: Briefcase,
+    moodLabel: "Ruch w biznesie",
+    bgIcons: [Briefcase, TrendingUp, Zap],
+    accentHex: "#10b981",
     theme: {
       primary: "text-emerald-600",
       bg: "bg-emerald-50/50",
@@ -145,6 +194,9 @@ const categoryConfig: Record<string, CategoryConfig> = {
     title: "Gastronomia",
     description: "Restauracje, kawiarnie i lokalne smaki. Przewodnik po kulinarnych zakątkach Bydgoszczy.",
     icon: UtensilsCrossed,
+    moodLabel: "Smaki miasta",
+    bgIcons: [UtensilsCrossed, Coffee, Utensils],
+    accentHex: "#f97316",
     theme: {
       primary: "text-orange-600",
       bg: "bg-orange-50/50",
@@ -160,21 +212,27 @@ const categoryConfig: Record<string, CategoryConfig> = {
     title: "Bydgoszczanie",
     description: "Poznaj niezwykłych ludzi z naszego miasta. Sylwetki, wywiady i historie mieszkańców Bydgoszczy.",
     icon: Users,
+    moodLabel: "Ludzie i historie",
+    bgIcons: [Users, Heart, Camera],
+    accentHex: "#8b5cf6",
     theme: {
-      primary: "text-rose-600",
-      bg: "bg-rose-50/50",
-      accent: "bg-rose-600",
-      gradient: "from-rose-600 to-pink-500",
+      primary: "text-violet-600",
+      bg: "bg-violet-50/50",
+      accent: "bg-violet-600",
+      gradient: "from-violet-600 to-purple-500",
       lightBg: "bg-slate-50",
-      border: "border-rose-100",
-      badge: "bg-rose-100 text-rose-700 border-rose-200",
-      pattern: "radial-gradient(#e11d48 1px, transparent 1px)"
+      border: "border-violet-100",
+      badge: "bg-violet-100 text-violet-700 border-violet-200",
+      pattern: "radial-gradient(#8b5cf6 1px, transparent 1px)"
     }
   },
   medyczna: {
     title: "Medyczna Bydgoszcz",
     description: "Zdrowie, medycyna, porady i informacje z bydgoskich placówek medycznych.",
     icon: HeartPulse,
+    moodLabel: "Zdrowie blisko Ciebie",
+    bgIcons: [HeartPulse, Stethoscope, ShieldPlus],
+    accentHex: "#14b8a6",
     theme: {
       primary: "text-teal-600",
       bg: "bg-gradient-to-br from-teal-50 via-cyan-50/50 to-white",
@@ -188,26 +246,6 @@ const categoryConfig: Record<string, CategoryConfig> = {
   }
 };
 
-const CATEGORY_LABELS: Record<string, string> = {
-  miasto: "Miejskie tempo",
-  rozrywka: "Po godzinach",
-  kultura: "Scena miasta",
-  biznes: "Ruch w biznesie",
-  gastronomia: "Smaki miasta",
-  bydgoszczanie: "Ludzie i historie",
-  medyczna: "Zdrowie blisko Ciebie",
-};
-
-const CATEGORY_MOBILE_LABELS: Record<string, string> = {
-  miasto: "Miejskie tempo",
-  rozrywka: "Po godzinach",
-  kultura: "Scena miasta",
-  biznes: "Ruch w biznesie",
-  gastronomia: "Smaki miasta",
-  bydgoszczanie: "Ludzie i historie",
-  medyczna: "Zdrowie blisko Ciebie",
-};
-
 const CATEGORY_MOBILE_ACCENTS: Record<string, string> = {
   miasto: "bg-blue-500",
   rozrywka: "bg-rose-500",
@@ -219,21 +257,16 @@ const CATEGORY_MOBILE_ACCENTS: Record<string, string> = {
 };
 
 const CATEGORY_MOBILE_GLOWS: Record<string, string> = {
-  miasto: "from-blue-500/18 via-cyan-500/8 to-transparent",
-  rozrywka: "from-rose-500/18 via-pink-500/10 to-transparent",
-  kultura: "from-amber-500/18 via-orange-500/10 to-transparent",
-  biznes: "from-emerald-500/18 via-teal-500/10 to-transparent",
-  gastronomia: "from-orange-500/18 via-red-500/10 to-transparent",
-  bydgoszczanie: "from-violet-500/18 via-fuchsia-500/10 to-transparent",
-  medyczna: "from-teal-500/18 via-cyan-500/10 to-transparent",
+  miasto: "from-blue-500/20 via-cyan-400/8 to-transparent",
+  rozrywka: "from-rose-500/20 via-pink-400/10 to-transparent",
+  kultura: "from-amber-500/20 via-orange-400/10 to-transparent",
+  biznes: "from-emerald-500/20 via-teal-400/10 to-transparent",
+  gastronomia: "from-orange-500/20 via-red-400/10 to-transparent",
+  bydgoszczanie: "from-violet-500/20 via-fuchsia-400/10 to-transparent",
+  medyczna: "from-teal-500/20 via-cyan-400/10 to-transparent",
 };
 
-const CAT_COLOR_BG: Record<string, string> = {
-  miasto: "bg-blue-500", rozrywka: "bg-rose-500", kultura: "bg-amber-500",
-  biznes: "bg-emerald-500", gastronomia: "bg-orange-500",
-  bydgoszczanie: "bg-violet-500", medyczna: "bg-teal-500",
-};
-
+// ─── Helpers ─────────────────────────────────────────────────────────────────
 function timeAgo(ts: number) {
   const diff = Date.now() - ts;
   const m = Math.floor(diff / 60000);
@@ -246,43 +279,43 @@ function timeAgo(ts: number) {
   return new Date(ts).toLocaleDateString("pl-PL", { day: "numeric", month: "short" });
 }
 
-function MobileArticleCard({
-  article,
-  index,
-  large = false,
-  accentClass,
-}: {
-  article: any;
-  index: number;
-  large?: boolean;
-  accentClass: string;
-}) {
+// ─── Hero Slider ─────────────────────────────────────────────────────────────
+function HeroSlider({ articles, accentClass }: { articles: any[]; accentClass: string }) {
+  const [active, setActive] = useState(0);
   const nav = useNavigate();
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => {
+    if (articles.length < 2) return;
+    timerRef.current = setInterval(() => setActive(p => (p + 1) % articles.length), 4500);
+    return () => { if (timerRef.current) clearInterval(timerRef.current); };
+  }, [articles.length]);
+
+  if (!articles.length) return null;
+  const article = articles[active];
   const img = article.imageUrl || "/logo-love-bydgoszcz.png";
   const slug = article.slug || article._id;
-  const categoryLabel = CATEGORY_LABELS[article.category] || article.category;
 
-  if (large) {
-    return (
-      <motion.button
-        type="button"
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3, delay: index * 0.06 }}
-        onClick={() => nav(`/${slug}`)}
-        className="group relative block w-full overflow-hidden rounded-[2rem] border border-border/40 bg-card text-left shadow-[0_24px_60px_-34px_rgba(15,23,42,0.45)] transition-transform duration-200 active:scale-[0.985]"
-      >
-        <div className="relative h-[15rem] w-full overflow-hidden">
-          <img
-            src={img}
-            alt={article.title}
-            className="h-full w-full object-cover transition-transform duration-500 group-active:scale-[1.03]"
-          />
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,23,42,0.04)_0%,rgba(15,23,42,0.18)_35%,rgba(15,23,42,0.84)_100%)]" />
+  return (
+    <div className="relative overflow-hidden rounded-[2.1rem] shadow-[0_28px_70px_-30px_rgba(15,23,42,0.55)]">
+      <AnimatePresence mode="wait">
+        <motion.button
+          key={active}
+          type="button"
+          initial={{ opacity: 0, scale: 1.04 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.97 }}
+          transition={{ duration: 0.38 }}
+          onClick={() => nav(`/${slug}`)}
+          className="relative block h-[17rem] w-full overflow-hidden text-left active:scale-[0.985] transition-transform duration-150"
+        >
+          <img src={img} alt={article.title} className="h-full w-full object-cover" />
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.05)_0%,rgba(0,0,0,0.22)_30%,rgba(0,0,0,0.88)_100%)]" />
 
+          {/* Top bar */}
           <div className="absolute inset-x-0 top-0 flex items-center justify-between p-4">
-            <span className={`inline-flex items-center rounded-full px-3 py-1 text-[9px] font-black uppercase tracking-[0.14em] text-white shadow-sm ${accentClass}`}>
-              {categoryLabel}
+            <span className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[9px] font-black uppercase tracking-[0.14em] text-white shadow-sm ${accentClass}`}>
+              <Flame className="h-2.5 w-2.5" /> Wyróżnione
             </span>
             <div className="inline-flex items-center gap-1 rounded-full bg-black/45 px-2.5 py-1 text-[9px] font-semibold text-white backdrop-blur-sm">
               <Clock className="h-2.5 w-2.5" />
@@ -290,35 +323,65 @@ function MobileArticleCard({
             </div>
           </div>
 
+          {/* Bottom text */}
           <div className="absolute inset-x-0 bottom-0 p-4">
-            <h3 className="line-clamp-3 text-[18px] font-black leading-[1.02] tracking-[-0.035em] text-white drop-shadow-sm">
+            <h3 className="line-clamp-3 text-[18px] font-black leading-[1.05] tracking-[-0.035em] text-white drop-shadow">
               {article.title}
             </h3>
-            {article.excerpt ? (
-              <p className="mt-2 line-clamp-2 max-w-[92%] text-[11.5px] leading-relaxed text-white/80">
+            {article.excerpt && (
+              <p className="mt-1.5 line-clamp-2 text-[11px] leading-relaxed text-white/75">
                 {article.excerpt}
               </p>
-            ) : null}
-          </div>
-        </div>
-
-        <div className="flex items-center justify-between gap-3 px-4 py-3.5">
-          <div className="min-w-0">
-            {article.author ? (
-              <p className="truncate text-[11px] font-bold text-foreground/70">{article.author}</p>
-            ) : (
-              <p className="text-[11px] font-bold text-foreground/45">Love Bydgoszcz</p>
             )}
+            <div className="mt-2 flex items-center gap-2">
+              <span className="text-[10px] font-bold text-white/70">{article.author || "Love Bydgoszcz"}</span>
+            </div>
           </div>
-          <div className="flex items-center gap-1 text-[10px] font-medium text-foreground/45">
-            <ChevronRight className="h-3.5 w-3.5" />
-            Czytaj
-          </div>
-        </div>
-      </motion.button>
-    );
-  }
+        </motion.button>
+      </AnimatePresence>
 
+      {/* Dots + arrows */}
+      {articles.length > 1 && (
+        <div className="absolute bottom-3 right-4 flex items-center gap-1.5">
+          {articles.map((_, i) => (
+            <button
+              key={i}
+              type="button"
+              onClick={() => setActive(i)}
+              className={`rounded-full transition-all duration-300 ${i === active ? "w-5 h-2 bg-white" : "w-2 h-2 bg-white/45"}`}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* Prev/Next */}
+      {articles.length > 1 && (
+        <>
+          <button
+            type="button"
+            onClick={() => setActive(p => (p - 1 + articles.length) % articles.length)}
+            className="absolute left-3 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-sm active:scale-90 transition"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setActive(p => (p + 1) % articles.length)}
+            className="absolute right-3 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-sm active:scale-90 transition"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
+
+// ─── Small article card ───────────────────────────────────────────────────────
+function SmallCard({ article, index, accentClass }: { article: any; index: number; accentClass: string }) {
+  const nav = useNavigate();
+  const img = article.imageUrl || "/logo-love-bydgoszcz.png";
+  const slug = article.slug || article._id;
   return (
     <motion.button
       type="button"
@@ -326,70 +389,103 @@ function MobileArticleCard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.22, delay: index * 0.04 }}
       onClick={() => nav(`/${slug}`)}
-      className="group flex w-full items-start gap-3 rounded-[1.25rem] px-2 py-3.5 text-left transition-colors duration-150 active:bg-muted/50"
+      className="group flex w-full items-start gap-3 rounded-[1.25rem] px-2 py-3.5 text-left transition-colors duration-150 active:bg-muted/50 border-b border-border/25 last:border-0"
     >
-      <div className="relative h-[5.6rem] w-[5.6rem] shrink-0 overflow-hidden rounded-[1.15rem] border border-border/40 shadow-sm">
+      <div className="relative h-[5.4rem] w-[5.4rem] shrink-0 overflow-hidden rounded-[1.1rem] border border-border/40 shadow-sm">
         <img src={img} alt={article.title} className="h-full w-full object-cover" />
-        <div className="absolute inset-x-0 bottom-0 h-10 bg-[linear-gradient(180deg,transparent,rgba(0,0,0,0.58))]" />
+        <div className="absolute inset-x-0 bottom-0 h-8 bg-[linear-gradient(180deg,transparent,rgba(0,0,0,0.55))]" />
       </div>
-
-      <div className="flex min-w-0 flex-1 flex-col gap-2 pt-0.5">
-        <div className="flex items-center gap-2">
-          <span className={`inline-flex rounded-full px-2 py-0.5 text-[8px] font-black uppercase tracking-[0.14em] text-white ${accentClass}`}>
-            {categoryLabel}
-          </span>
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5 pt-0.5">
+        <div className="flex items-center gap-1.5">
           <div className="flex min-w-0 items-center gap-1 text-[10px] text-foreground/45">
             <Clock className="h-2.5 w-2.5 shrink-0" />
             <span>{timeAgo(article.publishedAt)}</span>
           </div>
         </div>
-
-        <h3 className="line-clamp-2 text-[14px] font-black leading-[1.16] tracking-[-0.02em] text-foreground">
+        <h3 className="line-clamp-2 text-[13.5px] font-black leading-[1.18] tracking-[-0.02em] text-foreground">
           {article.title}
         </h3>
-
-        <div className="flex items-center gap-1.5 text-[10.5px] text-foreground/50">
-          {article.author ? <span className="truncate font-medium">{article.author}</span> : <span className="font-medium">Love Bydgoszcz</span>}
-          <ChevronRight className="h-3.5 w-3.5 shrink-0 text-foreground/35 transition-transform duration-200 group-active:translate-x-0.5" />
+        <div className="flex items-center gap-1 text-[10.5px] text-foreground/50">
+          <span className="truncate font-medium">{article.author || "Love Bydgoszcz"}</span>
+          <ChevronRight className="h-3.5 w-3.5 shrink-0 text-foreground/30 group-active:translate-x-0.5 transition-transform" />
         </div>
       </div>
     </motion.button>
   );
 }
 
+// ─── Popular card (horizontal scroll) ────────────────────────────────────────
+function PopularCard({ article, rank, accentClass }: { article: any; rank: number; accentClass: string }) {
+  const nav = useNavigate();
+  const img = article.imageUrl || "/logo-love-bydgoszcz.png";
+  const slug = article.slug || article._id;
+  return (
+    <motion.button
+      type="button"
+      initial={{ opacity: 0, x: 16 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ duration: 0.25, delay: rank * 0.06 }}
+      onClick={() => nav(`/${slug}`)}
+      className="group relative w-[10.5rem] shrink-0 overflow-hidden rounded-[1.6rem] border border-border/40 bg-card shadow-[0_12px_32px_-16px_rgba(15,23,42,0.35)] active:scale-[0.97] transition-transform duration-150 text-left"
+    >
+      <div className="relative h-[7.5rem] w-full overflow-hidden">
+        <img src={img} alt={article.title} className="h-full w-full object-cover" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_30%,rgba(0,0,0,0.72)_100%)]" />
+        <div className={`absolute left-2 top-2 flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-black text-white ${accentClass}`}>
+          {rank + 1}
+        </div>
+      </div>
+      <div className="p-2.5">
+        <h4 className="line-clamp-2 text-[12px] font-black leading-[1.2] text-foreground">{article.title}</h4>
+        <p className="mt-1 text-[10px] text-foreground/45">{timeAgo(article.publishedAt)}</p>
+      </div>
+    </motion.button>
+  );
+}
+
+// ─── Mobile Category Page ─────────────────────────────────────────────────────
 function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryConfig }) {
   const nav = useNavigate();
   const Icon = config.icon;
-  const [sortBy, setSortBy] = useState<"popular" | "newest" | "recommended">("newest");
-  const articles = useQuery(api.articles.list, { category: slug as any, limit: 30 });
+  const [sortBy, setSortBy] = useState<"newest" | "popular" | "recommended">("newest");
+  const [visibleCount, setVisibleCount] = useState(5);
+  const articles = useQuery(api.articles.list, { category: slug as any, limit: 60 });
 
   let sorted = [...(articles || [])];
   if (sortBy === "newest") sorted.sort((a, b) => b.publishedAt - a.publishedAt);
   else if (sortBy === "popular") sorted.sort((a, b) => (b.title.length * b.publishedAt) - (a.title.length * a.publishedAt));
   else sorted.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
 
-  const heroArticle = sorted[0];
-  const spotlightArticles = sorted.slice(1, 3);
+  // Popular = sort by a proxy (title length * timestamp as engagement proxy)
+  const popular = [...(articles || [])]
+    .sort((a, b) => (b.title.length * b.publishedAt) - (a.title.length * a.publishedAt))
+    .slice(0, 8);
+
+  const sliderArticles = sorted.slice(0, 3);
   const listArticles = sorted.slice(3);
+  const visibleList = listArticles.slice(0, visibleCount);
+  const hasMore = visibleCount < listArticles.length;
+
   const catBg = CATEGORY_MOBILE_ACCENTS[slug] || "bg-primary";
   const catGlow = CATEGORY_MOBILE_GLOWS[slug] || "from-primary/20 via-primary/8 to-transparent";
-  const categoryMood = CATEGORY_MOBILE_LABELS[slug] || "Historie dnia";
 
   return (
-    <div className="mobile-app-shell relative min-h-screen overflow-hidden bg-background pb-[calc(5.9rem+env(safe-area-inset-bottom,0px))] pt-[calc(4.9rem+env(safe-area-inset-top,0px))]">
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className={`absolute inset-x-0 top-0 h-56 bg-gradient-to-b ${catGlow}`} />
-        <div className={`absolute left-[-3rem] top-8 h-40 w-40 rounded-full blur-3xl opacity-70 ${catBg}/20`} />
-        <div className={`absolute right-[-2rem] top-20 h-36 w-36 rounded-full blur-3xl opacity-50 ${catBg}/15`} />
-        <div className="absolute bottom-28 left-10 h-24 w-24 rounded-full bg-primary/10 blur-3xl" />
+    <div className="relative min-h-screen overflow-hidden bg-background pb-[calc(6rem+env(safe-area-inset-bottom,0px))] pt-[calc(4.9rem+env(safe-area-inset-top,0px))]">
+      {/* Animated category background */}
+      <CategoryBackground slug={slug} />
+
+      {/* Gradient glow top */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-64 overflow-hidden">
+        <div className={`absolute inset-x-0 top-0 h-64 bg-gradient-to-b ${catGlow}`} />
       </div>
 
       <div className="relative space-y-4 px-4 pt-4">
+        {/* ── Header card ── */}
         <motion.section
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.28 }}
-          className="overflow-hidden rounded-[2.1rem] border border-border/50 bg-card/92 p-4 shadow-[0_24px_70px_-34px_rgba(15,23,42,0.42)] backdrop-blur-xl"
+          className="overflow-hidden rounded-[2.1rem] border border-border/50 bg-card/90 p-4 shadow-[0_24px_70px_-34px_rgba(15,23,42,0.42)] backdrop-blur-xl"
         >
           <div className="flex items-start gap-3">
             <button
@@ -400,157 +496,159 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
             >
               <ArrowLeft className="h-4 w-4 text-foreground" />
             </button>
-
             <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-[1rem] text-white shadow-sm ${catBg}`}>
               <Icon className="h-5 w-5" />
             </div>
-
             <div className="min-w-0 flex-1">
               <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">Love Bydgoszcz</p>
-              <h1 className="mt-1 text-[1.4rem] font-black leading-[0.95] tracking-[-0.04em] text-foreground">
+              <h1 className="mt-0.5 text-[1.35rem] font-black leading-[0.95] tracking-[-0.04em] text-foreground">
                 {config.title}
               </h1>
-              <p className="mt-2 text-[12px] leading-relaxed text-muted-foreground">
+              <p className="mt-1.5 text-[11.5px] leading-relaxed text-muted-foreground line-clamp-2">
                 {config.description}
               </p>
             </div>
           </div>
 
-          <div className="mt-4 grid grid-cols-2 gap-2.5">
-            <div className="rounded-[1.2rem] border border-border/50 bg-background/70 px-3 py-3">
-              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Klimat</p>
-              <p className="mt-1 text-[13px] font-black text-foreground">{categoryMood}</p>
+          {/* Stats row */}
+          <div className="mt-4 grid grid-cols-3 gap-2">
+            <div className="rounded-[1.1rem] border border-border/40 bg-background/60 px-2.5 py-2.5 text-center">
+              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Klimat</p>
+              <p className="mt-0.5 text-[11px] font-black text-foreground leading-tight">{config.moodLabel}</p>
             </div>
-            <div className="rounded-[1.2rem] border border-border/50 bg-background/70 px-3 py-3">
-              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Artykuły</p>
-              <p className="mt-1 text-[13px] font-black text-foreground">{sorted.length}</p>
+            <div className="rounded-[1.1rem] border border-border/40 bg-background/60 px-2.5 py-2.5 text-center">
+              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Artykuły</p>
+              <p className="mt-0.5 text-[13px] font-black text-foreground">{sorted.length}</p>
+            </div>
+            <div className="rounded-[1.1rem] border border-border/40 bg-background/60 px-2.5 py-2.5 text-center">
+              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Miasto</p>
+              <p className="mt-0.5 text-[11px] font-black text-foreground leading-tight">Bydgoszcz</p>
             </div>
           </div>
+
+          {/* Rolka CTA */}
+          <Link
+            to={`/rolka`}
+            className={`mt-3 flex w-full items-center justify-center gap-2 rounded-[1.1rem] py-2.5 text-[12px] font-black text-white shadow-sm transition active:scale-[0.97] ${catBg}`}
+          >
+            <Play className="h-3.5 w-3.5" />
+            Rolka kategorii — oglądaj
+          </Link>
         </motion.section>
 
-        <section className="sticky top-[calc(4.55rem+env(safe-area-inset-top,0px))] z-20 -mx-1">
-          <div className="rounded-[1.55rem] border border-border/50 bg-background/92 px-3 py-3 shadow-sm backdrop-blur-xl">
-            <div className="mb-2 flex items-center justify-between gap-3">
-              <p className="text-[11px] font-black uppercase tracking-[0.18em] text-muted-foreground">
-                Odkrywaj
-              </p>
-              <div className="text-[10px] font-medium text-muted-foreground">
-                lifestyle feed
-              </div>
-            </div>
+        {/* ── Sort chips ── */}
+        <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
+          {(["newest", "popular", "recommended"] as const).map((s) => (
+            <button
+              key={s}
+              type="button"
+              onClick={() => { setSortBy(s); setVisibleCount(5); }}
+              className={`shrink-0 rounded-full px-4 py-2 text-[11px] font-black transition active:scale-95 ${
+                sortBy === s ? `${catBg} text-white shadow-sm` : "border border-border/50 bg-card/80 text-foreground/65 backdrop-blur-sm"
+              }`}
+            >
+              {s === "newest" ? "Najnowsze" : s === "popular" ? "Na topie" : "Polecane"}
+            </button>
+          ))}
+        </div>
 
-            <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
-              {(["newest", "popular", "recommended"] as const).map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => setSortBy(s)}
-                  className={`shrink-0 rounded-full px-3.5 py-2 text-[11px] font-black transition active:scale-95 ${
-                    sortBy === s
-                      ? `${catBg} text-white shadow-sm`
-                      : "border border-border/50 bg-card text-foreground/65"
-                  }`}
-                >
-                  {s === "newest" ? "Najnowsze" : s === "popular" ? "Na topie" : "Polecane"}
-                </button>
-              ))}
-            </div>
-          </div>
-        </section>
-
+        {/* ── Loading skeleton ── */}
         {!articles ? (
           <div className="space-y-3">
-            <div className="h-[15rem] rounded-[2rem] bg-muted/80 animate-pulse" />
-            <div className="grid grid-cols-2 gap-3">
-              {[...Array(2)].map((_, i) => (
-                <div key={i} className="h-44 rounded-[1.6rem] bg-muted/80 animate-pulse" />
-              ))}
-            </div>
-            <div className="rounded-[1.75rem] bg-card p-2">
+            <div className="h-[17rem] rounded-[2.1rem] bg-muted/70 animate-pulse" />
+            <div className="rounded-[1.75rem] bg-card/80 p-3 space-y-2">
               {[...Array(4)].map((_, i) => (
-                <div key={i} className="mb-2 h-24 rounded-[1.2rem] bg-muted/70 animate-pulse last:mb-0" />
+                <div key={i} className="h-20 rounded-[1.1rem] bg-muted/60 animate-pulse" />
               ))}
             </div>
           </div>
         ) : articles.length === 0 ? (
-          <div className="mobile-app-card flex flex-col items-center rounded-[2rem] px-6 py-16 text-center">
+          <div className="flex flex-col items-center rounded-[2rem] border border-border/40 bg-card/80 px-6 py-16 text-center backdrop-blur-sm">
             <div className={`flex h-14 w-14 items-center justify-center rounded-full text-white ${catBg}`}>
               <Icon className="h-6 w-6" />
             </div>
             <p className="mt-4 text-[15px] font-black text-foreground">Brak artykułów</p>
-            <p className="mt-1 text-[12px] text-muted-foreground">
-              Ta kategoria czeka na nowe publikacje.
-            </p>
+            <p className="mt-1 text-[12px] text-muted-foreground">Ta kategoria czeka na nowe publikacje.</p>
           </div>
         ) : (
-          <div className="space-y-4">
-            {heroArticle ? (
-              <MobileArticleCard
-                article={heroArticle}
-                index={0}
-                large
-                accentClass={catBg}
-              />
-            ) : null}
+          <>
+            {/* ── Hero slider (top 3) ── */}
+            {sliderArticles.length > 0 && (
+              <HeroSlider articles={sliderArticles} accentClass={catBg} />
+            )}
 
-            {spotlightArticles.length > 0 ? (
-              <section className="space-y-3">
-                <div className="flex items-center justify-between px-1">
+            {/* ── Więcej z kategorii ── */}
+            {listArticles.length > 0 && (
+              <section>
+                <div className="mb-3 flex items-center justify-between px-1">
                   <div>
-                    <p className="text-[10px] font-black uppercase tracking-[0.18em] text-muted-foreground">Warte chwili</p>
-                    <h2 className="mt-1 text-[1rem] font-black tracking-[-0.02em] text-foreground">Wybrane historie</h2>
+                    <p className="text-[10px] font-black uppercase tracking-[0.18em] text-muted-foreground">Więcej z</p>
+                    <h2 className="text-[16px] font-black tracking-[-0.03em] text-foreground">{config.title}</h2>
+                  </div>
+                  <span className={`rounded-full px-2.5 py-1 text-[10px] font-black text-white ${catBg}`}>
+                    {listArticles.length}
+                  </span>
+                </div>
+
+                <div className="overflow-hidden rounded-[1.75rem] border border-border/35 bg-card/90 px-2 py-1 shadow-sm backdrop-blur-sm">
+                  <AnimatePresence>
+                    {visibleList.map((a, i) => (
+                      <SmallCard key={a._id} article={a} index={i} accentClass={catBg} />
+                    ))}
+                  </AnimatePresence>
+                </div>
+
+                {/* Load more */}
+                {hasMore && (
+                  <motion.button
+                    type="button"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    onClick={() => setVisibleCount(c => c + 5)}
+                    className={`mt-3 flex w-full items-center justify-center gap-2 rounded-[1.3rem] border border-border/40 bg-card/80 py-3 text-[12px] font-black text-foreground/70 backdrop-blur-sm transition active:scale-[0.98]`}
+                  >
+                    <ChevronRight className="h-4 w-4 rotate-90" />
+                    Załaduj więcej ({listArticles.length - visibleCount} pozostało)
+                  </motion.button>
+                )}
+              </section>
+            )}
+
+            {/* ── Najczęściej oglądane ── */}
+            {popular.length > 0 && (
+              <section className="pb-2">
+                <div className="mb-3 flex items-center gap-2 px-1">
+                  <div className={`flex h-7 w-7 items-center justify-center rounded-full text-white ${catBg}`}>
+                    <TrendingUp className="h-3.5 w-3.5" />
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-black uppercase tracking-[0.18em] text-muted-foreground">Ranking</p>
+                    <h2 className="text-[15px] font-black tracking-[-0.03em] text-foreground leading-none">Najczęściej oglądane</h2>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
-                  {spotlightArticles.map((article, index) => (
-                    <MobileArticleCard
-                      key={article._id}
-                      article={article}
-                      index={index + 1}
-                      accentClass={catBg}
-                    />
+                <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
+                  {popular.map((a, i) => (
+                    <PopularCard key={a._id} article={a} rank={i} accentClass={catBg} />
                   ))}
                 </div>
               </section>
-            ) : null}
-
-            {listArticles.length > 0 ? (
-              <section className="space-y-3">
-                <div className="flex items-center justify-between px-1">
-                  <div>
-                    <p className="text-[10px] font-black uppercase tracking-[0.18em] text-muted-foreground">Najnowsze</p>
-                    <h2 className="mt-1 text-[1rem] font-black tracking-[-0.02em] text-foreground">Więcej z kategorii</h2>
-                  </div>
-                </div>
-
-                <div className="mobile-app-card rounded-[1.75rem] p-2">
-                  {listArticles.map((article, index) => (
-                    <div key={article._id} className="border-b border-border/30 last:border-b-0">
-                      <MobileArticleCard
-                        article={article}
-                        index={index + 3}
-                        accentClass={catBg}
-                      />
-                    </div>
-                  ))}
-                </div>
-              </section>
-            ) : null}
-          </div>
+            )}
+          </>
         )}
       </div>
     </div>
   );
 }
 
+// ─── Desktop Category Page ────────────────────────────────────────────────────
 export default function CategoryPage() {
   const { slug } = useParams();
   const [currentPage, setCurrentPage] = useState(1);
   const isMobile = useIsMobile();
   const [sortBy, setSortBy] = useState<"popular" | "newest" | "recommended">("popular");
   const articlesPerPage = 15;
-  
+
   if (!slug || !(slug in categoryConfig)) {
     return <NotFound />;
   }
@@ -558,154 +656,92 @@ export default function CategoryPage() {
   const config = categoryConfig[slug as keyof typeof categoryConfig];
   const Icon = config.icon;
 
-  // Always call hooks unconditionally
   const articles = useQuery(api.articles.list, { category: slug as any, limit: 100 });
 
-  // Mobile: render dedicated mobile view
   if (isMobile) {
     return <MobileCategoryPage slug={slug} config={config} />;
   }
 
   let sortedArticles = [...(articles || [])];
-  if (sortBy === "newest") {
-    sortedArticles.sort((a, b) => b.publishedAt - a.publishedAt);
-  } else if (sortBy === "popular") {
-    sortedArticles.sort((a, b) => (b.title.length * b.publishedAt) - (a.title.length * a.publishedAt));
-  } else if (sortBy === "recommended") {
-    sortedArticles.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
-  }
+  if (sortBy === "newest") sortedArticles.sort((a, b) => b.publishedAt - a.publishedAt);
+  else if (sortBy === "popular") sortedArticles.sort((a, b) => (b.title.length * b.publishedAt) - (a.title.length * a.publishedAt));
+  else if (sortBy === "recommended") sortedArticles.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
 
   const totalPages = Math.ceil(sortedArticles.length / articlesPerPage);
   const currentArticles = sortedArticles.slice((currentPage - 1) * articlesPerPage, currentPage * articlesPerPage);
-  
   const topArticles = currentArticles.slice(0, 7);
   const gridArticles = currentArticles.slice(7);
 
   return (
-    <div className={`min-h-screen ${isMobile ? "bg-background" : config.theme.lightBg}`}>
+    <div className={`min-h-screen ${config.theme.lightBg}`}>
       <Navbar />
 
-      <main className={isMobile ? "mx-auto max-w-md px-4 pt-24 pb-28" : ""}>
-        {isMobile ? (
-          <section className="mb-4 rounded-[1.9rem] border border-border/60 bg-card/96 p-4 shadow-lg backdrop-blur-xl">
-            <div className="flex items-start gap-3">
-              <div className={`flex h-12 w-12 items-center justify-center rounded-2xl ${config.theme.accent} text-white shadow-sm`}>
-                <Icon className="h-6 w-6" />
-              </div>
-              <div>
-                <p className="text-[11px] font-black uppercase tracking-[0.22em] text-primary">Mobilna sekcja</p>
-                <h1 className="mt-1 text-2xl font-black text-foreground">{config.title}</h1>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{config.description}</p>
-              </div>
-            </div>
-          </section>
-        ) : null}
-
+      <main>
         {/* Category Hero */}
         <div className={`relative pt-28 pb-16 overflow-hidden ${config.theme.bg} border-b ${config.theme.border}`}>
-          {/* Decorative background pattern */}
-          {slug === 'medyczna' ? (
+          {slug === "medyczna" ? (
             <MedicalBackground />
           ) : (
             <div className="absolute inset-0 overflow-hidden pointer-events-none">
               <div className={`absolute -top-24 -right-24 w-96 h-96 rounded-full blur-3xl opacity-20 ${config.theme.accent}`} />
               <div className={`absolute top-1/2 -left-24 w-72 h-72 rounded-full blur-3xl opacity-20 ${config.theme.accent}`} />
-              <div 
-                className={`absolute inset-0 ${config.theme.patternOpacity || 'opacity-[0.03]'}`} 
-                style={{ 
-                  backgroundImage: config.theme.pattern !== 'none' ? config.theme.pattern : undefined, 
-                  backgroundSize: config.theme.patternSize || '24px 24px' 
+              <div
+                className="absolute inset-0 opacity-[0.03]"
+                style={{
+                  backgroundImage: config.theme.pattern !== "none" ? config.theme.pattern : undefined,
+                  backgroundSize: config.theme.patternSize || "24px 24px"
                 }}
               />
             </div>
           )}
-          
+
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            {/* 1. Button Kategoria na lewo pod logotypem */}
-            <motion.div 
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              className="flex justify-start mb-4"
-            >
+            <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} className="flex justify-start mb-4">
               <div className={`inline-flex items-center gap-2 text-xs font-bold px-3 py-1.5 rounded-full border ${config.theme.badge} bg-white/80 backdrop-blur-sm shadow-sm`}>
                 <Sparkles className="w-3.5 h-3.5" />
                 Kategoria
               </div>
             </motion.div>
 
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, ease: "easeOut" }}
               className="flex flex-col items-center text-center mt-2"
             >
-              {/* 2. Ikonka nad nazwą kategorii, wyśrodkowane */}
               <div className="flex flex-col items-center gap-4 mb-4">
                 <div className={`w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white shadow-lg flex items-center justify-center ${config.theme.primary} transform -rotate-3 hover:rotate-0 transition-transform duration-300 shrink-0`}>
                   <Icon className="w-8 h-8 sm:w-10 sm:h-10" />
                 </div>
-                <h1 className={`text-4xl sm:text-5xl md:text-6xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r ${config.theme.gradient} pb-2`}>
-                  {config.title}
-                </h1>
+                <div>
+                  <h1 className="text-4xl sm:text-5xl font-black tracking-tight">{config.title}</h1>
+                  <p className="mt-3 text-base sm:text-lg text-muted-foreground max-w-xl mx-auto leading-relaxed">{config.description}</p>
+                </div>
               </div>
-              
-              <p className="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto font-medium leading-relaxed">
-                {config.description}
-              </p>
             </motion.div>
 
-            {/* Reel Button */}
-            <div className="absolute right-4 sm:right-8 lg:right-12 top-1/2 -translate-y-1/2 flex flex-col items-center gap-2 z-20 hidden md:flex">
-              <Link to={`/rolka/${slug}`} className="group relative flex flex-col items-center gap-2">
-                <div className={`w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 ${config.theme.border} flex items-center justify-center bg-white/50 backdrop-blur-sm group-hover:scale-110 transition-all duration-300 shadow-lg`}>
-                  <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full ${config.theme.accent} flex items-center justify-center text-white shadow-inner`}>
-                    <Play className="w-5 h-5 sm:w-6 sm:h-6 ml-1" />
-                  </div>
-                </div>
-                <span className={`text-xs sm:text-sm font-bold ${config.theme.primary} bg-white/80 px-2 py-1 rounded-lg backdrop-blur-sm shadow-sm`}>
-                  Zobacz rolkę
-                </span>
-              </Link>
+            {/* Sort buttons */}
+            <div className="flex justify-center gap-3 mt-8">
+              {(["newest", "popular", "recommended"] as const).map((s) => (
+                <button
+                  key={s}
+                  onClick={() => { setSortBy(s); setCurrentPage(1); }}
+                  className={`px-4 py-2 rounded-full text-sm font-semibold transition-all ${
+                    sortBy === s
+                      ? `${config.theme.accent} text-white shadow-md`
+                      : `bg-white border ${config.theme.border} hover:bg-slate-50`
+                  }`}
+                >
+                  {s === "newest" ? "Najnowsze" : s === "popular" ? "Popularne" : "Polecane"}
+                </button>
+              ))}
             </div>
           </div>
-        </div>
-
-        {/* 3. Menu kategorii w połowie na tle */}
-        <div className="relative z-20 -mt-6 flex justify-center px-4">
-          <div className="flex flex-wrap justify-center items-center gap-1.5 sm:gap-2 bg-white/90 backdrop-blur-md p-1.5 rounded-2xl shadow-md border border-slate-100">
-            <button 
-              onClick={() => setSortBy("popular")}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${sortBy === "popular" ? `bg-white border ${config.theme.border} ${config.theme.primary} shadow-sm scale-105` : "bg-transparent border border-transparent text-slate-600 hover:bg-slate-50"}`}
-            >
-              Najczęściej czytane
-            </button>
-            <button 
-              onClick={() => setSortBy("newest")}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${sortBy === "newest" ? `bg-white border ${config.theme.border} ${config.theme.primary} shadow-sm scale-105` : "bg-transparent border border-transparent text-slate-600 hover:bg-slate-50"}`}
-            >
-              Najnowsze
-            </button>
-            <button 
-              onClick={() => setSortBy("recommended")}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${sortBy === "recommended" ? `bg-white border ${config.theme.border} ${config.theme.primary} shadow-sm scale-105` : "bg-transparent border border-transparent text-slate-600 hover:bg-slate-50"}`}
-            >
-              Polecane
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile Reel Button */}
-        <div className="md:hidden flex justify-center mt-6 px-4">
-          <Link to={`/rolka/${slug}`} className={`w-full flex items-center justify-center gap-2 py-3 rounded-xl border ${config.theme.border} ${config.theme.bg} ${config.theme.primary} font-bold shadow-sm`}>
-            <Play className="w-5 h-5" />
-            Zobacz rolkę
-          </Link>
         </div>
 
         {/* Articles Content */}
         <div className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 w-full">
           <div className="flex flex-col lg:flex-row gap-8">
-            {/* Main Content - Left Side */}
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between mb-8">
                 <h2 className="text-2xl font-bold flex items-center gap-3">
@@ -723,7 +759,7 @@ export default function CategoryPage() {
                   ))}
                 </div>
               ) : articles.length === 0 ? (
-                <motion.div 
+                <motion.div
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   className="text-center py-24 bg-white rounded-[3rem] border border-slate-100 shadow-sm"
@@ -734,81 +770,49 @@ export default function CategoryPage() {
                 </motion.div>
               ) : (
                 <>
-                  {/* Top 7 articles in list view */}
                   <div className="flex flex-col gap-6 mb-10">
                     {topArticles.map((article, i) => (
-                      <motion.div
-                        key={article._id}
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.5, delay: i * 0.1 }}
-                      >
+                      <motion.div key={article._id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: i * 0.1 }}>
                         <ArticleCard article={article} index={i} list />
                       </motion.div>
                     ))}
                   </div>
 
-                  {/* Remaining articles in grid view */}
                   {gridArticles.length > 0 && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-10">
                       {gridArticles.map((article, i) => (
-                        <motion.div
-                          key={article._id}
-                          initial={{ opacity: 0, y: 20 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ duration: 0.5, delay: i * 0.1 }}
-                          className="h-full"
-                        >
+                        <motion.div key={article._id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: i * 0.1 }} className="h-full">
                           <ArticleCard article={article} index={i + 7} />
                         </motion.div>
                       ))}
                     </div>
                   )}
 
-                  {/* Pagination */}
                   {totalPages > 1 && (
                     <Pagination className="mt-12 mb-8">
                       <PaginationContent>
                         <PaginationItem>
-                          <PaginationPrevious 
-                            href="#" 
-                            onClick={(e) => {
-                              e.preventDefault();
-                              if (currentPage > 1) {
-                                setCurrentPage(p => p - 1);
-                                window.scrollTo({ top: 0, behavior: 'smooth' });
-                              }
-                            }}
+                          <PaginationPrevious
+                            href="#"
+                            onClick={(e) => { e.preventDefault(); if (currentPage > 1) { setCurrentPage(p => p - 1); window.scrollTo({ top: 0, behavior: "smooth" }); } }}
                             className={currentPage === 1 ? "pointer-events-none opacity-50" : ""}
                           />
                         </PaginationItem>
-                        
                         {[...Array(totalPages)].map((_, i) => (
                           <PaginationItem key={i}>
-                            <PaginationLink 
-                              href="#" 
+                            <PaginationLink
+                              href="#"
                               isActive={currentPage === i + 1}
-                              onClick={(e) => {
-                                e.preventDefault();
-                                setCurrentPage(i + 1);
-                                window.scrollTo({ top: 0, behavior: 'smooth' });
-                              }}
+                              onClick={(e) => { e.preventDefault(); setCurrentPage(i + 1); window.scrollTo({ top: 0, behavior: "smooth" }); }}
                             >
                               {i + 1}
                             </PaginationLink>
                           </PaginationItem>
                         ))}
-
                         <PaginationItem>
-                          <PaginationNext 
-                            href="#" 
-                            onClick={(e) => {
-                              e.preventDefault();
-                              if (currentPage < totalPages) {
-                                setCurrentPage(p => p + 1);
-                                window.scrollTo({ top: 0, behavior: 'smooth' });
-                              }
-                            }}
+                          <PaginationNext
+                            href="#"
+                            onClick={(e) => { e.preventDefault(); if (currentPage < totalPages) { setCurrentPage(p => p + 1); window.scrollTo({ top: 0, behavior: "smooth" }); } }}
                             className={currentPage === totalPages ? "pointer-events-none opacity-50" : ""}
                           />
                         </PaginationItem>
@@ -819,7 +823,6 @@ export default function CategoryPage() {
               )}
             </div>
 
-            {/* Sidebar - Right Side */}
             <div className="w-full lg:w-[340px] shrink-0">
               <div className="sticky top-24">
                 <SidebarWidgets />
@@ -828,10 +831,8 @@ export default function CategoryPage() {
           </div>
         </div>
 
-        {isMobile ? null : <Footer />}
+        <Footer />
       </main>
-
-      {isMobile ? <Footer /> : null}
     </div>
   );
 }
