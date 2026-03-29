@@ -875,46 +875,42 @@ function MobileEventCard({ event, index }: { event: any; index: number }) {
   );
 }
 
-// ─── Live update row — timeline style ────────────────────────────────────────
+// ─── Live update row — redesigned with card background ────────────────────────
 
 function LiveRow({ update, last }: { update: any; last: boolean }) {
   const nav = useNavigate();
+  const catFrom = CAT_FROM[update.category] || "#6366f1";
+  const catTo = CAT_TO[update.category] || "#8b5cf6";
   return (
     <button
       type="button"
       onClick={() => nav("/aktualizacje")}
-      className="flex w-full items-stretch gap-0 text-left rounded-[1rem] mb-1.5 last:mb-0 overflow-hidden"
-      style={{ background: "hsl(var(--background)/0.7)" }}
+      className={`flex w-full items-start gap-3 text-left rounded-[1rem] px-3 py-2.5 active:bg-muted/40 transition-colors ${!last ? "mb-1" : ""}`}
+      style={{ background: "hsl(var(--background)/0.6)" }}
     >
-      {/* Left accent bar */}
-      <div
-        className="w-[3px] shrink-0 rounded-l-[1rem]"
-        style={{ background: `linear-gradient(180deg, ${update.category ? (CAT_FROM[update.category] || "#f59e0b") : "#f59e0b"}, transparent)` }}
-      />
-      <div className="flex flex-1 items-stretch gap-0 px-2.5 py-2">
-        {/* Time column */}
-        <div className="flex flex-col items-center shrink-0 w-9 pt-0.5">
-          <span className="text-[9.5px] font-black text-primary tabular-nums leading-none">{fmtTime(update.publishedAt)}</span>
-          <div className="mt-1.5 relative flex items-center justify-center">
-            <div className="h-2.5 w-2.5 rounded-full bg-primary shadow-[0_0_0_2.5px_hsl(var(--primary)/0.15)]" />
-          </div>
-          {!last && <div className="mt-1 w-[1.5px] flex-1 bg-gradient-to-b from-primary/30 to-transparent min-h-[1.5rem]" />}
-        </div>
+      {/* Time + dot column */}
+      <div className="flex flex-col items-center shrink-0 w-9 pt-0.5">
+        <span className="text-[9.5px] font-black tabular-nums leading-none" style={{ color: catFrom }}>{fmtTime(update.publishedAt)}</span>
+        <div className="mt-1.5 h-2.5 w-2.5 rounded-full shadow-[0_0_0_2.5px_rgba(0,0,0,0.08)]" style={{ background: `linear-gradient(135deg, ${catFrom}, ${catTo})` }} />
+        {!last && <div className="mt-1 w-[1.5px] flex-1 min-h-[1.5rem]" style={{ background: `linear-gradient(180deg, ${catFrom}55, transparent)` }} />}
+      </div>
 
-        <div className="flex-1 min-w-0 pl-2 pb-1 pt-0.5">
-          {update.category && (
-            <span className={`inline-block rounded-full px-1.5 py-0.5 text-[8.5px] font-bold text-white mb-0.5 ${CAT_COLOR[update.category] || "bg-muted"}`}>
-              {CAT_LABEL[update.category] || update.category}
-            </span>
-          )}
-          <p className="text-[12.5px] font-bold leading-snug text-foreground line-clamp-2">{update.title}</p>
-          {update.location && (
-            <div className="mt-0.5 flex items-center gap-1 text-[9.5px] text-foreground/45">
-              <MapPin className="h-2.5 w-2.5 shrink-0" />
-              <span className="truncate">{update.location}</span>
-            </div>
-          )}
-        </div>
+      <div className="flex-1 min-w-0 pb-0.5">
+        {update.category && (
+          <span
+            className="inline-block rounded-full px-2 py-0.5 text-[8.5px] font-bold text-white mb-1"
+            style={{ background: `linear-gradient(135deg, ${catFrom}, ${catTo})` }}
+          >
+            {CAT_LABEL[update.category] || update.category}
+          </span>
+        )}
+        <p className="text-[12.5px] font-bold leading-snug text-foreground line-clamp-2">{update.title}</p>
+        {update.location && (
+          <div className="mt-0.5 flex items-center gap-1 text-[9.5px] text-foreground/45">
+            <MapPin className="h-2.5 w-2.5 shrink-0" />
+            <span className="truncate">{update.location}</span>
+          </div>
+        )}
       </div>
     </button>
   );
@@ -967,49 +963,53 @@ export default function MobileLanding() {
 
   const largeArticles = feedArticles.slice(0, 3);
   const listArticles = feedArticles.slice(3);
-  const latestUpdates = useMemo(() => (updates ?? []).slice(0, 4), [updates]);
+  const latestUpdates = useMemo(() => (updates ?? []).slice(0, 5), [updates]);
 
-  // Most read = sorted by publishedAt desc (proxy for popularity), different from hero
   const mostReadArticles = useMemo(() => {
     return [...(allArticles ?? [])].sort((a, b) => b.publishedAt - a.publishedAt).slice(4, 12);
   }, [allArticles]);
 
-  // First article for Rolki button cover
   const firstArticleImg = (allArticles ?? [])[0]?.imageUrl || "/assets/logo-lovebydgoszcz.png";
 
   return (
     <div className="relative min-h-screen bg-background overflow-x-hidden">
-      {/* ── Decorative background shapes ── */}
+      {/* ── Decorative background ── */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden" style={{ zIndex: 0 }}>
+        {/* Top right primary glow */}
         <div
-          className="absolute -top-32 -right-32 h-[26rem] w-[26rem] rounded-full opacity-[0.06]"
-          style={{ background: "radial-gradient(circle, hsl(var(--primary)) 0%, transparent 70%)", filter: "blur(50px)" }}
+          className="absolute -top-20 -right-20 h-[20rem] w-[20rem] rounded-full"
+          style={{ background: "radial-gradient(circle, hsl(var(--primary)/0.12) 0%, transparent 70%)", filter: "blur(40px)" }}
         />
+        {/* Mid left rose glow */}
         <div
-          className="absolute top-[30%] -left-24 h-[20rem] w-[20rem] rounded-full opacity-[0.04]"
-          style={{ background: "radial-gradient(circle, #f43f5e 0%, transparent 70%)", filter: "blur(55px)" }}
+          className="absolute top-[40%] -left-16 h-[16rem] w-[16rem] rounded-full"
+          style={{ background: "radial-gradient(circle, rgba(244,63,94,0.08) 0%, transparent 70%)", filter: "blur(50px)" }}
         />
+        {/* Bottom right teal glow */}
         <div
-          className="absolute bottom-[25%] right-0 h-[16rem] w-[16rem] rounded-full opacity-[0.035]"
-          style={{ background: "radial-gradient(circle, #0891b2 0%, transparent 70%)", filter: "blur(45px)" }}
+          className="absolute bottom-[20%] -right-12 h-[14rem] w-[14rem] rounded-full"
+          style={{ background: "radial-gradient(circle, rgba(8,145,178,0.07) 0%, transparent 70%)", filter: "blur(45px)" }}
         />
         {/* Subtle dot grid */}
         <div
-          className="absolute inset-0 opacity-[0.022]"
+          className="absolute inset-0"
           style={{
-            backgroundImage: `radial-gradient(circle, hsl(var(--foreground)) 1px, transparent 1px)`,
-            backgroundSize: "28px 28px",
+            backgroundImage: `radial-gradient(circle, hsl(var(--foreground)/0.04) 1px, transparent 1px)`,
+            backgroundSize: "24px 24px",
           }}
         />
       </div>
 
-      <div className="relative space-y-4 px-4 pt-[calc(6rem+env(safe-area-inset-top,0px))] pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))]" style={{ zIndex: 1 }}>
+      <div
+        className="relative space-y-4 px-4 pb-[calc(3.5rem+env(safe-area-inset-bottom,0px))]"
+        style={{ zIndex: 1, paddingTop: "calc(5.8rem + env(safe-area-inset-top, 0px))" }}
+      >
 
         {/* ── Stories — compact, directly under top bar ── */}
         <MobileStoriesSection />
 
         {/* ── Category pills ── */}
-        <div className="flex gap-2 overflow-x-auto scrollbar-hide -mx-4 px-4 pb-0.5">
+        <div className="flex gap-1.5 overflow-x-auto scrollbar-hide -mx-4 px-4 pb-0.5">
           {CATEGORIES.map(cat => {
             const Icon = cat.icon;
             const active = activeCategory === cat.key;
@@ -1021,11 +1021,12 @@ export default function MobileLanding() {
                   setActiveCategory(cat.key);
                   if (cat.href) nav(cat.href);
                 }}
-                className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold transition-all duration-200 active:scale-95 border ${
+                className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold transition-all duration-200 active:scale-95 ${
                   active
-                    ? `${cat.dot} text-white border-transparent shadow-sm`
-                    : "bg-transparent text-foreground/60 border-border/50"
+                    ? "text-white shadow-sm"
+                    : "bg-card/80 text-foreground/65 border border-border/40"
                 }`}
+                style={active ? { background: `linear-gradient(135deg, ${cat.from}, ${cat.to})` } : {}}
               >
                 <Icon className="h-3 w-3 shrink-0" />
                 {cat.label}
@@ -1039,46 +1040,53 @@ export default function MobileLanding() {
           <HeroCarousel articles={heroArticles} />
         )}
 
-        {/* ── Quick access tiles ── */}
+        {/* ── Quick access tiles — gradient style ── */}
         <section className="grid grid-cols-3 gap-2">
           {[
-            { href: "/pogoda", icon: CloudSun, label: "Pogoda", sublabel: "Bydgoszcz", from: "#0ea5e9", to: "#0891b2" },
-            { href: "/rozklad", icon: TramFront, label: "Rozkład", sublabel: "MZK", from: "#3b82f6", to: "#2563eb" },
-            { href: "/nekrolog", icon: Heart, label: "Pamięć", sublabel: "Nekrologi", from: "#64748b", to: "#475569" },
+            { href: "/pogoda", icon: CloudSun, label: "Pogoda", sublabel: "Bydgoszcz", from: "#0ea5e9", to: "#0284c7" },
+            { href: "/rozklad", icon: TramFront, label: "Rozkład", sublabel: "MZK", from: "#3b82f6", to: "#1d4ed8" },
+            { href: "/nekrolog", icon: Heart, label: "Pamięć", sublabel: "Nekrologi", from: "#64748b", to: "#334155" },
           ].map(tile => {
             const Icon = tile.icon;
             return (
               <Link
                 key={tile.href}
                 to={tile.href}
-                className="flex flex-col gap-2 rounded-[1.3rem] p-3 active:scale-[0.96] transition-transform duration-150 overflow-hidden relative"
-                style={{ background: `linear-gradient(145deg, ${tile.from}18, ${tile.to}10)`, border: `1px solid ${tile.from}25` }}
+                className="relative flex flex-col gap-2 overflow-hidden rounded-[1.3rem] p-3 active:scale-[0.96] transition-transform duration-150"
+                style={{ background: `linear-gradient(145deg, ${tile.from}, ${tile.to})` }}
               >
-                <div
-                  className="flex h-8 w-8 items-center justify-center rounded-[0.65rem] shadow-sm"
-                  style={{ background: `linear-gradient(135deg, ${tile.from}, ${tile.to})` }}
-                >
+                <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.15)_0%,transparent_55%)]" />
+                <div className="relative flex h-8 w-8 items-center justify-center rounded-[0.65rem] bg-white/20">
                   <Icon className="h-4 w-4 text-white" />
                 </div>
-                <div>
-                  <p className="text-[11.5px] font-black leading-tight text-foreground">{tile.label}</p>
-                  <p className="mt-0.5 text-[9.5px] font-medium text-foreground/50">{tile.sublabel}</p>
+                <div className="relative">
+                  <p className="text-[11.5px] font-black leading-tight text-white">{tile.label}</p>
+                  <p className="mt-0.5 text-[9px] font-medium text-white/65">{tile.sublabel}</p>
                 </div>
               </Link>
             );
           })}
         </section>
 
-        {/* ── Aktualizacje — with card backgrounds per post ── */}
+        {/* ── Aktualizacje — each post has its own card ── */}
         {latestUpdates.length > 0 && (
           <section className="space-y-2">
             <SectionHead title="Aktualizacje" href="/aktualizacje" icon={Zap} accentFrom="#f59e0b" accentTo="#ea580c" />
             <div
-              className="rounded-[1.5rem] p-2.5"
-              style={{ background: "hsl(var(--card)/0.6)", border: "1px solid hsl(var(--border)/0.25)", backdropFilter: "blur(8px)" }}
+              className="overflow-hidden rounded-[1.5rem]"
+              style={{
+                background: "hsl(var(--card)/0.7)",
+                border: "1px solid hsl(var(--border)/0.3)",
+                backdropFilter: "blur(12px)",
+              }}
             >
               {latestUpdates.map((u, i) => (
-                <LiveRow key={u._id} update={u} last={i === latestUpdates.length - 1} />
+                <div
+                  key={u._id}
+                  className={i < latestUpdates.length - 1 ? "border-b border-border/20" : ""}
+                >
+                  <LiveRow update={u} last={i === latestUpdates.length - 1} />
+                </div>
               ))}
             </div>
           </section>
@@ -1096,7 +1104,7 @@ export default function MobileLanding() {
           </section>
         )}
 
-        {/* ── Most read articles — after events, shadow-visible ── */}
+        {/* ── Most read articles ── */}
         <MostReadSection articles={mostReadArticles} />
 
         {/* ── Najnowsze ── */}
@@ -1111,9 +1119,14 @@ export default function MobileLanding() {
               </div>
             )}
             {listArticles.length > 0 && (
-              <div className="mt-1">
+              <div
+                className="mt-1 overflow-hidden rounded-[1.4rem]"
+                style={{ background: "hsl(var(--card)/0.6)", border: "1px solid hsl(var(--border)/0.25)" }}
+              >
                 {listArticles.map((a, i) => (
-                  <ListCard key={a._id} article={a} index={i} showDivider={i < listArticles.length - 1} />
+                  <div key={a._id} className={i < listArticles.length - 1 ? "border-b border-border/20" : ""}>
+                    <ListCard article={a} index={i} showDivider={false} />
+                  </div>
                 ))}
               </div>
             )}
@@ -1164,7 +1177,6 @@ export default function MobileLanding() {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3, delay: 0.15 }}
-          className="pb-1"
         >
           <Link
             to="/kontakt"
