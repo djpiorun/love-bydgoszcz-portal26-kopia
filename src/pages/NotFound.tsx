@@ -23,65 +23,62 @@ export default function NotFound() {
         style={{
           paddingBottom: "calc(5.5rem + env(safe-area-inset-bottom,0px))",
           paddingTop: "calc(4.5rem + env(safe-area-inset-top,0px))",
-          background: "linear-gradient(160deg, hsl(var(--background)) 0%, hsl(var(--muted)/0.3) 50%, hsl(var(--background)) 100%)",
+          background: "linear-gradient(160deg, #0f172a 0%, #1e1b4b 35%, #0f172a 65%, #1a0a2e 100%)",
         }}
       >
-        {/* Background decorative shapes */}
+        {/* Background shapes */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          {/* Ambient color blobs */}
+          {/* Large ambient blobs */}
+          <div className="absolute -left-20 top-[8%] h-64 w-64 rounded-full blur-3xl" style={{ background: "radial-gradient(circle, rgba(99,102,241,0.25) 0%, transparent 70%)" }} />
+          <div className="absolute -right-16 bottom-[12%] h-56 w-56 rounded-full blur-3xl" style={{ background: "radial-gradient(circle, rgba(236,72,153,0.2) 0%, transparent 70%)" }} />
+          <div className="absolute left-[20%] top-[50%] h-40 w-40 rounded-full blur-2xl" style={{ background: "radial-gradient(circle, rgba(14,165,233,0.15) 0%, transparent 70%)" }} />
+          {/* Dot grid */}
           <div
-            className="absolute -left-24 top-[6%] h-72 w-72 rounded-full blur-3xl"
-            style={{ background: "radial-gradient(circle, rgba(239,68,68,0.07) 0%, transparent 70%)" }}
+            className="absolute inset-0 opacity-20"
+            style={{
+              backgroundImage: "radial-gradient(circle, rgba(255,255,255,0.15) 1px, transparent 1px)",
+              backgroundSize: "28px 28px",
+            }}
           />
-          <div
-            className="absolute -right-20 bottom-[10%] h-64 w-64 rounded-full blur-3xl"
-            style={{ background: "radial-gradient(circle, rgba(59,130,246,0.07) 0%, transparent 70%)" }}
-          />
-          <div
-            className="absolute left-[20%] top-[48%] h-48 w-48 rounded-full blur-2xl"
-            style={{ background: "radial-gradient(circle, rgba(245,158,11,0.05) 0%, transparent 70%)" }}
-          />
-
           {/* Decorative rings */}
           <motion.div
             animate={{ rotate: 360 }}
             transition={{ duration: 50, repeat: Infinity, ease: "linear" }}
             className="absolute left-1/2 top-1/2 h-[400px] w-[400px] -translate-x-1/2 -translate-y-1/2 rounded-full"
-            style={{ border: "1px solid hsl(var(--border)/0.07)" }}
+            style={{ border: "1px solid rgba(99,102,241,0.12)" }}
           />
           <div
             className="absolute left-1/2 top-1/2 h-[270px] w-[270px] -translate-x-1/2 -translate-y-1/2 rounded-full"
-            style={{ border: "1px dashed hsl(var(--border)/0.1)" }}
+            style={{ border: "1px dashed rgba(236,72,153,0.1)" }}
           />
-
           {/* Floating dots */}
           <motion.div
-            animate={{ y: [-10, 10, -10] }}
-            transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute left-[14%] top-[28%] h-2.5 w-2.5 rounded-full"
-            style={{ background: "rgba(239,68,68,0.25)" }}
+            animate={{ y: [-8, 8, -8] }}
+            transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+            className="absolute left-[15%] top-[28%] h-2 w-2 rounded-full"
+            style={{ background: "rgba(99,102,241,0.5)" }}
           />
           <motion.div
-            animate={{ y: [8, -8, 8] }}
-            transition={{ duration: 3.8, repeat: Infinity, ease: "easeInOut", delay: 0.7 }}
-            className="absolute right-[16%] top-[32%] h-2 w-2 rounded-full"
-            style={{ background: "rgba(59,130,246,0.3)" }}
+            animate={{ y: [6, -6, 6] }}
+            transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut", delay: 0.8 }}
+            className="absolute right-[18%] top-[33%] h-1.5 w-1.5 rounded-full"
+            style={{ background: "rgba(236,72,153,0.5)" }}
           />
           <motion.div
-            animate={{ y: [-6, 6, -6] }}
-            transition={{ duration: 5.2, repeat: Infinity, ease: "easeInOut", delay: 1.4 }}
-            className="absolute left-[58%] bottom-[28%] h-1.5 w-1.5 rounded-full"
-            style={{ background: "rgba(245,158,11,0.3)" }}
+            animate={{ y: [-5, 5, -5] }}
+            transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 1.5 }}
+            className="absolute left-[62%] bottom-[28%] h-2 w-2 rounded-full"
+            style={{ background: "rgba(14,165,233,0.4)" }}
           />
           <motion.div
-            animate={{ y: [5, -5, 5], x: [-3, 3, -3] }}
+            animate={{ y: [4, -4, 4], x: [-2, 2, -2] }}
             transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 2 }}
-            className="absolute left-[22%] bottom-[35%] h-3 w-3 rounded-[0.4rem]"
-            style={{ background: "rgba(139,92,246,0.15)", border: "1px solid rgba(139,92,246,0.2)" }}
+            className="absolute left-[30%] bottom-[40%] h-1.5 w-1.5 rounded-sm rotate-45"
+            style={{ background: "rgba(251,191,36,0.4)" }}
           />
         </div>
 
-        <div className="relative z-10 flex flex-col items-center px-6 w-full max-w-sm mx-auto">
+        <div className="relative z-10 flex flex-col items-center px-6">
           {/* Logo */}
           <motion.div
             initial={{ opacity: 0, y: -16 }}
@@ -93,6 +90,7 @@ export default function NotFound() {
               src="/logo-love-bydgoszcz.png"
               alt="Love Bydgoszcz"
               className="h-9 w-auto object-contain"
+              style={{ filter: "brightness(0) invert(1)" }}
               onError={e => { (e.target as HTMLImageElement).style.display = "none"; }}
             />
           </motion.div>
@@ -104,84 +102,66 @@ export default function NotFound() {
             transition={{ duration: 0.55, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
             className="relative mb-7"
           >
-            {/* Outer glow ring */}
-            <div
-              className="absolute inset-0 rounded-full blur-2xl scale-[1.4] -z-10"
-              style={{ background: "radial-gradient(circle, rgba(239,68,68,0.12) 0%, transparent 70%)" }}
-            />
             <div
               className="relative flex h-[8rem] w-[8rem] items-center justify-center rounded-full"
               style={{
-                background: "hsl(var(--card))",
-                border: "1.5px solid hsl(var(--border)/0.35)",
-                boxShadow: "0 24px 64px -20px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.06)",
+                background: "linear-gradient(135deg, rgba(99,102,241,0.2), rgba(236,72,153,0.15))",
+                border: "1px solid rgba(255,255,255,0.12)",
+                boxShadow: "0 0 60px rgba(99,102,241,0.3), 0 0 120px rgba(236,72,153,0.15), inset 0 1px 0 rgba(255,255,255,0.1)",
               }}
             >
-              {/* Inner dashed ring */}
               <div
                 className="absolute inset-4 rounded-full"
-                style={{ border: "1px dashed hsl(var(--border)/0.3)" }}
+                style={{ border: "1px dashed rgba(255,255,255,0.12)" }}
               />
-              {/* Radial gradient inside */}
-              <div
-                className="absolute inset-0 rounded-full"
-                style={{ background: "radial-gradient(circle at 35% 35%, rgba(239,68,68,0.06) 0%, transparent 60%)" }}
-              />
-              <span
-                className="relative text-[2.8rem] font-black leading-none tracking-[-0.08em]"
-                style={{ color: "hsl(var(--foreground))" }}
-              >
-                404
-              </span>
+              <span className="relative text-[2.8rem] font-black tracking-[-0.08em] text-white">404</span>
             </div>
+            {/* Glow */}
+            <div
+              className="absolute inset-0 rounded-full -z-10 scale-150 blur-2xl"
+              style={{ background: "radial-gradient(circle, rgba(99,102,241,0.2) 0%, transparent 70%)" }}
+            />
           </motion.div>
 
           {/* Text */}
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: 0.18 }}
             className="mb-6"
           >
-            <h1
-              className="mb-2 text-[22px] font-black tracking-tight leading-tight"
-              style={{ color: "hsl(var(--foreground))" }}
-            >
+            <h1 className="mb-2 text-[22px] font-black tracking-tight text-white leading-tight">
               Nie znaleziono strony
             </h1>
-            <p
-              className="text-[13px] leading-relaxed max-w-[240px] mx-auto"
-              style={{ color: "hsl(var(--muted-foreground))" }}
-            >
+            <p className="text-[13px] leading-relaxed max-w-[240px] mx-auto" style={{ color: "rgba(255,255,255,0.5)" }}>
               Link może być nieaktualny lub treść została przeniesiona.
             </p>
           </motion.div>
 
           {/* Search */}
           <motion.form
-            initial={{ opacity: 0, y: 12 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, delay: 0.24 }}
             onSubmit={handleSearch}
-            className="mb-5 w-full"
+            className="mb-5 w-full max-w-[280px]"
           >
             <div
-              className="flex items-center gap-2 px-3.5"
+              className="flex items-center gap-2 rounded-[1.25rem] px-3.5"
               style={{
-                borderRadius: "1.25rem",
-                border: "1px solid hsl(var(--border)/0.4)",
-                background: "hsl(var(--card))",
-                boxShadow: "0 4px 20px -8px rgba(0,0,0,0.1)",
+                background: "rgba(255,255,255,0.08)",
+                border: "1px solid rgba(255,255,255,0.14)",
+                boxShadow: "inset 0 1px 0 rgba(255,255,255,0.06)",
               }}
             >
-              <Search className="h-4 w-4 shrink-0" style={{ color: "hsl(var(--muted-foreground)/0.6)" }} />
+              <Search className="h-4 w-4 shrink-0" style={{ color: "rgba(255,255,255,0.4)" }} />
               <input
                 type="text"
                 value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
+                onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Szukaj na portalu..."
-                className="h-11 flex-1 bg-transparent text-[13px] font-medium outline-none"
-                style={{ color: "hsl(var(--foreground))" }}
+                className="h-11 flex-1 bg-transparent text-[13px] font-medium text-white outline-none"
+                style={{ caretColor: "rgba(99,102,241,0.9)" }}
               />
             </div>
           </motion.form>
@@ -191,17 +171,16 @@ export default function NotFound() {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35, delay: 0.3 }}
-            className="flex gap-2.5 w-full"
+            className="flex gap-2.5 w-full max-w-[280px]"
           >
             <button
               onClick={() => navigate(-1)}
               className="flex flex-1 items-center justify-center gap-1.5 py-2.5 text-[12px] font-bold active:scale-95 transition-all duration-150"
               style={{
                 borderRadius: "1.1rem",
-                border: "1px solid hsl(var(--border)/0.4)",
-                background: "hsl(var(--card)/0.8)",
-                color: "hsl(var(--foreground)/0.65)",
-                boxShadow: "0 2px 8px -4px rgba(0,0,0,0.08)",
+                background: "rgba(255,255,255,0.08)",
+                border: "1px solid rgba(255,255,255,0.14)",
+                color: "rgba(255,255,255,0.65)",
               }}
             >
               <ArrowLeft className="h-3.5 w-3.5" />
@@ -212,9 +191,9 @@ export default function NotFound() {
               className="flex flex-1 items-center justify-center gap-1.5 py-2.5 text-[12px] font-bold active:scale-95 transition-all duration-150"
               style={{
                 borderRadius: "1.1rem",
-                background: "linear-gradient(135deg, #ef4444, #f97316)",
+                background: "linear-gradient(135deg, #6366f1, #ec4899)",
                 color: "#ffffff",
-                boxShadow: "0 8px 24px -8px rgba(239,68,68,0.45)",
+                boxShadow: "0 8px 24px -8px rgba(99,102,241,0.5)",
               }}
             >
               <Home className="h-3.5 w-3.5" />
