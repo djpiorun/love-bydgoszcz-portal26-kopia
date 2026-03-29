@@ -217,11 +217,11 @@ export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: (
   ];
 
   const services = [
-    { href: "/aktualizacje", label: "Aktualizacje", from: "#f59e0b", to: "#ea580c", icon: Zap },
-    { href: "/pogoda",       label: "Pogoda",       from: "#0ea5e9", to: "#0891b2", icon: CloudSunIcon },
-    { href: "/rozklad",      label: "Rozkład MZK",  from: "#3b82f6", to: "#2563eb", icon: TramFront },
-    { href: "/nekrolog",     label: "Strefa Pamięci",from: "#64748b", to: "#475569", icon: Heart },
-    { href: "/autor",        label: "Autorzy",      from: "#8b5cf6", to: "#7c3aed", icon: Users },
+    { href: "/aktualizacje", label: "Aktualizacje",  sublabel: "Na żywo",      from: "#f59e0b", to: "#ea580c", icon: Zap },
+    { href: "/pogoda",       label: "Pogoda",        sublabel: "Bydgoszcz",    from: "#0ea5e9", to: "#0891b2", icon: CloudSunIcon },
+    { href: "/rozklad",      label: "Rozkład MZK",   sublabel: "Komunikacja",  from: "#3b82f6", to: "#2563eb", icon: TramFront },
+    { href: "/nekrolog",     label: "Strefa Pamięci",sublabel: "Nekrologi",    from: "#64748b", to: "#475569", icon: Heart },
+    { href: "/autor",        label: "Autorzy",       sublabel: "Redakcja",     from: "#8b5cf6", to: "#7c3aed", icon: Users },
   ];
 
   return (
@@ -232,24 +232,26 @@ export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: (
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.22 }}
             onClick={onClose}
-            className="fixed inset-0 z-[200] bg-black/55 backdrop-blur-sm"
+            className="fixed inset-0 z-[200] bg-black/60 backdrop-blur-md"
           />
           <motion.div
-            initial={{ x: "100%", opacity: 0.8 }}
-            animate={{ x: 0, opacity: 1 }}
-            exit={{ x: "100%", opacity: 0.8 }}
-            transition={{ type: "spring", damping: 28, stiffness: 300 }}
-            className="fixed right-0 top-0 bottom-0 z-[210] flex flex-col bg-background shadow-[−24px_0_60px_-20px_rgba(0,0,0,0.3)]"
+            initial={{ x: "100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: "100%" }}
+            transition={{ type: "spring", damping: 26, stiffness: 280 }}
+            className="fixed right-0 top-0 bottom-0 z-[210] flex flex-col"
             style={{
-              width: "82vw",
-              maxWidth: "320px",
+              width: "84vw",
+              maxWidth: "330px",
               paddingTop: "env(safe-area-inset-top, 0px)",
+              background: "hsl(var(--background))",
+              boxShadow: "-20px 0 60px -20px rgba(0,0,0,0.35)",
             }}
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-5 pt-5 pb-4 border-b border-border/20 shrink-0">
+            <div className="flex items-center justify-between px-5 pt-5 pb-4 shrink-0">
               <img
                 src="/assets/logo-lovebydgoszcz.png"
                 alt="Love Bydgoszcz"
@@ -266,55 +268,77 @@ export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: (
               </button>
             </div>
 
-            {/* Day/Night toggle — prominent at top */}
-            <div className="px-4 pt-4 pb-2 shrink-0">
-              <button
+            {/* Day/Night toggle — prominent card */}
+            <div className="px-4 pb-3 shrink-0">
+              <motion.button
                 type="button"
                 onClick={toggleDark}
-                className="relative flex w-full items-center justify-between overflow-hidden rounded-[1.25rem] p-4 active:scale-[0.98] transition-transform duration-150"
+                whileTap={{ scale: 0.97 }}
+                className="relative flex w-full items-center justify-between overflow-hidden rounded-[1.35rem] p-4"
                 style={{
                   background: isDark
-                    ? "linear-gradient(135deg, #1e293b, #0f172a)"
-                    : "linear-gradient(135deg, #fef3c7, #fde68a)",
-                  border: isDark ? "1px solid rgba(255,255,255,0.08)" : "1px solid rgba(251,191,36,0.3)",
+                    ? "linear-gradient(135deg, #1e293b 0%, #0f172a 100%)"
+                    : "linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%)",
+                  border: isDark ? "1px solid rgba(255,255,255,0.07)" : "1px solid rgba(251,191,36,0.35)",
+                  boxShadow: isDark ? "0 8px 24px -8px rgba(0,0,0,0.4)" : "0 8px 24px -8px rgba(251,191,36,0.25)",
                 }}
               >
-                <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.06)_0%,transparent_55%)] pointer-events-none" />
+                {/* Shine */}
+                <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.08)_0%,transparent_50%)] pointer-events-none" />
+                {/* Decorative circle */}
+                <div
+                  className="absolute -right-4 -top-4 h-16 w-16 rounded-full opacity-10 pointer-events-none"
+                  style={{ background: isDark ? "#f59e0b" : "#fbbf24" }}
+                />
                 <div className="flex items-center gap-3 relative z-10">
                   <div
-                    className="flex h-10 w-10 items-center justify-center rounded-[0.75rem]"
-                    style={{ background: isDark ? "rgba(251,191,36,0.2)" : "rgba(251,191,36,0.4)" }}
+                    className="flex h-11 w-11 items-center justify-center rounded-[0.8rem] shadow-sm"
+                    style={{
+                      background: isDark
+                        ? "linear-gradient(135deg, rgba(251,191,36,0.25), rgba(251,191,36,0.1))"
+                        : "linear-gradient(135deg, rgba(251,191,36,0.5), rgba(251,191,36,0.25))",
+                    }}
                   >
-                    {isDark ? <Sun className="h-5 w-5 text-amber-400" /> : <Moon className="h-5 w-5 text-amber-600" />}
+                    <motion.div
+                      key={isDark ? "sun" : "moon"}
+                      initial={{ rotate: -30, opacity: 0, scale: 0.7 }}
+                      animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                    >
+                      {isDark ? <Sun className="h-5 w-5 text-amber-400" /> : <Moon className="h-5 w-5 text-amber-600" />}
+                    </motion.div>
                   </div>
                   <div>
                     <p className={`text-[14px] font-black leading-tight ${isDark ? "text-white" : "text-amber-900"}`}>
                       {isDark ? "Tryb dzienny" : "Tryb nocny"}
                     </p>
-                    <p className={`text-[10px] font-medium mt-0.5 ${isDark ? "text-white/50" : "text-amber-700/70"}`}>
+                    <p className={`text-[10px] font-medium mt-0.5 ${isDark ? "text-white/45" : "text-amber-700/65"}`}>
                       {isDark ? "Przełącz na jasny motyw" : "Przełącz na ciemny motyw"}
                     </p>
                   </div>
                 </div>
-                {/* Toggle pill */}
+                {/* Animated toggle pill */}
                 <div
-                  className="relative h-7 w-12 rounded-full transition-colors duration-300 shrink-0"
-                  style={{ background: isDark ? "#f59e0b" : "#d1d5db" }}
+                  className="relative h-7 w-12 rounded-full shrink-0 transition-colors duration-300"
+                  style={{ background: isDark ? "#f59e0b" : "#e2e8f0" }}
                 >
                   <motion.div
                     animate={{ x: isDark ? 20 : 2 }}
                     transition={{ type: "spring", stiffness: 500, damping: 35 }}
-                    className="absolute top-1 h-5 w-5 rounded-full bg-white shadow-sm"
+                    className="absolute top-1 h-5 w-5 rounded-full bg-white shadow-md"
                   />
                 </div>
-              </button>
+              </motion.button>
             </div>
 
+            {/* Thin divider */}
+            <div className="mx-4 h-px bg-border/25 shrink-0" />
+
             {/* Scrollable content */}
-            <div className="flex-1 overflow-y-auto px-4 py-2 space-y-4">
+            <div className="flex-1 overflow-y-auto px-4 py-3 space-y-4">
               {/* Categories */}
               <div>
-                <p className="mb-2 px-1 text-[10px] font-black uppercase tracking-[0.18em] text-foreground/35">Kategorie</p>
+                <p className="mb-2.5 px-0.5 text-[10px] font-black uppercase tracking-[0.2em] text-foreground/30">Kategorie</p>
                 <div className="grid grid-cols-2 gap-2">
                   {categories.map((item, i) => {
                     const Icon = item.icon;
@@ -322,18 +346,22 @@ export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: (
                       <motion.button
                         key={item.href}
                         type="button"
-                        initial={{ opacity: 0, x: 12 }}
+                        initial={{ opacity: 0, x: 16 }}
                         animate={{ opacity: 1, x: 0 }}
-                        transition={{ duration: 0.2, delay: i * 0.03 }}
+                        transition={{ duration: 0.22, delay: i * 0.03, ease: [0.22, 1, 0.36, 1] }}
                         onClick={() => { nav(item.href); onClose(); }}
-                        className="flex items-center gap-2.5 overflow-hidden rounded-[1rem] p-3 text-left active:scale-[0.97] transition-transform duration-150"
+                        className="relative flex items-center gap-2.5 overflow-hidden rounded-[1rem] p-3 text-left active:scale-[0.97] transition-transform duration-150"
                         style={{
-                          background: `linear-gradient(135deg, ${item.from}18, ${item.to}10)`,
-                          border: `1px solid ${item.from}28`,
+                          background: `linear-gradient(135deg, ${item.from}1a, ${item.to}0e)`,
+                          border: `1px solid ${item.from}2a`,
                         }}
                       >
+                        <div
+                          className="absolute inset-0 opacity-0 hover:opacity-100 transition-opacity duration-200 pointer-events-none"
+                          style={{ background: `linear-gradient(135deg, ${item.from}10, ${item.to}08)` }}
+                        />
                         <span
-                          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[0.55rem]"
+                          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[0.55rem] shadow-sm"
                           style={{ background: `linear-gradient(135deg, ${item.from}, ${item.to})` }}
                         >
                           <Icon className="h-3.5 w-3.5 text-white" />
@@ -347,7 +375,7 @@ export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: (
 
               {/* Services */}
               <div>
-                <p className="mb-2 px-1 text-[10px] font-black uppercase tracking-[0.18em] text-foreground/35">Usługi</p>
+                <p className="mb-2.5 px-0.5 text-[10px] font-black uppercase tracking-[0.2em] text-foreground/30">Usługi</p>
                 <div className="space-y-1.5">
                   {services.map((item, i) => {
                     const Icon = item.icon;
@@ -355,19 +383,22 @@ export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: (
                       <motion.button
                         key={item.href}
                         type="button"
-                        initial={{ opacity: 0, x: 12 }}
+                        initial={{ opacity: 0, x: 16 }}
                         animate={{ opacity: 1, x: 0 }}
-                        transition={{ duration: 0.2, delay: 0.2 + i * 0.03 }}
+                        transition={{ duration: 0.22, delay: 0.22 + i * 0.03, ease: [0.22, 1, 0.36, 1] }}
                         onClick={() => { nav(item.href); onClose(); }}
-                        className="flex w-full items-center gap-3 rounded-[1rem] border border-border/25 bg-card px-3 py-2.5 text-left active:scale-[0.98] transition-transform duration-150"
+                        className="flex w-full items-center gap-3 rounded-[1rem] border border-border/20 bg-card/80 px-3 py-2.5 text-left active:scale-[0.98] transition-transform duration-150"
                       >
                         <span
-                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[0.6rem]"
+                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[0.6rem] shadow-sm"
                           style={{ background: `linear-gradient(135deg, ${item.from}, ${item.to})` }}
                         >
                           <Icon className="h-3.5 w-3.5 text-white" />
                         </span>
-                        <span className="text-[13px] font-bold text-foreground">{item.label}</span>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-[12.5px] font-bold text-foreground leading-tight">{item.label}</p>
+                          <p className="text-[9.5px] font-medium text-muted-foreground mt-0.5">{item.sublabel}</p>
+                        </div>
                       </motion.button>
                     );
                   })}
@@ -377,10 +408,10 @@ export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: (
 
             {/* Footer */}
             <div
-              className="px-5 py-3 border-t border-border/20 shrink-0"
+              className="px-5 py-3 border-t border-border/15 shrink-0"
               style={{ paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom, 0px))" }}
             >
-              <p className="text-center text-[10px] font-medium text-foreground/28">Love Bydgoszcz · Portal miejski</p>
+              <p className="text-center text-[10px] font-medium text-foreground/25">Love Bydgoszcz · Portal miejski</p>
             </div>
           </motion.div>
         </>

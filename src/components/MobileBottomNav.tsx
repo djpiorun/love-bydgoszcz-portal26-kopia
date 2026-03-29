@@ -47,7 +47,7 @@ function CategoryOverlay({ open, onClose }: { open: boolean; onClose: () => void
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             onClick={onClose}
-            className="fixed inset-0 z-[150] bg-background/85 backdrop-blur-2xl"
+            className="fixed inset-0 z-[150] bg-background/90 backdrop-blur-2xl"
           />
           <motion.div
             initial={{ y: "100%", opacity: 0.8 }}
@@ -56,22 +56,22 @@ function CategoryOverlay({ open, onClose }: { open: boolean; onClose: () => void
             transition={{ type: "spring", damping: 30, stiffness: 320 }}
             className="fixed inset-x-0 bottom-0 z-[155] flex flex-col overflow-hidden"
             style={{
-              maxHeight: "90vh",
+              maxHeight: "92vh",
               borderRadius: "2rem 2rem 0 0",
               background: "hsl(var(--background))",
-              boxShadow: "0 -32px 80px -20px rgba(0,0,0,0.28), 0 -1px 0 0 hsl(var(--border)/0.25)",
+              boxShadow: "0 -32px 80px -20px rgba(0,0,0,0.32), 0 -1px 0 0 hsl(var(--border)/0.2)",
               paddingBottom: "calc(5.5rem + env(safe-area-inset-bottom, 0px))",
             }}
           >
             {/* Handle */}
-            <div className="flex justify-center pt-3 pb-2 shrink-0">
-              <div className="h-1 w-12 rounded-full bg-border/50" />
+            <div className="flex justify-center pt-3 pb-1 shrink-0">
+              <div className="h-1 w-10 rounded-full bg-border/60" />
             </div>
 
             {/* Header */}
-            <div className="flex items-center justify-between px-5 pb-4 pt-1 shrink-0">
+            <div className="flex items-center justify-between px-5 pb-3 pt-2 shrink-0">
               <div>
-                <h2 className="text-[20px] font-black tracking-[-0.04em] text-foreground">Kategorie</h2>
+                <h2 className="text-[22px] font-black tracking-[-0.04em] text-foreground">Kategorie</h2>
                 <p className="text-[11px] font-medium text-muted-foreground mt-0.5">Wybierz temat który Cię interesuje</p>
               </div>
               <button
@@ -93,31 +93,37 @@ function CategoryOverlay({ open, onClose }: { open: boolean; onClose: () => void
                     <motion.button
                       key={cat.href}
                       type="button"
-                      initial={{ opacity: 0, y: 16, scale: 0.95 }}
+                      initial={{ opacity: 0, y: 20, scale: 0.93 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
-                      transition={{ duration: 0.24, delay: i * 0.04, ease: [0.22, 1, 0.36, 1] }}
+                      transition={{ duration: 0.26, delay: i * 0.045, ease: [0.22, 1, 0.36, 1] }}
                       onClick={() => go(cat.href)}
-                      className="relative flex flex-col gap-2.5 overflow-hidden rounded-[1.4rem] p-4 text-left active:scale-[0.96] transition-transform duration-150"
+                      className="relative flex flex-col gap-3 overflow-hidden rounded-[1.5rem] p-4 text-left active:scale-[0.96] transition-transform duration-150"
                       style={{
                         background: `linear-gradient(145deg, ${cat.from}, ${cat.to})`,
-                        boxShadow: `0 8px 24px -8px ${cat.from}55`,
+                        boxShadow: `0 10px 28px -8px ${cat.from}60`,
+                        minHeight: "5.5rem",
                       }}
                     >
                       {/* Shine overlay */}
-                      <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.18)_0%,transparent_50%)] pointer-events-none" />
+                      <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.22)_0%,transparent_45%)] pointer-events-none" />
+                      {/* Large decorative circle top-right */}
+                      <div
+                        className="absolute -right-6 -top-6 h-20 w-20 rounded-full opacity-15 pointer-events-none"
+                        style={{ background: "rgba(255,255,255,0.6)" }}
+                      />
+                      {/* Small decorative circle bottom-left */}
+                      <div
+                        className="absolute -left-3 -bottom-3 h-12 w-12 rounded-full opacity-10 pointer-events-none"
+                        style={{ background: "rgba(255,255,255,0.5)" }}
+                      />
                       {/* Icon */}
-                      <div className="relative z-10 flex h-10 w-10 items-center justify-center rounded-[0.8rem] bg-white/20 backdrop-blur-sm">
+                      <div className="relative z-10 flex h-10 w-10 items-center justify-center rounded-[0.8rem] bg-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]">
                         <Icon className="h-5 w-5 text-white" />
                       </div>
                       {/* Label */}
                       <div className="relative z-10">
-                        <p className="text-[14px] font-black text-white leading-tight tracking-[-0.02em]">{cat.label}</p>
+                        <p className="text-[14.5px] font-black text-white leading-tight tracking-[-0.02em] drop-shadow-sm">{cat.label}</p>
                       </div>
-                      {/* Decorative circle */}
-                      <div
-                        className="absolute -right-4 -bottom-4 h-16 w-16 rounded-full opacity-20 pointer-events-none"
-                        style={{ background: "rgba(255,255,255,0.4)" }}
-                      />
                     </motion.button>
                   );
                 })}
@@ -125,9 +131,9 @@ function CategoryOverlay({ open, onClose }: { open: boolean; onClose: () => void
 
               {/* Divider */}
               <div className="flex items-center gap-3">
-                <div className="h-px flex-1 bg-border/35" />
-                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/55">Poznaj także</span>
-                <div className="h-px flex-1 bg-border/35" />
+                <div className="h-px flex-1 bg-border/30" />
+                <span className="text-[9.5px] font-black uppercase tracking-[0.22em] text-muted-foreground/50">Poznaj także</span>
+                <div className="h-px flex-1 bg-border/30" />
               </div>
 
               {/* Services — 3 col grid */}
@@ -138,23 +144,27 @@ function CategoryOverlay({ open, onClose }: { open: boolean; onClose: () => void
                     <motion.button
                       key={svc.href}
                       type="button"
-                      initial={{ opacity: 0, scale: 0.88 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ duration: 0.22, delay: 0.3 + i * 0.04, ease: [0.22, 1, 0.36, 1] }}
+                      initial={{ opacity: 0, scale: 0.85, y: 8 }}
+                      animate={{ opacity: 1, scale: 1, y: 0 }}
+                      transition={{ duration: 0.24, delay: 0.32 + i * 0.045, ease: [0.22, 1, 0.36, 1] }}
                       onClick={() => go(svc.href)}
-                      className="relative flex flex-col items-center gap-2 overflow-hidden rounded-[1.15rem] p-3 text-center active:scale-[0.95] transition-transform duration-150"
+                      className="relative flex flex-col items-center gap-2 overflow-hidden rounded-[1.2rem] p-3 text-center active:scale-[0.95] transition-transform duration-150"
                       style={{
                         background: `linear-gradient(145deg, ${svc.from}, ${svc.to})`,
-                        boxShadow: `0 6px 18px -6px ${svc.from}44`,
+                        boxShadow: `0 6px 20px -6px ${svc.from}50`,
                       }}
                     >
-                      <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.15)_0%,transparent_55%)] pointer-events-none" />
-                      <div className="relative z-10 flex h-9 w-9 items-center justify-center rounded-[0.65rem] bg-white/22">
-                        <Icon className="h-4.5 w-4.5 text-white" style={{ width: "1.1rem", height: "1.1rem" }} />
+                      <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.18)_0%,transparent_50%)] pointer-events-none" />
+                      <div
+                        className="absolute -right-3 -top-3 h-10 w-10 rounded-full opacity-15 pointer-events-none"
+                        style={{ background: "rgba(255,255,255,0.5)" }}
+                      />
+                      <div className="relative z-10 flex h-9 w-9 items-center justify-center rounded-[0.65rem] bg-white/22 shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]">
+                        <Icon className="text-white" style={{ width: "1.1rem", height: "1.1rem" }} />
                       </div>
                       <div className="relative z-10">
-                        <p className="text-[11px] font-black leading-tight text-white">{svc.label}</p>
-                        <p className="mt-0.5 text-[8.5px] font-medium text-white/65">{svc.sublabel}</p>
+                        <p className="text-[11px] font-black leading-tight text-white drop-shadow-sm">{svc.label}</p>
+                        <p className="mt-0.5 text-[8px] font-semibold text-white/60">{svc.sublabel}</p>
                       </div>
                     </motion.button>
                   );
