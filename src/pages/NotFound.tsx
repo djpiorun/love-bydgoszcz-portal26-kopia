@@ -1,15 +1,12 @@
 import { motion } from "framer-motion";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { ArrowLeft, Home, MapPin, Search } from "lucide-react";
-
-const quickLinks = [
-  { label: "Strona główna", href: "/", icon: Home },
-  { label: "Miasto", href: "/miasto", icon: MapPin },
-];
+import { ArrowLeft, Home, Search } from "lucide-react";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 export default function NotFound() {
   const navigate = useNavigate();
+  const isMobile = useIsMobile();
   const [searchQuery, setSearchQuery] = useState("");
 
   const handleSearch = (e: React.FormEvent) => {
@@ -18,6 +15,90 @@ export default function NotFound() {
       navigate(`/szukaj?q=${encodeURIComponent(searchQuery.trim())}`);
     }
   };
+
+  if (isMobile) {
+    return (
+      <div
+        className="flex min-h-screen flex-col items-center justify-center bg-background px-5 text-center"
+        style={{ paddingBottom: "calc(5.5rem + env(safe-area-inset-bottom,0px))", paddingTop: "calc(4.5rem + env(safe-area-inset-top,0px))" }}
+      >
+        {/* Decorative blobs */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="absolute left-[10%] top-[15%] h-40 w-40 rounded-full bg-primary/8 blur-3xl" />
+          <div className="absolute right-[8%] bottom-[20%] h-32 w-32 rounded-full bg-rose-400/10 blur-3xl" />
+        </div>
+
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+          className="relative z-10 flex flex-col items-center"
+        >
+          {/* 404 circle */}
+          <div className="relative mb-6 flex h-36 w-36 items-center justify-center rounded-full border border-border/50 bg-card shadow-[0_16px_48px_-16px_rgba(0,0,0,0.12)]">
+            <div className="absolute inset-4 rounded-full border border-dashed border-border/40" />
+            <span className="text-5xl font-black tracking-[-0.06em] text-foreground">404</span>
+          </div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.1 }}
+          >
+            <h1 className="mb-2 text-2xl font-black tracking-tight text-foreground">
+              Nie znaleziono strony
+            </h1>
+            <p className="mb-6 text-[13px] leading-relaxed text-muted-foreground">
+              Link może być nieaktualny lub treść została przeniesiona.
+            </p>
+          </motion.div>
+
+          {/* Search */}
+          <motion.form
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, delay: 0.18 }}
+            onSubmit={handleSearch}
+            className="mb-5 w-full max-w-xs"
+          >
+            <div className="flex items-center gap-2 rounded-[1.35rem] border border-border/50 bg-card px-3.5 shadow-sm">
+              <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Szukaj na portalu..."
+                className="h-11 flex-1 bg-transparent text-[13px] font-medium text-foreground outline-none placeholder:text-muted-foreground/55"
+              />
+            </div>
+          </motion.form>
+
+          {/* Actions */}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, delay: 0.24 }}
+            className="flex gap-2.5"
+          >
+            <button
+              onClick={() => navigate(-1)}
+              className="flex items-center gap-1.5 rounded-[1.1rem] border border-border/50 bg-card px-4 py-2.5 text-[12px] font-bold text-foreground/70 active:scale-95 transition shadow-sm"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Wróć
+            </button>
+            <Link
+              to="/"
+              className="flex items-center gap-1.5 rounded-[1.1rem] bg-primary px-5 py-2.5 text-[12px] font-bold text-primary-foreground active:scale-95 transition shadow-sm"
+            >
+              <Home className="h-3.5 w-3.5" />
+              Strona główna
+            </Link>
+          </motion.div>
+        </motion.div>
+      </div>
+    );
+  }
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-[linear-gradient(180deg,#fffdf9_0%,#ffffff_52%,#f7fbff_100%)] text-slate-900">
@@ -36,17 +117,17 @@ export default function NotFound() {
             className="order-2 text-center lg:order-1 lg:text-left"
           >
             <img
-              src="/logo-love-bydgoszcz.png"
+              src="/assets/logo-lovebydgoszcz.png"
               alt="Love Bydgoszcz"
               className="mx-auto mb-6 h-14 w-auto object-contain sm:h-16 lg:mx-0"
+              onError={e => { (e.target as HTMLImageElement).src = "/logo.png"; }}
             />
 
             <h1 className="text-3xl font-black leading-tight text-slate-900 sm:text-4xl lg:text-5xl">
               Nie znaleziono tej strony.
             </h1>
             <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg lg:mx-0">
-              Link może być nieaktualny albo treść została przeniesiona. Wróć na stronę główną
-              lub skorzystaj z wyszukiwarki.
+              Link może być nieaktualny albo treść została przeniesiona. Wróć na stronę główną lub skorzystaj z wyszukiwarki.
             </p>
 
             <form onSubmit={handleSearch} className="mx-auto mt-7 max-w-xl lg:mx-0">
@@ -86,24 +167,6 @@ export default function NotFound() {
                 <Home className="h-4 w-4" />
                 Strona główna
               </Link>
-            </div>
-
-            <div className="mt-8 grid gap-3 sm:grid-cols-3">
-              {quickLinks.map((link) => {
-                const Icon = link.icon;
-                return (
-                  <Link
-                    key={link.href}
-                    to={link.href}
-                    className="flex items-center gap-3 rounded-[1.4rem] border border-slate-200 bg-white px-4 py-4 text-left shadow-sm transition-all hover:-translate-y-1 hover:bg-slate-50"
-                  >
-                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-100">
-                      <Icon className="h-4.5 w-4.5 text-slate-700" />
-                    </div>
-                    <span className="text-sm font-bold text-slate-900">{link.label}</span>
-                  </Link>
-                );
-              })}
             </div>
           </motion.div>
 

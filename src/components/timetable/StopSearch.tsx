@@ -22,40 +22,40 @@ export default function StopSearch({ searchQuery, setSearchQuery, stopResults }:
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           aria-label="Szukaj przystanku"
-          className="w-full pl-16 sm:pl-20 pr-4 sm:pr-6 py-4 sm:py-5 bg-white border border-slate-100 shadow-xl rounded-2xl focus:ring-4 focus:ring-blue-500/20 focus:border-blue-400 outline-none transition-all text-sm sm:text-lg font-medium placeholder:text-slate-500 text-slate-900"
+          className="w-full pl-16 sm:pl-20 pr-4 sm:pr-6 py-4 sm:py-5 bg-card border border-border shadow-xl rounded-2xl focus:ring-4 focus:ring-blue-500/20 focus:border-blue-400 outline-none transition-all text-sm sm:text-lg font-medium placeholder:text-muted-foreground text-foreground"
         />
         
         {stopResults && stopResults.length > 0 && (
-          <div className="absolute z-40 w-full mt-2 bg-white border border-slate-200 rounded-2xl shadow-2xl overflow-hidden max-h-96 overflow-y-auto animate-in fade-in slide-in-from-top-2 duration-200">
+          <div className="absolute z-40 w-full mt-2 bg-card border border-border rounded-2xl shadow-2xl overflow-hidden max-h-96 overflow-y-auto animate-in fade-in slide-in-from-top-2 duration-200">
             {stopResults.map((stop: any) => (
               <button
                 key={stop.stop_id}
                 onClick={() => navigate(`/rozklad-jazdy/przystanek/${stop.stop_id}`)}
-                className="w-full text-left px-6 py-4 hover:bg-blue-50 flex items-center gap-4 border-b border-slate-100 last:border-0 transition-colors group"
+                className="w-full text-left px-6 py-4 hover:bg-muted/50 flex items-center gap-4 border-b border-border/50 last:border-0 transition-colors group"
               >
-                <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center shrink-0 group-hover:bg-blue-500 transition-colors">
-                  <MapPin className="w-5 h-5 text-slate-500 group-hover:text-white transition-colors" />
+                <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center shrink-0 group-hover:bg-blue-500 transition-colors">
+                  <MapPin className="w-5 h-5 text-muted-foreground group-hover:text-white transition-colors" />
                 </div>
                 <div className="flex-1">
-                  <span className="font-bold text-slate-900 text-base sm:text-lg group-hover:text-blue-700 transition-colors block">
+                  <span className="font-bold text-foreground text-base sm:text-lg group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors block">
                     {stop.stop_name}
                   </span>
                   {stop.routes && stop.routes.length > 0 && (
                     <div className="flex flex-wrap gap-1.5 mt-1.5">
                       {stop.routes.slice(0, 8).map((r: string) => (
-                        <span key={r} className="text-[11px] font-bold px-2 py-0.5 bg-slate-200 text-slate-700 rounded-md group-hover:bg-blue-100 group-hover:text-blue-700 transition-colors">
+                        <span key={r} className="text-[11px] font-bold px-2 py-0.5 bg-muted text-muted-foreground rounded-md group-hover:bg-blue-100 group-hover:text-blue-700 dark:group-hover:bg-blue-900/40 dark:group-hover:text-blue-300 transition-colors">
                           {r}
                         </span>
                       ))}
                       {stop.routes.length > 8 && (
-                        <span className="text-[11px] font-bold px-2 py-0.5 bg-slate-200 text-slate-700 rounded-md group-hover:bg-blue-100 group-hover:text-blue-700 transition-colors">
+                        <span className="text-[11px] font-bold px-2 py-0.5 bg-muted text-muted-foreground rounded-md">
                           +{stop.routes.length - 8}
                         </span>
                       )}
                     </div>
                   )}
                 </div>
-                <ChevronRight className="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" />
+                <ChevronRight className="w-5 h-5 text-muted-foreground/50 group-hover:text-blue-500 transition-colors" />
               </button>
             ))}
           </div>

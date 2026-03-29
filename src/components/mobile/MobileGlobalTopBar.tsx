@@ -1,4 +1,4 @@
-import { CloudSun, Search, ArrowUpRight, Clock3, X, LayoutGrid, SlidersHorizontal } from "lucide-react";
+import { CloudSun, Search, ArrowUpRight, Clock3, X, Menu } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "convex/react";
@@ -8,7 +8,7 @@ import type { WeatherSummary } from "@/lib/weather";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Building2, Flame, HeartPulse, Heart, Music, Palette, TramFront, Users, TrendingUp, Zap, CloudSun as CloudSunIcon, Moon, Sun,
+  Building2, Flame, HeartPulse, Heart, Music, Palette, TramFront, Users, TrendingUp, Zap, CloudSun as CloudSunIcon, Moon, Sun, Bell, User, Home, Grid3X3, ChevronRight,
 } from "lucide-react";
 
 function WeatherChip() {
@@ -51,7 +51,6 @@ function useDarkMode() {
     setIsDark(next);
     document.documentElement.classList.toggle("dark", next);
     localStorage.setItem("theme", next ? "dark" : "light");
-    // Update theme-color meta
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", next ? "#1a1a2e" : "#fafafa");
   };
@@ -125,19 +124,22 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
     <AnimatePresence>
       {open && (
         <>
+          {/* Backdrop — z-index below nav bars so they stay visible */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 z-[230] bg-background/80 backdrop-blur-2xl"
+            className="fixed inset-0 z-[170] bg-background/75 backdrop-blur-xl"
           />
+          {/* Search panel — appears below top bar */}
           <motion.div
-            initial={{ opacity: 0, y: -18, scale: 0.97 }}
+            initial={{ opacity: 0, y: -12, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -18, scale: 0.97 }}
+            exit={{ opacity: 0, y: -12, scale: 0.98 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-x-0 top-0 z-[240] px-4 pt-[calc(env(safe-area-inset-top,0px)+0.85rem)]"
+            className="fixed inset-x-0 z-[175] px-4"
+            style={{ top: "calc(env(safe-area-inset-top, 0px) + 4.5rem)" }}
           >
             <div className="mx-auto max-w-md rounded-[1.9rem] border border-border/40 bg-background/98 p-3 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.32)]">
               <div className="flex items-center gap-2.5 rounded-[1.35rem] border border-border/50 bg-card px-3.5">
@@ -202,74 +204,86 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
   );
 }
 
+// ─── Full-screen Menu Overlay ─────────────────────────────────────────────────
+
 export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {
   const nav = useNavigate();
   const { isDark, toggle: toggleDark } = useDarkMode();
 
   const categories = [
-    { href: "/miasto",        label: "Miasto",        from: "#2563eb", to: "#0891b2", icon: Building2 },
-    { href: "/rozrywka",      label: "Rozrywka",      from: "#e11d48", to: "#db2777", icon: Music },
-    { href: "/kultura",       label: "Kultura",       from: "#d97706", to: "#ea580c", icon: Palette },
-    { href: "/biznes",        label: "Biznes",        from: "#059669", to: "#0d9488", icon: TrendingUp },
-    { href: "/gastronomia",   label: "Gastronomia",   from: "#ea580c", to: "#dc2626", icon: Flame },
-    { href: "/bydgoszczanie", label: "Bydgoszczanie", from: "#7c3aed", to: "#9333ea", icon: Users },
-    { href: "/medyczna",      label: "Medycyna",      from: "#0d9488", to: "#0891b2", icon: HeartPulse },
+    { href: "/miasto",        label: "Miasto",        sublabel: "Aktualności",    from: "#2563eb", to: "#0891b2", icon: Building2 },
+    { href: "/rozrywka",      label: "Rozrywka",      sublabel: "Kultura i czas", from: "#e11d48", to: "#db2777", icon: Music },
+    { href: "/kultura",       label: "Kultura",       sublabel: "Sztuka i życie", from: "#d97706", to: "#ea580c", icon: Palette },
+    { href: "/biznes",        label: "Biznes",        sublabel: "Gospodarka",     from: "#059669", to: "#0d9488", icon: TrendingUp },
+    { href: "/gastronomia",   label: "Gastronomia",   sublabel: "Jedzenie",       from: "#ea580c", to: "#dc2626", icon: Flame },
+    { href: "/bydgoszczanie", label: "Bydgoszczanie", sublabel: "Ludzie",         from: "#7c3aed", to: "#9333ea", icon: Users },
+    { href: "/medyczna",      label: "Medycyna",      sublabel: "Zdrowie",        from: "#0d9488", to: "#0891b2", icon: HeartPulse },
   ];
 
   const services = [
-    { href: "/aktualizacje", label: "Aktualizacje",  sublabel: "Na żywo",      from: "#f59e0b", to: "#ea580c", icon: Zap },
-    { href: "/pogoda",       label: "Pogoda",        sublabel: "Bydgoszcz",    from: "#0ea5e9", to: "#0891b2", icon: CloudSunIcon },
-    { href: "/rozklad",      label: "Rozkład MZK",   sublabel: "Komunikacja",  from: "#3b82f6", to: "#2563eb", icon: TramFront },
-    { href: "/nekrolog",     label: "Strefa Pamięci",sublabel: "Nekrologi",    from: "#64748b", to: "#475569", icon: Heart },
-    { href: "/autor",        label: "Autorzy",       sublabel: "Redakcja",     from: "#8b5cf6", to: "#7c3aed", icon: Users },
+    { href: "/aktualizacje", label: "Aktualizacje",   sublabel: "Na żywo",       from: "#f59e0b", to: "#ea580c", icon: Zap },
+    { href: "/pogoda",       label: "Pogoda",         sublabel: "Bydgoszcz",     from: "#0ea5e9", to: "#0891b2", icon: CloudSunIcon },
+    { href: "/rozklad",      label: "Rozkład MZK",    sublabel: "Komunikacja",   from: "#3b82f6", to: "#2563eb", icon: TramFront },
+    { href: "/nekrolog",     label: "Strefa Pamięci", sublabel: "Nekrologi",     from: "#64748b", to: "#475569", icon: Heart },
+    { href: "/autor",        label: "Autorzy",        sublabel: "Redakcja",      from: "#8b5cf6", to: "#7c3aed", icon: Users },
   ];
+
+  const go = (href: string) => { nav(href); onClose(); };
 
   return (
     <AnimatePresence>
       {open && (
         <>
+          {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.22 }}
+            transition={{ duration: 0.25 }}
             onClick={onClose}
-            className="fixed inset-0 z-[200] bg-black/60 backdrop-blur-md"
+            className="fixed inset-0 z-[200] bg-black/50 backdrop-blur-md"
           />
+
+          {/* Full-screen panel sliding from right */}
           <motion.div
-            initial={{ x: "100%" }}
-            animate={{ x: 0 }}
-            exit={{ x: "100%" }}
-            transition={{ type: "spring", damping: 26, stiffness: 280 }}
-            className="fixed right-0 top-0 bottom-0 z-[210] flex flex-col"
+            initial={{ x: "100%", opacity: 0.6 }}
+            animate={{ x: 0, opacity: 1 }}
+            exit={{ x: "100%", opacity: 0.6 }}
+            transition={{ type: "spring", damping: 28, stiffness: 260 }}
+            className="fixed right-0 top-0 bottom-0 z-[210] flex flex-col overflow-hidden"
             style={{
-              width: "84vw",
-              maxWidth: "330px",
+              width: "88vw",
+              maxWidth: "360px",
               paddingTop: "env(safe-area-inset-top, 0px)",
               background: "hsl(var(--background))",
-              boxShadow: "-20px 0 60px -20px rgba(0,0,0,0.35)",
+              boxShadow: "-24px 0 80px -20px rgba(0,0,0,0.4)",
             }}
           >
+            {/* Decorative top gradient */}
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-[linear-gradient(180deg,hsl(var(--primary)/0.06),transparent)] z-0" />
+
             {/* Header */}
-            <div className="flex items-center justify-between px-5 pt-5 pb-4 shrink-0">
+            <div className="relative z-10 flex items-center justify-between px-5 pt-5 pb-3 shrink-0">
               <img
                 src="/assets/logo-lovebydgoszcz.png"
                 alt="Love Bydgoszcz"
-                className="h-8 w-auto object-contain"
-                style={{ maxWidth: "140px" }}
+                className="h-9 w-auto object-contain"
+                style={{ maxWidth: "150px" }}
                 onError={e => { (e.target as HTMLImageElement).style.display = "none"; }}
               />
-              <button
+              <motion.button
                 type="button"
                 onClick={onClose}
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-muted/80 text-foreground/60 active:scale-90 transition-transform duration-150"
+                whileTap={{ scale: 0.88, rotate: 90 }}
+                transition={{ duration: 0.2 }}
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-muted/80 text-foreground/60"
               >
                 <X className="h-4 w-4" />
-              </button>
+              </motion.button>
             </div>
 
-            {/* Day/Night toggle — prominent card */}
-            <div className="px-4 pb-3 shrink-0">
+            {/* Day/Night toggle */}
+            <div className="relative z-10 px-4 pb-3 shrink-0">
               <motion.button
                 type="button"
                 onClick={toggleDark}
@@ -283,13 +297,7 @@ export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: (
                   boxShadow: isDark ? "0 8px 24px -8px rgba(0,0,0,0.4)" : "0 8px 24px -8px rgba(251,191,36,0.25)",
                 }}
               >
-                {/* Shine */}
                 <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.08)_0%,transparent_50%)] pointer-events-none" />
-                {/* Decorative circle */}
-                <div
-                  className="absolute -right-4 -top-4 h-16 w-16 rounded-full opacity-10 pointer-events-none"
-                  style={{ background: isDark ? "#f59e0b" : "#fbbf24" }}
-                />
                 <div className="flex items-center gap-3 relative z-10">
                   <div
                     className="flex h-11 w-11 items-center justify-center rounded-[0.8rem] shadow-sm"
@@ -317,7 +325,6 @@ export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: (
                     </p>
                   </div>
                 </div>
-                {/* Animated toggle pill */}
                 <div
                   className="relative h-7 w-12 rounded-full shrink-0 transition-colors duration-300"
                   style={{ background: isDark ? "#f59e0b" : "#e2e8f0" }}
@@ -331,14 +338,13 @@ export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: (
               </motion.button>
             </div>
 
-            {/* Thin divider */}
-            <div className="mx-4 h-px bg-border/25 shrink-0" />
+            <div className="mx-4 h-px bg-border/20 shrink-0" />
 
             {/* Scrollable content */}
-            <div className="flex-1 overflow-y-auto px-4 py-3 space-y-4">
+            <div className="relative z-10 flex-1 overflow-y-auto px-4 py-3 space-y-5">
               {/* Categories */}
               <div>
-                <p className="mb-2.5 px-0.5 text-[10px] font-black uppercase tracking-[0.2em] text-foreground/30">Kategorie</p>
+                <p className="mb-2.5 text-[10px] font-black uppercase tracking-[0.22em] text-foreground/30">Kategorie</p>
                 <div className="grid grid-cols-2 gap-2">
                   {categories.map((item, i) => {
                     const Icon = item.icon;
@@ -346,27 +352,26 @@ export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: (
                       <motion.button
                         key={item.href}
                         type="button"
-                        initial={{ opacity: 0, x: 16 }}
+                        initial={{ opacity: 0, x: 20 }}
                         animate={{ opacity: 1, x: 0 }}
-                        transition={{ duration: 0.22, delay: i * 0.03, ease: [0.22, 1, 0.36, 1] }}
-                        onClick={() => { nav(item.href); onClose(); }}
-                        className="relative flex items-center gap-2.5 overflow-hidden rounded-[1rem] p-3 text-left active:scale-[0.97] transition-transform duration-150"
+                        transition={{ duration: 0.22, delay: i * 0.035, ease: [0.22, 1, 0.36, 1] }}
+                        onClick={() => go(item.href)}
+                        className="relative flex items-center gap-2.5 overflow-hidden rounded-[1.1rem] p-3 text-left active:scale-[0.96] transition-transform duration-150"
                         style={{
-                          background: `linear-gradient(135deg, ${item.from}1a, ${item.to}0e)`,
-                          border: `1px solid ${item.from}2a`,
+                          background: `linear-gradient(135deg, ${item.from}18, ${item.to}0d)`,
+                          border: `1px solid ${item.from}28`,
                         }}
                       >
-                        <div
-                          className="absolute inset-0 opacity-0 hover:opacity-100 transition-opacity duration-200 pointer-events-none"
-                          style={{ background: `linear-gradient(135deg, ${item.from}10, ${item.to}08)` }}
-                        />
                         <span
-                          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[0.55rem] shadow-sm"
+                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[0.6rem] shadow-sm"
                           style={{ background: `linear-gradient(135deg, ${item.from}, ${item.to})` }}
                         >
                           <Icon className="h-3.5 w-3.5 text-white" />
                         </span>
-                        <span className="text-[12px] font-bold text-foreground leading-tight">{item.label}</span>
+                        <div className="min-w-0">
+                          <p className="text-[12px] font-bold text-foreground leading-tight truncate">{item.label}</p>
+                          <p className="text-[9px] font-medium text-foreground/45 truncate">{item.sublabel}</p>
+                        </div>
                       </motion.button>
                     );
                   })}
@@ -375,7 +380,7 @@ export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: (
 
               {/* Services */}
               <div>
-                <p className="mb-2.5 px-0.5 text-[10px] font-black uppercase tracking-[0.2em] text-foreground/30">Usługi</p>
+                <p className="mb-2.5 text-[10px] font-black uppercase tracking-[0.22em] text-foreground/30">Usługi</p>
                 <div className="space-y-1.5">
                   {services.map((item, i) => {
                     const Icon = item.icon;
@@ -383,10 +388,10 @@ export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: (
                       <motion.button
                         key={item.href}
                         type="button"
-                        initial={{ opacity: 0, x: 16 }}
+                        initial={{ opacity: 0, x: 20 }}
                         animate={{ opacity: 1, x: 0 }}
-                        transition={{ duration: 0.22, delay: 0.22 + i * 0.03, ease: [0.22, 1, 0.36, 1] }}
-                        onClick={() => { nav(item.href); onClose(); }}
+                        transition={{ duration: 0.22, delay: 0.25 + i * 0.035, ease: [0.22, 1, 0.36, 1] }}
+                        onClick={() => go(item.href)}
                         className="flex w-full items-center gap-3 rounded-[1rem] border border-border/20 bg-card/80 px-3 py-2.5 text-left active:scale-[0.98] transition-transform duration-150"
                       >
                         <span
@@ -399,6 +404,7 @@ export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: (
                           <p className="text-[12.5px] font-bold text-foreground leading-tight">{item.label}</p>
                           <p className="text-[9.5px] font-medium text-muted-foreground mt-0.5">{item.sublabel}</p>
                         </div>
+                        <ChevronRight className="h-3.5 w-3.5 shrink-0 text-foreground/25" />
                       </motion.button>
                     );
                   })}
@@ -408,7 +414,7 @@ export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: (
 
             {/* Footer */}
             <div
-              className="px-5 py-3 border-t border-border/15 shrink-0"
+              className="relative z-10 px-5 py-3 border-t border-border/15 shrink-0"
               style={{ paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom, 0px))" }}
             >
               <p className="text-center text-[10px] font-medium text-foreground/25">Love Bydgoszcz · Portal miejski</p>
@@ -438,6 +444,8 @@ export default function MobileGlobalTopBar() {
     <>
       <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
       <GlobalMenuOverlay open={menuOpen} onClose={() => setMenuOpen(false)} />
+
+      {/* Top bar — always on top (z-[180]) */}
       <div
         className="fixed inset-x-0 top-0 z-[180] border-b border-border/15 bg-background/80 shadow-[0_12px_40px_-24px_rgba(0,0,0,0.28)] supports-[backdrop-filter]:bg-background/60"
         style={{ backdropFilter: "blur(24px)", WebkitBackdropFilter: "blur(24px)" }}
@@ -448,15 +456,21 @@ export default function MobileGlobalTopBar() {
           className="relative flex items-center justify-between px-4 py-2"
           style={{ paddingTop: "calc(0.5rem + env(safe-area-inset-top, 0px))" }}
         >
+          {/* Logo — always visible */}
           <Link to="/" className="flex items-center">
             <img
               src="/assets/logo-lovebydgoszcz.png"
               alt="Love Bydgoszcz"
               className="h-10 w-auto object-contain block"
               style={{ maxWidth: "180px" }}
-              onError={e => { (e.target as HTMLImageElement).style.display = "none"; }}
+              onError={e => {
+                const img = e.target as HTMLImageElement;
+                img.src = "/logo.png";
+                img.onerror = () => { img.style.display = "none"; };
+              }}
             />
           </Link>
+
           <div className="flex flex-col items-end gap-1">
             <div className="flex items-center gap-1">
               <span className="text-[10px] font-semibold capitalize text-foreground/40">{dayName},</span>
@@ -464,21 +478,22 @@ export default function MobileGlobalTopBar() {
             </div>
             <div className="flex items-center gap-1.5">
               <WeatherChip />
+              {/* Search button */}
               <button
                 type="button"
-                onClick={() => setSearchOpen(true)}
-                className="flex h-7 w-7 items-center justify-center rounded-full border border-border/45 bg-card/80 active:scale-90 transition-transform duration-150"
+                onClick={() => setSearchOpen(v => !v)}
+                className={`flex h-7 w-7 items-center justify-center rounded-full border transition-all duration-150 active:scale-90 ${searchOpen ? "border-primary/50 bg-primary/10 text-primary" : "border-border/45 bg-card/80 text-foreground/65"}`}
               >
-                <Search className="h-3.5 w-3.5 text-foreground/65" />
+                <Search className="h-3.5 w-3.5" />
               </button>
-              {/* New menu icon — 3 horizontal lines with dot accent */}
+              {/* Menu button — modern hamburger with dot */}
               <button
                 type="button"
                 onClick={() => setMenuOpen(true)}
                 className="flex h-7 w-7 items-center justify-center rounded-full border border-border/45 bg-card/80 active:scale-90 transition-transform duration-150"
                 aria-label="Menu"
               >
-                <SlidersHorizontal className="h-3.5 w-3.5 text-foreground/65" />
+                <Menu className="h-3.5 w-3.5 text-foreground/65" />
               </button>
             </div>
           </div>
