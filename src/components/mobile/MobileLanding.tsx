@@ -6,6 +6,7 @@ import {
   CalendarDays, ChevronRight, Clock, CloudSun, Flame, HeartPulse,
   MapPin, Mail, Music, Newspaper, Palette, PlayCircle, TramFront,
   Users, Building2, TrendingUp, Star, Zap, Heart, Play, ArrowRight,
+  Clapperboard,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fetchHomepageFeed, buildDirectoryHref, buildDirectoryListingHref, getPortalReturnUrl, type HomepageFeedPlace, type HomepageFeedEvent } from "@/lib/homepage-feed";
@@ -101,6 +102,16 @@ function getPlaceCategoryTone(category?: string) {
   return tones[category || ""] ?? { color: "from-slate-500 to-slate-700" };
 }
 
+// ─── Skeleton ─────────────────────────────────────────────────────────────────
+
+function Skeleton({ className }: { className?: string }) {
+  return (
+    <div
+      className={`animate-pulse rounded-[0.6rem] bg-muted/60 ${className ?? ""}`}
+    />
+  );
+}
+
 // ─── Section Head ─────────────────────────────────────────────────────────────
 
 function SectionHead({ title, href, icon: Icon, accentFrom, accentTo }: {
@@ -117,7 +128,7 @@ function SectionHead({ title, href, icon: Icon, accentFrom, accentTo }: {
         </div>
         <span className="text-[13px] font-black tracking-[-0.01em] text-foreground">{title}</span>
       </div>
-      <Link to={href} className="flex items-center gap-0.5 text-[10px] font-bold text-primary/55 active:scale-95 transition">
+      <Link to={href} className="flex items-center gap-0.5 text-[10px] font-bold text-primary/55 active:scale-95 transition-transform duration-150">
         Więcej <ChevronRight className="h-2.5 w-2.5" />
       </Link>
     </div>
@@ -129,7 +140,23 @@ function SectionHead({ title, href, icon: Icon, accentFrom, accentTo }: {
 function MobileStoriesSection() {
   const stories = useQuery(api.stories.getActive);
   const [activeStoryIndex, setActiveStoryIndex] = useState<number | null>(null);
-  if (!stories || stories.length === 0) return null;
+
+  // Loading skeleton
+  if (stories === undefined) {
+    return (
+      <div className="flex gap-2.5 overflow-x-auto scrollbar-hide -mx-4 px-4 pb-0.5">
+        {[...Array(5)].map((_, i) => (
+          <div key={i} className="flex flex-col items-center gap-1 shrink-0">
+            <Skeleton className="h-[3rem] w-[3rem] rounded-full" />
+            <Skeleton className="h-2 w-8" />
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (stories.length === 0) return null;
+
   return (
     <>
       <div className="flex gap-2.5 overflow-x-auto scrollbar-hide -mx-4 px-4 pb-0.5">
@@ -232,10 +259,10 @@ function HeroCarousel({ articles }: { articles: any[] }) {
   };
 
   return (
-    // Outer wrapper: relative, paddingBottom = dot height/2 = 4px so dots sit half outside
-    <div className="relative" style={{ paddingBottom: "0.5rem" }}>
+    // paddingBottom gives room for dots that translateY(50%) out of the slider
+    <div className="relative" style={{ paddingBottom: "0.625rem" }}>
       <div
-        className="relative h-[24rem] w-full overflow-hidden rounded-[1.75rem]"
+        className="relative h-[23rem] w-full overflow-hidden rounded-[1.75rem]"
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
@@ -258,44 +285,46 @@ function HeroCarousel({ articles }: { articles: any[] }) {
             >
               <img src={img} alt={article.title} className="absolute inset-0 h-full w-full object-cover" />
               <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0)_0%,rgba(0,0,0,0.04)_22%,rgba(0,0,0,0.48)_55%,rgba(0,0,0,0.92)_83%,rgba(0,0,0,0.98)_100%)]" />
+              {/* Category badge */}
               <div className="absolute left-3.5 top-3.5">
                 <span className={`rounded-full px-2.5 py-0.5 text-[9px] font-black uppercase tracking-[0.2em] text-white shadow-md ${catColor}`}>
                   {catLabel}
                 </span>
               </div>
+              {/* Bottom content */}
               <div className="absolute inset-x-0 bottom-0 px-4 pb-5">
-                <h2 className="line-clamp-2 text-[1.3rem] font-black leading-[1.18] tracking-[-0.02em] text-white drop-shadow-sm">
+                <h2 className="line-clamp-2 text-[1.25rem] font-black leading-[1.18] tracking-[-0.02em] text-white drop-shadow-sm">
                   {article.title}
                 </h2>
                 {article.excerpt && (
-                  <p className="mt-1 line-clamp-1 text-[11px] font-medium leading-relaxed text-white/60">
+                  <p className="mt-0.5 line-clamp-1 text-[10.5px] font-medium leading-relaxed text-white/58">
                     {article.excerpt}
                   </p>
                 )}
-                <div className="mt-3 flex items-center justify-between">
+                <div className="mt-2.5 flex items-center justify-between">
                   {article.author ? (
                     <div className="flex items-center gap-1.5">
-                      <div className="h-6 w-6 shrink-0 overflow-hidden rounded-full border border-white/30 bg-white/20">
+                      <div className="h-5 w-5 shrink-0 overflow-hidden rounded-full border border-white/30 bg-white/20">
                         {article.authorImage ? (
                           <img src={article.authorImage} alt={article.author} className="h-full w-full object-cover" />
                         ) : (
-                          <div className="flex h-full w-full items-center justify-center text-[8px] font-black text-white/80">
+                          <div className="flex h-full w-full items-center justify-center text-[7px] font-black text-white/80">
                             {article.author.charAt(0).toUpperCase()}
                           </div>
                         )}
                       </div>
                       <div>
-                        <span className="block text-[10px] font-semibold text-white/80 leading-none">{article.author}</span>
-                        <span className="block text-[8.5px] font-medium text-white/45 mt-0.5">{timeAgo(article.publishedAt)}</span>
+                        <span className="block text-[9.5px] font-semibold text-white/80 leading-none">{article.author}</span>
+                        <span className="block text-[8px] font-medium text-white/45 mt-0.5">{timeAgo(article.publishedAt)}</span>
                       </div>
                     </div>
                   ) : <span />}
                   <button
                     type="button"
                     onClick={(e) => { e.stopPropagation(); nav(articleHref(article)); }}
-                    className="flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-[10px] font-black text-slate-900 shadow-lg active:scale-95 transition"
+                    className="flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-[9.5px] font-black text-slate-900 shadow-lg active:scale-95 transition-transform duration-150"
                   >
-                    <PlayCircle className="h-3 w-3 text-primary" />
+                    <PlayCircle className="h-2.5 w-2.5 text-primary" />
                     Czytaj
                   </button>
                 </div>
@@ -304,7 +333,7 @@ function HeroCarousel({ articles }: { articles: any[] }) {
           </motion.div>
         </AnimatePresence>
 
-        {/* Pagination dots — at bottom edge of slider, translateY(50%) = half inside/outside */}
+        {/* Pagination dots — translateY(50%) = half inside slider, half outside */}
         {count > 1 && (
           <div
             className="absolute bottom-0 left-0 right-0 z-20 flex items-center justify-center gap-1.5"
@@ -317,13 +346,27 @@ function HeroCarousel({ articles }: { articles: any[] }) {
                 onClick={() => goTo(i, i > current ? 1 : -1)}
                 className={`rounded-full transition-all duration-300 ${
                   i === current
-                    ? "h-2 w-6 bg-white shadow-[0_2px_8px_rgba(0,0,0,0.55)]"
-                    : "h-2 w-2 bg-white/50 shadow-[0_1px_4px_rgba(0,0,0,0.35)]"
+                    ? "h-[0.4rem] w-5 bg-white shadow-[0_2px_8px_rgba(0,0,0,0.55)]"
+                    : "h-[0.4rem] w-[0.4rem] bg-white/50 shadow-[0_1px_4px_rgba(0,0,0,0.35)]"
                 }`}
               />
             ))}
           </div>
         )}
+      </div>
+    </div>
+  );
+}
+
+// ─── Hero Skeleton ────────────────────────────────────────────────────────────
+
+function HeroSkeleton() {
+  return (
+    <div className="relative h-[23rem] w-full rounded-[1.75rem] overflow-hidden">
+      <Skeleton className="h-full w-full rounded-[1.75rem]" />
+      <div className="absolute inset-x-0 bottom-0 px-4 pb-5 space-y-2">
+        <Skeleton className="h-5 w-3/4" />
+        <Skeleton className="h-3.5 w-1/2" />
       </div>
     </div>
   );
@@ -345,13 +388,13 @@ function LargeArticleCard({ article, index }: { article: any; index: number }) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.26, delay: index * 0.05 }}
       onClick={() => nav(articleHref(article))}
-      className="relative block h-[11.5rem] w-full overflow-hidden rounded-[1.4rem] text-left active:scale-[0.985] transition-transform duration-150 shadow-[0_5px_20px_-8px_rgba(0,0,0,0.28)]"
+      className="relative block h-[11rem] w-full overflow-hidden rounded-[1.4rem] text-left active:scale-[0.985] transition-transform duration-150 shadow-[0_5px_20px_-8px_rgba(0,0,0,0.28)]"
     >
       <img src={img} alt={article.title} className="absolute inset-0 h-full w-full object-cover" />
       <div className={`absolute inset-x-0 top-0 h-[60%] bg-gradient-to-b ${topGradient}`} />
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0)_32%,rgba(0,0,0,0.7)_72%,rgba(0,0,0,0.92)_100%)]" />
       <div className="absolute inset-x-0 top-0 px-3 pt-2.5">
-        <h3 className="line-clamp-2 text-[14.5px] font-black leading-tight tracking-[-0.01em] text-white drop-shadow-sm">{article.title}</h3>
+        <h3 className="line-clamp-2 text-[14px] font-black leading-tight tracking-[-0.01em] text-white drop-shadow-sm">{article.title}</h3>
       </div>
       <div className="absolute inset-x-0 bottom-0 flex items-center justify-between px-3 pb-2.5">
         <span className={`rounded-full px-2 py-0.5 text-[8px] font-black uppercase tracking-[0.15em] text-white shadow-sm ${catColor}`}>{catLabel}</span>
@@ -376,9 +419,9 @@ function ListCard({ article, index }: { article: any; index: number }) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.18, delay: index * 0.03 }}
       onClick={() => nav(articleHref(article))}
-      className="flex w-full items-start gap-3 py-2.5 px-3 text-left active:bg-muted/30 transition-colors"
+      className="flex w-full items-start gap-3 py-2.5 px-3 text-left active:bg-muted/30 transition-colors duration-150"
     >
-      <div className="h-[3.8rem] w-[3.8rem] shrink-0 overflow-hidden rounded-[0.8rem] shadow-sm">
+      <div className="h-[3.6rem] w-[3.6rem] shrink-0 overflow-hidden rounded-[0.75rem] shadow-sm">
         <img src={img} alt={article.title} className="h-full w-full object-cover" />
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5 pt-0.5">
@@ -406,11 +449,11 @@ function MobileEventCard({ event, index }: { event: any; index: number }) {
   return (
     <motion.button
       type="button"
-      initial={{ opacity: 0, x: 14 }}
+      initial={{ opacity: 0, x: 12 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.26, delay: index * 0.055 }}
       onClick={() => nav(`/wydarzenia/${event._id}`)}
-      className="relative w-[calc(65vw)] max-w-[13rem] shrink-0 overflow-hidden rounded-[1.4rem] border border-border/25 bg-card shadow-[0_6px_20px_-6px_rgba(0,0,0,0.16)] active:scale-[0.97] transition-transform duration-150 text-left"
+      className="relative w-[calc(62vw)] max-w-[13rem] shrink-0 overflow-hidden rounded-[1.4rem] border border-border/25 bg-card shadow-[0_6px_20px_-6px_rgba(0,0,0,0.16)] active:scale-[0.97] transition-transform duration-150 text-left"
     >
       {event.imageUrl ? (
         <div className="relative h-[8rem] overflow-hidden">
@@ -448,7 +491,7 @@ function MobileEventCard({ event, index }: { event: any; index: number }) {
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); setFav(v => !v); }}
-            className={`flex h-6 w-6 items-center justify-center rounded-full transition-all active:scale-90 ${fav ? "bg-rose-500 text-white" : "bg-muted text-foreground/35"}`}
+            className={`flex h-6 w-6 items-center justify-center rounded-full transition-all duration-200 active:scale-90 ${fav ? "bg-rose-500 text-white" : "bg-muted text-foreground/35"}`}
           >
             <Heart className={`h-3 w-3 ${fav ? "fill-current" : ""}`} />
           </button>
@@ -468,17 +511,18 @@ function LiveRow({ update, last }: { update: any; last: boolean }) {
     <button
       type="button"
       onClick={() => nav("/aktualizacje")}
-      className={`flex w-full items-start gap-2.5 text-left px-3 py-2 active:bg-muted/25 transition-colors ${!last ? "border-b border-border/15" : ""}`}
+      className={`flex w-full items-start gap-2.5 text-left px-3 py-2 active:bg-muted/25 transition-colors duration-150 ${!last ? "border-b border-border/15" : ""}`}
     >
+      {/* Time + dot column */}
       <div className="flex flex-col items-center shrink-0 w-8 pt-0.5">
-        <span className="text-[9px] font-black tabular-nums leading-none" style={{ color: catFrom }}>{fmtTime(update.publishedAt)}</span>
+        <span className="text-[8.5px] font-black tabular-nums leading-none" style={{ color: catFrom }}>{fmtTime(update.publishedAt)}</span>
         <div className="mt-1 h-2 w-2 rounded-full" style={{ background: `linear-gradient(135deg, ${catFrom}, ${catTo})` }} />
         {!last && <div className="mt-0.5 w-px flex-1 min-h-[1rem]" style={{ background: `linear-gradient(180deg, ${catFrom}44, transparent)` }} />}
       </div>
       <div className="flex-1 min-w-0">
         {update.category && (
           <span
-            className="inline-block rounded-full px-1.5 py-0.5 text-[8px] font-bold text-white mb-0.5"
+            className="inline-block rounded-full px-1.5 py-0.5 text-[7.5px] font-bold text-white mb-0.5"
             style={{ background: `linear-gradient(135deg, ${catFrom}, ${catTo})` }}
           >
             {CAT_LABEL[update.category] || update.category}
@@ -486,7 +530,7 @@ function LiveRow({ update, last }: { update: any; last: boolean }) {
         )}
         <p className="text-[12px] font-bold leading-snug text-foreground line-clamp-2">{update.title}</p>
         {update.location && (
-          <div className="mt-0.5 flex items-center gap-1 text-[9px] text-foreground/40">
+          <div className="mt-0.5 flex items-center gap-1 text-[8.5px] text-foreground/40">
             <MapPin className="h-2 w-2 shrink-0" />
             <span className="truncate">{update.location}</span>
           </div>
@@ -503,7 +547,7 @@ function MostReadSection({ articles }: { articles: any[] }) {
   if (articles.length === 0) return null;
 
   return (
-    // overflow: visible on section so card shadows bleed through to next section
+    // overflow: visible on section so card shadows bleed into next section
     <section style={{ overflow: "visible" }}>
       <div className="flex items-center gap-1.5 mb-1.5">
         <div className="flex h-6 w-6 items-center justify-center rounded-[0.45rem]" style={{ background: "linear-gradient(135deg, #f43f5e, #e11d48)" }}>
@@ -580,7 +624,6 @@ function MobilePlacesSection() {
   if (!loading && places.length === 0) return null;
 
   return (
-    // overflow: visible so card shadows bleed into next section
     <section style={{ overflow: "visible" }}>
       <div className="flex items-center justify-between mb-1.5">
         <div className="flex items-center gap-1.5">
@@ -590,20 +633,23 @@ function MobilePlacesSection() {
           <span className="text-[13px] font-black tracking-[-0.01em] text-foreground">Polecane miejsca</span>
         </div>
         {listingHref && (
-          <a href={listingHref} className="flex items-center gap-0.5 text-[10px] font-bold text-primary/55 active:scale-95 transition">
+          <a href={listingHref} className="flex items-center gap-0.5 text-[10px] font-bold text-primary/55 active:scale-95 transition-transform duration-150">
             Więcej <ChevronRight className="h-2.5 w-2.5" />
           </a>
         )}
       </div>
 
       {loading ? (
-        <div className="flex gap-2.5 scrollbar-hide -mx-4 px-4" style={{ overflowX: "auto", overflowY: "visible", paddingBottom: "0.75rem" }}>
+        <div className="flex gap-2.5 overflow-x-auto pb-2 scrollbar-hide -mx-4 px-4">
           {[...Array(3)].map((_, i) => (
-            <div key={i} className="h-[10rem] w-[calc(78vw)] max-w-[17rem] shrink-0 rounded-[1.4rem] bg-muted animate-pulse" />
+            <Skeleton key={i} className="h-[10rem] w-[calc(78vw)] max-w-[17rem] shrink-0 rounded-[1.4rem]" />
           ))}
         </div>
       ) : (
-        <div className="flex gap-2.5 scrollbar-hide -mx-4 px-4" style={{ overflowX: "auto", overflowY: "visible", paddingBottom: "0.75rem" }}>
+        <div
+          className="flex gap-2.5 scrollbar-hide -mx-4 px-4"
+          style={{ overflowX: "auto", overflowY: "visible", paddingBottom: "0.75rem" }}
+        >
           {places.map((place, i) => {
             const href = buildDirectoryHref("miejsca", place.slug, getPortalReturnUrl());
             const img = place.coverImage || place.imageUrl;
@@ -624,16 +670,14 @@ function MobilePlacesSection() {
                   ) : (
                     <div className={`absolute inset-0 bg-gradient-to-br ${tone.color}`} />
                   )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/5" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/5" />
                   <div className="absolute inset-x-0 bottom-0 p-3">
                     {place.category && (
                       <span className="inline-block rounded-full bg-white/20 px-2 py-0.5 text-[8px] font-bold text-white/80 mb-1">
                         {place.category}
                       </span>
                     )}
-                    <h4 className="line-clamp-1 text-[13px] font-black text-white leading-tight">
-                      {place.brandName || place.name}
-                    </h4>
+                    <h4 className="line-clamp-1 text-[13px] font-black text-white leading-tight">{place.brandName || place.name}</h4>
                     {place.address && (
                       <div className="mt-0.5 flex items-center gap-1 text-[9px] text-white/55">
                         <MapPin className="h-2 w-2 shrink-0" />
@@ -694,7 +738,6 @@ function MobileDirectoryEventsSection() {
   }
 
   return (
-    // overflow: visible so card shadows bleed into next section
     <section style={{ overflow: "visible" }}>
       <div className="flex items-center justify-between mb-1.5">
         <div className="flex items-center gap-1.5">
@@ -704,20 +747,23 @@ function MobileDirectoryEventsSection() {
           <span className="text-[13px] font-black tracking-[-0.01em] text-foreground">Najbliższe wydarzenia</span>
         </div>
         {listingHref && (
-          <a href={listingHref} className="flex items-center gap-0.5 text-[10px] font-bold text-primary/55 active:scale-95 transition">
+          <a href={listingHref} className="flex items-center gap-0.5 text-[10px] font-bold text-primary/55 active:scale-95 transition-transform duration-150">
             Więcej <ChevronRight className="h-2.5 w-2.5" />
           </a>
         )}
       </div>
 
       {loading ? (
-        <div className="flex gap-2.5 scrollbar-hide -mx-4 px-4" style={{ overflowX: "auto", overflowY: "visible", paddingBottom: "0.75rem" }}>
+        <div className="flex gap-2.5 overflow-x-auto pb-2 scrollbar-hide -mx-4 px-4">
           {[...Array(3)].map((_, i) => (
-            <div key={i} className="h-[12rem] w-[calc(70vw)] max-w-[14rem] shrink-0 rounded-[1.4rem] bg-muted animate-pulse" />
+            <Skeleton key={i} className="h-[12rem] w-[calc(70vw)] max-w-[14rem] shrink-0 rounded-[1.4rem]" />
           ))}
         </div>
       ) : (
-        <div className="flex gap-2.5 scrollbar-hide -mx-4 px-4" style={{ overflowX: "auto", overflowY: "visible", paddingBottom: "0.75rem" }}>
+        <div
+          className="flex gap-2.5 scrollbar-hide -mx-4 px-4"
+          style={{ overflowX: "auto", overflowY: "visible", paddingBottom: "0.75rem" }}
+        >
           {events.map((event, i) => {
             const href = buildDirectoryHref("wydarzenia", event.slug, getPortalReturnUrl());
             const img = event.imageUrl;
@@ -740,7 +786,7 @@ function MobileDirectoryEventsSection() {
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.28, delay: i * 0.055 }}
                 className="relative w-[calc(70vw)] max-w-[14rem] shrink-0 overflow-hidden rounded-[1.4rem] border border-border/25 bg-card active:scale-[0.97] transition-transform duration-150"
-                style={{ boxShadow: "0 8px 24px -6px rgba(0,0,0,0.2)" }}
+                style={{ boxShadow: "0 8px 24px -6px rgba(0,0,0,0.18)" }}
               >
                 <CardTag {...(href ? { href } : {})} className="block">
                   <div className="relative h-[7.5rem] overflow-hidden">
@@ -753,11 +799,11 @@ function MobileDirectoryEventsSection() {
                     )}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
                     <div className="absolute left-2.5 bottom-2.5 flex flex-col items-center overflow-hidden rounded-[0.6rem] border border-white/20 shadow-md min-w-[2.2rem]">
-                      <div className="bg-primary px-1.5 py-0.5 text-[7.5px] font-black uppercase tracking-[0.06em] text-primary-foreground w-full text-center">{monthStr}</div>
+                      <div className="bg-primary px-1.5 py-0.5 text-[7px] font-black uppercase tracking-[0.06em] text-primary-foreground w-full text-center">{monthStr}</div>
                       <div className="bg-white/95 px-1.5 py-0.5 text-[1rem] font-black leading-none text-slate-900 w-full text-center">{dayStr}</div>
                     </div>
                     {isSoon && (
-                      <span className="absolute right-2.5 top-2.5 rounded-full bg-rose-500 px-2 py-0.5 text-[8px] font-black text-white shadow-sm">{soonLabel}</span>
+                      <span className="absolute right-2.5 top-2.5 rounded-full bg-rose-500 px-1.5 py-0.5 text-[8px] font-black text-white shadow-sm">{soonLabel}</span>
                     )}
                   </div>
                   <div className="p-2.5">
@@ -825,14 +871,14 @@ function CategoryExplorer({ articles }: { articles: any[] }) {
               {img && <img src={img} alt={cat.label} className="absolute inset-0 h-full w-full object-cover opacity-22" />}
               <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.14)_0%,transparent_50%)]" />
               <div className="absolute -bottom-3 -right-3 opacity-[0.13]">
-                <Icon className="h-18 w-18 text-white" style={{ width: "4.5rem", height: "4.5rem" }} />
+                <Icon className="h-16 w-16 text-white" />
               </div>
               <div className="relative z-10 flex h-full flex-col justify-between p-3">
                 <div className="flex h-8 w-8 items-center justify-center rounded-[0.6rem]" style={{ background: "rgba(255,255,255,0.22)" }}>
                   <Icon className="h-4 w-4 text-white" />
                 </div>
                 <div>
-                  <span className="block text-[13.5px] font-black text-white leading-tight mb-0.5">{cat.label}</span>
+                  <span className="block text-[13px] font-black text-white leading-tight mb-0.5">{cat.label}</span>
                   <div className="flex items-center gap-0.5 text-[7.5px] font-bold text-white/55 uppercase tracking-wider">
                     Czytaj więcej <ChevronRight className="h-1.5 w-1.5" />
                   </div>
@@ -865,7 +911,7 @@ function CategoryExplorer({ articles }: { articles: any[] }) {
               <div className="absolute -bottom-2 -right-2 opacity-[0.13]">
                 <Icon className="h-10 w-10 text-white" />
               </div>
-              <div className="relative z-10 flex h-full flex-col justify-between p-2">
+              <div className="relative z-10 flex h-full flex-col justify-between p-2.5">
                 <div className="flex h-6 w-6 items-center justify-center rounded-[0.45rem]" style={{ background: "rgba(255,255,255,0.2)" }}>
                   <Icon className="h-3 w-3 text-white" />
                 </div>
@@ -876,73 +922,6 @@ function CategoryExplorer({ articles }: { articles: any[] }) {
         })}
       </div>
     </section>
-  );
-}
-
-// ─── Relacje Button ───────────────────────────────────────────────────────────
-
-function RelacjeButton({ firstArticleImg }: { firstArticleImg: string }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.28, delay: 0.06 }}
-      // pt-4 gives room for the protruding circle
-      className="relative pt-4"
-    >
-      <Link
-        to="/rolka"
-        className="relative flex items-center gap-3 overflow-visible rounded-[1.4rem] active:scale-[0.98] transition-transform duration-150"
-        style={{
-          background: "linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4c1d95 100%)",
-          minHeight: "3.5rem",
-          padding: "0.65rem 0.9rem 0.65rem 1rem",
-        }}
-      >
-        {/* Shine overlay */}
-        <div className="absolute inset-0 rounded-[1.4rem] bg-[linear-gradient(135deg,rgba(255,255,255,0.09)_0%,transparent_50%)]" />
-        {/* Decorative dots */}
-        <div className="absolute right-12 top-1/2 -translate-y-1/2 flex gap-1 opacity-[0.15]">
-          {[...Array(5)].map((_, i) => <div key={i} className="h-1 w-1 rounded-full bg-white" />)}
-        </div>
-        {/* Decorative circle bg */}
-        <div className="absolute -right-3 -top-3 h-20 w-20 rounded-full opacity-[0.07] bg-white" />
-
-        {/* Play circle — protruding from top */}
-        <div className="absolute -top-4 left-3.5 z-20">
-          <div
-            className="h-[2.8rem] w-[2.8rem] rounded-full overflow-hidden border-[2px] border-white/25 shadow-[0_4px_16px_rgba(0,0,0,0.5)]"
-            style={{ background: "linear-gradient(135deg, #7c3aed, #4c1d95)" }}
-          >
-            {firstArticleImg && (
-              <img
-                src={firstArticleImg}
-                alt="Relacje"
-                className="h-full w-full object-cover opacity-55"
-                onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
-              />
-            )}
-          </div>
-          <div className="absolute inset-0 flex items-center justify-center rounded-full">
-            <Play className="h-3 w-3 fill-white text-white ml-0.5 drop-shadow-lg" />
-          </div>
-        </div>
-
-        {/* Text — offset for protruding circle */}
-        <div className="relative z-10 flex-1 min-w-0 pl-9">
-          <div className="flex items-baseline gap-1.5">
-            <p className="text-[13px] font-black text-white leading-tight">Relacje</p>
-            <span className="text-[9px] font-semibold text-white/45">Szybkie informacje</span>
-          </div>
-          <p className="text-[9px] font-medium text-white/55 mt-0.5">Scrolluj publikacje</p>
-        </div>
-
-        {/* Arrow */}
-        <div className="relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/15">
-          <ArrowRight className="h-3 w-3 text-white" />
-        </div>
-      </Link>
-    </motion.div>
   );
 }
 
@@ -969,13 +948,13 @@ function KatalogSection() {
               href={item.href}
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.24, delay: i * 0.055 }}
-              className="relative flex flex-col items-center gap-1.5 overflow-hidden rounded-[1.2rem] py-3 px-2 active:scale-[0.96] transition-transform duration-150 text-center"
+              transition={{ duration: 0.26, delay: i * 0.055 }}
+              className="relative flex flex-col items-center gap-1.5 overflow-hidden rounded-[1.1rem] py-3 px-2 active:scale-[0.96] transition-transform duration-150 text-center"
               style={{ background: `linear-gradient(145deg, ${item.from}, ${item.to})` }}
             >
               <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.13)_0%,transparent_55%)]" />
               <div className="relative z-10 flex h-8 w-8 items-center justify-center rounded-[0.6rem] bg-white/20">
-                <Icon className="h-4 w-4 text-white" />
+                <Icon className="h-3.5 w-3.5 text-white" />
               </div>
               <span className="relative z-10 text-[10.5px] font-black text-white leading-tight">{item.label}</span>
             </motion.a>
@@ -988,13 +967,13 @@ function KatalogSection() {
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.28, delay: 0.18 }}
-        className="relative flex w-full items-center gap-3 overflow-hidden rounded-[1.4rem] p-3.5 active:scale-[0.98] transition-transform duration-150"
+        className="relative flex w-full items-center gap-3 overflow-hidden rounded-[1.3rem] p-3.5 active:scale-[0.98] transition-transform duration-150"
         style={{ background: "linear-gradient(135deg, #064e3b, #065f46, #047857)" }}
       >
         <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.1)_0%,transparent_50%)]" />
-        <div className="absolute -right-4 -top-4 h-18 w-18 rounded-full opacity-[0.07] bg-white" style={{ width: "4.5rem", height: "4.5rem" }} />
-        <div className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-[0.75rem] bg-white/20">
-          <Building2 className="h-4.5 w-4.5 text-white" style={{ width: "1.1rem", height: "1.1rem" }} />
+        <div className="absolute -right-4 -top-4 h-16 w-16 rounded-full opacity-[0.07] bg-white" />
+        <div className="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-[0.7rem] bg-white/20">
+          <Building2 className="h-4 w-4 text-white" />
         </div>
         <div className="relative z-10 flex-1 min-w-0">
           <p className="text-[13px] font-black text-white leading-tight">Katalog Bydgoski</p>
@@ -1005,6 +984,67 @@ function KatalogSection() {
         </div>
       </motion.a>
     </section>
+  );
+}
+
+// ─── Relacje Button ───────────────────────────────────────────────────────────
+
+function RelacjeButton({ firstArticleImg }: { firstArticleImg: string }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.28, delay: 0.06 }}
+      className="relative pt-4"
+    >
+      <Link
+        to="/rolka"
+        className="relative flex items-center gap-3 overflow-visible rounded-[1.4rem] active:scale-[0.98] transition-transform duration-150"
+        style={{ background: "linear-gradient(135deg, #1e1b4b, #312e81, #4c1d95)", minHeight: "3.5rem", padding: "0.65rem 0.9rem 0.65rem 1.1rem" }}
+      >
+        {/* Shine overlay */}
+        <div className="absolute inset-0 rounded-[1.4rem] bg-[linear-gradient(135deg,rgba(255,255,255,0.09)_0%,transparent_50%)]" />
+        {/* Decorative dots */}
+        <div className="absolute right-12 top-1/2 -translate-y-1/2 flex gap-1 opacity-[0.15]">
+          {[...Array(5)].map((_, i) => (
+            <div key={i} className="h-1 w-1 rounded-full bg-white" />
+          ))}
+        </div>
+        {/* Decorative circle */}
+        <div className="absolute -right-3 -top-3 h-16 w-16 rounded-full opacity-[0.07] bg-white" />
+        {/* Play circle — protruding from top */}
+        <div className="absolute -top-4 left-3.5 z-20">
+          <div
+            className="h-[2.6rem] w-[2.6rem] rounded-full overflow-hidden border-2 border-white/25 shadow-[0_4px_16px_rgba(0,0,0,0.45)]"
+            style={{ background: "linear-gradient(135deg, #7c3aed, #4c1d95)" }}
+          >
+            {firstArticleImg && (
+              <img
+                src={firstArticleImg}
+                alt="Relacje"
+                className="h-full w-full object-cover opacity-55"
+                onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
+              />
+            )}
+          </div>
+          <div className="absolute inset-0 flex items-center justify-center rounded-full">
+            <Play className="h-3 w-3 fill-white text-white ml-0.5 drop-shadow-md" />
+          </div>
+        </div>
+        {/* Text */}
+        <div className="relative z-10 flex-1 min-w-0 pl-9">
+          <div className="flex items-baseline gap-1.5">
+            <p className="text-[13px] font-black text-white leading-tight">Relacje</p>
+            <span className="text-[9px] font-semibold text-white/45">Szybkie informacje</span>
+          </div>
+          <p className="text-[9px] font-medium text-white/55 mt-0.5">Scrolluj publikacje</p>
+        </div>
+        {/* Arrow */}
+        <div className="relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/15">
+          <ArrowRight className="h-3 w-3 text-white" />
+        </div>
+      </Link>
+    </motion.div>
   );
 }
 
@@ -1020,7 +1060,7 @@ export default function MobileLanding() {
   const authors = useQuery(api.users.getAuthors, {});
 
   const heroArticles = useMemo(() => {
-    const authorMap = new Map((authors ?? []).map((a: any) => [a.name, a.image]));
+    const authorMap = new Map((authors ?? []).map((author: any) => [author.name, author.image]));
     return (allArticles ?? []).slice(0, 4).map((article: any) => ({
       ...article,
       authorImage: article.authorImage || (article.author ? authorMap.get(article.author) : undefined),
@@ -1041,25 +1081,29 @@ export default function MobileLanding() {
   }, [allArticles]);
 
   const firstArticleImg = (allArticles ?? [])[0]?.imageUrl || "/assets/logo-lovebydgoszcz.png";
+  const isLoading = allArticles === undefined;
 
   return (
     <div className="relative bg-background overflow-x-hidden">
-      {/* Subtle decorative bg blobs */}
+      {/* Subtle ambient background */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden" style={{ zIndex: 0 }}>
-        <div className="absolute -top-24 -right-24 h-[22rem] w-[22rem] rounded-full opacity-[0.055]"
-          style={{ background: "radial-gradient(circle, hsl(var(--primary)) 0%, transparent 70%)", filter: "blur(48px)" }} />
-        <div className="absolute top-[35%] -left-20 h-[18rem] w-[18rem] rounded-full opacity-[0.035]"
-          style={{ background: "radial-gradient(circle, #f43f5e 0%, transparent 70%)", filter: "blur(52px)" }} />
+        <div
+          className="absolute -top-24 -right-24 h-[20rem] w-[20rem] rounded-full opacity-[0.055]"
+          style={{ background: "radial-gradient(circle, hsl(var(--primary)) 0%, transparent 70%)", filter: "blur(48px)" }}
+        />
+        <div
+          className="absolute top-[35%] -left-20 h-[16rem] w-[16rem] rounded-full opacity-[0.035]"
+          style={{ background: "radial-gradient(circle, #f43f5e 0%, transparent 70%)", filter: "blur(52px)" }}
+        />
       </div>
 
-      {/* Main content — space-y-2.5 for tight app-like rhythm */}
+      {/* Main content */}
       <div
         className="relative space-y-2.5 px-4"
         style={{
           zIndex: 1,
           paddingTop: "calc(5.5rem + env(safe-area-inset-top, 0px))",
-          // Exact bottom padding: nav height (3.5rem) + safe area + small buffer
-          paddingBottom: "calc(3.75rem + env(safe-area-inset-bottom, 0px))",
+          paddingBottom: "calc(4.5rem + env(safe-area-inset-bottom, 0px))",
         }}
       >
         {/* Stories */}
@@ -1071,14 +1115,15 @@ export default function MobileLanding() {
             const Icon = cat.icon;
             const active = activeCategory === cat.key;
             return (
-              <button
+              <motion.button
                 key={cat.key}
                 type="button"
+                whileTap={{ scale: 0.93 }}
                 onClick={() => {
                   setActiveCategory(cat.key);
                   if (cat.href) nav(cat.href);
                 }}
-                className={`flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[10.5px] font-bold transition-all duration-200 active:scale-95 border ${
+                className={`flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[10.5px] font-bold transition-all duration-200 border ${
                   active
                     ? `${cat.dot} text-white border-transparent shadow-sm`
                     : "bg-transparent text-foreground/55 border-border/40"
@@ -1086,13 +1131,17 @@ export default function MobileLanding() {
               >
                 <Icon className="h-2.5 w-2.5 shrink-0" />
                 {cat.label}
-              </button>
+              </motion.button>
             );
           })}
         </div>
 
         {/* Hero carousel */}
-        {heroArticles.length > 0 && <HeroCarousel articles={heroArticles} />}
+        {isLoading ? (
+          <HeroSkeleton />
+        ) : heroArticles.length > 0 ? (
+          <HeroCarousel articles={heroArticles} />
+        ) : null}
 
         {/* Aktualizacje */}
         {latestUpdates.length > 0 && (
@@ -1101,8 +1150,8 @@ export default function MobileLanding() {
               <SectionHead title="Aktualizacje" href="/aktualizacje" icon={Zap} accentFrom="#f59e0b" accentTo="#ea580c" />
             </div>
             <div
-              className="rounded-[1.25rem] overflow-hidden"
-              style={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border)/0.3)", boxShadow: "0 2px 10px -2px rgba(0,0,0,0.09)" }}
+              className="rounded-[1.2rem] overflow-hidden"
+              style={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border)/0.28)", boxShadow: "0 2px 8px -2px rgba(0,0,0,0.08)" }}
             >
               {latestUpdates.map((u, i) => (
                 <LiveRow key={u._id} update={u} last={i === latestUpdates.length - 1} />
@@ -1128,7 +1177,7 @@ export default function MobileLanding() {
         {/* Most read — overflow: visible so shadows bleed through */}
         <MostReadSection articles={mostReadArticles} />
 
-        {/* Quick access tiles — directly after most read */}
+        {/* Quick access tiles */}
         <section className="grid grid-cols-3 gap-2">
           {[
             { href: "/pogoda", icon: CloudSun, label: "Pogoda", sublabel: "Bydgoszcz", from: "#0ea5e9", to: "#0891b2" },
@@ -1140,16 +1189,16 @@ export default function MobileLanding() {
               <Link
                 key={tile.href}
                 to={tile.href}
-                className="relative flex flex-col gap-1.5 overflow-hidden rounded-[1.15rem] p-2.5 active:scale-[0.96] transition-transform duration-150"
+                className="relative flex flex-col gap-1.5 overflow-hidden rounded-[1.1rem] p-2.5 active:scale-[0.96] transition-transform duration-150"
                 style={{ background: `linear-gradient(145deg, ${tile.from}, ${tile.to})` }}
               >
-                <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.12)_0%,transparent_55%)]" />
+                <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.11)_0%,transparent_55%)]" />
                 <div className="relative z-10 flex h-7 w-7 items-center justify-center rounded-[0.5rem] bg-white/20">
                   <Icon className="h-3.5 w-3.5 text-white" />
                 </div>
                 <div className="relative z-10">
                   <p className="text-[11px] font-black leading-tight text-white">{tile.label}</p>
-                  <p className="mt-0.5 text-[8.5px] font-medium text-white/58">{tile.sublabel}</p>
+                  <p className="mt-0.5 text-[8.5px] font-medium text-white/55">{tile.sublabel}</p>
                 </div>
               </Link>
             );
@@ -1167,8 +1216,8 @@ export default function MobileLanding() {
             </div>
             {largeArticles.length > 0 && (
               <div
-                className="space-y-2 rounded-[1.3rem] p-2"
-                style={{ background: "hsl(var(--muted)/0.22)", border: "1px solid hsl(var(--border)/0.18)" }}
+                className="space-y-2 rounded-[1.25rem] p-2"
+                style={{ background: "hsl(var(--muted)/0.2)", border: "1px solid hsl(var(--border)/0.16)" }}
               >
                 {largeArticles.map((a, i) => (
                   <LargeArticleCard key={a._id} article={a} index={i} />
@@ -1177,8 +1226,8 @@ export default function MobileLanding() {
             )}
             {listArticles.length > 0 && (
               <div
-                className="mt-1.5 overflow-hidden rounded-[1.25rem]"
-                style={{ background: "hsl(var(--card)/0.5)", border: "1px solid hsl(var(--border)/0.18)" }}
+                className="mt-1.5 overflow-hidden rounded-[1.2rem]"
+                style={{ background: "hsl(var(--card)/0.5)", border: "1px solid hsl(var(--border)/0.16)" }}
               >
                 {listArticles.map((a, i) => (
                   <div key={a._id} className={i < listArticles.length - 1 ? "border-b border-border/12" : ""}>
@@ -1190,10 +1239,10 @@ export default function MobileLanding() {
           </section>
         )}
 
-        {/* Polecane miejsca — overflow: visible */}
+        {/* Polecane miejsca */}
         <MobilePlacesSection />
 
-        {/* Najbliższe wydarzenia — overflow: visible */}
+        {/* Najbliższe wydarzenia */}
         <MobileDirectoryEventsSection />
 
         {/* Odkryj kategorie */}
@@ -1210,20 +1259,20 @@ export default function MobileLanding() {
         >
           <Link
             to="/kontakt"
-            className="relative flex w-full items-center gap-3 overflow-hidden rounded-[1.4rem] border border-border/28 bg-card p-3.5 active:scale-[0.98] transition-transform duration-150"
+            className="relative flex w-full items-center gap-3 overflow-hidden rounded-[1.3rem] border border-border/25 bg-card p-3 active:scale-[0.98] transition-transform duration-150"
           >
             <div
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[0.75rem] shadow-sm"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[0.7rem] shadow-sm"
               style={{ background: "linear-gradient(135deg, #0891b2, #0d9488)" }}
             >
               <Mail className="h-4 w-4 text-white" />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-[13px] font-black text-foreground leading-tight">Kontakt</p>
-              <p className="text-[10px] font-medium text-foreground/45 mt-0.5">Bądź blisko z nami — skontaktuj się</p>
+              <p className="text-[12.5px] font-black text-foreground leading-tight">Kontakt</p>
+              <p className="text-[9.5px] font-medium text-foreground/42 mt-0.5">Bądź blisko z nami — skontaktuj się</p>
             </div>
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-muted">
-              <ArrowRight className="h-3 w-3 text-foreground/40" />
+            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-muted">
+              <ArrowRight className="h-2.5 w-2.5 text-foreground/38" />
             </div>
           </Link>
         </motion.div>
