@@ -875,7 +875,7 @@ function MobileEventCard({ event, index }: { event: any; index: number }) {
   );
 }
 
-// ─── Live update row ──────────────────────────────────────────────────────────
+// ─── Live update row — timeline style ────────────────────────────────────────
 
 function LiveRow({ update, last }: { update: any; last: boolean }) {
   const nav = useNavigate();
@@ -883,28 +883,38 @@ function LiveRow({ update, last }: { update: any; last: boolean }) {
     <button
       type="button"
       onClick={() => nav("/aktualizacje")}
-      className="flex w-full items-stretch gap-0 text-left transition-colors rounded-xl"
+      className="flex w-full items-stretch gap-0 text-left rounded-[1rem] mb-1.5 last:mb-0 overflow-hidden"
+      style={{ background: "hsl(var(--background)/0.7)" }}
     >
-      <div className="flex flex-col items-center shrink-0 w-10 pt-1">
-        <span className="text-[10px] font-black text-primary tabular-nums leading-none">{fmtTime(update.publishedAt)}</span>
-        <div className="mt-1.5 relative flex items-center justify-center">
-          <div className="h-3 w-3 rounded-full bg-primary shadow-[0_0_0_3px_hsl(var(--primary)/0.15)]" />
-        </div>
-        {!last && <div className="mt-1 w-[1.5px] flex-1 bg-gradient-to-b from-primary/35 to-border/20 min-h-[2.5rem]" />}
-      </div>
-      <div className="flex-1 min-w-0 pl-2.5 pb-3 pt-0.5">
-        {update.category && (
-          <span className={`inline-block rounded-full px-2 py-0.5 text-[9px] font-bold text-white mb-1 ${CAT_COLOR[update.category] || "bg-muted"}`}>
-            {CAT_LABEL[update.category] || update.category}
-          </span>
-        )}
-        <p className="text-[13px] font-bold leading-snug text-foreground line-clamp-2">{update.title}</p>
-        {update.location && (
-          <div className="mt-1 flex items-center gap-1 text-[10px] text-foreground/45">
-            <MapPin className="h-2.5 w-2.5 shrink-0" />
-            <span className="truncate">{update.location}</span>
+      {/* Left accent bar */}
+      <div
+        className="w-[3px] shrink-0 rounded-l-[1rem]"
+        style={{ background: `linear-gradient(180deg, ${update.category ? (CAT_FROM[update.category] || "#f59e0b") : "#f59e0b"}, transparent)` }}
+      />
+      <div className="flex flex-1 items-stretch gap-0 px-2.5 py-2">
+        {/* Time column */}
+        <div className="flex flex-col items-center shrink-0 w-9 pt-0.5">
+          <span className="text-[9.5px] font-black text-primary tabular-nums leading-none">{fmtTime(update.publishedAt)}</span>
+          <div className="mt-1.5 relative flex items-center justify-center">
+            <div className="h-2.5 w-2.5 rounded-full bg-primary shadow-[0_0_0_2.5px_hsl(var(--primary)/0.15)]" />
           </div>
-        )}
+          {!last && <div className="mt-1 w-[1.5px] flex-1 bg-gradient-to-b from-primary/30 to-transparent min-h-[1.5rem]" />}
+        </div>
+
+        <div className="flex-1 min-w-0 pl-2 pb-1 pt-0.5">
+          {update.category && (
+            <span className={`inline-block rounded-full px-1.5 py-0.5 text-[8.5px] font-bold text-white mb-0.5 ${CAT_COLOR[update.category] || "bg-muted"}`}>
+              {CAT_LABEL[update.category] || update.category}
+            </span>
+          )}
+          <p className="text-[12.5px] font-bold leading-snug text-foreground line-clamp-2">{update.title}</p>
+          {update.location && (
+            <div className="mt-0.5 flex items-center gap-1 text-[9.5px] text-foreground/45">
+              <MapPin className="h-2.5 w-2.5 shrink-0" />
+              <span className="truncate">{update.location}</span>
+            </div>
+          )}
+        </div>
       </div>
     </button>
   );
@@ -965,14 +975,14 @@ export default function MobileLanding() {
   }, [allArticles]);
 
   // First article for Rolki button cover
-  const firstArticleImg = (allArticles ?? [])[0]?.imageUrl || "/logo-love-bydgoszcz.png";
+  const firstArticleImg = (allArticles ?? [])[0]?.imageUrl || "/assets/logo-lovebydgoszcz.png";
 
   return (
     <div className="relative min-h-screen bg-background overflow-x-hidden">
-      {/* ── Decorative background ── */}
+      {/* ── Decorative background shapes ── */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden" style={{ zIndex: 0 }}>
         <div
-          className="absolute -top-32 -right-32 h-[28rem] w-[28rem] rounded-full opacity-[0.06]"
+          className="absolute -top-32 -right-32 h-[26rem] w-[26rem] rounded-full opacity-[0.06]"
           style={{ background: "radial-gradient(circle, hsl(var(--primary)) 0%, transparent 70%)", filter: "blur(50px)" }}
         />
         <div
@@ -982,10 +992,6 @@ export default function MobileLanding() {
         <div
           className="absolute bottom-[25%] right-0 h-[16rem] w-[16rem] rounded-full opacity-[0.035]"
           style={{ background: "radial-gradient(circle, #0891b2 0%, transparent 70%)", filter: "blur(45px)" }}
-        />
-        <div
-          className="absolute bottom-[10%] left-[20%] h-[12rem] w-[12rem] rounded-full opacity-[0.03]"
-          style={{ background: "radial-gradient(circle, #f59e0b 0%, transparent 70%)", filter: "blur(40px)" }}
         />
         {/* Subtle dot grid */}
         <div
@@ -997,7 +1003,7 @@ export default function MobileLanding() {
         />
       </div>
 
-      <div className="relative space-y-4 px-4 pt-[calc(5.8rem+env(safe-area-inset-top,0px))] pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))]" style={{ zIndex: 1 }}>
+      <div className="relative space-y-4 px-4 pt-[calc(6rem+env(safe-area-inset-top,0px))] pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))]" style={{ zIndex: 1 }}>
 
         {/* ── Stories — compact, directly under top bar ── */}
         <MobileStoriesSection />
@@ -1015,7 +1021,7 @@ export default function MobileLanding() {
                   setActiveCategory(cat.key);
                   if (cat.href) nav(cat.href);
                 }}
-                className={`flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-bold transition-all duration-200 active:scale-95 border ${
+                className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold transition-all duration-200 active:scale-95 border ${
                   active
                     ? `${cat.dot} text-white border-transparent shadow-sm`
                     : "bg-transparent text-foreground/60 border-border/50"
@@ -1045,7 +1051,8 @@ export default function MobileLanding() {
               <Link
                 key={tile.href}
                 to={tile.href}
-                className="flex flex-col gap-2 rounded-[1.3rem] p-3 active:scale-[0.96] transition-transform duration-150 border border-border/30 bg-card/60"
+                className="flex flex-col gap-2 rounded-[1.3rem] p-3 active:scale-[0.96] transition-transform duration-150 overflow-hidden relative"
+                style={{ background: `linear-gradient(145deg, ${tile.from}18, ${tile.to}10)`, border: `1px solid ${tile.from}25` }}
               >
                 <div
                   className="flex h-8 w-8 items-center justify-center rounded-[0.65rem] shadow-sm"
@@ -1062,13 +1069,13 @@ export default function MobileLanding() {
           })}
         </section>
 
-        {/* ── Aktualizacje — tighter, with subtle card bg ── */}
+        {/* ── Aktualizacje — with card backgrounds per post ── */}
         {latestUpdates.length > 0 && (
           <section className="space-y-2">
             <SectionHead title="Aktualizacje" href="/aktualizacje" icon={Zap} accentFrom="#f59e0b" accentTo="#ea580c" />
             <div
-              className="rounded-[1.4rem] px-3 py-2"
-              style={{ background: "linear-gradient(145deg, hsl(var(--card)/0.8), hsl(var(--card)/0.5))", border: "1px solid hsl(var(--border)/0.3)" }}
+              className="rounded-[1.5rem] p-2.5"
+              style={{ background: "hsl(var(--card)/0.6)", border: "1px solid hsl(var(--border)/0.25)", backdropFilter: "blur(8px)" }}
             >
               {latestUpdates.map((u, i) => (
                 <LiveRow key={u._id} update={u} last={i === latestUpdates.length - 1} />
@@ -1133,9 +1140,7 @@ export default function MobileLanding() {
             className="relative flex w-full items-center gap-4 overflow-hidden rounded-[1.8rem] p-4 active:scale-[0.98] transition-transform duration-150"
             style={{ background: "linear-gradient(135deg, #e11d48, #db2777, #9333ea)" }}
           >
-            {/* Shine overlay */}
             <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.15)_0%,transparent_50%)]" />
-            {/* Article cover circle */}
             <div className="relative shrink-0">
               <div className="h-[3.8rem] w-[3.8rem] rounded-full overflow-hidden border-[2.5px] border-white/40 shadow-lg">
                 <img src={firstArticleImg} alt="Rolki" className="h-full w-full object-cover" />
@@ -1144,12 +1149,10 @@ export default function MobileLanding() {
                 <Play className="h-5 w-5 fill-white text-white ml-0.5" />
               </div>
             </div>
-            {/* Text */}
             <div className="relative z-10 flex-1 min-w-0">
               <p className="text-[16px] font-black text-white leading-tight">Rolki</p>
               <p className="text-[11px] font-medium text-white/75 mt-0.5">Szybka forma poznania aktualnych artykułów</p>
             </div>
-            {/* Arrow */}
             <div className="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/20">
               <ArrowRight className="h-4 w-4 text-white" />
             </div>
@@ -1161,6 +1164,7 @@ export default function MobileLanding() {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3, delay: 0.15 }}
+          className="pb-1"
         >
           <Link
             to="/kontakt"
