@@ -551,11 +551,11 @@ function CategoryReelButton({
     <button
       type="button"
       onClick={() => nav(`/rolka/${slug}`)}
-      className="group flex min-h-11 flex-col items-center gap-1.5 text-center active:scale-95 transition-transform duration-150"
+      className="group flex min-h-11 flex-col items-center gap-1 text-center active:scale-95 transition-transform duration-150"
       aria-label={`Otwórz rolkę kategorii ${title}`}
     >
       {/* Circle with gradient ring + article cover */}
-      <div className="relative h-[4.2rem] w-[4.2rem]">
+      <div className="relative h-[4.4rem] w-[4.4rem]">
         {/* Gradient ring */}
         <div
           className="absolute inset-0 rounded-full p-[3px] shadow-lg"
@@ -572,7 +572,7 @@ function CategoryReelButton({
             )}
           </div>
         </div>
-        {/* Play overlay */}
+        {/* Play overlay on active */}
         <div className="absolute inset-0 flex items-center justify-center rounded-full bg-black/30 opacity-0 group-active:opacity-100 transition-opacity duration-150">
           <Play className="h-5 w-5 fill-white text-white" />
         </div>
@@ -584,7 +584,8 @@ function CategoryReelButton({
           <Play className="h-2.5 w-2.5 fill-white text-white ml-0.5" />
         </div>
       </div>
-      <span className="text-[9px] font-black uppercase tracking-[0.2em] text-white/85">
+      {/* Label merged into button */}
+      <span className="text-[9px] font-black uppercase tracking-[0.2em] text-white/90 bg-white/15 rounded-full px-2 py-0.5 backdrop-blur-sm border border-white/20">
         Rolka
       </span>
     </button>
@@ -606,8 +607,6 @@ function EditorialOverlayCard({
   const nav = useNavigate();
   const img = article.imageUrl || "/assets/logo-lovebydgoszcz.png";
   const slug = article.slug || article._id;
-
-  // First card is large, rest are compact side-by-side
   const isLarge = index === 0;
 
   return (
@@ -617,37 +616,40 @@ function EditorialOverlayCard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.26, delay: Math.min(index * 0.07, 0.2) }}
       onClick={() => nav(`/${slug}`)}
-      className={`group relative block min-h-11 w-full overflow-hidden text-left active:scale-[0.985] transition-transform duration-150 ${
-        isLarge ? "rounded-t-[1.65rem]" : "rounded-none"
-      }`}
+      className={`group relative block min-h-11 w-full overflow-hidden text-left active:scale-[0.985] transition-transform duration-150 rounded-[1.65rem] shadow-[0_8px_28px_-12px_rgba(15,23,42,0.45)]`}
     >
-      <div className={`relative w-full overflow-hidden ${isLarge ? "h-[13.5rem]" : "h-[10rem]"}`}>
+      <div className={`relative w-full overflow-hidden ${isLarge ? "h-[14rem]" : "h-[10.5rem]"}`}>
         <img
           src={img}
           alt={article.title}
           className="h-full w-full object-cover transition-transform duration-500 group-active:scale-[1.03]"
         />
         {/* Gradient overlay */}
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.04)_0%,rgba(0,0,0,0.18)_40%,rgba(0,0,0,0.88)_100%)]" />
-        {/* Accent color tint at top for large card */}
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.02)_0%,rgba(0,0,0,0.12)_35%,rgba(0,0,0,0.9)_100%)]" />
+        {/* Accent tint at top for large card */}
         {isLarge && accentFrom && (
           <div
-            className="absolute inset-x-0 top-0 h-16 opacity-20"
+            className="absolute inset-x-0 top-0 h-20 opacity-25"
             style={{ background: `linear-gradient(180deg, ${accentFrom}, transparent)` }}
           />
         )}
-        {/* Date badge at top */}
-        <div className="absolute left-3 top-3 flex items-center gap-1 rounded-full bg-black/35 px-2.5 py-1 text-[8.5px] font-bold text-white backdrop-blur-sm">
+        {/* Date badge */}
+        <div className="absolute left-3 top-3 flex items-center gap-1 rounded-full bg-black/40 px-2.5 py-1 text-[8.5px] font-bold text-white backdrop-blur-sm">
           <Clock className="h-2 w-2" />
           {timeAgo(article.publishedAt)}
         </div>
         {/* Content at bottom */}
-        <div className="absolute inset-x-0 bottom-0 p-3.5">
-          <h3 className={`font-black leading-[1.06] tracking-[-0.03em] text-white drop-shadow-lg ${isLarge ? "line-clamp-3 text-[16.5px]" : "line-clamp-2 text-[13px]"}`}>
+        <div className="absolute inset-x-0 bottom-0 p-4">
+          <h3 className={`font-black leading-[1.06] tracking-[-0.03em] text-white drop-shadow-lg ${isLarge ? "line-clamp-3 text-[17px]" : "line-clamp-2 text-[13.5px]"}`}>
             {article.title}
           </h3>
           {article.author && isLarge && (
-            <p className="mt-1.5 text-[10px] font-bold text-white/65">{article.author}</p>
+            <div className="mt-2 flex items-center gap-1.5">
+              <div className="h-5 w-5 rounded-full bg-white/20 flex items-center justify-center border border-white/30">
+                <span className="text-[7px] font-black text-white">{(article.author || "L").charAt(0)}</span>
+              </div>
+              <p className="text-[10px] font-bold text-white/70">{article.author}</p>
+            </div>
           )}
         </div>
       </div>
@@ -671,7 +673,7 @@ function ExploreOtherCategories({ currentSlug, headerFrom, headerTo }: { current
   const others = OTHER_CATEGORIES.filter(c => c.slug !== currentSlug).slice(0, 6);
 
   return (
-    <section className="pt-2 pb-6">
+    <section className="pt-2 pb-4">
       {/* Section header */}
       <div className="mb-4 px-1 flex items-center gap-3">
         <div
@@ -685,39 +687,89 @@ function ExploreOtherCategories({ currentSlug, headerFrom, headerTo }: { current
         />
       </div>
 
-      {/* Horizontal scroll row */}
-      <div className="flex gap-3 overflow-x-auto scrollbar-hide -mx-4 px-4 pb-2">
-        {others.map((cat, i) => {
-          const CatIcon = categoryConfig[cat.slug]?.icon;
-          return (
+      {/* Horizontal scroll row — with overflow-visible wrapper to prevent clipping */}
+      <div className="-mx-4 overflow-x-auto scrollbar-hide">
+        <div className="flex gap-3 px-4 pr-8 pb-4 pt-1">
+          {others.map((cat, i) => {
+            const CatIcon = categoryConfig[cat.slug]?.icon;
+            return (
+              <motion.button
+                key={cat.slug}
+                type="button"
+                initial={{ opacity: 0, x: 12 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.22, delay: i * 0.05 }}
+                whileTap={{ scale: 0.94 }}
+                onClick={() => nav(`/${cat.slug}`)}
+                className="group relative shrink-0 overflow-hidden rounded-[1.6rem] min-h-[7rem] w-[7.5rem] text-left shadow-[0_12px_32px_-16px_rgba(15,23,42,0.45)] active:scale-[0.96] transition-transform duration-150"
+                style={{ background: `linear-gradient(160deg, ${cat.from}, ${cat.to})` }}
+              >
+                {/* Shine */}
+                <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.22)_0%,transparent_55%)]" />
+                {/* Decorative large icon */}
+                {CatIcon && (
+                  <div className="absolute -bottom-2 -right-2 opacity-[0.18]">
+                    <CatIcon className="h-14 w-14 text-white" />
+                  </div>
+                )}
+                <div className="relative z-10 flex h-full flex-col justify-between p-3.5 pt-3">
+                  <span className="text-[12.5px] font-black text-white leading-tight line-clamp-2">{cat.label}</span>
+                  <div className="flex items-center gap-0.5 text-[9px] font-bold text-white/75 uppercase tracking-wider mt-2">
+                    Czytaj <ChevronRight className="h-2.5 w-2.5" />
+                  </div>
+                </div>
+              </motion.button>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ─── Hashtag Island ───────────────────────────────────────────────────────────
+const CATEGORY_HASHTAGS: Record<string, string[]> = {
+  miasto: ["#Bydgoszcz", "#Miasto", "#Inwestycje", "#Infrastruktura", "#Samorząd", "#Rewitalizacja"],
+  rozrywka: ["#Koncerty", "#Imprezy", "#NocneŻycie", "#Festiwale", "#Muzyka", "#Rozrywka"],
+  kultura: ["#Teatr", "#Muzeum", "#Sztuka", "#Festiwal", "#Kultura", "#Wystawy"],
+  biznes: ["#Biznes", "#Startup", "#Gospodarka", "#Praca", "#Inwestycje", "#Przedsiębiorczość"],
+  gastronomia: ["#Restauracje", "#Kawiarnie", "#Jedzenie", "#Smaki", "#Gastronomia", "#Bydgoszcz"],
+  bydgoszczanie: ["#Ludzie", "#Wywiady", "#Historie", "#Bydgoszczanie", "#Sylwetki", "#Społeczność"],
+  medyczna: ["#Zdrowie", "#Medycyna", "#Szpital", "#Profilaktyka", "#Leczenie", "#Bydgoszcz"],
+};
+
+function HashtagIsland({ slug, headerFrom, headerTo }: { slug: string; headerFrom: string; headerTo: string }) {
+  const tags = CATEGORY_HASHTAGS[slug] || ["#Bydgoszcz", "#LoveBydgoszcz"];
+  const nav = useNavigate();
+
+  return (
+    <section className="pt-1 pb-2">
+      <div
+        className="rounded-[2rem] p-4 shadow-sm border border-border/20"
+        style={{ background: `linear-gradient(135deg, ${headerFrom}12, ${headerTo}0a)` }}
+      >
+        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-foreground/40 mb-3">Tematy</p>
+        <div className="flex flex-wrap gap-2">
+          {tags.map((tag, i) => (
             <motion.button
-              key={cat.slug}
+              key={tag}
               type="button"
-              initial={{ opacity: 0, x: 12 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.22, delay: i * 0.05 }}
-              whileTap={{ scale: 0.94 }}
-              onClick={() => nav(`/${cat.slug}`)}
-              className="group relative shrink-0 overflow-hidden rounded-[1.6rem] min-h-[7rem] w-[7.5rem] text-left shadow-[0_12px_32px_-16px_rgba(15,23,42,0.45)] active:scale-[0.96] transition-transform duration-150"
-              style={{ background: `linear-gradient(160deg, ${cat.from}, ${cat.to})` }}
+              initial={{ opacity: 0, scale: 0.85 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.2, delay: i * 0.04 }}
+              whileTap={{ scale: 0.93 }}
+              onClick={() => nav(`/szukaj?q=${encodeURIComponent(tag.replace("#", ""))}`)}
+              className="rounded-full px-3 py-1.5 text-[11px] font-bold border transition-all duration-150 active:scale-95"
+              style={{
+                background: `${headerFrom}18`,
+                borderColor: `${headerFrom}35`,
+                color: headerFrom,
+              }}
             >
-              {/* Shine */}
-              <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.22)_0%,transparent_55%)]" />
-              {/* Decorative large icon */}
-              {CatIcon && (
-                <div className="absolute -bottom-2 -right-2 opacity-[0.18]">
-                  <CatIcon className="h-14 w-14 text-white" />
-                </div>
-              )}
-              <div className="relative z-10 flex h-full flex-col justify-between p-3.5 pt-3">
-                <span className="text-[12.5px] font-black text-white leading-tight line-clamp-2">{cat.label}</span>
-                <div className="flex items-center gap-0.5 text-[9px] font-bold text-white/75 uppercase tracking-wider mt-2">
-                  Czytaj <ChevronRight className="h-2.5 w-2.5" />
-                </div>
-              </div>
+              {tag}
             </motion.button>
-          );
-        })}
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -758,11 +810,12 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
       <div
         className="relative overflow-hidden"
         style={{
-          background: `linear-gradient(135deg, ${config.headerFrom} 0%, ${config.headerTo} 100%)`,
-          paddingTop: "calc(4.9rem + env(safe-area-inset-top, 0px))",
+          background: `linear-gradient(160deg, ${config.headerFrom} 0%, ${config.headerTo} 100%)`,
+          paddingTop: "calc(3.2rem + env(safe-area-inset-top, 0px))",
         }}
       >
         <CategoryBackground slug={slug} />
+        {/* Noise texture */}
         <div
           className="absolute inset-0 opacity-[0.04] pointer-events-none"
           style={{
@@ -770,17 +823,21 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
             backgroundSize: "128px 128px",
           }}
         />
-        <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-background to-transparent" />
+        {/* Extended gradient fade — covers ~50% of slider height below header */}
+        <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-background via-background/60 to-transparent" />
 
-        <div className="relative z-10 px-4 pb-8 pt-4">
-          <div className="flex items-center justify-between mb-5">
+        <div className="relative z-10 px-4 pb-4 pt-2">
+          {/* Row 1: Back button + Rolka button */}
+          <div className="flex items-start justify-between mb-3">
+            {/* Back button — pill shape */}
             <button
               type="button"
               onClick={() => nav(-1 as any)}
-              className="flex min-h-11 min-w-11 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-sm active:scale-90 transition border border-white/25"
+              className="flex min-h-10 items-center gap-1.5 rounded-full bg-white/20 px-3.5 py-2 text-white backdrop-blur-sm active:scale-90 transition border border-white/25 shadow-sm"
               aria-label="Wróć"
             >
-              <ArrowLeft className="h-4.5 w-4.5" />
+              <ChevronLeft className="h-4 w-4" />
+              <span className="text-[11px] font-black">Wróć</span>
             </button>
 
             <CategoryReelButton
@@ -794,49 +851,48 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
             />
           </div>
 
-          <div className="mb-4 flex items-center gap-3.5">
+          {/* Row 2: Icon + Title + Description — compact */}
+          <div className="flex items-center gap-3 mb-3">
             <motion.div
               animate={{ scale: [1, 1.04, 1] }}
               transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
-              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[1.3rem] bg-white/20 backdrop-blur-sm border border-white/30 shadow-lg"
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[1.1rem] bg-white/20 backdrop-blur-sm border border-white/30 shadow-lg"
             >
-              <Icon className="h-7 w-7 text-white" />
+              <Icon className="h-6 w-6 text-white" />
             </motion.div>
-            <div>
-              <p className="text-[10px] font-black uppercase tracking-[0.22em] text-white/60">Love Bydgoszcz</p>
-              <h1 className="text-[1.75rem] font-black leading-[0.95] tracking-[-0.04em] text-white">
+            <div className="flex-1 min-w-0">
+              <p className="text-[9px] font-black uppercase tracking-[0.22em] text-white/55">Love Bydgoszcz</p>
+              <h1 className="text-[1.55rem] font-black leading-[0.95] tracking-[-0.04em] text-white truncate">
                 {config.title}
               </h1>
             </div>
           </div>
 
-          <p className="text-[12.5px] leading-relaxed text-white/75 mb-5 max-w-[85%]">
+          {/* Description — compact */}
+          <p className="text-[11.5px] leading-relaxed text-white/70 mb-4 max-w-[90%]">
             {config.description}
           </p>
-        </div>
-      </div>
 
-      {/* ── Sort chips — 3 separate italic buttons ── */}
-      <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top,0px))] z-20 bg-background/95 backdrop-blur-xl border-b border-border/30 px-4 py-2.5">
-        <div className="flex justify-center gap-2">
-          {(["newest", "popular", "recommended"] as const).map((s) => {
-            const isActive = sortBy === s;
-            return (
-              <button
-                key={s}
-                type="button"
-                onClick={() => { setSortBy(s); setVisibleCount(5); }}
-                className={`min-h-9 shrink-0 rounded-full px-4 py-1.5 text-[11px] font-black italic transition-all duration-200 active:scale-95 border ${
-                  isActive
-                    ? "text-white border-transparent shadow-sm"
-                    : "border-border/50 bg-card text-foreground/60"
-                }`}
-                style={isActive ? { background: `linear-gradient(135deg, ${config.headerFrom}, ${config.headerTo})` } : {}}
-              >
-                {s === "newest" ? "Najnowsze" : s === "popular" ? "Na topie" : "Polecane"}
-              </button>
-            );
-          })}
+          {/* Sort chips — inside gradient header */}
+          <div className="flex gap-2 pb-2">
+            {(["newest", "popular", "recommended"] as const).map((s) => {
+              const isActive = sortBy === s;
+              return (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => { setSortBy(s); setVisibleCount(5); }}
+                  className={`min-h-9 shrink-0 rounded-full px-4 py-1.5 text-[11px] font-black italic transition-all duration-200 active:scale-95 border ${
+                    isActive
+                      ? "bg-white text-foreground border-transparent shadow-sm"
+                      : "border-white/30 bg-white/12 text-white/80 backdrop-blur-sm"
+                  }`}
+                >
+                  {s === "newest" ? "Najnowsze" : s === "popular" ? "Na topie" : "Polecane"}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 
@@ -870,83 +926,89 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
               </motion.div>
             )}
 
-            {/* "Więcej z [Kategoria]" section — unified card with gradient header */}
+            {/* "Więcej z [Kategoria]" section — no card frame, clean header */}
             {topThreeArticles.length > 0 && (
-              <section className="space-y-0">
-                {/* Section header */}
-                <div
-                  className="flex items-center gap-3 px-4 py-3 rounded-t-[1.8rem]"
-                  style={{ background: `linear-gradient(135deg, ${config.headerFrom}1a, ${config.headerTo}14)` }}
-                >
+              <section className="space-y-3">
+                {/* Clean section header — no background box */}
+                <div className="flex items-center gap-2.5 px-0.5">
                   <div
-                    className="h-[2.5px] w-5 rounded-full shrink-0"
-                    style={{ background: `linear-gradient(90deg, ${config.headerFrom}, ${config.headerTo})` }}
+                    className="h-5 w-1 rounded-full shrink-0"
+                    style={{ background: `linear-gradient(180deg, ${config.headerFrom}, ${config.headerTo})` }}
                   />
                   <h2 className="text-[15px] font-black tracking-[-0.025em] text-foreground">
                     Więcej z <span style={{ color: config.headerFrom }}>{config.title}</span>
                   </h2>
-                  <div
-                    className="h-[1.5px] flex-1 rounded-full opacity-30"
-                    style={{ background: `linear-gradient(90deg, ${config.headerFrom}, transparent)` }}
-                  />
                 </div>
 
-                {/* Unified background card containing top 3 + remaining */}
-                <div className="rounded-b-[1.8rem] border border-border/25 bg-card/95 overflow-hidden shadow-sm">
-                  {/* Top 3 editorial overlay cards */}
-                  <div className="p-3 space-y-3">
-                    {topThreeArticles.map((article, index) => (
+                {/* First card — large */}
+                <EditorialOverlayCard
+                  article={topThreeArticles[0]}
+                  index={0}
+                  accentFrom={config.headerFrom}
+                  accentTo={config.headerTo}
+                />
+
+                {/* Cards 2 & 3 — side by side */}
+                {topThreeArticles.length > 1 && (
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {topThreeArticles.slice(1, 3).map((article, i) => (
                       <EditorialOverlayCard
                         key={article._id}
                         article={article}
-                        index={index}
+                        index={i + 1}
+                        accentFrom={config.headerFrom}
+                        accentTo={config.headerTo}
                       />
                     ))}
                   </div>
+                )}
 
-                  {/* Remaining articles list */}
-                  {remainingArticles.length > 0 && (
-                    <div className="px-4 pb-2">
-                      {remainingArticles.slice(0, visibleCount).map((article, index) => (
-                        <ArticleListItem
-                          key={article._id}
-                          article={article}
-                          index={index}
-                          chipColor={config.chipColor}
-                        />
-                      ))}
+                {/* Remaining articles list */}
+                {remainingArticles.length > 0 && (
+                  <div className="space-y-0">
+                    {remainingArticles.slice(0, visibleCount).map((article, index) => (
+                      <ArticleListItem
+                        key={article._id}
+                        article={article}
+                        index={index}
+                        chipColor={config.chipColor}
+                      />
+                    ))}
 
-                      {hasMore && (
-                        <motion.button
-                          type="button"
-                          onClick={handleLoadMore}
-                          disabled={isLoadingMore}
-                          whileTap={{ scale: 0.97 }}
-                          className="mt-3 mb-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-[1.4rem] py-3.5 text-[12.5px] font-black text-white shadow-sm transition disabled:opacity-60"
-                          style={{ background: `linear-gradient(135deg, ${config.headerFrom}, ${config.headerTo})` }}
-                        >
-                          {isLoadingMore ? (
-                            <><Loader2 className="h-4 w-4 animate-spin" /> Ładowanie...</>
-                          ) : (
-                            <><ChevronRight className="h-4 w-4" /> Załaduj więcej</>
-                          )}
-                        </motion.button>
-                      )}
-                    </div>
-                  )}
-                </div>
+                    {hasMore && (
+                      <motion.button
+                        type="button"
+                        onClick={handleLoadMore}
+                        disabled={isLoadingMore}
+                        whileTap={{ scale: 0.97 }}
+                        className="mt-3 mb-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-[1.4rem] py-3.5 text-[12.5px] font-black text-white shadow-sm transition disabled:opacity-60"
+                        style={{ background: `linear-gradient(135deg, ${config.headerFrom}, ${config.headerTo})` }}
+                      >
+                        {isLoadingMore ? (
+                          <><Loader2 className="h-4 w-4 animate-spin" /> Ładowanie...</>
+                        ) : (
+                          <><ChevronRight className="h-4 w-4" /> Załaduj więcej</>
+                        )}
+                      </motion.button>
+                    )}
+                  </div>
+                )}
               </section>
             )}
 
-            {/* "Najczęściej oglądane" — no white bg, full bleed cards */}
+            {/* Patronage slider — moved up, before popular */}
+            <section className="pt-0 pb-1">
+              <PatronageSlider />
+            </section>
+
+            {/* "Najczęściej oglądane" — horizontal scroll with proper overflow */}
             {popularArticles.length > 0 && (
               <motion.section
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3, delay: 0.2 }}
-                className="overflow-visible"
               >
-                <div className="flex items-center justify-between mb-3 px-1">
+                <div className="flex items-center justify-between mb-3 px-0.5">
                   <h2 className="text-[16px] font-black tracking-[-0.025em] text-foreground">Najczęściej oglądane</h2>
                   <div
                     className="flex items-center gap-1 rounded-full px-2.5 py-1 text-[9px] font-black text-white"
@@ -956,9 +1018,9 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
                   </div>
                 </div>
 
-                {/* Overflow visible so cards can bleed into next section */}
-                <div className="-mx-4 overflow-x-auto overflow-y-visible scrollbar-hide">
-                  <div className="flex gap-3 px-4 pr-8 pb-4 pt-1 overflow-y-visible">
+                {/* Proper overflow container — no overflow-y-visible that causes clipping */}
+                <div className="-mx-4 overflow-x-auto scrollbar-hide">
+                  <div className="flex gap-3 px-4 pr-8 pb-4 pt-1">
                     {popularArticles.map((article, i) => (
                       <PopularCard
                         key={article._id}
@@ -974,10 +1036,12 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
               </motion.section>
             )}
 
-            {/* Patronage slider — no label */}
-            <section className="pt-1 pb-2">
-              <PatronageSlider />
-            </section>
+            {/* Hashtag island */}
+            <HashtagIsland
+              slug={slug}
+              headerFrom={config.headerFrom}
+              headerTo={config.headerTo}
+            />
 
             {/* Explore other categories */}
             <ExploreOtherCategories
