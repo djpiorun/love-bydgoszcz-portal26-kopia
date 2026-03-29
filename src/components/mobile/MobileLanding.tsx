@@ -283,19 +283,16 @@ function MostReadSection({ articles }: { articles: any[] }) {
 
   return (
     <section className="space-y-3">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-[0.6rem]" style={{ background: "linear-gradient(135deg, #f43f5e, #e11d48)" }}>
-            <Flame className="h-3.5 w-3.5 text-white" />
-          </div>
-          <span className="text-[14px] font-black text-foreground">Najczęściej czytane</span>
+      <div className="flex items-center gap-2">
+        <div className="flex h-7 w-7 items-center justify-center rounded-[0.6rem]" style={{ background: "linear-gradient(135deg, #f43f5e, #e11d48)" }}>
+          <Flame className="h-3.5 w-3.5 text-white" />
         </div>
-        <span className="text-[10px] font-semibold text-foreground/35 italic">Top artykuły</span>
+        <span className="text-[14px] font-black text-foreground">Najczęściej czytane</span>
       </div>
 
-      {/* overflow-visible so shadows aren't clipped */}
-      <div className="-mx-4 overflow-x-auto scrollbar-hide" style={{ paddingBottom: "1rem" }}>
-        <div className="flex gap-3 px-4 pr-8 pt-1" style={{ paddingBottom: "0.5rem" }}>
+      {/* Extra bottom padding so shadows aren't clipped by next section */}
+      <div className="-mx-4 overflow-x-auto scrollbar-hide" style={{ paddingBottom: "1.25rem" }}>
+        <div className="flex gap-3 px-4 pr-8 pt-1" style={{ paddingBottom: "0.25rem" }}>
           {articles.slice(0, 8).map((article, i) => {
             const img = article.imageUrl || "/logo-love-bydgoszcz.png";
             const catFrom = CAT_FROM[article.category] || "#6366f1";
@@ -309,8 +306,8 @@ function MostReadSection({ articles }: { articles: any[] }) {
                 transition={{ duration: 0.28, delay: i * 0.055 }}
                 whileTap={{ scale: 0.96 }}
                 onClick={() => nav(articleHref(article))}
-                className="relative w-[10rem] shrink-0 overflow-hidden rounded-[1.5rem] active:scale-[0.97] transition-transform duration-150"
-                style={{ boxShadow: "0 12px 32px -10px rgba(0,0,0,0.38)" }}
+                className="relative w-[10rem] shrink-0 rounded-[1.5rem] active:scale-[0.97] transition-transform duration-150"
+                style={{ boxShadow: "0 14px 36px -10px rgba(0,0,0,0.42)" }}
               >
                 <div className="relative h-[9rem] w-full overflow-hidden rounded-[1.5rem]">
                   <img src={img} alt={article.title} className="h-full w-full object-cover" />
@@ -885,8 +882,8 @@ function LiveRow({ update, last }: { update: any; last: boolean }) {
     <button
       type="button"
       onClick={() => nav("/aktualizacje")}
-      className={`flex w-full items-start gap-3 text-left rounded-[1rem] px-3 py-2.5 active:bg-muted/40 transition-colors ${!last ? "mb-1" : ""}`}
-      style={{ background: "hsl(var(--background)/0.6)" }}
+      className={`flex w-full items-start gap-3 text-left rounded-[0.85rem] px-3 py-2.5 active:bg-muted/40 transition-colors ${!last ? "mb-1.5" : ""}`}
+      style={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border)/0.3)" }}
     >
       {/* Time + dot column */}
       <div className="flex flex-col items-center shrink-0 w-9 pt-0.5">
@@ -937,40 +934,126 @@ function SectionHead({ title, href, icon: Icon, accentFrom, accentTo }: { title:
   );
 }
 
-// ─── Rolki compact button — play circle protrudes from top ────────────────────
+// ─── Rolki compact button ─────────────────────────────────────────────────────
 
 function RolkiButton({ firstArticleImg }: { firstArticleImg: string }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3 }}
+      transition={{ duration: 0.32, delay: 0.08 }}
       className="relative pt-5"
     >
-      {/* Play circle — protrudes from top center */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 z-10">
-        <div className="relative h-10 w-10 rounded-full overflow-hidden border-[2.5px] border-background shadow-lg">
-          <img src={firstArticleImg} alt="Rolki" className="h-full w-full object-cover" />
-          <div className="absolute inset-0 flex items-center justify-center bg-black/35">
-            <Play className="h-4 w-4 fill-white text-white ml-0.5" />
-          </div>
-        </div>
-      </div>
       <Link
         to="/rolka"
-        className="relative flex w-full items-center justify-between overflow-hidden rounded-[1.4rem] px-5 pb-3.5 pt-7 active:scale-[0.98] transition-transform duration-150"
-        style={{ background: "linear-gradient(135deg, #e11d48 0%, #9333ea 100%)" }}
+        className="relative flex items-center gap-3.5 overflow-visible rounded-[1.6rem] active:scale-[0.98] transition-transform duration-150"
+        style={{ background: "linear-gradient(135deg, #1e1b4b, #312e81, #4c1d95)", minHeight: "4rem", padding: "0.75rem 1rem 0.75rem 1.25rem" }}
       >
-        <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.12)_0%,transparent_55%)]" />
-        <div className="relative z-10">
-          <p className="text-[14px] font-black text-white leading-tight">Rolki</p>
-          <p className="text-[10px] font-medium text-white/70 mt-0.5">Szybka forma poznania aktualności</p>
+        {/* Shine */}
+        <div className="absolute inset-0 rounded-[1.6rem] bg-[linear-gradient(135deg,rgba(255,255,255,0.1)_0%,transparent_50%)]" />
+        {/* Decorative film strip dots */}
+        <div className="absolute right-14 top-1/2 -translate-y-1/2 flex gap-1.5 opacity-[0.18]">
+          {[...Array(6)].map((_, i) => (
+            <div key={i} className="h-1.5 w-1.5 rounded-full bg-white" />
+          ))}
         </div>
-        <div className="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/20">
+        {/* Decorative large circle bg */}
+        <div className="absolute -right-4 -top-4 h-24 w-24 rounded-full opacity-[0.08] bg-white" />
+        {/* Play circle — protruding from top */}
+        <div className="absolute -top-5 left-4 z-20">
+          <div
+            className="h-[3rem] w-[3rem] rounded-full overflow-hidden border-[2.5px] border-white/30 shadow-[0_6px_20px_rgba(0,0,0,0.5)]"
+            style={{ background: "linear-gradient(135deg, #7c3aed, #4c1d95)" }}
+          >
+            {firstArticleImg && (
+              <img
+                src={firstArticleImg}
+                alt="Rolki"
+                className="h-full w-full object-cover opacity-60"
+                onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
+              />
+            )}
+          </div>
+          <div className="absolute inset-0 flex items-center justify-center rounded-full">
+            <Play className="h-3.5 w-3.5 fill-white text-white ml-0.5 drop-shadow-lg" />
+          </div>
+        </div>
+        {/* Text — offset to account for protruding circle */}
+        <div className="relative z-10 flex-1 min-w-0 pl-10">
+          <p className="text-[13.5px] font-black text-white leading-tight">Rolki</p>
+          <p className="text-[9.5px] font-medium text-white/65 mt-0.5">Szybka forma aktualności</p>
+        </div>
+        {/* Arrow */}
+        <div className="relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/15">
           <ArrowRight className="h-3.5 w-3.5 text-white" />
         </div>
       </Link>
     </motion.div>
+  );
+}
+
+// ─── Katalog Bydgoski Section ─────────────────────────────────────────────────
+
+function KatalogSection() {
+  return (
+    <section className="space-y-2.5">
+      <div className="flex items-center gap-2">
+        <div className="h-5 w-[3px] rounded-full" style={{ background: "linear-gradient(180deg, #059669, #0d9488)" }} />
+        <span className="text-[14px] font-black text-foreground">Katalog Bydgoski</span>
+      </div>
+
+      {/* 3 small buttons */}
+      <div className="grid grid-cols-3 gap-2">
+        {[
+          { href: "https://katalog.lovebydgoszcz.pl/wydarzenia", icon: CalendarDays, label: "Wydarzenia", from: "#6366f1", to: "#8b5cf6" },
+          { href: "https://katalog.lovebydgoszcz.pl/miejsca", icon: MapPin, label: "Miejsca", from: "#059669", to: "#0d9488" },
+          { href: "https://katalog.lovebydgoszcz.pl/firmy", icon: Building2, label: "Baza Firm", from: "#2563eb", to: "#0891b2" },
+        ].map((item, i) => {
+          const Icon = item.icon;
+          return (
+            <motion.a
+              key={item.href}
+              href={item.href}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.28, delay: i * 0.06 }}
+              className="relative flex flex-col items-center gap-2 overflow-hidden rounded-[1.3rem] py-3.5 px-2 active:scale-[0.96] transition-transform duration-150 text-center"
+              style={{ background: `linear-gradient(145deg, ${item.from}, ${item.to})` }}
+            >
+              <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.15)_0%,transparent_55%)]" />
+              <div className="relative z-10 flex h-9 w-9 items-center justify-center rounded-[0.7rem] bg-white/20">
+                <Icon className="h-[1.1rem] w-[1.1rem] text-white" />
+              </div>
+              <span className="relative z-10 text-[11px] font-black text-white leading-tight">{item.label}</span>
+            </motion.a>
+          );
+        })}
+      </div>
+
+      {/* Full-width Katalog button */}
+      <motion.a
+        href="https://katalog.lovebydgoszcz.pl/"
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, delay: 0.2 }}
+        className="relative flex w-full items-center gap-4 overflow-hidden rounded-[1.6rem] p-4 active:scale-[0.98] transition-transform duration-150"
+        style={{ background: "linear-gradient(135deg, #064e3b, #065f46, #047857)" }}
+      >
+        <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.12)_0%,transparent_50%)]" />
+        <div className="absolute -right-6 -top-6 h-20 w-20 rounded-full opacity-[0.08] bg-white" />
+        <div className="absolute right-8 bottom-0 h-12 w-12 rounded-full opacity-[0.06] bg-white" />
+        <div className="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-[0.85rem] bg-white/20">
+          <Building2 className="h-5 w-5 text-white" />
+        </div>
+        <div className="relative z-10 flex-1 min-w-0">
+          <p className="text-[14px] font-black text-white leading-tight">Katalog Bydgoski</p>
+          <p className="text-[10.5px] font-medium text-white/70 mt-0.5">Miejsca, wydarzenia i firmy</p>
+        </div>
+        <div className="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/20">
+          <ArrowRight className="h-3.5 w-3.5 text-white" />
+        </div>
+      </motion.a>
+    </section>
   );
 }
 
@@ -1033,13 +1116,12 @@ export default function MobileLanding() {
         />
       </div>
 
-      {/* Reduced top padding to bring stories closer to top bar */}
-      <div className="relative space-y-3.5 px-4 pt-[calc(5rem+env(safe-area-inset-top,0px))] pb-[calc(env(safe-area-inset-bottom,0px)+0.5rem)]" style={{ zIndex: 1 }}>
+      <div className="relative space-y-4 px-4 pt-[calc(5.5rem+env(safe-area-inset-top,0px))] pb-[calc(4rem+env(safe-area-inset-bottom,0px))]" style={{ zIndex: 1 }}>
 
         {/* ── Stories — compact, directly under top bar ── */}
         <MobileStoriesSection />
 
-        {/* ── Category pills — tight gap after stories ── */}
+        {/* ── Category pills ── */}
         <div className="flex gap-2 overflow-x-auto scrollbar-hide -mx-4 px-4 pb-0.5">
           {CATEGORIES.map(cat => {
             const Icon = cat.icon;
@@ -1070,22 +1152,20 @@ export default function MobileLanding() {
           <HeroCarousel articles={heroArticles} />
         )}
 
-        {/* ── Aktualizacje — individual card backgrounds, tight spacing ── */}
+        {/* ── Aktualizacje ── */}
         {latestUpdates.length > 0 && (
           <section className="space-y-2">
             <SectionHead title="Aktualizacje" href="/aktualizacje" icon={Zap} accentFrom="#f59e0b" accentTo="#ea580c" />
-            <div className="space-y-1.5">
+            <div
+              className="rounded-[1.5rem] overflow-hidden"
+              style={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border)/0.4)", boxShadow: "0 4px 16px -4px rgba(0,0,0,0.12)" }}
+            >
               {latestUpdates.map((u, i) => (
                 <div
                   key={u._id}
-                  className="overflow-hidden rounded-[1.1rem]"
-                  style={{
-                    background: "hsl(var(--card)/0.75)",
-                    border: "1px solid hsl(var(--border)/0.25)",
-                    backdropFilter: "blur(8px)",
-                  }}
+                  className={`px-1 ${i < latestUpdates.length - 1 ? "border-b border-border/20" : ""}`}
                 >
-                  <LiveRow update={u} last={true} />
+                  <LiveRow update={u} last={i === latestUpdates.length - 1} />
                 </div>
               ))}
             </div>
@@ -1104,65 +1184,11 @@ export default function MobileLanding() {
           </section>
         )}
 
-        {/* ── Most read articles — overflow-visible for shadow ── */}
-        <section className="space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="flex h-7 w-7 items-center justify-center rounded-[0.6rem]" style={{ background: "linear-gradient(135deg, #f43f5e, #e11d48)" }}>
-                <Flame className="h-3.5 w-3.5 text-white" />
-              </div>
-              <span className="text-[14px] font-black text-foreground">Najczęściej czytane</span>
-            </div>
-            <span className="text-[10px] font-semibold text-foreground/35 italic">Top artykuły</span>
-          </div>
-          {mostReadArticles.length > 0 && (
-            <div className="-mx-4 overflow-x-auto scrollbar-hide" style={{ paddingBottom: "1.5rem" }}>
-              <div className="flex gap-3 px-4 pr-8" style={{ paddingTop: "0.25rem", paddingBottom: "0.25rem" }}>
-                {mostReadArticles.slice(0, 8).map((article, i) => {
-                  const img = article.imageUrl || "/assets/logo-lovebydgoszcz.png";
-                  const catFrom = CAT_FROM[article.category] || "#6366f1";
-                  const catTo = CAT_TO[article.category] || "#8b5cf6";
-                  return (
-                    <motion.button
-                      key={article._id}
-                      type="button"
-                      initial={{ opacity: 0, x: 16 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.28, delay: i * 0.055 }}
-                      whileTap={{ scale: 0.96 }}
-                      onClick={() => nav(articleHref(article))}
-                      className="relative w-[10rem] shrink-0 overflow-hidden rounded-[1.5rem] active:scale-[0.97] transition-transform duration-150"
-                      style={{ boxShadow: "0 12px 32px -8px rgba(0,0,0,0.42)" }}
-                    >
-                      <div className="relative h-[9rem] w-full overflow-hidden rounded-[1.5rem]">
-                        <img src={img} alt={article.title} className="h-full w-full object-cover" />
-                        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.05)_0%,rgba(0,0,0,0.15)_35%,rgba(0,0,0,0.88)_100%)]" />
-                        <div
-                          className="absolute left-2.5 top-2.5 flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-black text-white shadow-lg"
-                          style={{ background: `linear-gradient(135deg, ${catFrom}, ${catTo})` }}
-                        >
-                          {i + 1}
-                        </div>
-                        <div className="absolute inset-x-0 bottom-0 p-2.5">
-                          <h4 className="line-clamp-2 text-[11.5px] font-black leading-[1.2] tracking-[-0.02em] text-white">
-                            {article.title}
-                          </h4>
-                          <div className="mt-1 flex items-center gap-1 text-[8.5px] text-white/55">
-                            <Clock className="h-2 w-2 shrink-0" />
-                            <span>{timeAgo(article.publishedAt)}</span>
-                          </div>
-                        </div>
-                      </div>
-                    </motion.button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-        </section>
+        {/* ── Most read articles ── */}
+        <MostReadSection articles={mostReadArticles} />
 
-        {/* ── Quick access tiles — moved here, under most read ── */}
-        <section className="grid grid-cols-3 gap-2">
+        {/* ── Quick access tiles — under most read ── */}
+        <section className="grid grid-cols-3 gap-2 -mt-1">
           {[
             { href: "/pogoda", icon: CloudSun, label: "Pogoda", sublabel: "Bydgoszcz", from: "#0ea5e9", to: "#0891b2" },
             { href: "/rozklad", icon: TramFront, label: "Rozkład", sublabel: "MZK", from: "#3b82f6", to: "#2563eb" },
@@ -1189,7 +1215,7 @@ export default function MobileLanding() {
           })}
         </section>
 
-        {/* ── Rolki compact button — between most read and najnowsze ── */}
+        {/* ── Rolki compact button — between quick tiles and najnowsze ── */}
         <RolkiButton firstArticleImg={firstArticleImg} />
 
         {/* ── Najnowsze ── */}
@@ -1226,6 +1252,9 @@ export default function MobileLanding() {
 
         {/* ── Odkryj kategorie — at the bottom ── */}
         <CategoryExplorer articles={allArticles ?? []} />
+
+        {/* ── Katalog Bydgoski ── */}
+        <KatalogSection />
 
         {/* ── Kontakt — last button, directly above bottom nav ── */}
         <motion.div
