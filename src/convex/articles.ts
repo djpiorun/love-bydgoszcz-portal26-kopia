@@ -123,18 +123,30 @@ export const list = query({
   },
   handler: async (ctx, args) => {
     const limit = args.limit ?? 10;
+    let articles;
     if (args.category) {
-      return await ctx.db
+      articles = await ctx.db
         .query("articles")
         .withIndex("by_category", (q) => q.eq("category", args.category!))
         .order("desc")
         .take(limit);
+    } else {
+      articles = await ctx.db
+        .query("articles")
+        .withIndex("by_publishedAt")
+        .order("desc")
+        .take(limit);
     }
-    return await ctx.db
-      .query("articles")
-      .withIndex("by_publishedAt")
-      .order("desc")
-      .take(limit);
+    // Join author images from users table
+    return await Promise.all(articles.map(async (article) => {
+      if (article.authorUserId) {
+        const user = await ctx.db.get(article.authorUserId);
+        if (user?.image) {
+          return { ...article, authorImageUrl: user.image };
+        }
+      }
+      return article;
+    }));
   },
 });
 

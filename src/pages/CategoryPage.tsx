@@ -685,7 +685,7 @@ function ExploreOtherCategories({ currentSlug, headerFrom, headerTo }: { current
   const others = OTHER_CATEGORIES.filter(c => c.slug !== currentSlug).slice(0, 6);
 
   return (
-    <section className="pt-1 pb-1">
+    <section className="pt-1 pb-0">
       <div className="mb-3 flex items-center gap-2">
         <div className="h-5 w-[3px] rounded-full shrink-0" style={{ background: `linear-gradient(180deg, ${headerFrom}, ${headerTo})` }} />
         <h2 className="text-[14px] font-black tracking-[-0.02em] text-foreground">Poznaj także</h2>
@@ -693,7 +693,7 @@ function ExploreOtherCategories({ currentSlug, headerFrom, headerTo }: { current
       </div>
       {/* Horizontal scroll */}
       <div className="-mx-4 overflow-x-auto scrollbar-hide">
-        <div className="flex gap-2.5 px-4 pr-8 pb-2 pt-0.5">
+        <div className="flex gap-2.5 px-4 pr-8 pb-1 pt-0.5">
           {others.map((cat, i) => {
             const CatIcon = categoryConfig[cat.slug]?.icon;
             return (
@@ -871,7 +871,7 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
   };
 
   return (
-    <div className="relative min-h-screen bg-background pb-[calc(3rem+env(safe-area-inset-bottom,0px))]">
+    <div className="relative min-h-screen bg-background pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
 
       {/* ── Immersive header ── */}
       <div
@@ -902,7 +902,7 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
 
         <div className="relative z-10 px-4">
           {/* Row 1: Back button + Rolka button — right under top bar */}
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center justify-between mb-2">
             <motion.button
               type="button"
               onClick={() => nav(-1 as any)}
@@ -926,8 +926,8 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
             />
           </div>
 
-          {/* Row 2: Icon + Title + subtitle */}
-          <div className="flex items-center gap-3 mb-2">
+          {/* Row 2: Icon + Title + subtitle — right under back button */}
+          <div className="flex items-center gap-3 mb-1.5">
             <motion.div
               animate={{ scale: [1, 1.06, 1] }}
               transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
@@ -945,12 +945,12 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
           </div>
 
           {/* Description */}
-          <p className="text-[11px] leading-[1.52] text-white/58 mb-4 max-w-[92%] line-clamp-2">
+          <p className="text-[11px] leading-[1.52] text-white/58 mb-3 max-w-[92%] line-clamp-2">
             {config.description}
           </p>
 
-          {/* Sort buttons — 3 separate italic skewed pills */}
-          <div className="flex items-center gap-1.5">
+          {/* Sort buttons — 3 separate italic skewed pills, centered */}
+          <div className="flex items-center justify-center gap-1.5">
             {(["newest", "popular", "recommended"] as const).map((s, i) => {
               const isActive = sortBy === s;
               const skews = ["-skew-x-6", "skew-x-0", "skew-x-6"];
