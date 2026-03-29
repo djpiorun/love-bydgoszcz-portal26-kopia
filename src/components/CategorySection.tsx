@@ -18,12 +18,12 @@ interface CategorySectionProps {
 }
 
 const categoryShells: Record<CategorySectionProps["category"], string> = {
-  miasto: "bg-[linear-gradient(135deg,rgba(239,246,255,0.92),rgba(255,255,255,0.84)_42%,rgba(240,249,255,0.9))]",
-  rozrywka: "bg-[linear-gradient(135deg,rgba(250,245,255,0.92),rgba(255,255,255,0.84)_42%,rgba(253,242,248,0.88))]",
-  kultura: "bg-[linear-gradient(135deg,rgba(255,251,235,0.94),rgba(255,255,255,0.86)_42%,rgba(255,247,237,0.9))]",
-  biznes: "bg-[linear-gradient(135deg,rgba(236,253,245,0.94),rgba(255,255,255,0.86)_42%,rgba(240,253,250,0.88))]",
-  gastronomia: "bg-[linear-gradient(135deg,rgba(255,247,237,0.94),rgba(255,255,255,0.86)_42%,rgba(255,251,235,0.9))]",
-  bydgoszczanie: "bg-[linear-gradient(135deg,rgba(255,241,242,0.94),rgba(255,255,255,0.86)_42%,rgba(253,242,248,0.9))]",
+  miasto: "bg-[linear-gradient(135deg,rgba(239,246,255,0.92),rgba(255,255,255,0.84)_42%,rgba(240,249,255,0.9))] dark:bg-[linear-gradient(135deg,rgba(30,58,138,0.14),rgba(15,23,42,0.30)_42%,rgba(30,64,175,0.11))]",
+  rozrywka: "bg-[linear-gradient(135deg,rgba(250,245,255,0.92),rgba(255,255,255,0.84)_42%,rgba(253,242,248,0.88))] dark:bg-[linear-gradient(135deg,rgba(88,28,135,0.14),rgba(15,23,42,0.30)_42%,rgba(107,33,168,0.11))]",
+  kultura: "bg-[linear-gradient(135deg,rgba(255,251,235,0.94),rgba(255,255,255,0.86)_42%,rgba(255,247,237,0.9))] dark:bg-[linear-gradient(135deg,rgba(120,53,15,0.16),rgba(15,23,42,0.30)_42%,rgba(146,64,14,0.12))]",
+  biznes: "bg-[linear-gradient(135deg,rgba(236,253,245,0.94),rgba(255,255,255,0.86)_42%,rgba(240,253,250,0.88))] dark:bg-[linear-gradient(135deg,rgba(6,78,59,0.15),rgba(15,23,42,0.30)_42%,rgba(6,95,70,0.11))]",
+  gastronomia: "bg-[linear-gradient(135deg,rgba(255,247,237,0.94),rgba(255,255,255,0.86)_42%,rgba(255,251,235,0.9))] dark:bg-[linear-gradient(135deg,rgba(124,45,18,0.16),rgba(15,23,42,0.30)_42%,rgba(154,52,18,0.12))]",
+  bydgoszczanie: "bg-[linear-gradient(135deg,rgba(255,241,242,0.94),rgba(255,255,255,0.86)_42%,rgba(253,242,248,0.9))] dark:bg-[linear-gradient(135deg,rgba(136,19,55,0.15),rgba(15,23,42,0.30)_42%,rgba(159,18,57,0.11))]",
 };
 
 const categoryOrbs: Record<CategorySectionProps["category"], { top: string; bottom: string; line: string }> = {
@@ -79,7 +79,7 @@ export default function CategorySection({ id, title, category, description, icon
   return (
     <section id={id} className={`pt-8 pb-8 scroll-mt-20 ${className}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className={`group relative overflow-hidden rounded-[2.25rem] border border-white/85 px-5 py-6 shadow-[0_24px_64px_-16px_rgba(15,23,42,0.09)] backdrop-blur-md sm:px-7 sm:py-7 transition-all duration-300 ${shellClass}`}>
+        <div className={`group relative overflow-hidden rounded-[2.25rem] border border-white/85 dark:border-white/10 px-5 py-6 shadow-[0_24px_64px_-16px_rgba(15,23,42,0.09)] dark:shadow-[0_24px_64px_-16px_rgba(0,0,0,0.5)] backdrop-blur-md sm:px-7 sm:py-7 transition-all duration-300 ${shellClass}`}>
           <div className={`pointer-events-none absolute right-0 top-0 h-40 w-40 translate-x-1/4 -translate-y-1/4 rounded-full blur-[72px] ${orbClass.top}`} />
           <div className={`pointer-events-none absolute bottom-0 left-0 h-44 w-44 -translate-x-1/4 translate-y-1/4 rounded-full blur-[72px] ${orbClass.bottom}`} />
           <div className={`pointer-events-none absolute left-8 right-8 top-0 h-px bg-gradient-to-r ${orbClass.line} opacity-90`} />

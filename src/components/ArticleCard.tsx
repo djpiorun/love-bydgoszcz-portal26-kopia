@@ -328,10 +328,10 @@ export default function ArticleCard({
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: index * 0.08, ease: [0.16, 1, 0.3, 1] }}
-        className={`group relative overflow-hidden rounded-[1.75rem] border shadow-md hover:shadow-2xl transition-all duration-500 cursor-pointer flex flex-col ${article.labelUrgent ? 'bg-red-50 border-red-200/80 hover:border-red-300' : article.labelImportant ? 'bg-yellow-50 border-yellow-200/80 hover:border-yellow-300' : 'bg-white border-slate-100/80 hover:border-slate-200'}`}
+        className={`group relative overflow-hidden rounded-[1.75rem] border shadow-md hover:shadow-2xl transition-all duration-500 cursor-pointer flex flex-col ${article.labelUrgent ? 'bg-red-50 dark:bg-red-950/20 border-red-200/80 dark:border-red-900/30 hover:border-red-300 dark:hover:border-red-800/40' : article.labelImportant ? 'bg-yellow-50 dark:bg-yellow-950/20 border-yellow-200/80 dark:border-yellow-900/30 hover:border-yellow-300 dark:hover:border-yellow-800/40' : 'bg-white dark:bg-card border-slate-100/80 dark:border-border hover:border-slate-200 dark:hover:border-border/80'}`}
       >
         {/* Image Section */}
-        <div className="relative w-full overflow-hidden shrink-0" style={{ height: '200px' }}>
+        <div className="relative w-full overflow-hidden shrink-0 rounded-t-[1.75rem]" style={{ height: '200px' }}>
           {article.imageUrl ? (
             <img
               src={article.imageUrl}
@@ -372,7 +372,7 @@ export default function ArticleCard({
         </div>
 
         {/* Content Section */}
-        <div className="px-4 pb-3 pt-2 flex flex-col flex-1 relative">
+        <div className="px-4 pb-3 pt-1 flex flex-col flex-1 relative">
           {/* Labels row */}
           <div className="flex flex-wrap gap-1.5 mb-1.5">
             <ArticleLabels article={article} />
@@ -393,10 +393,10 @@ export default function ArticleCard({
           
           <div className="absolute bottom-0 right-0 w-32 h-32 opacity-[0.03] pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle, #000 1px, transparent 1px)', backgroundSize: '8px 8px' }} />
           
-          <div className="pt-2.5 border-t border-slate-200 flex flex-row items-end justify-between gap-3 mt-auto relative z-10">
+          <div className="pt-2.5 border-t border-slate-200 dark:border-border/60 flex flex-row items-end justify-between gap-3 mt-auto relative z-10">
             <ArticleAuthorMeta authorName={article.author} publishedAt={article.publishedAt} />
 
-            <div className={`mb-0.5 flex items-center gap-1.5 text-slate-600 transition-all duration-300 bg-white px-4 py-2 rounded-full border border-slate-200 shadow-sm ${categoryHoverBg[article.category] || "group-hover:border-primary group-hover:text-primary group-hover:shadow-md"}`}>
+            <div className={`mb-0.5 flex items-center gap-1.5 text-slate-600 dark:text-muted-foreground transition-all duration-300 bg-white dark:bg-muted/40 px-4 py-2 rounded-full border border-slate-200 dark:border-border/60 shadow-sm ${categoryHoverBg[article.category] || "group-hover:border-primary group-hover:text-primary dark:group-hover:text-primary group-hover:shadow-md"}`}>
               <span className="text-[11px] font-extrabold uppercase tracking-[0.08em] transition-colors">
                 Czytaj
               </span>

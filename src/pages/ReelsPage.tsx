@@ -227,7 +227,7 @@ export default function ReelsPage() {
         <div className="absolute inset-0 flex items-center justify-center">
           <div
             ref={containerRef}
-            className="relative h-full w-full max-w-[450px] overflow-y-scroll snap-y snap-mandatory scrollbar-hide"
+            className="relative h-full w-full max-w-[450px] overflow-y-scroll snap-y snap-mandatory scrollbar-hide rounded-3xl"
             style={{ WebkitOverflowScrolling: "touch" }}
           >
             {((articles as typeof miastoArticles) ?? []).map((article, index) => (

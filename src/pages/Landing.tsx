@@ -153,7 +153,7 @@ function HomepageUpdatesStrip() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.05, ease: [0.16, 1, 0.3, 1] }}
-                className="rounded-[1.25rem] border border-amber-100/80 bg-white p-3 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg dark:border-amber-300/18 dark:bg-slate-950/45 dark:hover:border-amber-300/32 dark:hover:bg-slate-950/60"
+                className="rounded-[1.25rem] border border-amber-100/80 dark:border-amber-500/15 bg-white dark:bg-card/60 p-3 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg dark:hover:border-amber-500/25 dark:hover:bg-card/80"
               >
                 <div className="flex items-center gap-1.5 mb-1.5 flex-wrap">
                   <span className="text-xs font-black text-amber-500 dark:text-amber-300">{formatTime(upd.publishedAt)}</span>
