@@ -273,17 +273,17 @@ export default function ArticleCard({
     return (
       <motion.article
         onClick={() => navigate(`/${article.slug || article._id}`)}
-        initial={{ opacity: 0, x: -10 }}
+        initial={{ opacity: 0, x: -12 }}
         animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.3, delay: index * 0.06 }}
-        className={`group flex gap-4 p-3 rounded-2xl hover:bg-white hover:shadow-md border transition-all cursor-pointer bg-slate-50/50 ${article.labelUrgent ? 'border-red-200 bg-red-50/30' : article.labelImportant ? 'border-yellow-200 bg-yellow-50/30' : 'border-transparent hover:border-slate-200'}`}
+        transition={{ duration: 0.35, delay: index * 0.05, ease: [0.16, 1, 0.3, 1] }}
+        className={`group flex gap-4 p-4 rounded-[1.35rem] hover:bg-white border transition-all duration-300 cursor-pointer bg-slate-50/50 ${article.labelUrgent ? 'border-red-200 bg-red-50/30 hover:shadow-lg hover:shadow-red-100/50' : article.labelImportant ? 'border-yellow-200 bg-yellow-50/30 hover:shadow-lg hover:shadow-yellow-100/50' : 'border-transparent hover:border-slate-200 hover:shadow-lg'}`}
       >
         {article.imageUrl && (
-          <div className="w-20 h-20 rounded-xl overflow-hidden shrink-0 shadow-sm">
+          <div className="w-20 h-20 rounded-[1.1rem] overflow-hidden shrink-0 shadow-md">
             <img
               src={article.imageUrl}
               alt={article.title}
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
             />
           </div>
         )}
@@ -296,7 +296,7 @@ export default function ArticleCard({
           <div className="flex flex-wrap gap-1 mb-1">
             <ArticleLabels article={article} />
           </div>
-          <h4 className={`font-bold text-sm text-slate-900 leading-snug line-clamp-2 mb-2 transition-colors ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
+          <h4 className={`font-extrabold text-sm text-slate-900 leading-snug line-clamp-2 mb-2 transition-colors duration-300 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
             {article.title}
           </h4>
           <div className="flex items-center justify-between gap-2 flex-wrap mt-auto">
@@ -325,10 +325,10 @@ export default function ArticleCard({
     return (
       <motion.article
         onClick={() => navigate(`/${article.slug || article._id}`)}
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: index * 0.1 }}
-        className={`group relative overflow-hidden rounded-3xl border shadow-sm hover:shadow-xl transition-all duration-500 cursor-pointer flex flex-col ${article.labelUrgent ? 'bg-red-50 border-red-200' : article.labelImportant ? 'bg-yellow-50 border-yellow-200' : 'bg-white border-slate-100'}`}
+        transition={{ duration: 0.6, delay: index * 0.08, ease: [0.16, 1, 0.3, 1] }}
+        className={`group relative overflow-hidden rounded-[2rem] border shadow-md hover:shadow-2xl transition-all duration-500 cursor-pointer flex flex-col ${article.labelUrgent ? 'bg-red-50 border-red-200/80 hover:border-red-300' : article.labelImportant ? 'bg-yellow-50 border-yellow-200/80 hover:border-yellow-300' : 'bg-white border-slate-100/80 hover:border-slate-200'}`}
       >
         {/* Image Section */}
         <div className="relative w-full overflow-hidden shrink-0" style={{ height: '240px' }}>
@@ -383,11 +383,11 @@ export default function ArticleCard({
               {article.personName}
             </span>
           )}
-          <h3 className={`font-extrabold text-xl sm:text-2xl text-slate-900 leading-tight mb-1.5 transition-colors line-clamp-2 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
+          <h3 className={`font-black text-[1.4rem] sm:text-[1.65rem] text-slate-900 leading-[1.2] tracking-tight mb-2 transition-colors duration-300 line-clamp-2 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
             {article.title}
           </h3>
 
-          <p className="text-slate-700 text-[15px] mb-2.5 leading-relaxed relative z-10">
+          <p className="text-slate-700 text-[15.5px] mb-3 leading-[1.7] relative z-10 font-normal">
             {article.excerpt.length > 600 ? article.excerpt.substring(0, 600) + '...' : article.excerpt}
           </p>
           
@@ -396,11 +396,11 @@ export default function ArticleCard({
           <div className="pt-3 border-t border-slate-200 flex flex-row items-end justify-between gap-3 mt-auto relative z-10">
             <ArticleAuthorMeta authorName={article.author} publishedAt={article.publishedAt} />
             
-            <div className={`mb-0.5 flex items-center gap-2 text-slate-600 transition-all duration-300 bg-white px-4 py-2 rounded-full border border-slate-200 ${categoryHoverBg[article.category] || "group-hover:border-primary group-hover:text-primary"}`}>
-              <span className="text-xs font-bold uppercase tracking-wider transition-colors">
+            <div className={`mb-0.5 flex items-center gap-2 text-slate-600 transition-all duration-300 bg-white px-5 py-2.5 rounded-full border border-slate-200 shadow-sm ${categoryHoverBg[article.category] || "group-hover:border-primary group-hover:text-primary group-hover:shadow-md"}`}>
+              <span className="text-xs font-extrabold uppercase tracking-[0.08em] transition-colors">
                 Czytaj
               </span>
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-300" />
             </div>
           </div>
         </div>
@@ -412,13 +412,13 @@ export default function ArticleCard({
   return (
     <motion.article
       onClick={() => navigate(`/${article.slug || article._id}`)}
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay: index * 0.1 }}
+      transition={{ duration: 0.6, delay: index * 0.08, ease: [0.16, 1, 0.3, 1] }}
       className={`group relative overflow-hidden border transition-all duration-500 cursor-pointer ${
         isMobile
-          ? "rounded-[1.6rem] border-border/60 bg-card/96 shadow-[0_14px_40px_rgba(15,23,42,0.10)] backdrop-blur-sm"
-          : "rounded-[1.8rem] bg-card border-border shadow-sm hover:shadow-xl"
+          ? "rounded-[1.75rem] border-border/70 bg-card/98 shadow-[0_16px_48px_-8px_rgba(15,23,42,0.12)] backdrop-blur-sm"
+          : "rounded-[2rem] bg-card border-border shadow-md hover:shadow-2xl hover:-translate-y-1"
       }`}
     >
       <div className={`relative overflow-hidden shrink-0 ${large ? "h-64 sm:h-72" : wide ? "h-56 sm:h-60 lg:h-64" : wideCompact ? "h-40 sm:h-44 lg:h-48" : "h-56"}`}>
@@ -427,7 +427,7 @@ export default function ArticleCard({
             <img
               src={article.imageUrl}
               alt={article.title}
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+              className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
             />
           ) : (
             <div className="h-full w-full bg-[linear-gradient(135deg,#e2e8f0,#f8fafc)]" />
@@ -486,10 +486,10 @@ export default function ArticleCard({
       {/* Content below image (only for non-large cards) */}
       {!large && !wide && !wideCompact && (
         <div className={`${isMobile ? "px-4 pb-4 pt-2" : "px-5 pb-5 pt-2"} flex flex-col`}>
-          <h3 className={`font-black text-[1.02rem] leading-tight text-slate-900 mb-1 transition-colors line-clamp-2 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
+          <h3 className={`font-black text-[1.08rem] leading-[1.3] tracking-tight text-slate-900 mb-1.5 transition-colors duration-300 line-clamp-2 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
             {article.title}
           </h3>
-          <p className="text-[13px] leading-relaxed text-slate-600 line-clamp-3">
+          <p className="text-[13.5px] leading-[1.65] text-slate-600 line-clamp-3 font-normal">
             {article.excerpt}
           </p>
           <div className="mt-auto">
@@ -498,9 +498,9 @@ export default function ArticleCard({
                 <Clock className="h-3.5 w-3.5" />
                 {formatShortDate(article.publishedAt)}
               </span>
-              <span className="inline-flex items-center gap-2 text-xs font-bold text-slate-900 opacity-0 transition-all duration-300 group-hover:translate-x-1 group-hover:opacity-100">
+              <span className="inline-flex items-center gap-2 text-xs font-extrabold text-slate-900 opacity-0 transition-all duration-300 group-hover:translate-x-2 group-hover:opacity-100">
                 Przeczytaj
-                <ArrowRight className="w-3.5 h-3.5 text-primary transition-all duration-300 group-hover:translate-x-1" />
+                <ArrowRight className="w-3.5 h-3.5 text-primary transition-all duration-300 group-hover:translate-x-1.5" />
               </span>
             </div>
             <div className="mt-0.5 border-b border-slate-200" />

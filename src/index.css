@@ -42,68 +42,81 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
-/* Love. Bydgoszcz — Premium Lifestyle Magazine Theme */
+/* Love. Bydgoszcz — Premium Editorial Lifestyle Theme */
 :root {
-  --radius: 1.5rem;
-  --background: oklch(0.99 0.002 240);
-  --foreground: oklch(0.1 0.01 240);
+  --radius: 1.75rem;
+  --background: oklch(0.995 0.001 240);
+  --foreground: oklch(0.15 0.008 240);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.1 0.01 240);
+  --card-foreground: oklch(0.15 0.008 240);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.1 0.01 240);
-  --primary: oklch(0.55 0.2 340); /* Elegant Rose/Magenta */
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.96 0.01 240);
-  --secondary-foreground: oklch(0.2 0.01 240);
-  --muted: oklch(0.96 0.01 240);
-  --muted-foreground: oklch(0.5 0.01 240);
-  --accent: oklch(0.96 0.01 240);
-  --accent-foreground: oklch(0.2 0.01 240);
+  --popover-foreground: oklch(0.15 0.008 240);
+  --primary: oklch(0.58 0.19 345); /* Sophisticated Rose */
+  --primary-foreground: oklch(0.995 0 0);
+  --secondary: oklch(0.97 0.008 240);
+  --secondary-foreground: oklch(0.22 0.012 240);
+  --muted: oklch(0.965 0.008 240);
+  --muted-foreground: oklch(0.52 0.012 240);
+  --accent: oklch(0.97 0.008 240);
+  --accent-foreground: oklch(0.22 0.012 240);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.92 0.01 240);
-  --input: oklch(0.92 0.01 240);
-  --ring: oklch(0.55 0.2 340);
-  --chart-1: oklch(0.55 0.2 340);
-  --chart-2: oklch(0.6 0.18 200);
-  --chart-3: oklch(0.7 0.15 120);
-  --chart-4: oklch(0.65 0.2 50);
-  --chart-5: oklch(0.6 0.2 280);
-  --sidebar: oklch(0.99 0.002 240);
-  --sidebar-foreground: oklch(0.1 0.01 240);
-  --sidebar-primary: oklch(0.55 0.2 340);
-  --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.96 0.01 240);
-  --sidebar-accent-foreground: oklch(0.1 0.01 240);
-  --sidebar-border: oklch(0.92 0.01 240);
-  --sidebar-ring: oklch(0.55 0.2 340);
+  --border: oklch(0.925 0.008 240);
+  --input: oklch(0.925 0.008 240);
+  --ring: oklch(0.58 0.19 345);
+  --chart-1: oklch(0.58 0.19 345);
+  --chart-2: oklch(0.62 0.17 200);
+  --chart-3: oklch(0.72 0.14 120);
+  --chart-4: oklch(0.67 0.19 50);
+  --chart-5: oklch(0.62 0.19 280);
+  --sidebar: oklch(0.995 0.001 240);
+  --sidebar-foreground: oklch(0.15 0.008 240);
+  --sidebar-primary: oklch(0.58 0.19 345);
+  --sidebar-primary-foreground: oklch(0.995 0 0);
+  --sidebar-accent: oklch(0.97 0.008 240);
+  --sidebar-accent-foreground: oklch(0.15 0.008 240);
+  --sidebar-border: oklch(0.925 0.008 240);
+  --sidebar-ring: oklch(0.58 0.19 345);
+
+  /* Premium Editorial Shadows */
+  --shadow-sm: 0 2px 8px -2px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 8px 24px -6px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(15, 23, 42, 0.05);
+  --shadow-lg: 0 20px 48px -12px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(15, 23, 42, 0.06);
+  --shadow-xl: 0 32px 64px -16px rgba(15, 23, 42, 0.20), 0 0 0 1px rgba(15, 23, 42, 0.07);
 }
 
 .dark {
-  --background: oklch(0.16 0.012 252);
-  --foreground: oklch(0.965 0.008 250);
-  --card: oklch(0.22 0.012 252);
-  --card-foreground: oklch(0.965 0.008 250);
-  --popover: oklch(0.2 0.012 252);
-  --popover-foreground: oklch(0.965 0.008 250);
-  --primary: oklch(0.75 0.095 32);
-  --primary-foreground: oklch(0.16 0.012 252);
-  --secondary: oklch(0.25 0.012 252);
-  --secondary-foreground: oklch(0.95 0.008 250);
-  --muted: oklch(0.24 0.012 252);
-  --muted-foreground: oklch(0.8 0.01 252);
-  --accent: oklch(0.27 0.012 252);
-  --accent-foreground: oklch(0.965 0.008 250);
-  --border: oklch(0.34 0.012 252);
-  --input: oklch(0.32 0.012 252);
-  --ring: oklch(0.75 0.095 32);
-  --sidebar: oklch(0.17 0.012 252);
-  --sidebar-foreground: oklch(0.965 0.008 250);
-  --sidebar-primary: oklch(0.75 0.095 32);
-  --sidebar-primary-foreground: oklch(0.16 0.012 252);
-  --sidebar-accent: oklch(0.24 0.012 252);
-  --sidebar-accent-foreground: oklch(0.965 0.008 250);
-  --sidebar-border: oklch(0.3 0.012 252);
-  --sidebar-ring: oklch(0.75 0.095 32);
+  --background: oklch(0.14 0.015 252);
+  --foreground: oklch(0.97 0.006 250);
+  --card: oklch(0.19 0.015 252);
+  --card-foreground: oklch(0.97 0.006 250);
+  --popover: oklch(0.18 0.015 252);
+  --popover-foreground: oklch(0.97 0.006 250);
+  --primary: oklch(0.76 0.11 345);
+  --primary-foreground: oklch(0.14 0.015 252);
+  --secondary: oklch(0.23 0.015 252);
+  --secondary-foreground: oklch(0.96 0.006 250);
+  --muted: oklch(0.22 0.015 252);
+  --muted-foreground: oklch(0.68 0.012 252);
+  --accent: oklch(0.25 0.015 252);
+  --accent-foreground: oklch(0.97 0.006 250);
+  --border: oklch(0.28 0.015 252);
+  --input: oklch(0.26 0.015 252);
+  --ring: oklch(0.76 0.11 345);
+  --sidebar: oklch(0.15 0.015 252);
+  --sidebar-foreground: oklch(0.97 0.006 250);
+  --sidebar-primary: oklch(0.76 0.11 345);
+  --sidebar-primary-foreground: oklch(0.14 0.015 252);
+  --sidebar-accent: oklch(0.22 0.015 252);
+  --sidebar-accent-foreground: oklch(0.97 0.006 250);
+  --sidebar-border: oklch(0.28 0.015 252);
+  --sidebar-ring: oklch(0.76 0.11 345);
+
+  /* Premium Dark Mode Shadows */
+  --shadow-sm: 0 2px 12px -2px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  --shadow-md: 0 8px 32px -6px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --shadow-lg: 0 20px 56px -12px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.07);
+  --shadow-xl: 0 32px 80px -16px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08);
+
   color-scheme: dark;
 }
 
@@ -183,25 +196,31 @@
   [role="button"]:not([disabled]) {
     cursor: pointer;
   }
-  h1, h2, h3, h4, h5, h6 {
-    letter-spacing: -0.03em;
+  h1, h2, h3 {
+    letter-spacing: -0.035em;
+    font-weight: 800;
+  }
+  h4, h5, h6 {
+    letter-spacing: -0.02em;
+    font-weight: 700;
   }
 }
 
 /* Custom scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
 }
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: oklch(0.98 0.002 240);
 }
 ::-webkit-scrollbar-thumb {
-  background: oklch(0.8 0.01 240);
-  border-radius: 4px;
+  background: oklch(0.85 0.01 240);
+  border-radius: 6px;
+  border: 2px solid oklch(0.98 0.002 240);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: oklch(0.55 0.2 340);
+  background: oklch(0.58 0.19 345);
 }
 
 /* Smooth scroll */
@@ -210,45 +229,58 @@ html {
 }
 
 body {
+  font-feature-settings: "rlig" 1, "calt" 1, "kern" 1;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   transition:
-    background-color 0.35s ease,
-    color 0.35s ease;
+    background-color 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    color 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .dark body {
   background-image:
-    radial-gradient(circle at 12% 16%, color-mix(in oklab, hsl(var(--primary)) 14%, transparent), transparent 22%),
-    radial-gradient(circle at 84% 14%, color-mix(in oklab, white 8%, transparent), transparent 18%),
-    radial-gradient(circle at 50% 120%, color-mix(in oklab, white 4%, transparent), transparent 34%),
-    linear-gradient(180deg, oklch(0.18 0.01 252), oklch(0.155 0.01 248));
+    radial-gradient(circle at 8% 12%, color-mix(in oklab, hsl(var(--primary)) 18%, transparent), transparent 28%),
+    radial-gradient(circle at 88% 10%, color-mix(in oklab, oklch(0.75 0.15 200) 12%, transparent), transparent 22%),
+    radial-gradient(circle at 50% 88%, color-mix(in oklab, white 5%, transparent), transparent 32%),
+    radial-gradient(circle at 24% 78%, color-mix(in oklab, hsl(var(--primary)) 10%, transparent), transparent 24%),
+    linear-gradient(180deg, oklch(0.15 0.015 252) 0%, oklch(0.135 0.016 250) 40%, oklch(0.14 0.015 248) 100%);
   background-attachment: fixed;
+  background-size: 100% 100%;
 }
 
 /* Glassmorphism utilities */
 .glass {
-  background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow:
+    0 8px 32px -8px rgba(15, 23, 42, 0.12),
+    0 0 0 1px rgba(255, 255, 255, 0.8) inset;
 }
 .dark .glass {
-  background: color-mix(in oklab, hsl(var(--card)) 62%, transparent);
-  border: 1px solid color-mix(in oklab, hsl(var(--border)) 72%, transparent);
+  background: color-mix(in oklab, hsl(var(--card)) 68%, transparent);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid color-mix(in oklab, hsl(var(--border)) 80%, transparent);
   box-shadow:
-    0 20px 50px -28px rgba(0, 0, 0, 0.45),
-    0 0 0 1px color-mix(in oklab, white 4%, transparent);
+    0 24px 64px -16px rgba(0, 0, 0, 0.5),
+    0 0 0 1px color-mix(in oklab, white 6%, transparent) inset;
 }
 
 /* Gradient text */
 .gradient-text {
-  background: linear-gradient(135deg, oklch(0.55 0.2 340), oklch(0.6 0.18 200));
+  background: linear-gradient(135deg, oklch(0.58 0.19 345) 0%, oklch(0.64 0.17 355) 50%, oklch(0.62 0.16 200) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
+  font-weight: 900;
 }
 
 .dark ::-webkit-scrollbar-thumb {
-  background: color-mix(in oklab, hsl(var(--primary)) 48%, hsl(var(--muted)));
+  background: color-mix(in oklab, hsl(var(--primary)) 52%, hsl(var(--muted)));
+  border: 2px solid oklch(0.15 0.015 252);
 }
 .dark ::-webkit-scrollbar-thumb:hover {
   background: hsl(var(--primary));
@@ -257,8 +289,9 @@ body {
 .dark .gradient-text {
   background: linear-gradient(
     135deg,
-    color-mix(in oklab, hsl(var(--primary)) 88%, white),
-    color-mix(in oklab, hsl(var(--primary)) 42%, white)
+    color-mix(in oklab, hsl(var(--primary)) 92%, white) 0%,
+    color-mix(in oklab, hsl(var(--primary)) 85%, white) 40%,
+    color-mix(in oklab, oklch(0.75 0.15 200) 70%, white) 100%
   );
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -266,7 +299,7 @@ body {
 }
 
 .dark img {
-  filter: saturate(0.98) contrast(1.02) brightness(0.985);
+  filter: saturate(1.02) contrast(1.05) brightness(0.95);
 }
 
 @keyframes flicker {

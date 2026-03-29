@@ -67,30 +67,30 @@ export default function CategorySection({ id, title, category, description, icon
   const categoryHref = `/${category}`;
 
   return (
-    <section id={id} className={`pt-6 pb-6 scroll-mt-20 ${className}`}>
+    <section id={id} className={`pt-8 pb-8 scroll-mt-20 ${className}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className={`relative overflow-hidden rounded-[2rem] border border-white/80 px-4 py-5 shadow-[0_20px_56px_rgba(15,23,42,0.07)] backdrop-blur-sm sm:px-6 sm:py-6 ${shellClass}`}>
-          <div className={`pointer-events-none absolute right-0 top-0 h-36 w-36 translate-x-1/4 -translate-y-1/4 rounded-full blur-3xl ${orbClass.top}`} />
-          <div className={`pointer-events-none absolute bottom-0 left-0 h-40 w-40 -translate-x-1/4 translate-y-1/4 rounded-full blur-3xl ${orbClass.bottom}`} />
-          <div className={`pointer-events-none absolute left-6 right-6 top-0 h-px bg-gradient-to-r ${orbClass.line}`} />
-          <div className={`pointer-events-none absolute bottom-0 left-6 right-6 h-px bg-gradient-to-r ${orbClass.line} opacity-70`} />
-          <div className="pointer-events-none absolute inset-0 opacity-[0.18]" style={{ backgroundImage: "linear-gradient(rgba(148,163,184,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,0.08) 1px, transparent 1px)", backgroundSize: "28px 28px" }} />
+        <div className={`relative overflow-hidden rounded-[2.25rem] border border-white/85 px-5 py-6 shadow-[0_24px_64px_-16px_rgba(15,23,42,0.09)] backdrop-blur-md sm:px-7 sm:py-7 ${shellClass}`}>
+          <div className={`pointer-events-none absolute right-0 top-0 h-40 w-40 translate-x-1/4 -translate-y-1/4 rounded-full blur-[72px] ${orbClass.top}`} />
+          <div className={`pointer-events-none absolute bottom-0 left-0 h-44 w-44 -translate-x-1/4 translate-y-1/4 rounded-full blur-[72px] ${orbClass.bottom}`} />
+          <div className={`pointer-events-none absolute left-8 right-8 top-0 h-px bg-gradient-to-r ${orbClass.line} opacity-90`} />
+          <div className={`pointer-events-none absolute bottom-0 left-8 right-8 h-px bg-gradient-to-r ${orbClass.line} opacity-60`} />
+          <div className="pointer-events-none absolute inset-0 opacity-[0.15]" style={{ backgroundImage: "linear-gradient(rgba(148,163,184,0.10) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,0.10) 1px, transparent 1px)", backgroundSize: "32px 32px" }} />
 
           <div className="relative z-10">
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.5 }}
-              className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+              transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+              className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
             >
-              <div className="flex items-center gap-3">
-                <div className={`w-11 h-11 rounded-2xl ${accentColor} flex items-center justify-center shadow-sm ring-1 ring-white/80`}>
+              <div className="flex items-center gap-4">
+                <div className={`w-12 h-12 rounded-[1.25rem] ${accentColor} flex items-center justify-center shadow-md ring-1 ring-white/90`}>
                   {icon}
                 </div>
                 <div>
-                  <h2 className="text-2xl font-black text-slate-900">{title}</h2>
-                  <p className="text-sm text-slate-600">{description}</p>
+                  <h2 className="text-[1.6rem] font-black text-slate-900 tracking-tight">{title}</h2>
+                  <p className="text-[14px] text-slate-600 font-medium">{description}</p>
                 </div>
               </div>
 
@@ -99,30 +99,30 @@ export default function CategorySection({ id, title, category, description, icon
                   type="button"
                   variant="outline"
                   onClick={() => navigate(categoryHref)}
-                  className="group hidden h-11 rounded-2xl border-white/80 bg-white/80 px-5 text-sm font-semibold text-slate-700 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-white sm:inline-flex"
+                  className="group hidden h-11 rounded-[1.25rem] border-white/85 bg-white/85 px-6 text-sm font-extrabold text-slate-700 shadow-md transition-all duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-lg sm:inline-flex"
                 >
                   Zobacz więcej
-                  <ChevronRight className="ml-1 h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+                  <ChevronRight className="ml-1.5 h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
                 </Button>
 
                 <Button
                   type="button"
                   variant="outline"
                   onClick={() => navigate(categoryHref)}
-                  className="group inline-flex h-10 rounded-xl border-white/80 bg-white/80 px-4 text-sm font-semibold text-slate-700 shadow-sm transition-all duration-300 hover:bg-white sm:hidden"
+                  className="group inline-flex h-10 rounded-[1.1rem] border-white/85 bg-white/85 px-5 text-sm font-extrabold text-slate-700 shadow-md transition-all duration-300 hover:bg-white hover:shadow-lg sm:hidden"
                 >
                   Więcej
-                  <ChevronRight className="ml-1 h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+                  <ChevronRight className="ml-1 h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
                 </Button>
               </div>
             </motion.div>
 
             {!articles ? (
-              <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.05fr_0.95fr] xl:grid-cols-[1fr_1fr]">
-                <div className="h-[28rem] rounded-2xl bg-white/60 animate-pulse" />
-                <div className="grid content-start grid-cols-1 gap-5 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.05fr_0.95fr] xl:grid-cols-[1fr_1fr]">
+                <div className="h-[28rem] rounded-[2rem] bg-white/65 animate-pulse shadow-sm" />
+                <div className="grid content-start grid-cols-1 gap-6 sm:grid-cols-2">
                   {[...Array(4)].map((_, i) => (
-                    <div key={i} className="h-56 rounded-2xl bg-white/60 animate-pulse" />
+                    <div key={i} className="h-56 rounded-[2rem] bg-white/65 animate-pulse shadow-sm" />
                   ))}
                 </div>
               </div>
@@ -131,14 +131,14 @@ export default function CategorySection({ id, title, category, description, icon
                 <p>Brak artykułów w tej kategorii.</p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.05fr_0.95fr] xl:grid-cols-[1fr_1fr]">
-                <div className="grid content-start gap-5">
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.05fr_0.95fr] xl:grid-cols-[1fr_1fr]">
+                <div className="grid content-start gap-6">
                   <motion.div
                     key={articles[0]?._id}
-                    initial={{ opacity: 0, y: 20 }}
+                    initial={{ opacity: 0, y: 24 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
-                    transition={{ duration: 0.4 }}
+                    transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
                   >
                     {articles[0] && <ArticleCard article={articles[0]} featured index={0} large />}
                   </motion.div>
@@ -146,10 +146,10 @@ export default function CategorySection({ id, title, category, description, icon
                   {articles[1] && (
                     <motion.div
                       key={articles[1]._id}
-                      initial={{ opacity: 0, y: 20 }}
+                      initial={{ opacity: 0, y: 24 }}
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true }}
-                      transition={{ duration: 0.4, delay: 0.05 }}
+                      transition={{ duration: 0.5, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
                     >
                       <ArticleCard article={articles[1]} featured index={1} wide />
                     </motion.div>
@@ -158,24 +158,24 @@ export default function CategorySection({ id, title, category, description, icon
                   {articles[2] && (
                     <motion.div
                       key={articles[2]._id}
-                      initial={{ opacity: 0, y: 20 }}
+                      initial={{ opacity: 0, y: 24 }}
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true }}
-                      transition={{ duration: 0.4, delay: 0.1 }}
+                      transition={{ duration: 0.5, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
                     >
                       <ArticleCard article={articles[2]} featured index={2} wideCompact />
                     </motion.div>
                   )}
                 </div>
 
-                <div className="grid content-start grid-cols-1 gap-5 sm:grid-cols-2">
+                <div className="grid content-start grid-cols-1 gap-6 sm:grid-cols-2">
                   {articles.slice(3).map((article, i) => (
                     <motion.div
                       key={article._id}
-                      initial={{ opacity: 0, y: 20 }}
+                      initial={{ opacity: 0, y: 24 }}
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true }}
-                      transition={{ duration: 0.4, delay: i * 0.06 }}
+                      transition={{ duration: 0.5, delay: i * 0.05, ease: [0.16, 1, 0.3, 1] }}
                     >
                       <ArticleCard article={article} featured index={i + 3} />
                     </motion.div>

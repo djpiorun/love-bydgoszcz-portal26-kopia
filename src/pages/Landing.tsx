@@ -129,7 +129,7 @@ function HomepageUpdatesStrip() {
           </div>
           <Link
             to="/aktualizacje"
-            className="flex items-center gap-1.5 rounded-xl bg-amber-100 px-3 py-1.5 text-xs font-bold text-amber-700 transition-colors hover:bg-amber-200 hover:text-amber-800 dark:bg-amber-500/16 dark:text-amber-100 dark:hover:bg-amber-500/28"
+            className="flex items-center gap-1.5 rounded-[1.1rem] bg-amber-100 px-3.5 py-1.5 text-xs font-extrabold text-amber-700 transition-all duration-300 hover:bg-amber-200 hover:text-amber-800 hover:shadow-sm dark:bg-amber-500/18 dark:text-amber-100 dark:hover:bg-amber-500/30"
           >
             Wszystkie
             <ChevronRight className="w-3.5 h-3.5" />
@@ -139,7 +139,7 @@ function HomepageUpdatesStrip() {
         {!updates ? (
           <div className="flex gap-3 overflow-hidden">
             {[...Array(5)].map((_, i) => (
-              <div key={i} className="h-20 w-48 shrink-0 animate-pulse rounded-2xl bg-amber-100/50 dark:bg-amber-500/14" />
+              <div key={i} className="h-20 w-48 shrink-0 animate-pulse rounded-[1.25rem] bg-gradient-to-br from-amber-100/60 to-amber-50/40 shadow-sm border border-amber-100/40 dark:from-amber-500/16 dark:to-amber-500/10 dark:border-amber-500/20" />
             ))}
           </div>
         ) : latest.length === 0 ? (
@@ -149,11 +149,11 @@ function HomepageUpdatesStrip() {
             {latest.map((upd, i) => (
               <motion.div
                 key={upd._id}
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 12 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ delay: i * 0.06 }}
-                className="rounded-2xl border border-amber-100 bg-white p-3 transition-all hover:-translate-y-0.5 hover:shadow-md dark:border-amber-300/16 dark:bg-slate-950/42 dark:hover:border-amber-300/30 dark:hover:bg-slate-950/58"
+                transition={{ delay: i * 0.05, ease: [0.16, 1, 0.3, 1] }}
+                className="rounded-[1.25rem] border border-amber-100/80 bg-white p-3 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg dark:border-amber-300/18 dark:bg-slate-950/45 dark:hover:border-amber-300/32 dark:hover:bg-slate-950/60"
               >
                 <div className="flex items-center gap-1.5 mb-1.5 flex-wrap">
                   <span className="text-xs font-black text-amber-500 dark:text-amber-300">{formatTime(upd.publishedAt)}</span>
@@ -218,12 +218,12 @@ export default function Landing() {
       />
       <Navbar />
       <div className="relative overflow-hidden">
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-full bg-[radial-gradient(circle_at_10%_10%,rgba(14,165,233,0.12),transparent_30%),radial-gradient(circle_at_82%_12%,rgba(251,191,36,0.12),transparent_24%),radial-gradient(circle_at_50%_42%,rgba(59,130,246,0.06),transparent_34%),radial-gradient(circle_at_18%_78%,rgba(14,165,233,0.10),transparent_26%),radial-gradient(circle_at_84%_74%,rgba(251,191,36,0.10),transparent_22%),linear-gradient(180deg,rgba(255,255,255,0.98),rgba(248,250,252,0.88)_24%,rgba(255,255,255,0.94)_58%,rgba(248,250,252,0.98))] dark:bg-[radial-gradient(circle_at_12%_14%,rgba(244,114,82,0.14),transparent_24%),radial-gradient(circle_at_84%_12%,rgba(245,158,11,0.12),transparent_20%),radial-gradient(circle_at_46%_42%,rgba(96,165,250,0.08),transparent_28%),radial-gradient(circle_at_18%_78%,rgba(56,189,248,0.08),transparent_24%),radial-gradient(circle_at_84%_76%,rgba(251,191,36,0.08),transparent_20%),linear-gradient(180deg,rgba(16,20,32,0.98),rgba(18,24,38,0.95)_26%,rgba(14,18,30,0.98)_100%)]" />
-        <div className="pointer-events-none absolute left-[8%] top-16 h-28 w-28 rounded-full bg-sky-200/20 blur-3xl dark:bg-orange-300/10" />
-        <div className="pointer-events-none absolute right-[10%] top-20 h-24 w-24 rounded-full bg-amber-200/20 blur-3xl dark:bg-amber-300/10" />
-        <div className="pointer-events-none absolute left-[26%] top-[40%] h-24 w-24 rounded-full bg-blue-200/15 blur-3xl dark:bg-sky-400/10" />
-        <div className="pointer-events-none absolute left-[12%] top-[72%] h-24 w-24 rounded-full bg-sky-200/15 blur-3xl dark:bg-cyan-300/10" />
-        <div className="pointer-events-none absolute right-[14%] top-[70%] h-20 w-20 rounded-full bg-amber-200/15 blur-3xl dark:bg-orange-300/10" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-full bg-[radial-gradient(circle_at_8%_8%,rgba(14,165,233,0.14),transparent_32%),radial-gradient(circle_at_84%_10%,rgba(251,191,36,0.14),transparent_26%),radial-gradient(circle_at_50%_44%,rgba(59,130,246,0.07),transparent_36%),radial-gradient(circle_at_16%_76%,rgba(14,165,233,0.11),transparent_28%),radial-gradient(circle_at_86%_72%,rgba(251,191,36,0.11),transparent_24%),linear-gradient(180deg,rgba(255,255,255,0.99),rgba(248,250,252,0.90)_26%,rgba(255,255,255,0.96)_60%,rgba(248,250,252,0.99))] dark:bg-[radial-gradient(circle_at_10%_12%,rgba(244,114,82,0.16),transparent_26%),radial-gradient(circle_at_86%_10%,rgba(245,158,11,0.14),transparent_22%),radial-gradient(circle_at_48%_44%,rgba(96,165,250,0.09),transparent_30%),radial-gradient(circle_at_16%_76%,rgba(56,189,248,0.09),transparent_26%),radial-gradient(circle_at_86%_74%,rgba(251,191,36,0.09),transparent_22%),linear-gradient(180deg,rgba(16,20,32,0.99),rgba(18,24,38,0.96)_28%,rgba(14,18,30,0.99)_100%)]" />
+        <div className="pointer-events-none absolute left-[6%] top-12 h-32 w-32 rounded-full bg-sky-200/22 blur-[64px] dark:bg-orange-300/12" />
+        <div className="pointer-events-none absolute right-[8%] top-16 h-28 w-28 rounded-full bg-amber-200/22 blur-[64px] dark:bg-amber-300/12" />
+        <div className="pointer-events-none absolute left-[24%] top-[42%] h-28 w-28 rounded-full bg-blue-200/16 blur-[64px] dark:bg-sky-400/11" />
+        <div className="pointer-events-none absolute left-[10%] top-[74%] h-28 w-28 rounded-full bg-sky-200/16 blur-[64px] dark:bg-cyan-300/11" />
+        <div className="pointer-events-none absolute right-[12%] top-[68%] h-24 w-24 rounded-full bg-amber-200/16 blur-[64px] dark:bg-orange-300/11" />
         <div className="relative z-10">
           <HomepageHeroAd />
           <HeroSection />
@@ -234,9 +234,9 @@ export default function Landing() {
       <HomepageUpdatesStrip />
 
       <div className="relative overflow-hidden">
-        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(248,250,252,0.94)_16%,rgba(255,255,255,0.92)_38%,rgba(248,250,252,0.96)_64%,rgba(255,255,255,0.98)_100%)] dark:bg-[linear-gradient(180deg,rgba(18,24,38,0.96),rgba(17,23,36,0.94)_16%,rgba(15,20,32,0.94)_42%,rgba(12,17,28,0.98)_100%)]" />
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(circle_at_14%_18%,rgba(14,165,233,0.10),transparent_24%),radial-gradient(circle_at_84%_16%,rgba(251,191,36,0.08),transparent_20%),radial-gradient(circle_at_48%_44%,rgba(59,130,246,0.05),transparent_30%)] dark:bg-[radial-gradient(circle_at_16%_20%,rgba(56,189,248,0.12),transparent_22%),radial-gradient(circle_at_84%_16%,rgba(251,146,60,0.12),transparent_18%),radial-gradient(circle_at_48%_44%,rgba(244,114,82,0.08),transparent_30%)]" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-96 bg-[radial-gradient(circle_at_18%_78%,rgba(14,165,233,0.08),transparent_22%),radial-gradient(circle_at_84%_72%,rgba(245,158,11,0.08),transparent_20%),linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,0.9))] dark:bg-[radial-gradient(circle_at_18%_78%,rgba(56,189,248,0.08),transparent_22%),radial-gradient(circle_at_84%_72%,rgba(249,115,22,0.10),transparent_20%),linear-gradient(180deg,rgba(15,20,32,0),rgba(12,17,28,0.92))]" />
+        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.97),rgba(248,250,252,0.95)_18%,rgba(255,255,255,0.93)_40%,rgba(248,250,252,0.97)_66%,rgba(255,255,255,0.99)_100%)] dark:bg-[linear-gradient(180deg,rgba(18,24,38,0.97),rgba(17,23,36,0.95)_18%,rgba(15,20,32,0.95)_44%,rgba(12,17,28,0.99)_100%)]" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-80 bg-[radial-gradient(circle_at_12%_16%,rgba(14,165,233,0.11),transparent_26%),radial-gradient(circle_at_86%_14%,rgba(251,191,36,0.09),transparent_22%),radial-gradient(circle_at_48%_46%,rgba(59,130,246,0.06),transparent_32%)] dark:bg-[radial-gradient(circle_at_14%_18%,rgba(56,189,248,0.13),transparent_24%),radial-gradient(circle_at_86%_14%,rgba(251,146,60,0.13),transparent_20%),radial-gradient(circle_at_48%_46%,rgba(244,114,82,0.09),transparent_32%)]" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[26rem] bg-[radial-gradient(circle_at_16%_76%,rgba(14,165,233,0.09),transparent_24%),radial-gradient(circle_at_86%_70%,rgba(245,158,11,0.09),transparent_22%),linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,0.92))] dark:bg-[radial-gradient(circle_at_16%_76%,rgba(56,189,248,0.09),transparent_24%),radial-gradient(circle_at_86%_70%,rgba(249,115,22,0.11),transparent_22%),linear-gradient(180deg,rgba(15,20,32,0),rgba(12,17,28,0.94))]" />
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-8">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -272,12 +272,12 @@ export default function Landing() {
         </HomepageFeedBand>
 
         <div className="relative -mt-6 overflow-hidden pt-6">
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-[linear-gradient(180deg,rgba(255,255,255,0.92),rgba(255,255,255,0.52)_42%,rgba(255,255,255,0)_100%)] dark:bg-[linear-gradient(180deg,rgba(14,18,30,0.9),rgba(14,18,30,0.42)_42%,rgba(14,18,30,0)_100%)]" />
-          <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0)_0%,rgba(248,250,252,0.26)_20%,rgba(255,248,240,0.28)_44%,rgba(255,255,255,0.94)_100%)] dark:bg-[linear-gradient(180deg,rgba(12,17,28,0)_0%,rgba(20,27,42,0.3)_20%,rgba(40,24,26,0.22)_44%,rgba(10,14,24,0.96)_100%)]" />
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-[26rem] bg-[radial-gradient(circle_at_14%_18%,rgba(14,165,233,0.06),transparent_24%),radial-gradient(circle_at_82%_16%,rgba(245,158,11,0.08),transparent_22%),radial-gradient(circle_at_50%_56%,rgba(251,191,36,0.04),transparent_26%)] dark:bg-[radial-gradient(circle_at_14%_18%,rgba(56,189,248,0.08),transparent_24%),radial-gradient(circle_at_82%_16%,rgba(249,115,22,0.10),transparent_22%),radial-gradient(circle_at_50%_56%,rgba(251,191,36,0.06),transparent_26%)]" />
-          <div className="pointer-events-none absolute left-[-4rem] top-28 h-48 w-48 rounded-full bg-sky-100/20 blur-3xl dark:bg-sky-400/8" />
-          <div className="pointer-events-none absolute right-[-3rem] top-56 h-56 w-56 rounded-full bg-amber-100/20 blur-3xl dark:bg-orange-300/8" />
-          <div className="pointer-events-none absolute right-[10%] bottom-20 h-40 w-40 rounded-full bg-blue-100/18 blur-3xl dark:bg-cyan-300/8" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-[linear-gradient(180deg,rgba(255,255,255,0.94),rgba(255,255,255,0.54)_44%,rgba(255,255,255,0)_100%)] dark:bg-[linear-gradient(180deg,rgba(14,18,30,0.92),rgba(14,18,30,0.44)_44%,rgba(14,18,30,0)_100%)]" />
+          <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0)_0%,rgba(248,250,252,0.28)_22%,rgba(255,248,240,0.30)_46%,rgba(255,255,255,0.95)_100%)] dark:bg-[linear-gradient(180deg,rgba(12,17,28,0)_0%,rgba(20,27,42,0.32)_22%,rgba(40,24,26,0.24)_46%,rgba(10,14,24,0.97)_100%)]" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-[28rem] bg-[radial-gradient(circle_at_12%_16%,rgba(14,165,233,0.07),transparent_26%),radial-gradient(circle_at_84%_14%,rgba(245,158,11,0.09),transparent_24%),radial-gradient(circle_at_50%_58%,rgba(251,191,36,0.05),transparent_28%)] dark:bg-[radial-gradient(circle_at_12%_16%,rgba(56,189,248,0.09),transparent_26%),radial-gradient(circle_at_84%_14%,rgba(249,115,22,0.11),transparent_24%),radial-gradient(circle_at_50%_58%,rgba(251,191,36,0.07),transparent_28%)]" />
+          <div className="pointer-events-none absolute left-[-4rem] top-24 h-52 w-52 rounded-full bg-sky-100/22 blur-[72px] dark:bg-sky-400/9" />
+          <div className="pointer-events-none absolute right-[-3rem] top-52 h-60 w-60 rounded-full bg-amber-100/22 blur-[72px] dark:bg-orange-300/9" />
+          <div className="pointer-events-none absolute right-[10%] bottom-16 h-44 w-44 rounded-full bg-blue-100/20 blur-[72px] dark:bg-cyan-300/9" />
 
           <div className="relative z-10">
             <section className="max-w-7xl mx-auto px-4 pb-4 sm:px-6 lg:px-8">

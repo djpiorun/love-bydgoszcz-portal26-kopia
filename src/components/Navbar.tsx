@@ -171,7 +171,7 @@ export default function Navbar() {
               <div
                 className={`min-w-0 flex-1 flex items-center justify-between transition-all duration-500 ${
                   scrolled
-                    ? "glass rounded-full px-6 py-3 shadow-xl shadow-black/5"
+                    ? "glass rounded-full px-7 py-3.5 shadow-[0_8px_32px_-8px_rgba(15,23,42,0.15)]"
                     : "bg-transparent px-2 py-2"
                 }`}
               >
@@ -188,7 +188,7 @@ export default function Navbar() {
                   <img
                     src="/logo-love-bydgoszcz.png"
                     alt="Love Bydgoszcz"
-                    className="h-12 w-auto object-contain group-hover:scale-105 transition-transform duration-300"
+                    className="h-12 w-auto object-contain group-hover:scale-105 transition-transform duration-400"
                   />
                 </button>
 
@@ -201,7 +201,7 @@ export default function Navbar() {
                     <img
                       src="/logo-love-bydgoszcz.png"
                       alt="Love Bydgoszcz"
-                      className="h-6 w-auto object-contain drop-shadow-[0_4px_10px_rgba(15,23,42,0.12)] transition-transform duration-300"
+                      className="h-6 w-auto object-contain drop-shadow-[0_4px_12px_rgba(15,23,42,0.14)] transition-transform duration-400"
                     />
                   </button>
                   {navLinks.map((link) => {
@@ -210,7 +210,7 @@ export default function Navbar() {
                       <button
                         key={link.name}
                         onClick={() => scrollTo(link.path)}
-                        className="flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-muted-foreground transition-all hover:bg-muted/50 hover:text-foreground"
+                        className="flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold text-muted-foreground transition-all duration-300 hover:bg-muted/60 hover:text-foreground hover:shadow-sm"
                       >
                         <Icon className="h-4 w-4" />
                         {link.name}
@@ -222,7 +222,7 @@ export default function Navbar() {
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => navigate("/rolka")}
-                    className="hidden sm:flex items-center gap-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white text-sm font-bold px-4 py-2 rounded-full hover:opacity-90 transition-transform hover:scale-105 active:scale-95 shadow-sm"
+                    className="hidden sm:flex items-center gap-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white text-sm font-extrabold px-5 py-2.5 rounded-full hover:opacity-90 transition-all duration-300 hover:scale-105 hover:shadow-lg active:scale-95 shadow-md"
                   >
                     <PlaySquare className="w-4 h-4" />
                     Rolki
@@ -230,7 +230,7 @@ export default function Navbar() {
 
                   <button
                     onClick={() => setSearchOpen(!searchOpen)}
-                    className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-muted transition-colors text-foreground"
+                    className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-muted transition-all duration-300 text-foreground hover:shadow-sm"
                   >
                     <Search className="w-5 h-5" />
                   </button>
@@ -265,7 +265,7 @@ export default function Navbar() {
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       onKeyDown={handleSearch}
-                      className="w-full pl-10 pr-4 py-2.5 bg-muted rounded-xl text-sm border border-border focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                      className="w-full pl-10 pr-4 py-3 bg-muted rounded-[1.25rem] text-sm border border-border focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all duration-300"
                     />
                   </div>
                 </motion.div>
@@ -329,7 +329,7 @@ export default function Navbar() {
         onClick={toggleTheme}
         aria-label={isNightMode ? "Przełącz na tryb dzienny" : "Przełącz na tryb nocny"}
         aria-pressed={isNightMode}
-        className={`fixed z-[170] group flex items-center rounded-full border border-border/70 bg-card/90 px-1 shadow-sm backdrop-blur-sm transition-all duration-300 hover:border-primary/30 hover:shadow-md dark:border-primary/15 dark:bg-card/78 dark:shadow-[0_18px_35px_-24px_rgba(0,0,0,0.9)] ${
+        className={`fixed z-[170] group flex items-center rounded-full border border-border/75 bg-card/92 px-1 shadow-md backdrop-blur-md transition-all duration-300 hover:border-primary/35 hover:shadow-lg dark:border-primary/18 dark:bg-card/80 dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.8)] ${
           isMobile ? "right-4 top-[4.75rem] h-9" : "right-4 top-4 h-9 sm:right-6 sm:top-5"
         }`}
       >
