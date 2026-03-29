@@ -143,6 +143,7 @@ createRoot(document.getElementById("root")!).render(
               <Route path="/rolka" element={<ReelsPage />} />
               <Route path="/rolka/:category" element={<ReelsPage />} />
               <Route path="/pogoda" element={<WeatherPage />} />
+              <Route path="/rozklad" element={<TimetablePage />} />
               <Route path="/rozklad-jazdy" element={<TimetablePage />} />
               <Route path="/rozklad-jazdy/linia/:routeId" element={<RoutePage />} />
               <Route path="/rozklad-jazdy/przystanek/:stopId" element={<StopPage />} />
