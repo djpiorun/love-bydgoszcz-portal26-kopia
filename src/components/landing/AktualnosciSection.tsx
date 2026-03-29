@@ -67,13 +67,13 @@ export default function AktualnosciSection() {
         transition={{ duration: 0.5 }}
         className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8"
       >
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-[1.25rem] bg-primary/12 flex items-center justify-center shadow-md border border-primary/25">
-            <TrendingUp className="w-6 h-6 text-primary" />
+        <div className="flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-xl bg-primary/12 flex items-center justify-center shadow-md border border-primary/25">
+            <TrendingUp className="w-5 h-5 text-primary" />
           </div>
           <div>
-            <h2 className="text-[1.9rem] font-black tracking-tight text-slate-900 dark:text-foreground">Aktualności</h2>
-            <p className="mt-1 text-[14px] font-medium text-slate-500 dark:text-muted-foreground">Najnowsze artykuły, wywiady i relacje z życia miasta</p>
+            <h2 className="text-[1.65rem] font-black tracking-tight text-slate-900 dark:text-foreground">Aktualności</h2>
+            <p className="mt-0.5 text-[13px] font-medium text-slate-500 dark:text-muted-foreground">Najnowsze artykuły, wywiady i relacje z życia miasta</p>
           </div>
         </div>
         
@@ -82,7 +82,7 @@ export default function AktualnosciSection() {
             <button
               key={cat.id}
               onClick={() => setActiveCategory(cat.id)}
-              className={`px-3 py-1.5 rounded-[0.7rem] text-[11px] sm:text-xs font-extrabold whitespace-nowrap transition-all duration-300 ${
+              className={`px-2.5 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-extrabold whitespace-nowrap transition-all duration-300 ${
                 activeCategory === cat.id
                   ? "scale-105 bg-primary text-primary-foreground shadow-md"
                   : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-primary hover:border-primary/30 hover:shadow-sm dark:border-border/70 dark:bg-card/50 dark:text-muted-foreground dark:hover:bg-card/75"
@@ -95,9 +95,9 @@ export default function AktualnosciSection() {
       </motion.div>
 
       {status === "LoadingFirstPage" ? (
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-5">
           {[...Array(ITEMS_PER_PAGE)].map((_, i) => (
-            <div key={i} className="h-64 rounded-[2rem] bg-gradient-to-br from-slate-100 to-slate-50 animate-pulse shadow-sm border border-slate-100/50 dark:from-card/60 dark:to-card/40 dark:border-border/30" />
+            <div key={i} className="h-56 rounded-[1.75rem] bg-gradient-to-br from-slate-100 to-slate-50 animate-pulse shadow-sm border border-slate-100/50 dark:from-card/60 dark:to-card/40 dark:border-border/30" />
           ))}
         </div>
       ) : results.length === 0 ? (

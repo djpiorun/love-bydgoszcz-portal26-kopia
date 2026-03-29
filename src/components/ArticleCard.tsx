@@ -276,10 +276,10 @@ export default function ArticleCard({
         initial={{ opacity: 0, x: -12 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.35, delay: index * 0.05, ease: [0.16, 1, 0.3, 1] }}
-        className={`group flex gap-4 p-4 rounded-[1.35rem] hover:bg-white border transition-all duration-300 cursor-pointer bg-slate-50/50 ${article.labelUrgent ? 'border-red-200 bg-red-50/30 hover:shadow-lg hover:shadow-red-100/50' : article.labelImportant ? 'border-yellow-200 bg-yellow-50/30 hover:shadow-lg hover:shadow-yellow-100/50' : 'border-transparent hover:border-slate-200 hover:shadow-lg'}`}
+        className={`group flex gap-3 p-3 rounded-[1.25rem] hover:bg-white border transition-all duration-300 cursor-pointer bg-slate-50/50 ${article.labelUrgent ? 'border-red-200 bg-red-50/30 hover:shadow-lg hover:shadow-red-100/50' : article.labelImportant ? 'border-yellow-200 bg-yellow-50/30 hover:shadow-lg hover:shadow-yellow-100/50' : 'border-transparent hover:border-slate-200 hover:shadow-lg'}`}
       >
         {article.imageUrl && (
-          <div className="w-20 h-20 rounded-[1.1rem] overflow-hidden shrink-0 shadow-md">
+          <div className="w-[4.5rem] h-[4.5rem] rounded-xl overflow-hidden shrink-0 shadow-md">
             <img
               src={article.imageUrl}
               alt={article.title}
@@ -296,7 +296,7 @@ export default function ArticleCard({
           <div className="flex flex-wrap gap-1 mb-1">
             <ArticleLabels article={article} />
           </div>
-          <h4 className={`font-extrabold text-sm text-slate-900 leading-snug line-clamp-2 mb-2 transition-colors duration-300 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
+          <h4 className={`font-extrabold text-[13px] text-slate-900 leading-snug line-clamp-2 mb-1.5 transition-colors duration-300 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
             {article.title}
           </h4>
           <div className="flex items-center justify-between gap-2 flex-wrap mt-auto">
@@ -328,10 +328,10 @@ export default function ArticleCard({
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: index * 0.08, ease: [0.16, 1, 0.3, 1] }}
-        className={`group relative overflow-hidden rounded-[2rem] border shadow-md hover:shadow-2xl transition-all duration-500 cursor-pointer flex flex-col ${article.labelUrgent ? 'bg-red-50 border-red-200/80 hover:border-red-300' : article.labelImportant ? 'bg-yellow-50 border-yellow-200/80 hover:border-yellow-300' : 'bg-white border-slate-100/80 hover:border-slate-200'}`}
+        className={`group relative overflow-hidden rounded-[1.75rem] border shadow-md hover:shadow-2xl transition-all duration-500 cursor-pointer flex flex-col ${article.labelUrgent ? 'bg-red-50 border-red-200/80 hover:border-red-300' : article.labelImportant ? 'bg-yellow-50 border-yellow-200/80 hover:border-yellow-300' : 'bg-white border-slate-100/80 hover:border-slate-200'}`}
       >
         {/* Image Section */}
-        <div className="relative w-full overflow-hidden shrink-0" style={{ height: '240px' }}>
+        <div className="relative w-full overflow-hidden shrink-0" style={{ height: '200px' }}>
           {article.imageUrl ? (
             <img
               src={article.imageUrl}
@@ -358,13 +358,13 @@ export default function ArticleCard({
           </div>
 
           {/* Category Badge - Top Right */}
-          <div className="absolute top-4 right-4 z-20">
-            <span 
+          <div className="absolute top-3 right-3 z-20">
+            <span
               onClick={(e) => {
                 e.stopPropagation();
                 navigate(`/${article.category}`);
               }}
-              className={`inline-block text-[11px] font-bold px-4 py-1.5 rounded-full text-white ${categoryColors[article.category]} shadow-md uppercase tracking-wider hover:scale-105 transition-transform cursor-pointer`}
+              className={`inline-block text-[10px] font-bold px-3 py-1 rounded-full text-white ${categoryColors[article.category]} shadow-md uppercase tracking-wider hover:scale-105 transition-transform cursor-pointer`}
             >
               {categoryLabels[article.category] || article.category}
             </span>
@@ -372,35 +372,35 @@ export default function ArticleCard({
         </div>
 
         {/* Content Section */}
-        <div className="px-5 pb-3 pt-3 flex flex-col flex-1 relative">
+        <div className="px-4 pb-3 pt-3 flex flex-col flex-1 relative">
           {/* Labels row */}
           <div className="flex flex-wrap gap-1.5 mb-1.5">
             <ArticleLabels article={article} />
           </div>
 
           {article.personName && (
-            <span className="text-xs font-black text-rose-500 uppercase tracking-wider mb-0.5 block">
+            <span className="text-[11px] font-black text-rose-500 uppercase tracking-wider mb-0.5 block">
               {article.personName}
             </span>
           )}
-          <h3 className={`font-black text-[1.4rem] sm:text-[1.65rem] text-slate-900 leading-[1.2] tracking-tight mb-2 transition-colors duration-300 line-clamp-2 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
+          <h3 className={`font-black text-[1.25rem] sm:text-[1.45rem] text-slate-900 leading-[1.2] tracking-tight mb-2 transition-colors duration-300 line-clamp-2 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
             {article.title}
           </h3>
 
-          <p className="text-slate-700 text-[15.5px] mb-3 leading-[1.7] relative z-10 font-normal">
-            {article.excerpt.length > 600 ? article.excerpt.substring(0, 600) + '...' : article.excerpt}
+          <p className="text-slate-700 text-sm mb-3 leading-[1.65] relative z-10 font-normal">
+            {article.excerpt.length > 520 ? article.excerpt.substring(0, 520) + '...' : article.excerpt}
           </p>
           
           <div className="absolute bottom-0 right-0 w-32 h-32 opacity-[0.03] pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle, #000 1px, transparent 1px)', backgroundSize: '8px 8px' }} />
           
-          <div className="pt-3 border-t border-slate-200 flex flex-row items-end justify-between gap-3 mt-auto relative z-10">
+          <div className="pt-2.5 border-t border-slate-200 flex flex-row items-end justify-between gap-3 mt-auto relative z-10">
             <ArticleAuthorMeta authorName={article.author} publishedAt={article.publishedAt} />
-            
-            <div className={`mb-0.5 flex items-center gap-2 text-slate-600 transition-all duration-300 bg-white px-5 py-2.5 rounded-full border border-slate-200 shadow-sm ${categoryHoverBg[article.category] || "group-hover:border-primary group-hover:text-primary group-hover:shadow-md"}`}>
-              <span className="text-xs font-extrabold uppercase tracking-[0.08em] transition-colors">
+
+            <div className={`mb-0.5 flex items-center gap-1.5 text-slate-600 transition-all duration-300 bg-white px-4 py-2 rounded-full border border-slate-200 shadow-sm ${categoryHoverBg[article.category] || "group-hover:border-primary group-hover:text-primary group-hover:shadow-md"}`}>
+              <span className="text-[11px] font-extrabold uppercase tracking-[0.08em] transition-colors">
                 Czytaj
               </span>
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-300" />
+              <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1.5 transition-transform duration-300" />
             </div>
           </div>
         </div>
@@ -421,7 +421,7 @@ export default function ArticleCard({
           : "rounded-[2rem] bg-card border-border shadow-md hover:shadow-2xl hover:-translate-y-1"
       }`}
     >
-      <div className={`relative overflow-hidden shrink-0 ${large ? "h-64 sm:h-72" : wide ? "h-56 sm:h-60 lg:h-64" : wideCompact ? "h-40 sm:h-44 lg:h-48" : "h-56"}`}>
+      <div className={`relative overflow-hidden shrink-0 ${large ? "h-56 sm:h-64" : wide ? "h-48 sm:h-52 lg:h-56" : wideCompact ? "h-36 sm:h-40 lg:h-44" : "h-48"}`}>
         <div className={`relative h-full w-full overflow-hidden ${large || wide || wideCompact ? "" : "rounded-t-[1.75rem] bg-slate-100"}`}>
           {article.imageUrl ? (
             <img
@@ -454,11 +454,11 @@ export default function ArticleCard({
           </div>
 
           {(large || wide || wideCompact) && (
-            <div className={`absolute bottom-0 left-0 right-0 text-white ${large ? "p-5" : wideCompact ? "p-4 sm:p-5" : "p-5 sm:p-6"}`}>
+            <div className={`absolute bottom-0 left-0 right-0 text-white ${large ? "p-4" : wideCompact ? "p-3 sm:p-4" : "p-4 sm:p-5"}`}>
               <div className="flex flex-wrap gap-1 mb-2">
                 <ArticleLabels article={article} />
               </div>
-              <h3 className={`font-black leading-tight mb-2 drop-shadow-md ${large ? "text-xl sm:text-2xl" : wideCompact ? "text-base sm:text-lg" : "text-xl sm:text-2xl"}`}>
+              <h3 className={`font-black leading-tight mb-2 drop-shadow-md ${large ? "text-lg sm:text-xl" : wideCompact ? "text-[15px] sm:text-base" : "text-lg sm:text-xl"}`}>
                 {article.title}
               </h3>
               <div className={`flex items-center gap-3 text-white/80 font-medium ${wideCompact ? "text-[9px]" : "text-[10px]"}`}>
@@ -485,11 +485,11 @@ export default function ArticleCard({
       
       {/* Content below image (only for non-large cards) */}
       {!large && !wide && !wideCompact && (
-        <div className={`${isMobile ? "px-4 pb-4 pt-2" : "px-5 pb-5 pt-2"} flex flex-col`}>
-          <h3 className={`font-black text-[1.08rem] leading-[1.3] tracking-tight text-slate-900 mb-1.5 transition-colors duration-300 line-clamp-2 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
+        <div className={`${isMobile ? "px-3.5 pb-3.5 pt-2" : "px-4 pb-4 pt-2"} flex flex-col`}>
+          <h3 className={`font-black text-base leading-[1.3] tracking-tight text-slate-900 mb-1.5 transition-colors duration-300 line-clamp-2 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
             {article.title}
           </h3>
-          <p className="text-[13.5px] leading-[1.65] text-slate-600 line-clamp-3 font-normal">
+          <p className="text-[13px] leading-[1.6] text-slate-600 line-clamp-3 font-normal">
             {article.excerpt}
           </p>
           <div className="mt-auto">
