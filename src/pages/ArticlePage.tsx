@@ -1427,60 +1427,87 @@ export default function ArticlePage() {
           image={article.imageUrl}
         />
 
-        <main className="pt-[calc(4.9rem+env(safe-area-inset-top,0px))] pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))]">
+        <main className="pt-[calc(4.8rem+env(safe-area-inset-top,0px))] pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))]">
+          {/* Hero image section */}
           <section className="relative overflow-hidden">
-            <div className="relative h-[23rem]">
+            <div className="relative h-[26rem]">
               <img src={heroImage} alt={article.title} className="h-full w-full object-cover" />
-              <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,23,42,0.18)_0%,rgba(15,23,42,0.34)_24%,rgba(15,23,42,0.72)_68%,rgba(15,23,42,0.95)_100%)]" />
+              {/* Multi-layer gradient for depth */}
+              <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.22)_0%,rgba(0,0,0,0.12)_20%,rgba(0,0,0,0.55)_60%,rgba(0,0,0,0.92)_100%)]" />
+              {/* Subtle vignette */}
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(0,0,0,0.25)_100%)]" />
 
-              <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between px-4 pb-6 pt-5">
-                <button
+              {/* Top controls */}
+              <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between px-4 pt-4">
+                <motion.button
                   type="button"
+                  initial={{ opacity: 0, x: -12 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.3 }}
                   onClick={() => navigate(-1 as any)}
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/30 text-white backdrop-blur-md active:scale-95"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-black/35 text-white backdrop-blur-md active:scale-95 shadow-lg"
                 >
                   <ArrowLeft className="h-4 w-4" />
-                </button>
-                <div className="flex items-center gap-2">
+                </motion.button>
+                <motion.div
+                  initial={{ opacity: 0, x: 12 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.3 }}
+                  className="flex items-center gap-2"
+                >
                   <button
                     type="button"
                     onClick={() => void handleMobileShare()}
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/30 text-white backdrop-blur-md active:scale-95"
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-black/35 text-white backdrop-blur-md active:scale-95 shadow-lg"
                   >
                     <Share2 className="h-4 w-4" />
                   </button>
-                </div>
+                </motion.div>
               </div>
 
-              <div className="absolute inset-x-0 bottom-0 z-10 px-4 pb-5">
-                <div className="mb-3 flex flex-wrap items-center gap-2">
-                  <span className={`rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-white ${articleCategoryColor}`}>
-                    {categoryLabels[article.category]}
-                  </span>
-                  {articleTypeInfo && (
-                    <span className={`rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-[0.14em] ${articleTypeInfo.color}`}>
-                      {articleTypeInfo.label}
+              {/* Bottom content overlay */}
+              <div className="absolute inset-x-0 bottom-0 z-10 px-4 pb-6">
+                <motion.div
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4, delay: 0.1 }}
+                >
+                  <div className="mb-3 flex flex-wrap items-center gap-2">
+                    <span className={`rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-white shadow-md ${articleCategoryColor}`}>
+                      {categoryLabels[article.category]}
                     </span>
+                    {articleTypeInfo && (
+                      <span className={`rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-[0.14em] ${articleTypeInfo.color}`}>
+                        {articleTypeInfo.label}
+                      </span>
+                    )}
+                  </div>
+
+                  <h1 className="text-[1.85rem] font-black leading-[1.06] tracking-tight text-white drop-shadow-md">
+                    {article.title}
+                  </h1>
+
+                  {article.excerpt && (
+                    <p className="mt-2.5 max-w-[95%] text-[12.5px] font-medium leading-relaxed text-white/75">
+                      {article.excerpt}
+                    </p>
                   )}
-                </div>
-
-                <h1 className="text-[1.95rem] font-black leading-[1.04] tracking-tight text-white drop-shadow-sm">
-                  {article.title}
-                </h1>
-
-                {article.excerpt && (
-                  <p className="mt-3 max-w-[92%] text-[13px] font-medium leading-relaxed text-white/78">
-                    {article.excerpt}
-                  </p>
-                )}
+                </motion.div>
               </div>
             </div>
           </section>
 
-          <div className="-mt-5 relative z-20 px-4">
-            <div className="space-y-4 rounded-[2rem] border border-border/40 bg-background/96 p-4 shadow-[0_20px_45px_-24px_rgba(0,0,0,0.35)] backdrop-blur-xl">
-              <div className="flex items-start gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-[1rem] bg-primary/10">
+          {/* Author + meta card — overlaps hero */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.15 }}
+            className="-mt-6 relative z-20 px-4"
+          >
+            <div className="space-y-3.5 rounded-[2rem] border border-border/40 bg-background/97 p-4 shadow-[0_24px_50px_-20px_rgba(0,0,0,0.32)] backdrop-blur-xl">
+              {/* Author row */}
+              <div className="flex items-center gap-3">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-[1rem] bg-primary/10 shadow-sm">
                   {article.authorImage ? (
                     <img src={article.authorImage} alt={article.author || "Autor"} className="h-full w-full object-cover" />
                   ) : (
@@ -1488,26 +1515,28 @@ export default function ArticlePage() {
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[13px] font-black text-foreground">
+                  <p className="truncate text-[13.5px] font-black text-foreground">
                     {article.author || "Redakcja Love Bydgoszcz"}
                   </p>
-                  <div className="mt-1 flex flex-wrap items-center gap-2">
+                  <div className="mt-1 flex flex-wrap items-center gap-1.5">
                     <MobileMetaPill icon={Calendar} label={formatDate(article.publishedAt)} />
                     <MobileMetaPill icon={Clock} label={new Date(article.publishedAt).toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" })} />
                   </div>
                 </div>
               </div>
 
-              <div className="rounded-[1.5rem] border border-border/40 bg-muted/40 p-3">
+              {/* TTS */}
+              <div className="rounded-[1.35rem] border border-border/35 bg-muted/35 p-3">
                 <ArticleTTS article={article} />
               </div>
 
+              {/* Tags */}
               {article.tags && article.tags.length > 0 && (
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-1.5">
                   {article.tags.map((tag: string) => (
                     <span
                       key={tag}
-                      className="rounded-full border border-border/50 bg-background px-3 py-1 text-[10px] font-bold text-foreground/65"
+                      className="rounded-full border border-border/50 bg-muted/40 px-2.5 py-1 text-[10px] font-bold text-foreground/60"
                     >
                       #{tag}
                     </span>
@@ -1515,10 +1544,16 @@ export default function ArticlePage() {
                 </div>
               )}
             </div>
-          </div>
+          </motion.div>
 
-          <div className="px-4 pt-4">
-            <div className="rounded-[2rem] border border-border/35 bg-background p-4 shadow-[0_18px_40px_-28px_rgba(0,0,0,0.28)]">
+          {/* Article content */}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.25 }}
+            className="px-4 pt-3"
+          >
+            <div className="rounded-[2rem] border border-border/30 bg-background px-4 py-5 shadow-[0_12px_32px_-20px_rgba(0,0,0,0.22)]">
               <CategoryLayoutWrapper category={article.category} categoryLayout={categoryLayout}>
                 {elementOrder.map((elementId) =>
                   renderElement(
@@ -1534,40 +1569,45 @@ export default function ArticlePage() {
                 )}
               </CategoryLayoutWrapper>
             </div>
-          </div>
+          </motion.div>
 
-          <div className="px-4 pt-4">
-            <div className="rounded-[1.75rem] border border-border/35 bg-card p-3 shadow-sm">
+          {/* Ad */}
+          <div className="px-4 pt-3">
+            <div className="rounded-[1.75rem] border border-border/30 bg-card p-3 shadow-sm">
               <ArticleInlineAd placement="below_article" />
             </div>
           </div>
 
           {article.labelOurNews && (
-            <div className="px-4 pt-4">
-              <div className="rounded-[1.75rem] border border-border/35 bg-card p-4 shadow-sm">
+            <div className="px-4 pt-3">
+              <div className="rounded-[1.75rem] border border-border/30 bg-card p-4 shadow-sm">
                 <OurNewsFooterBlock title={article.title} />
               </div>
             </div>
           )}
 
           {article.articleType === "press_release" && (
-            <div className="px-4 pt-4">
-              <div className="rounded-[1.75rem] border border-border/35 bg-card p-4 shadow-sm">
+            <div className="px-4 pt-3">
+              <div className="rounded-[1.75rem] border border-border/30 bg-card p-4 shadow-sm">
                 <PressReleaseFooterBlock title={article.title} />
               </div>
             </div>
           )}
         </main>
 
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border/40 bg-background/95 px-4 py-3 backdrop-blur-xl">
+        {/* Fixed bottom action bar */}
+        <div
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-border/35 bg-background/96 px-4 py-3 backdrop-blur-xl"
+          style={{ paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom, 0px))" }}
+        >
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => navigate("/aktualizacje")}
-              className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-muted text-[12px] font-black text-foreground active:scale-[0.98]"
+              className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-muted text-[12px] font-black text-foreground active:scale-[0.98] transition-transform"
             >
               <Zap className="h-4 w-4 text-primary" />
-              Aktualizacje
+              Aktualności
             </button>
             <button
               type="button"
@@ -1575,15 +1615,15 @@ export default function ArticlePage() {
                 const el = document.getElementById("comments");
                 if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
               }}
-              className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-card text-[12px] font-black text-foreground shadow-sm active:scale-[0.98]"
+              className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-card border border-border/40 text-[12px] font-black text-foreground shadow-sm active:scale-[0.98] transition-transform"
             >
               <MessageSquare className="h-4 w-4 text-primary" />
-              Komentarze {typeof commentCount === "number" ? `(${commentCount})` : ""}
+              {typeof commentCount === "number" && commentCount > 0 ? `Komentarze (${commentCount})` : "Komentarze"}
             </button>
             <button
               type="button"
               onClick={() => void handleMobileShare()}
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm active:scale-[0.98]"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md active:scale-[0.98] transition-transform"
             >
               <Share2 className="h-4 w-4" />
             </button>

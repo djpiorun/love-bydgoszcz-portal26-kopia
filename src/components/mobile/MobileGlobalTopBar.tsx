@@ -265,11 +265,11 @@ export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: (
             {/* Header */}
             <div className="relative z-10 flex items-center justify-between px-5 pt-5 pb-3 shrink-0">
               <img
-                src="/assets/logo-lovebydgoszcz.png"
-                alt="Love Bydgoszcz"
-                className="h-9 w-auto object-contain"
-                style={{ maxWidth: "150px" }}
-                onError={e => { (e.target as HTMLImageElement).style.display = "none"; }}
+              src="/logo-love-bydgoszcz.png"
+              alt="Love Bydgoszcz"
+              className="h-9 w-auto object-contain"
+              style={{ maxWidth: "150px" }}
+              onError={e => { (e.target as HTMLImageElement).style.display = "none"; }}
               />
               <motion.button
                 type="button"
@@ -459,7 +459,7 @@ export default function MobileGlobalTopBar() {
           {/* Logo — always visible */}
           <Link to="/" className="flex items-center">
             <img
-              src="/assets/logo-lovebydgoszcz.png"
+              src="/logo-love-bydgoszcz.png"
               alt="Love Bydgoszcz"
               className="h-10 w-auto object-contain block"
               style={{ maxWidth: "180px" }}
