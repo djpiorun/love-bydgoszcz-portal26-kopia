@@ -8,6 +8,30 @@ import type { WeatherSummary } from "@/lib/weather";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { motion, AnimatePresence } from "framer-motion";
 
+// ─── Date Chip ────────────────────────────────────────────────────────────────
+
+function DateChip() {
+  const [label, setLabel] = useState("");
+
+  useEffect(() => {
+    const update = () => {
+      const now = new Date();
+      const day = now.toLocaleDateString("pl-PL", { weekday: "short" });
+      const date = now.toLocaleDateString("pl-PL", { day: "numeric", month: "short" });
+      setLabel(`${day}, ${date}`);
+    };
+    update();
+    const id = setInterval(update, 60_000);
+    return () => clearInterval(id);
+  }, []);
+
+  return (
+    <span className="text-[10px] font-bold text-foreground/45 tracking-tight whitespace-nowrap select-none">
+      {label}
+    </span>
+  );
+}
+
 // ─── Weather Chip ─────────────────────────────────────────────────────────────
 
 function WeatherChip() {
@@ -56,9 +80,48 @@ function useDarkMode() {
   return { isDark, toggle };
 }
 
+// ─── Day/Night Toggle Button ──────────────────────────────────────────────────
+
+function DayNightToggle({ isDark, onToggle }: { isDark: boolean; onToggle: () => void }) {
+  return (
+    <motion.button
+      type="button"
+      onClick={onToggle}
+      whileTap={{ scale: 0.85 }}
+      aria-label={isDark ? "Przełącz na tryb dzienny" : "Przełącz na tryb nocny"}
+      className="relative flex h-7 w-7 items-center justify-center rounded-full transition-all duration-300 active:scale-90"
+      style={{
+        background: isDark
+          ? "linear-gradient(135deg, rgba(251,191,36,0.18), rgba(245,158,11,0.1))"
+          : "linear-gradient(135deg, rgba(100,116,139,0.1), rgba(71,85,105,0.06))",
+        border: isDark
+          ? "1px solid rgba(251,191,36,0.3)"
+          : "1px solid rgba(100,116,139,0.2)",
+        boxShadow: isDark ? "0 2px 10px rgba(251,191,36,0.2)" : "none",
+      }}
+    >
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={isDark ? "sun" : "moon"}
+          initial={{ rotate: -40, opacity: 0, scale: 0.5 }}
+          animate={{ rotate: 0, opacity: 1, scale: 1 }}
+          exit={{ rotate: 40, opacity: 0, scale: 0.5 }}
+          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+        >
+          {isDark ? (
+            <Sun className="h-3.5 w-3.5 text-amber-400" />
+          ) : (
+            <Moon className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
+          )}
+        </motion.div>
+      </AnimatePresence>
+    </motion.button>
+  );
+}
+
 // ─── Search Overlay ───────────────────────────────────────────────────────────
-// z-index: backdrop z-[175], panel z-[176]
-// Top bar is z-[190], bottom nav is z-[185] — both stay ABOVE search overlay
+// Backdrop: z-[175] (below top bar z-[190] and bottom nav z-[185])
+// Panel: z-[176]
 
 export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {
   const navigate = useNavigate();
@@ -127,7 +190,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
     <AnimatePresence>
       {open && (
         <>
-          {/* Backdrop — z-[175], BELOW top bar z-[190] and bottom nav z-[185] */}
+          {/* Backdrop — solid dark overlay, does NOT bleed into panel */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -136,37 +199,35 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
             onClick={onClose}
             className="fixed inset-0 z-[175]"
             style={{
-              background: "linear-gradient(180deg, hsl(var(--background)/0.55) 0%, hsl(var(--background)/0.82) 100%)",
-              backdropFilter: "blur(18px)",
-              WebkitBackdropFilter: "blur(18px)",
+              background: "rgba(0,0,0,0.45)",
+              backdropFilter: "blur(12px)",
+              WebkitBackdropFilter: "blur(12px)",
             }}
           />
 
-          {/* Search panel — z-[176], positioned below top bar */}
+          {/* Search panel — centered vertically in the available space between top bar and bottom nav */}
           <motion.div
-            initial={{ opacity: 0, y: -8, scale: 0.97 }}
+            initial={{ opacity: 0, y: -16, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -8, scale: 0.97 }}
-            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-x-0 z-[176] px-4"
-            style={{ top: "calc(env(safe-area-inset-top, 0px) + 4rem)" }}
+            exit={{ opacity: 0, y: -16, scale: 0.96 }}
+            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed inset-x-4 z-[176]"
+            style={{ top: "calc(env(safe-area-inset-top, 0px) + 4.2rem)" }}
           >
             <div
               className="mx-auto max-w-md rounded-[1.75rem] p-3"
               style={{
-                background: "hsl(var(--background)/0.98)",
-                border: "1px solid hsl(var(--border)/0.3)",
-                boxShadow: "0 24px 64px -20px rgba(0,0,0,0.3), 0 0 0 1px hsl(var(--border)/0.08)",
-                backdropFilter: "blur(28px)",
-                WebkitBackdropFilter: "blur(28px)",
+                background: "hsl(var(--background))",
+                border: "1px solid hsl(var(--border)/0.4)",
+                boxShadow: "0 32px 80px -20px rgba(0,0,0,0.4), 0 0 0 1px hsl(var(--border)/0.1)",
               }}
             >
               {/* Input row */}
               <div
                 className="flex items-center gap-2.5 rounded-[1.25rem] px-3.5"
                 style={{
-                  background: "hsl(var(--card))",
-                  border: "1px solid hsl(var(--border)/0.4)",
+                  background: "hsl(var(--muted)/0.6)",
+                  border: "1px solid hsl(var(--border)/0.35)",
                 }}
               >
                 <Search className="h-4 w-4 shrink-0 text-muted-foreground/55" />
@@ -182,7 +243,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
                   <button
                     type="button"
                     onClick={() => setValue("")}
-                    className="flex h-7 w-7 items-center justify-center rounded-full bg-muted/80 text-muted-foreground active:scale-90 transition-transform"
+                    className="flex h-7 w-7 items-center justify-center rounded-full bg-muted text-muted-foreground active:scale-90 transition-transform"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -193,7 +254,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
               {items.length > 0 && (
                 <div
                   className="mt-2.5 overflow-hidden rounded-[1.25rem]"
-                  style={{ border: "1px solid hsl(var(--border)/0.25)", background: "hsl(var(--card))" }}
+                  style={{ border: "1px solid hsl(var(--border)/0.3)", background: "hsl(var(--card))" }}
                 >
                   {items.map((item, index) => (
                     <div
@@ -277,10 +338,10 @@ export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: (
             transition={{ duration: 0.28 }}
             onClick={onClose}
             className="fixed inset-0 z-[203]"
-            style={{ background: "rgba(0,0,0,0.6)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)" }}
+            style={{ background: "rgba(0,0,0,0.65)", backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)" }}
           />
 
-          {/* Full-screen panel — slides up from bottom, covers everything */}
+          {/* Full-screen panel */}
           <motion.div
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
@@ -293,11 +354,53 @@ export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: (
               boxShadow: "0 -40px 100px -20px rgba(0,0,0,0.5)",
             }}
           >
-            {/* Decorative background blobs */}
+            {/* ── Decorative background ── */}
             <div className="pointer-events-none absolute inset-0 overflow-hidden">
-              <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-primary/4 blur-3xl" />
-              <div className="absolute -left-16 bottom-[20%] h-56 w-56 rounded-full bg-rose-500/3 blur-3xl" />
-              <div className="absolute left-[30%] top-[40%] h-40 w-40 rounded-full bg-sky-400/3 blur-2xl" />
+              {/* Large ambient blobs */}
+              <div
+                className="absolute -right-24 -top-24 h-80 w-80 rounded-full blur-3xl"
+                style={{ background: "radial-gradient(circle, rgba(37,99,235,0.08) 0%, transparent 70%)" }}
+              />
+              <div
+                className="absolute -left-20 bottom-[15%] h-72 w-72 rounded-full blur-3xl"
+                style={{ background: "radial-gradient(circle, rgba(225,29,72,0.06) 0%, transparent 70%)" }}
+              />
+              <div
+                className="absolute left-[35%] top-[38%] h-48 w-48 rounded-full blur-2xl"
+                style={{ background: "radial-gradient(circle, rgba(14,165,233,0.05) 0%, transparent 70%)" }}
+              />
+              {/* Subtle grid pattern overlay */}
+              <div
+                className="absolute inset-0 opacity-[0.025]"
+                style={{
+                  backgroundImage: "linear-gradient(hsl(var(--foreground)) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--foreground)) 1px, transparent 1px)",
+                  backgroundSize: "40px 40px",
+                }}
+              />
+              {/* Top gradient fade */}
+              <div
+                className="absolute inset-x-0 top-0 h-48"
+                style={{ background: "linear-gradient(180deg, hsl(var(--primary)/0.05) 0%, transparent 100%)" }}
+              />
+              {/* Floating decorative shapes */}
+              <motion.div
+                animate={{ y: [-6, 6, -6], rotate: [0, 5, 0] }}
+                transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+                className="absolute right-[12%] top-[18%] h-12 w-12 rounded-[0.8rem] border border-primary/10"
+                style={{ background: "hsl(var(--primary)/0.04)" }}
+              />
+              <motion.div
+                animate={{ y: [5, -5, 5], rotate: [0, -4, 0] }}
+                transition={{ duration: 8, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+                className="absolute left-[8%] top-[28%] h-8 w-8 rounded-full border border-rose-400/12"
+                style={{ background: "rgba(225,29,72,0.04)" }}
+              />
+              <motion.div
+                animate={{ y: [-4, 4, -4] }}
+                transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 2 }}
+                className="absolute right-[20%] bottom-[22%] h-6 w-6 rounded-full"
+                style={{ background: "rgba(14,165,233,0.08)" }}
+              />
             </div>
 
             {/* Safe area top padding */}
@@ -382,7 +485,6 @@ export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: (
                           boxShadow: `0 6px 20px -8px ${cat.from}55`,
                         }}
                       >
-                        {/* Shine */}
                         <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.2)_0%,transparent_50%)] pointer-events-none" />
                         <div className="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-[0.65rem] bg-white/22">
                           <Icon className="h-4 w-4 text-white" />
@@ -416,12 +518,12 @@ export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: (
                       className="flex w-full items-center gap-3 rounded-[1rem] px-3.5 py-3 text-left active:scale-[0.97] transition-transform duration-150"
                       style={{
                         background: "hsl(var(--card))",
-                        border: "1px solid hsl(var(--border)/0.22)",
+                        border: "1px solid hsl(var(--border)/0.25)",
                       }}
                     >
                       <span
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[0.65rem]"
-                        style={{ background: svc.bg }}
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[0.65rem] shadow-sm"
+                        style={{ background: svc.bg, border: `1px solid ${svc.color}22` }}
                       >
                         <Icon className="h-4 w-4" style={{ color: svc.color }} />
                       </span>
@@ -429,7 +531,7 @@ export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: (
                         <p className="text-[13px] font-bold text-foreground/85 leading-tight">{svc.label}</p>
                         <p className="text-[10px] font-medium text-muted-foreground/55">{svc.sublabel}</p>
                       </div>
-                      <ChevronRight className="h-4 w-4 shrink-0 text-foreground/20" />
+                      <ChevronRight className="h-3.5 w-3.5 text-foreground/20 shrink-0" />
                     </motion.button>
                   );
                 })}
@@ -440,28 +542,26 @@ export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: (
                 type="button"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ duration: 0.2, delay: 0.55 }}
+                transition={{ duration: 0.2, delay: 0.52 }}
                 onClick={() => go("/")}
-                className="flex w-full items-center gap-3 rounded-[1rem] px-3.5 py-3 text-left active:scale-[0.97] transition-transform duration-150"
+                className="flex w-full items-center justify-between rounded-[1rem] px-4 py-3 active:scale-[0.98] transition-transform duration-150"
                 style={{
                   background: "hsl(var(--primary)/0.06)",
                   border: "1px solid hsl(var(--primary)/0.15)",
                 }}
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[0.65rem] bg-primary/12">
-                  <Home className="h-4 w-4 text-primary" />
-                </span>
-                <span className="flex-1 text-[13px] font-bold text-foreground/80">Strona główna</span>
-                <ChevronRight className="h-4 w-4 shrink-0 text-primary/30" />
+                <div className="flex items-center gap-3">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-[0.55rem] bg-primary/12">
+                    <Home className="h-4 w-4 text-primary" />
+                  </span>
+                  <span className="text-[13px] font-bold text-foreground/75">Strona główna</span>
+                </div>
+                <ChevronRight className="h-4 w-4 text-foreground/25" />
               </motion.button>
 
+              {/* Bottom safe area spacer */}
+              <div style={{ height: "calc(env(safe-area-inset-bottom, 0px) + 1rem)" }} />
             </div>
-
-            {/* Bottom safe area */}
-            <div
-              className="shrink-0"
-              style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 1rem)" }}
-            />
           </motion.div>
         </>
       )}
@@ -470,18 +570,18 @@ export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: (
 }
 
 // ─── Top Bar ──────────────────────────────────────────────────────────────────
-// z-[190] — above search overlay (z-[175/176]) and bottom nav (z-[185])
 
 export default function MobileGlobalTopBar() {
   const isMobile = useIsMobile();
   const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const { isDark, toggle: toggleDark } = useDarkMode();
 
-  // Listen for custom event from bottom nav search button
+  // Listen for search open events from bottom nav
   useEffect(() => {
-    const handler = () => setSearchOpen(v => !v);
-    window.addEventListener("mobile-search-toggle", handler);
-    return () => window.removeEventListener("mobile-search-toggle", handler);
+    const handler = () => setSearchOpen(true);
+    window.addEventListener("mobile:open-search", handler);
+    return () => window.removeEventListener("mobile:open-search", handler);
   }, []);
 
   if (!isMobile) return null;
@@ -491,37 +591,44 @@ export default function MobileGlobalTopBar() {
       <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
       <GlobalMenuOverlay open={menuOpen} onClose={() => setMenuOpen(false)} />
 
-      {/* Top bar — z-[190] */}
+      {/* Top bar — z-[190], stays above search overlay (z-[176]) */}
       <div
         className="fixed inset-x-0 top-0 z-[190]"
         style={{
           background: "hsl(var(--background)/0.92)",
-          borderBottom: "1px solid hsl(var(--border)/0.22)",
-          backdropFilter: "blur(22px)",
-          WebkitBackdropFilter: "blur(22px)",
+          borderBottom: "1px solid hsl(var(--border)/0.2)",
+          backdropFilter: "blur(20px)",
+          WebkitBackdropFilter: "blur(20px)",
         }}
       >
         <div
           className="flex items-center justify-between px-4 py-2"
           style={{ paddingTop: "calc(0.5rem + env(safe-area-inset-top, 0px))" }}
         >
-          {/* Logo */}
-          <Link to="/" className="flex items-center">
-            <img
-              src="/logo-love-bydgoszcz.png"
-              alt="Love Bydgoszcz"
-              className="h-9 w-auto object-contain block"
-              style={{ maxWidth: "160px" }}
-              onError={e => {
-                const img = e.target as HTMLImageElement;
-                img.src = "/logo.png";
-                img.onerror = () => { img.style.display = "none"; };
-              }}
-            />
-          </Link>
+          {/* Left: Logo + date */}
+          <div className="flex items-center gap-2.5">
+            <Link to="/" className="flex items-center">
+              <img
+                src="/logo-love-bydgoszcz.png"
+                alt="Love Bydgoszcz"
+                className="h-8 w-auto object-contain block"
+                style={{ maxWidth: "140px" }}
+                onError={e => {
+                  const img = e.target as HTMLImageElement;
+                  img.src = "/logo.png";
+                  img.onerror = () => { img.style.display = "none"; };
+                }}
+              />
+            </Link>
+            <DateChip />
+          </div>
 
+          {/* Right: weather + day/night + search + menu */}
           <div className="flex items-center gap-1.5">
             <WeatherChip />
+
+            <DayNightToggle isDark={isDark} onToggle={toggleDark} />
+
             {/* Search button */}
             <button
               type="button"
@@ -534,6 +641,7 @@ export default function MobileGlobalTopBar() {
             >
               <Search className="h-3.5 w-3.5" />
             </button>
+
             {/* Menu button */}
             <button
               type="button"
