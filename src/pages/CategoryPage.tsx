@@ -685,8 +685,8 @@ function ExploreOtherCategories({ currentSlug, headerFrom, headerTo }: { current
   const others = OTHER_CATEGORIES.filter(c => c.slug !== currentSlug).slice(0, 6);
 
   return (
-    <section className="pt-2 pb-4">
-      <div className="mb-3 px-0.5 flex items-center gap-2.5">
+    <section className="pt-1 pb-2">
+      <div className="mb-2.5 px-0.5 flex items-center gap-2.5">
         <div className="h-4 w-1 rounded-full shrink-0" style={{ background: `linear-gradient(180deg, ${headerFrom}, ${headerTo})` }} />
         <h2 className="text-[13px] font-black uppercase tracking-[0.16em] text-foreground/65">Poznaj także</h2>
       </div>
@@ -743,113 +743,51 @@ function HashtagIsland({ slug, headerFrom, headerTo }: { slug: string; headerFro
   const tags = CATEGORY_HASHTAGS[slug] || ["Bydgoszcz", "LoveBydgoszcz"];
   const nav = useNavigate();
 
-  // Tag configs: size, style type
-  const tagConfigs = [
-    { size: "text-[15px]", px: "px-5", py: "py-2.5", weight: "font-black", style: "filled" },
-    { size: "text-[11px]", px: "px-3", py: "py-1.5", weight: "font-bold", style: "ghost" },
-    { size: "text-[13px]", px: "px-4", py: "py-2", weight: "font-black", style: "outlined" },
-    { size: "text-[10.5px]", px: "px-3", py: "py-1.5", weight: "font-bold", style: "ghost2" },
-    { size: "text-[14px]", px: "px-4.5", py: "py-2", weight: "font-black", style: "filled" },
-    { size: "text-[12px]", px: "px-3.5", py: "py-1.5", weight: "font-bold", style: "outlined" },
-    { size: "text-[16px]", px: "px-5", py: "py-2.5", weight: "font-black", style: "ghost" },
-    { size: "text-[11.5px]", px: "px-3.5", py: "py-1.5", weight: "font-bold", style: "filled" },
-  ];
-
   return (
-    <section className="pt-2 pb-4">
-      {/* Header row */}
-      <div className="mb-3 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <div
-            className="h-5 w-[3px] rounded-full shrink-0"
-            style={{ background: `linear-gradient(180deg, ${headerFrom}, ${headerTo})` }}
-          />
-          <h2 className="text-[14px] font-black tracking-[-0.02em] text-foreground">Odkryj tematy</h2>
-        </div>
-        <span className="text-[9.5px] font-semibold text-foreground/35 italic">Kliknij, by szukać →</span>
+    <section className="pt-1 pb-2">
+      {/* Compact header */}
+      <div className="mb-2 flex items-center gap-2">
+        <div
+          className="h-4 w-[3px] rounded-full shrink-0"
+          style={{ background: `linear-gradient(180deg, ${headerFrom}, ${headerTo})` }}
+        />
+        <h2 className="text-[12px] font-black tracking-[-0.01em] text-foreground/80">Tematy</h2>
+        <span className="text-[9px] text-foreground/35 italic ml-auto">szukaj →</span>
       </div>
 
-      {/* Full-bleed card with gradient bg and decorative elements */}
-      <div
-        className="relative overflow-hidden rounded-[2rem] p-5"
-        style={{
-          background: `linear-gradient(145deg, ${headerFrom}1a 0%, ${headerTo}12 50%, ${headerFrom}08 100%)`,
-          border: `1.5px solid ${headerFrom}28`,
-        }}
-      >
-        {/* Large decorative # watermark */}
-        <div
-          className="absolute -right-2 -top-6 text-[9rem] font-black leading-none select-none pointer-events-none opacity-[0.07]"
-          style={{ color: headerFrom }}
-        >
-          #
-        </div>
-        {/* Second decorative element */}
-        <div
-          className="absolute -left-3 bottom-0 text-[6rem] font-black leading-none select-none pointer-events-none opacity-[0.05]"
-          style={{ color: headerTo }}
-        >
-          #
-        </div>
-
-        {/* Tag cloud — natural wrap with varying sizes */}
-        <div className="relative z-10 flex flex-wrap gap-2">
+      {/* Horizontal scroll row — compact, single line */}
+      <div className="-mx-4 overflow-x-auto scrollbar-hide">
+        <div className="flex gap-2 px-4 pr-8 pb-1 pt-0.5">
           {tags.map((tag, i) => {
-            const cfg = tagConfigs[i % tagConfigs.length];
-            const getStyle = () => {
-              switch (cfg.style) {
-                case "filled":
-                  return {
-                    background: `linear-gradient(135deg, ${headerFrom}, ${headerTo})`,
-                    color: "white",
-                    boxShadow: `0 6px 18px -6px ${headerFrom}70`,
-                  };
-                case "outlined":
-                  return {
-                    background: "transparent",
-                    border: `2px solid ${headerFrom}55`,
-                    color: headerFrom,
-                  };
-                case "ghost":
-                  return {
-                    background: `${headerFrom}18`,
-                    color: headerFrom,
-                  };
-                default:
-                  return {
-                    background: `${headerTo}15`,
-                    border: `1.5px solid ${headerTo}38`,
-                    color: headerTo,
-                  };
-              }
-            };
+            const isFilled = i % 3 === 0;
+            const isOutlined = i % 3 === 1;
             return (
               <motion.button
                 key={tag}
                 type="button"
-                initial={{ opacity: 0, y: 10, scale: 0.88 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={{ duration: 0.28, delay: i * 0.045, ease: "easeOut" }}
-                whileTap={{ scale: 0.88 }}
+                initial={{ opacity: 0, x: 10 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.2, delay: i * 0.03 }}
+                whileTap={{ scale: 0.9 }}
                 onClick={() => nav(`/szukaj?q=${encodeURIComponent(tag)}`)}
-                className={`rounded-full ${cfg.px} ${cfg.py} ${cfg.size} ${cfg.weight} transition-all duration-150 active:scale-90`}
-                style={getStyle()}
+                className="shrink-0 rounded-full px-3 py-1.5 text-[11px] font-black transition-all duration-150 active:scale-90 whitespace-nowrap"
+                style={isFilled ? {
+                  background: `linear-gradient(135deg, ${headerFrom}, ${headerTo})`,
+                  color: "white",
+                  boxShadow: `0 4px 12px -4px ${headerFrom}55`,
+                } : isOutlined ? {
+                  background: "transparent",
+                  border: `1.5px solid ${headerFrom}50`,
+                  color: headerFrom,
+                } : {
+                  background: `${headerFrom}15`,
+                  color: headerFrom,
+                }}
               >
                 #{tag}
               </motion.button>
             );
           })}
-        </div>
-
-        {/* Bottom hint */}
-        <div className="mt-4 flex items-center gap-1.5">
-          <div
-            className="h-[1.5px] flex-1 rounded-full opacity-30"
-            style={{ background: `linear-gradient(90deg, ${headerFrom}, transparent)` }}
-          />
-          <span className="text-[9px] font-bold text-foreground/30 uppercase tracking-[0.14em]">
-            {tags.length} tematów
-          </span>
         </div>
       </div>
     </section>
@@ -886,15 +824,15 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
   };
 
   return (
-    <div className="relative min-h-screen bg-background pb-[calc(5.9rem+env(safe-area-inset-bottom,0px))]">
+    <div className="relative min-h-screen bg-background pb-[calc(5rem+env(safe-area-inset-bottom,0px))]">
 
       {/* ── Immersive header ── */}
       <div
         className="relative"
         style={{
           background: `linear-gradient(160deg, ${config.headerFrom} 0%, ${config.headerTo} 100%)`,
-          paddingTop: "calc(5.5rem + env(safe-area-inset-top, 0px))",
-          paddingBottom: "5.5rem",
+          paddingTop: "calc(4.2rem + env(safe-area-inset-top, 0px))",
+          paddingBottom: "5rem",
         }}
       >
         <CategoryBackground slug={slug} />
@@ -917,8 +855,8 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
 
         <div className="relative z-10 px-4">
           {/* Row 1: Back button + Rolka button */}
-          <div className="flex items-center justify-between mb-2">
-            {/* Back button — very compact */}
+          <div className="flex items-center justify-between mb-1.5">
+            {/* Back button — compact pill */}
             <motion.button
               type="button"
               onClick={() => nav(-1 as any)}
@@ -943,7 +881,7 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
           </div>
 
           {/* Row 2: Icon + Title */}
-          <div className="flex items-center gap-2.5 mb-2">
+          <div className="flex items-center gap-2.5 mb-1.5">
             <motion.div
               animate={{ scale: [1, 1.05, 1] }}
               transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
@@ -961,36 +899,41 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
           </div>
 
           {/* Description */}
-          <p className="text-[11px] leading-[1.5] text-white/60 mb-3 max-w-[90%] line-clamp-2">
+          <p className="text-[11px] leading-[1.5] text-white/60 mb-2.5 max-w-[90%] line-clamp-2">
             {config.description}
           </p>
 
-          {/* Sort chips — centered, compact segmented control */}
-          <div className="flex justify-center">
-            <div className="flex rounded-full overflow-hidden border border-white/25 shadow-sm" style={{ background: "rgba(0,0,0,0.22)" }}>
-              {(["newest", "popular", "recommended"] as const).map((s) => {
-                const isActive = sortBy === s;
-                return (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={() => { setSortBy(s); setVisibleCount(5); }}
-                    className={`h-7 shrink-0 px-3 text-[9.5px] font-black transition-all duration-200 active:scale-95 ${
-                      isActive ? "text-foreground" : "text-white/70"
-                    }`}
-                    style={isActive ? { background: "white" } : {}}
-                  >
-                    {s === "newest" ? "Najnowsze" : s === "popular" ? "Na topie" : "Polecane"}
-                  </button>
-                );
-              })}
-            </div>
+          {/* Sort chips — separate italic curved buttons, side by side */}
+          <div className="flex gap-1.5">
+            {(["newest", "popular", "recommended"] as const).map((s, i) => {
+              const isActive = sortBy === s;
+              const rotations = ["-rotate-1", "rotate-0", "rotate-1"];
+              return (
+                <motion.button
+                  key={s}
+                  type="button"
+                  onClick={() => { setSortBy(s); setVisibleCount(5); }}
+                  whileTap={{ scale: 0.93 }}
+                  className={`h-7 shrink-0 rounded-full px-3 text-[9.5px] font-black italic transition-all duration-200 active:scale-95 ${rotations[i]} ${
+                    isActive
+                      ? "shadow-sm"
+                      : "border border-white/30 text-white/75"
+                  }`}
+                  style={isActive
+                    ? { background: "white", color: config.headerFrom }
+                    : { background: "rgba(255,255,255,0.12)" }
+                  }
+                >
+                  {s === "newest" ? "Najnowsze" : s === "popular" ? "Na topie" : "Polecane"}
+                </motion.button>
+              );
+            })}
           </div>
         </div>
       </div>
 
       {/* ── Content — overlaps the gradient fade ── */}
-      <div className="relative z-10 -mt-[4.5rem] px-4 space-y-6">
+      <div className="relative z-10 -mt-[4.5rem] px-4 space-y-5">
         {!articles ? (
           <div className="pt-[4.5rem]"><SkeletonLoader /></div>
         ) : articles.length === 0 ? (
