@@ -243,23 +243,23 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
                   </button>
                 </div>
 
-                {/* Input row — light colored background */}
+                {/* Input row — vivid colored background */}
                 <div
                   className="flex items-center gap-2.5 rounded-[1.4rem] px-4"
                   style={{
-                    background: "hsl(var(--primary)/0.08)",
-                    border: "1.5px solid hsl(var(--primary)/0.3)",
-                    boxShadow: "0 0 0 3px hsl(var(--primary)/0.06), inset 0 1px 0 rgba(255,255,255,0.5)",
+                    background: "linear-gradient(135deg, rgba(99,102,241,0.18) 0%, rgba(139,92,246,0.12) 100%)",
+                    border: "2px solid rgba(99,102,241,0.45)",
+                    boxShadow: "0 0 0 4px rgba(99,102,241,0.1), inset 0 1px 0 rgba(255,255,255,0.3)",
                   }}
                 >
-                  <Search className="h-4 w-4 shrink-0 text-primary/70" />
+                  <Search className="h-4 w-4 shrink-0 text-indigo-500" />
                   <input
                     autoFocus
                     value={value}
                     onChange={e => setValue(e.target.value)}
                     onKeyDown={e => { if (e.key === "Enter") submitSearch(value); }}
                     placeholder="Szukaj artykułów i tematów..."
-                    className="h-12 flex-1 bg-transparent text-[14px] font-semibold text-foreground outline-none placeholder:text-muted-foreground/45"
+                    className="h-12 flex-1 bg-transparent text-[14px] font-semibold text-foreground outline-none placeholder:text-indigo-400/60"
                   />
                   {value && (
                     <motion.button

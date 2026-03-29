@@ -180,19 +180,31 @@ export default function MobileBottomNav() {
   const [catOpen, setCatOpen] = useState(false);
   const [searchActive, setSearchActive] = useState(false);
 
-  // Track search overlay state
+  // Track search overlay state — toggle but also close categories
   useEffect(() => {
-    const handleToggle = () => setSearchActive(v => !v);
+    const handleToggle = () => {
+      setSearchActive(v => {
+        const next = !v;
+        if (next) setCatOpen(false); // close categories when search opens
+        return next;
+      });
+    };
     window.addEventListener("mobile-search-toggle", handleToggle);
     return () => window.removeEventListener("mobile-search-toggle", handleToggle);
   }, []);
 
-  // Reset search active when search overlay closes via backdrop
+  // Reset search active when search overlay closes via backdrop or X button
   useEffect(() => {
     const handleClose = () => setSearchActive(false);
     window.addEventListener("mobile-search-close", handleClose);
     return () => window.removeEventListener("mobile-search-close", handleClose);
   }, []);
+
+  // When navigating to a path, deactivate search and categories
+  useEffect(() => {
+    setSearchActive(false);
+    setCatOpen(false);
+  }, [location.pathname]);
 
   if (!isMobile) return null;
   if (location.pathname.startsWith("/panel")) return null;
@@ -233,7 +245,14 @@ export default function MobileBottomNav() {
                   key={item.label}
                   type="button"
                   onClick={() => {
-                    if (isCategories) { setCatOpen(v => !v); return; }
+                    if (isCategories) {
+                      setCatOpen(v => {
+                        const next = !v;
+                        if (next) setSearchActive(false); // close search when categories opens
+                        return next;
+                      });
+                      return;
+                    }
                     if (isSearch) {
                       window.dispatchEvent(new Event("mobile-search-toggle"));
                       return;
