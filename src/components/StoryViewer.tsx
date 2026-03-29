@@ -366,9 +366,10 @@ export default function StoryViewer({ stories, initialStoryIndex, onClose }: Sto
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.2 }}
-                  className="absolute bottom-28 left-0 right-0 z-20 px-6 text-center"
+                  className="absolute left-0 right-0 z-20 px-5 text-center"
+                  style={{ bottom: "calc(5rem + env(safe-area-inset-bottom, 0px))" }}
                 >
-                  <div className="inline-block max-w-[90%] rounded-2xl border border-white/10 bg-black/40 px-6 py-3.5 text-lg font-medium text-white shadow-2xl backdrop-blur-md">
+                  <div className="inline-block max-w-[92%] rounded-2xl border border-white/10 bg-black/50 px-5 py-3 text-[15px] font-medium leading-snug text-white shadow-2xl backdrop-blur-md">
                     {currentItem.text}
                   </div>
                 </motion.div>
