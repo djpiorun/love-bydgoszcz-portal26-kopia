@@ -19,61 +19,86 @@ export default function NotFound() {
   if (isMobile) {
     return (
       <div
-        className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-background px-5 text-center"
-        style={{ paddingBottom: "calc(5.5rem + env(safe-area-inset-bottom,0px))", paddingTop: "calc(4.5rem + env(safe-area-inset-top,0px))" }}
+        className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden text-center"
+        style={{
+          paddingBottom: "calc(5.5rem + env(safe-area-inset-bottom,0px))",
+          paddingTop: "calc(4.5rem + env(safe-area-inset-top,0px))",
+          background: "linear-gradient(160deg, hsl(var(--background)) 0%, hsl(var(--muted)/0.4) 50%, hsl(var(--background)) 100%)",
+        }}
       >
-        {/* Background decorative shapes */}
+        {/* Background shapes */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          {/* Large blurred circles */}
-          <div className="absolute -left-16 top-[10%] h-56 w-56 rounded-full bg-primary/6 blur-3xl" />
-          <div className="absolute -right-12 bottom-[15%] h-48 w-48 rounded-full bg-rose-400/8 blur-3xl" />
-          <div className="absolute left-[30%] top-[55%] h-32 w-32 rounded-full bg-sky-400/6 blur-2xl" />
-          {/* Decorative ring */}
-          <div className="absolute left-1/2 top-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-border/10" />
-          <div className="absolute left-1/2 top-1/2 h-[280px] w-[280px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-border/8" />
+          <div className="absolute -left-20 top-[8%] h-64 w-64 rounded-full bg-primary/5 blur-3xl" />
+          <div className="absolute -right-16 bottom-[12%] h-56 w-56 rounded-full bg-rose-400/6 blur-3xl" />
+          <div className="absolute left-[20%] top-[50%] h-40 w-40 rounded-full bg-sky-400/5 blur-2xl" />
+          {/* Decorative rings */}
+          <motion.div
+            animate={{ rotate: 360 }}
+            transition={{ duration: 40, repeat: Infinity, ease: "linear" }}
+            className="absolute left-1/2 top-1/2 h-[380px] w-[380px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-border/8"
+          />
+          <div className="absolute left-1/2 top-1/2 h-[260px] w-[260px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-border/10 -translate-x-1/2 -translate-y-1/2" />
+          {/* Small floating dots */}
+          <motion.div
+            animate={{ y: [-8, 8, -8] }}
+            transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+            className="absolute left-[15%] top-[30%] h-2 w-2 rounded-full bg-primary/20"
+          />
+          <motion.div
+            animate={{ y: [6, -6, 6] }}
+            transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut", delay: 0.8 }}
+            className="absolute right-[18%] top-[35%] h-1.5 w-1.5 rounded-full bg-rose-400/25"
+          />
+          <motion.div
+            animate={{ y: [-5, 5, -5] }}
+            transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 1.5 }}
+            className="absolute left-[60%] bottom-[30%] h-2 w-2 rounded-full bg-sky-400/20"
+          />
         </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="relative z-10 flex flex-col items-center"
-        >
+        <div className="relative z-10 flex flex-col items-center px-6">
           {/* Logo */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.4, delay: 0.05 }}
-            className="mb-6"
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="mb-8"
           >
             <img
               src="/logo-love-bydgoszcz.png"
               alt="Love Bydgoszcz"
-              className="h-10 w-auto object-contain"
+              className="h-9 w-auto object-contain"
               onError={e => { (e.target as HTMLImageElement).style.display = "none"; }}
             />
           </motion.div>
 
-          {/* 404 circle */}
+          {/* 404 visual */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.85 }}
+            initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.4, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-            className="relative mb-6 flex h-32 w-32 items-center justify-center rounded-full border border-border/40 bg-card shadow-[0_16px_48px_-16px_rgba(0,0,0,0.12)]"
+            transition={{ duration: 0.5, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+            className="relative mb-7"
           >
-            <div className="absolute inset-3 rounded-full border border-dashed border-border/35" />
-            <span className="text-4xl font-black tracking-[-0.06em] text-foreground">404</span>
+            <div className="relative flex h-[7.5rem] w-[7.5rem] items-center justify-center rounded-full border border-border/30 bg-card/80 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.15)] backdrop-blur-sm">
+              <div className="absolute inset-4 rounded-full border border-dashed border-border/30" />
+              <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_30%_30%,hsl(var(--primary)/0.06),transparent_60%)]" />
+              <span className="relative text-[2.6rem] font-black tracking-[-0.08em] text-foreground">404</span>
+            </div>
+            {/* Glow */}
+            <div className="absolute inset-0 rounded-full bg-primary/4 blur-2xl scale-150 -z-10" />
           </motion.div>
 
+          {/* Text */}
           <motion.div
-            initial={{ opacity: 0, y: 12 }}
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.15 }}
+            transition={{ duration: 0.45, delay: 0.16 }}
+            className="mb-6"
           >
-            <h1 className="mb-2 text-[22px] font-black tracking-tight text-foreground">
+            <h1 className="mb-2 text-[21px] font-black tracking-tight text-foreground leading-tight">
               Nie znaleziono strony
             </h1>
-            <p className="mb-6 text-[13px] leading-relaxed text-muted-foreground max-w-[260px] mx-auto">
+            <p className="text-[13px] leading-relaxed text-muted-foreground max-w-[240px] mx-auto">
               Link może być nieaktualny lub treść została przeniesiona.
             </p>
           </motion.div>
@@ -82,45 +107,45 @@ export default function NotFound() {
           <motion.form
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, delay: 0.2 }}
+            transition={{ duration: 0.4, delay: 0.22 }}
             onSubmit={handleSearch}
             className="mb-5 w-full max-w-[280px]"
           >
-            <div className="flex items-center gap-2 rounded-[1.35rem] border border-border/50 bg-card px-3.5 shadow-sm">
-              <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+            <div className="flex items-center gap-2 rounded-[1.25rem] border border-border/40 bg-card/90 px-3.5 shadow-[0_4px_20px_-8px_rgba(0,0,0,0.12)] backdrop-blur-sm">
+              <Search className="h-4 w-4 shrink-0 text-muted-foreground/60" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Szukaj na portalu..."
-                className="h-11 flex-1 bg-transparent text-[13px] font-medium text-foreground outline-none placeholder:text-muted-foreground/55"
+                className="h-11 flex-1 bg-transparent text-[13px] font-medium text-foreground outline-none placeholder:text-muted-foreground/45"
               />
             </div>
           </motion.form>
 
-          {/* Actions */}
+          {/* CTA buttons */}
           <motion.div
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3, delay: 0.26 }}
+            transition={{ duration: 0.35, delay: 0.28 }}
             className="flex gap-2.5"
           >
             <button
               onClick={() => navigate(-1)}
-              className="flex items-center gap-1.5 rounded-[1.1rem] border border-border/50 bg-card px-4 py-2.5 text-[12px] font-bold text-foreground/70 active:scale-95 transition shadow-sm"
+              className="flex items-center gap-1.5 rounded-[1.1rem] border border-border/40 bg-card/80 px-4 py-2.5 text-[12px] font-bold text-foreground/65 active:scale-95 transition-all duration-150 shadow-sm backdrop-blur-sm"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               Wróć
             </button>
             <Link
               to="/"
-              className="flex items-center gap-1.5 rounded-[1.1rem] bg-primary px-5 py-2.5 text-[12px] font-bold text-primary-foreground active:scale-95 transition shadow-sm"
+              className="flex items-center gap-1.5 rounded-[1.1rem] bg-primary px-5 py-2.5 text-[12px] font-bold text-primary-foreground active:scale-95 transition-all duration-150 shadow-[0_8px_24px_-8px_hsl(var(--primary)/0.4)]"
             >
               <Home className="h-3.5 w-3.5" />
               Strona główna
             </Link>
           </motion.div>
-        </motion.div>
+        </div>
       </div>
     );
   }

@@ -25,36 +25,53 @@ function ObituaryCard({ obituary, compact = false }: { obituary: any; compact?: 
   const addedDate = new Date(obituary._creationTime).toLocaleDateString('pl-PL');
 
   if (compact) {
-    // Mobile card — original style adapted for mobile grid
+    // Mobile card — original desktop style, scaled for mobile
     if (isNekrolog) {
       return (
         <Link to={`/nekrolog/${obituary.slug}`} className="group block h-full">
-          <div className="bg-[#f4f4f5] dark:bg-zinc-800 border-2 border-black dark:border-zinc-600 p-0.5 relative flex flex-col h-full hover:shadow-lg transition-all duration-300 active:scale-[0.97]">
-            <div className="border border-black dark:border-zinc-600 p-3 flex flex-col items-center text-center h-full bg-white dark:bg-zinc-900">
-              <div className="absolute top-1.5 left-1.5 w-2 h-2 border-t border-l border-black dark:border-zinc-500" />
-              <div className="absolute top-1.5 right-1.5 w-2 h-2 border-t border-r border-black dark:border-zinc-500" />
-              <div className="absolute bottom-1.5 left-1.5 w-2 h-2 border-b border-l border-black dark:border-zinc-500" />
-              <div className="absolute bottom-1.5 right-1.5 w-2 h-2 border-b border-r border-black dark:border-zinc-500" />
-              <CrossIcon className="w-4 h-6 mb-2 text-black dark:text-zinc-300 opacity-80" />
-              <div className="text-[8px] font-bold uppercase tracking-widest border border-black dark:border-zinc-500 text-black dark:text-zinc-300 px-1.5 py-0.5 mb-1.5 inline-block">Nekrolog</div>
-              <h3 className="text-[12px] font-bold text-black dark:text-zinc-100 mb-1 uppercase tracking-wide leading-tight">
+          <motion.div
+            whileTap={{ scale: 0.97 }}
+            transition={{ duration: 0.15 }}
+            className="bg-[#f4f4f5] dark:bg-zinc-800 border-2 border-black dark:border-zinc-500 p-[3px] relative flex flex-col h-full"
+            style={{ boxShadow: "2px 2px 0 rgba(0,0,0,0.08)" }}
+          >
+            <div className="border border-black dark:border-zinc-500 p-3 flex flex-col items-center text-center h-full bg-white dark:bg-zinc-900 relative">
+              {/* Corner decorations */}
+              <div className="absolute top-1.5 left-1.5 w-2.5 h-2.5 border-t-[1.5px] border-l-[1.5px] border-black dark:border-zinc-400" />
+              <div className="absolute top-1.5 right-1.5 w-2.5 h-2.5 border-t-[1.5px] border-r-[1.5px] border-black dark:border-zinc-400" />
+              <div className="absolute bottom-1.5 left-1.5 w-2.5 h-2.5 border-b-[1.5px] border-l-[1.5px] border-black dark:border-zinc-400" />
+              <div className="absolute bottom-1.5 right-1.5 w-2.5 h-2.5 border-b-[1.5px] border-r-[1.5px] border-black dark:border-zinc-400" />
+              <CrossIcon className="w-4 h-6 mb-2 text-black dark:text-zinc-300 opacity-75 group-hover:opacity-100 transition-opacity" />
+              <div className="text-[7px] font-bold uppercase tracking-[0.18em] border border-black dark:border-zinc-500 text-black dark:text-zinc-300 px-1.5 py-0.5 mb-2 inline-block">Nekrolog</div>
+              <h3 className="text-[11px] font-bold text-black dark:text-zinc-100 mb-1 uppercase tracking-wide leading-tight group-hover:text-gray-600 dark:group-hover:text-zinc-300 transition-colors">
                 Śp. {obituary.firstName} {obituary.lastName}
               </h3>
               {(obituary.age || obituary.birthDate || obituary.deathDate) && (
-                <div className="text-[10px] text-gray-700 dark:text-zinc-400 mb-1.5 font-bold tracking-widest">
+                <div className="text-[9px] text-gray-600 dark:text-zinc-400 mb-1.5 font-bold tracking-widest">
                   {obituary.age ? `${obituary.age} lat` : `${obituary.birthDate ? new Date(obituary.birthDate).getFullYear() : '*'} – ${obituary.deathDate ? new Date(obituary.deathDate).getFullYear() : '†'}`}
                 </div>
               )}
-              <p className="text-gray-600 dark:text-zinc-400 text-[10px] italic leading-relaxed font-light line-clamp-2 mt-auto">{obituary.shortDescription || obituary.content}</p>
+              <p className="text-gray-500 dark:text-zinc-400 text-[9px] italic leading-relaxed font-light line-clamp-2 mt-auto">{obituary.shortDescription || obituary.content}</p>
+              <div className="mt-2 pt-1.5 border-t border-black/15 dark:border-zinc-600 w-full flex justify-between items-center">
+                <span className="text-[8px] text-gray-400 dark:text-zinc-500">{addedDate}</span>
+                <span className="text-[8px] font-bold text-black dark:text-zinc-400 uppercase tracking-widest flex items-center gap-1">
+                  Więcej<span className="w-2 h-px bg-black dark:bg-zinc-400 group-hover:w-4 transition-all duration-300 inline-block" />
+                </span>
+              </div>
             </div>
-          </div>
+          </motion.div>
         </Link>
       );
     }
     // wspomnienie / pozegnanie mobile card
     return (
       <Link to={`/nekrolog/${obituary.slug}`} className="group block h-full">
-        <div className="relative flex flex-col h-full overflow-hidden border border-amber-500/25 hover:border-amber-500/50 transition-all duration-300 bg-slate-900 active:scale-[0.97]">
+        <motion.div
+          whileTap={{ scale: 0.97 }}
+          transition={{ duration: 0.15 }}
+          className="relative flex flex-col h-full overflow-hidden border border-amber-500/20 bg-slate-900 dark:bg-slate-950"
+          style={{ boxShadow: "0 4px 16px -4px rgba(245,158,11,0.12)" }}
+        >
           {obituary.image ? (
             <div className="relative overflow-hidden w-full aspect-[4/3] shrink-0">
               <img src={obituary.image} alt="" className="w-full h-full object-cover object-top grayscale group-hover:grayscale-0 transition-all duration-500" />
@@ -62,21 +79,28 @@ function ObituaryCard({ obituary, compact = false }: { obituary: any; compact?: 
             </div>
           ) : (
             <div className="w-full flex justify-center pt-4 pb-1 shrink-0">
-              <RealisticCandle className="w-6 h-10 opacity-60" />
+              <RealisticCandle className="w-5 h-9 opacity-55 group-hover:opacity-80 transition-opacity" />
             </div>
           )}
           <div className="flex-1 flex flex-col p-3 z-10 items-center text-center">
-            <div className="text-[8px] font-bold uppercase tracking-widest border border-amber-500/30 text-amber-500/80 px-2 py-0.5 mb-2 inline-block bg-amber-500/5">{obituary.type}</div>
-            <h3 className="text-[12px] font-bold text-slate-200 mb-1 uppercase tracking-wide leading-tight">
+            <div className="text-[7px] font-bold uppercase tracking-[0.18em] border border-amber-500/30 text-amber-500/75 px-1.5 py-0.5 mb-1.5 inline-block bg-amber-500/5">{obituary.type}</div>
+            <h3 className="text-[11px] font-bold text-slate-200 mb-1 uppercase tracking-wide leading-tight group-hover:text-amber-400 transition-colors">
               Śp. {obituary.firstName} {obituary.lastName}
             </h3>
             {(obituary.age || obituary.birthDate || obituary.deathDate) && (
-              <div className="text-[10px] text-slate-400 mb-1 font-bold tracking-widest">
+              <div className="text-[9px] text-slate-400 mb-1 font-bold tracking-widest">
                 {obituary.age ? `${obituary.age} lat` : `${obituary.birthDate ? new Date(obituary.birthDate).getFullYear() : '*'} – ${obituary.deathDate ? new Date(obituary.deathDate).getFullYear() : '†'}`}
               </div>
             )}
+            <p className="text-slate-400 text-[9px] italic leading-relaxed font-light line-clamp-2 mt-auto">{obituary.shortDescription || obituary.content}</p>
           </div>
-        </div>
+          <div className="border-t border-amber-500/10 px-3 py-1.5 flex justify-between items-center">
+            <span className="text-[8px] text-slate-500">{addedDate}</span>
+            <span className="text-[8px] font-bold text-amber-500/60 uppercase tracking-widest group-hover:text-amber-400 transition-colors flex items-center gap-1">
+              Więcej<span className="w-2 h-px bg-amber-500/50 group-hover:w-4 transition-all duration-300 inline-block" />
+            </span>
+          </div>
+        </motion.div>
       </Link>
     );
   }
