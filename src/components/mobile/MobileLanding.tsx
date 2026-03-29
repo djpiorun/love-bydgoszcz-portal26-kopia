@@ -282,17 +282,17 @@ function MostReadSection({ articles }: { articles: any[] }) {
   if (articles.length === 0) return null;
 
   return (
-    <section className="space-y-3">
-      <div className="flex items-center gap-2">
+    <section>
+      <div className="flex items-center gap-2 mb-1.5">
         <div className="flex h-7 w-7 items-center justify-center rounded-[0.6rem]" style={{ background: "linear-gradient(135deg, #f43f5e, #e11d48)" }}>
           <Flame className="h-3.5 w-3.5 text-white" />
         </div>
         <span className="text-[14px] font-black text-foreground">Najczęściej czytane</span>
       </div>
 
-      {/* Extra bottom padding so shadows aren't clipped by next section */}
-      <div className="-mx-4 overflow-x-auto scrollbar-hide" style={{ paddingBottom: "1.25rem" }}>
-        <div className="flex gap-3 px-4 pr-8 pt-1" style={{ paddingBottom: "0.25rem" }}>
+      {/* overflow-x scroll, overflow-y visible so shadows aren't clipped */}
+      <div className="-mx-4 scrollbar-hide" style={{ overflowX: "auto", overflowY: "visible", paddingBottom: "0.5rem" }}>
+        <div className="flex gap-3 px-4 pr-8 pt-1" style={{ paddingBottom: "0.5rem" }}>
           {articles.slice(0, 8).map((article, i) => {
             const img = article.imageUrl || "/logo-love-bydgoszcz.png";
             const catFrom = CAT_FROM[article.category] || "#6366f1";
@@ -361,11 +361,11 @@ function MobilePlacesSection() {
   if (!loading && places.length === 0) return null;
 
   return (
-    <section className="space-y-3">
+    <section className="space-y-1.5" style={{ overflow: "visible" }}>
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-[0.6rem] bg-primary/10">
-            <MapPin className="h-3.5 w-3.5 text-primary" />
+          <div className="flex h-7 w-7 items-center justify-center rounded-[0.6rem]" style={{ background: "linear-gradient(135deg, #059669, #0d9488)" }}>
+            <MapPin className="h-3.5 w-3.5 text-white" />
           </div>
           <span className="text-[14px] font-black text-foreground">Polecane miejsca</span>
         </div>
@@ -476,7 +476,7 @@ function MobileDirectoryEventsSection() {
   }
 
   return (
-    <section className="space-y-3">
+    <section className="space-y-1.5" style={{ overflow: "visible" }}>
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div className="flex h-7 w-7 items-center justify-center rounded-[0.6rem]" style={{ background: "linear-gradient(135deg, #6366f1, #8b5cf6)" }}>
@@ -644,7 +644,7 @@ function HeroCarousel({ articles }: { articles: any[] }) {
   };
 
   return (
-    <div className="relative select-none">
+    <div className="relative select-none pb-3">
       <div
         className="relative h-[28rem] w-full overflow-hidden rounded-[2rem]"
         onTouchStart={handleTouchStart}
@@ -724,13 +724,13 @@ function HeroCarousel({ articles }: { articles: any[] }) {
       </div>
 
       {count > 1 && (
-        <div className="-mt-1 flex items-center justify-center gap-1.5">
+        <div className="absolute bottom-0 left-0 right-0 flex items-center justify-center gap-1.5 translate-y-1/2" style={{ zIndex: 10 }}>
           {Array.from({ length: count }).map((_, i) => (
             <button
               key={i}
               type="button"
               onClick={() => goTo(i, i > current ? 1 : -1)}
-              className={`rounded-full transition-all duration-300 ${i === current ? "h-2 w-6 bg-primary" : "h-2 w-2 bg-foreground/20"}`}
+              className={`rounded-full transition-all duration-300 shadow-[0_2px_8px_rgba(0,0,0,0.4)] ${i === current ? "h-2.5 w-7 bg-white" : "h-2.5 w-2.5 bg-white/50"}`}
             />
           ))}
         </div>
@@ -882,8 +882,7 @@ function LiveRow({ update, last }: { update: any; last: boolean }) {
     <button
       type="button"
       onClick={() => nav("/aktualizacje")}
-      className={`flex w-full items-start gap-3 text-left rounded-[0.85rem] px-3 py-2.5 active:bg-muted/40 transition-colors ${!last ? "mb-1.5" : ""}`}
-      style={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border)/0.3)" }}
+      className={`flex w-full items-start gap-3 text-left px-3 py-2 active:bg-muted/40 transition-colors ${!last ? "border-b border-border/20" : ""}`}
     >
       {/* Time + dot column */}
       <div className="flex flex-col items-center shrink-0 w-9 pt-0.5">
@@ -968,7 +967,7 @@ function RolkiButton({ firstArticleImg }: { firstArticleImg: string }) {
             {firstArticleImg && (
               <img
                 src={firstArticleImg}
-                alt="Rolki"
+                alt="Relacja"
                 className="h-full w-full object-cover opacity-60"
                 onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
               />
@@ -980,8 +979,8 @@ function RolkiButton({ firstArticleImg }: { firstArticleImg: string }) {
         </div>
         {/* Text — offset to account for protruding circle */}
         <div className="relative z-10 flex-1 min-w-0 pl-10">
-          <p className="text-[13.5px] font-black text-white leading-tight">Rolki</p>
-          <p className="text-[9.5px] font-medium text-white/65 mt-0.5">Szybka forma aktualności</p>
+          <p className="text-[13.5px] font-black text-white leading-tight">Relacja <span className="text-[10px] font-semibold text-white/50 ml-1">Szybkie informacje</span></p>
+          <p className="text-[9.5px] font-medium text-white/65 mt-0.5">Scrolluj dzisiejsze publikacje</p>
         </div>
         {/* Arrow */}
         <div className="relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/15">
@@ -1092,7 +1091,7 @@ export default function MobileLanding() {
   const firstArticleImg = (allArticles ?? [])[0]?.imageUrl || "/assets/logo-lovebydgoszcz.png";
 
   return (
-    <div className="relative min-h-screen bg-background overflow-x-hidden">
+    <div className="relative bg-background overflow-x-hidden">
       {/* ── Decorative background shapes ── */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden" style={{ zIndex: 0 }}>
         <div
@@ -1116,7 +1115,7 @@ export default function MobileLanding() {
         />
       </div>
 
-      <div className="relative space-y-4 px-4 pt-[calc(5.5rem+env(safe-area-inset-top,0px))] pb-[calc(4rem+env(safe-area-inset-bottom,0px))]" style={{ zIndex: 1 }}>
+      <div className="relative space-y-3 px-4 pt-[calc(5.5rem+env(safe-area-inset-top,0px))] pb-[calc(env(safe-area-inset-bottom,0px)+4.5rem)]" style={{ zIndex: 1 }}>
 
         {/* ── Stories — compact, directly under top bar ── */}
         <MobileStoriesSection />
@@ -1149,24 +1148,21 @@ export default function MobileLanding() {
 
         {/* ── Hero carousel ── */}
         {heroArticles.length > 0 && (
-          <HeroCarousel articles={heroArticles} />
+          <div className="mt-1">
+            <HeroCarousel articles={heroArticles} />
+          </div>
         )}
 
         {/* ── Aktualizacje ── */}
         {latestUpdates.length > 0 && (
-          <section className="space-y-2">
+          <section className="space-y-1 mt-3">
             <SectionHead title="Aktualizacje" href="/aktualizacje" icon={Zap} accentFrom="#f59e0b" accentTo="#ea580c" />
             <div
-              className="rounded-[1.5rem] overflow-hidden"
+              className="rounded-[1.4rem] overflow-hidden"
               style={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border)/0.4)", boxShadow: "0 4px 16px -4px rgba(0,0,0,0.12)" }}
             >
               {latestUpdates.map((u, i) => (
-                <div
-                  key={u._id}
-                  className={`px-1 ${i < latestUpdates.length - 1 ? "border-b border-border/20" : ""}`}
-                >
-                  <LiveRow update={u} last={i === latestUpdates.length - 1} />
-                </div>
+                <LiveRow key={u._id} update={u} last={i === latestUpdates.length - 1} />
               ))}
             </div>
           </section>
@@ -1220,10 +1216,10 @@ export default function MobileLanding() {
 
         {/* ── Najnowsze ── */}
         {feedArticles.length > 0 && (
-          <section className="space-y-3">
+          <section className="space-y-1">
             <SectionHead title="Najnowsze" href={activeCategory === "all" ? "/miasto" : `/${activeCategory}`} icon={Newspaper} accentFrom="#2563eb" accentTo="#0891b2" />
             {largeArticles.length > 0 && (
-              <div className="space-y-3">
+              <div className="space-y-3 mt-1" style={{ background: "hsl(var(--muted)/0.3)", borderRadius: "1.5rem", padding: "0.75rem" }}>
                 {largeArticles.map((a, i) => (
                   <LargeArticleCard key={a._id} article={a} index={i} />
                 ))}
@@ -1281,7 +1277,6 @@ export default function MobileLanding() {
             </div>
           </Link>
         </motion.div>
-
       </div>
     </div>
   );
