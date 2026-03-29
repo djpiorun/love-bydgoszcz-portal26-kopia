@@ -85,6 +85,28 @@ function ConditionalVlyToolbar() {
   return <VlyToolbar />;
 }
 
+function ThemeColorSync() {
+  const location = useLocation();
+  useEffect(() => {
+    const update = () => {
+      const isDark = document.documentElement.classList.contains("dark");
+      const color = isDark ? "#282838" : "#fafafa";
+      let meta = document.querySelector('meta[name="theme-color"]:not([media])') as HTMLMetaElement | null;
+      if (!meta) {
+        meta = document.createElement("meta");
+        meta.name = "theme-color";
+        document.head.appendChild(meta);
+      }
+      meta.content = color;
+    };
+    update();
+    const observer = new MutationObserver(update);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    return () => observer.disconnect();
+  }, [location.pathname]);
+  return null;
+}
+
 function MobileViewportPadding() {
   const location = useLocation();
 
@@ -112,6 +134,7 @@ createRoot(document.getElementById("root")!).render(
           <ConditionalVlyToolbar />
           <RouteSyncer />
           <MobileViewportPadding />
+          <ThemeColorSync />
           <Suspense fallback={<RouteLoading />}>
             <Routes>
               <Route path="/" element={<Landing />} />
