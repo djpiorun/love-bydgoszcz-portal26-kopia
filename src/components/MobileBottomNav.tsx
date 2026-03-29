@@ -232,13 +232,22 @@ export default function MobileBottomNav() {
               const isCategories = item.label === "Kategorie";
               const isSearch = item.label === "Szukaj";
               const targetPath = isProfile ? (isAuthenticated ? "/profil" : "/auth") : (item.path ?? "/");
-              const active = isCategories
-                ? catOpen || item.match(location.pathname)
-                : isSearch
-                ? searchActive || location.pathname.startsWith("/szukaj")
-                : isProfile
-                ? location.pathname.startsWith("/profil") || location.pathname.startsWith("/auth") || location.pathname.startsWith("/logowanie")
-                : item.match(location.pathname);
+              // Only ONE item can be active at a time
+              // If an overlay is open, it takes priority over path matching
+              let active = false;
+              if (catOpen) {
+                active = isCategories;
+              } else if (searchActive) {
+                active = isSearch;
+              } else {
+                active = isCategories
+                  ? item.match(location.pathname)
+                  : isSearch
+                  ? location.pathname.startsWith("/szukaj")
+                  : isProfile
+                  ? location.pathname.startsWith("/profil") || location.pathname.startsWith("/auth") || location.pathname.startsWith("/logowanie")
+                  : item.match(location.pathname);
+              }
 
               return (
                 <button
