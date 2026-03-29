@@ -243,13 +243,13 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
                   </button>
                 </div>
 
-                {/* Input row — colorful focus ring */}
+                {/* Input row — light colored background */}
                 <div
                   className="flex items-center gap-2.5 rounded-[1.4rem] px-4"
                   style={{
-                    background: "linear-gradient(135deg, rgba(99,102,241,0.08), rgba(236,72,153,0.05))",
-                    border: "1.5px solid rgba(99,102,241,0.3)",
-                    boxShadow: "0 0 0 3px rgba(99,102,241,0.08)",
+                    background: "hsl(var(--primary)/0.08)",
+                    border: "1.5px solid hsl(var(--primary)/0.3)",
+                    boxShadow: "0 0 0 3px hsl(var(--primary)/0.06), inset 0 1px 0 rgba(255,255,255,0.5)",
                   }}
                 >
                   <Search className="h-4 w-4 shrink-0 text-primary/70" />
@@ -720,9 +720,9 @@ export default function MobileGlobalTopBar() {
           style={{ background: "linear-gradient(90deg, transparent 0%, rgba(99,102,241,0.6) 30%, rgba(236,72,153,0.5) 60%, transparent 100%)" }}
         />
 
-        {/* Main row — logo + date + icons */}
+        {/* Main row — logo + icons */}
         <div
-          className="flex items-center justify-between px-4 py-2"
+          className="flex items-center justify-between px-4 pb-2"
           style={{ paddingTop: "calc(0.5rem + env(safe-area-inset-top, 0px))" }}
         >
           {/* Logo */}
@@ -740,39 +740,39 @@ export default function MobileGlobalTopBar() {
             />
           </Link>
 
-          {/* Center: Date chip */}
-          <div className="flex-1 flex justify-center px-2">
+          {/* Right: date + action buttons stacked */}
+          <div className="flex flex-col items-end gap-1 shrink-0">
+            {/* Date row — top right */}
             <DateChip />
-          </div>
-
-          {/* Right: action buttons */}
-          <div className="flex items-center gap-1.5 shrink-0">
-            <WeatherChip />
-            <DayNightToggle isDark={isDark} onToggle={toggleDark} />
-            {/* Search button */}
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.85 }}
-              onClick={() => setSearchOpen(v => !v)}
-              className={`flex h-7 w-7 items-center justify-center rounded-full border transition-all duration-200 ${
-                searchOpen
-                  ? "border-primary/50 bg-primary text-primary-foreground shadow-[0_0_12px_rgba(99,102,241,0.5)]"
-                  : "border-border/40 bg-card/70 text-foreground/60"
-              }`}
-            >
-              <Search className="h-3.5 w-3.5" />
-            </motion.button>
-            {/* Menu button */}
-            <button
-              type="button"
-              onClick={() => setMenuOpen(true)}
-              className="flex h-7 w-7 items-center justify-center rounded-full border border-border/40 bg-card/70 text-foreground/60 active:scale-90 transition-transform duration-150"
-              aria-label="Menu"
-            >
-              <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
-            </button>
+            {/* Action buttons row */}
+            <div className="flex items-center gap-1.5">
+              <WeatherChip />
+              <DayNightToggle isDark={isDark} onToggle={toggleDark} />
+              {/* Search button */}
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.85 }}
+                onClick={() => setSearchOpen(v => !v)}
+                className={`flex h-7 w-7 items-center justify-center rounded-full border transition-all duration-200 ${
+                  searchOpen
+                    ? "border-primary/50 bg-primary text-primary-foreground shadow-[0_0_12px_rgba(99,102,241,0.5)]"
+                    : "border-border/40 bg-card/70 text-foreground/60"
+                }`}
+              >
+                <Search className="h-3.5 w-3.5" />
+              </motion.button>
+              {/* Menu button */}
+              <button
+                type="button"
+                onClick={() => setMenuOpen(true)}
+                className="flex h-7 w-7 items-center justify-center rounded-full border border-border/40 bg-card/70 text-foreground/60 active:scale-90 transition-transform duration-150"
+                aria-label="Menu"
+              >
+                <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+              </button>
+            </div>
           </div>
         </div>
       </div>

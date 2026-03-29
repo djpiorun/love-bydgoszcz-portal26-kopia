@@ -671,15 +671,16 @@ function MobilePlacesSection() {
                     <div className={`absolute inset-0 bg-gradient-to-br ${tone.color}`} />
                   )}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/5" />
-                  <div className="absolute inset-x-0 bottom-0 p-3">
+                  <div className="absolute inset-x-0 bottom-0 p-3 flex flex-col items-center text-center">
                     {place.category && (
-                      <span className="inline-block rounded-full bg-white/20 px-2 py-0.5 text-[8px] font-bold text-white/80 mb-1">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-2 py-0.5 text-[8px] font-bold text-white/80 mb-1">
+                        <MapPin className="h-2 w-2 shrink-0" />
                         {place.category}
                       </span>
                     )}
-                    <h4 className="line-clamp-1 text-[13px] font-black text-white leading-tight">{place.brandName || place.name}</h4>
+                    <h4 className="line-clamp-1 text-[13px] font-black text-white leading-tight w-full text-center">{place.brandName || place.name}</h4>
                     {place.address && (
-                      <div className="mt-0.5 flex items-center gap-1 text-[9px] text-white/55">
+                      <div className="mt-0.5 flex items-center justify-center gap-1 text-[9px] text-white/55">
                         <MapPin className="h-2 w-2 shrink-0" />
                         <span className="truncate">{place.address}</span>
                       </div>
@@ -808,20 +809,22 @@ function MobileDirectoryEventsSection() {
                   </div>
                   <div className="p-2.5">
                     <h4 className="line-clamp-2 text-[12px] font-black leading-snug text-foreground">{event.title}</h4>
-                    <div className="mt-1.5 space-y-0.5">
-                      {event.location && (
-                        <div className="flex items-center gap-1.5 text-[9px] text-foreground/50">
-                          <MapPin className="h-2.5 w-2.5 shrink-0 text-primary" />
-                          <span className="truncate">{event.location}</span>
-                        </div>
-                      )}
-                      {timeStr && (
-                        <div className="flex items-center gap-1.5 text-[9px] text-foreground/50">
-                          <Clock className="h-2.5 w-2.5 shrink-0 text-primary" />
-                          <span>{timeStr}</span>
-                        </div>
-                      )}
-                    </div>
+                    {(event.location || timeStr) && (
+                      <div className="mt-2 pt-2 border-t border-border/40 space-y-0.5">
+                        {event.location && (
+                          <div className="flex items-center gap-1.5 text-[9px] text-foreground/50">
+                            <MapPin className="h-2.5 w-2.5 shrink-0 text-primary" />
+                            <span className="truncate">{event.location}</span>
+                          </div>
+                        )}
+                        {timeStr && (
+                          <div className="flex items-center gap-1.5 text-[9px] text-foreground/50">
+                            <Clock className="h-2.5 w-2.5 shrink-0 text-primary" />
+                            <span>{timeStr}</span>
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </CardTag>
               </motion.div>
