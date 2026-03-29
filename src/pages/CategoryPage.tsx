@@ -502,7 +502,7 @@ function PopularCard({ article, rank, chipColor, headerFrom, headerTo }: { artic
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.25, delay: rank * 0.06 }}
       onClick={() => nav(`/${slug}`)}
-      className="group relative w-[11rem] shrink-0 overflow-visible rounded-[1.7rem] text-left active:scale-[0.97] transition-transform duration-150"
+      className="group relative w-[11rem] shrink-0 text-left active:scale-[0.97] transition-transform duration-150"
     >
       <div className="overflow-hidden rounded-[1.7rem] shadow-[0_14px_36px_-18px_rgba(15,23,42,0.38)]">
         <div className="relative h-[10rem] w-full overflow-hidden">
@@ -584,8 +584,11 @@ function CategoryReelButton({
           <Play className="h-2.5 w-2.5 fill-white text-white ml-0.5" />
         </div>
       </div>
-      {/* Label merged into button */}
-      <span className="text-[9px] font-black uppercase tracking-[0.2em] text-white/90 bg-white/15 rounded-full px-2 py-0.5 backdrop-blur-sm border border-white/20">
+      {/* Label merged into button — pill below circle */}
+      <span
+        className="text-[9px] font-black uppercase tracking-[0.18em] text-white rounded-full px-2.5 py-0.5 border border-white/30"
+        style={{ background: "rgba(0,0,0,0.28)", backdropFilter: "blur(8px)" }}
+      >
         Rolka
       </span>
     </button>
@@ -617,7 +620,7 @@ function EditorialOverlayCard({
       onClick={() => nav(`/${slug}`)}
       className="group relative block min-h-11 w-full overflow-hidden text-left active:scale-[0.985] transition-transform duration-150 rounded-[1.65rem] shadow-[0_8px_28px_-12px_rgba(15,23,42,0.45)]"
     >
-      <div className="relative w-full h-[13rem] overflow-hidden">
+      <div className="relative h-[13rem] w-full overflow-hidden rounded-[1.65rem]">
         <img
           src={img}
           alt={article.title}
@@ -628,7 +631,7 @@ function EditorialOverlayCard({
         {/* Accent tint at top */}
         {accentFrom && (
           <div
-            className="absolute inset-x-0 top-0 h-20 opacity-25"
+            className="absolute inset-x-0 top-0 h-20 opacity-20"
             style={{ background: `linear-gradient(180deg, ${accentFrom}, transparent)` }}
           />
         )}
@@ -686,9 +689,9 @@ function ExploreOtherCategories({ currentSlug, headerFrom, headerTo }: { current
         />
       </div>
 
-      {/* Horizontal scroll row — with proper padding to prevent clipping */}
+      {/* Horizontal scroll row — with py-3 so shadows aren't clipped */}
       <div className="-mx-4 overflow-x-auto scrollbar-hide">
-        <div className="flex gap-3 px-4 pr-8 pb-4 pt-1">
+        <div className="flex gap-3 px-4 pr-8 py-3">
           {others.map((cat, i) => {
             const CatIcon = categoryConfig[cat.slug]?.icon;
             return (
@@ -737,95 +740,78 @@ const CATEGORY_HASHTAGS: Record<string, string[]> = {
   medyczna: ["#Zdrowie", "#Medycyna", "#Szpital", "#Profilaktyka", "#Leczenie", "#Bydgoszcz", "#Lekarze", "#Wellness"],
 };
 
+// Tag visual variants — alternating styles for visual interest
+const TAG_VARIANTS = [
+  { px: "px-4", py: "py-2", text: "text-[13px]", weight: "font-black", opacity: 1.0 },
+  { px: "px-3", py: "py-1.5", text: "text-[11px]", weight: "font-bold", opacity: 0.75 },
+  { px: "px-5", py: "py-2", text: "text-[12px]", weight: "font-black", opacity: 0.9 },
+  { px: "px-3.5", py: "py-1.5", text: "text-[10.5px]", weight: "font-bold", opacity: 0.7 },
+  { px: "px-4", py: "py-2", text: "text-[13.5px]", weight: "font-black", opacity: 1.0 },
+  { px: "px-3", py: "py-1.5", text: "text-[11.5px]", weight: "font-bold", opacity: 0.8 },
+  { px: "px-4.5", py: "py-2", text: "text-[12.5px]", weight: "font-black", opacity: 0.85 },
+  { px: "px-3", py: "py-1.5", text: "text-[10px]", weight: "font-bold", opacity: 0.65 },
+];
+
 function HashtagIsland({ slug, headerFrom, headerTo }: { slug: string; headerFrom: string; headerTo: string }) {
   const tags = CATEGORY_HASHTAGS[slug] || ["#Bydgoszcz", "#LoveBydgoszcz"];
   const nav = useNavigate();
 
-  // Split into 3 rows with different alignments for a staggered look
-  const row1 = tags.slice(0, 3);
-  const row2 = tags.slice(3, 6);
-  const row3 = tags.slice(6);
-
-  const tagSizes = ["text-[13px]", "text-[11px]", "text-[12px]", "text-[10.5px]", "text-[13.5px]", "text-[11.5px]", "text-[12.5px]", "text-[10px]"];
-
   return (
-    <section className="pt-1 pb-2">
-      <div className="mb-3 px-0.5 flex items-center gap-3">
+    <section className="pt-2 pb-3">
+      {/* Header */}
+      <div className="mb-4 px-0.5 flex items-center gap-3">
         <div
           className="h-[2px] w-6 rounded-full"
           style={{ background: `linear-gradient(90deg, ${headerFrom}, ${headerTo})` }}
         />
         <h2 className="text-[13px] font-black uppercase tracking-[0.18em] text-foreground/70">Tematy</h2>
+        <div
+          className="h-[2px] flex-1 rounded-full"
+          style={{ background: `linear-gradient(90deg, ${headerTo}40, transparent)` }}
+        />
       </div>
-      <div className="space-y-2">
-        {/* Row 1 — left aligned */}
-        <div className="flex flex-wrap gap-2 justify-start">
-          {row1.map((tag, i) => (
+
+      {/* Tag cloud — organic layout with varying sizes */}
+      <div className="flex flex-wrap gap-2.5">
+        {tags.map((tag, i) => {
+          const v = TAG_VARIANTS[i % TAG_VARIANTS.length];
+          // Alternate between filled and outlined styles
+          const isFilled = i % 3 === 0;
+          const isAccent = i % 3 === 1;
+          return (
             <motion.button
               key={tag}
               type="button"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.22, delay: i * 0.05 }}
-              whileTap={{ scale: 0.93 }}
+              initial={{ opacity: 0, scale: 0.8, y: 6 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ duration: 0.25, delay: i * 0.04, type: "spring", stiffness: 300, damping: 20 }}
+              whileTap={{ scale: 0.92 }}
               onClick={() => nav(`/szukaj?q=${encodeURIComponent(tag.replace("#", ""))}`)}
-              className={`rounded-full px-4 py-2 ${tagSizes[i % tagSizes.length]} font-black border-2 transition-all duration-150 active:scale-95`}
-              style={{
-                background: `${headerFrom}15`,
-                borderColor: `${headerFrom}40`,
-                color: headerFrom,
-              }}
+              className={`rounded-full ${v.px} ${v.py} ${v.text} ${v.weight} transition-all duration-150 active:scale-95 border`}
+              style={
+                isFilled
+                  ? {
+                      background: `linear-gradient(135deg, ${headerFrom}, ${headerTo})`,
+                      borderColor: "transparent",
+                      color: "#fff",
+                    }
+                  : isAccent
+                  ? {
+                      background: `${headerFrom}18`,
+                      borderColor: `${headerFrom}50`,
+                      color: headerFrom,
+                    }
+                  : {
+                      background: "transparent",
+                      borderColor: `${headerTo}45`,
+                      color: headerTo,
+                    }
+              }
             >
               {tag}
             </motion.button>
-          ))}
-        </div>
-        {/* Row 2 — center aligned, slightly offset */}
-        <div className="flex flex-wrap gap-2 justify-center pl-4">
-          {row2.map((tag, i) => (
-            <motion.button
-              key={tag}
-              type="button"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.22, delay: (i + 3) * 0.05 }}
-              whileTap={{ scale: 0.93 }}
-              onClick={() => nav(`/szukaj?q=${encodeURIComponent(tag.replace("#", ""))}`)}
-              className={`rounded-full px-3.5 py-1.5 ${tagSizes[(i + 3) % tagSizes.length]} font-bold border transition-all duration-150 active:scale-95`}
-              style={{
-                background: `${headerTo}10`,
-                borderColor: `${headerTo}35`,
-                color: headerTo,
-              }}
-            >
-              {tag}
-            </motion.button>
-          ))}
-        </div>
-        {/* Row 3 — right aligned */}
-        {row3.length > 0 && (
-          <div className="flex flex-wrap gap-2 justify-end pr-2">
-            {row3.map((tag, i) => (
-              <motion.button
-                key={tag}
-                type="button"
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.22, delay: (i + 6) * 0.05 }}
-                whileTap={{ scale: 0.93 }}
-                onClick={() => nav(`/szukaj?q=${encodeURIComponent(tag.replace("#", ""))}`)}
-                className={`rounded-full px-3 py-1.5 ${tagSizes[(i + 6) % tagSizes.length]} font-black border-2 transition-all duration-150 active:scale-95`}
-                style={{
-                  background: `${headerFrom}20`,
-                  borderColor: `${headerFrom}50`,
-                  color: headerFrom,
-                }}
-              >
-                {tag}
-              </motion.button>
-            ))}
-          </div>
-        )}
+          );
+        })}
       </div>
     </section>
   );
@@ -864,10 +850,10 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
     <div className="relative min-h-screen bg-background pb-[calc(5.9rem+env(safe-area-inset-bottom,0px))]">
       {/* ── Immersive header ── */}
       <div
-        className="relative overflow-hidden"
+        className="relative overflow-visible"
         style={{
           background: `linear-gradient(160deg, ${config.headerFrom} 0%, ${config.headerTo} 100%)`,
-          paddingTop: "calc(4.5rem + env(safe-area-inset-top, 0px))",
+          paddingTop: "calc(5.5rem + env(safe-area-inset-top, 0px))",
         }}
       >
         <CategoryBackground slug={slug} />
@@ -879,18 +865,26 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
             backgroundSize: "128px 128px",
           }}
         />
-        {/* Extended gradient fade — covers ~50% of slider height below header */}
-        <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-background via-background/70 to-transparent pointer-events-none" />
+        {/* Extended gradient fade — overlaps slider by ~50% */}
+        <div
+          className="absolute inset-x-0 pointer-events-none"
+          style={{
+            bottom: "-11rem",
+            height: "14rem",
+            background: `linear-gradient(to bottom, ${config.headerTo}00 0%, ${config.headerTo}18 20%, hsl(var(--background)) 100%)`,
+          }}
+        />
 
-        <div className="relative z-10 px-4 pb-5 pt-1">
+        <div className="relative z-10 px-4 pb-6 pt-0">
           {/* Row 1: Back button + Rolka button */}
-          <div className="flex items-center justify-between mb-4">
-            {/* Back button — redesigned as floating pill with text */}
+          <div className="flex items-center justify-between mb-5">
+            {/* Back button — redesigned as frosted glass pill */}
             <motion.button
               type="button"
               onClick={() => nav(-1 as any)}
               whileTap={{ scale: 0.92 }}
-              className="flex min-h-[2.6rem] items-center gap-2 rounded-[1.2rem] bg-black/25 px-4 py-2 text-white backdrop-blur-md active:scale-90 transition border border-white/20 shadow-lg"
+              className="flex min-h-[2.75rem] items-center gap-2 rounded-[1.4rem] px-4 py-2.5 text-white active:scale-90 transition border border-white/25 shadow-lg"
+              style={{ background: "rgba(0,0,0,0.22)", backdropFilter: "blur(12px)" }}
               aria-label="Wróć"
             >
               <ChevronLeft className="h-4 w-4 shrink-0" />
@@ -915,11 +909,11 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
               transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
               className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[1rem] bg-white/20 backdrop-blur-sm border border-white/30 shadow-lg"
             >
-              <Icon className="h-5.5 w-5.5 text-white" />
+              <Icon className="h-6 w-6 text-white" />
             </motion.div>
             <div className="flex-1 min-w-0">
               <p className="text-[9px] font-black uppercase tracking-[0.22em] text-white/50">Love Bydgoszcz</p>
-              <h1 className="text-[1.5rem] font-black leading-[0.95] tracking-[-0.04em] text-white truncate">
+              <h1 className="text-[1.55rem] font-black leading-[0.95] tracking-[-0.04em] text-white truncate">
                 {config.title}
               </h1>
             </div>
@@ -942,8 +936,9 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
                   className={`min-h-9 shrink-0 rounded-full px-4 py-1.5 text-[11px] font-black italic transition-all duration-200 active:scale-95 border ${
                     isActive
                       ? "bg-white text-foreground border-transparent shadow-sm"
-                      : "border-white/30 bg-white/12 text-white/80 backdrop-blur-sm"
+                      : "border-white/30 text-white/80 backdrop-blur-sm"
                   }`}
+                  style={!isActive ? { background: "rgba(255,255,255,0.12)" } : {}}
                 >
                   {s === "newest" ? "Najnowsze" : s === "popular" ? "Na topie" : "Polecane"}
                 </button>
@@ -953,8 +948,8 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
         </div>
       </div>
 
-      {/* ── Content ── */}
-      <div className="px-4 pt-4 space-y-5">
+      {/* ── Content — extra top padding to account for gradient overlap ── */}
+      <div className="px-4 pt-12 space-y-6">
         {!articles ? (
           <SkeletonLoader />
         ) : articles.length === 0 ? (
@@ -986,7 +981,7 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
             {/* "Więcej z [Kategoria]" section — no card frame, clean header */}
             {topThreeArticles.length > 0 && (
               <section className="space-y-3">
-                {/* Clean section header — no background box */}
+                {/* Clean section header — accent bar + title */}
                 <div className="flex items-center gap-2.5 px-0.5">
                   <div
                     className="h-5 w-1 rounded-full shrink-0"
@@ -997,7 +992,7 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
                   </h2>
                 </div>
 
-                {/* All 3 cards stacked vertically */}
+                {/* All 3 cards stacked vertically — each full width */}
                 {topThreeArticles.map((article, index) => (
                   <EditorialOverlayCard
                     key={article._id}
@@ -1041,7 +1036,7 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
               </section>
             )}
 
-            {/* Patronage slider — moved up, before popular */}
+            {/* Patronage slider — before popular */}
             <section className="pt-0 pb-1">
               <PatronageSlider />
             </section>
@@ -1063,9 +1058,9 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
                   </div>
                 </div>
 
-                {/* Proper overflow container — no overflow-y-visible that causes clipping */}
+                {/* Overflow container with py padding so shadows aren't clipped */}
                 <div className="-mx-4 overflow-x-auto scrollbar-hide">
-                  <div className="flex gap-3 px-4 pr-8 pb-4 pt-1">
+                  <div className="flex gap-3 px-4 pr-8 py-3">
                     {popularArticles.map((article, i) => (
                       <PopularCard
                         key={article._id}
