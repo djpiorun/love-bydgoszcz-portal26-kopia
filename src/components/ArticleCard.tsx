@@ -372,7 +372,7 @@ export default function ArticleCard({
         </div>
 
         {/* Content Section */}
-        <div className="px-4 pb-3 pt-3 flex flex-col flex-1 relative">
+        <div className="px-4 pb-3 pt-2 flex flex-col flex-1 relative">
           {/* Labels row */}
           <div className="flex flex-wrap gap-1.5 mb-1.5">
             <ArticleLabels article={article} />
@@ -383,7 +383,7 @@ export default function ArticleCard({
               {article.personName}
             </span>
           )}
-          <h3 className={`font-black text-[1.25rem] sm:text-[1.45rem] text-slate-900 leading-[1.2] tracking-tight mb-2 transition-colors duration-300 line-clamp-2 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
+          <h3 className={`font-black text-[1.25rem] sm:text-[1.45rem] text-slate-900 leading-[1.2] tracking-tight mb-1.5 transition-colors duration-300 line-clamp-2 ${categoryTextColors[article.category] || "group-hover:text-primary"}`}>
             {article.title}
           </h3>
 

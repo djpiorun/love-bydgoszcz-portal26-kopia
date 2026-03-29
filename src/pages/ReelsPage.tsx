@@ -6,6 +6,7 @@ import { useNavigate, useParams } from "react-router";
 import { motion, AnimatePresence } from "framer-motion";
 import Comments from "@/components/Comments";
 import ReelItem from "@/components/ReelItem";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const categories = [
   { key: "miasto",        label: "Miasto",        color: "bg-blue-500" },
@@ -21,6 +22,7 @@ type CategoryKey = (typeof categories)[number]["key"];
 
 export default function ReelsPage() {
   const { category } = useParams<{ category?: string }>();
+  const isMobile = useIsMobile();
   const activeCategory: CategoryKey = categories.some((c) => c.key === category)
     ? (category as CategoryKey)
     : categories[0].key;
@@ -211,7 +213,8 @@ export default function ReelsPage() {
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
-      <div className="absolute inset-x-0 top-0 z-40 h-[3px] bg-white/15">
+      {/* Progress Bar */}
+      <div className={`absolute z-40 h-[3px] bg-white/15 ${isMobile ? 'inset-x-0 top-0' : 'left-1/2 -translate-x-1/2 top-0 w-full max-w-[450px]'}`}>
         <motion.div
           className="h-full bg-blue-500 shadow-[0_0_16px_rgba(59,130,246,0.6)]"
           animate={{ width: `${timerProgress}%` }}
@@ -219,36 +222,72 @@ export default function ReelsPage() {
         />
       </div>
 
-      <div
-        ref={containerRef}
-        className="absolute inset-0 overflow-y-scroll snap-y snap-mandatory scrollbar-hide"
-        style={{ WebkitOverflowScrolling: "touch" }}
-      >
-        {((articles as typeof miastoArticles) ?? []).map((article, index) => (
-          <div key={article._id} className="h-[100dvh] w-full snap-start snap-always">
-            <ReelItem
-              article={article}
-              index={index}
-              activeIndex={activeIndex}
-              isLiked={!!liked[article._id]}
-              onToggleLike={toggleLike}
-              onShowComments={setShowComments}
-              showNextHint={showNextHint && index === activeIndex}
-            />
+      {/* Desktop: Centered vertical container */}
+      {!isMobile && (
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div
+            ref={containerRef}
+            className="relative h-full w-full max-w-[450px] overflow-y-scroll snap-y snap-mandatory scrollbar-hide"
+            style={{ WebkitOverflowScrolling: "touch" }}
+          >
+            {((articles as typeof miastoArticles) ?? []).map((article, index) => (
+              <div key={article._id} className="h-[100dvh] w-full snap-start snap-always">
+                <ReelItem
+                  article={article}
+                  index={index}
+                  activeIndex={activeIndex}
+                  isLiked={!!liked[article._id]}
+                  onToggleLike={toggleLike}
+                  onShowComments={setShowComments}
+                  showNextHint={showNextHint && index === activeIndex}
+                />
+              </div>
+            ))}
+            {articles !== undefined && articles.length === 0 && (
+              <div className="flex h-[100dvh] items-center justify-center px-8 text-center">
+                <div>
+                  <p className="text-lg font-black text-white">Brak rolek</p>
+                  <p className="mt-2 text-sm text-white/60">Przesuń w lewo lub prawo, aby zmienić kategorię.</p>
+                </div>
+              </div>
+            )}
           </div>
-        ))}
-        {articles !== undefined && articles.length === 0 && (
-          <div className="flex h-[100dvh] items-center justify-center px-8 text-center">
-            <div>
-              <p className="text-lg font-black text-white">Brak rolek</p>
-              <p className="mt-2 text-sm text-white/60">Przesuń w lewo lub prawo, aby zmienić kategorię.</p>
+        </div>
+      )}
+
+      {/* Mobile: Full screen */}
+      {isMobile && (
+        <div
+          ref={containerRef}
+          className="absolute inset-0 overflow-y-scroll snap-y snap-mandatory scrollbar-hide"
+          style={{ WebkitOverflowScrolling: "touch" }}
+        >
+          {((articles as typeof miastoArticles) ?? []).map((article, index) => (
+            <div key={article._id} className="h-[100dvh] w-full snap-start snap-always">
+              <ReelItem
+                article={article}
+                index={index}
+                activeIndex={activeIndex}
+                isLiked={!!liked[article._id]}
+                onToggleLike={toggleLike}
+                onShowComments={setShowComments}
+                showNextHint={showNextHint && index === activeIndex}
+              />
             </div>
-          </div>
-        )}
-      </div>
+          ))}
+          {articles !== undefined && articles.length === 0 && (
+            <div className="flex h-[100dvh] items-center justify-center px-8 text-center">
+              <div>
+                <p className="text-lg font-black text-white">Brak rolek</p>
+                <p className="mt-2 text-sm text-white/60">Przesuń w lewo lub prawo, aby zmienić kategorię.</p>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       <div
-        className="pointer-events-none absolute inset-x-0 top-0 z-30"
+        className={`pointer-events-none absolute top-0 z-30 ${isMobile ? 'inset-x-0' : 'left-1/2 -translate-x-1/2 w-full max-w-[450px]'}`}
         style={{ background: "linear-gradient(to bottom, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.38) 55%, rgba(0,0,0,0) 100%)" }}
       >
         <div className="pointer-events-auto px-4 pt-[calc(env(safe-area-inset-top,0px)+0.75rem)]">

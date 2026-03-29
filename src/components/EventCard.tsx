@@ -124,12 +124,14 @@ export default function EventCard({ event, index = 0 }: EventCardProps) {
         </div>
       )}
       <div className={`${isMobile ? "px-4 pb-4 pt-1.5" : "px-4 pb-4 pt-1"} flex flex-col flex-1`}>
-        <h3 className="font-bold text-base leading-tight mb-1.5 group-hover:text-primary transition-colors line-clamp-2">
-          {event.title}
-        </h3>
-        <p className="text-xs text-muted-foreground line-clamp-2 mb-4 flex-1 leading-relaxed">{event.description}</p>
-        
-        <div className={`space-y-2 text-xs font-medium text-foreground mt-auto ${isMobile ? "bg-muted/60 p-3 rounded-2xl" : "bg-muted/50 p-2.5 rounded-xl"}`}>
+        <div className="flex-1 min-h-[5rem]">
+          <h3 className="font-bold text-base leading-tight mb-1.5 group-hover:text-primary transition-colors line-clamp-2">
+            {event.title}
+          </h3>
+          <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">{event.description}</p>
+        </div>
+
+        <div className={`space-y-2 text-xs font-medium text-foreground mt-4 ${isMobile ? "bg-muted/60 p-3 rounded-2xl" : "bg-muted/50 p-2.5 rounded-xl"}`}>
           <div className="flex items-center gap-2">
             <div className="w-6 h-6 rounded-full bg-background flex items-center justify-center shadow-sm">
               <Calendar className="w-3 h-3 text-primary" />

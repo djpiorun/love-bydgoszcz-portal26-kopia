@@ -59,17 +59,27 @@ const categoryOrbs: Record<CategorySectionProps["category"], { top: string; bott
   },
 };
 
+const categoryButtonColors: Record<CategorySectionProps["category"], string> = {
+  miasto: "hover:bg-blue-600 hover:text-white hover:border-blue-600 group-hover:bg-blue-600 group-hover:text-white group-hover:border-blue-600",
+  rozrywka: "hover:bg-purple-600 hover:text-white hover:border-purple-600 group-hover:bg-purple-600 group-hover:text-white group-hover:border-purple-600",
+  kultura: "hover:bg-amber-600 hover:text-white hover:border-amber-600 group-hover:bg-amber-600 group-hover:text-white group-hover:border-amber-600",
+  biznes: "hover:bg-emerald-600 hover:text-white hover:border-emerald-600 group-hover:bg-emerald-600 group-hover:text-white group-hover:border-emerald-600",
+  gastronomia: "hover:bg-orange-600 hover:text-white hover:border-orange-600 group-hover:bg-orange-600 group-hover:text-white group-hover:border-orange-600",
+  bydgoszczanie: "hover:bg-rose-600 hover:text-white hover:border-rose-600 group-hover:bg-rose-600 group-hover:text-white group-hover:border-rose-600",
+};
+
 export default function CategorySection({ id, title, category, description, icon, accentColor, className = "" }: CategorySectionProps) {
   const articles = useQuery(api.articles.list, { category, limit: 7 });
   const navigate = useNavigate();
   const shellClass = categoryShells[category];
   const orbClass = categoryOrbs[category];
+  const buttonColorClass = categoryButtonColors[category];
   const categoryHref = `/${category}`;
 
   return (
     <section id={id} className={`pt-8 pb-8 scroll-mt-20 ${className}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className={`relative overflow-hidden rounded-[2.25rem] border border-white/85 px-5 py-6 shadow-[0_24px_64px_-16px_rgba(15,23,42,0.09)] backdrop-blur-md sm:px-7 sm:py-7 ${shellClass}`}>
+        <div className={`group relative overflow-hidden rounded-[2.25rem] border border-white/85 px-5 py-6 shadow-[0_24px_64px_-16px_rgba(15,23,42,0.09)] backdrop-blur-md sm:px-7 sm:py-7 transition-all duration-300 ${shellClass}`}>
           <div className={`pointer-events-none absolute right-0 top-0 h-40 w-40 translate-x-1/4 -translate-y-1/4 rounded-full blur-[72px] ${orbClass.top}`} />
           <div className={`pointer-events-none absolute bottom-0 left-0 h-44 w-44 -translate-x-1/4 translate-y-1/4 rounded-full blur-[72px] ${orbClass.bottom}`} />
           <div className={`pointer-events-none absolute left-8 right-8 top-0 h-px bg-gradient-to-r ${orbClass.line} opacity-90`} />
@@ -99,20 +109,20 @@ export default function CategorySection({ id, title, category, description, icon
                   type="button"
                   variant="outline"
                   onClick={() => navigate(categoryHref)}
-                  className="group hidden h-11 rounded-[1.25rem] border-white/85 bg-white/85 px-6 text-sm font-extrabold text-slate-700 shadow-md transition-all duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-lg sm:inline-flex"
+                  className={`group/btn hidden h-11 rounded-[1.25rem] border-white/85 bg-white/85 px-6 text-sm font-extrabold text-slate-700 shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-lg sm:inline-flex ${buttonColorClass}`}
                 >
                   Zobacz więcej
-                  <ChevronRight className="ml-1.5 h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+                  <ChevronRight className="ml-1.5 h-4 w-4 transition-transform duration-300 group-hover/btn:translate-x-1" />
                 </Button>
 
                 <Button
                   type="button"
                   variant="outline"
                   onClick={() => navigate(categoryHref)}
-                  className="group inline-flex h-10 rounded-[1.1rem] border-white/85 bg-white/85 px-5 text-sm font-extrabold text-slate-700 shadow-md transition-all duration-300 hover:bg-white hover:shadow-lg sm:hidden"
+                  className={`group/btn inline-flex h-10 rounded-[1.1rem] border-white/85 bg-white/85 px-5 text-sm font-extrabold text-slate-700 shadow-md transition-all duration-300 hover:shadow-lg sm:hidden ${buttonColorClass}`}
                 >
                   Więcej
-                  <ChevronRight className="ml-1 h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+                  <ChevronRight className="ml-1 h-4 w-4 transition-transform duration-300 group-hover/btn:translate-x-1" />
                 </Button>
               </div>
             </motion.div>

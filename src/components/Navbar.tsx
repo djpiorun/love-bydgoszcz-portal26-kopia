@@ -206,11 +206,16 @@ export default function Navbar() {
                   </button>
                   {navLinks.map((link) => {
                     const Icon = link.icon;
+                    const isActive = location.pathname === link.path;
                     return (
                       <button
                         key={link.name}
                         onClick={() => scrollTo(link.path)}
-                        className="flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold text-muted-foreground transition-all duration-300 hover:bg-muted/60 hover:text-foreground hover:shadow-sm"
+                        className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition-all duration-300 ${
+                          isActive
+                            ? 'bg-primary text-primary-foreground shadow-md'
+                            : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground hover:shadow-sm'
+                        }`}
                       >
                         <Icon className="h-4 w-4" />
                         {link.name}
@@ -222,10 +227,10 @@ export default function Navbar() {
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => navigate("/rolka")}
-                    className="hidden sm:flex items-center gap-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white text-sm font-extrabold px-5 py-2.5 rounded-full hover:opacity-90 transition-all duration-300 hover:scale-105 hover:shadow-lg active:scale-95 shadow-md"
+                    className="hidden sm:flex items-center justify-center w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-500 text-white rounded-full hover:opacity-90 transition-all duration-300 hover:scale-110 hover:shadow-lg active:scale-95 shadow-md"
+                    aria-label="Rolki"
                   >
-                    <PlaySquare className="w-4 h-4" />
-                    Rolki
+                    <PlaySquare className="w-5 h-5" />
                   </button>
 
                   <button
@@ -246,18 +251,26 @@ export default function Navbar() {
             </div>
           )}
 
-          {!isMobile && (
+          {!isMobile && searchOpen && (
             <AnimatePresence>
-              {searchOpen && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.3 }}
+                className="fixed inset-0 z-[150] flex items-center justify-center bg-black/60 backdrop-blur-md"
+                onClick={() => setSearchOpen(false)}
+              >
                 <motion.div
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: "auto", opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                  className="overflow-hidden pb-3"
+                  initial={{ scale: 0.9, opacity: 0, y: 20 }}
+                  animate={{ scale: 1, opacity: 1, y: 0 }}
+                  exit={{ scale: 0.9, opacity: 0, y: 20 }}
+                  transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                  className="relative w-full max-w-2xl px-4"
+                  onClick={(e) => e.stopPropagation()}
                 >
                   <div className="relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                    <Search className="absolute left-6 top-1/2 -translate-y-1/2 w-6 h-6 text-muted-foreground" />
                     <input
                       autoFocus
                       type="text"
@@ -265,11 +278,19 @@ export default function Navbar() {
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       onKeyDown={handleSearch}
-                      className="w-full pl-10 pr-4 py-3 bg-muted rounded-[1.25rem] text-sm border border-border focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all duration-300"
+                      className="w-full pl-16 pr-6 py-5 bg-card rounded-2xl text-lg border-2 border-border focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all duration-300 shadow-2xl"
                     />
+                    <button
+                      onClick={() => setSearchOpen(false)}
+                      className="absolute right-6 top-1/2 -translate-y-1/2 flex items-center justify-center w-8 h-8 rounded-full hover:bg-muted transition-colors"
+                      aria-label="Zamknij wyszukiwarkę"
+                    >
+                      <X className="w-5 h-5 text-muted-foreground" />
+                    </button>
                   </div>
+                  <p className="mt-3 text-center text-sm text-muted-foreground">Wciśnij <kbd className="px-2 py-1 rounded bg-muted font-mono text-xs">Enter</kbd> aby wyszukać</p>
                 </motion.div>
-              )}
+              </motion.div>
             </AnimatePresence>
           )}
         </div>

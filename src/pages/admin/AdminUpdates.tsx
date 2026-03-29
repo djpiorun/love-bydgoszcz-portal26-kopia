@@ -104,10 +104,11 @@ function UpdateForm({
         <Textarea
           value={form.description}
           onChange={(e) => setForm({ ...form, description: e.target.value })}
-          placeholder="Pełna treść aktualizacji..."
+          placeholder="Pełna treść aktualizacji...&#10;Użyj Enter dla nowych linii&#10;**tekst** dla pogrubienia&#10;• lub - na początku linii dla punktów"
           className="rounded-xl resize-none"
-          rows={3}
+          rows={5}
         />
+        <p className="mt-1 text-xs text-slate-500">Możesz używać: Enter (nowa linia), **pogrubienie**, • lub - (punkty)</p>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
