@@ -1,4 +1,4 @@
-import { CloudSun, Search, ArrowUpRight, Clock3, X, Menu, Sun, Moon, ChevronRight, Home } from "lucide-react";
+import { CloudSun, Search, ArrowUpRight, Clock3, X, Sun, Moon, ChevronRight, Home, TramFront, Heart, Zap, Users, Building2, Flame, HeartPulse, Music, Palette, TrendingUp } from "lucide-react";
 import { Link, useNavigate } from "react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "convex/react";
@@ -7,9 +7,6 @@ import { fetchBydgoszczWeather, toWeatherSummary } from "@/lib/weather";
 import type { WeatherSummary } from "@/lib/weather";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  Building2, Flame, HeartPulse, Heart, Music, Palette, TramFront, Users, TrendingUp, Zap, CloudSun as CloudSunIcon,
-} from "lucide-react";
 
 // ─── Weather Chip ─────────────────────────────────────────────────────────────
 
@@ -39,9 +36,7 @@ function WeatherChip() {
         <span className="h-2.5 w-7 animate-pulse rounded bg-sky-400/25" />
       ) : w ? (
         `${w.temp}°C`
-      ) : (
-        "—"
-      )}
+      ) : "—"}
     </button>
   );
 }
@@ -56,13 +51,14 @@ function useDarkMode() {
     document.documentElement.classList.toggle("dark", next);
     localStorage.setItem("theme", next ? "dark" : "light");
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", next ? "#1a1a2e" : "#fafafa");
+    if (meta) meta.setAttribute("content", next ? "#0f1117" : "#fafafa");
   };
   return { isDark, toggle };
 }
 
 // ─── Search Overlay ───────────────────────────────────────────────────────────
-// z-[172] — sits ABOVE backdrop (z-[170]) but BELOW top bar (z-[180]) and bottom nav (z-[180])
+// z-index: backdrop z-[175], panel z-[176]
+// Top bar is z-[190], bottom nav is z-[185] — both stay ABOVE search overlay
 
 export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {
   const navigate = useNavigate();
@@ -81,7 +77,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
   );
 
   const saveHistory = (query: string) => {
-    const next = [query, ...history.filter((item) => item !== query)].slice(0, 6);
+    const next = [query, ...history.filter(i => i !== query)].slice(0, 6);
     setHistory(next);
     localStorage.setItem("searchHistory", JSON.stringify(next));
   };
@@ -94,31 +90,31 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
   };
 
   const submitSearch = (query: string) => {
-    const next = query.trim();
-    if (!next) return;
-    saveHistory(next);
-    navigate(`/szukaj?q=${encodeURIComponent(next)}`);
+    const q = query.trim();
+    if (!q) return;
+    saveHistory(q);
+    navigate(`/szukaj?q=${encodeURIComponent(q)}`);
     onClose();
     setValue("");
   };
 
   const removeHistoryItem = (item: string) => {
-    const next = history.filter((entry) => entry !== item);
+    const next = history.filter(e => e !== item);
     setHistory(next);
     localStorage.setItem("searchHistory", JSON.stringify(next));
   };
 
   const items = useMemo(() => {
     if (normalized.length >= 2 && suggestions) {
-      return suggestions.slice(0, 6).map((article) => ({
-        key: article._id,
-        title: article.title,
-        subtitle: article.author || "Artykuł",
-        onClick: () => openResult(article.slug, article._id),
+      return suggestions.slice(0, 6).map(a => ({
+        key: a._id,
+        title: a.title,
+        subtitle: a.author || "Artykuł",
+        onClick: () => openResult(a.slug, a._id),
         isHistory: false,
       }));
     }
-    return history.map((item) => ({
+    return history.map(item => ({
       key: item,
       title: item,
       subtitle: "Ostatnie wyszukiwanie",
@@ -131,55 +127,56 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
     <AnimatePresence>
       {open && (
         <>
-          {/* Backdrop — z-[170], below top bar z-[180] and bottom nav z-[180] */}
+          {/* Backdrop — z-[175], BELOW top bar z-[190] and bottom nav z-[185] */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.22 }}
             onClick={onClose}
-            className="fixed inset-0 z-[170]"
+            className="fixed inset-0 z-[175]"
             style={{
-              background: "linear-gradient(180deg, hsl(var(--background)/0.6) 0%, hsl(var(--background)/0.85) 100%)",
-              backdropFilter: "blur(16px)",
-              WebkitBackdropFilter: "blur(16px)",
+              background: "linear-gradient(180deg, hsl(var(--background)/0.55) 0%, hsl(var(--background)/0.82) 100%)",
+              backdropFilter: "blur(18px)",
+              WebkitBackdropFilter: "blur(18px)",
             }}
           />
-          {/* Search panel — z-[172], below top bar z-[180] */}
+
+          {/* Search panel — z-[176], positioned below top bar */}
           <motion.div
-            initial={{ opacity: 0, y: -10, scale: 0.98 }}
+            initial={{ opacity: 0, y: -8, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -10, scale: 0.98 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-x-0 z-[172] px-4"
-            style={{ top: "calc(env(safe-area-inset-top, 0px) + 4.2rem)" }}
+            exit={{ opacity: 0, y: -8, scale: 0.97 }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed inset-x-0 z-[176] px-4"
+            style={{ top: "calc(env(safe-area-inset-top, 0px) + 4rem)" }}
           >
             <div
               className="mx-auto max-w-md rounded-[1.75rem] p-3"
               style={{
-                background: "hsl(var(--background)/0.97)",
-                border: "1px solid hsl(var(--border)/0.35)",
-                boxShadow: "0 20px 60px -20px rgba(0,0,0,0.28), 0 0 0 1px hsl(var(--border)/0.1)",
-                backdropFilter: "blur(24px)",
+                background: "hsl(var(--background)/0.98)",
+                border: "1px solid hsl(var(--border)/0.3)",
+                boxShadow: "0 24px 64px -20px rgba(0,0,0,0.3), 0 0 0 1px hsl(var(--border)/0.08)",
+                backdropFilter: "blur(28px)",
+                WebkitBackdropFilter: "blur(28px)",
               }}
             >
-              {/* Input */}
+              {/* Input row */}
               <div
                 className="flex items-center gap-2.5 rounded-[1.25rem] px-3.5"
                 style={{
                   background: "hsl(var(--card))",
-                  border: "1px solid hsl(var(--border)/0.45)",
-                  boxShadow: "inset 0 1px 3px rgba(0,0,0,0.04)",
+                  border: "1px solid hsl(var(--border)/0.4)",
                 }}
               >
-                <Search className="h-4 w-4 shrink-0 text-muted-foreground/60" />
+                <Search className="h-4 w-4 shrink-0 text-muted-foreground/55" />
                 <input
                   autoFocus
                   value={value}
-                  onChange={(e) => setValue(e.target.value)}
-                  onKeyDown={(e) => { if (e.key === "Enter") submitSearch(value); }}
+                  onChange={e => setValue(e.target.value)}
+                  onKeyDown={e => { if (e.key === "Enter") submitSearch(value); }}
                   placeholder="Szukaj artykułów i tematów..."
-                  className="h-12 flex-1 bg-transparent text-[14px] font-medium text-foreground outline-none placeholder:text-muted-foreground/50"
+                  className="h-12 flex-1 bg-transparent text-[14px] font-medium text-foreground outline-none placeholder:text-muted-foreground/45"
                 />
                 {value && (
                   <button
@@ -192,11 +189,11 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
                 )}
               </div>
 
-              {/* Results */}
+              {/* Results list */}
               {items.length > 0 && (
                 <div
                   className="mt-2.5 overflow-hidden rounded-[1.25rem]"
-                  style={{ border: "1px solid hsl(var(--border)/0.3)", background: "hsl(var(--card))" }}
+                  style={{ border: "1px solid hsl(var(--border)/0.25)", background: "hsl(var(--card))" }}
                 >
                   {items.map((item, index) => (
                     <div
@@ -205,11 +202,13 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
                     >
                       <button type="button" onClick={item.onClick} className="flex flex-1 items-center gap-3 text-left">
                         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[0.75rem] bg-primary/8">
-                          {!item.isHistory ? <ArrowUpRight className="h-3.5 w-3.5 text-primary" /> : <Clock3 className="h-3.5 w-3.5 text-primary/70" />}
+                          {!item.isHistory
+                            ? <ArrowUpRight className="h-3.5 w-3.5 text-primary" />
+                            : <Clock3 className="h-3.5 w-3.5 text-primary/70" />}
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-[13px] font-bold text-foreground">{item.title}</span>
-                          <span className="block truncate text-[10px] text-muted-foreground/70">{item.subtitle}</span>
+                          <span className="block truncate text-[10px] text-muted-foreground/65">{item.subtitle}</span>
                         </span>
                       </button>
                       {item.isHistory && (
@@ -240,27 +239,28 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
 }
 
 // ─── Full-screen Menu Overlay ─────────────────────────────────────────────────
+// z-[205] — above top bar z-[190] and bottom nav z-[185]
 
 export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {
   const nav = useNavigate();
   const { isDark, toggle: toggleDark } = useDarkMode();
 
   const categories = [
-    { href: "/miasto",        label: "Miasto",        icon: Building2,  color: "#2563eb", bg: "rgba(37,99,235,0.1)" },
-    { href: "/rozrywka",      label: "Rozrywka",      icon: Music,       color: "#e11d48", bg: "rgba(225,29,72,0.1)" },
-    { href: "/kultura",       label: "Kultura",       icon: Palette,     color: "#d97706", bg: "rgba(217,119,6,0.1)" },
-    { href: "/biznes",        label: "Biznes",        icon: TrendingUp,  color: "#059669", bg: "rgba(5,150,105,0.1)" },
-    { href: "/gastronomia",   label: "Gastronomia",   icon: Flame,       color: "#ea580c", bg: "rgba(234,88,12,0.1)" },
-    { href: "/bydgoszczanie", label: "Bydgoszczanie", icon: Users,       color: "#7c3aed", bg: "rgba(124,58,237,0.1)" },
-    { href: "/medyczna",      label: "Medycyna",      icon: HeartPulse,  color: "#0d9488", bg: "rgba(13,148,136,0.1)" },
+    { href: "/miasto",        label: "Miasto",        icon: Building2,  from: "#2563eb", to: "#0891b2" },
+    { href: "/rozrywka",      label: "Rozrywka",      icon: Music,      from: "#e11d48", to: "#db2777" },
+    { href: "/kultura",       label: "Kultura",       icon: Palette,    from: "#d97706", to: "#ea580c" },
+    { href: "/biznes",        label: "Biznes",        icon: TrendingUp, from: "#059669", to: "#0d9488" },
+    { href: "/gastronomia",   label: "Gastronomia",   icon: Flame,      from: "#ea580c", to: "#dc2626" },
+    { href: "/bydgoszczanie", label: "Bydgoszczanie", icon: Users,      from: "#7c3aed", to: "#9333ea" },
+    { href: "/medyczna",      label: "Medycyna",      icon: HeartPulse, from: "#0d9488", to: "#0891b2" },
   ];
 
   const services = [
-    { href: "/aktualizacje",  label: "Aktualizacje",   sublabel: "Na żywo",      icon: Zap,         color: "#f59e0b" },
-    { href: "/pogoda",        label: "Pogoda",         sublabel: "Bydgoszcz",    icon: CloudSunIcon, color: "#0ea5e9" },
-    { href: "/rozklad-jazdy", label: "Rozkład MZK",    sublabel: "Komunikacja",  icon: TramFront,   color: "#3b82f6" },
-    { href: "/nekrolog",      label: "Strefa Pamięci", sublabel: "Nekrologi",    icon: Heart,       color: "#64748b" },
-    { href: "/autor",         label: "Autorzy",        sublabel: "Redakcja",     icon: Users,       color: "#8b5cf6" },
+    { href: "/aktualizacje",  label: "Aktualizacje",   sublabel: "Na żywo",     icon: Zap,      color: "#f59e0b", bg: "rgba(245,158,11,0.12)" },
+    { href: "/pogoda",        label: "Pogoda",         sublabel: "Bydgoszcz",   icon: CloudSun, color: "#0ea5e9", bg: "rgba(14,165,233,0.12)" },
+    { href: "/rozklad-jazdy", label: "Rozkład MZK",    sublabel: "Komunikacja", icon: TramFront,color: "#3b82f6", bg: "rgba(59,130,246,0.12)" },
+    { href: "/nekrolog",      label: "Strefa Pamięci", sublabel: "Nekrologi",   icon: Heart,    color: "#64748b", bg: "rgba(100,116,139,0.12)" },
+    { href: "/autor",         label: "Autorzy",        sublabel: "Redakcja",    icon: Users,    color: "#8b5cf6", bg: "rgba(139,92,246,0.12)" },
   ];
 
   const go = (href: string) => { nav(href); onClose(); };
@@ -274,40 +274,37 @@ export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: (
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
+            transition={{ duration: 0.28 }}
             onClick={onClose}
-            className="fixed inset-0 z-[200]"
-            style={{ background: "rgba(0,0,0,0.55)", backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)" }}
+            className="fixed inset-0 z-[203]"
+            style={{ background: "rgba(0,0,0,0.6)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)" }}
           />
 
-          {/* Full-screen panel — slides up from bottom */}
+          {/* Full-screen panel — slides up from bottom, covers everything */}
           <motion.div
-            initial={{ y: "100%", opacity: 0.7 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: "100%", opacity: 0.7 }}
-            transition={{ type: "spring", damping: 30, stiffness: 280 }}
-            className="fixed inset-x-0 bottom-0 z-[210] flex flex-col overflow-hidden"
+            initial={{ y: "100%" }}
+            animate={{ y: 0 }}
+            exit={{ y: "100%" }}
+            transition={{ type: "spring", damping: 32, stiffness: 300 }}
+            className="fixed inset-x-0 bottom-0 z-[205] flex flex-col overflow-hidden"
             style={{
-              maxHeight: "90vh",
-              borderRadius: "1.75rem 1.75rem 0 0",
+              height: "100dvh",
               background: "hsl(var(--background))",
-              boxShadow: "0 -32px 80px -16px rgba(0,0,0,0.4), 0 -1px 0 0 hsl(var(--border)/0.15)",
-              paddingBottom: "env(safe-area-inset-bottom, 0px)",
+              boxShadow: "0 -40px 100px -20px rgba(0,0,0,0.5)",
             }}
           >
-            {/* Decorative top gradient */}
-            <div
-              className="pointer-events-none absolute inset-x-0 top-0 h-32 z-0"
-              style={{ background: "linear-gradient(180deg, hsl(var(--primary)/0.04) 0%, transparent 100%)" }}
-            />
-
-            {/* Drag handle */}
-            <div className="relative z-10 flex justify-center pt-3 pb-1 shrink-0">
-              <div className="h-1 w-9 rounded-full bg-border/50" />
+            {/* Decorative background blobs */}
+            <div className="pointer-events-none absolute inset-0 overflow-hidden">
+              <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-primary/4 blur-3xl" />
+              <div className="absolute -left-16 bottom-[20%] h-56 w-56 rounded-full bg-rose-500/3 blur-3xl" />
+              <div className="absolute left-[30%] top-[40%] h-40 w-40 rounded-full bg-sky-400/3 blur-2xl" />
             </div>
 
+            {/* Safe area top padding */}
+            <div style={{ paddingTop: "env(safe-area-inset-top, 0px)" }} />
+
             {/* Header */}
-            <div className="relative z-10 flex items-center justify-between px-5 pt-2 pb-4 shrink-0">
+            <div className="relative z-10 flex items-center justify-between px-5 pt-4 pb-3 shrink-0">
               <div className="flex items-center gap-3">
                 <img
                   src="/logo-love-bydgoszcz.png"
@@ -317,110 +314,125 @@ export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: (
                 />
               </div>
               <div className="flex items-center gap-2">
-                {/* Day/Night toggle — compact pill */}
+                {/* Day/Night toggle */}
                 <motion.button
                   type="button"
                   onClick={toggleDark}
-                  whileTap={{ scale: 0.92 }}
-                  className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold transition-all active:scale-95"
+                  whileTap={{ scale: 0.9 }}
+                  className="relative flex h-8 items-center gap-2 overflow-hidden rounded-full px-3 text-[11px] font-black transition-all duration-300"
                   style={{
-                    background: isDark ? "rgba(251,191,36,0.12)" : "rgba(100,116,139,0.1)",
-                    border: isDark ? "1px solid rgba(251,191,36,0.25)" : "1px solid rgba(100,116,139,0.2)",
+                    background: isDark
+                      ? "linear-gradient(135deg, rgba(251,191,36,0.18), rgba(245,158,11,0.12))"
+                      : "linear-gradient(135deg, rgba(100,116,139,0.12), rgba(71,85,105,0.08))",
+                    border: isDark ? "1px solid rgba(251,191,36,0.3)" : "1px solid rgba(100,116,139,0.22)",
                     color: isDark ? "#fbbf24" : "#64748b",
+                    boxShadow: isDark ? "0 2px 12px rgba(251,191,36,0.15)" : "none",
                   }}
                 >
-                  <motion.div
-                    key={isDark ? "sun" : "moon"}
-                    initial={{ rotate: -20, opacity: 0, scale: 0.7 }}
-                    animate={{ rotate: 0, opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.22 }}
-                  >
-                    {isDark ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
-                  </motion.div>
-                  {isDark ? "Dzień" : "Noc"}
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={isDark ? "sun" : "moon"}
+                      initial={{ rotate: -30, opacity: 0, scale: 0.6 }}
+                      animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                      exit={{ rotate: 30, opacity: 0, scale: 0.6 }}
+                      transition={{ duration: 0.2 }}
+                    >
+                      {isDark ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+                    </motion.div>
+                  </AnimatePresence>
+                  <span>{isDark ? "Dzień" : "Noc"}</span>
                 </motion.button>
 
+                {/* Close button */}
                 <motion.button
                   type="button"
                   onClick={onClose}
-                  whileTap={{ scale: 0.88, rotate: 90 }}
+                  whileTap={{ scale: 0.85, rotate: 90 }}
                   transition={{ duration: 0.18 }}
-                  className="flex h-8 w-8 items-center justify-center rounded-full bg-muted/70 text-foreground/55"
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-muted/60 text-foreground/50 active:bg-muted"
                 >
                   <X className="h-4 w-4" />
                 </motion.button>
               </div>
             </div>
 
+            {/* Thin divider */}
             <div className="mx-5 h-px bg-border/20 shrink-0" />
 
             {/* Scrollable content */}
-            <div className="relative z-10 flex-1 overflow-y-auto px-5 py-4 space-y-5">
+            <div className="relative z-10 flex-1 overflow-y-auto px-5 py-5 space-y-6">
 
-              {/* Categories — 4-col icon grid */}
+              {/* Categories — 2-col gradient cards */}
               <div>
-                <p className="mb-3 text-[9.5px] font-black uppercase tracking-[0.24em] text-foreground/30">Kategorie</p>
-                <div className="grid grid-cols-4 gap-2">
-                  {categories.map((item, i) => {
-                    const Icon = item.icon;
+                <p className="mb-3 text-[9px] font-black uppercase tracking-[0.28em] text-foreground/30">Kategorie</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {categories.map((cat, i) => {
+                    const Icon = cat.icon;
                     return (
                       <motion.button
-                        key={item.href}
+                        key={cat.href}
                         type="button"
-                        initial={{ opacity: 0, y: 10, scale: 0.9 }}
+                        initial={{ opacity: 0, y: 14, scale: 0.92 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
-                        transition={{ duration: 0.2, delay: i * 0.03, ease: [0.22, 1, 0.36, 1] }}
-                        onClick={() => go(item.href)}
-                        className="flex flex-col items-center gap-1.5 rounded-[0.9rem] p-2.5 active:scale-[0.92] transition-transform duration-150"
-                        style={{ background: item.bg, border: `1px solid ${item.color}20` }}
+                        transition={{ duration: 0.24, delay: i * 0.04, ease: [0.22, 1, 0.36, 1] }}
+                        onClick={() => go(cat.href)}
+                        className="relative flex items-center gap-2.5 overflow-hidden rounded-[1.1rem] px-3.5 py-3 text-left active:scale-[0.96] transition-transform duration-150"
+                        style={{
+                          background: `linear-gradient(135deg, ${cat.from}, ${cat.to})`,
+                          boxShadow: `0 6px 20px -8px ${cat.from}55`,
+                        }}
                       >
-                        <span
-                          className="flex h-9 w-9 items-center justify-center rounded-[0.6rem] shadow-sm"
-                          style={{ background: item.color }}
-                        >
+                        {/* Shine */}
+                        <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.2)_0%,transparent_50%)] pointer-events-none" />
+                        <div className="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-[0.65rem] bg-white/22">
                           <Icon className="h-4 w-4 text-white" />
-                        </span>
-                        <span className="text-[9px] font-bold text-foreground/65 text-center leading-tight">{item.label}</span>
+                        </div>
+                        <span className="relative z-10 text-[13px] font-black text-white leading-tight drop-shadow-sm">{cat.label}</span>
                       </motion.button>
                     );
                   })}
                 </div>
               </div>
 
-              {/* Services — 2-col list */}
-              <div>
-                <p className="mb-3 text-[9.5px] font-black uppercase tracking-[0.24em] text-foreground/30">Usługi</p>
-                <div className="grid grid-cols-2 gap-2">
-                  {services.map((item, i) => {
-                    const Icon = item.icon;
-                    return (
-                      <motion.button
-                        key={item.href}
-                        type="button"
-                        initial={{ opacity: 0, x: -8 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ duration: 0.2, delay: 0.22 + i * 0.03, ease: [0.22, 1, 0.36, 1] }}
-                        onClick={() => go(item.href)}
-                        className="flex items-center gap-2.5 rounded-[0.9rem] px-3 py-2.5 text-left active:scale-[0.97] transition-transform duration-150"
-                        style={{
-                          background: "hsl(var(--card))",
-                          border: "1px solid hsl(var(--border)/0.25)",
-                        }}
+              {/* Divider */}
+              <div className="flex items-center gap-3">
+                <div className="h-px flex-1 bg-border/25" />
+                <span className="text-[8.5px] font-black uppercase tracking-[0.26em] text-foreground/25">Usługi</span>
+                <div className="h-px flex-1 bg-border/25" />
+              </div>
+
+              {/* Services — list rows */}
+              <div className="space-y-1.5">
+                {services.map((svc, i) => {
+                  const Icon = svc.icon;
+                  return (
+                    <motion.button
+                      key={svc.href}
+                      type="button"
+                      initial={{ opacity: 0, x: -10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.22, delay: 0.3 + i * 0.04, ease: [0.22, 1, 0.36, 1] }}
+                      onClick={() => go(svc.href)}
+                      className="flex w-full items-center gap-3 rounded-[1rem] px-3.5 py-3 text-left active:scale-[0.97] transition-transform duration-150"
+                      style={{
+                        background: "hsl(var(--card))",
+                        border: "1px solid hsl(var(--border)/0.22)",
+                      }}
+                    >
+                      <span
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[0.65rem]"
+                        style={{ background: svc.bg }}
                       >
-                        <span
-                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[0.55rem] shadow-sm"
-                          style={{ background: item.color }}
-                        >
-                          <Icon className="h-3.5 w-3.5 text-white" />
-                        </span>
-                        <div className="min-w-0">
-                          <p className="text-[11.5px] font-bold text-foreground/80 leading-tight truncate">{item.label}</p>
-                          <p className="text-[9px] font-medium text-muted-foreground/60 truncate">{item.sublabel}</p>
-                        </div>
-                      </motion.button>
-                    );
-                  })}
-                </div>
+                        <Icon className="h-4 w-4" style={{ color: svc.color }} />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[13px] font-bold text-foreground/85 leading-tight">{svc.label}</p>
+                        <p className="text-[10px] font-medium text-muted-foreground/55">{svc.sublabel}</p>
+                      </div>
+                      <ChevronRight className="h-4 w-4 shrink-0 text-foreground/20" />
+                    </motion.button>
+                  );
+                })}
               </div>
 
               {/* Home shortcut */}
@@ -428,23 +440,28 @@ export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: (
                 type="button"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ duration: 0.2, delay: 0.42 }}
+                transition={{ duration: 0.2, delay: 0.55 }}
                 onClick={() => go("/")}
-                className="flex w-full items-center justify-between rounded-[0.9rem] px-4 py-3 active:scale-[0.98] transition-transform duration-150"
+                className="flex w-full items-center gap-3 rounded-[1rem] px-3.5 py-3 text-left active:scale-[0.97] transition-transform duration-150"
                 style={{
-                  background: "hsl(var(--card)/0.6)",
-                  border: "1px solid hsl(var(--border)/0.2)",
+                  background: "hsl(var(--primary)/0.06)",
+                  border: "1px solid hsl(var(--primary)/0.15)",
                 }}
               >
-                <div className="flex items-center gap-3">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-[0.55rem] bg-primary/10">
-                    <Home className="h-4 w-4 text-primary" />
-                  </span>
-                  <span className="text-[13px] font-bold text-foreground/75">Strona główna</span>
-                </div>
-                <ChevronRight className="h-4 w-4 text-foreground/25" />
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[0.65rem] bg-primary/12">
+                  <Home className="h-4 w-4 text-primary" />
+                </span>
+                <span className="flex-1 text-[13px] font-bold text-foreground/80">Strona główna</span>
+                <ChevronRight className="h-4 w-4 shrink-0 text-primary/30" />
               </motion.button>
+
             </div>
+
+            {/* Bottom safe area */}
+            <div
+              className="shrink-0"
+              style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 1rem)" }}
+            />
           </motion.div>
         </>
       )}
@@ -453,11 +470,19 @@ export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: (
 }
 
 // ─── Top Bar ──────────────────────────────────────────────────────────────────
+// z-[190] — above search overlay (z-[175/176]) and bottom nav (z-[185])
 
 export default function MobileGlobalTopBar() {
   const isMobile = useIsMobile();
   const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+
+  // Listen for custom event from bottom nav search button
+  useEffect(() => {
+    const handler = () => setSearchOpen(v => !v);
+    window.addEventListener("mobile-search-toggle", handler);
+    return () => window.removeEventListener("mobile-search-toggle", handler);
+  }, []);
 
   if (!isMobile) return null;
 
@@ -466,14 +491,14 @@ export default function MobileGlobalTopBar() {
       <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
       <GlobalMenuOverlay open={menuOpen} onClose={() => setMenuOpen(false)} />
 
-      {/* Top bar — z-[180], stays above search overlay (z-[172]) */}
+      {/* Top bar — z-[190] */}
       <div
-        className="fixed inset-x-0 top-0 z-[180]"
+        className="fixed inset-x-0 top-0 z-[190]"
         style={{
           background: "hsl(var(--background)/0.92)",
-          borderBottom: "1px solid hsl(var(--border)/0.25)",
-          backdropFilter: "blur(20px)",
-          WebkitBackdropFilter: "blur(20px)",
+          borderBottom: "1px solid hsl(var(--border)/0.22)",
+          backdropFilter: "blur(22px)",
+          WebkitBackdropFilter: "blur(22px)",
         }}
       >
         <div
@@ -516,7 +541,11 @@ export default function MobileGlobalTopBar() {
               className="flex h-7 w-7 items-center justify-center rounded-full border border-border/40 bg-card/70 text-foreground/60 active:scale-90 transition-transform duration-150"
               aria-label="Menu"
             >
-              <Menu className="h-3.5 w-3.5" />
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="1" y="2.5" width="12" height="1.5" rx="0.75" fill="currentColor"/>
+                <rect x="1" y="6.25" width="8" height="1.5" rx="0.75" fill="currentColor"/>
+                <rect x="1" y="10" width="10" height="1.5" rx="0.75" fill="currentColor"/>
+              </svg>
             </button>
           </div>
         </div>

@@ -2,35 +2,32 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Bell, Grid3X3, Home, Search, User, X,
   Building2, Flame, HeartPulse, Heart, Music, Palette,
-  TramFront, Users, TrendingUp, Zap, CloudSun, CalendarDays, MapPin, Briefcase,
-  ArrowUpRight, Clock3,
+  TramFront, Users, TrendingUp, CloudSun, CalendarDays, MapPin, Briefcase,
 } from "lucide-react";
 import { useLocation, useNavigate } from "react-router";
 import { useAuth } from "@/hooks/use-auth";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { useState, useMemo, useEffect } from "react";
-import { useQuery } from "convex/react";
-import { api } from "@/convex/_generated/api";
+import { useState } from "react";
 
 // ─── Category Overlay ─────────────────────────────────────────────────────────
 
 const MAIN_CATEGORIES = [
-  { href: "/miasto",        label: "Miasto",        from: "#2563eb", to: "#0891b2",  icon: Building2,  emoji: "🏙️" },
-  { href: "/rozrywka",      label: "Rozrywka",      from: "#e11d48", to: "#db2777",  icon: Music,      emoji: "🎭" },
-  { href: "/kultura",       label: "Kultura",       from: "#d97706", to: "#ea580c",  icon: Palette,    emoji: "🎨" },
-  { href: "/biznes",        label: "Biznes",        from: "#059669", to: "#0d9488",  icon: TrendingUp, emoji: "💼" },
-  { href: "/gastronomia",   label: "Gastronomia",   from: "#ea580c", to: "#dc2626",  icon: Flame,      emoji: "🍽️" },
-  { href: "/bydgoszczanie", label: "Bydgoszczanie", from: "#7c3aed", to: "#9333ea",  icon: Users,      emoji: "👥" },
-  { href: "/medyczna",      label: "Medycyna",      from: "#0d9488", to: "#0891b2",  icon: HeartPulse, emoji: "🏥" },
+  { href: "/miasto",        label: "Miasto",        from: "#2563eb", to: "#0891b2",  icon: Building2,  },
+  { href: "/rozrywka",      label: "Rozrywka",      from: "#e11d48", to: "#db2777",  icon: Music,      },
+  { href: "/kultura",       label: "Kultura",       from: "#d97706", to: "#ea580c",  icon: Palette,    },
+  { href: "/biznes",        label: "Biznes",        from: "#059669", to: "#0d9488",  icon: TrendingUp, },
+  { href: "/gastronomia",   label: "Gastronomia",   from: "#ea580c", to: "#dc2626",  icon: Flame,      },
+  { href: "/bydgoszczanie", label: "Bydgoszczanie", from: "#7c3aed", to: "#9333ea",  icon: Users,      },
+  { href: "/medyczna",      label: "Medycyna",      from: "#0d9488", to: "#0891b2",  icon: HeartPulse, },
 ];
 
 const SERVICE_ITEMS = [
-  { href: "/pogoda",     label: "Pogoda",        sublabel: "Bydgoszcz",  from: "#0ea5e9", to: "#0891b2",  icon: CloudSun },
-  { href: "/rozklad-jazdy",    label: "Rozkład",       sublabel: "MZK",        from: "#3b82f6", to: "#2563eb",  icon: TramFront },
-  { href: "/nekrolog",   label: "Pamięć",        sublabel: "Nekrologi",  from: "#64748b", to: "#475569",  icon: Heart },
-  { href: "/wydarzenia", label: "Wydarzenia",    sublabel: "Bydgoszcz",  from: "#6366f1", to: "#8b5cf6",  icon: CalendarDays },
-  { href: "/miejsca",    label: "Miejsca",       sublabel: "Katalog",    from: "#ec4899", to: "#db2777",  icon: MapPin },
-  { href: "/firmy",      label: "Baza Firm",     sublabel: "Katalog",    from: "#059669", to: "#047857",  icon: Briefcase },
+  { href: "/pogoda",        label: "Pogoda",     sublabel: "Bydgoszcz",  from: "#0ea5e9", to: "#0891b2",  icon: CloudSun },
+  { href: "/rozklad-jazdy", label: "Rozkład",    sublabel: "MZK",        from: "#3b82f6", to: "#2563eb",  icon: TramFront },
+  { href: "/nekrolog",      label: "Pamięć",     sublabel: "Nekrologi",  from: "#64748b", to: "#475569",  icon: Heart },
+  { href: "/wydarzenia",    label: "Wydarzenia", sublabel: "Bydgoszcz",  from: "#6366f1", to: "#8b5cf6",  icon: CalendarDays },
+  { href: "/miejsca",       label: "Miejsca",    sublabel: "Katalog",    from: "#ec4899", to: "#db2777",  icon: MapPin },
+  { href: "/firmy",         label: "Baza Firm",  sublabel: "Katalog",    from: "#059669", to: "#047857",  icon: Briefcase },
 ];
 
 function CategoryOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -85,7 +82,7 @@ function CategoryOverlay({ open, onClose }: { open: boolean; onClose: () => void
 
             {/* Scrollable content */}
             <div className="flex-1 overflow-y-auto px-4 pb-2 space-y-4">
-              {/* Main categories — 2 col grid with rich cards */}
+              {/* Main categories — 2 col grid */}
               <div className="grid grid-cols-2 gap-2.5">
                 {MAIN_CATEGORIES.map((cat, i) => {
                   const Icon = cat.icon;
@@ -104,23 +101,12 @@ function CategoryOverlay({ open, onClose }: { open: boolean; onClose: () => void
                         minHeight: "5.5rem",
                       }}
                     >
-                      {/* Shine overlay */}
                       <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.22)_0%,transparent_45%)] pointer-events-none" />
-                      {/* Large decorative circle top-right */}
-                      <div
-                        className="absolute -right-6 -top-6 h-20 w-20 rounded-full opacity-15 pointer-events-none"
-                        style={{ background: "rgba(255,255,255,0.6)" }}
-                      />
-                      {/* Small decorative circle bottom-left */}
-                      <div
-                        className="absolute -left-3 -bottom-3 h-12 w-12 rounded-full opacity-10 pointer-events-none"
-                        style={{ background: "rgba(255,255,255,0.5)" }}
-                      />
-                      {/* Icon */}
+                      <div className="absolute -right-6 -top-6 h-20 w-20 rounded-full opacity-15 pointer-events-none" style={{ background: "rgba(255,255,255,0.6)" }} />
+                      <div className="absolute -left-3 -bottom-3 h-12 w-12 rounded-full opacity-10 pointer-events-none" style={{ background: "rgba(255,255,255,0.5)" }} />
                       <div className="relative z-10 flex h-10 w-10 items-center justify-center rounded-[0.8rem] bg-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]">
                         <Icon className="h-5 w-5 text-white" />
                       </div>
-                      {/* Label */}
                       <div className="relative z-10">
                         <p className="text-[14.5px] font-black text-white leading-tight tracking-[-0.02em] drop-shadow-sm">{cat.label}</p>
                       </div>
@@ -155,10 +141,7 @@ function CategoryOverlay({ open, onClose }: { open: boolean; onClose: () => void
                       }}
                     >
                       <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.18)_0%,transparent_50%)] pointer-events-none" />
-                      <div
-                        className="absolute -right-3 -top-3 h-10 w-10 rounded-full opacity-15 pointer-events-none"
-                        style={{ background: "rgba(255,255,255,0.5)" }}
-                      />
+                      <div className="absolute -right-3 -top-3 h-10 w-10 rounded-full opacity-15 pointer-events-none" style={{ background: "rgba(255,255,255,0.5)" }} />
                       <div className="relative z-10 flex h-9 w-9 items-center justify-center rounded-[0.65rem] bg-white/22 shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]">
                         <Icon className="text-white" style={{ width: "1.1rem", height: "1.1rem" }} />
                       </div>
@@ -178,176 +161,15 @@ function CategoryOverlay({ open, onClose }: { open: boolean; onClose: () => void
   );
 }
 
-// ─── Search Overlay ───────────────────────────────────────────────────────────
-
-function BottomSearchOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const navigate = useNavigate();
-  const [value, setValue] = useState("");
-  const [history, setHistory] = useState<string[]>([]);
-
-  useEffect(() => {
-    if (!open) { setValue(""); return; }
-    setHistory(JSON.parse(localStorage.getItem("searchHistory") || "[]"));
-  }, [open]);
-
-  const normalized = value.trim();
-  const suggestions = useQuery(
-    api.articles.search,
-    open && normalized.length >= 2 ? { query: normalized } : "skip",
-  );
-
-  const saveHistory = (query: string) => {
-    const next = [query, ...history.filter(i => i !== query)].slice(0, 6);
-    setHistory(next);
-    localStorage.setItem("searchHistory", JSON.stringify(next));
-  };
-
-  const openResult = (slug?: string, id?: string) => {
-    if (!slug && !id) return;
-    navigate(`/${slug || id}`);
-    onClose();
-  };
-
-  const submitSearch = (query: string) => {
-    const q = query.trim();
-    if (!q) return;
-    saveHistory(q);
-    navigate(`/szukaj?q=${encodeURIComponent(q)}`);
-    onClose();
-  };
-
-  const removeHistoryItem = (item: string) => {
-    const next = history.filter(e => e !== item);
-    setHistory(next);
-    localStorage.setItem("searchHistory", JSON.stringify(next));
-  };
-
-  const items = useMemo(() => {
-    if (normalized.length >= 2 && suggestions) {
-      return suggestions.slice(0, 6).map(a => ({
-        key: a._id,
-        title: a.title,
-        subtitle: a.author || "Artykuł",
-        onClick: () => openResult(a.slug, a._id),
-        isHistory: false,
-      }));
-    }
-    return history.map(item => ({
-      key: item,
-      title: item,
-      subtitle: "Ostatnie wyszukiwanie",
-      onClick: () => submitSearch(item),
-      isHistory: true,
-    }));
-  }, [history, normalized, suggestions]);
-
-  return (
-    <AnimatePresence>
-      {open && (
-        <>
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
-            onClick={onClose}
-            className="fixed inset-0 z-[230] bg-background/80 backdrop-blur-2xl"
-          />
-          <motion.div
-            initial={{ opacity: 0, y: 24, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 24, scale: 0.97 }}
-            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-x-4 z-[240]"
-            style={{ top: "calc(env(safe-area-inset-top, 0px) + 5.5rem)" }}
-          >
-            <div className="rounded-[1.75rem] border border-border/40 bg-background/98 p-3 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.35)]">
-              {/* Search input */}
-              <div className="flex items-center gap-2.5 rounded-[1.25rem] border border-border/50 bg-card px-3.5 py-1">
-                <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
-                <input
-                  autoFocus
-                  value={value}
-                  onChange={e => setValue(e.target.value)}
-                  onKeyDown={e => { if (e.key === "Enter") submitSearch(value); }}
-                  placeholder="Szukaj artykułów i tematów..."
-                  className="h-11 flex-1 bg-transparent text-[14px] font-medium text-foreground outline-none placeholder:text-muted-foreground/60"
-                />
-                {value && (
-                  <button
-                    type="button"
-                    onClick={() => setValue("")}
-                    className="flex h-6 w-6 items-center justify-center rounded-full bg-muted text-muted-foreground active:scale-90"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                )}
-              </div>
-
-              {/* Results */}
-              {items.length > 0 && (
-                <div className="mt-2.5 overflow-hidden rounded-[1.25rem] border border-border/35 bg-card">
-                  {items.map((item, index) => (
-                    <div
-                      key={item.key}
-                      className={`flex items-center gap-3 px-3.5 py-2.5 ${index < items.length - 1 ? "border-b border-border/25" : ""}`}
-                    >
-                      <button
-                        type="button"
-                        onClick={item.onClick}
-                        className="flex flex-1 items-center gap-3 text-left"
-                      >
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[0.75rem] bg-primary/10">
-                          {!item.isHistory ? (
-                            <ArrowUpRight className="h-3.5 w-3.5 text-primary" />
-                          ) : (
-                            <Clock3 className="h-3.5 w-3.5 text-primary" />
-                          )}
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate text-[13px] font-bold text-foreground">{item.title}</span>
-                          <span className="block truncate text-[10px] text-muted-foreground">{item.subtitle}</span>
-                        </span>
-                      </button>
-                      {item.isHistory && (
-                        <button
-                          type="button"
-                          onClick={() => removeHistoryItem(item.title)}
-                          className="flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground/50 active:scale-90"
-                        >
-                          <X className="h-3 w-3" />
-                        </button>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {normalized.length >= 2 && (
-                <button
-                  type="button"
-                  onClick={() => submitSearch(value)}
-                  className="mt-2 w-full rounded-[1.1rem] bg-primary py-2.5 text-[13px] font-black text-primary-foreground active:scale-[0.98] transition-transform duration-150"
-                >
-                  Szukaj: „{normalized}"
-                </button>
-              )}
-            </div>
-          </motion.div>
-        </>
-      )}
-    </AnimatePresence>
-  );
-}
-
 // ─── Bottom Nav ───────────────────────────────────────────────────────────────
+// z-[185] — above search overlay (z-[175/176]) but below menu (z-[205])
 
 const NAV_ITEMS = [
-  { label: "Główna",     path: "/" as string | null,           icon: Home,     match: (p: string) => p === "/",                                                                                                    action: null as null | string },
-  { label: "Kategorie",  path: null as string | null,          icon: Grid3X3,  match: (p: string) => ["/miasto","/rozrywka","/kultura","/biznes","/gastronomia","/medyczna","/bydgoszczanie"].includes(p),          action: "categories" as null | string },
-  { label: "Szukaj",     path: null as string | null,          icon: Search,   match: (p: string) => p.startsWith("/szukaj"),                                                                                       action: "search" as null | string },
-  { label: "Aktualności",path: "/aktualizacje" as string|null, icon: Bell,     match: (p: string) => p.startsWith("/aktualizacje"),                                                                                 action: null as null | string },
-  { label: "Profil",     path: "/profil" as string | null,     icon: User,     match: (p: string) => p.startsWith("/profil") || p.startsWith("/autor") || p.startsWith("/auth") || p.startsWith("/logowanie"),     action: null as null | string },
+  { label: "Główna",      path: "/" as string | null,           icon: Home,     match: (p: string) => p === "/",                                                                                                    action: null as null | string },
+  { label: "Kategorie",   path: null as string | null,          icon: Grid3X3,  match: (p: string) => ["/miasto","/rozrywka","/kultura","/biznes","/gastronomia","/medyczna","/bydgoszczanie"].includes(p),          action: "categories" as null | string },
+  { label: "Szukaj",      path: null as string | null,          icon: Search,   match: (p: string) => p.startsWith("/szukaj"),                                                                                       action: "search" as null | string },
+  { label: "Aktualności", path: "/aktualizacje" as string|null, icon: Bell,     match: (p: string) => p.startsWith("/aktualizacje"),                                                                                 action: null as null | string },
+  { label: "Profil",      path: "/profil" as string | null,     icon: User,     match: (p: string) => p.startsWith("/profil") || p.startsWith("/autor") || p.startsWith("/auth") || p.startsWith("/logowanie"),     action: null as null | string },
 ] as const;
 
 export default function MobileBottomNav() {
@@ -356,7 +178,6 @@ export default function MobileBottomNav() {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
   const [catOpen, setCatOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
 
   if (!isMobile) return null;
   if (location.pathname.startsWith("/panel")) return null;
@@ -365,13 +186,12 @@ export default function MobileBottomNav() {
   return (
     <>
       <CategoryOverlay open={catOpen} onClose={() => setCatOpen(false)} />
-      <BottomSearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
 
       <motion.nav
         initial={{ y: 32, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-        className="fixed inset-x-0 bottom-0 z-[180] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-[185] md:hidden"
         aria-label="Dolna nawigacja"
       >
         <div
@@ -388,7 +208,7 @@ export default function MobileBottomNav() {
               const active = isCategories
                 ? catOpen || item.match(location.pathname)
                 : isSearch
-                ? searchOpen || item.match(location.pathname)
+                ? location.pathname.startsWith("/szukaj")
                 : isProfile
                 ? location.pathname.startsWith("/profil") || location.pathname.startsWith("/auth") || location.pathname.startsWith("/logowanie")
                 : item.match(location.pathname);
@@ -398,8 +218,12 @@ export default function MobileBottomNav() {
                   key={item.label}
                   type="button"
                   onClick={() => {
-                    if (isCategories) { setCatOpen(v => !v); setSearchOpen(false); return; }
-                    if (isSearch) { setSearchOpen(v => !v); setCatOpen(false); return; }
+                    if (isCategories) { setCatOpen(v => !v); return; }
+                    if (isSearch) {
+                      // Dispatch custom event to top bar to open search overlay
+                      window.dispatchEvent(new Event("mobile-search-toggle"));
+                      return;
+                    }
                     navigate(targetPath);
                     window.scrollTo({ top: 0, behavior: "smooth" });
                   }}
