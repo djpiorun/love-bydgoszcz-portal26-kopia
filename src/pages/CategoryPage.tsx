@@ -529,14 +529,13 @@ function PopularCard({ article, rank, chipColor, headerFrom, headerTo }: { artic
   );
 }
 
-// ─── Category Reel Button (redesigned as magazine card) ───────────────────────
+// ─── Category Reel Button — circle with article cover ────────────────────────
 function CategoryReelButton({
   slug,
   title,
-  chipColor,
   headerFrom,
   headerTo,
-  Icon,
+  coverImg,
 }: {
   slug: string;
   title: string;
@@ -544,6 +543,7 @@ function CategoryReelButton({
   headerFrom: string;
   headerTo: string;
   Icon: React.ElementType;
+  coverImg?: string;
 }) {
   const nav = useNavigate();
 
@@ -551,19 +551,37 @@ function CategoryReelButton({
     <button
       type="button"
       onClick={() => nav(`/rolka/${slug}`)}
-      className="group flex min-h-11 flex-col items-center gap-1.5 text-center"
+      className="group flex min-h-11 flex-col items-center gap-1.5 text-center active:scale-95 transition-transform duration-150"
       aria-label={`Otwórz rolkę kategorii ${title}`}
     >
-      <div
-        className="relative flex h-[3.8rem] w-[3.8rem] items-center justify-center rounded-[1.1rem] shadow-lg border-2 border-white/80 overflow-hidden"
-        style={{ background: `linear-gradient(135deg, ${headerFrom}, ${headerTo})` }}
-      >
-        {/* Shine overlay */}
-        <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.28)_0%,transparent_60%)]" />
-        <Icon className="h-6 w-6 text-white relative z-10 transition-transform duration-300 group-active:scale-90" />
-        {/* Play badge */}
-        <div className="absolute bottom-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-white/90 shadow">
-          <Play className="h-2 w-2 fill-current" style={{ color: headerFrom }} />
+      {/* Circle with gradient ring + article cover */}
+      <div className="relative h-[4.2rem] w-[4.2rem]">
+        {/* Gradient ring */}
+        <div
+          className="absolute inset-0 rounded-full p-[3px] shadow-lg"
+          style={{ background: `linear-gradient(135deg, ${headerFrom}, ${headerTo})` }}
+        >
+          <div className="h-full w-full rounded-full border-2 border-background overflow-hidden bg-muted">
+            {coverImg ? (
+              <img src={coverImg} alt={title} className="h-full w-full object-cover" />
+            ) : (
+              <div
+                className="h-full w-full"
+                style={{ background: `linear-gradient(135deg, ${headerFrom}, ${headerTo})` }}
+              />
+            )}
+          </div>
+        </div>
+        {/* Play overlay */}
+        <div className="absolute inset-0 flex items-center justify-center rounded-full bg-black/30 opacity-0 group-active:opacity-100 transition-opacity duration-150">
+          <Play className="h-5 w-5 fill-white text-white" />
+        </div>
+        {/* Play badge bottom-right */}
+        <div
+          className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-background shadow-md"
+          style={{ background: `linear-gradient(135deg, ${headerFrom}, ${headerTo})` }}
+        >
+          <Play className="h-2.5 w-2.5 fill-white text-white ml-0.5" />
         </div>
       </div>
       <span className="text-[9px] font-black uppercase tracking-[0.2em] text-white/85">
@@ -577,45 +595,60 @@ function CategoryReelButton({
 function EditorialOverlayCard({
   article,
   index,
+  accentFrom,
+  accentTo,
 }: {
   article: any;
   index: number;
+  accentFrom?: string;
+  accentTo?: string;
 }) {
   const nav = useNavigate();
   const img = article.imageUrl || "/assets/logo-lovebydgoszcz.png";
   const slug = article.slug || article._id;
 
+  // First card is large, rest are compact side-by-side
+  const isLarge = index === 0;
+
   return (
     <motion.button
       type="button"
-      initial={{ opacity: 0, y: 12 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.28, delay: Math.min(index * 0.06, 0.18) }}
+      transition={{ duration: 0.26, delay: Math.min(index * 0.07, 0.2) }}
       onClick={() => nav(`/${slug}`)}
-      className="group relative block min-h-11 w-full overflow-hidden rounded-[1.65rem] text-left active:scale-[0.985] transition-transform duration-150"
+      className={`group relative block min-h-11 w-full overflow-hidden text-left active:scale-[0.985] transition-transform duration-150 ${
+        isLarge ? "rounded-t-[1.65rem]" : "rounded-none"
+      }`}
     >
-      <div className="relative h-[12.5rem] w-full overflow-hidden">
+      <div className={`relative w-full overflow-hidden ${isLarge ? "h-[13.5rem]" : "h-[10rem]"}`}>
         <img
           src={img}
           alt={article.title}
           className="h-full w-full object-cover transition-transform duration-500 group-active:scale-[1.03]"
         />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,23,42,0.02)_0%,rgba(15,23,42,0.14)_35%,rgba(15,23,42,0.88)_100%)]" />
-        {/* Date at top */}
-        <div className="absolute inset-x-0 top-0 flex items-center p-3.5">
-          <div className="inline-flex items-center gap-1 rounded-full bg-black/28 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.14em] text-white backdrop-blur-sm">
-            <Clock className="h-2.5 w-2.5" />
-            {timeAgo(article.publishedAt)}
-          </div>
+        {/* Gradient overlay */}
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.04)_0%,rgba(0,0,0,0.18)_40%,rgba(0,0,0,0.88)_100%)]" />
+        {/* Accent color tint at top for large card */}
+        {isLarge && accentFrom && (
+          <div
+            className="absolute inset-x-0 top-0 h-16 opacity-20"
+            style={{ background: `linear-gradient(180deg, ${accentFrom}, transparent)` }}
+          />
+        )}
+        {/* Date badge at top */}
+        <div className="absolute left-3 top-3 flex items-center gap-1 rounded-full bg-black/35 px-2.5 py-1 text-[8.5px] font-bold text-white backdrop-blur-sm">
+          <Clock className="h-2 w-2" />
+          {timeAgo(article.publishedAt)}
         </div>
-        {/* Title + author at bottom */}
-        <div className="absolute inset-x-0 bottom-0 p-4">
-          <h3 className="line-clamp-3 text-[16px] font-black leading-[1.04] tracking-[-0.03em] text-white drop-shadow-lg">
+        {/* Content at bottom */}
+        <div className="absolute inset-x-0 bottom-0 p-3.5">
+          <h3 className={`font-black leading-[1.06] tracking-[-0.03em] text-white drop-shadow-lg ${isLarge ? "line-clamp-3 text-[16.5px]" : "line-clamp-2 text-[13px]"}`}>
             {article.title}
           </h3>
-          {article.author ? (
-            <p className="mt-2 text-[10px] font-bold text-white/65">{article.author}</p>
-          ) : null}
+          {article.author && isLarge && (
+            <p className="mt-1.5 text-[10px] font-bold text-white/65">{article.author}</p>
+          )}
         </div>
       </div>
     </motion.button>
@@ -635,32 +668,56 @@ const OTHER_CATEGORIES = [
 
 function ExploreOtherCategories({ currentSlug, headerFrom, headerTo }: { currentSlug: string; headerFrom: string; headerTo: string }) {
   const nav = useNavigate();
-  const others = OTHER_CATEGORIES.filter(c => c.slug !== currentSlug).slice(0, 4);
+  const others = OTHER_CATEGORIES.filter(c => c.slug !== currentSlug).slice(0, 6);
 
   return (
-    <section className="pt-2 pb-4">
-      <div className="mb-3 px-1">
-        <h2 className="text-[14px] font-black tracking-[-0.02em] text-foreground">Poznaj także</h2>
+    <section className="pt-2 pb-6">
+      {/* Section header */}
+      <div className="mb-4 px-1 flex items-center gap-3">
+        <div
+          className="h-[2px] w-6 rounded-full"
+          style={{ background: `linear-gradient(90deg, ${headerFrom}, ${headerTo})` }}
+        />
+        <h2 className="text-[13px] font-black uppercase tracking-[0.18em] text-foreground/70">Poznaj także</h2>
+        <div
+          className="h-[2px] flex-1 rounded-full"
+          style={{ background: `linear-gradient(90deg, ${headerTo}40, transparent)` }}
+        />
       </div>
-      <div className="grid grid-cols-2 gap-2.5">
-        {others.map((cat) => (
-          <motion.button
-            key={cat.slug}
-            type="button"
-            whileTap={{ scale: 0.96 }}
-            onClick={() => nav(`/${cat.slug}`)}
-            className="group relative overflow-hidden rounded-[1.4rem] min-h-[4.5rem] text-left active:scale-[0.97] transition-transform duration-150 shadow-[0_8px_24px_-12px_rgba(15,23,42,0.3)]"
-            style={{ background: `linear-gradient(135deg, ${cat.from}, ${cat.to})` }}
-          >
-            <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.18)_0%,transparent_60%)]" />
-            <div className="relative z-10 flex h-full flex-col justify-between p-3.5">
-              <span className="text-[13px] font-black text-white leading-tight">{cat.label}</span>
-              <div className="flex items-center gap-1 text-[9px] font-bold text-white/70 uppercase tracking-wider">
-                Czytaj <ChevronRight className="h-2.5 w-2.5" />
+
+      {/* Horizontal scroll row */}
+      <div className="flex gap-3 overflow-x-auto scrollbar-hide -mx-4 px-4 pb-2">
+        {others.map((cat, i) => {
+          const CatIcon = categoryConfig[cat.slug]?.icon;
+          return (
+            <motion.button
+              key={cat.slug}
+              type="button"
+              initial={{ opacity: 0, x: 12 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.22, delay: i * 0.05 }}
+              whileTap={{ scale: 0.94 }}
+              onClick={() => nav(`/${cat.slug}`)}
+              className="group relative shrink-0 overflow-hidden rounded-[1.6rem] min-h-[7rem] w-[7.5rem] text-left shadow-[0_12px_32px_-16px_rgba(15,23,42,0.45)] active:scale-[0.96] transition-transform duration-150"
+              style={{ background: `linear-gradient(160deg, ${cat.from}, ${cat.to})` }}
+            >
+              {/* Shine */}
+              <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.22)_0%,transparent_55%)]" />
+              {/* Decorative large icon */}
+              {CatIcon && (
+                <div className="absolute -bottom-2 -right-2 opacity-[0.18]">
+                  <CatIcon className="h-14 w-14 text-white" />
+                </div>
+              )}
+              <div className="relative z-10 flex h-full flex-col justify-between p-3.5 pt-3">
+                <span className="text-[12.5px] font-black text-white leading-tight line-clamp-2">{cat.label}</span>
+                <div className="flex items-center gap-0.5 text-[9px] font-bold text-white/75 uppercase tracking-wider mt-2">
+                  Czytaj <ChevronRight className="h-2.5 w-2.5" />
+                </div>
               </div>
-            </div>
-          </motion.button>
-        ))}
+            </motion.button>
+          );
+        })}
       </div>
     </section>
   );
@@ -733,6 +790,7 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
               headerFrom={config.headerFrom}
               headerTo={config.headerTo}
               Icon={Icon}
+              coverImg={heroArticles[0]?.imageUrl}
             />
           </div>
 
@@ -758,28 +816,27 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
         </div>
       </div>
 
-      {/* ── Sort chips — centered, italic connected style ── */}
+      {/* ── Sort chips — 3 separate italic buttons ── */}
       <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top,0px))] z-20 bg-background/95 backdrop-blur-xl border-b border-border/30 px-4 py-2.5">
-        <div className="flex justify-center">
-          <div className="flex rounded-[1.2rem] border border-border/40 bg-muted/30 p-0.5 gap-0">
-            {(["newest", "popular", "recommended"] as const).map((s, i) => (
+        <div className="flex justify-center gap-2">
+          {(["newest", "popular", "recommended"] as const).map((s) => {
+            const isActive = sortBy === s;
+            return (
               <button
                 key={s}
                 type="button"
                 onClick={() => { setSortBy(s); setVisibleCount(5); }}
-                className={`min-h-9 shrink-0 px-4 py-1.5 text-[11px] font-black italic transition-all duration-200 active:scale-95 ${
-                  i === 0 ? "rounded-l-[1rem]" : i === 2 ? "rounded-r-[1rem]" : ""
-                } ${
-                  sortBy === s
-                    ? `text-white shadow-sm`
-                    : "text-foreground/55 hover:text-foreground/80"
+                className={`min-h-9 shrink-0 rounded-full px-4 py-1.5 text-[11px] font-black italic transition-all duration-200 active:scale-95 border ${
+                  isActive
+                    ? "text-white border-transparent shadow-sm"
+                    : "border-border/50 bg-card text-foreground/60"
                 }`}
-                style={sortBy === s ? { background: `linear-gradient(135deg, ${config.headerFrom}, ${config.headerTo})` } : {}}
+                style={isActive ? { background: `linear-gradient(135deg, ${config.headerFrom}, ${config.headerTo})` } : {}}
               >
                 {s === "newest" ? "Najnowsze" : s === "popular" ? "Na topie" : "Polecane"}
               </button>
-            ))}
-          </div>
+            );
+          })}
         </div>
       </div>
 
@@ -816,16 +873,20 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
             {/* "Więcej z [Kategoria]" section — unified card with gradient header */}
             {topThreeArticles.length > 0 && (
               <section className="space-y-0">
-                {/* Section header with gradient accent */}
+                {/* Section header */}
                 <div
-                  className="flex items-center justify-between px-4 py-3 rounded-t-[1.8rem]"
-                  style={{ background: `linear-gradient(135deg, ${config.headerFrom}22, ${config.headerTo}18)` }}
+                  className="flex items-center gap-3 px-4 py-3 rounded-t-[1.8rem]"
+                  style={{ background: `linear-gradient(135deg, ${config.headerFrom}1a, ${config.headerTo}14)` }}
                 >
+                  <div
+                    className="h-[2.5px] w-5 rounded-full shrink-0"
+                    style={{ background: `linear-gradient(90deg, ${config.headerFrom}, ${config.headerTo})` }}
+                  />
                   <h2 className="text-[15px] font-black tracking-[-0.025em] text-foreground">
                     Więcej z <span style={{ color: config.headerFrom }}>{config.title}</span>
                   </h2>
                   <div
-                    className="h-[2px] flex-1 mx-3 rounded-full opacity-40"
+                    className="h-[1.5px] flex-1 rounded-full opacity-30"
                     style={{ background: `linear-gradient(90deg, ${config.headerFrom}, transparent)` }}
                   />
                 </div>

@@ -21,11 +21,13 @@ import {
   Star,
   Zap,
   Heart,
+  Play,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fetchBydgoszczWeather, toWeatherSummary } from "@/lib/weather";
 import type { WeatherSummary } from "@/lib/weather";
 import { fetchHomepageFeed, buildDirectoryHref, buildDirectoryListingHref, getPortalReturnUrl, type HomepageFeedPlace, type HomepageFeedEvent } from "@/lib/homepage-feed";
+import StoryViewer from "@/components/StoryViewer";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -145,6 +147,67 @@ function WeatherChip() {
   );
 }
 
+// ─── Mobile Stories Section ───────────────────────────────────────────────────
+
+function MobileStoriesSection() {
+  const stories = useQuery(api.stories.getActive);
+  const [activeStoryIndex, setActiveStoryIndex] = useState<number | null>(null);
+
+  if (!stories || stories.length === 0) return null;
+
+  return (
+    <>
+      <section className="space-y-2">
+        <div className="flex items-center gap-2">
+          <div className="flex h-6 w-6 items-center justify-center rounded-full bg-rose-500/15">
+            <Play className="h-3 w-3 text-rose-500 fill-rose-500 ml-0.5" />
+          </div>
+          <span className="text-[13px] font-black text-foreground">Relacje i Stories</span>
+        </div>
+        <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide -mx-4 px-4">
+          {stories.map((story, index) => (
+            <motion.button
+              key={story._id}
+              type="button"
+              initial={{ opacity: 0, scale: 0.85 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.28, delay: index * 0.05 }}
+              onClick={() => setActiveStoryIndex(index)}
+              className="flex flex-col items-center gap-1.5 shrink-0 group"
+            >
+              {/* Circle with gradient ring */}
+              <div className="relative h-[4.2rem] w-[4.2rem]">
+                <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-rose-500 via-primary to-amber-400 p-[2.5px]">
+                  <div className="h-full w-full rounded-full border-2 border-background overflow-hidden bg-muted">
+                    <img
+                      src={story.coverImage}
+                      alt={story.title}
+                      className="h-full w-full object-cover transition-transform duration-300 group-active:scale-105"
+                    />
+                  </div>
+                </div>
+                {/* Live dot */}
+                <div className="absolute bottom-0.5 right-0.5 h-3 w-3 rounded-full border-2 border-background bg-rose-500" />
+              </div>
+              <p className="w-[4.2rem] truncate text-center text-[9.5px] font-bold text-foreground/75">
+                {story.author}
+              </p>
+            </motion.button>
+          ))}
+        </div>
+      </section>
+
+      {activeStoryIndex !== null && (
+        <StoryViewer
+          stories={stories}
+          initialStoryIndex={activeStoryIndex}
+          onClose={() => setActiveStoryIndex(null)}
+        />
+      )}
+    </>
+  );
+}
+
 // ─── Mobile Places Section ────────────────────────────────────────────────────
 
 function MobilePlacesSection() {
@@ -215,9 +278,7 @@ function MobilePlacesSection() {
                   ) : (
                     <div className="absolute inset-0 bg-gradient-to-br from-slate-700 to-slate-900" />
                   )}
-                  {/* Very strong bottom gradient */}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/55 to-black/5" />
-                  {/* Content pinned to very bottom: category → name → address */}
                   <div className="absolute inset-x-0 bottom-0 flex flex-col items-center px-3 pb-3 text-center">
                     <span className={`mb-1 inline-flex items-center gap-1 rounded-full bg-gradient-to-r ${tone.color} px-2 py-0.5 text-[8.5px] font-bold text-white shadow-sm`}>
                       {tone.emoji} {place.category || "Miejsce"}
@@ -337,7 +398,6 @@ function MobileDirectoryEventsSection() {
                 className="relative w-[calc(72vw)] max-w-[15rem] shrink-0 overflow-hidden rounded-[1.5rem] border border-border/30 bg-card shadow-[0_8px_24px_-8px_rgba(0,0,0,0.18)] active:scale-[0.97] transition-transform duration-150"
               >
                 <CardTag {...(href ? { href } : {})} className="block">
-                  {/* Image area */}
                   <div className="relative h-[8rem] overflow-hidden">
                     {img ? (
                       <img src={img} alt={event.title} className="h-full w-full object-cover" />
@@ -347,7 +407,6 @@ function MobileDirectoryEventsSection() {
                       </div>
                     )}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
-                    {/* Date badge overlay */}
                     <div className="absolute left-3 bottom-3 flex flex-col items-center overflow-hidden rounded-[0.7rem] border border-white/20 shadow-md min-w-[2.5rem]">
                       <div className="bg-primary px-2 py-0.5 text-[8px] font-black uppercase tracking-[0.08em] text-primary-foreground w-full text-center">
                         {monthStr}
@@ -356,14 +415,12 @@ function MobileDirectoryEventsSection() {
                         {dayStr}
                       </div>
                     </div>
-                    {/* Soon badge */}
                     {isSoon && (
                       <span className="absolute right-3 top-3 rounded-full bg-rose-500 px-2 py-0.5 text-[9px] font-black text-white shadow-sm">
                         {soonLabel}
                       </span>
                     )}
                   </div>
-                  {/* Content */}
                   <div className="p-3">
                     <h4 className="line-clamp-2 text-[12.5px] font-black leading-snug text-foreground">{event.title}</h4>
                     <div className="mt-2 space-y-1">
@@ -922,6 +979,9 @@ export default function MobileLanding() {
             </div>
           </section>
         )}
+
+        {/* Stories */}
+        <MobileStoriesSection />
 
         {/* Quick access tiles */}
         <section className="grid grid-cols-3 gap-2.5">
