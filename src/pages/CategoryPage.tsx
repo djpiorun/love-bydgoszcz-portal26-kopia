@@ -551,38 +551,45 @@ function CategoryReelButton({
     <button
       type="button"
       onClick={() => nav(`/rolka/${slug}`)}
-      className="group flex flex-col items-center gap-1.5 active:scale-95 transition-transform duration-150"
+      className="group flex flex-col items-center active:scale-95 transition-transform duration-150"
       aria-label={`Otwórz rolkę kategorii ${title}`}
+      style={{ gap: 0 }}
     >
-      {/* Circle with gradient ring + article cover */}
-      <div className="relative h-[3.8rem] w-[3.8rem]">
-        <div
-          className="absolute inset-0 rounded-full p-[2.5px] shadow-lg"
-          style={{ background: `linear-gradient(135deg, ${headerFrom}, ${headerTo})` }}
-        >
-          <div className="h-full w-full rounded-full border-[2px] border-black/20 overflow-hidden bg-muted">
-            {coverImg ? (
-              <img src={coverImg} alt={title} className="h-full w-full object-cover" />
-            ) : (
-              <div className="h-full w-full" style={{ background: `linear-gradient(135deg, ${headerFrom}, ${headerTo})` }} />
-            )}
+      {/* Outer container — circle + label as one pill */}
+      <div
+        className="flex flex-col items-center overflow-hidden rounded-[1.4rem]"
+        style={{ background: "rgba(0,0,0,0.25)", border: "1.5px solid rgba(255,255,255,0.22)", backdropFilter: "blur(8px)", gap: 0 }}
+      >
+        {/* Circle with gradient ring + article cover */}
+        <div className="relative h-[2.8rem] w-[2.8rem] m-1 mb-0">
+          <div
+            className="absolute inset-0 rounded-full p-[2px] shadow-md"
+            style={{ background: `linear-gradient(135deg, ${headerFrom}, ${headerTo})` }}
+          >
+            <div className="h-full w-full rounded-full overflow-hidden bg-muted">
+              {coverImg ? (
+                <img src={coverImg} alt={title} className="h-full w-full object-cover" />
+              ) : (
+                <div className="h-full w-full" style={{ background: `linear-gradient(135deg, ${headerFrom}, ${headerTo})` }} />
+              )}
+            </div>
+          </div>
+          {/* Play badge */}
+          <div
+            className="absolute -bottom-0.5 -right-0.5 flex h-[1rem] w-[1rem] items-center justify-center rounded-full border border-background shadow"
+            style={{ background: `linear-gradient(135deg, ${headerFrom}, ${headerTo})` }}
+          >
+            <Play className="h-[5px] w-[5px] fill-white text-white ml-[1px]" />
           </div>
         </div>
-        {/* Play badge */}
-        <div
-          className="absolute -bottom-0.5 -right-0.5 flex h-[1.35rem] w-[1.35rem] items-center justify-center rounded-full border-2 border-background shadow-md"
-          style={{ background: `linear-gradient(135deg, ${headerFrom}, ${headerTo})` }}
+        {/* Label — directly attached, no gap */}
+        <span
+          className="w-full text-center px-3 py-[5px] text-[7.5px] font-black uppercase tracking-[0.14em] text-white"
+          style={{ background: `linear-gradient(135deg, ${headerFrom}cc, ${headerTo}cc)` }}
         >
-          <Play className="h-2 w-2 fill-white text-white ml-[1px]" />
-        </div>
+          Rolka
+        </span>
       </div>
-      {/* Label pill — part of the button */}
-      <span
-        className="rounded-full px-2.5 py-0.5 text-[8.5px] font-black uppercase tracking-[0.18em] text-white border border-white/25 backdrop-blur-sm"
-        style={{ background: "rgba(0,0,0,0.28)" }}
-      >
-        Rolka
-      </span>
     </button>
   );
 }
@@ -601,6 +608,7 @@ function EditorialOverlayCard({
 }) {
   const nav = useNavigate();
   const img = article.imageUrl || "/assets/logo-lovebydgoszcz.png";
+  const authorImg = article.authorImageUrl || null;
   const slug = article.slug || article._id;
 
   return (
@@ -627,24 +635,34 @@ function EditorialOverlayCard({
             style={{ background: `linear-gradient(180deg, ${accentFrom}, transparent)` }}
           />
         )}
-        {/* Date badge */}
-        <div className="absolute left-3 top-3 flex items-center gap-1 rounded-full bg-black/40 px-2.5 py-1 text-[8px] font-bold text-white backdrop-blur-sm">
-          <Clock className="h-2 w-2" />
-          {timeAgo(article.publishedAt)}
-        </div>
         {/* Content at bottom */}
         <div className="absolute inset-x-0 bottom-0 p-4">
-          <h3 className="line-clamp-2 text-[16px] font-black leading-[1.1] tracking-[-0.03em] text-white drop-shadow-lg">
+          <h3 className="line-clamp-2 text-[16px] font-black leading-[1.1] tracking-[-0.03em] text-white drop-shadow-lg mb-2.5">
             {article.title}
           </h3>
-          {article.author && (
-            <div className="mt-2 flex items-center gap-1.5">
-              <div className="h-5 w-5 rounded-full bg-white/20 flex items-center justify-center border border-white/30 shrink-0">
-                <span className="text-[7px] font-black text-white">{(article.author || "L").charAt(0)}</span>
+          {/* Author + date row at bottom */}
+          <div className="flex items-center justify-between">
+            {article.author ? (
+              <div className="flex items-center gap-1.5">
+                {authorImg ? (
+                  <img src={authorImg} alt={article.author} className="h-5 w-5 rounded-full object-cover border border-white/30 shrink-0" />
+                ) : (
+                  <div
+                    className="h-5 w-5 rounded-full flex items-center justify-center border border-white/30 shrink-0"
+                    style={{ background: accentFrom ? `${accentFrom}80` : "rgba(255,255,255,0.2)" }}
+                  >
+                    <span className="text-[7px] font-black text-white">{(article.author || "L").charAt(0)}</span>
+                  </div>
+                )}
+                <p className="text-[9.5px] font-bold text-white/75 truncate max-w-[8rem]">{article.author}</p>
               </div>
-              <p className="text-[10px] font-bold text-white/70 truncate">{article.author}</p>
+            ) : <div />}
+            {/* Date on right */}
+            <div className="flex items-center gap-1 rounded-full bg-black/35 px-2 py-0.5 text-[8px] font-bold text-white backdrop-blur-sm">
+              <Clock className="h-2 w-2" />
+              {timeAgo(article.publishedAt)}
             </div>
-          )}
+          </div>
         </div>
       </div>
     </motion.button>
@@ -712,67 +730,127 @@ function ExploreOtherCategories({ currentSlug, headerFrom, headerTo }: { current
 
 // ─── Hashtag Island ───────────────────────────────────────────────────────────
 const CATEGORY_HASHTAGS: Record<string, string[]> = {
-  miasto: ["#Bydgoszcz", "#Miasto", "#Inwestycje", "#Infrastruktura", "#Samorząd", "#Rewitalizacja", "#Urbanistyka", "#Transport"],
-  rozrywka: ["#Koncerty", "#Imprezy", "#NocneŻycie", "#Festiwale", "#Muzyka", "#Rozrywka", "#Kultura", "#Weekend"],
-  kultura: ["#Teatr", "#Muzeum", "#Sztuka", "#Festiwal", "#Kultura", "#Wystawy", "#Film", "#Literatura"],
-  biznes: ["#Biznes", "#Startup", "#Gospodarka", "#Praca", "#Inwestycje", "#Przedsiębiorczość", "#Finanse", "#Rynek"],
-  gastronomia: ["#Restauracje", "#Kawiarnie", "#Jedzenie", "#Smaki", "#Gastronomia", "#Bydgoszcz", "#Kuchnia", "#Brunch"],
-  bydgoszczanie: ["#Ludzie", "#Wywiady", "#Historie", "#Bydgoszczanie", "#Sylwetki", "#Społeczność", "#Pasje", "#Inspiracje"],
-  medyczna: ["#Zdrowie", "#Medycyna", "#Szpital", "#Profilaktyka", "#Leczenie", "#Bydgoszcz", "#Lekarze", "#Wellness"],
+  miasto: ["Bydgoszcz", "Miasto", "Inwestycje", "Infrastruktura", "Samorząd", "Rewitalizacja", "Urbanistyka", "Transport"],
+  rozrywka: ["Koncerty", "Imprezy", "Nocne Życie", "Festiwale", "Muzyka", "Rozrywka", "Kultura", "Weekend"],
+  kultura: ["Teatr", "Muzeum", "Sztuka", "Festiwal", "Kultura", "Wystawy", "Film", "Literatura"],
+  biznes: ["Biznes", "Startup", "Gospodarka", "Praca", "Inwestycje", "Przedsiębiorczość", "Finanse", "Rynek"],
+  gastronomia: ["Restauracje", "Kawiarnie", "Jedzenie", "Smaki", "Gastronomia", "Bydgoszcz", "Kuchnia", "Brunch"],
+  bydgoszczanie: ["Ludzie", "Wywiady", "Historie", "Bydgoszczanie", "Sylwetki", "Społeczność", "Pasje", "Inspiracje"],
+  medyczna: ["Zdrowie", "Medycyna", "Szpital", "Profilaktyka", "Leczenie", "Bydgoszcz", "Lekarze", "Wellness"],
 };
 
-// Tag size/weight variants for visual variety
-const TAG_VARIANTS = [
-  { size: "text-[14px]", weight: "font-black", px: "px-4", py: "py-2" },
-  { size: "text-[11px]", weight: "font-bold", px: "px-3", py: "py-1.5" },
-  { size: "text-[12.5px]", weight: "font-black", px: "px-3.5", py: "py-1.5" },
-  { size: "text-[10.5px]", weight: "font-bold", px: "px-3", py: "py-1.5" },
-  { size: "text-[13px]", weight: "font-black", px: "px-4", py: "py-2" },
-  { size: "text-[11.5px]", weight: "font-bold", px: "px-3", py: "py-1.5" },
-  { size: "text-[15px]", weight: "font-black", px: "px-5", py: "py-2" },
-  { size: "text-[10px]", weight: "font-bold", px: "px-2.5", py: "py-1" },
-];
-
 function HashtagIsland({ slug, headerFrom, headerTo }: { slug: string; headerFrom: string; headerTo: string }) {
-  const tags = CATEGORY_HASHTAGS[slug] || ["#Bydgoszcz", "#LoveBydgoszcz"];
+  const tags = CATEGORY_HASHTAGS[slug] || ["Bydgoszcz", "LoveBydgoszcz"];
   const nav = useNavigate();
 
+  // Tag configs: size, style type
+  const tagConfigs = [
+    { size: "text-[15px]", px: "px-5", py: "py-2.5", weight: "font-black", style: "filled" },
+    { size: "text-[11px]", px: "px-3", py: "py-1.5", weight: "font-bold", style: "ghost" },
+    { size: "text-[13px]", px: "px-4", py: "py-2", weight: "font-black", style: "outlined" },
+    { size: "text-[10.5px]", px: "px-3", py: "py-1.5", weight: "font-bold", style: "ghost2" },
+    { size: "text-[14px]", px: "px-4.5", py: "py-2", weight: "font-black", style: "filled" },
+    { size: "text-[12px]", px: "px-3.5", py: "py-1.5", weight: "font-bold", style: "outlined" },
+    { size: "text-[16px]", px: "px-5", py: "py-2.5", weight: "font-black", style: "ghost" },
+    { size: "text-[11.5px]", px: "px-3.5", py: "py-1.5", weight: "font-bold", style: "filled" },
+  ];
+
   return (
-    <section className="pt-2 pb-3">
-      <div className="mb-3 px-0.5 flex items-center gap-2.5">
-        <div className="h-4 w-1 rounded-full shrink-0" style={{ background: `linear-gradient(180deg, ${headerFrom}, ${headerTo})` }} />
-        <h2 className="text-[13px] font-black uppercase tracking-[0.16em] text-foreground/65">Tematy</h2>
+    <section className="pt-2 pb-4">
+      {/* Header row */}
+      <div className="mb-3 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <div
+            className="h-5 w-[3px] rounded-full shrink-0"
+            style={{ background: `linear-gradient(180deg, ${headerFrom}, ${headerTo})` }}
+          />
+          <h2 className="text-[14px] font-black tracking-[-0.02em] text-foreground">Odkryj tematy</h2>
+        </div>
+        <span className="text-[9.5px] font-semibold text-foreground/35 italic">Kliknij, by szukać →</span>
       </div>
-      {/* Tag cloud — natural wrap, varying sizes */}
-      <div className="flex flex-wrap gap-2">
-        {tags.map((tag, i) => {
-          const v = TAG_VARIANTS[i % TAG_VARIANTS.length];
-          // Alternate between filled and outlined styles
-          const isFilled = i % 3 === 0;
-          return (
-            <motion.button
-              key={tag}
-              type="button"
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.22, delay: i * 0.04 }}
-              whileTap={{ scale: 0.92 }}
-              onClick={() => nav(`/szukaj?q=${encodeURIComponent(tag.replace("#", ""))}`)}
-              className={`rounded-full ${v.px} ${v.py} ${v.size} ${v.weight} transition-all duration-150 active:scale-95`}
-              style={isFilled ? {
-                background: `linear-gradient(135deg, ${headerFrom}, ${headerTo})`,
-                color: "white",
-                boxShadow: `0 4px 12px -4px ${headerFrom}60`,
-              } : {
-                background: `${headerFrom}12`,
-                border: `1.5px solid ${headerFrom}35`,
-                color: headerFrom,
-              }}
-            >
-              {tag}
-            </motion.button>
-          );
-        })}
+
+      {/* Full-bleed card with gradient bg and decorative elements */}
+      <div
+        className="relative overflow-hidden rounded-[2rem] p-5"
+        style={{
+          background: `linear-gradient(145deg, ${headerFrom}1a 0%, ${headerTo}12 50%, ${headerFrom}08 100%)`,
+          border: `1.5px solid ${headerFrom}28`,
+        }}
+      >
+        {/* Large decorative # watermark */}
+        <div
+          className="absolute -right-2 -top-6 text-[9rem] font-black leading-none select-none pointer-events-none opacity-[0.07]"
+          style={{ color: headerFrom }}
+        >
+          #
+        </div>
+        {/* Second decorative element */}
+        <div
+          className="absolute -left-3 bottom-0 text-[6rem] font-black leading-none select-none pointer-events-none opacity-[0.05]"
+          style={{ color: headerTo }}
+        >
+          #
+        </div>
+
+        {/* Tag cloud — natural wrap with varying sizes */}
+        <div className="relative z-10 flex flex-wrap gap-2">
+          {tags.map((tag, i) => {
+            const cfg = tagConfigs[i % tagConfigs.length];
+            const getStyle = () => {
+              switch (cfg.style) {
+                case "filled":
+                  return {
+                    background: `linear-gradient(135deg, ${headerFrom}, ${headerTo})`,
+                    color: "white",
+                    boxShadow: `0 6px 18px -6px ${headerFrom}70`,
+                  };
+                case "outlined":
+                  return {
+                    background: "transparent",
+                    border: `2px solid ${headerFrom}55`,
+                    color: headerFrom,
+                  };
+                case "ghost":
+                  return {
+                    background: `${headerFrom}18`,
+                    color: headerFrom,
+                  };
+                default:
+                  return {
+                    background: `${headerTo}15`,
+                    border: `1.5px solid ${headerTo}38`,
+                    color: headerTo,
+                  };
+              }
+            };
+            return (
+              <motion.button
+                key={tag}
+                type="button"
+                initial={{ opacity: 0, y: 10, scale: 0.88 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ duration: 0.28, delay: i * 0.045, ease: "easeOut" }}
+                whileTap={{ scale: 0.88 }}
+                onClick={() => nav(`/szukaj?q=${encodeURIComponent(tag)}`)}
+                className={`rounded-full ${cfg.px} ${cfg.py} ${cfg.size} ${cfg.weight} transition-all duration-150 active:scale-90`}
+                style={getStyle()}
+              >
+                #{tag}
+              </motion.button>
+            );
+          })}
+        </div>
+
+        {/* Bottom hint */}
+        <div className="mt-4 flex items-center gap-1.5">
+          <div
+            className="h-[1.5px] flex-1 rounded-full opacity-30"
+            style={{ background: `linear-gradient(90deg, ${headerFrom}, transparent)` }}
+          />
+          <span className="text-[9px] font-bold text-foreground/30 uppercase tracking-[0.14em]">
+            {tags.length} tematów
+          </span>
+        </div>
       </div>
     </section>
   );
@@ -839,18 +917,18 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
 
         <div className="relative z-10 px-4">
           {/* Row 1: Back button + Rolka button */}
-          <div className="flex items-center justify-between mb-5">
-            {/* Back button — floating pill, clearly visible */}
+          <div className="flex items-center justify-between mb-2">
+            {/* Back button — very compact */}
             <motion.button
               type="button"
               onClick={() => nav(-1 as any)}
               whileTap={{ scale: 0.92 }}
-              className="flex min-h-[2.75rem] items-center gap-2 rounded-[1.4rem] px-4 py-2.5 text-white backdrop-blur-md active:scale-90 transition border border-white/20 shadow-[0_4px_16px_-4px_rgba(0,0,0,0.4)]"
-              style={{ background: "rgba(0,0,0,0.32)" }}
+              className="flex h-7 items-center gap-1 rounded-full px-2.5 text-white backdrop-blur-md active:scale-90 transition border border-white/20"
+              style={{ background: "rgba(0,0,0,0.28)" }}
               aria-label="Wróć"
             >
-              <ChevronLeft className="h-4 w-4 shrink-0" />
-              <span className="text-[12px] font-black tracking-[-0.01em]">Wróć</span>
+              <ChevronLeft className="h-3 w-3 shrink-0" />
+              <span className="text-[10px] font-black">Wróć</span>
             </motion.button>
 
             <CategoryReelButton
@@ -865,48 +943,48 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
           </div>
 
           {/* Row 2: Icon + Title */}
-          <div className="flex items-center gap-3 mb-2.5">
+          <div className="flex items-center gap-2.5 mb-2">
             <motion.div
               animate={{ scale: [1, 1.05, 1] }}
               transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-              className="flex h-[3.2rem] w-[3.2rem] shrink-0 items-center justify-center rounded-[1.1rem] border border-white/25 shadow-lg"
+              className="flex h-[2.8rem] w-[2.8rem] shrink-0 items-center justify-center rounded-[0.9rem] border border-white/25 shadow-lg"
               style={{ background: "rgba(255,255,255,0.18)", backdropFilter: "blur(8px)" }}
             >
-              <Icon className="h-6 w-6 text-white" />
+              <Icon className="h-5 w-5 text-white" />
             </motion.div>
             <div className="flex-1 min-w-0">
-              <p className="text-[9px] font-black uppercase tracking-[0.24em] text-white/50 mb-0.5">Love Bydgoszcz</p>
-              <h1 className="text-[1.65rem] font-black leading-[0.92] tracking-[-0.04em] text-white">
+              <p className="text-[8.5px] font-black uppercase tracking-[0.22em] text-white/45">Love Bydgoszcz</p>
+              <h1 className="text-[1.5rem] font-black leading-[0.92] tracking-[-0.04em] text-white">
                 {config.title}
               </h1>
             </div>
           </div>
 
           {/* Description */}
-          <p className="text-[11.5px] leading-[1.55] text-white/65 mb-4 max-w-[88%] line-clamp-2">
+          <p className="text-[11px] leading-[1.5] text-white/60 mb-3 max-w-[90%] line-clamp-2">
             {config.description}
           </p>
 
-          {/* Sort chips — inside gradient header */}
-          <div className="flex gap-2">
-            {(["newest", "popular", "recommended"] as const).map((s) => {
-              const isActive = sortBy === s;
-              return (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => { setSortBy(s); setVisibleCount(5); }}
-                  className={`min-h-[2.2rem] shrink-0 rounded-full px-4 py-1.5 text-[11px] font-black transition-all duration-200 active:scale-95 ${
-                    isActive
-                      ? "bg-white shadow-sm"
-                      : "border border-white/30 backdrop-blur-sm text-white/85"
-                  }`}
-                  style={isActive ? { color: config.headerFrom } : { background: "rgba(255,255,255,0.12)" }}
-                >
-                  {s === "newest" ? "Najnowsze" : s === "popular" ? "Na topie" : "Polecane"}
-                </button>
-              );
-            })}
+          {/* Sort chips — centered, compact segmented control */}
+          <div className="flex justify-center">
+            <div className="flex rounded-full overflow-hidden border border-white/25 shadow-sm" style={{ background: "rgba(0,0,0,0.22)" }}>
+              {(["newest", "popular", "recommended"] as const).map((s) => {
+                const isActive = sortBy === s;
+                return (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => { setSortBy(s); setVisibleCount(5); }}
+                    className={`h-7 shrink-0 px-3 text-[9.5px] font-black transition-all duration-200 active:scale-95 ${
+                      isActive ? "text-foreground" : "text-white/70"
+                    }`}
+                    style={isActive ? { background: "white" } : {}}
+                  >
+                    {s === "newest" ? "Najnowsze" : s === "popular" ? "Na topie" : "Polecane"}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>
@@ -941,17 +1019,29 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
               </motion.div>
             )}
 
-            {/* "Więcej z [Kategoria]" — clean header, all 3 cards stacked vertically */}
+            {/* "Więcej z [Kategoria]" — colorful accent header, all 3 cards stacked vertically */}
             {topThreeArticles.length > 0 && (
               <section className="space-y-3">
-                <div className="flex items-center gap-2.5">
+                {/* Colorful section header with gradient accent background */}
+                <div
+                  className="flex items-center gap-3 px-3.5 py-2.5 rounded-[1.2rem]"
+                  style={{ background: `linear-gradient(135deg, ${config.headerFrom}22, ${config.headerTo}14)` }}
+                >
                   <div
-                    className="h-5 w-[3px] rounded-full shrink-0"
-                    style={{ background: `linear-gradient(180deg, ${config.headerFrom}, ${config.headerTo})` }}
-                  />
-                  <h2 className="text-[15px] font-black tracking-[-0.025em] text-foreground">
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[0.6rem]"
+                    style={{ background: `linear-gradient(135deg, ${config.headerFrom}, ${config.headerTo})` }}
+                  >
+                    <config.icon className="h-3.5 w-3.5 text-white" />
+                  </div>
+                  <h2 className="text-[14px] font-black tracking-[-0.02em] text-foreground flex-1">
                     Więcej z <span style={{ color: config.headerFrom }}>{config.title}</span>
                   </h2>
+                  <div
+                    className="text-[9px] font-black uppercase tracking-[0.12em] px-2 py-0.5 rounded-full text-white"
+                    style={{ background: `${config.headerFrom}` }}
+                  >
+                    Artykuły
+                  </div>
                 </div>
 
                 {/* All 3 cards — stacked vertically, full width */}
@@ -1002,8 +1092,8 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
               </section>
             )}
 
-            {/* Patronage slider */}
-            <section className="pt-0 pb-0">
+            {/* Patronage slider — tight spacing */}
+            <section className="pt-1 pb-0 -mt-1">
               <PatronageSlider />
             </section>
 
