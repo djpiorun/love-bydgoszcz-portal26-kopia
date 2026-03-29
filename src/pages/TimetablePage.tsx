@@ -41,14 +41,19 @@ export default function TimetablePage() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      <Navbar />
+      {!isMobile && <Navbar />}
 
-      <main className={`relative z-10 flex-1 ${isMobile ? "pb-28 pt-24" : "pt-24 pb-12"} bg-background`}>
+      <main
+        className={`relative z-10 flex-1 bg-background`}
+        style={{
+          paddingTop: isMobile ? "calc(4.8rem + env(safe-area-inset-top,0px))" : "6rem",
+          paddingBottom: isMobile ? "calc(6rem + env(safe-area-inset-bottom,0px))" : "3rem",
+        }}
+      >
         <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
           <img src="https://harmless-tapir-303.convex.cloud/api/storage/279b9aed-06a2-4f90-8ec6-6631b64751e7" alt="" className="absolute left-0 top-1/4 h-[60vh] object-contain opacity-[0.03] -translate-x-1/4" />
           <img src="https://harmless-tapir-303.convex.cloud/api/storage/3fa75e41-1cde-48ef-88ad-cd2da549887a" alt="" className="absolute right-0 bottom-0 h-[50vh] object-contain opacity-[0.03] translate-x-1/4" />
         </div>
-
         <div className={`${isMobile ? "max-w-md" : "max-w-5xl"} mx-auto px-4 sm:px-6 lg:px-8 relative z-10`}>
           {isMobile ? (
             <div className="mb-4 rounded-[1.75rem] border border-border/60 bg-card/95 p-4 shadow-lg backdrop-blur-xl">
@@ -65,9 +70,9 @@ export default function TimetablePage() {
                 Linie tramwajowe, autobusy i szybkie wyszukiwanie przystanków.
               </p>
             </div>
-          ) : null}
-          
-          <TimetableHero />
+          ) : (
+            <TimetableHero />
+          )}
 
           <div className={isMobile ? "mb-4" : ""}>
             <StopSearch searchQuery={searchQuery} setSearchQuery={setSearchQuery} stopResults={stopResults} />
@@ -79,76 +84,29 @@ export default function TimetablePage() {
             </div>
           )}
 
-          {routes && routes.length === 0 && (
-            <TimetableEmptyState />
-          )}
+          {routes && routes.length === 0 && <TimetableEmptyState />}
 
           {routes && routes.length > 0 && (
-            <div className={isMobile ? "space-y-3" : "space-y-4 sm:space-y-6"}>
-              <RouteCategory
-                title="Tramwaje"
-                subtitle="Linie dzienne"
-                icon={TrainFront}
-                iconColorClass="text-red-500"
-                iconBgClass="bg-red-50"
-                routes={trams}
-                hoverBgClass="hover:bg-red-500"
-                hoverTextClass="hover:text-white"
-                hoverBorderClass="hover:border-red-500"
-              />
-              <RouteCategory
-                title="Autobusy miejskie"
-                subtitle="Linie dzienne"
-                icon={Bus}
-                iconColorClass="text-blue-500"
-                iconBgClass="bg-blue-50"
-                routes={dayBuses}
-                hoverBgClass="hover:bg-blue-500"
-                hoverTextClass="hover:text-white"
-                hoverBorderClass="hover:border-blue-500"
-              />
-              <RouteCategory
-                title="Autobusy międzygminne"
-                subtitle="Linie podmiejskie"
-                icon={MapIcon}
-                iconColorClass="text-green-500"
-                iconBgClass="bg-green-50"
-                routes={intercityBuses}
-                hoverBgClass="hover:bg-green-500"
-                hoverTextClass="hover:text-white"
-                hoverBorderClass="hover:border-green-500"
-              />
-              <RouteCategory
-                title="Autobusy nocne"
-                subtitle="Linie nocne"
-                icon={Moon}
-                iconColorClass="text-white"
-                iconBgClass="bg-slate-800"
-                routes={nightBuses}
-                hoverBgClass="hover:bg-slate-800"
-                hoverTextClass="hover:text-white"
-                hoverBorderClass="hover:border-slate-800"
-              />
+            <div className="space-y-4 sm:space-y-6">
+              <RouteCategory title="Tramwaje" subtitle="Linie dzienne" icon={TrainFront} iconColorClass="text-red-500" iconBgClass="bg-red-50" routes={trams} hoverBgClass="hover:bg-red-500" hoverTextClass="hover:text-white" hoverBorderClass="hover:border-red-500" />
+              <RouteCategory title="Autobusy miejskie" subtitle="Linie dzienne" icon={Bus} iconColorClass="text-blue-500" iconBgClass="bg-blue-50" routes={dayBuses} hoverBgClass="hover:bg-blue-500" hoverTextClass="hover:text-white" hoverBorderClass="hover:border-blue-500" />
+              <RouteCategory title="Autobusy międzygminne" subtitle="Linie podmiejskie" icon={MapIcon} iconColorClass="text-green-500" iconBgClass="bg-green-50" routes={intercityBuses} hoverBgClass="hover:bg-green-500" hoverTextClass="hover:text-white" hoverBorderClass="hover:border-green-500" />
+              <RouteCategory title="Autobusy nocne" subtitle="Linie nocne" icon={Moon} iconColorClass="text-white" iconBgClass="bg-slate-800" routes={nightBuses} hoverBgClass="hover:bg-slate-800" hoverTextClass="hover:text-white" hoverBorderClass="hover:border-slate-800" />
             </div>
           )}
 
-          <div className={`flex flex-col items-center gap-2 text-center ${isMobile ? "mt-8 pb-2" : "mt-12 pb-4"}`}>
-            <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">
-              Rozkład Jazdy dostępny dzięki ZDMiKP w Bydgoszczy.
-            </p>
+          <div className="flex flex-col items-center gap-2 text-center mt-12 pb-4">
+            <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Rozkład Jazdy dostępny dzięki ZDMiKP w Bydgoszczy.</p>
             {metadata && (
-              <div className={`inline-flex items-center gap-1.5 font-medium ${isMobile ? "rounded-full bg-muted px-3 py-2 text-[11px] text-foreground" : "text-xs text-slate-600"}`}>
-                <span>Stan danych:</span>
-                <span className="font-bold">
-                  {new Date(metadata.last_update).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}
-                </span>
+              <div className="text-xs text-slate-600">
+                Stan danych: <span className="font-bold">{new Date(metadata.last_update).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}</span>
               </div>
             )}
           </div>
         </div>
       </main>
       
-      <Footer />
+      {!isMobile && <Footer />}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { CloudSun, Search, ArrowUpRight, Clock3, X, Menu } from "lucide-react";
+import { CloudSun, Search, ArrowUpRight, Clock3, X, Menu, Sun, Moon, ChevronRight } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "convex/react";
@@ -8,7 +8,7 @@ import type { WeatherSummary } from "@/lib/weather";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Building2, Flame, HeartPulse, Heart, Music, Palette, TramFront, Users, TrendingUp, Zap, CloudSun as CloudSunIcon, Moon, Sun, Bell, User, Home, Grid3X3, ChevronRight,
+  Building2, Flame, HeartPulse, Heart, Music, Palette, TramFront, Users, TrendingUp, Zap, CloudSun as CloudSunIcon, Bell, Home, Grid3X3,
 } from "lucide-react";
 
 function WeatherChip() {
@@ -124,24 +124,27 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
     <AnimatePresence>
       {open && (
         <>
-          {/* Backdrop — z-index below nav bars so they stay visible */}
+          {/* Backdrop — z-[170] so top bar (z-[180]) and bottom nav (z-[180]) stay above */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
             onClick={onClose}
-            className="fixed inset-0 z-[170] bg-background/75 backdrop-blur-xl"
+            className="fixed inset-x-0 z-[170] bg-background/80 backdrop-blur-lg"
+            style={{ top: 0, bottom: 0 }}
           />
-          {/* Search panel — appears below top bar */}
+          {/* Search panel — z-[175], below top bar and bottom nav (both z-[180]) */}
           <motion.div
-            initial={{ opacity: 0, y: -12, scale: 0.98 }}
+            initial={{ opacity: 0, y: -16, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -12, scale: 0.98 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            exit={{ opacity: 0, y: -16, scale: 0.97 }}
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
             className="fixed inset-x-0 z-[175] px-4"
             style={{ top: "calc(env(safe-area-inset-top, 0px) + 4.5rem)" }}
           >
-            <div className="mx-auto max-w-md rounded-[1.9rem] border border-border/40 bg-background/98 p-3 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.32)]">
+            <div className="mx-auto max-w-md rounded-[1.9rem] border border-border/40 bg-background/98 p-3 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.32)] backdrop-blur-xl">
+              {/* Input row */}
               <div className="flex items-center gap-2.5 rounded-[1.35rem] border border-border/50 bg-card px-3.5">
                 <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
                 <input
@@ -211,21 +214,21 @@ export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: (
   const { isDark, toggle: toggleDark } = useDarkMode();
 
   const categories = [
-    { href: "/miasto",        label: "Miasto",        sublabel: "Aktualności",    from: "#2563eb", to: "#0891b2", icon: Building2 },
-    { href: "/rozrywka",      label: "Rozrywka",      sublabel: "Kultura i czas", from: "#e11d48", to: "#db2777", icon: Music },
-    { href: "/kultura",       label: "Kultura",       sublabel: "Sztuka i życie", from: "#d97706", to: "#ea580c", icon: Palette },
-    { href: "/biznes",        label: "Biznes",        sublabel: "Gospodarka",     from: "#059669", to: "#0d9488", icon: TrendingUp },
-    { href: "/gastronomia",   label: "Gastronomia",   sublabel: "Jedzenie",       from: "#ea580c", to: "#dc2626", icon: Flame },
-    { href: "/bydgoszczanie", label: "Bydgoszczanie", sublabel: "Ludzie",         from: "#7c3aed", to: "#9333ea", icon: Users },
-    { href: "/medyczna",      label: "Medycyna",      sublabel: "Zdrowie",        from: "#0d9488", to: "#0891b2", icon: HeartPulse },
+    { href: "/miasto",        label: "Miasto",        icon: Building2,  color: "#2563eb" },
+    { href: "/rozrywka",      label: "Rozrywka",      icon: Music,       color: "#e11d48" },
+    { href: "/kultura",       label: "Kultura",       icon: Palette,     color: "#d97706" },
+    { href: "/biznes",        label: "Biznes",        icon: TrendingUp,  color: "#059669" },
+    { href: "/gastronomia",   label: "Gastronomia",   icon: Flame,       color: "#ea580c" },
+    { href: "/bydgoszczanie", label: "Bydgoszczanie", icon: Users,       color: "#7c3aed" },
+    { href: "/medyczna",      label: "Medycyna",      icon: HeartPulse,  color: "#0d9488" },
   ];
 
   const services = [
-    { href: "/aktualizacje", label: "Aktualizacje",   sublabel: "Na żywo",       from: "#f59e0b", to: "#ea580c", icon: Zap },
-    { href: "/pogoda",       label: "Pogoda",         sublabel: "Bydgoszcz",     from: "#0ea5e9", to: "#0891b2", icon: CloudSunIcon },
-    { href: "/rozklad",      label: "Rozkład MZK",    sublabel: "Komunikacja",   from: "#3b82f6", to: "#2563eb", icon: TramFront },
-    { href: "/nekrolog",     label: "Strefa Pamięci", sublabel: "Nekrologi",     from: "#64748b", to: "#475569", icon: Heart },
-    { href: "/autor",        label: "Autorzy",        sublabel: "Redakcja",      from: "#8b5cf6", to: "#7c3aed", icon: Users },
+    { href: "/aktualizacje", label: "Aktualizacje",   icon: Zap,         color: "#f59e0b" },
+    { href: "/pogoda",       label: "Pogoda",         icon: CloudSunIcon, color: "#0ea5e9" },
+    { href: "/rozklad",      label: "Rozkład MZK",    icon: TramFront,   color: "#3b82f6" },
+    { href: "/nekrolog",     label: "Strefa Pamięci", icon: Heart,       color: "#64748b" },
+    { href: "/autor",        label: "Autorzy",        icon: Users,       color: "#8b5cf6" },
   ];
 
   const go = (href: string) => { nav(href); onClose(); };
@@ -239,185 +242,148 @@ export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: (
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
+            transition={{ duration: 0.22 }}
             onClick={onClose}
-            className="fixed inset-0 z-[200] bg-black/50 backdrop-blur-md"
+            className="fixed inset-0 z-[200] bg-black/60 backdrop-blur-sm"
           />
 
-          {/* Full-screen panel sliding from right */}
+          {/* Full-width bottom sheet sliding up */}
           <motion.div
-            initial={{ x: "100%", opacity: 0.6 }}
-            animate={{ x: 0, opacity: 1 }}
-            exit={{ x: "100%", opacity: 0.6 }}
-            transition={{ type: "spring", damping: 28, stiffness: 260 }}
-            className="fixed right-0 top-0 bottom-0 z-[210] flex flex-col overflow-hidden"
+            initial={{ y: "100%" }}
+            animate={{ y: 0 }}
+            exit={{ y: "100%" }}
+            transition={{ type: "spring", damping: 32, stiffness: 300 }}
+            className="fixed inset-x-0 bottom-0 z-[210] flex flex-col overflow-hidden rounded-t-[2rem]"
             style={{
-              width: "88vw",
-              maxWidth: "360px",
-              paddingTop: "env(safe-area-inset-top, 0px)",
+              maxHeight: "88vh",
               background: "hsl(var(--background))",
-              boxShadow: "-24px 0 80px -20px rgba(0,0,0,0.4)",
+              boxShadow: "0 -24px 80px -20px rgba(0,0,0,0.35)",
+              paddingBottom: "env(safe-area-inset-bottom, 0px)",
             }}
           >
-            {/* Decorative top gradient */}
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-[linear-gradient(180deg,hsl(var(--primary)/0.06),transparent)] z-0" />
-
-            {/* Header */}
-            <div className="relative z-10 flex items-center justify-between px-5 pt-5 pb-3 shrink-0">
-              <img
-              src="/logo-love-bydgoszcz.png"
-              alt="Love Bydgoszcz"
-              className="h-9 w-auto object-contain"
-              style={{ maxWidth: "150px" }}
-              onError={e => { (e.target as HTMLImageElement).style.display = "none"; }}
-              />
-              <motion.button
-                type="button"
-                onClick={onClose}
-                whileTap={{ scale: 0.88, rotate: 90 }}
-                transition={{ duration: 0.2 }}
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-muted/80 text-foreground/60"
-              >
-                <X className="h-4 w-4" />
-              </motion.button>
+            {/* Drag handle */}
+            <div className="flex justify-center pt-3 pb-1 shrink-0">
+              <div className="h-1 w-10 rounded-full bg-border/60" />
             </div>
 
-            {/* Day/Night toggle */}
-            <div className="relative z-10 px-4 pb-3 shrink-0">
-              <motion.button
-                type="button"
-                onClick={toggleDark}
-                whileTap={{ scale: 0.97 }}
-                className="relative flex w-full items-center justify-between overflow-hidden rounded-[1.35rem] p-4"
-                style={{
-                  background: isDark
-                    ? "linear-gradient(135deg, #1e293b 0%, #0f172a 100%)"
-                    : "linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%)",
-                  border: isDark ? "1px solid rgba(255,255,255,0.07)" : "1px solid rgba(251,191,36,0.35)",
-                  boxShadow: isDark ? "0 8px 24px -8px rgba(0,0,0,0.4)" : "0 8px 24px -8px rgba(251,191,36,0.25)",
-                }}
-              >
-                <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.08)_0%,transparent_50%)] pointer-events-none" />
-                <div className="flex items-center gap-3 relative z-10">
-                  <div
-                    className="flex h-11 w-11 items-center justify-center rounded-[0.8rem] shadow-sm"
-                    style={{
-                      background: isDark
-                        ? "linear-gradient(135deg, rgba(251,191,36,0.25), rgba(251,191,36,0.1))"
-                        : "linear-gradient(135deg, rgba(251,191,36,0.5), rgba(251,191,36,0.25))",
-                    }}
-                  >
-                    <motion.div
-                      key={isDark ? "sun" : "moon"}
-                      initial={{ rotate: -30, opacity: 0, scale: 0.7 }}
-                      animate={{ rotate: 0, opacity: 1, scale: 1 }}
-                      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                    >
-                      {isDark ? <Sun className="h-5 w-5 text-amber-400" /> : <Moon className="h-5 w-5 text-amber-600" />}
-                    </motion.div>
-                  </div>
-                  <div>
-                    <p className={`text-[14px] font-black leading-tight ${isDark ? "text-white" : "text-amber-900"}`}>
-                      {isDark ? "Tryb dzienny" : "Tryb nocny"}
-                    </p>
-                    <p className={`text-[10px] font-medium mt-0.5 ${isDark ? "text-white/45" : "text-amber-700/65"}`}>
-                      {isDark ? "Przełącz na jasny motyw" : "Przełącz na ciemny motyw"}
-                    </p>
-                  </div>
-                </div>
-                <div
-                  className="relative h-7 w-12 rounded-full shrink-0 transition-colors duration-300"
-                  style={{ background: isDark ? "#f59e0b" : "#e2e8f0" }}
+            {/* Header row */}
+            <div className="flex items-center justify-between px-5 pt-2 pb-3 shrink-0">
+              <div>
+                <p className="text-[18px] font-black text-foreground leading-tight">Menu</p>
+                <p className="text-[11px] font-medium text-muted-foreground">Love Bydgoszcz</p>
+              </div>
+              <div className="flex items-center gap-2">
+                {/* Day/Night toggle — simple pill button */}
+                <motion.button
+                  type="button"
+                  onClick={toggleDark}
+                  whileTap={{ scale: 0.92 }}
+                  className="flex items-center gap-2 rounded-full border border-border/50 bg-card px-3 py-2 shadow-sm active:scale-95 transition-all"
                 >
                   <motion.div
-                    animate={{ x: isDark ? 20 : 2 }}
-                    transition={{ type: "spring", stiffness: 500, damping: 35 }}
-                    className="absolute top-1 h-5 w-5 rounded-full bg-white shadow-md"
-                  />
-                </div>
-              </motion.button>
+                    key={isDark ? "sun" : "moon"}
+                    initial={{ rotate: -20, opacity: 0, scale: 0.7 }}
+                    animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.25 }}
+                  >
+                    {isDark ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4 text-slate-500" />}
+                  </motion.div>
+                  <span className="text-[12px] font-bold text-foreground/70">
+                    {isDark ? "Dzień" : "Noc"}
+                  </span>
+                </motion.button>
+
+                <motion.button
+                  type="button"
+                  onClick={onClose}
+                  whileTap={{ scale: 0.88 }}
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-muted text-foreground/60"
+                >
+                  <X className="h-4 w-4" />
+                </motion.button>
+              </div>
             </div>
 
-            <div className="mx-4 h-px bg-border/20 shrink-0" />
+            <div className="mx-5 h-px bg-border/25 shrink-0" />
 
             {/* Scrollable content */}
-            <div className="relative z-10 flex-1 overflow-y-auto px-4 py-3 space-y-5">
-              {/* Categories */}
+            <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
+              {/* Categories grid */}
               <div>
-                <p className="mb-2.5 text-[10px] font-black uppercase tracking-[0.22em] text-foreground/30">Kategorie</p>
-                <div className="grid grid-cols-2 gap-2">
+                <p className="mb-3 text-[10px] font-black uppercase tracking-[0.22em] text-foreground/30">Kategorie</p>
+                <div className="grid grid-cols-4 gap-2">
                   {categories.map((item, i) => {
                     const Icon = item.icon;
                     return (
                       <motion.button
                         key={item.href}
                         type="button"
-                        initial={{ opacity: 0, x: 20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ duration: 0.22, delay: i * 0.035, ease: [0.22, 1, 0.36, 1] }}
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.2, delay: i * 0.03, ease: [0.22, 1, 0.36, 1] }}
                         onClick={() => go(item.href)}
-                        className="relative flex items-center gap-2.5 overflow-hidden rounded-[1.1rem] p-3 text-left active:scale-[0.96] transition-transform duration-150"
-                        style={{
-                          background: `linear-gradient(135deg, ${item.from}18, ${item.to}0d)`,
-                          border: `1px solid ${item.from}28`,
-                        }}
+                        className="flex flex-col items-center gap-1.5 rounded-[1rem] p-2.5 active:scale-[0.93] transition-transform duration-150"
+                        style={{ background: `${item.color}12`, border: `1px solid ${item.color}22` }}
                       >
                         <span
-                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[0.6rem] shadow-sm"
-                          style={{ background: `linear-gradient(135deg, ${item.from}, ${item.to})` }}
+                          className="flex h-9 w-9 items-center justify-center rounded-[0.65rem] shadow-sm"
+                          style={{ background: item.color }}
                         >
-                          <Icon className="h-3.5 w-3.5 text-white" />
+                          <Icon className="h-4 w-4 text-white" />
                         </span>
-                        <div className="min-w-0">
-                          <p className="text-[12px] font-bold text-foreground leading-tight truncate">{item.label}</p>
-                          <p className="text-[9px] font-medium text-foreground/45 truncate">{item.sublabel}</p>
-                        </div>
+                        <span className="text-[9px] font-bold text-foreground/70 text-center leading-tight">{item.label}</span>
                       </motion.button>
                     );
                   })}
                 </div>
               </div>
 
-              {/* Services */}
+              {/* Services list */}
               <div>
-                <p className="mb-2.5 text-[10px] font-black uppercase tracking-[0.22em] text-foreground/30">Usługi</p>
-                <div className="space-y-1.5">
+                <p className="mb-3 text-[10px] font-black uppercase tracking-[0.22em] text-foreground/30">Usługi</p>
+                <div className="grid grid-cols-2 gap-2">
                   {services.map((item, i) => {
                     const Icon = item.icon;
                     return (
                       <motion.button
                         key={item.href}
                         type="button"
-                        initial={{ opacity: 0, x: 20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ duration: 0.22, delay: 0.25 + i * 0.035, ease: [0.22, 1, 0.36, 1] }}
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.2, delay: 0.22 + i * 0.03, ease: [0.22, 1, 0.36, 1] }}
                         onClick={() => go(item.href)}
-                        className="flex w-full items-center gap-3 rounded-[1rem] border border-border/20 bg-card/80 px-3 py-2.5 text-left active:scale-[0.98] transition-transform duration-150"
+                        className="flex items-center gap-2.5 rounded-[1rem] border border-border/25 bg-card/80 px-3 py-2.5 text-left active:scale-[0.97] transition-transform duration-150"
                       >
                         <span
                           className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[0.6rem] shadow-sm"
-                          style={{ background: `linear-gradient(135deg, ${item.from}, ${item.to})` }}
+                          style={{ background: item.color }}
                         >
                           <Icon className="h-3.5 w-3.5 text-white" />
                         </span>
-                        <div className="min-w-0 flex-1">
-                          <p className="text-[12.5px] font-bold text-foreground leading-tight">{item.label}</p>
-                          <p className="text-[9.5px] font-medium text-muted-foreground mt-0.5">{item.sublabel}</p>
-                        </div>
-                        <ChevronRight className="h-3.5 w-3.5 shrink-0 text-foreground/25" />
+                        <span className="text-[12px] font-bold text-foreground/80 leading-tight">{item.label}</span>
                       </motion.button>
                     );
                   })}
                 </div>
               </div>
-            </div>
 
-            {/* Footer */}
-            <div
-              className="relative z-10 px-5 py-3 border-t border-border/15 shrink-0"
-              style={{ paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom, 0px))" }}
-            >
-              <p className="text-center text-[10px] font-medium text-foreground/25">Love Bydgoszcz · Portal miejski</p>
+              {/* Home shortcut */}
+              <motion.button
+                type="button"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.2, delay: 0.4 }}
+                onClick={() => go("/")}
+                className="flex w-full items-center justify-between rounded-[1.1rem] border border-border/25 bg-card/60 px-4 py-3 active:scale-[0.98] transition-transform duration-150"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-[0.6rem] bg-primary/10">
+                    <Home className="h-4 w-4 text-primary" />
+                  </span>
+                  <span className="text-[13px] font-bold text-foreground/80">Strona główna</span>
+                </div>
+                <ChevronRight className="h-4 w-4 text-foreground/30" />
+              </motion.button>
             </div>
           </motion.div>
         </>
@@ -426,37 +392,29 @@ export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: (
   );
 }
 
+// ─── Top Bar ──────────────────────────────────────────────────────────────────
+
 export default function MobileGlobalTopBar() {
   const isMobile = useIsMobile();
-  const location = useLocation();
-  const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   if (!isMobile) return null;
-  if (location.pathname.startsWith("/panel")) return null;
-  if (location.pathname.startsWith("/rolka")) return null;
-
-  const today = new Date();
-  const dayName = today.toLocaleDateString("pl-PL", { weekday: "long" });
-  const dateStr = today.toLocaleDateString("pl-PL", { day: "numeric", month: "long" });
 
   return (
     <>
       <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
       <GlobalMenuOverlay open={menuOpen} onClose={() => setMenuOpen(false)} />
 
-      {/* Top bar — always on top (z-[180]) */}
+      {/* Top bar — z-[180] so it stays above search overlay (z-[175]) */}
       <div
-        className="fixed inset-x-0 top-0 z-[180] border-b border-border/15 bg-background/80 shadow-[0_12px_40px_-24px_rgba(0,0,0,0.28)] supports-[backdrop-filter]:bg-background/60"
-        style={{ backdropFilter: "blur(24px)", WebkitBackdropFilter: "blur(24px)" }}
+        className="fixed inset-x-0 top-0 z-[180] border-b border-border/30 bg-background/92 backdrop-blur-xl"
       >
-        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,hsl(var(--background)/0.9),hsl(var(--background)/0.65))]" />
-        <div className="pointer-events-none absolute inset-x-6 bottom-0 h-px bg-gradient-to-r from-transparent via-primary/15 to-transparent" />
         <div
           className="relative flex items-center justify-between px-4 py-2"
           style={{ paddingTop: "calc(0.5rem + env(safe-area-inset-top, 0px))" }}
         >
-          {/* Logo — always visible */}
+          {/* Logo */}
           <Link to="/" className="flex items-center">
             <img
               src="/logo-love-bydgoszcz.png"
@@ -473,8 +431,8 @@ export default function MobileGlobalTopBar() {
 
           <div className="flex flex-col items-end gap-1">
             <div className="flex items-center gap-1">
-              <span className="text-[10px] font-semibold capitalize text-foreground/40">{dayName},</span>
-              <span className="text-[10px] font-bold capitalize text-foreground/60">{dateStr}</span>
+              <span className="text-[10px] font-semibold capitalize text-foreground/40">{new Date().toLocaleDateString("pl-PL", { weekday: "long" }).split(",")[0]},</span>
+              <span className="text-[10px] font-bold capitalize text-foreground/60">{new Date().toLocaleDateString("pl-PL", { day: "numeric", month: "long" })}</span>
             </div>
             <div className="flex items-center gap-1.5">
               <WeatherChip />
@@ -486,7 +444,7 @@ export default function MobileGlobalTopBar() {
               >
                 <Search className="h-3.5 w-3.5" />
               </button>
-              {/* Menu button — modern hamburger with dot */}
+              {/* Menu button */}
               <button
                 type="button"
                 onClick={() => setMenuOpen(true)}

@@ -371,7 +371,7 @@ export default function MobileBottomNav() {
         initial={{ y: 32, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-        className="fixed inset-x-0 bottom-0 z-[160] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-[180] md:hidden"
         aria-label="Dolna nawigacja"
       >
         <div
