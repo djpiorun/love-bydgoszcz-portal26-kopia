@@ -1,4 +1,4 @@
-import { CloudSun, Search, ArrowUpRight, Clock3, X, Sun, Moon, ChevronRight, Home, TramFront, Heart, Zap, Users, Building2, Flame, HeartPulse, Music, Palette, TrendingUp } from "lucide-react";
+import { CloudSun, Search, ArrowUpRight, Clock3, X, Sun, Moon, Home, TramFront, Heart, Zap, Users, Building2, Flame, HeartPulse, Music, Palette, TrendingUp } from "lucide-react";
 import { Link, useNavigate } from "react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "convex/react";
@@ -16,9 +16,9 @@ function DateChip() {
   useEffect(() => {
     const update = () => {
       const now = new Date();
-      const day = now.toLocaleDateString("pl-PL", { weekday: "short" });
-      const date = now.toLocaleDateString("pl-PL", { day: "numeric", month: "short" });
-      setLabel(`${day}, ${date}`);
+      const day = now.toLocaleDateString("pl-PL", { weekday: "long" });
+      const date = now.toLocaleDateString("pl-PL", { day: "numeric", month: "long" });
+      setLabel(`${day.charAt(0).toUpperCase() + day.slice(1)}, ${date}`);
     };
     update();
     const id = setInterval(update, 60_000);
@@ -26,7 +26,7 @@ function DateChip() {
   }, []);
 
   return (
-    <span className="text-[10px] font-semibold text-foreground/40 tracking-tight whitespace-nowrap select-none">
+    <span className="text-[10.5px] font-semibold tracking-tight whitespace-nowrap select-none text-foreground/50 dark:text-foreground/40">
       {label}
     </span>
   );
@@ -201,27 +201,27 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
             onClick={onClose}
             className="fixed inset-0 z-[175]"
             style={{
-              background: "rgba(0,0,0,0.55)",
-              backdropFilter: "blur(12px)",
-              WebkitBackdropFilter: "blur(12px)",
+              background: "rgba(0,0,0,0.6)",
+              backdropFilter: "blur(14px)",
+              WebkitBackdropFilter: "blur(14px)",
             }}
           />
 
-          {/* Search panel — fully opaque, centered below top bar */}
+          {/* Search panel — fully opaque, positioned below top bar */}
           <motion.div
             initial={{ opacity: 0, y: -14, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -14, scale: 0.96 }}
             transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
             className="fixed inset-x-4 z-[176]"
-            style={{ top: "calc(env(safe-area-inset-top, 0px) + 4.4rem)" }}
+            style={{ top: "calc(env(safe-area-inset-top, 0px) + 5.2rem)" }}
           >
             <div
               className="mx-auto max-w-md overflow-hidden rounded-[1.75rem]"
               style={{
                 background: "hsl(var(--background))",
                 border: "1px solid hsl(var(--border)/0.5)",
-                boxShadow: "0 32px 80px -16px rgba(0,0,0,0.5), 0 8px 24px -8px rgba(0,0,0,0.25), 0 0 0 1px hsl(var(--border)/0.08)",
+                boxShadow: "0 32px 80px -16px rgba(0,0,0,0.5), 0 8px 24px -8px rgba(0,0,0,0.25)",
               }}
             >
               {/* Top accent line */}
@@ -331,11 +331,11 @@ export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: (
   ];
 
   const services = [
-    { href: "/aktualizacje",  label: "Aktualizacje",   sublabel: "Na żywo",     icon: Zap,      color: "#f59e0b", bg: "rgba(245,158,11,0.12)" },
-    { href: "/pogoda",        label: "Pogoda",         sublabel: "Bydgoszcz",   icon: CloudSun, color: "#0ea5e9", bg: "rgba(14,165,233,0.12)" },
-    { href: "/rozklad-jazdy", label: "Rozkład MZK",    sublabel: "Komunikacja", icon: TramFront,color: "#3b82f6", bg: "rgba(59,130,246,0.12)" },
-    { href: "/nekrolog",      label: "Strefa Pamięci", sublabel: "Nekrologi",   icon: Heart,    color: "#64748b", bg: "rgba(100,116,139,0.12)" },
-    { href: "/autor",         label: "Autorzy",        sublabel: "Redakcja",    icon: Users,    color: "#8b5cf6", bg: "rgba(139,92,246,0.12)" },
+    { href: "/aktualizacje",  label: "Aktualizacje",   sublabel: "Na żywo",     icon: Zap,      from: "#f59e0b", to: "#ea580c" },
+    { href: "/pogoda",        label: "Pogoda",         sublabel: "Bydgoszcz",   icon: CloudSun, from: "#0ea5e9", to: "#2563eb" },
+    { href: "/rozklad-jazdy", label: "Rozkład MZK",    sublabel: "Komunikacja", icon: TramFront,from: "#3b82f6", to: "#6366f1" },
+    { href: "/nekrolog",      label: "Strefa Pamięci", sublabel: "Nekrologi",   icon: Heart,    from: "#64748b", to: "#475569" },
+    { href: "/autor",         label: "Autorzy",        sublabel: "Redakcja",    icon: Users,    from: "#8b5cf6", to: "#ec4899" },
   ];
 
   const go = (href: string) => { nav(href); onClose(); };
@@ -352,7 +352,7 @@ export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: (
             transition={{ duration: 0.28 }}
             onClick={onClose}
             className="fixed inset-0 z-[203]"
-            style={{ background: "rgba(0,0,0,0.7)", backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)" }}
+            style={{ background: "rgba(0,0,0,0.72)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)" }}
           />
 
           {/* Full-screen panel */}
@@ -365,68 +365,85 @@ export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: (
             style={{
               height: "100dvh",
               background: isDark
-                ? "linear-gradient(160deg, #0d1117 0%, #111827 40%, #0d1117 100%)"
-                : "linear-gradient(160deg, #ffffff 0%, #f8fafc 40%, #ffffff 100%)",
+                ? "linear-gradient(160deg, #0a0e1a 0%, #0f1628 35%, #0d1220 70%, #0a0e1a 100%)"
+                : "linear-gradient(160deg, #fafbff 0%, #f0f4ff 35%, #fafbff 70%, #f5f8ff 100%)",
               boxShadow: "0 -40px 100px -20px rgba(0,0,0,0.6)",
             }}
           >
-            {/* ── Decorative background ── */}
+            {/* ── Rich decorative background ── */}
             <div className="pointer-events-none absolute inset-0 overflow-hidden">
+              {/* Large colorful ambient blobs */}
               <div
-                className="absolute -right-24 -top-24 h-80 w-80 rounded-full blur-3xl"
-                style={{ background: isDark ? "radial-gradient(circle, rgba(37,99,235,0.14) 0%, transparent 70%)" : "radial-gradient(circle, rgba(37,99,235,0.07) 0%, transparent 70%)" }}
+                className="absolute -right-16 -top-16 h-72 w-72 rounded-full blur-3xl"
+                style={{ background: isDark ? "radial-gradient(circle, rgba(99,102,241,0.18) 0%, transparent 65%)" : "radial-gradient(circle, rgba(99,102,241,0.1) 0%, transparent 65%)" }}
               />
               <div
-                className="absolute -left-20 bottom-[15%] h-72 w-72 rounded-full blur-3xl"
-                style={{ background: isDark ? "radial-gradient(circle, rgba(225,29,72,0.1) 0%, transparent 70%)" : "radial-gradient(circle, rgba(225,29,72,0.05) 0%, transparent 70%)" }}
+                className="absolute -left-16 top-[20%] h-64 w-64 rounded-full blur-3xl"
+                style={{ background: isDark ? "radial-gradient(circle, rgba(236,72,153,0.12) 0%, transparent 65%)" : "radial-gradient(circle, rgba(236,72,153,0.07) 0%, transparent 65%)" }}
               />
               <div
-                className="absolute left-[35%] top-[38%] h-48 w-48 rounded-full blur-2xl"
-                style={{ background: isDark ? "radial-gradient(circle, rgba(14,165,233,0.08) 0%, transparent 70%)" : "radial-gradient(circle, rgba(14,165,233,0.04) 0%, transparent 70%)" }}
+                className="absolute right-[10%] top-[42%] h-48 w-48 rounded-full blur-2xl"
+                style={{ background: isDark ? "radial-gradient(circle, rgba(14,165,233,0.1) 0%, transparent 65%)" : "radial-gradient(circle, rgba(14,165,233,0.06) 0%, transparent 65%)" }}
+              />
+              <div
+                className="absolute left-[20%] bottom-[18%] h-56 w-56 rounded-full blur-3xl"
+                style={{ background: isDark ? "radial-gradient(circle, rgba(245,158,11,0.08) 0%, transparent 65%)" : "radial-gradient(circle, rgba(245,158,11,0.05) 0%, transparent 65%)" }}
               />
               {/* Dot grid */}
               <div
-                className="absolute inset-0"
+                className="absolute inset-0 opacity-[0.4]"
                 style={{
                   backgroundImage: isDark
-                    ? "radial-gradient(circle, rgba(255,255,255,0.055) 1px, transparent 1px)"
-                    : "radial-gradient(circle, rgba(0,0,0,0.04) 1px, transparent 1px)",
-                  backgroundSize: "28px 28px",
+                    ? "radial-gradient(circle, rgba(255,255,255,0.08) 1px, transparent 1px)"
+                    : "radial-gradient(circle, rgba(99,102,241,0.08) 1px, transparent 1px)",
+                  backgroundSize: "24px 24px",
                 }}
               />
-              {/* Top gradient */}
+              {/* Top color wash */}
               <div
-                className="absolute inset-x-0 top-0 h-56"
+                className="absolute inset-x-0 top-0 h-64"
                 style={{
                   background: isDark
-                    ? "linear-gradient(180deg, rgba(37,99,235,0.07) 0%, transparent 100%)"
-                    : "linear-gradient(180deg, rgba(37,99,235,0.03) 0%, transparent 100%)",
+                    ? "linear-gradient(180deg, rgba(99,102,241,0.08) 0%, transparent 100%)"
+                    : "linear-gradient(180deg, rgba(99,102,241,0.05) 0%, transparent 100%)",
                 }}
               />
-              {/* Floating shapes */}
+              {/* Floating animated shapes */}
               <motion.div
-                animate={{ y: [-6, 6, -6], rotate: [0, 5, 0] }}
+                animate={{ y: [-8, 8, -8], rotate: [0, 8, 0] }}
                 transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-                className="absolute right-[12%] top-[18%] h-12 w-12 rounded-[0.8rem]"
+                className="absolute right-[10%] top-[16%] h-14 w-14 rounded-[1rem]"
                 style={{
-                  border: isDark ? "1px solid rgba(255,255,255,0.06)" : "1px solid rgba(0,0,0,0.05)",
-                  background: isDark ? "rgba(255,255,255,0.02)" : "rgba(0,0,0,0.02)",
+                  background: isDark ? "rgba(99,102,241,0.08)" : "rgba(99,102,241,0.06)",
+                  border: isDark ? "1px solid rgba(99,102,241,0.2)" : "1px solid rgba(99,102,241,0.15)",
                 }}
               />
               <motion.div
-                animate={{ y: [5, -5, 5], rotate: [0, -4, 0] }}
+                animate={{ y: [6, -6, 6], rotate: [0, -5, 0] }}
                 transition={{ duration: 8, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-                className="absolute left-[8%] top-[28%] h-8 w-8 rounded-full"
+                className="absolute left-[6%] top-[30%] h-10 w-10 rounded-full"
                 style={{
-                  border: isDark ? "1px solid rgba(225,29,72,0.15)" : "1px solid rgba(225,29,72,0.08)",
-                  background: isDark ? "rgba(225,29,72,0.05)" : "rgba(225,29,72,0.02)",
+                  background: isDark ? "rgba(236,72,153,0.08)" : "rgba(236,72,153,0.05)",
+                  border: isDark ? "1px solid rgba(236,72,153,0.2)" : "1px solid rgba(236,72,153,0.12)",
                 }}
               />
               <motion.div
-                animate={{ y: [-4, 4, -4] }}
+                animate={{ y: [-5, 5, -5] }}
                 transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 2 }}
-                className="absolute right-[20%] bottom-[22%] h-6 w-6 rounded-full"
-                style={{ background: isDark ? "rgba(14,165,233,0.1)" : "rgba(14,165,233,0.05)" }}
+                className="absolute right-[22%] bottom-[24%] h-8 w-8 rounded-full"
+                style={{
+                  background: isDark ? "rgba(14,165,233,0.1)" : "rgba(14,165,233,0.06)",
+                  border: isDark ? "1px solid rgba(14,165,233,0.2)" : "1px solid rgba(14,165,233,0.12)",
+                }}
+              />
+              <motion.div
+                animate={{ y: [4, -4, 4], x: [-3, 3, -3] }}
+                transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
+                className="absolute left-[40%] bottom-[35%] h-6 w-6 rounded-[0.5rem]"
+                style={{
+                  background: isDark ? "rgba(245,158,11,0.1)" : "rgba(245,158,11,0.06)",
+                  border: isDark ? "1px solid rgba(245,158,11,0.2)" : "1px solid rgba(245,158,11,0.12)",
+                }}
               />
             </div>
 
@@ -435,13 +452,15 @@ export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: (
 
             {/* Header */}
             <div className="relative z-10 flex items-center justify-between px-5 pt-4 pb-3 shrink-0">
-              <img
-                src="/logo-love-bydgoszcz.png"
-                alt="Love Bydgoszcz"
-                className="h-8 w-auto object-contain"
-                style={{ filter: isDark ? "brightness(0) invert(1)" : "none" }}
-                onError={e => { (e.target as HTMLImageElement).style.display = "none"; }}
-              />
+              <div className="flex items-center gap-3">
+                <img
+                  src="/logo-love-bydgoszcz.png"
+                  alt="Love Bydgoszcz"
+                  className="h-8 w-auto object-contain"
+                  style={{ filter: isDark ? "brightness(0) invert(1)" : "none" }}
+                  onError={e => { (e.target as HTMLImageElement).style.display = "none"; }}
+                />
+              </div>
               <div className="flex items-center gap-2">
                 {/* Day/Night toggle */}
                 <motion.button
@@ -451,11 +470,11 @@ export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: (
                   className="relative flex h-8 items-center gap-2 overflow-hidden rounded-full px-3 text-[11px] font-black transition-all duration-300"
                   style={{
                     background: isDark
-                      ? "linear-gradient(135deg, rgba(251,191,36,0.18), rgba(245,158,11,0.12))"
+                      ? "linear-gradient(135deg, rgba(251,191,36,0.2), rgba(245,158,11,0.12))"
                       : "linear-gradient(135deg, rgba(100,116,139,0.12), rgba(71,85,105,0.08))",
-                    border: isDark ? "1px solid rgba(251,191,36,0.3)" : "1px solid rgba(100,116,139,0.22)",
+                    border: isDark ? "1px solid rgba(251,191,36,0.35)" : "1px solid rgba(100,116,139,0.22)",
                     color: isDark ? "#fbbf24" : "#64748b",
-                    boxShadow: isDark ? "0 2px 12px rgba(251,191,36,0.15)" : "none",
+                    boxShadow: isDark ? "0 2px 12px rgba(251,191,36,0.18)" : "none",
                   }}
                 >
                   <AnimatePresence mode="wait">
@@ -478,10 +497,10 @@ export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: (
                   onClick={onClose}
                   whileTap={{ scale: 0.85, rotate: 90 }}
                   transition={{ duration: 0.18 }}
-                  className="flex h-8 w-8 items-center justify-center rounded-full"
+                  className="flex h-8 w-8 items-center justify-center rounded-full text-foreground/50 active:scale-90"
                   style={{
                     background: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)",
-                    color: isDark ? "rgba(255,255,255,0.5)" : "rgba(0,0,0,0.4)",
+                    border: isDark ? "1px solid rgba(255,255,255,0.1)" : "1px solid rgba(0,0,0,0.08)",
                   }}
                 >
                   <X className="h-4 w-4" />
@@ -492,17 +511,21 @@ export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: (
             {/* Thin divider */}
             <div
               className="mx-5 h-px shrink-0"
-              style={{ background: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)" }}
+              style={{
+                background: isDark
+                  ? "linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent)"
+                  : "linear-gradient(90deg, transparent, rgba(0,0,0,0.08), transparent)",
+              }}
             />
 
             {/* Scrollable content */}
-            <div className="relative z-10 flex-1 overflow-y-auto px-5 py-5 space-y-6">
+            <div className="relative z-10 flex-1 overflow-y-auto px-5 py-5 space-y-5">
 
               {/* Categories — 2-col gradient cards */}
               <div>
                 <p
                   className="mb-3 text-[9px] font-black uppercase tracking-[0.28em]"
-                  style={{ color: isDark ? "rgba(255,255,255,0.28)" : "rgba(0,0,0,0.3)" }}
+                  style={{ color: isDark ? "rgba(255,255,255,0.3)" : "rgba(0,0,0,0.3)" }}
                 >
                   Kategorie
                 </p>
@@ -520,7 +543,7 @@ export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: (
                         className="relative flex items-center gap-2.5 overflow-hidden rounded-[1.1rem] px-3.5 py-3 text-left active:scale-[0.96] transition-transform duration-150"
                         style={{
                           background: `linear-gradient(135deg, ${cat.from}, ${cat.to})`,
-                          boxShadow: `0 6px 20px -8px ${cat.from}55`,
+                          boxShadow: `0 6px 20px -8px ${cat.from}60`,
                         }}
                       >
                         <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.2)_0%,transparent_50%)] pointer-events-none" />
@@ -536,58 +559,49 @@ export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: (
 
               {/* Divider */}
               <div className="flex items-center gap-3">
-                <div className="h-px flex-1" style={{ background: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)" }} />
+                <div
+                  className="h-px flex-1"
+                  style={{ background: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.07)" }}
+                />
                 <span
                   className="text-[8.5px] font-black uppercase tracking-[0.26em]"
-                  style={{ color: isDark ? "rgba(255,255,255,0.22)" : "rgba(0,0,0,0.25)" }}
+                  style={{ color: isDark ? "rgba(255,255,255,0.25)" : "rgba(0,0,0,0.25)" }}
                 >
                   Usługi
                 </span>
-                <div className="h-px flex-1" style={{ background: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)" }} />
+                <div
+                  className="h-px flex-1"
+                  style={{ background: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.07)" }}
+                />
               </div>
 
-              {/* Services — list rows */}
-              <div className="space-y-1.5">
+              {/* Services — gradient cards 3-col */}
+              <div className="grid grid-cols-3 gap-2">
                 {services.map((svc, i) => {
                   const Icon = svc.icon;
                   return (
                     <motion.button
                       key={svc.href}
                       type="button"
-                      initial={{ opacity: 0, x: -10 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.22, delay: 0.3 + i * 0.04, ease: [0.22, 1, 0.36, 1] }}
+                      initial={{ opacity: 0, scale: 0.85, y: 8 }}
+                      animate={{ opacity: 1, scale: 1, y: 0 }}
+                      transition={{ duration: 0.22, delay: 0.3 + i * 0.05, ease: [0.22, 1, 0.36, 1] }}
                       onClick={() => go(svc.href)}
-                      className="flex w-full items-center gap-3 rounded-[1rem] px-3.5 py-3 text-left active:scale-[0.97] transition-transform duration-150"
+                      className="relative flex flex-col items-center gap-2 overflow-hidden rounded-[1.1rem] p-3 text-center active:scale-[0.95] transition-transform duration-150"
                       style={{
-                        background: isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.025)",
-                        border: isDark ? "1px solid rgba(255,255,255,0.07)" : "1px solid rgba(0,0,0,0.05)",
+                        background: `linear-gradient(145deg, ${svc.from}, ${svc.to})`,
+                        boxShadow: `0 6px 18px -6px ${svc.from}55`,
                       }}
                     >
-                      <span
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[0.7rem]"
-                        style={{ background: svc.bg, boxShadow: `0 2px 8px -4px ${svc.color}40` }}
-                      >
-                        <Icon className="h-4 w-4" style={{ color: svc.color }} />
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p
-                          className="text-[12.5px] font-bold leading-tight truncate"
-                          style={{ color: isDark ? "rgba(255,255,255,0.82)" : "rgba(0,0,0,0.75)" }}
-                        >
-                          {svc.label}
-                        </p>
-                        <p
-                          className="text-[9.5px] font-medium truncate"
-                          style={{ color: isDark ? "rgba(255,255,255,0.35)" : "rgba(0,0,0,0.35)" }}
-                        >
-                          {svc.sublabel}
-                        </p>
+                      <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.18)_0%,transparent_50%)] pointer-events-none" />
+                      <div className="absolute -right-3 -top-3 h-10 w-10 rounded-full opacity-15 pointer-events-none" style={{ background: "rgba(255,255,255,0.5)" }} />
+                      <div className="relative z-10 flex h-9 w-9 items-center justify-center rounded-[0.65rem] bg-white/22 shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]">
+                        <Icon className="text-white" style={{ width: "1.1rem", height: "1.1rem" }} />
                       </div>
-                      <ChevronRight
-                        className="h-3.5 w-3.5 shrink-0"
-                        style={{ color: isDark ? "rgba(255,255,255,0.2)" : "rgba(0,0,0,0.2)" }}
-                      />
+                      <div className="relative z-10">
+                        <p className="text-[11px] font-black leading-tight text-white drop-shadow-sm">{svc.label}</p>
+                        <p className="mt-0.5 text-[8px] font-semibold text-white/60">{svc.sublabel}</p>
+                      </div>
                     </motion.button>
                   );
                 })}
@@ -598,12 +612,12 @@ export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: (
                 type="button"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ duration: 0.2, delay: 0.52 }}
+                transition={{ duration: 0.2, delay: 0.55 }}
                 onClick={() => go("/")}
                 className="flex w-full items-center justify-between rounded-[1rem] px-4 py-3 active:scale-[0.98] transition-transform duration-150"
                 style={{
-                  background: isDark ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.02)",
-                  border: isDark ? "1px solid rgba(255,255,255,0.06)" : "1px solid rgba(0,0,0,0.04)",
+                  background: isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.03)",
+                  border: isDark ? "1px solid rgba(255,255,255,0.08)" : "1px solid rgba(0,0,0,0.06)",
                 }}
               >
                 <div className="flex items-center gap-3">
@@ -620,10 +634,9 @@ export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: (
                     Strona główna
                   </span>
                 </div>
-                <ChevronRight
-                  className="h-4 w-4"
-                  style={{ color: isDark ? "rgba(255,255,255,0.2)" : "rgba(0,0,0,0.2)" }}
-                />
+                <svg className="h-4 w-4" style={{ color: isDark ? "rgba(255,255,255,0.2)" : "rgba(0,0,0,0.2)" }} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
               </motion.button>
             </div>
           </motion.div>
@@ -634,7 +647,7 @@ export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: (
 }
 
 // ─── Top Bar ──────────────────────────────────────────────────────────────────
-// z-[190] — above search overlay (z-[175/176]) and below menu (z-[203/205])
+// z-[190] — above search overlay (z-[175/176]) and bottom nav (z-[185])
 
 export default function MobileGlobalTopBar() {
   const isMobile = useIsMobile();
@@ -642,11 +655,11 @@ export default function MobileGlobalTopBar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { isDark, toggle: toggleDark } = useDarkMode();
 
-  // Listen for custom event from bottom nav search button
+  // Listen for search toggle events from bottom nav
   useEffect(() => {
-    const handler = () => setSearchOpen(true);
-    window.addEventListener("mobile:open-search", handler);
-    return () => window.removeEventListener("mobile:open-search", handler);
+    const handler = () => setSearchOpen(v => !v);
+    window.addEventListener("mobile-search-toggle", handler);
+    return () => window.removeEventListener("mobile-search-toggle", handler);
   }, []);
 
   if (!isMobile) return null;
@@ -666,31 +679,33 @@ export default function MobileGlobalTopBar() {
           WebkitBackdropFilter: "blur(20px)",
         }}
       >
+        {/* Date row — above the icons */}
         <div
-          className="flex items-center justify-between px-4 py-2"
-          style={{ paddingTop: "calc(0.5rem + env(safe-area-inset-top, 0px))" }}
+          className="flex items-center justify-between px-4 pt-1"
+          style={{ paddingTop: "calc(0.25rem + env(safe-area-inset-top, 0px))" }}
         >
-          {/* Left: Logo + Date */}
-          <div className="flex items-center gap-2.5 min-w-0">
-            <Link to="/" className="flex items-center shrink-0">
-              <img
-                src="/logo-love-bydgoszcz.png"
-                alt="Love Bydgoszcz"
-                className="h-8 w-auto object-contain block"
-                style={{ maxWidth: "130px" }}
-                onError={e => {
-                  const img = e.target as HTMLImageElement;
-                  img.src = "/logo.png";
-                  img.onerror = () => { img.style.display = "none"; };
-                }}
-              />
-            </Link>
-            <div className="h-3.5 w-px bg-border/40 shrink-0" />
-            <DateChip />
-          </div>
+          <DateChip />
+          <span className="text-[9px] font-semibold text-foreground/30 tracking-wide uppercase select-none">Love Bydgoszcz</span>
+        </div>
 
-          {/* Right: Weather + DayNight + Search + Menu */}
-          <div className="flex items-center gap-1.5 shrink-0">
+        {/* Main row — logo + icons */}
+        <div className="flex items-center justify-between px-4 py-2 pt-1">
+          {/* Logo */}
+          <Link to="/" className="flex items-center">
+            <img
+              src="/logo-love-bydgoszcz.png"
+              alt="Love Bydgoszcz"
+              className="h-8 w-auto object-contain block"
+              style={{ maxWidth: "150px" }}
+              onError={e => {
+                const img = e.target as HTMLImageElement;
+                img.src = "/logo.png";
+                img.onerror = () => { img.style.display = "none"; };
+              }}
+            />
+          </Link>
+
+          <div className="flex items-center gap-1.5">
             <WeatherChip />
             <DayNightToggle isDark={isDark} onToggle={toggleDark} />
             {/* Search button */}
@@ -712,10 +727,8 @@ export default function MobileGlobalTopBar() {
               className="flex h-7 w-7 items-center justify-center rounded-full border border-border/40 bg-card/70 text-foreground/60 active:scale-90 transition-transform duration-150"
               aria-label="Menu"
             >
-              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <rect x="1" y="2.5" width="12" height="1.5" rx="0.75" fill="currentColor"/>
-                <rect x="1" y="6.25" width="8" height="1.5" rx="0.75" fill="currentColor"/>
-                <rect x="1" y="10" width="10" height="1.5" rx="0.75" fill="currentColor"/>
+              <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
               </svg>
             </button>
           </div>
