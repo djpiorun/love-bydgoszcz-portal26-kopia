@@ -26,7 +26,7 @@ const MAIN_CATEGORIES = [
 
 const SERVICE_ITEMS = [
   { href: "/pogoda",     label: "Pogoda",        sublabel: "Bydgoszcz",  from: "#0ea5e9", to: "#0891b2",  icon: CloudSun },
-  { href: "/rozklad",    label: "Rozkład",       sublabel: "MZK",        from: "#3b82f6", to: "#2563eb",  icon: TramFront },
+  { href: "/rozklad-jazdy",    label: "Rozkład",       sublabel: "MZK",        from: "#3b82f6", to: "#2563eb",  icon: TramFront },
   { href: "/nekrolog",   label: "Pamięć",        sublabel: "Nekrologi",  from: "#64748b", to: "#475569",  icon: Heart },
   { href: "/wydarzenia", label: "Wydarzenia",    sublabel: "Bydgoszcz",  from: "#6366f1", to: "#8b5cf6",  icon: CalendarDays },
   { href: "/miejsca",    label: "Miejsca",       sublabel: "Katalog",    from: "#ec4899", to: "#db2777",  icon: MapPin },

@@ -226,7 +226,7 @@ export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: (
   const services = [
     { href: "/aktualizacje", label: "Aktualizacje",   icon: Zap,         color: "#f59e0b" },
     { href: "/pogoda",       label: "Pogoda",         icon: CloudSunIcon, color: "#0ea5e9" },
-    { href: "/rozklad",      label: "Rozkład MZK",    icon: TramFront,   color: "#3b82f6" },
+    { href: "/rozklad-jazdy",      label: "Rozkład MZK",    icon: TramFront,   color: "#3b82f6" },
     { href: "/nekrolog",     label: "Strefa Pamięci", icon: Heart,       color: "#64748b" },
     { href: "/autor",        label: "Autorzy",        icon: Users,       color: "#8b5cf6" },
   ];
