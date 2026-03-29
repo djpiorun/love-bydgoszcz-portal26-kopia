@@ -232,11 +232,10 @@ function HeroCarousel({ articles }: { articles: any[] }) {
   };
 
   return (
-    // Outer wrapper: relative + paddingBottom so dots (translate-y-1/2) have room
-    <div className="relative" style={{ paddingBottom: "0.75rem" }}>
-      {/* Slider */}
+    // Outer wrapper: relative, paddingBottom = dot height/2 = 4px so dots sit half outside
+    <div className="relative" style={{ paddingBottom: "0.5rem" }}>
       <div
-        className="relative h-[25rem] w-full overflow-hidden rounded-[1.75rem]"
+        className="relative h-[24rem] w-full overflow-hidden rounded-[1.75rem]"
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
@@ -264,7 +263,7 @@ function HeroCarousel({ articles }: { articles: any[] }) {
                   {catLabel}
                 </span>
               </div>
-              <div className="absolute inset-x-0 bottom-0 px-4 pb-6">
+              <div className="absolute inset-x-0 bottom-0 px-4 pb-5">
                 <h2 className="line-clamp-2 text-[1.3rem] font-black leading-[1.18] tracking-[-0.02em] text-white drop-shadow-sm">
                   {article.title}
                 </h2>
@@ -305,9 +304,12 @@ function HeroCarousel({ articles }: { articles: any[] }) {
           </motion.div>
         </AnimatePresence>
 
-        {/* Pagination dots — centered at bottom edge, half inside/outside slider */}
+        {/* Pagination dots — at bottom edge of slider, translateY(50%) = half inside/outside */}
         {count > 1 && (
-          <div className="absolute bottom-0 left-0 right-0 z-20 flex items-center justify-center gap-1.5" style={{ transform: "translateY(50%)" }}>
+          <div
+            className="absolute bottom-0 left-0 right-0 z-20 flex items-center justify-center gap-1.5"
+            style={{ transform: "translateY(50%)" }}
+          >
             {Array.from({ length: count }).map((_, i) => (
               <button
                 key={i}
@@ -315,8 +317,8 @@ function HeroCarousel({ articles }: { articles: any[] }) {
                 onClick={() => goTo(i, i > current ? 1 : -1)}
                 className={`rounded-full transition-all duration-300 ${
                   i === current
-                    ? "h-2 w-6 shadow-[0_2px_8px_rgba(0,0,0,0.6)] bg-white"
-                    : "h-2 w-2 shadow-[0_1px_4px_rgba(0,0,0,0.4)] bg-white/55"
+                    ? "h-2 w-6 bg-white shadow-[0_2px_8px_rgba(0,0,0,0.55)]"
+                    : "h-2 w-2 bg-white/50 shadow-[0_1px_4px_rgba(0,0,0,0.35)]"
                 }`}
               />
             ))}
@@ -411,7 +413,7 @@ function MobileEventCard({ event, index }: { event: any; index: number }) {
       className="relative w-[calc(65vw)] max-w-[13rem] shrink-0 overflow-hidden rounded-[1.4rem] border border-border/25 bg-card shadow-[0_6px_20px_-6px_rgba(0,0,0,0.16)] active:scale-[0.97] transition-transform duration-150 text-left"
     >
       {event.imageUrl ? (
-        <div className="relative h-[8.5rem] overflow-hidden">
+        <div className="relative h-[8rem] overflow-hidden">
           <img src={event.imageUrl} alt={event.title} className="h-full w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/55 to-transparent" />
           {daysUntil && (
@@ -419,8 +421,8 @@ function MobileEventCard({ event, index }: { event: any; index: number }) {
           )}
         </div>
       ) : (
-        <div className="h-[8.5rem] bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center">
-          <CalendarDays className="h-9 w-9 text-primary/25" />
+        <div className="h-[8rem] bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center">
+          <CalendarDays className="h-9 w-9 text-primary/30" />
         </div>
       )}
       <div className="p-2.5">
@@ -466,7 +468,7 @@ function LiveRow({ update, last }: { update: any; last: boolean }) {
     <button
       type="button"
       onClick={() => nav("/aktualizacje")}
-      className={`flex w-full items-start gap-2.5 text-left px-3 py-2 active:bg-muted/30 transition-colors ${!last ? "border-b border-border/15" : ""}`}
+      className={`flex w-full items-start gap-2.5 text-left px-3 py-2 active:bg-muted/25 transition-colors ${!last ? "border-b border-border/15" : ""}`}
     >
       <div className="flex flex-col items-center shrink-0 w-8 pt-0.5">
         <span className="text-[9px] font-black tabular-nums leading-none" style={{ color: catFrom }}>{fmtTime(update.publishedAt)}</span>
@@ -499,8 +501,9 @@ function LiveRow({ update, last }: { update: any; last: boolean }) {
 function MostReadSection({ articles }: { articles: any[] }) {
   const nav = useNavigate();
   if (articles.length === 0) return null;
+
   return (
-    // overflow: visible on the section so card shadows bleed through to next section
+    // overflow: visible on section so card shadows bleed through to next section
     <section style={{ overflow: "visible" }}>
       <div className="flex items-center gap-1.5 mb-1.5">
         <div className="flex h-6 w-6 items-center justify-center rounded-[0.45rem]" style={{ background: "linear-gradient(135deg, #f43f5e, #e11d48)" }}>
@@ -508,8 +511,11 @@ function MostReadSection({ articles }: { articles: any[] }) {
         </div>
         <span className="text-[13px] font-black tracking-[-0.01em] text-foreground">Najczęściej czytane</span>
       </div>
-      {/* overflowX: auto, overflowY: visible — critical for shadow visibility */}
-      <div className="-mx-4 scrollbar-hide" style={{ overflowX: "auto", overflowY: "visible", paddingBottom: "0.5rem" }}>
+      {/* overflowX: auto, overflowY: visible — critical for shadow rendering */}
+      <div
+        className="-mx-4 scrollbar-hide"
+        style={{ overflowX: "auto", overflowY: "visible", paddingBottom: "0.75rem" }}
+      >
         <div className="flex gap-2.5 px-4 pr-8 pt-0.5" style={{ paddingBottom: "0.5rem" }}>
           {articles.slice(0, 8).map((article, i) => {
             const img = article.imageUrl || "/assets/logo-lovebydgoszcz.png";
@@ -529,7 +535,7 @@ function MostReadSection({ articles }: { articles: any[] }) {
               >
                 <div className="relative h-[8.5rem] w-full overflow-hidden rounded-[1.4rem]">
                   <img src={img} alt={article.title} className="h-full w-full object-cover" />
-                  <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.04)_0%,rgba(0,0,0,0.12)_32%,rgba(0,0,0,0.88)_100%)]" />
+                  <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.04)_0%,rgba(0,0,0,0.12)_30%,rgba(0,0,0,0.88)_100%)]" />
                   <div
                     className="absolute left-2 top-2 flex h-5 w-5 items-center justify-center rounded-full text-[9px] font-black text-white shadow-md"
                     style={{ background: `linear-gradient(135deg, ${catFrom}, ${catTo})` }}
@@ -565,12 +571,10 @@ function MobilePlacesSection() {
   useEffect(() => {
     const portalUrl = getPortalReturnUrl();
     setListingHref(buildDirectoryListingHref("miejsca", portalUrl));
-    try {
-      fetchHomepageFeed()
-        .then(feed => setPlaces(feed.featuredPlaces.slice(0, 6)))
-        .catch(() => setPlaces([]))
-        .finally(() => setLoading(false));
-    } catch { setPlaces([]); setLoading(false); }
+    fetchHomepageFeed()
+      .then(feed => setPlaces(feed.featuredPlaces.slice(0, 6)))
+      .catch(() => setPlaces([]))
+      .finally(() => setLoading(false));
   }, []);
 
   if (!loading && places.length === 0) return null;
@@ -587,61 +591,60 @@ function MobilePlacesSection() {
         </div>
         {listingHref && (
           <a href={listingHref} className="flex items-center gap-0.5 text-[10px] font-bold text-primary/55 active:scale-95 transition">
-            Poznaj <ChevronRight className="h-2.5 w-2.5" />
+            Więcej <ChevronRight className="h-2.5 w-2.5" />
           </a>
         )}
       </div>
+
       {loading ? (
-        <div className="flex gap-2.5 overflow-x-auto pb-1 scrollbar-hide -mx-4 px-4">
+        <div className="flex gap-2.5 scrollbar-hide -mx-4 px-4" style={{ overflowX: "auto", overflowY: "visible", paddingBottom: "0.75rem" }}>
           {[...Array(3)].map((_, i) => (
-            <div key={i} className="h-[10.5rem] w-[calc(78vw)] shrink-0 rounded-[1.4rem] bg-muted animate-pulse" />
+            <div key={i} className="h-[10rem] w-[calc(78vw)] max-w-[17rem] shrink-0 rounded-[1.4rem] bg-muted animate-pulse" />
           ))}
         </div>
       ) : (
-        <div className="-mx-4 scrollbar-hide" style={{ overflowX: "auto", overflowY: "visible", paddingBottom: "0.5rem" }}>
-          <div className="flex gap-2.5 px-4 pr-8" style={{ paddingBottom: "0.5rem" }}>
-            {places.map((place, i) => {
-              const href = buildDirectoryHref("miejsca", place.slug, getPortalReturnUrl());
-              const img = place.coverImage || place.imageUrl;
-              const tone = getPlaceCategoryTone(place.category);
-              const CardTag = href ? "a" : "div";
-              return (
-                <motion.div
-                  key={place._id}
-                  initial={{ opacity: 0, x: 14 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.28, delay: i * 0.055 }}
-                  className="relative h-[10.5rem] w-[calc(78vw)] max-w-[17rem] shrink-0 overflow-hidden rounded-[1.4rem] active:scale-[0.97] transition-transform duration-150"
-                  style={{ boxShadow: "0 8px 24px -6px rgba(0,0,0,0.28)" }}
-                >
-                  <CardTag {...(href ? { href } : {})} className="block h-full w-full">
-                    {img ? (
-                      <img src={img} alt={place.brandName || place.name} className="absolute inset-0 h-full w-full object-cover" />
-                    ) : (
-                      <div className={`absolute inset-0 bg-gradient-to-br ${tone.color}`} />
+        <div className="flex gap-2.5 scrollbar-hide -mx-4 px-4" style={{ overflowX: "auto", overflowY: "visible", paddingBottom: "0.75rem" }}>
+          {places.map((place, i) => {
+            const href = buildDirectoryHref("miejsca", place.slug, getPortalReturnUrl());
+            const img = place.coverImage || place.imageUrl;
+            const tone = getPlaceCategoryTone(place.category);
+            const CardTag = href ? "a" : "div";
+            return (
+              <motion.div
+                key={place._id}
+                initial={{ opacity: 0, x: 14 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.28, delay: i * 0.055 }}
+                className="relative h-[10rem] w-[calc(78vw)] max-w-[17rem] shrink-0 overflow-hidden rounded-[1.4rem] active:scale-[0.97] transition-transform duration-150"
+                style={{ boxShadow: "0 8px 24px -6px rgba(0,0,0,0.28)" }}
+              >
+                <CardTag {...(href ? { href } : {})} className="block h-full w-full">
+                  {img ? (
+                    <img src={img} alt={place.brandName || place.name} className="absolute inset-0 h-full w-full object-cover" />
+                  ) : (
+                    <div className={`absolute inset-0 bg-gradient-to-br ${tone.color}`} />
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/5" />
+                  <div className="absolute inset-x-0 bottom-0 p-3">
+                    {place.category && (
+                      <span className="inline-block rounded-full bg-white/20 px-2 py-0.5 text-[8px] font-bold text-white/80 mb-1">
+                        {place.category}
+                      </span>
                     )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/5" />
-                    <div className="absolute inset-x-0 bottom-0 p-3">
-                      {place.category && (
-                        <span className="mb-1 inline-block rounded-full bg-white/20 px-2 py-0.5 text-[8px] font-bold text-white backdrop-blur-sm">
-                          {place.category}
-                        </span>
-                      )}
-                      <h4 className="line-clamp-1 text-[13px] font-black text-white leading-tight">
-                        {place.brandName || place.name}
-                      </h4>
-                      {place.address && (
-                        <div className="mt-0.5 flex items-center gap-1 text-[9px] text-white/55">
-                          <MapPin className="h-2 w-2 shrink-0" />
-                          <span className="truncate">{place.address}</span>
-                        </div>
-                      )}
-                    </div>
-                  </CardTag>
-                </motion.div>
-              );
-            })}
-          </div>
+                    <h4 className="line-clamp-1 text-[13px] font-black text-white leading-tight">
+                      {place.brandName || place.name}
+                    </h4>
+                    {place.address && (
+                      <div className="mt-0.5 flex items-center gap-1 text-[9px] text-white/55">
+                        <MapPin className="h-2 w-2 shrink-0" />
+                        <span className="truncate">{place.address}</span>
+                      </div>
+                    )}
+                  </div>
+                </CardTag>
+              </motion.div>
+            );
+          })}
         </div>
       )}
     </section>
@@ -658,12 +661,10 @@ function MobileDirectoryEventsSection() {
   useEffect(() => {
     const portalUrl = getPortalReturnUrl();
     setListingHref(buildDirectoryListingHref("wydarzenia", portalUrl));
-    try {
-      fetchHomepageFeed()
-        .then(feed => setEvents(feed.featuredEvents.slice(0, 5)))
-        .catch(() => setEvents([]))
-        .finally(() => setLoading(false));
-    } catch { setEvents([]); setLoading(false); }
+    fetchHomepageFeed()
+      .then(feed => setEvents(feed.featuredEvents.slice(0, 5)))
+      .catch(() => setEvents([]))
+      .finally(() => setLoading(false));
   }, []);
 
   if (!loading && events.length === 0) return null;
@@ -674,21 +675,26 @@ function MobileDirectoryEventsSection() {
     if (isNaN(d.getTime())) return "—";
     return d.toLocaleDateString("pl-PL", { day: "numeric", month: "short" });
   }
+
   function formatEventTime(value?: string) {
     if (!value) return null;
     const d = new Date(value);
     if (isNaN(d.getTime())) return null;
     return d.toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" });
   }
+
   function getDaysRemaining(value?: string) {
     if (!value) return null;
-    const today = new Date(); const eventDate = new Date(value);
+    const today = new Date();
+    const eventDate = new Date(value);
     if (isNaN(eventDate.getTime())) return null;
-    today.setHours(0, 0, 0, 0); eventDate.setHours(0, 0, 0, 0);
+    today.setHours(0, 0, 0, 0);
+    eventDate.setHours(0, 0, 0, 0);
     return Math.round((eventDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
   }
 
   return (
+    // overflow: visible so card shadows bleed into next section
     <section style={{ overflow: "visible" }}>
       <div className="flex items-center justify-between mb-1.5">
         <div className="flex items-center gap-1.5">
@@ -703,78 +709,78 @@ function MobileDirectoryEventsSection() {
           </a>
         )}
       </div>
+
       {loading ? (
-        <div className="flex gap-2.5 overflow-x-auto pb-1 scrollbar-hide -mx-4 px-4">
+        <div className="flex gap-2.5 scrollbar-hide -mx-4 px-4" style={{ overflowX: "auto", overflowY: "visible", paddingBottom: "0.75rem" }}>
           {[...Array(3)].map((_, i) => (
-            <div key={i} className="h-[12.5rem] w-[calc(70vw)] max-w-[14rem] shrink-0 rounded-[1.4rem] bg-muted animate-pulse" />
+            <div key={i} className="h-[12rem] w-[calc(70vw)] max-w-[14rem] shrink-0 rounded-[1.4rem] bg-muted animate-pulse" />
           ))}
         </div>
       ) : (
-        <div className="-mx-4 scrollbar-hide" style={{ overflowX: "auto", overflowY: "visible", paddingBottom: "0.5rem" }}>
-          <div className="flex gap-2.5 px-4 pr-8" style={{ paddingBottom: "0.5rem" }}>
-            {events.map((event, i) => {
-              const href = buildDirectoryHref("wydarzenia", event.slug, getPortalReturnUrl());
-              const img = event.imageUrl;
-              const daysRemaining = getDaysRemaining(event.startDate);
-              const isSoon = typeof daysRemaining === "number" && daysRemaining >= 0 && daysRemaining <= 7;
-              const CardTag = href ? "a" : "div";
-              const monthStr = event.startDate
-                ? new Date(event.startDate).toLocaleDateString("pl-PL", { month: "short" }).replace(".", "").toUpperCase()
-                : "—";
-              const dayStr = event.startDate
-                ? new Date(event.startDate).toLocaleDateString("pl-PL", { day: "2-digit" })
-                : "--";
-              const timeStr = formatEventTime(event.startDate);
-              const soonLabel = daysRemaining === 0 ? "Dziś" : daysRemaining === 1 ? "Jutro" : `Za ${daysRemaining} dni`;
+        <div className="flex gap-2.5 scrollbar-hide -mx-4 px-4" style={{ overflowX: "auto", overflowY: "visible", paddingBottom: "0.75rem" }}>
+          {events.map((event, i) => {
+            const href = buildDirectoryHref("wydarzenia", event.slug, getPortalReturnUrl());
+            const img = event.imageUrl;
+            const daysRemaining = getDaysRemaining(event.startDate);
+            const isSoon = typeof daysRemaining === "number" && daysRemaining >= 0 && daysRemaining <= 7;
+            const CardTag = href ? "a" : "div";
+            const monthStr = event.startDate
+              ? new Date(event.startDate).toLocaleDateString("pl-PL", { month: "short" }).replace(".", "").toUpperCase()
+              : "—";
+            const dayStr = event.startDate
+              ? new Date(event.startDate).toLocaleDateString("pl-PL", { day: "2-digit" })
+              : "--";
+            const timeStr = formatEventTime(event.startDate);
+            const soonLabel = daysRemaining === 0 ? "Dziś" : daysRemaining === 1 ? "Jutro" : `Za ${daysRemaining} dni`;
 
-              return (
-                <motion.div
-                  key={event._id}
-                  initial={{ opacity: 0, x: 14 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.28, delay: i * 0.055 }}
-                  className="relative w-[calc(70vw)] max-w-[14rem] shrink-0 overflow-hidden rounded-[1.4rem] border border-border/25 bg-card shadow-[0_6px_20px_-6px_rgba(0,0,0,0.18)] active:scale-[0.97] transition-transform duration-150"
-                >
-                  <CardTag {...(href ? { href } : {})} className="block">
-                    <div className="relative h-[7.5rem] overflow-hidden">
-                      {img ? (
-                        <img src={img} alt={event.title} className="h-full w-full object-cover" />
-                      ) : (
-                        <div className="h-full w-full bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center">
-                          <CalendarDays className="h-9 w-9 text-primary/25" />
+            return (
+              <motion.div
+                key={event._id}
+                initial={{ opacity: 0, x: 14 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.28, delay: i * 0.055 }}
+                className="relative w-[calc(70vw)] max-w-[14rem] shrink-0 overflow-hidden rounded-[1.4rem] border border-border/25 bg-card active:scale-[0.97] transition-transform duration-150"
+                style={{ boxShadow: "0 8px 24px -6px rgba(0,0,0,0.2)" }}
+              >
+                <CardTag {...(href ? { href } : {})} className="block">
+                  <div className="relative h-[7.5rem] overflow-hidden">
+                    {img ? (
+                      <img src={img} alt={event.title} className="h-full w-full object-cover" />
+                    ) : (
+                      <div className="h-full w-full bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center">
+                        <CalendarDays className="h-9 w-9 text-primary/25" />
+                      </div>
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+                    <div className="absolute left-2.5 bottom-2.5 flex flex-col items-center overflow-hidden rounded-[0.6rem] border border-white/20 shadow-md min-w-[2.2rem]">
+                      <div className="bg-primary px-1.5 py-0.5 text-[7.5px] font-black uppercase tracking-[0.06em] text-primary-foreground w-full text-center">{monthStr}</div>
+                      <div className="bg-white/95 px-1.5 py-0.5 text-[1rem] font-black leading-none text-slate-900 w-full text-center">{dayStr}</div>
+                    </div>
+                    {isSoon && (
+                      <span className="absolute right-2.5 top-2.5 rounded-full bg-rose-500 px-2 py-0.5 text-[8px] font-black text-white shadow-sm">{soonLabel}</span>
+                    )}
+                  </div>
+                  <div className="p-2.5">
+                    <h4 className="line-clamp-2 text-[12px] font-black leading-snug text-foreground">{event.title}</h4>
+                    <div className="mt-1.5 space-y-0.5">
+                      {event.location && (
+                        <div className="flex items-center gap-1.5 text-[9px] text-foreground/50">
+                          <MapPin className="h-2.5 w-2.5 shrink-0 text-primary" />
+                          <span className="truncate">{event.location}</span>
                         </div>
                       )}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
-                      <div className="absolute left-2.5 bottom-2.5 flex flex-col items-center overflow-hidden rounded-[0.6rem] border border-white/20 shadow-md min-w-[2.2rem]">
-                        <div className="bg-primary px-1.5 py-0.5 text-[7.5px] font-black uppercase tracking-[0.06em] text-primary-foreground w-full text-center">{monthStr}</div>
-                        <div className="bg-white/95 px-1.5 py-0.5 text-[1rem] font-black leading-none text-slate-900 w-full text-center">{dayStr}</div>
-                      </div>
-                      {isSoon && (
-                        <span className="absolute right-2.5 top-2.5 rounded-full bg-rose-500 px-1.5 py-0.5 text-[8px] font-black text-white shadow-sm">{soonLabel}</span>
+                      {timeStr && (
+                        <div className="flex items-center gap-1.5 text-[9px] text-foreground/50">
+                          <Clock className="h-2.5 w-2.5 shrink-0 text-primary" />
+                          <span>{timeStr}</span>
+                        </div>
                       )}
                     </div>
-                    <div className="p-2.5">
-                      <h4 className="line-clamp-2 text-[12px] font-black leading-snug text-foreground">{event.title}</h4>
-                      <div className="mt-1.5 space-y-0.5">
-                        {event.location && (
-                          <div className="flex items-center gap-1.5 text-[9px] text-foreground/50">
-                            <MapPin className="h-2.5 w-2.5 shrink-0 text-primary" />
-                            <span className="truncate">{event.location}</span>
-                          </div>
-                        )}
-                        {timeStr && (
-                          <div className="flex items-center gap-1.5 text-[9px] text-foreground/50">
-                            <Clock className="h-2.5 w-2.5 shrink-0 text-primary" />
-                            <span>{timeStr}</span>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </CardTag>
-                </motion.div>
-              );
-            })}
-          </div>
+                  </div>
+                </CardTag>
+              </motion.div>
+            );
+          })}
         </div>
       )}
     </section>
@@ -798,6 +804,7 @@ function CategoryExplorer({ articles }: { articles: any[] }) {
         </div>
         <span className="text-[9px] font-semibold text-foreground/30 italic">wszystkie tematy →</span>
       </div>
+
       <div className="grid grid-cols-2 gap-2">
         {featuredCats.map((cat, i) => {
           const Icon = cat.icon;
@@ -818,16 +825,16 @@ function CategoryExplorer({ articles }: { articles: any[] }) {
               {img && <img src={img} alt={cat.label} className="absolute inset-0 h-full w-full object-cover opacity-22" />}
               <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.14)_0%,transparent_50%)]" />
               <div className="absolute -bottom-3 -right-3 opacity-[0.13]">
-                <Icon className="h-16 w-16 text-white" />
+                <Icon className="h-18 w-18 text-white" style={{ width: "4.5rem", height: "4.5rem" }} />
               </div>
               <div className="relative z-10 flex h-full flex-col justify-between p-3">
-                <div className="flex h-8 w-8 items-center justify-center rounded-[0.6rem] shadow-sm" style={{ background: "rgba(255,255,255,0.24)" }}>
+                <div className="flex h-8 w-8 items-center justify-center rounded-[0.6rem]" style={{ background: "rgba(255,255,255,0.22)" }}>
                   <Icon className="h-4 w-4 text-white" />
                 </div>
                 <div>
                   <span className="block text-[13.5px] font-black text-white leading-tight mb-0.5">{cat.label}</span>
                   <div className="flex items-center gap-0.5 text-[7.5px] font-bold text-white/55 uppercase tracking-wider">
-                    Czytaj więcej <ChevronRight className="h-2 w-2" />
+                    Czytaj więcej <ChevronRight className="h-1.5 w-1.5" />
                   </div>
                 </div>
               </div>
@@ -835,6 +842,7 @@ function CategoryExplorer({ articles }: { articles: any[] }) {
           );
         })}
       </div>
+
       <div className="grid grid-cols-3 gap-2">
         {gridCats.map((cat, i) => {
           const Icon = cat.icon;
@@ -871,6 +879,73 @@ function CategoryExplorer({ articles }: { articles: any[] }) {
   );
 }
 
+// ─── Relacje Button ───────────────────────────────────────────────────────────
+
+function RelacjeButton({ firstArticleImg }: { firstArticleImg: string }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.28, delay: 0.06 }}
+      // pt-4 gives room for the protruding circle
+      className="relative pt-4"
+    >
+      <Link
+        to="/rolka"
+        className="relative flex items-center gap-3 overflow-visible rounded-[1.4rem] active:scale-[0.98] transition-transform duration-150"
+        style={{
+          background: "linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4c1d95 100%)",
+          minHeight: "3.5rem",
+          padding: "0.65rem 0.9rem 0.65rem 1rem",
+        }}
+      >
+        {/* Shine overlay */}
+        <div className="absolute inset-0 rounded-[1.4rem] bg-[linear-gradient(135deg,rgba(255,255,255,0.09)_0%,transparent_50%)]" />
+        {/* Decorative dots */}
+        <div className="absolute right-12 top-1/2 -translate-y-1/2 flex gap-1 opacity-[0.15]">
+          {[...Array(5)].map((_, i) => <div key={i} className="h-1 w-1 rounded-full bg-white" />)}
+        </div>
+        {/* Decorative circle bg */}
+        <div className="absolute -right-3 -top-3 h-20 w-20 rounded-full opacity-[0.07] bg-white" />
+
+        {/* Play circle — protruding from top */}
+        <div className="absolute -top-4 left-3.5 z-20">
+          <div
+            className="h-[2.8rem] w-[2.8rem] rounded-full overflow-hidden border-[2px] border-white/25 shadow-[0_4px_16px_rgba(0,0,0,0.5)]"
+            style={{ background: "linear-gradient(135deg, #7c3aed, #4c1d95)" }}
+          >
+            {firstArticleImg && (
+              <img
+                src={firstArticleImg}
+                alt="Relacje"
+                className="h-full w-full object-cover opacity-55"
+                onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
+              />
+            )}
+          </div>
+          <div className="absolute inset-0 flex items-center justify-center rounded-full">
+            <Play className="h-3 w-3 fill-white text-white ml-0.5 drop-shadow-lg" />
+          </div>
+        </div>
+
+        {/* Text — offset for protruding circle */}
+        <div className="relative z-10 flex-1 min-w-0 pl-9">
+          <div className="flex items-baseline gap-1.5">
+            <p className="text-[13px] font-black text-white leading-tight">Relacje</p>
+            <span className="text-[9px] font-semibold text-white/45">Szybkie informacje</span>
+          </div>
+          <p className="text-[9px] font-medium text-white/55 mt-0.5">Scrolluj publikacje</p>
+        </div>
+
+        {/* Arrow */}
+        <div className="relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/15">
+          <ArrowRight className="h-3 w-3 text-white" />
+        </div>
+      </Link>
+    </motion.div>
+  );
+}
+
 // ─── Katalog Section ──────────────────────────────────────────────────────────
 
 function KatalogSection() {
@@ -880,6 +955,7 @@ function KatalogSection() {
         <div className="h-4 w-[3px] rounded-full" style={{ background: "linear-gradient(180deg, #059669, #0d9488)" }} />
         <span className="text-[13px] font-black tracking-[-0.01em] text-foreground">Katalog Bydgoski</span>
       </div>
+
       <div className="grid grid-cols-3 gap-2">
         {[
           { href: "https://katalog.lovebydgoszcz.pl/wydarzenia", icon: CalendarDays, label: "Wydarzenia", from: "#6366f1", to: "#8b5cf6" },
@@ -893,7 +969,7 @@ function KatalogSection() {
               href={item.href}
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.26, delay: i * 0.055 }}
+              transition={{ duration: 0.24, delay: i * 0.055 }}
               className="relative flex flex-col items-center gap-1.5 overflow-hidden rounded-[1.2rem] py-3 px-2 active:scale-[0.96] transition-transform duration-150 text-center"
               style={{ background: `linear-gradient(145deg, ${item.from}, ${item.to})` }}
             >
@@ -906,77 +982,29 @@ function KatalogSection() {
           );
         })}
       </div>
+
       <motion.a
         href="https://katalog.lovebydgoszcz.pl/"
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.28, delay: 0.18 }}
-        className="relative flex w-full items-center gap-3.5 overflow-hidden rounded-[1.4rem] p-3.5 active:scale-[0.98] transition-transform duration-150"
+        className="relative flex w-full items-center gap-3 overflow-hidden rounded-[1.4rem] p-3.5 active:scale-[0.98] transition-transform duration-150"
         style={{ background: "linear-gradient(135deg, #064e3b, #065f46, #047857)" }}
       >
         <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.1)_0%,transparent_50%)]" />
-        <div className="absolute -right-4 -top-4 h-18 w-18 rounded-full opacity-[0.07] bg-white" />
+        <div className="absolute -right-4 -top-4 h-18 w-18 rounded-full opacity-[0.07] bg-white" style={{ width: "4.5rem", height: "4.5rem" }} />
         <div className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-[0.75rem] bg-white/20">
           <Building2 className="h-4.5 w-4.5 text-white" style={{ width: "1.1rem", height: "1.1rem" }} />
         </div>
         <div className="relative z-10 flex-1 min-w-0">
-          <p className="text-[13.5px] font-black text-white leading-tight">Katalog Bydgoski</p>
-          <p className="text-[10px] font-medium text-white/65 mt-0.5">Miejsca, wydarzenia i firmy</p>
+          <p className="text-[13px] font-black text-white leading-tight">Katalog Bydgoski</p>
+          <p className="text-[9.5px] font-medium text-white/65 mt-0.5">Miejsca, wydarzenia i firmy</p>
         </div>
         <div className="relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/18">
           <ArrowRight className="h-3 w-3 text-white" />
         </div>
       </motion.a>
     </section>
-  );
-}
-
-// ─── Relacje (Rolki) Button ───────────────────────────────────────────────────
-
-function RelacjeButton({ firstArticleImg }: { firstArticleImg: string }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.28, delay: 0.06 }}
-      className="relative pt-4"
-    >
-      <Link
-        to="/rolka"
-        className="relative flex items-center gap-3 overflow-visible rounded-[1.5rem] active:scale-[0.98] transition-transform duration-150"
-        style={{ background: "linear-gradient(135deg, #1e1b4b, #312e81, #4c1d95)", minHeight: "3.5rem", padding: "0.65rem 0.9rem 0.65rem 1.1rem" }}
-      >
-        <div className="absolute inset-0 rounded-[1.5rem] bg-[linear-gradient(135deg,rgba(255,255,255,0.09)_0%,transparent_50%)]" />
-        <div className="absolute right-12 top-1/2 -translate-y-1/2 flex gap-1 opacity-[0.15]">
-          {[...Array(5)].map((_, i) => <div key={i} className="h-1 w-1 rounded-full bg-white" />)}
-        </div>
-        <div className="absolute -right-3 -top-3 h-20 w-20 rounded-full opacity-[0.06] bg-white" />
-        {/* Protruding play circle */}
-        <div className="absolute -top-4 left-3.5 z-20">
-          <div
-            className="h-[2.8rem] w-[2.8rem] rounded-full overflow-hidden border-[2px] border-white/25 shadow-[0_5px_18px_rgba(0,0,0,0.5)]"
-            style={{ background: "linear-gradient(135deg, #7c3aed, #4c1d95)" }}
-          >
-            {firstArticleImg && (
-              <img src={firstArticleImg} alt="Relacje" className="h-full w-full object-cover opacity-55"
-                onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />
-            )}
-          </div>
-          <div className="absolute inset-0 flex items-center justify-center rounded-full">
-            <Play className="h-3 w-3 fill-white text-white ml-0.5 drop-shadow-lg" />
-          </div>
-        </div>
-        <div className="relative z-10 flex-1 min-w-0 pl-9">
-          <p className="text-[13px] font-black text-white leading-tight">
-            Relacje <span className="text-[9.5px] font-semibold text-white/45 ml-1">Szybkie informacje</span>
-          </p>
-          <p className="text-[9px] font-medium text-white/60 mt-0.5">Scrolluj dzisiejsze publikacje</p>
-        </div>
-        <div className="relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/14">
-          <ArrowRight className="h-3 w-3 text-white" />
-        </div>
-      </Link>
-    </motion.div>
   );
 }
 
@@ -992,7 +1020,7 @@ export default function MobileLanding() {
   const authors = useQuery(api.users.getAuthors, {});
 
   const heroArticles = useMemo(() => {
-    const authorMap = new Map((authors ?? []).map((author: any) => [author.name, author.image]));
+    const authorMap = new Map((authors ?? []).map((a: any) => [a.name, a.image]));
     return (allArticles ?? []).slice(0, 4).map((article: any) => ({
       ...article,
       authorImage: article.authorImage || (article.author ? authorMap.get(article.author) : undefined),
@@ -1007,28 +1035,31 @@ export default function MobileLanding() {
   const largeArticles = feedArticles.slice(0, 3);
   const listArticles = feedArticles.slice(3);
   const latestUpdates = useMemo(() => (updates ?? []).slice(0, 4), [updates]);
-  const mostReadArticles = useMemo(() => [...(allArticles ?? [])].sort((a: any, b: any) => b.publishedAt - a.publishedAt).slice(4, 12), [allArticles]);
+
+  const mostReadArticles = useMemo(() => {
+    return [...(allArticles ?? [])].sort((a: any, b: any) => b.publishedAt - a.publishedAt).slice(4, 12);
+  }, [allArticles]);
+
   const firstArticleImg = (allArticles ?? [])[0]?.imageUrl || "/assets/logo-lovebydgoszcz.png";
 
   return (
     <div className="relative bg-background overflow-x-hidden">
-      {/* Subtle decorative background */}
+      {/* Subtle decorative bg blobs */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden" style={{ zIndex: 0 }}>
-        <div className="absolute -top-28 -right-28 h-[22rem] w-[22rem] rounded-full opacity-[0.055]"
+        <div className="absolute -top-24 -right-24 h-[22rem] w-[22rem] rounded-full opacity-[0.055]"
           style={{ background: "radial-gradient(circle, hsl(var(--primary)) 0%, transparent 70%)", filter: "blur(48px)" }} />
         <div className="absolute top-[35%] -left-20 h-[18rem] w-[18rem] rounded-full opacity-[0.035]"
           style={{ background: "radial-gradient(circle, #f43f5e 0%, transparent 70%)", filter: "blur(52px)" }} />
-        <div className="absolute bottom-[20%] right-0 h-[14rem] w-[14rem] rounded-full opacity-[0.03]"
-          style={{ background: "radial-gradient(circle, #0891b2 0%, transparent 70%)", filter: "blur(44px)" }} />
       </div>
 
-      {/* Main scroll content */}
+      {/* Main content — space-y-2.5 for tight app-like rhythm */}
       <div
         className="relative space-y-2.5 px-4"
         style={{
           zIndex: 1,
           paddingTop: "calc(5.5rem + env(safe-area-inset-top, 0px))",
-          paddingBottom: "calc(4.5rem + env(safe-area-inset-bottom, 0px))",
+          // Exact bottom padding: nav height (3.5rem) + safe area + small buffer
+          paddingBottom: "calc(3.75rem + env(safe-area-inset-bottom, 0px))",
         }}
       >
         {/* Stories */}
@@ -1097,7 +1128,7 @@ export default function MobileLanding() {
         {/* Most read — overflow: visible so shadows bleed through */}
         <MostReadSection articles={mostReadArticles} />
 
-        {/* Quick access tiles — directly after most read, no extra margin */}
+        {/* Quick access tiles — directly after most read */}
         <section className="grid grid-cols-3 gap-2">
           {[
             { href: "/pogoda", icon: CloudSun, label: "Pogoda", sublabel: "Bydgoszcz", from: "#0ea5e9", to: "#0891b2" },
@@ -1175,21 +1206,21 @@ export default function MobileLanding() {
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.24, delay: 0.06 }}
+          transition={{ duration: 0.22, delay: 0.05 }}
         >
           <Link
             to="/kontakt"
-            className="relative flex w-full items-center gap-3 overflow-hidden rounded-[1.5rem] border border-border/30 bg-card p-3.5 active:scale-[0.98] transition-transform duration-150"
+            className="relative flex w-full items-center gap-3 overflow-hidden rounded-[1.4rem] border border-border/28 bg-card p-3.5 active:scale-[0.98] transition-transform duration-150"
           >
             <div
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[0.8rem] shadow-sm"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[0.75rem] shadow-sm"
               style={{ background: "linear-gradient(135deg, #0891b2, #0d9488)" }}
             >
               <Mail className="h-4 w-4 text-white" />
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-[13px] font-black text-foreground leading-tight">Kontakt</p>
-              <p className="text-[10px] font-medium text-foreground/48 mt-0.5">Bądź blisko z nami — skontaktuj się</p>
+              <p className="text-[10px] font-medium text-foreground/45 mt-0.5">Bądź blisko z nami — skontaktuj się</p>
             </div>
             <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-muted">
               <ArrowRight className="h-3 w-3 text-foreground/40" />
