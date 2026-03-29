@@ -503,40 +503,86 @@ function MobileEventCard({ event, index }: { event: any; index: number }) {
 
 // ─── Live Update Row ──────────────────────────────────────────────────────────
 
-function LiveRow({ update, last }: { update: any; last: boolean }) {
+function LiveRow({ update, index, last, total }: { update: any; index: number; last: boolean; total: number }) {
   const nav = useNavigate();
   const catFrom = CAT_FROM[update.category] || "#6366f1";
   const catTo = CAT_TO[update.category] || "#8b5cf6";
+
   return (
-    <button
-      type="button"
-      onClick={() => nav("/aktualizacje")}
-      className={`flex w-full items-start gap-2.5 text-left px-3 py-2 active:bg-muted/25 transition-colors duration-150 ${!last ? "border-b border-border/15" : ""}`}
+    <motion.div
+      initial={{ opacity: 0, x: -12 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ duration: 0.28, delay: index * 0.06, ease: [0.22, 1, 0.36, 1] }}
+      className="flex gap-3 px-3 py-0"
     >
-      {/* Time + dot column */}
-      <div className="flex flex-col items-center shrink-0 w-8 pt-0.5">
-        <span className="text-[8.5px] font-black tabular-nums leading-none" style={{ color: catFrom }}>{fmtTime(update.publishedAt)}</span>
-        <div className="mt-1 h-2 w-2 rounded-full" style={{ background: `linear-gradient(135deg, ${catFrom}, ${catTo})` }} />
-        {!last && <div className="mt-0.5 w-px flex-1 min-h-[1rem]" style={{ background: `linear-gradient(180deg, ${catFrom}44, transparent)` }} />}
-      </div>
-      <div className="flex-1 min-w-0">
-        {update.category && (
-          <span
-            className="inline-block rounded-full px-1.5 py-0.5 text-[7.5px] font-bold text-white mb-0.5"
-            style={{ background: `linear-gradient(135deg, ${catFrom}, ${catTo})` }}
-          >
-            {CAT_LABEL[update.category] || update.category}
-          </span>
+      {/* Timeline column */}
+      <div className="flex flex-col items-center shrink-0 w-7 pt-3">
+        {/* Dot */}
+        <div
+          className="relative z-10 h-3 w-3 rounded-full shadow-[0_0_0_2px_rgba(255,255,255,0.15)] shrink-0"
+          style={{ background: `linear-gradient(135deg, ${catFrom}, ${catTo})` }}
+        >
+          {/* Pulse ring */}
+          <div
+            className="absolute inset-0 rounded-full animate-ping opacity-30"
+            style={{ background: catFrom, animationDuration: "2.5s", animationDelay: `${index * 0.4}s` }}
+          />
+        </div>
+        {/* Vertical line connecting to next */}
+        {!last && (
+          <div
+            className="w-px flex-1 mt-1"
+            style={{ background: `linear-gradient(180deg, ${catFrom}60, ${catTo}20, transparent)`, minHeight: "1.5rem" }}
+          />
         )}
-        <p className="text-[12px] font-bold leading-snug text-foreground line-clamp-2">{update.title}</p>
-        {update.location && (
-          <div className="mt-0.5 flex items-center gap-1 text-[8.5px] text-foreground/40">
-            <MapPin className="h-2 w-2 shrink-0" />
-            <span className="truncate">{update.location}</span>
+      </div>
+
+      {/* Card */}
+      <button
+        type="button"
+        onClick={() => nav("/aktualizacje")}
+        className="flex-1 min-w-0 mb-2 text-left active:scale-[0.98] transition-transform duration-150"
+      >
+        <div
+          className="rounded-[1rem] p-2.5 overflow-hidden relative"
+          style={{
+            background: "hsl(var(--background)/0.7)",
+            border: `1px solid ${catFrom}30`,
+            backdropFilter: "blur(8px)",
+            WebkitBackdropFilter: "blur(8px)",
+            boxShadow: `0 2px 12px -4px ${catFrom}25`,
+          }}
+        >
+          {/* Subtle color accent top-left */}
+          <div
+            className="absolute top-0 left-0 h-full w-1 rounded-l-[1rem]"
+            style={{ background: `linear-gradient(180deg, ${catFrom}, ${catTo})` }}
+          />
+          <div className="pl-2">
+            <div className="flex items-center gap-1.5 mb-1">
+              {update.category && (
+                <span
+                  className="inline-block rounded-full px-1.5 py-0.5 text-[7.5px] font-black text-white"
+                  style={{ background: `linear-gradient(135deg, ${catFrom}, ${catTo})` }}
+                >
+                  {CAT_LABEL[update.category] || update.category}
+                </span>
+              )}
+              <span className="text-[8px] font-bold tabular-nums" style={{ color: catFrom }}>
+                {fmtTime(update.publishedAt)}
+              </span>
+            </div>
+            <p className="text-[12px] font-bold leading-snug text-foreground line-clamp-2">{update.title}</p>
+            {update.location && (
+              <div className="mt-1 flex items-center gap-1 text-[8.5px] text-foreground/40">
+                <MapPin className="h-2 w-2 shrink-0" />
+                <span className="truncate">{update.location}</span>
+              </div>
+            )}
           </div>
-        )}
-      </div>
-    </button>
+        </div>
+      </button>
+    </motion.div>
   );
 }
 
@@ -1146,16 +1192,33 @@ export default function MobileLanding() {
         {/* Aktualizacje */}
         {latestUpdates.length > 0 && (
           <section>
-            <div className="mb-1">
+            <div className="mb-1.5">
               <SectionHead title="Aktualizacje" href="/aktualizacje" icon={Zap} accentFrom="#f59e0b" accentTo="#ea580c" />
             </div>
+            {/* Colorful gradient background container */}
             <div
-              className="rounded-[1.2rem] overflow-hidden"
-              style={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border)/0.28)", boxShadow: "0 2px 8px -2px rgba(0,0,0,0.08)" }}
+              className="rounded-[1.4rem] overflow-hidden relative"
+              style={{
+                background: "linear-gradient(145deg, hsl(var(--card)) 0%, hsl(38 92% 50% / 0.06) 50%, hsl(var(--card)) 100%)",
+                border: "1px solid hsl(38 92% 50% / 0.2)",
+                boxShadow: "0 4px 20px -6px rgba(245,158,11,0.15), 0 1px 4px -1px rgba(0,0,0,0.06)",
+              }}
             >
-              {latestUpdates.map((u, i) => (
-                <LiveRow key={u._id} update={u} last={i === latestUpdates.length - 1} />
-              ))}
+              {/* Decorative top accent line */}
+              <div
+                className="absolute top-0 left-0 right-0 h-[2px]"
+                style={{ background: "linear-gradient(90deg, transparent, #f59e0b, #ea580c, transparent)" }}
+              />
+              {/* Decorative background glow */}
+              <div
+                className="absolute top-0 right-0 h-24 w-24 rounded-full opacity-[0.06] pointer-events-none"
+                style={{ background: "radial-gradient(circle, #f59e0b, transparent)", filter: "blur(20px)" }}
+              />
+              <div className="pt-2 pb-1">
+                {latestUpdates.map((u, i) => (
+                  <LiveRow key={u._id} update={u} index={i} last={i === latestUpdates.length - 1} total={latestUpdates.length} />
+                ))}
+              </div>
             </div>
           </section>
         )}
