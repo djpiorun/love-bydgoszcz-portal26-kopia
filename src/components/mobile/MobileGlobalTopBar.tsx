@@ -219,37 +219,34 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
             <div
               className="mx-auto max-w-md overflow-hidden rounded-[2rem]"
               style={{
-                background: "hsl(var(--background))",
-                border: "1px solid hsl(var(--border)/0.4)",
-                boxShadow: "0 40px 100px -20px rgba(0,0,0,0.6), 0 0 0 1px rgba(99,102,241,0.12)",
+                background: "linear-gradient(145deg, #4f46e5 0%, #7c3aed 50%, #6d28d9 100%)",
+                border: "none",
+                boxShadow: "0 40px 100px -20px rgba(0,0,0,0.7), 0 0 0 1px rgba(99,102,241,0.4)",
               }}
             >
-              {/* Colorful top gradient bar */}
-              <div className="h-1 w-full" style={{ background: "linear-gradient(90deg, #6366f1 0%, #ec4899 40%, #f59e0b 70%, #0ea5e9 100%)" }} />
-
               <div className="p-4">
                 {/* Title */}
                 <div className="mb-3 flex items-center justify-between">
                   <div>
-                    <p className="text-[15px] font-black text-foreground">Szukaj</p>
-                    <p className="text-[10px] font-medium text-muted-foreground/60">Artykuły, tematy, autorzy</p>
+                    <p className="text-[15px] font-black text-white">Szukaj</p>
+                    <p className="text-[10px] font-medium text-white/60">Artykuły, tematy, autorzy</p>
                   </div>
                   <button
                     type="button"
                     onClick={onClose}
-                    className="flex h-8 w-8 items-center justify-center rounded-full bg-muted text-muted-foreground active:scale-90 transition-transform"
+                    className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white active:scale-90 transition-transform"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
                 </div>
 
-                {/* Input row — vivid colored background */}
+                {/* Input row — white solid background */}
                 <div
                   className="flex items-center gap-2.5 rounded-[1.4rem] px-4"
                   style={{
-                    background: "linear-gradient(135deg, rgba(99,102,241,0.18) 0%, rgba(139,92,246,0.12) 100%)",
-                    border: "2px solid rgba(99,102,241,0.45)",
-                    boxShadow: "0 0 0 4px rgba(99,102,241,0.1), inset 0 1px 0 rgba(255,255,255,0.3)",
+                    background: "rgba(255,255,255,0.95)",
+                    border: "none",
+                    boxShadow: "0 4px 16px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,1)",
                   }}
                 >
                   <Search className="h-4 w-4 shrink-0 text-indigo-500" />
@@ -259,7 +256,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
                     onChange={e => setValue(e.target.value)}
                     onKeyDown={e => { if (e.key === "Enter") submitSearch(value); }}
                     placeholder="Szukaj artykułów i tematów..."
-                    className="h-12 flex-1 bg-transparent text-[14px] font-semibold text-foreground outline-none placeholder:text-indigo-400/60"
+                    className="h-12 flex-1 bg-transparent text-[14px] font-semibold text-slate-800 outline-none placeholder:text-slate-400"
                   />
                   {value && (
                     <motion.button
@@ -267,7 +264,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
                       initial={{ scale: 0 }}
                       animate={{ scale: 1 }}
                       onClick={() => setValue("")}
-                      className="flex h-6 w-6 items-center justify-center rounded-full bg-muted text-muted-foreground active:scale-90 transition-transform"
+                      className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-200 text-slate-500 active:scale-90 transition-transform"
                     >
                       <X className="h-3 w-3" />
                     </motion.button>
@@ -282,35 +279,35 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
                     transition={{ duration: 0.2 }}
                     className="mt-3 overflow-hidden rounded-[1.4rem]"
                     style={{
-                      border: "1px solid hsl(var(--border)/0.35)",
-                      background: "hsl(var(--card))",
+                      border: "none",
+                      background: "rgba(255,255,255,0.12)",
                     }}
                   >
                     {items.map((item, index) => (
                       <div
                         key={item.key}
-                        className={`flex items-center gap-3 px-4 py-2.5 ${index < items.length - 1 ? "border-b border-border/15" : ""}`}
+                        className={`flex items-center gap-3 px-4 py-2.5 ${index < items.length - 1 ? "border-b border-white/10" : ""}`}
                       >
                         <button type="button" onClick={item.onClick} className="flex flex-1 items-center gap-3 text-left">
                           <span
                             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[0.75rem]"
                             style={{
                               background: item.isHistory
-                                ? "rgba(245,158,11,0.1)"
-                                : "linear-gradient(135deg, rgba(99,102,241,0.15), rgba(236,72,153,0.1))",
+                                ? "rgba(255,255,255,0.15)"
+                                : "rgba(255,255,255,0.2)",
                             }}
                           >
                             {!item.isHistory
-                              ? <ArrowUpRight className="h-3.5 w-3.5 text-primary" />
-                              : <Clock3 className="h-3.5 w-3.5 text-amber-500" />}
+                              ? <ArrowUpRight className="h-3.5 w-3.5 text-white" />
+                              : <Clock3 className="h-3.5 w-3.5 text-white/70" />}
                           </span>
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate text-[13px] font-bold text-foreground">{item.title}</span>
-                            <span className="block truncate text-[10px] text-muted-foreground/60">{item.subtitle}</span>
+                            <span className="block truncate text-[13px] font-bold text-white">{item.title}</span>
+                            <span className="block truncate text-[10px] text-white/55">{item.subtitle}</span>
                           </span>
                         </button>
                         {item.isHistory && (
-                          <button type="button" onClick={() => removeHistoryItem(item.title)} className="flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground/35 active:scale-90">
+                          <button type="button" onClick={() => removeHistoryItem(item.title)} className="flex h-7 w-7 items-center justify-center rounded-full text-white/30 active:scale-90">
                             <X className="h-3 w-3" />
                           </button>
                         )}
@@ -325,10 +322,11 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
                     initial={{ opacity: 0, y: 4 }}
                     animate={{ opacity: 1, y: 0 }}
                     onClick={() => submitSearch(value)}
-                    className="mt-3 w-full rounded-[1.2rem] py-3 text-[13px] font-black text-white active:scale-[0.98] transition-transform duration-150"
+                    className="mt-3 w-full rounded-[1.2rem] py-3 text-[13px] font-black active:scale-[0.98] transition-transform duration-150"
                     style={{
-                      background: "linear-gradient(135deg, #6366f1, #ec4899)",
-                      boxShadow: "0 6px 20px -4px rgba(99,102,241,0.5)",
+                      background: "rgba(255,255,255,0.95)",
+                      color: "#4f46e5",
+                      boxShadow: "0 4px 16px rgba(0,0,0,0.2)",
                     }}
                   >
                     Szukaj: „{normalized}"
