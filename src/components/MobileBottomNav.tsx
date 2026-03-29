@@ -7,7 +7,7 @@ import {
 import { useLocation, useNavigate } from "react-router";
 import { useAuth } from "@/hooks/use-auth";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 // ─── Category Overlay ─────────────────────────────────────────────────────────
 
@@ -178,6 +178,21 @@ export default function MobileBottomNav() {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
   const [catOpen, setCatOpen] = useState(false);
+  const [searchActive, setSearchActive] = useState(false);
+
+  // Track search overlay state
+  useEffect(() => {
+    const handleToggle = () => setSearchActive(v => !v);
+    window.addEventListener("mobile-search-toggle", handleToggle);
+    return () => window.removeEventListener("mobile-search-toggle", handleToggle);
+  }, []);
+
+  // Reset search active when search overlay closes via backdrop
+  useEffect(() => {
+    const handleClose = () => setSearchActive(false);
+    window.addEventListener("mobile-search-close", handleClose);
+    return () => window.removeEventListener("mobile-search-close", handleClose);
+  }, []);
 
   if (!isMobile) return null;
   if (location.pathname.startsWith("/panel")) return null;
@@ -195,7 +210,7 @@ export default function MobileBottomNav() {
         aria-label="Dolna nawigacja"
       >
         <div
-          className="border-t border-border/30 bg-background/96 shadow-[0_-1px_0_0_hsl(var(--border)/0.25),0_-12px_32px_-8px_rgba(0,0,0,0.1)]"
+          className="border-t border-border/20 bg-background/96 shadow-[0_-1px_0_0_hsl(var(--border)/0.2),0_-12px_32px_-8px_rgba(0,0,0,0.1)]"
           style={{ backdropFilter: "blur(24px)", WebkitBackdropFilter: "blur(24px)" }}
         >
           <div className="flex items-stretch px-1">
@@ -208,7 +223,7 @@ export default function MobileBottomNav() {
               const active = isCategories
                 ? catOpen || item.match(location.pathname)
                 : isSearch
-                ? location.pathname.startsWith("/szukaj")
+                ? searchActive || location.pathname.startsWith("/szukaj")
                 : isProfile
                 ? location.pathname.startsWith("/profil") || location.pathname.startsWith("/auth") || location.pathname.startsWith("/logowanie")
                 : item.match(location.pathname);
@@ -220,7 +235,6 @@ export default function MobileBottomNav() {
                   onClick={() => {
                     if (isCategories) { setCatOpen(v => !v); return; }
                     if (isSearch) {
-                      // Dispatch custom event to top bar to open search overlay
                       window.dispatchEvent(new Event("mobile-search-toggle"));
                       return;
                     }

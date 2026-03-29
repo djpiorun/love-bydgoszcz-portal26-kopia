@@ -4,9 +4,19 @@ import { api } from "@/convex/_generated/api";
 import { Link } from "react-router";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { Search, User, ShieldCheck, ChevronRight } from "lucide-react";
+import { Search, User, ShieldCheck, ChevronRight, Pen, Star } from "lucide-react";
 import { motion } from "framer-motion";
 import { useIsMobile } from "@/hooks/use-mobile";
+
+// Gradient palette for author cards (cycles through)
+const CARD_GRADIENTS = [
+  { from: "#6366f1", to: "#8b5cf6" },
+  { from: "#ec4899", to: "#f43f5e" },
+  { from: "#0ea5e9", to: "#2563eb" },
+  { from: "#059669", to: "#0d9488" },
+  { from: "#f59e0b", to: "#ea580c" },
+  { from: "#7c3aed", to: "#9333ea" },
+];
 
 export default function AuthorsListPage() {
   const authors = useQuery(api.users.getAuthors);
@@ -24,99 +34,133 @@ export default function AuthorsListPage() {
   if (isMobile) {
     return (
       <div
-        className="min-h-screen bg-background"
-        style={{ paddingTop: "calc(4.5rem + env(safe-area-inset-top,0px))", paddingBottom: "calc(5.5rem + env(safe-area-inset-bottom,0px))" }}
+        className="min-h-screen"
+        style={{
+          background: "hsl(var(--background))",
+          paddingTop: "calc(4.5rem + env(safe-area-inset-top,0px))",
+          paddingBottom: "calc(5.5rem + env(safe-area-inset-bottom,0px))",
+        }}
       >
-        {/* Header */}
-        <div className="px-4 pt-3 pb-4">
+        {/* Hero header with gradient */}
+        <div className="relative overflow-hidden px-4 pt-4 pb-5">
+          {/* Decorative blobs */}
+          <div className="pointer-events-none absolute -right-12 -top-8 h-40 w-40 rounded-full blur-3xl opacity-30" style={{ background: "radial-gradient(circle, #6366f1, transparent)" }} />
+          <div className="pointer-events-none absolute -left-8 top-8 h-32 w-32 rounded-full blur-3xl opacity-20" style={{ background: "radial-gradient(circle, #ec4899, transparent)" }} />
+
           <motion.div
-            initial={{ opacity: 0, y: 12 }}
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35 }}
+            transition={{ duration: 0.38 }}
+            className="relative z-10"
           >
-            <h1 className="text-[26px] font-black tracking-tight text-foreground">
-              Nasi <span className="text-primary">Autorzy</span>
+            <div className="flex items-center gap-2 mb-1">
+              <div className="flex h-7 w-7 items-center justify-center rounded-[0.6rem]" style={{ background: "linear-gradient(135deg, #6366f1, #ec4899)" }}>
+                <Pen className="h-3.5 w-3.5 text-white" />
+              </div>
+              <span className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60">Redakcja</span>
+            </div>
+            <h1 className="text-[28px] font-black tracking-tight text-foreground leading-tight">
+              Nasi <span style={{ background: "linear-gradient(135deg, #6366f1, #ec4899)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>Autorzy</span>
             </h1>
-            <p className="mt-1 text-[12px] text-muted-foreground">
+            <p className="mt-1 text-[12px] font-medium text-muted-foreground/70">
               Poznaj zespół redakcyjny Love Bydgoszcz
             </p>
           </motion.div>
 
-          {/* Search */}
+          {/* Search bar */}
           <motion.div
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3, delay: 0.08 }}
-            className="mt-3 flex items-center gap-2.5 rounded-[1.25rem] border border-border/50 bg-card px-3.5 shadow-sm"
+            transition={{ duration: 0.3, delay: 0.1 }}
+            className="relative mt-4 z-10"
           >
-            <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
-            <input
-              type="text"
-              placeholder="Szukaj autora..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-11 flex-1 bg-transparent text-[13px] font-medium text-foreground outline-none placeholder:text-muted-foreground/55"
-            />
+            <div
+              className="flex items-center gap-2.5 rounded-[1.4rem] px-4"
+              style={{
+                background: "hsl(var(--card))",
+                border: "1.5px solid hsl(var(--border)/0.5)",
+                boxShadow: "0 4px 16px -4px rgba(0,0,0,0.08)",
+              }}
+            >
+              <Search className="h-4 w-4 shrink-0 text-primary/60" />
+              <input
+                type="text"
+                placeholder="Szukaj autora..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="h-11 flex-1 bg-transparent text-[13px] font-semibold text-foreground outline-none placeholder:text-muted-foreground/45"
+              />
+            </div>
           </motion.div>
         </div>
 
-        {/* Authors list */}
-        <div className="px-4 space-y-2.5">
+        {/* Authors grid — 2 columns */}
+        <div className="px-4">
           {!authors ? (
-            // Skeleton
-            [...Array(5)].map((_, i) => (
-              <div key={i} className="h-[76px] rounded-[1.4rem] bg-muted animate-pulse" />
-            ))
+            <div className="grid grid-cols-2 gap-3">
+              {[...Array(6)].map((_, i) => (
+                <div key={i} className="h-[160px] rounded-[1.5rem] bg-muted animate-pulse" />
+              ))}
+            </div>
           ) : filteredAuthors?.length === 0 ? (
             <div className="flex flex-col items-center py-16 text-foreground/40">
               <User className="h-10 w-10 mb-3 opacity-30" />
               <p className="font-bold text-[14px]">Brak wyników</p>
             </div>
           ) : (
-            filteredAuthors?.map((author, i) => {
-              const slug = author.slug || (author.name ? author.name.toLowerCase().replace(/\s+/g, '-') : "nieznany");
-              return (
-                <motion.div
-                  key={author._id}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.25, delay: i * 0.04 }}
-                >
-                  <Link
-                    to={`/autor/${slug}`}
-                    className="flex items-center gap-3.5 rounded-[1.4rem] border border-border/30 bg-card px-4 py-3.5 shadow-sm active:scale-[0.985] transition-transform duration-150"
+            <div className="grid grid-cols-2 gap-3">
+              {filteredAuthors?.map((author, i) => {
+                const slug = author.slug || (author.name ? author.name.toLowerCase().replace(/\s+/g, '-') : "nieznany");
+                const grad = CARD_GRADIENTS[i % CARD_GRADIENTS.length];
+                return (
+                  <motion.div
+                    key={author._id}
+                    initial={{ opacity: 0, y: 16, scale: 0.94 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={{ duration: 0.3, delay: i * 0.05, ease: [0.22, 1, 0.36, 1] }}
                   >
-                    {/* Avatar */}
-                    <div className="relative shrink-0">
-                      <div className="h-12 w-12 overflow-hidden rounded-[0.9rem] border border-border/30 bg-muted shadow-sm">
-                        {author.image ? (
-                          <img src={author.image} alt={author.name ?? ""} className="h-full w-full object-cover" />
-                        ) : (
-                          <div className="flex h-full w-full items-center justify-center">
-                            <User className="h-5 w-5 text-muted-foreground/50" />
+                    <Link
+                      to={`/autor/${slug}`}
+                      className="relative flex flex-col items-center overflow-hidden rounded-[1.5rem] p-4 pb-3.5 active:scale-[0.96] transition-transform duration-150 text-center"
+                      style={{
+                        background: `linear-gradient(145deg, ${grad.from}, ${grad.to})`,
+                        boxShadow: `0 10px 28px -8px ${grad.from}55`,
+                        minHeight: "9.5rem",
+                      }}
+                    >
+                      {/* Shine overlay */}
+                      <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.22)_0%,transparent_50%)] pointer-events-none" />
+                      {/* Decorative circle */}
+                      <div className="absolute -right-5 -top-5 h-20 w-20 rounded-full opacity-15 pointer-events-none" style={{ background: "rgba(255,255,255,0.7)" }} />
+
+                      {/* Avatar */}
+                      <div className="relative z-10 mb-2.5">
+                        <div className="h-14 w-14 overflow-hidden rounded-full border-2 border-white/40 bg-white/20 shadow-lg">
+                          {author.image ? (
+                            <img src={author.image} alt={author.name ?? ""} className="h-full w-full object-cover" />
+                          ) : (
+                            <div className="flex h-full w-full items-center justify-center">
+                              <User className="h-6 w-6 text-white/80" />
+                            </div>
+                          )}
+                        </div>
+                        {author.isLoveBydgoszczTeam && (
+                          <div className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-white shadow-sm">
+                            <Star className="h-2.5 w-2.5" style={{ color: grad.from }} />
                           </div>
                         )}
                       </div>
-                      {author.isLoveBydgoszczTeam && (
-                        <div className="absolute -bottom-0.5 -right-0.5 flex h-4.5 w-4.5 items-center justify-center rounded-full bg-primary border border-background shadow-sm" style={{ width: "1.1rem", height: "1.1rem" }}>
-                          <ShieldCheck className="h-2.5 w-2.5 text-white" />
-                        </div>
-                      )}
-                    </div>
 
-                    {/* Info */}
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-[14px] font-bold text-foreground">{author.name}</p>
-                      <p className="truncate text-[11px] font-medium text-muted-foreground mt-0.5">
-                        {author.subtitle || "Autor"}
-                      </p>
-                    </div>
-
-                    <ChevronRight className="h-4 w-4 shrink-0 text-foreground/25" />
-                  </Link>
-                </motion.div>
-              );
-            })
+                      {/* Name & subtitle */}
+                      <div className="relative z-10 w-full">
+                        <p className="text-[13px] font-black text-white leading-tight line-clamp-1 drop-shadow-sm">{author.name}</p>
+                        <p className="mt-0.5 text-[10px] font-semibold text-white/65 line-clamp-1">{author.subtitle || "Autor"}</p>
+                      </div>
+                    </Link>
+                  </motion.div>
+                );
+              })}
+            </div>
           )}
         </div>
       </div>

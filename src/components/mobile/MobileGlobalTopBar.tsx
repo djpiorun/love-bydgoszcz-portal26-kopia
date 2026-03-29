@@ -192,117 +192,147 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
     <AnimatePresence>
       {open && (
         <>
-          {/* Backdrop — dark solid, does NOT bleed into panel */}
+          {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.22 }}
             onClick={onClose}
             className="fixed inset-0 z-[175]"
             style={{
-              background: "rgba(0,0,0,0.6)",
-              backdropFilter: "blur(14px)",
-              WebkitBackdropFilter: "blur(14px)",
+              background: "rgba(0,0,0,0.72)",
+              backdropFilter: "blur(18px)",
+              WebkitBackdropFilter: "blur(18px)",
             }}
           />
 
-          {/* Search panel — fully opaque, positioned below top bar */}
+          {/* Search panel — centered, colorful */}
           <motion.div
-            initial={{ opacity: 0, y: -14, scale: 0.96 }}
+            initial={{ opacity: 0, y: -20, scale: 0.94 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -14, scale: 0.96 }}
-            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-x-4 z-[176]"
-            style={{ top: "calc(env(safe-area-inset-top, 0px) + 5.2rem)" }}
+            exit={{ opacity: 0, y: -20, scale: 0.94 }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed inset-x-3 z-[176]"
+            style={{ top: "calc(env(safe-area-inset-top, 0px) + 4.8rem)" }}
           >
             <div
-              className="mx-auto max-w-md overflow-hidden rounded-[1.75rem]"
+              className="mx-auto max-w-md overflow-hidden rounded-[2rem]"
               style={{
                 background: "hsl(var(--background))",
-                border: "1px solid hsl(var(--border)/0.5)",
-                boxShadow: "0 32px 80px -16px rgba(0,0,0,0.5), 0 8px 24px -8px rgba(0,0,0,0.25)",
+                border: "1px solid hsl(var(--border)/0.4)",
+                boxShadow: "0 40px 100px -20px rgba(0,0,0,0.6), 0 0 0 1px rgba(99,102,241,0.12)",
               }}
             >
-              {/* Top accent line */}
-              <div className="h-0.5 w-full" style={{ background: "linear-gradient(90deg, transparent 0%, hsl(var(--primary)/0.5) 50%, transparent 100%)" }} />
+              {/* Colorful top gradient bar */}
+              <div className="h-1 w-full" style={{ background: "linear-gradient(90deg, #6366f1 0%, #ec4899 40%, #f59e0b 70%, #0ea5e9 100%)" }} />
 
-              <div className="p-3">
-                {/* Input row */}
+              <div className="p-4">
+                {/* Title */}
+                <div className="mb-3 flex items-center justify-between">
+                  <div>
+                    <p className="text-[15px] font-black text-foreground">Szukaj</p>
+                    <p className="text-[10px] font-medium text-muted-foreground/60">Artykuły, tematy, autorzy</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="flex h-8 w-8 items-center justify-center rounded-full bg-muted text-muted-foreground active:scale-90 transition-transform"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+
+                {/* Input row — colorful focus ring */}
                 <div
-                  className="flex items-center gap-2.5 rounded-[1.25rem] px-3.5"
+                  className="flex items-center gap-2.5 rounded-[1.4rem] px-4"
                   style={{
-                    background: "hsl(var(--muted))",
-                    border: "1px solid hsl(var(--border)/0.5)",
+                    background: "linear-gradient(135deg, rgba(99,102,241,0.08), rgba(236,72,153,0.05))",
+                    border: "1.5px solid rgba(99,102,241,0.3)",
+                    boxShadow: "0 0 0 3px rgba(99,102,241,0.08)",
                   }}
                 >
-                  <Search className="h-4 w-4 shrink-0 text-muted-foreground/60" />
+                  <Search className="h-4 w-4 shrink-0 text-primary/70" />
                   <input
                     autoFocus
                     value={value}
                     onChange={e => setValue(e.target.value)}
                     onKeyDown={e => { if (e.key === "Enter") submitSearch(value); }}
                     placeholder="Szukaj artykułów i tematów..."
-                    className="h-12 flex-1 bg-transparent text-[14px] font-medium text-foreground outline-none placeholder:text-muted-foreground/50"
+                    className="h-12 flex-1 bg-transparent text-[14px] font-semibold text-foreground outline-none placeholder:text-muted-foreground/45"
                   />
                   {value && (
-                    <button
+                    <motion.button
                       type="button"
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 1 }}
                       onClick={() => setValue("")}
-                      className="flex h-7 w-7 items-center justify-center rounded-full bg-background text-muted-foreground active:scale-90 transition-transform"
+                      className="flex h-6 w-6 items-center justify-center rounded-full bg-muted text-muted-foreground active:scale-90 transition-transform"
                     >
-                      <X className="h-3.5 w-3.5" />
-                    </button>
+                      <X className="h-3 w-3" />
+                    </motion.button>
                   )}
                 </div>
 
                 {/* Results list */}
                 {items.length > 0 && (
-                  <div
-                    className="mt-2.5 overflow-hidden rounded-[1.25rem]"
+                  <motion.div
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.2 }}
+                    className="mt-3 overflow-hidden rounded-[1.4rem]"
                     style={{
-                      border: "1px solid hsl(var(--border)/0.4)",
+                      border: "1px solid hsl(var(--border)/0.35)",
                       background: "hsl(var(--card))",
                     }}
                   >
                     {items.map((item, index) => (
                       <div
                         key={item.key}
-                        className={`flex items-center gap-3 px-4 py-2.5 ${index < items.length - 1 ? "border-b border-border/20" : ""}`}
+                        className={`flex items-center gap-3 px-4 py-2.5 ${index < items.length - 1 ? "border-b border-border/15" : ""}`}
                       >
                         <button type="button" onClick={item.onClick} className="flex flex-1 items-center gap-3 text-left">
                           <span
                             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[0.75rem]"
-                            style={{ background: "hsl(var(--primary)/0.1)" }}
+                            style={{
+                              background: item.isHistory
+                                ? "rgba(245,158,11,0.1)"
+                                : "linear-gradient(135deg, rgba(99,102,241,0.15), rgba(236,72,153,0.1))",
+                            }}
                           >
                             {!item.isHistory
                               ? <ArrowUpRight className="h-3.5 w-3.5 text-primary" />
-                              : <Clock3 className="h-3.5 w-3.5 text-primary/70" />}
+                              : <Clock3 className="h-3.5 w-3.5 text-amber-500" />}
                           </span>
                           <span className="min-w-0 flex-1">
                             <span className="block truncate text-[13px] font-bold text-foreground">{item.title}</span>
-                            <span className="block truncate text-[10px] text-muted-foreground/65">{item.subtitle}</span>
+                            <span className="block truncate text-[10px] text-muted-foreground/60">{item.subtitle}</span>
                           </span>
                         </button>
                         {item.isHistory && (
-                          <button type="button" onClick={() => removeHistoryItem(item.title)} className="flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground/40 active:scale-90">
-                            <X className="h-3.5 w-3.5" />
+                          <button type="button" onClick={() => removeHistoryItem(item.title)} className="flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground/35 active:scale-90">
+                            <X className="h-3 w-3" />
                           </button>
                         )}
                       </div>
                     ))}
-                  </div>
+                  </motion.div>
                 )}
 
                 {normalized.length >= 2 && (
-                  <button
+                  <motion.button
                     type="button"
+                    initial={{ opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
                     onClick={() => submitSearch(value)}
-                    className="mt-2 w-full rounded-[1.1rem] bg-primary py-2.5 text-[13px] font-black text-primary-foreground active:scale-[0.98] transition-transform duration-150"
-                    style={{ boxShadow: "0 4px 16px -4px hsl(var(--primary)/0.45)" }}
+                    className="mt-3 w-full rounded-[1.2rem] py-3 text-[13px] font-black text-white active:scale-[0.98] transition-transform duration-150"
+                    style={{
+                      background: "linear-gradient(135deg, #6366f1, #ec4899)",
+                      boxShadow: "0 6px 20px -4px rgba(99,102,241,0.5)",
+                    }}
                   >
                     Szukaj: „{normalized}"
-                  </button>
+                  </motion.button>
                 )}
               </div>
             </div>
@@ -646,7 +676,7 @@ export function GlobalMenuOverlay({ open, onClose }: { open: boolean; onClose: (
   );
 }
 
-// ─── Top Bar ──────────────────────────────────────────────────────────────────
+// ─── Main Top Bar ─────────────────────────────────────────────────────────────
 // z-[190] — above search overlay (z-[175/176]) and bottom nav (z-[185])
 
 export default function MobileGlobalTopBar() {
@@ -666,37 +696,42 @@ export default function MobileGlobalTopBar() {
 
   return (
     <>
-      <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
+      <SearchOverlay open={searchOpen} onClose={() => { setSearchOpen(false); window.dispatchEvent(new Event("mobile-search-close")); }} />
       <GlobalMenuOverlay open={menuOpen} onClose={() => setMenuOpen(false)} />
 
       {/* Top bar — z-[190] */}
       <div
         className="fixed inset-x-0 top-0 z-[190]"
         style={{
-          background: "hsl(var(--background)/0.94)",
-          borderBottom: "1px solid hsl(var(--border)/0.2)",
-          backdropFilter: "blur(20px)",
-          WebkitBackdropFilter: "blur(20px)",
+          background: isDark
+            ? "linear-gradient(135deg, rgba(15,22,40,0.97) 0%, rgba(20,14,35,0.97) 50%, rgba(10,18,32,0.97) 100%)"
+            : "linear-gradient(135deg, rgba(255,255,255,0.97) 0%, rgba(240,245,255,0.97) 50%, rgba(248,250,255,0.97) 100%)",
+          borderBottom: "1px solid hsl(var(--border)/0.15)",
+          backdropFilter: "blur(24px)",
+          WebkitBackdropFilter: "blur(24px)",
+          boxShadow: isDark
+            ? "0 1px 0 rgba(99,102,241,0.12), 0 4px 20px -4px rgba(0,0,0,0.4)"
+            : "0 1px 0 rgba(99,102,241,0.08), 0 4px 20px -4px rgba(0,0,0,0.06)",
         }}
       >
-        {/* Date row — above the icons */}
+        {/* Subtle gradient accent line at top */}
         <div
-          className="flex items-center justify-between px-4 pt-1"
-          style={{ paddingTop: "calc(0.25rem + env(safe-area-inset-top, 0px))" }}
-        >
-          <DateChip />
-          <span className="text-[9px] font-semibold text-foreground/30 tracking-wide uppercase select-none">Love Bydgoszcz</span>
-        </div>
+          className="absolute inset-x-0 top-0 h-[2px]"
+          style={{ background: "linear-gradient(90deg, transparent 0%, rgba(99,102,241,0.6) 30%, rgba(236,72,153,0.5) 60%, transparent 100%)" }}
+        />
 
-        {/* Main row — logo + icons */}
-        <div className="flex items-center justify-between px-4 py-2 pt-1">
+        {/* Main row — logo + date + icons */}
+        <div
+          className="flex items-center justify-between px-4 py-2"
+          style={{ paddingTop: "calc(0.5rem + env(safe-area-inset-top, 0px))" }}
+        >
           {/* Logo */}
-          <Link to="/" className="flex items-center">
+          <Link to="/" className="flex items-center shrink-0">
             <img
               src="/logo-love-bydgoszcz.png"
               alt="Love Bydgoszcz"
               className="h-8 w-auto object-contain block"
-              style={{ maxWidth: "150px" }}
+              style={{ maxWidth: "140px" }}
               onError={e => {
                 const img = e.target as HTMLImageElement;
                 img.src = "/logo.png";
@@ -705,21 +740,28 @@ export default function MobileGlobalTopBar() {
             />
           </Link>
 
-          <div className="flex items-center gap-1.5">
+          {/* Center: Date chip */}
+          <div className="flex-1 flex justify-center px-2">
+            <DateChip />
+          </div>
+
+          {/* Right: action buttons */}
+          <div className="flex items-center gap-1.5 shrink-0">
             <WeatherChip />
             <DayNightToggle isDark={isDark} onToggle={toggleDark} />
             {/* Search button */}
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.85 }}
               onClick={() => setSearchOpen(v => !v)}
-              className={`flex h-7 w-7 items-center justify-center rounded-full border transition-all duration-150 active:scale-90 ${
+              className={`flex h-7 w-7 items-center justify-center rounded-full border transition-all duration-200 ${
                 searchOpen
-                  ? "border-primary/40 bg-primary/10 text-primary"
+                  ? "border-primary/50 bg-primary text-primary-foreground shadow-[0_0_12px_rgba(99,102,241,0.5)]"
                   : "border-border/40 bg-card/70 text-foreground/60"
               }`}
             >
               <Search className="h-3.5 w-3.5" />
-            </button>
+            </motion.button>
             {/* Menu button */}
             <button
               type="button"
