@@ -1,4 +1,4 @@
-import { useParams, Link, useNavigate } from "react-router";
+import { useParams, Link, useNavigate, Navigate } from "react-router";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
@@ -1333,13 +1333,6 @@ export default function ArticlePage() {
   );
   const canonicalHref = article ? getArticleHref(article) : null;
 
-  useEffect(() => {
-    if (!canonicalHref) return;
-    if (window.location.pathname !== canonicalHref) {
-      navigate(canonicalHref, { replace: true });
-    }
-  }, [canonicalHref, navigate]);
-
   if (!id) return <NotFound />;
 
   if (article === undefined) {
@@ -1358,6 +1351,9 @@ export default function ArticlePage() {
   }
 
   if (article === null) return <NotFound />;
+  if (canonicalHref && window.location.pathname !== canonicalHref) {
+    return <Navigate to={canonicalHref} replace />;
+  }
 
   const articleTypeInfo = article.articleType && article.articleType !== "news" ? articleTypeLabels[article.articleType] : null;
   const extraSources = (() => {
