@@ -9,6 +9,7 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { useState, useRef } from "react";
 import { useNavigate } from "react-router";
 import { getArticleHref } from "@/lib/articleRouting";
+import { useResolvedArticles } from "@/hooks/use-resolved-articles";
 
 const PARTY_COLORS: Record<string, string> = {
   "Koalicja Obywatelska": "bg-orange-100 text-orange-800 border-orange-200 dark:bg-orange-900/30 dark:text-orange-300 dark:border-orange-800",
@@ -35,8 +36,9 @@ function PoliticsSkeleton() {
 function PoliticsArticleCard({ article, index }: { article: any; index: number }) {
   const nav = useNavigate();
   const img = article.imageUrl;
-  const party = (article as any).politics?.politicians?.[0]?.party;
+  const party = article.__relationMeta?.primaryParty || (article as any).politics?.politicians?.[0]?.party;
   const partyClass = party ? (PARTY_COLORS[party] || "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700") : null;
+  const materialType = article.__relationMeta?.politicalMaterialType;
 
   return (
     <motion.div
@@ -61,6 +63,7 @@ function PoliticsArticleCard({ article, index }: { article: any; index: number }
         )}
         <div className="p-5">
           <h3 className="mb-2 line-clamp-2 text-base font-bold leading-snug text-foreground group-hover:text-slate-600 dark:group-hover:text-slate-300 transition-colors">{article.title}</h3>
+          {materialType && <p className="mb-2 text-xs font-semibold text-slate-600 dark:text-slate-300">{materialType}</p>}
           {article.excerpt && <p className="mb-3 line-clamp-2 text-sm text-muted-foreground leading-relaxed">{article.excerpt}</p>}
           <div className="flex items-center justify-between border-t border-border/40 pt-3">
             <span className="text-xs text-muted-foreground">{article.author || "Love Bydgoszcz"}</span>
@@ -77,22 +80,27 @@ function PoliticsArticleCard({ article, index }: { article: any; index: number }
 
 export default function PoliticsPage() {
   const articles = useQuery(api.articles.list, { category: "polityka", limit: 50 });
+  const resolvedArticles = useResolvedArticles(articles);
   const [partyFilter, setPartyFilter] = useState<string>("all");
   const heroRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
   const heroY = useTransform(scrollYProgress, [0, 1], ["0%", "35%"]);
   const heroOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
 
-  const filteredArticles = articles?.filter(a => {
+  const filteredArticles = resolvedArticles?.filter(a => {
     if (partyFilter === "all") return true;
-    return (a as any).politics?.politicians?.some((p: any) => p.party === partyFilter);
+    return ((a as any).__relationMeta?.primaryParty || (a as any).politics?.politicians?.[0]?.party) === partyFilter
+      || (a as any).politics?.parties?.includes(partyFilter);
   });
 
   const parties = [...new Set(
-    articles?.flatMap(a => (a as any).politics?.politicians?.map((p: any) => p.party).filter(Boolean) || []) || []
+    resolvedArticles?.flatMap(a => [
+      (a as any).__relationMeta?.primaryParty,
+      ...((a as any).politics?.parties ?? []),
+    ].filter(Boolean)) || []
   )];
 
-  if (articles === undefined) return <PoliticsSkeleton />;
+  if (resolvedArticles === undefined) return <PoliticsSkeleton />;
 
   return (
     <div className="min-h-screen bg-background">

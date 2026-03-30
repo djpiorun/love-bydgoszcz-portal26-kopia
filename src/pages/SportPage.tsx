@@ -8,6 +8,7 @@ import { Trophy, TrendingUp, Flame, Target, Award, Zap, ChevronRight, Clock, Sta
 import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
 import { useState, useRef } from "react";
 import { useCountUp } from "@/hooks/useCountUp";
+import { useResolvedArticles } from "@/hooks/use-resolved-articles";
 import { useNavigate } from "react-router";
 import { getArticleHref } from "@/lib/articleRouting";
 
@@ -39,6 +40,7 @@ function SportArticleCard({ article, index }: { article: any; index: number }) {
   const img = article.imageUrl;
   const sportType = article.sport?.sportType;
   const sportEmoji = sportType === "pilka_nozna" ? "⚽" : sportType === "zuzel" ? "🏍️" : sportType === "siatkowka" ? "🏐" : "🏆";
+  const fixtureLabel = [article.__relationMeta?.primarySportTeam, article.__relationMeta?.secondarySportTeam].filter(Boolean).join(" vs ");
 
   return (
     <motion.div
@@ -70,6 +72,7 @@ function SportArticleCard({ article, index }: { article: any; index: number }) {
         )}
         <div className="p-5">
           <h3 className="mb-2 line-clamp-2 text-base font-black leading-tight text-foreground group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">{article.title}</h3>
+          {fixtureLabel && <p className="mb-2 text-xs font-semibold text-blue-700 dark:text-blue-300">{fixtureLabel}</p>}
           {article.excerpt && <p className="mb-3 line-clamp-2 text-sm text-muted-foreground leading-relaxed">{article.excerpt}</p>}
           <div className="flex items-center justify-between">
             <span className="text-xs text-muted-foreground">{article.author || "Love Bydgoszcz"}</span>
@@ -86,19 +89,20 @@ function SportArticleCard({ article, index }: { article: any; index: number }) {
 
 export default function SportPage() {
   const articles = useQuery(api.articles.list, { category: "sport", limit: 50 });
+  const resolvedArticles = useResolvedArticles(articles);
   const [sportFilter, setSportFilter] = useState<string>("all");
   const heroRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
   const heroY = useTransform(scrollYProgress, [0, 1], ["0%", "40%"]);
   const heroOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
 
-  const filteredArticles = articles?.filter(a => sportFilter === "all" || (a as any).sport?.sportType === sportFilter);
+  const filteredArticles = resolvedArticles?.filter(a => sportFilter === "all" || (a as any).sport?.sportType === sportFilter);
 
   const stats = {
-    total: articles?.length || 0,
-    pilka: articles?.filter(a => (a as any).sport?.sportType === "pilka_nozna").length || 0,
-    zuzel: articles?.filter(a => (a as any).sport?.sportType === "zuzel").length || 0,
-    siatkowka: articles?.filter(a => (a as any).sport?.sportType === "siatkowka").length || 0,
+    total: resolvedArticles?.length || 0,
+    pilka: resolvedArticles?.filter(a => (a as any).sport?.sportType === "pilka_nozna").length || 0,
+    zuzel: resolvedArticles?.filter(a => (a as any).sport?.sportType === "zuzel").length || 0,
+    siatkowka: resolvedArticles?.filter(a => (a as any).sport?.sportType === "siatkowka").length || 0,
   };
 
   const animatedTotal = useCountUp(stats.total);
@@ -106,7 +110,7 @@ export default function SportPage() {
   const animatedZuzel = useCountUp(stats.zuzel);
   const animatedSiatkowka = useCountUp(stats.siatkowka);
 
-  if (articles === undefined) return <SportSkeleton />;
+  if (resolvedArticles === undefined) return <SportSkeleton />;
 
   return (
     <div className="min-h-screen bg-background">

@@ -10,6 +10,7 @@ import { useState, useRef } from "react";
 import { Link } from "react-router";
 import { useNavigate } from "react-router";
 import { getArticleHref } from "@/lib/articleRouting";
+import { useResolvedArticles } from "@/hooks/use-resolved-articles";
 
 const STATUS_CONFIG = {
   all: { label: "Wszystkie", Icon: BarChart3, color: "from-orange-600 to-amber-600", shadow: "shadow-orange-500/30", light: "bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-950/30 dark:text-orange-300 dark:border-orange-800" },
@@ -38,6 +39,7 @@ function InvestmentCard({ article, index }: { article: any; index: number }) {
   const investment = (article as any).investment;
   const status = investment?.projectStatus;
   const statusCfg = status ? STATUS_CONFIG[status as keyof typeof STATUS_CONFIG] : null;
+  const relationType = article.__relationMeta?.investmentTypeLabel;
 
   return (
     <motion.div
@@ -79,6 +81,7 @@ function InvestmentCard({ article, index }: { article: any; index: number }) {
             </div>
           )}
           <h3 className="mb-2 line-clamp-2 text-base font-black leading-tight text-foreground group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors">{article.title}</h3>
+          {relationType && <p className="mb-2 text-xs font-semibold text-orange-700 dark:text-orange-300">{relationType}</p>}
           {article.excerpt && <p className="mb-3 line-clamp-2 text-sm text-muted-foreground leading-relaxed">{article.excerpt}</p>}
           <div className="flex items-center justify-between">
             {investment?.location ? (
@@ -102,21 +105,22 @@ function InvestmentCard({ article, index }: { article: any; index: number }) {
 
 export default function InvestmentsPage() {
   const articles = useQuery(api.articles.list, { category: "inwestycje", limit: 50 });
+  const resolvedArticles = useResolvedArticles(articles);
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const heroRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
   const heroY = useTransform(scrollYProgress, [0, 1], ["0%", "40%"]);
   const heroOpacity = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
 
-  const filteredArticles = articles?.filter(a => statusFilter === "all" || (a as any).investment?.projectStatus === statusFilter);
+  const filteredArticles = resolvedArticles?.filter(a => statusFilter === "all" || (a as any).investment?.projectStatus === statusFilter);
 
   const getCount = (status: string) => {
-    if (!articles) return 0;
-    if (status === "all") return articles.length;
-    return articles.filter(a => (a as any).investment?.projectStatus === status).length;
+    if (!resolvedArticles) return 0;
+    if (status === "all") return resolvedArticles.length;
+    return resolvedArticles.filter(a => (a as any).investment?.projectStatus === status).length;
   };
 
-  if (articles === undefined) return <InvestmentSkeleton />;
+  if (resolvedArticles === undefined) return <InvestmentSkeleton />;
 
   return (
     <div className="min-h-screen bg-background">

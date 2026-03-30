@@ -4,6 +4,7 @@ import { usePaginatedQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import ArticleCard from "@/components/ArticleCard";
 import { TrendingUp, ChevronLeft, ChevronRight } from "lucide-react";
+import { useResolvedArticles } from "@/hooks/use-resolved-articles";
 
 const ITEMS_PER_PAGE = 5;
 
@@ -16,6 +17,7 @@ export default function AktualnosciSection() {
     { category: activeCategory === "all" ? undefined : (activeCategory as any) },
     { initialNumItems: ITEMS_PER_PAGE }
   );
+  const resolvedResults = useResolvedArticles(results);
 
   // Reset page when category changes
   useEffect(() => {
@@ -23,7 +25,7 @@ export default function AktualnosciSection() {
   }, [activeCategory]);
 
   const handleNextPage = () => {
-    if (currentPage * ITEMS_PER_PAGE >= results.length && status === "CanLoadMore") {
+    if (currentPage * ITEMS_PER_PAGE >= (resolvedResults?.length ?? 0) && status === "CanLoadMore") {
       loadMore(ITEMS_PER_PAGE);
     }
     setCurrentPage(p => p + 1);
@@ -47,8 +49,8 @@ export default function AktualnosciSection() {
     }
   };
 
-  const currentResults = results.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
-  const totalPages = Math.max(1, Math.ceil(results.length / ITEMS_PER_PAGE) + (status === "CanLoadMore" ? 1 : 0));
+  const currentResults = (resolvedResults ?? []).slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
+  const totalPages = Math.max(1, Math.ceil((resolvedResults?.length ?? 0) / ITEMS_PER_PAGE) + (status === "CanLoadMore" ? 1 : 0));
 
   const categories = [
     { id: "all", label: "Wszystkie" },
@@ -104,7 +106,7 @@ export default function AktualnosciSection() {
             <div key={i} className="h-56 rounded-[1.75rem] bg-gradient-to-br from-slate-100 to-slate-50 animate-pulse shadow-sm border border-slate-100/50 dark:from-card/60 dark:to-card/40 dark:border-border/30" />
           ))}
         </div>
-      ) : results.length === 0 ? (
+      ) : (resolvedResults?.length ?? 0) === 0 ? (
         <div className="rounded-[2rem] border border-slate-100 bg-slate-50 py-16 text-center dark:border-border/70 dark:bg-card/42">
           <p className="text-lg font-medium text-slate-500 dark:text-muted-foreground">Brak artykułów w tej kategorii.</p>
         </div>
@@ -139,7 +141,7 @@ export default function AktualnosciSection() {
 
             <button
               onClick={handleNextPage}
-              disabled={currentPage * ITEMS_PER_PAGE >= results.length && status !== "CanLoadMore"}
+              disabled={currentPage * ITEMS_PER_PAGE >= (resolvedResults?.length ?? 0) && status !== "CanLoadMore"}
               className="flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-slate-700 transition-all hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:text-foreground dark:hover:bg-card/70"
             >
               <span className="hidden sm:inline">Następna</span>

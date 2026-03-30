@@ -6,6 +6,7 @@ import { ChevronRight } from "lucide-react";
 import { useNavigate } from "react-router";
 import { Button } from "@/components/ui/button";
 import { getCategoryHref } from "@/lib/articleRouting";
+import { useResolvedArticles } from "@/hooks/use-resolved-articles";
 
 interface CategorySectionProps {
   id: string;
@@ -106,6 +107,7 @@ const categoryButtonColors: Record<CategorySectionProps["category"], string> = {
 
 export default function CategorySection({ id, title, category, description, icon, accentColor, className = "" }: CategorySectionProps) {
   const articles = useQuery(api.articles.list, { category, limit: 7 });
+  const resolvedArticles = useResolvedArticles(articles);
   const navigate = useNavigate();
   const shellClass = categoryShells[category];
   const orbClass = categoryOrbs[category];
@@ -163,7 +165,7 @@ export default function CategorySection({ id, title, category, description, icon
               </div>
             </motion.div>
 
-            {!articles ? (
+            {!resolvedArticles ? (
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.05fr_0.95fr] xl:grid-cols-[1fr_1fr]">
                 <div className="h-[28rem] rounded-[2rem] bg-white/65 animate-pulse shadow-sm" />
                 <div className="grid content-start grid-cols-1 gap-6 sm:grid-cols-2">
@@ -172,7 +174,7 @@ export default function CategorySection({ id, title, category, description, icon
                   ))}
                 </div>
               </div>
-            ) : articles.length === 0 ? (
+            ) : resolvedArticles.length === 0 ? (
               <div className="py-12 text-center text-muted-foreground">
                 <p>Brak artykułów w tej kategorii.</p>
               </div>
@@ -180,42 +182,42 @@ export default function CategorySection({ id, title, category, description, icon
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.05fr_0.95fr] xl:grid-cols-[1fr_1fr]">
                 <div className="grid content-start gap-6">
                   <motion.div
-                    key={articles[0]?._id}
+                    key={resolvedArticles[0]?._id}
                     initial={{ opacity: 0, y: 24 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
                   >
-                    {articles[0] && <ArticleCard article={articles[0]} featured index={0} large />}
+                    {resolvedArticles[0] && <ArticleCard article={resolvedArticles[0]} featured index={0} large />}
                   </motion.div>
 
-                  {articles[1] && (
+                  {resolvedArticles[1] && (
                     <motion.div
-                      key={articles[1]._id}
+                      key={resolvedArticles[1]._id}
                       initial={{ opacity: 0, y: 24 }}
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true }}
                       transition={{ duration: 0.5, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
                     >
-                      <ArticleCard article={articles[1]} featured index={1} wide />
+                      <ArticleCard article={resolvedArticles[1]} featured index={1} wide />
                     </motion.div>
                   )}
 
-                  {articles[2] && (
+                  {resolvedArticles[2] && (
                     <motion.div
-                      key={articles[2]._id}
+                      key={resolvedArticles[2]._id}
                       initial={{ opacity: 0, y: 24 }}
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true }}
                       transition={{ duration: 0.5, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
                     >
-                      <ArticleCard article={articles[2]} featured index={2} wideCompact />
+                      <ArticleCard article={resolvedArticles[2]} featured index={2} wideCompact />
                     </motion.div>
                   )}
                 </div>
 
                 <div className="grid content-start grid-cols-1 gap-6 sm:grid-cols-2">
-                  {articles.slice(3).map((article, i) => (
+                  {resolvedArticles.slice(3).map((article, i) => (
                     <motion.div
                       key={article._id}
                       initial={{ opacity: 0, y: 24 }}

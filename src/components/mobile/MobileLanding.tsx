@@ -12,6 +12,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fetchHomepageFeed, buildDirectoryHref, buildDirectoryListingHref, getPortalReturnUrl, type HomepageFeedPlace, type HomepageFeedEvent } from "@/lib/homepage-feed";
 import StoryViewer from "@/components/StoryViewer";
 import { getArticleHref } from "@/lib/articleRouting";
+import { useResolvedArticles } from "@/hooks/use-resolved-articles";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -1067,22 +1068,23 @@ export default function MobileLanding() {
   const nav = useNavigate();
 
   const allArticles = useQuery(api.articles.list, { limit: 30 });
+  const resolvedArticles = useResolvedArticles(allArticles);
   const updates = useQuery(api.updates.list, {});
   const events = useQuery(api.events.list, { limit: 8 });
   const authors = useQuery(api.users.getAuthors, {});
 
   const heroArticles = useMemo(() => {
     const authorMap = new Map((authors ?? []).map((author: any) => [author.name, author.image]));
-    return (allArticles ?? []).slice(0, 4).map((article: any) => ({
+    return (resolvedArticles ?? []).slice(0, 4).map((article: any) => ({
       ...article,
       authorImage: article.authorImage || (article.author ? authorMap.get(article.author) : undefined),
     }));
-  }, [allArticles, authors]);
+  }, [resolvedArticles, authors]);
 
   const feedArticles = useMemo(() => {
-    const base = activeCategory === "all" ? (allArticles ?? []) : (allArticles ?? []).filter((a: any) => a.category === activeCategory);
+    const base = activeCategory === "all" ? (resolvedArticles ?? []) : (resolvedArticles ?? []).filter((a: any) => a.category === activeCategory);
     return base.slice(0, 11);
-  }, [allArticles, activeCategory]);
+  }, [resolvedArticles, activeCategory]);
 
   const largeArticles = feedArticles.slice(0, 3);
   const listArticles = feedArticles.slice(3);

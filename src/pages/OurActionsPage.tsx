@@ -9,6 +9,7 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { useState, useRef } from "react";
 import { useNavigate } from "react-router";
 import { getArticleHref } from "@/lib/articleRouting";
+import { useResolvedArticles } from "@/hooks/use-resolved-articles";
 
 const ACTION_TYPE_CONFIG: Record<string, { label: string; color: string; bg: string; Icon: React.ElementType }> = {
   akcja: { label: "Akcja", color: "text-rose-600 dark:text-rose-400", bg: "bg-rose-50 border-rose-200 dark:bg-rose-950/30 dark:border-rose-800", Icon: Target },
@@ -45,6 +46,7 @@ function OurActionsCard({ article, index }: { article: any; index: number }) {
   const action = (article as any).ourActions;
   const actionType = action?.actionType;
   const typeCfg = actionType ? ACTION_TYPE_CONFIG[actionType] : null;
+  const relationProject = article.__relationMeta?.ourActionsProjectLabel;
 
   return (
     <motion.div
@@ -76,6 +78,7 @@ function OurActionsCard({ article, index }: { article: any; index: number }) {
         )}
         <div className="p-5">
           <h3 className="mb-2 line-clamp-2 text-base font-black leading-tight text-foreground group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">{article.title}</h3>
+          {relationProject && <p className="mb-2 text-xs font-semibold text-rose-700 dark:text-rose-300">{relationProject}</p>}
           {article.excerpt && <p className="mb-3 line-clamp-2 text-sm text-muted-foreground leading-relaxed">{article.excerpt}</p>}
           {action?.results && (
             <div className="mb-3 rounded-xl bg-rose-50 dark:bg-rose-950/20 border border-rose-100 dark:border-rose-900/30 px-3 py-2">
@@ -97,15 +100,16 @@ function OurActionsCard({ article, index }: { article: any; index: number }) {
 
 export default function OurActionsPage() {
   const articles = useQuery(api.articles.list, { category: "nasze_dzialania", limit: 50 });
+  const resolvedArticles = useResolvedArticles(articles);
   const [typeFilter, setTypeFilter] = useState<string>("all");
   const heroRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
   const heroY = useTransform(scrollYProgress, [0, 1], ["0%", "40%"]);
   const heroOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
 
-  const filteredArticles = articles?.filter(a => typeFilter === "all" || (a as any).ourActions?.actionType === typeFilter);
+  const filteredArticles = resolvedArticles?.filter(a => typeFilter === "all" || (a as any).ourActions?.actionType === typeFilter);
 
-  if (articles === undefined) return <OurActionsSkeleton />;
+  if (resolvedArticles === undefined) return <OurActionsSkeleton />;
 
   return (
     <div className="min-h-screen bg-background">
