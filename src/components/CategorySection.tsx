@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 interface CategorySectionProps {
   id: string;
   title: string;
-  category: "miasto" | "rozrywka" | "kultura" | "biznes" | "gastronomia" | "bydgoszczanie";
+  category: "miasto" | "rozrywka" | "kultura" | "biznes" | "gastronomia" | "bydgoszczanie" | "medyczna" | "sport" | "polityka" | "inwestycje" | "nasze_dzialania";
   description: string;
   icon: React.ReactNode;
   accentColor: string;
@@ -24,6 +24,11 @@ const categoryShells: Record<CategorySectionProps["category"], string> = {
   biznes: "bg-[linear-gradient(135deg,rgba(236,253,245,0.94),rgba(255,255,255,0.86)_42%,rgba(240,253,250,0.88))] dark:bg-[linear-gradient(135deg,rgba(6,78,59,0.15),rgba(15,23,42,0.30)_42%,rgba(6,95,70,0.11))]",
   gastronomia: "bg-[linear-gradient(135deg,rgba(255,247,237,0.94),rgba(255,255,255,0.86)_42%,rgba(255,251,235,0.9))] dark:bg-[linear-gradient(135deg,rgba(124,45,18,0.16),rgba(15,23,42,0.30)_42%,rgba(154,52,18,0.12))]",
   bydgoszczanie: "bg-[linear-gradient(135deg,rgba(255,241,242,0.94),rgba(255,255,255,0.86)_42%,rgba(253,242,248,0.9))] dark:bg-[linear-gradient(135deg,rgba(136,19,55,0.15),rgba(15,23,42,0.30)_42%,rgba(159,18,57,0.11))]",
+  medyczna: "bg-[linear-gradient(135deg,rgba(236,254,255,0.94),rgba(255,255,255,0.86)_42%,rgba(240,253,255,0.9))] dark:bg-[linear-gradient(135deg,rgba(8,51,68,0.15),rgba(15,23,42,0.30)_42%,rgba(6,78,59,0.11))]",
+  sport: "bg-[linear-gradient(135deg,rgba(239,246,255,0.94),rgba(255,255,255,0.86)_42%,rgba(238,242,255,0.9))] dark:bg-[linear-gradient(135deg,rgba(30,58,138,0.16),rgba(15,23,42,0.30)_42%,rgba(37,99,235,0.12))]",
+  polityka: "bg-[linear-gradient(135deg,rgba(248,250,252,0.94),rgba(255,255,255,0.86)_42%,rgba(241,245,249,0.9))] dark:bg-[linear-gradient(135deg,rgba(51,65,85,0.15),rgba(15,23,42,0.30)_42%,rgba(71,85,105,0.11))]",
+  inwestycje: "bg-[linear-gradient(135deg,rgba(254,252,232,0.94),rgba(255,255,255,0.86)_42%,rgba(254,249,195,0.9))] dark:bg-[linear-gradient(135deg,rgba(113,63,18,0.15),rgba(15,23,42,0.30)_42%,rgba(146,64,14,0.11))]",
+  nasze_dzialania: "bg-[linear-gradient(135deg,rgba(250,245,255,0.94),rgba(255,255,255,0.86)_42%,rgba(250,232,255,0.9))] dark:bg-[linear-gradient(135deg,rgba(88,28,135,0.15),rgba(15,23,42,0.30)_42%,rgba(126,34,206,0.11))]",
 };
 
 const categoryOrbs: Record<CategorySectionProps["category"], { top: string; bottom: string; line: string }> = {
@@ -57,6 +62,31 @@ const categoryOrbs: Record<CategorySectionProps["category"], { top: string; bott
     bottom: "bg-pink-200/35",
     line: "from-rose-300/80 via-pink-200/30 to-transparent",
   },
+  medyczna: {
+    top: "bg-cyan-200/60",
+    bottom: "bg-teal-200/35",
+    line: "from-cyan-300/80 via-teal-200/30 to-transparent",
+  },
+  sport: {
+    top: "bg-blue-200/60",
+    bottom: "bg-indigo-200/40",
+    line: "from-blue-300/80 via-indigo-200/30 to-transparent",
+  },
+  polityka: {
+    top: "bg-slate-200/60",
+    bottom: "bg-gray-200/35",
+    line: "from-slate-300/80 via-gray-200/30 to-transparent",
+  },
+  inwestycje: {
+    top: "bg-amber-200/60",
+    bottom: "bg-yellow-200/40",
+    line: "from-amber-300/80 via-yellow-200/30 to-transparent",
+  },
+  nasze_dzialania: {
+    top: "bg-purple-200/60",
+    bottom: "bg-fuchsia-200/35",
+    line: "from-purple-300/80 via-fuchsia-200/30 to-transparent",
+  },
 };
 
 const categoryButtonColors: Record<CategorySectionProps["category"], string> = {
@@ -66,6 +96,11 @@ const categoryButtonColors: Record<CategorySectionProps["category"], string> = {
   biznes: "hover:bg-emerald-600 hover:text-white hover:border-emerald-600 group-hover:bg-emerald-600 group-hover:text-white group-hover:border-emerald-600",
   gastronomia: "hover:bg-orange-600 hover:text-white hover:border-orange-600 group-hover:bg-orange-600 group-hover:text-white group-hover:border-orange-600",
   bydgoszczanie: "hover:bg-rose-600 hover:text-white hover:border-rose-600 group-hover:bg-rose-600 group-hover:text-white group-hover:border-rose-600",
+  medyczna: "hover:bg-cyan-600 hover:text-white hover:border-cyan-600 group-hover:bg-cyan-600 group-hover:text-white group-hover:border-cyan-600",
+  sport: "hover:bg-blue-600 hover:text-white hover:border-blue-600 group-hover:bg-blue-600 group-hover:text-white group-hover:border-blue-600",
+  polityka: "hover:bg-slate-700 hover:text-white hover:border-slate-700 group-hover:bg-slate-700 group-hover:text-white group-hover:border-slate-700",
+  inwestycje: "hover:bg-amber-600 hover:text-white hover:border-amber-600 group-hover:bg-amber-600 group-hover:text-white group-hover:border-amber-600",
+  nasze_dzialania: "hover:bg-purple-600 hover:text-white hover:border-purple-600 group-hover:bg-purple-600 group-hover:text-white group-hover:border-purple-600",
 };
 
 export default function CategorySection({ id, title, category, description, icon, accentColor, className = "" }: CategorySectionProps) {

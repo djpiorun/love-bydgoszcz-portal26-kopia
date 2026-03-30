@@ -17,6 +17,10 @@ import ArticleOpinion from "@/components/article/ArticleOpinion";
 import ArticleDialog from "@/components/article/ArticleDialog";
 import ArticleAnnouncement from "@/components/article/ArticleAnnouncement";
 import ArticleSponsored from "@/components/article/ArticleSponsored";
+import ArticleSport from "@/components/article/ArticleSport";
+import ArticlePolitics from "@/components/article/ArticlePolitics";
+import ArticleInvestment from "@/components/article/ArticleInvestment";
+import ArticleOurActions from "@/components/article/ArticleOurActions";
 import ArticleInlineAd from "@/components/ads/ArticleInlineAd";
 import ArticleTTS from "@/components/article/ArticleTTS";
 import { motion, AnimatePresence } from "framer-motion";
@@ -998,7 +1002,23 @@ function renderElement(
                 <BydgoszczanieAfterContent article={article} />
               </div>
             ) : (
-              <ArticleContentWithEmbeds article={article} />
+              <>
+                <ArticleContentWithEmbeds article={article} />
+
+                {/* Category-specific components */}
+                {article.category === "sport" && (article as any).sport?.enabled && (
+                  <ArticleSport data={(article as any).sport} />
+                )}
+                {article.category === "polityka" && (article as any).politics?.enabled && (
+                  <ArticlePolitics data={(article as any).politics} />
+                )}
+                {article.category === "inwestycje" && (article as any).investment?.enabled && (
+                  <ArticleInvestment data={(article as any).investment} />
+                )}
+                {article.category === "nasze_dzialania" && (article as any).ourActions?.enabled && (
+                  <ArticleOurActions data={(article as any).ourActions} />
+                )}
+              </>
             )}
           </div>
         </motion.div>

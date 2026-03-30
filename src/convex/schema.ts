@@ -23,6 +23,10 @@ export const CATEGORIES = {
   GASTRONOMIA: "gastronomia",
   BYDGOSZCZANIE: "bydgoszczanie",
   MEDYCZNA: "medyczna",
+  SPORT: "sport",
+  POLITYKA: "polityka",
+  INWESTYCJE: "inwestycje",
+  NASZE_DZIALANIA: "nasze_dzialania",
 } as const;
 
 export const categoryValidator = v.union(
@@ -33,6 +37,10 @@ export const categoryValidator = v.union(
   v.literal(CATEGORIES.GASTRONOMIA),
   v.literal(CATEGORIES.BYDGOSZCZANIE),
   v.literal(CATEGORIES.MEDYCZNA),
+  v.literal(CATEGORIES.SPORT),
+  v.literal(CATEGORIES.POLITYKA),
+  v.literal(CATEGORIES.INWESTYCJE),
+  v.literal(CATEGORIES.NASZE_DZIALANIA),
 );
 
 export const pollOptionValidator = v.object({
@@ -584,6 +592,204 @@ export const articleSponsoredValidator = v.object({
   ),
 });
 
+// SPORT CATEGORY STRUCTURES
+export const sportTeamValidator = v.object({
+  id: v.string(),
+  name: v.string(),
+  shortName: v.optional(v.string()),
+  logo: v.optional(v.string()),
+  color: v.optional(v.string()),
+  type: v.union(
+    v.literal("home"),
+    v.literal("away"),
+  ),
+});
+
+export const sportPlayerValidator = v.object({
+  id: v.string(),
+  name: v.string(),
+  number: v.optional(v.string()),
+  position: v.optional(v.string()),
+  rating: v.optional(v.number()),
+});
+
+export const sportMatchStatValidator = v.object({
+  label: v.string(),
+  homeValue: v.string(),
+  awayValue: v.string(),
+});
+
+export const articleSportValidator = v.object({
+  enabled: v.boolean(),
+  sportType: v.union(
+    v.literal("pilka_nozna"),
+    v.literal("zuzel"),
+    v.literal("siatkowka"),
+    v.literal("inne"),
+  ),
+  isMatchReport: v.optional(v.boolean()),
+  matchDate: v.optional(v.string()),
+  matchLocation: v.optional(v.string()),
+  league: v.optional(v.string()),
+  round: v.optional(v.string()),
+  homeTeam: v.optional(sportTeamValidator),
+  awayTeam: v.optional(sportTeamValidator),
+  homeScore: v.optional(v.string()),
+  awayScore: v.optional(v.string()),
+  matchStatus: v.optional(v.union(
+    v.literal("zaplanowany"),
+    v.literal("trwa"),
+    v.literal("zakonczony"),
+    v.literal("odwolany"),
+  )),
+  homeLineup: v.optional(v.array(sportPlayerValidator)),
+  awayLineup: v.optional(v.array(sportPlayerValidator)),
+  matchStats: v.optional(v.array(sportMatchStatValidator)),
+  scorers: v.optional(v.array(v.string())),
+  yellowCards: v.optional(v.array(v.string())),
+  redCards: v.optional(v.array(v.string())),
+  matchHighlights: v.optional(v.array(v.string())),
+  leagueTableUrl: v.optional(v.string()),
+  styleVariant: v.union(
+    v.literal("dynamic"),
+    v.literal("modern"),
+    v.literal("classic"),
+  ),
+});
+
+// POLITYKA CATEGORY STRUCTURES
+export const politicianValidator = v.object({
+  id: v.string(),
+  fullName: v.string(),
+  firstName: v.optional(v.string()),
+  lastName: v.optional(v.string()),
+  photo: v.optional(v.string()),
+  party: v.optional(v.string()),
+  position: v.optional(v.string()),
+  bio: v.optional(v.string()),
+  facebookUrl: v.optional(v.string()),
+  twitterUrl: v.optional(v.string()),
+  websiteUrl: v.optional(v.string()),
+});
+
+export const politicalEventValidator = v.object({
+  id: v.string(),
+  date: v.string(),
+  title: v.string(),
+  description: v.optional(v.string()),
+  type: v.optional(v.union(
+    v.literal("wypowiedz"),
+    v.literal("decyzja"),
+    v.literal("glosowanie"),
+    v.literal("inne"),
+  )),
+});
+
+export const articlePoliticsValidator = v.object({
+  enabled: v.boolean(),
+  politicians: v.optional(v.array(politicianValidator)),
+  mainPoliticianId: v.optional(v.string()),
+  politicalContext: v.optional(v.string()),
+  parties: v.optional(v.array(v.string())),
+  topic: v.optional(v.string()),
+  timeline: v.optional(v.array(politicalEventValidator)),
+  relatedLegislation: v.optional(v.string()),
+  styleVariant: v.union(
+    v.literal("editorial"),
+    v.literal("news"),
+    v.literal("analysis"),
+  ),
+});
+
+// INWESTYCJE CATEGORY STRUCTURES
+export const investmentPhaseValidator = v.object({
+  id: v.string(),
+  date: v.string(),
+  title: v.string(),
+  description: v.optional(v.string()),
+  status: v.union(
+    v.literal("completed"),
+    v.literal("current"),
+    v.literal("upcoming"),
+  ),
+});
+
+export const articleInvestmentValidator = v.object({
+  enabled: v.boolean(),
+  projectName: v.string(),
+  projectStatus: v.union(
+    v.literal("planowana"),
+    v.literal("w_trakcie"),
+    v.literal("zakonczona"),
+    v.literal("wstrzymana"),
+  ),
+  location: v.optional(v.string()),
+  startDate: v.optional(v.string()),
+  endDate: v.optional(v.string()),
+  estimatedEndDate: v.optional(v.string()),
+  budget: v.optional(v.string()),
+  contractor: v.optional(v.string()),
+  investor: v.optional(v.string()),
+  progressPercent: v.optional(v.number()),
+  timeline: v.optional(v.array(investmentPhaseValidator)),
+  mapUrl: v.optional(v.string()),
+  beforeImages: v.optional(v.array(v.string())),
+  afterImages: v.optional(v.array(v.string())),
+  impactDescription: v.optional(v.string()),
+  styleVariant: v.union(
+    v.literal("technical"),
+    v.literal("visual"),
+    v.literal("report"),
+  ),
+});
+
+// NASZE DZIAŁANIA CATEGORY STRUCTURES
+export const actionPartnerValidator = v.object({
+  id: v.string(),
+  name: v.string(),
+  logo: v.optional(v.string()),
+  url: v.optional(v.string()),
+});
+
+export const actionMilestoneValidator = v.object({
+  id: v.string(),
+  date: v.string(),
+  title: v.string(),
+  description: v.optional(v.string()),
+  imageUrl: v.optional(v.string()),
+});
+
+export const articleOurActionsValidator = v.object({
+  enabled: v.boolean(),
+  actionType: v.union(
+    v.literal("akcja"),
+    v.literal("projekt"),
+    v.literal("kampania"),
+    v.literal("wspolpraca"),
+  ),
+  actionStatus: v.union(
+    v.literal("aktywna"),
+    v.literal("zakonczona"),
+    v.literal("planowana"),
+  ),
+  startDate: v.optional(v.string()),
+  endDate: v.optional(v.string()),
+  partners: v.optional(v.array(actionPartnerValidator)),
+  milestones: v.optional(v.array(actionMilestoneValidator)),
+  results: v.optional(v.string()),
+  participants: v.optional(v.string()),
+  impact: v.optional(v.string()),
+  gallery: v.optional(v.array(v.string())),
+  ctaLabel: v.optional(v.string()),
+  ctaUrl: v.optional(v.string()),
+  videoUrl: v.optional(v.string()),
+  styleVariant: v.union(
+    v.literal("storytelling"),
+    v.literal("brand"),
+    v.literal("impact"),
+  ),
+});
+
 const schema = defineSchema(
   {
     ...authTables,
@@ -720,6 +926,10 @@ const schema = defineSchema(
       dialog: v.optional(articleDialogValidator),
       announcement: v.optional(articleAnnouncementValidator),
       sponsored: v.optional(articleSponsoredValidator),
+      sport: v.optional(articleSportValidator),
+      politics: v.optional(articlePoliticsValidator),
+      investment: v.optional(articleInvestmentValidator),
+      ourActions: v.optional(articleOurActionsValidator),
     })
       .index("by_category", ["category"])
       .index("by_featured", ["featured"])
@@ -1133,6 +1343,72 @@ const schema = defineSchema(
     })
       .index("by_publishedAt", ["publishedAt"])
       .index("by_category", ["category"]),
+
+    politicians: defineTable({
+      fullName: v.string(),
+      firstName: v.optional(v.string()),
+      lastName: v.optional(v.string()),
+      slug: v.string(),
+      photo: v.optional(v.string()),
+      party: v.optional(v.string()),
+      position: v.optional(v.string()),
+      bio: v.optional(v.string()),
+      facebookUrl: v.optional(v.string()),
+      twitterUrl: v.optional(v.string()),
+      websiteUrl: v.optional(v.string()),
+      isActive: v.optional(v.boolean()),
+    })
+      .index("by_slug", ["slug"])
+      .index("by_party", ["party"])
+      .searchIndex("search_name", { searchField: "fullName" }),
+
+    sport_teams: defineTable({
+      name: v.string(),
+      shortName: v.optional(v.string()),
+      slug: v.string(),
+      logo: v.optional(v.string()),
+      primaryColor: v.optional(v.string()),
+      secondaryColor: v.optional(v.string()),
+      sportType: v.union(
+        v.literal("pilka_nozna"),
+        v.literal("zuzel"),
+        v.literal("siatkowka"),
+        v.literal("inne"),
+      ),
+      league: v.optional(v.string()),
+      city: v.optional(v.string()),
+      stadium: v.optional(v.string()),
+      founded: v.optional(v.string()),
+      website: v.optional(v.string()),
+      isActive: v.optional(v.boolean()),
+    })
+      .index("by_slug", ["slug"])
+      .index("by_sportType", ["sportType"])
+      .searchIndex("search_name", { searchField: "name" }),
+
+    investments: defineTable({
+      projectName: v.string(),
+      slug: v.string(),
+      description: v.optional(v.string()),
+      projectStatus: v.union(
+        v.literal("planowana"),
+        v.literal("w_trakcie"),
+        v.literal("zakonczona"),
+        v.literal("wstrzymana"),
+      ),
+      location: v.optional(v.string()),
+      startDate: v.optional(v.string()),
+      endDate: v.optional(v.string()),
+      budget: v.optional(v.string()),
+      contractor: v.optional(v.string()),
+      investor: v.optional(v.string()),
+      progressPercent: v.optional(v.number()),
+      mainImageUrl: v.optional(v.string()),
+      isActive: v.optional(v.boolean()),
+    })
+      .index("by_slug", ["slug"])
+      .index("by_status", ["projectStatus"])
+      .searchIndex("search_name", { searchField: "projectName" }),
   },
   {
     schemaValidation: false,
