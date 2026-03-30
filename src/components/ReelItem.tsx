@@ -1,6 +1,7 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { Heart, MessageCircle, ArrowRight, BookOpen, Mic, BarChart2, FileText, Lightbulb, Users, Send, DollarSign, ChevronDown } from "lucide-react";
 import { useNavigate } from "react-router";
+import { getArticleHref } from "@/lib/articleRouting";
 
 const categoryLabels: Record<string, string> = {
   miasto: "Miasto", rozrywka: "Rozrywka", kultura: "Kultura",
@@ -122,7 +123,7 @@ export default function ReelItem({
             <div className="mt-4 flex justify-end">
               <button
                 type="button"
-                onClick={() => navigate(`/${article.slug || article._id}`)}
+                onClick={() => navigate(getArticleHref(article))}
                 className="rounded-full border border-white/15 bg-black/28 px-3 py-2 text-[10px] font-black uppercase tracking-[0.14em] text-white backdrop-blur-sm transition active:scale-95"
               >
                 <span className="inline-flex items-center gap-1">

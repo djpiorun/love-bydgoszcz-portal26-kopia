@@ -11,6 +11,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fetchHomepageFeed, buildDirectoryHref, buildDirectoryListingHref, getPortalReturnUrl, type HomepageFeedPlace, type HomepageFeedEvent } from "@/lib/homepage-feed";
 import StoryViewer from "@/components/StoryViewer";
+import { getArticleHref } from "@/lib/articleRouting";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -23,6 +24,10 @@ const CATEGORIES = [
   { key: "bydgoszczanie", label: "Bydgoszczanie", dot: "bg-violet-500",   icon: Users,       href: "/bydgoszczanie",  from: "#7c3aed", to: "#9333ea" },
   { key: "biznes",        label: "Biznes",        dot: "bg-emerald-500",  icon: TrendingUp,  href: "/biznes",         from: "#059669", to: "#0d9488" },
   { key: "gastronomia",   label: "Gastro",        dot: "bg-orange-500",   icon: Flame,       href: "/gastronomia",    from: "#ea580c", to: "#dc2626" },
+  { key: "sport",         label: "Sport",         dot: "bg-blue-600",     icon: PlayCircle,  href: "/sport",          from: "#2563eb", to: "#4f46e5" },
+  { key: "polityka",      label: "Polityka",      dot: "bg-slate-700",    icon: Newspaper,   href: "/polityka",       from: "#475569", to: "#0f172a" },
+  { key: "inwestycje",    label: "Inwest.",       dot: "bg-amber-500",    icon: TrendingUp,  href: "/inwestycje",     from: "#d97706", to: "#f59e0b" },
+  { key: "nasze_dzialania", label: "Działania",   dot: "bg-pink-600",     icon: Heart,       href: "/nasze-dzialania", from: "#e11d48", to: "#db2777" },
 ] as const;
 
 type CategoryKey = (typeof CATEGORIES)[number]["key"];
@@ -30,20 +35,20 @@ type CategoryKey = (typeof CATEGORIES)[number]["key"];
 const CAT_LABEL: Record<string, string> = {
   miasto: "Miasto", rozrywka: "Rozrywka", kultura: "Kultura",
   biznes: "Biznes", gastronomia: "Gastro", bydgoszczanie: "Bydgoszczanie",
-  medyczna: "Medycyna",
+  medyczna: "Medycyna", sport: "Sport", polityka: "Polityka", inwestycje: "Inwestycje", nasze_dzialania: "Nasze Działania",
 };
 const CAT_COLOR: Record<string, string> = {
   miasto: "bg-blue-500", rozrywka: "bg-rose-500", kultura: "bg-amber-500",
   biznes: "bg-emerald-500", gastronomia: "bg-orange-500",
-  bydgoszczanie: "bg-violet-500", medyczna: "bg-teal-500",
+  bydgoszczanie: "bg-violet-500", medyczna: "bg-teal-500", sport: "bg-blue-600", polityka: "bg-slate-700", inwestycje: "bg-amber-500", nasze_dzialania: "bg-pink-600",
 };
 const CAT_FROM: Record<string, string> = {
   miasto: "#2563eb", rozrywka: "#e11d48", kultura: "#d97706",
-  biznes: "#059669", gastronomia: "#ea580c", bydgoszczanie: "#7c3aed", medyczna: "#0d9488",
+  biznes: "#059669", gastronomia: "#ea580c", bydgoszczanie: "#7c3aed", medyczna: "#0d9488", sport: "#2563eb", polityka: "#475569", inwestycje: "#d97706", nasze_dzialania: "#e11d48",
 };
 const CAT_TO: Record<string, string> = {
   miasto: "#0891b2", rozrywka: "#db2777", kultura: "#ea580c",
-  biznes: "#0d9488", gastronomia: "#dc2626", bydgoszczanie: "#9333ea", medyczna: "#0891b2",
+  biznes: "#0d9488", gastronomia: "#dc2626", bydgoszczanie: "#9333ea", medyczna: "#0891b2", sport: "#4f46e5", polityka: "#0f172a", inwestycje: "#f59e0b", nasze_dzialania: "#db2777",
 };
 const CAT_GRADIENT_TOP: Record<string, string> = {
   miasto: "from-blue-900/85 via-blue-900/40 to-transparent",
@@ -53,11 +58,15 @@ const CAT_GRADIENT_TOP: Record<string, string> = {
   gastronomia: "from-orange-900/85 via-orange-900/40 to-transparent",
   bydgoszczanie: "from-violet-900/85 via-violet-900/40 to-transparent",
   medyczna: "from-teal-900/85 via-teal-900/40 to-transparent",
+  sport: "from-blue-900/85 via-indigo-900/40 to-transparent",
+  polityka: "from-slate-900/85 via-slate-900/40 to-transparent",
+  inwestycje: "from-amber-900/85 via-orange-900/40 to-transparent",
+  nasze_dzialania: "from-rose-900/85 via-pink-900/40 to-transparent",
 };
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-function articleHref(a: { slug?: string; _id: string }) { return `/${a.slug || a._id}`; }
+function articleHref(a: { slug?: string; _id: string; title: string }) { return getArticleHref(a); }
 
 function timeAgo(ts: number) {
   const diff = Date.now() - ts;

@@ -9,6 +9,7 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { useState, useRef } from "react";
 import { Link } from "react-router";
 import { useNavigate } from "react-router";
+import { getArticleHref } from "@/lib/articleRouting";
 
 const STATUS_CONFIG = {
   all: { label: "Wszystkie", Icon: BarChart3, color: "from-orange-600 to-amber-600", shadow: "shadow-orange-500/30", light: "bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-950/30 dark:text-orange-300 dark:border-orange-800" },
@@ -34,7 +35,6 @@ function InvestmentSkeleton() {
 
 function InvestmentCard({ article, index }: { article: any; index: number }) {
   const nav = useNavigate();
-  const slug = article.slug || article._id;
   const investment = (article as any).investment;
   const status = investment?.projectStatus;
   const statusCfg = status ? STATUS_CONFIG[status as keyof typeof STATUS_CONFIG] : null;
@@ -46,7 +46,7 @@ function InvestmentCard({ article, index }: { article: any; index: number }) {
       transition={{ delay: Math.min(index * 0.06, 0.4), duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
       whileHover={{ y: -6 }}
       className="group cursor-pointer"
-      onClick={() => nav(`/${slug}`)}
+      onClick={() => nav(getArticleHref(article))}
     >
       <div className="relative overflow-hidden rounded-3xl border border-border/40 bg-card shadow-sm transition-all duration-300 group-hover:border-orange-400/50 group-hover:shadow-xl group-hover:shadow-orange-500/10">
         {article.imageUrl && (
@@ -276,7 +276,6 @@ export default function InvestmentsPage() {
             </div>
             <div className="grid gap-5 md:grid-cols-2">
               {filteredArticles.filter(a => a.featured).slice(0, 2).map((article, index) => {
-                const slug = article.slug || article._id;
                 const investment = (article as any).investment;
                 return (
                   <motion.div
@@ -286,7 +285,7 @@ export default function InvestmentsPage() {
                     transition={{ delay: index * 0.1 }}
                     whileHover={{ scale: 1.02, y: -4 }}
                     className="group relative cursor-pointer overflow-hidden rounded-3xl bg-gradient-to-br from-orange-500 via-amber-600 to-orange-600 dark:from-[#1a0800] dark:via-[#251200] dark:to-[#1a0800] p-7 shadow-2xl border border-orange-400/30 dark:border-orange-700/30"
-                    onClick={() => window.location.href = `/${slug}`}
+                    onClick={() => window.location.href = getArticleHref(article)}
                   >
                     <div className="absolute top-0 right-0 h-40 w-40 rounded-full bg-white/10 dark:bg-orange-500/10 blur-3xl" />
                     <div className="relative z-10">

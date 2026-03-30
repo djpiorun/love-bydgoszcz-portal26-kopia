@@ -3,6 +3,7 @@ import { api } from "@/convex/_generated/api";
 import { Users, ArrowRight, ChevronLeft, ChevronRight, UserRound } from "lucide-react";
 import { useNavigate } from "react-router";
 import { useState } from "react";
+import { getArticleHref } from "@/lib/articleRouting";
 
 export default function BydgoszczanieSlider() {
   const articles = useQuery(api.articles.list, { category: "bydgoszczanie" as const, limit: 10 });
@@ -21,7 +22,6 @@ export default function BydgoszczanieSlider() {
   };
 
   const currentArticle = articles[currentIndex];
-  const articleSlug = (currentArticle as typeof currentArticle & { slug?: string }).slug;
   const currentImageKey = currentArticle.imageUrl || currentArticle._id;
   const isPortraitImage = portraitImages[currentImageKey] ?? false;
 
@@ -61,7 +61,7 @@ export default function BydgoszczanieSlider() {
           <div className="relative">
             <div
               className="group flex cursor-pointer flex-col overflow-hidden rounded-[2rem] border border-white/90 bg-white/92 p-2.5 shadow-[0_18px_50px_rgba(15,23,42,0.07)] backdrop-blur md:flex-row sm:p-3"
-              onClick={() => navigate(`/${articleSlug || currentArticle._id}`)}
+              onClick={() => navigate(getArticleHref(currentArticle))}
             >
                 <div className={`relative shrink-0 overflow-hidden rounded-[1.6rem] ${isPortraitImage ? "h-32 sm:h-36 md:w-[28%]" : "h-44 sm:h-48 md:w-[38%]"} md:h-auto`}>
                   {currentArticle.imageUrl ? (

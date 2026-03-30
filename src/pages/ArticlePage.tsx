@@ -33,6 +33,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { getArticleHref } from "@/lib/articleRouting";
 
 // AgeGate overlay component
 function AgeGate({ onConfirm }: { onConfirm: () => void }) {
@@ -1330,6 +1331,14 @@ export default function ArticlePage() {
     api.comments.countByTarget,
     article?._id ? { targetId: article._id, targetType: "article" } : "skip"
   );
+  const canonicalHref = article ? getArticleHref(article) : null;
+
+  useEffect(() => {
+    if (!canonicalHref) return;
+    if (window.location.pathname !== canonicalHref) {
+      navigate(canonicalHref, { replace: true });
+    }
+  }, [canonicalHref, navigate]);
 
   if (!id) return <NotFound />;
 

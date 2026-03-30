@@ -53,6 +53,10 @@ export default function AktualnosciSection() {
   const categories = [
     { id: "all", label: "Wszystkie" },
     { id: "miasto", label: "Miasto" },
+    { id: "sport", label: "Sport" },
+    { id: "polityka", label: "Polityka" },
+    { id: "inwestycje", label: "Inwestycje" },
+    { id: "nasze_dzialania", label: "Nasze Działania" },
     { id: "rozrywka", label: "Rozrywka" },
     { id: "kultura", label: "Kultura" },
     { id: "biznes", label: "Biznes" },

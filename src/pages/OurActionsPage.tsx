@@ -8,6 +8,7 @@ import { Heart, Users, Megaphone, Handshake, Target, TrendingUp, ChevronRight, S
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useState, useRef } from "react";
 import { useNavigate } from "react-router";
+import { getArticleHref } from "@/lib/articleRouting";
 
 const ACTION_TYPE_CONFIG: Record<string, { label: string; color: string; bg: string; Icon: React.ElementType }> = {
   akcja: { label: "Akcja", color: "text-rose-600 dark:text-rose-400", bg: "bg-rose-50 border-rose-200 dark:bg-rose-950/30 dark:border-rose-800", Icon: Target },
@@ -41,7 +42,6 @@ function OurActionsSkeleton() {
 
 function OurActionsCard({ article, index }: { article: any; index: number }) {
   const nav = useNavigate();
-  const slug = article.slug || article._id;
   const action = (article as any).ourActions;
   const actionType = action?.actionType;
   const typeCfg = actionType ? ACTION_TYPE_CONFIG[actionType] : null;
@@ -53,7 +53,7 @@ function OurActionsCard({ article, index }: { article: any; index: number }) {
       transition={{ delay: Math.min(index * 0.06, 0.4), duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
       whileHover={{ y: -8, scale: 1.02 }}
       className="group cursor-pointer"
-      onClick={() => nav(`/${slug}`)}
+      onClick={() => nav(getArticleHref(article))}
     >
       <div className="relative overflow-hidden rounded-3xl border border-border/40 bg-card shadow-sm transition-all duration-300 group-hover:border-rose-400/50 group-hover:shadow-2xl group-hover:shadow-rose-500/15">
         {article.imageUrl && (
@@ -247,7 +247,6 @@ export default function OurActionsPage() {
             </div>
             <div className="grid gap-5 md:grid-cols-2">
               {filteredArticles.filter(a => a.featured).slice(0, 2).map((article, index) => {
-                const slug = article.slug || article._id;
                 const action = (article as any).ourActions;
                 return (
                   <motion.div
@@ -257,7 +256,7 @@ export default function OurActionsPage() {
                     transition={{ delay: index * 0.1 }}
                     whileHover={{ scale: 1.02, y: -5 }}
                     className="group relative cursor-pointer overflow-hidden rounded-3xl bg-gradient-to-br from-rose-500 via-pink-600 to-rose-600 dark:from-[#1a0408] dark:via-[#200610] dark:to-[#1a0408] p-7 shadow-2xl border border-rose-400/30 dark:border-rose-700/30"
-                    onClick={() => window.location.href = `/${slug}`}
+                    onClick={() => window.location.href = getArticleHref(article)}
                   >
                     <div className="absolute top-0 right-0 h-48 w-48 rounded-full bg-white/10 dark:bg-rose-500/10 blur-3xl" />
                     <div className="relative z-10">

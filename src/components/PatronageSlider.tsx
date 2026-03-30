@@ -4,6 +4,7 @@ import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { ChevronLeft, ChevronRight, Star } from "lucide-react";
 import { Link } from "react-router";
+import { getArticleHref } from "@/lib/articleRouting";
 
 export default function PatronageSlider() {
   const patronages = useQuery(api.articles.getPatronages, { limit: 5 });
@@ -48,7 +49,7 @@ export default function PatronageSlider() {
             transition={{ duration: 0.4 }}
             className="absolute inset-0"
           >
-            <Link to={`/${(patronages[currentIndex] as any).slug || patronages[currentIndex]._id}`} className="block w-full h-full group">
+            <Link to={getArticleHref(patronages[currentIndex] as any)} className="block w-full h-full group">
               {patronages[currentIndex].imageUrl ? (
                 <img 
                   src={patronages[currentIndex].imageUrl} 

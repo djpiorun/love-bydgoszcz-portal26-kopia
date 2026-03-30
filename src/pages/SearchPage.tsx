@@ -4,6 +4,7 @@ import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { getArticleHref } from "@/lib/articleRouting";
 import ArticleCard from "@/components/ArticleCard";
 import EventCard from "@/components/EventCard";
 import { Search as SearchIcon, History, X, ArrowLeft, Clock, FileText, CalendarDays } from "lucide-react";
@@ -214,7 +215,7 @@ function MobileSearchPage() {
                           initial={{ opacity: 0, y: 8 }}
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ duration: 0.22, delay: i * 0.04 }}
-                          onClick={() => navigate(`/${(article as any).slug || article._id}`)}
+                          onClick={() => navigate(getArticleHref(article as any))}
                           className="flex w-full items-start gap-3 rounded-[1.4rem] border border-border/30 bg-card p-3 text-left shadow-sm active:scale-[0.985] transition-transform duration-150"
                         >
                           {(article as any).imageUrl && (

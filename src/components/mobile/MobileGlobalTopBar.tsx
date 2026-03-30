@@ -7,6 +7,7 @@ import { fetchBydgoszczWeather, toWeatherSummary } from "@/lib/weather";
 import type { WeatherSummary } from "@/lib/weather";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { motion, AnimatePresence } from "framer-motion";
+import { getArticleHref } from "@/lib/articleRouting";
 
 // ─── Date Chip ────────────────────────────────────────────────────────────────
 
@@ -147,9 +148,9 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
     localStorage.setItem("searchHistory", JSON.stringify(next));
   };
 
-  const openResult = (slug?: string, id?: string) => {
-    if (!slug && !id) return;
-    navigate(`/${slug || id}`);
+  const openResult = (article?: { slug?: string; _id: string; title: string }) => {
+    if (!article) return;
+    navigate(getArticleHref(article));
     onClose();
     setValue("");
   };
@@ -175,7 +176,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
         key: a._id,
         title: a.title,
         subtitle: a.author || "Artykuł",
-        onClick: () => openResult(a.slug, a._id),
+        onClick: () => openResult(a as any),
         isHistory: false,
       }));
     }

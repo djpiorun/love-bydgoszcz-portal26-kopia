@@ -8,6 +8,7 @@ import { Building2, FileText, Users, ChevronRight, BookOpen, Scale, Landmark, Gl
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useState, useRef } from "react";
 import { useNavigate } from "react-router";
+import { getArticleHref } from "@/lib/articleRouting";
 
 const PARTY_COLORS: Record<string, string> = {
   "Koalicja Obywatelska": "bg-orange-100 text-orange-800 border-orange-200 dark:bg-orange-900/30 dark:text-orange-300 dark:border-orange-800",
@@ -33,7 +34,6 @@ function PoliticsSkeleton() {
 
 function PoliticsArticleCard({ article, index }: { article: any; index: number }) {
   const nav = useNavigate();
-  const slug = article.slug || article._id;
   const img = article.imageUrl;
   const party = (article as any).politics?.politicians?.[0]?.party;
   const partyClass = party ? (PARTY_COLORS[party] || "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700") : null;
@@ -45,7 +45,7 @@ function PoliticsArticleCard({ article, index }: { article: any; index: number }
       transition={{ delay: Math.min(index * 0.06, 0.4), duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
       whileHover={{ y: -5 }}
       className="group cursor-pointer"
-      onClick={() => nav(`/${slug}`)}
+      onClick={() => nav(getArticleHref(article))}
     >
       <div className="relative overflow-hidden rounded-2xl border border-border/50 bg-card shadow-sm transition-all duration-300 group-hover:border-slate-400/50 dark:group-hover:border-slate-600/50 group-hover:shadow-lg">
         {img && (
@@ -245,7 +245,6 @@ export default function PoliticsPage() {
             </div>
             <div className="grid gap-5 md:grid-cols-2">
               {filteredArticles.filter(a => a.featured).slice(0, 2).map((article, index) => {
-                const slug = article.slug || article._id;
                 const party = (article as any).politics?.politicians?.[0]?.party;
                 return (
                   <motion.div
@@ -255,7 +254,7 @@ export default function PoliticsPage() {
                     transition={{ delay: index * 0.1 }}
                     whileHover={{ scale: 1.02, y: -4 }}
                     className="group relative cursor-pointer overflow-hidden rounded-2xl bg-gradient-to-br from-slate-700 via-slate-800 to-slate-900 dark:from-[#0f1520] dark:via-[#141c2e] dark:to-[#0f1520] p-7 shadow-xl border border-slate-500/30 dark:border-slate-700/30"
-                    onClick={() => window.location.href = `/${slug}`}
+                    onClick={() => window.location.href = getArticleHref(article)}
                   >
                     <div className="absolute top-0 right-0 h-40 w-40 rounded-full bg-white/5 blur-3xl" />
                     <div className="relative z-10">

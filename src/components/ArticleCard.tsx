@@ -4,6 +4,7 @@ import { api } from "@/convex/_generated/api";
 import { User, ArrowRight, Clock, Star, AlertCircle, AlertTriangle, Newspaper, Info, PenLine, BookOpen, Mic, BarChart2, FileText, Lightbulb, Users, Send, DollarSign } from "lucide-react";
 import { useNavigate } from "react-router";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { getArticleHref, getCategoryHref } from "@/lib/articleRouting";
 
 const categoryLabels: Record<string, string> = {
   miasto: "Miasto",
@@ -13,6 +14,10 @@ const categoryLabels: Record<string, string> = {
   gastronomia: "Gastronomia",
   bydgoszczanie: "Bydgoszczanie",
   medyczna: "Medyczna Bydgoszcz",
+  sport: "Sport",
+  polityka: "Polityka",
+  inwestycje: "Inwestycje",
+  nasze_dzialania: "Nasze Działania",
 };
 
 const categoryColors: Record<string, string> = {
@@ -23,6 +28,10 @@ const categoryColors: Record<string, string> = {
   gastronomia: "bg-orange-500",
   bydgoszczanie: "bg-rose-500",
   medyczna: "bg-teal-500",
+  sport: "bg-blue-600",
+  polityka: "bg-slate-700",
+  inwestycje: "bg-amber-600",
+  nasze_dzialania: "bg-purple-600",
 };
 
 const categoryTextColors: Record<string, string> = {
@@ -33,6 +42,10 @@ const categoryTextColors: Record<string, string> = {
   gastronomia: "group-hover:text-orange-500",
   bydgoszczanie: "group-hover:text-rose-500",
   medyczna: "group-hover:text-teal-500",
+  sport: "group-hover:text-blue-600",
+  polityka: "group-hover:text-slate-700",
+  inwestycje: "group-hover:text-amber-600",
+  nasze_dzialania: "group-hover:text-purple-600",
 };
 
 const categoryHoverBg: Record<string, string> = {
@@ -43,6 +56,10 @@ const categoryHoverBg: Record<string, string> = {
   gastronomia: "group-hover:bg-orange-500 group-hover:border-orange-500 group-hover:text-white",
   bydgoszczanie: "group-hover:bg-rose-500 group-hover:border-rose-500 group-hover:text-white",
   medyczna: "group-hover:bg-teal-500 group-hover:border-teal-500 group-hover:text-white",
+  sport: "group-hover:bg-blue-600 group-hover:border-blue-600 group-hover:text-white",
+  polityka: "group-hover:bg-slate-700 group-hover:border-slate-700 group-hover:text-white",
+  inwestycje: "group-hover:bg-amber-600 group-hover:border-amber-600 group-hover:text-white",
+  nasze_dzialania: "group-hover:bg-purple-600 group-hover:border-purple-600 group-hover:text-white",
 };
 
 const categoryGroupHoverBg: Record<string, string> = {
@@ -53,6 +70,10 @@ const categoryGroupHoverBg: Record<string, string> = {
   gastronomia: "group-hover:bg-orange-500 group-hover:text-white group-hover:border-orange-500",
   bydgoszczanie: "group-hover:bg-rose-500 group-hover:text-white group-hover:border-rose-500",
   medyczna: "group-hover:bg-teal-500 group-hover:text-white group-hover:border-teal-500",
+  sport: "group-hover:bg-blue-600 group-hover:text-white group-hover:border-blue-600",
+  polityka: "group-hover:bg-slate-700 group-hover:text-white group-hover:border-slate-700",
+  inwestycje: "group-hover:bg-amber-600 group-hover:text-white group-hover:border-amber-600",
+  nasze_dzialania: "group-hover:bg-purple-600 group-hover:text-white group-hover:border-purple-600",
 };
 
 const categoryBorderColors: Record<string, string> = {
@@ -63,6 +84,10 @@ const categoryBorderColors: Record<string, string> = {
   gastronomia: "border-orange-500 text-orange-600",
   bydgoszczanie: "border-rose-500 text-rose-600",
   medyczna: "border-teal-500 text-teal-600",
+  sport: "border-blue-600 text-blue-600",
+  polityka: "border-slate-700 text-slate-700",
+  inwestycje: "border-amber-600 text-amber-600",
+  nasze_dzialania: "border-purple-600 text-purple-600",
 };
 
 interface ArticleCardProps {
@@ -267,12 +292,13 @@ export default function ArticleCard({
 }: ArticleCardProps) {
   const isMobile = useIsMobile();
   const navigate = useNavigate();
+  const articleHref = getArticleHref(article);
 
   // Compact list style (sidebar)
   if (compact) {
     return (
       <motion.article
-        onClick={() => navigate(`/${article.slug || article._id}`)}
+        onClick={() => navigate(articleHref)}
         initial={{ opacity: 0, x: -12 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.35, delay: index * 0.05, ease: [0.16, 1, 0.3, 1] }}
@@ -324,7 +350,7 @@ export default function ArticleCard({
   if (list) {
     return (
       <motion.article
-        onClick={() => navigate(`/${article.slug || article._id}`)}
+        onClick={() => navigate(articleHref)}
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: index * 0.08, ease: [0.16, 1, 0.3, 1] }}
@@ -362,7 +388,7 @@ export default function ArticleCard({
             <span
               onClick={(e) => {
                 e.stopPropagation();
-                navigate(`/${article.category}`);
+                navigate(getCategoryHref(article.category));
               }}
               className={`inline-block text-[10px] font-bold px-3 py-1 rounded-full text-white ${categoryColors[article.category]} shadow-md uppercase tracking-wider hover:scale-105 transition-transform cursor-pointer`}
             >
@@ -411,7 +437,7 @@ export default function ArticleCard({
   // Featured card (Magazine Style)
   return (
     <motion.article
-      onClick={() => navigate(`/${article.slug || article._id}`)}
+      onClick={() => navigate(articleHref)}
       initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, delay: index * 0.08, ease: [0.16, 1, 0.3, 1] }}

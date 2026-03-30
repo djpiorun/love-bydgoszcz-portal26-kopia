@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { ArrowRight, Sparkles, BookOpen, Mic, BarChart2, FileText, Lightbulb, Users, Send, DollarSign } from "lucide-react";
+import { getArticleHref } from "@/lib/articleRouting";
 
 const articleTypeBadgeMap: Record<string, { label: string; icon: any; className: string }> = {
   quiz: { label: "QUIZ", icon: BookOpen, className: "bg-fuchsia-500/90 text-white" },
@@ -23,6 +24,10 @@ const categoryLabels: Record<string, string> = {
   gastronomia: "Gastronomia",
   bydgoszczanie: "Bydgoszczanie",
   medyczna: "Medyczna",
+  sport: "Sport",
+  polityka: "Polityka",
+  inwestycje: "Inwestycje",
+  nasze_dzialania: "Nasze Działania",
 };
 
 function HeroCardStack() {
@@ -110,7 +115,7 @@ function HeroCardStack() {
             className="absolute h-[340px] w-[86%] origin-bottom cursor-pointer overflow-hidden rounded-[2rem] bg-card shadow-[0_20px_56px_-14px_rgba(0,0,0,0.5),0_0_0_1px_rgba(255,255,255,0.1)]"
             onClick={() => {
               if (isFront) {
-                window.location.href = `/${(article as any).slug || article._id}`;
+                window.location.href = getArticleHref(article as any);
                 return;
               }
               setOrder((prev) => {

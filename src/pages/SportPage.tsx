@@ -9,6 +9,7 @@ import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion"
 import { useState, useRef } from "react";
 import { useCountUp } from "@/hooks/useCountUp";
 import { useNavigate } from "react-router";
+import { getArticleHref } from "@/lib/articleRouting";
 
 const SPORT_FILTERS = [
   { id: "all", label: "Wszystkie", emoji: "🏆", color: "from-blue-600 to-indigo-600", shadow: "shadow-blue-500/30" },
@@ -35,7 +36,6 @@ function SportSkeleton() {
 
 function SportArticleCard({ article, index }: { article: any; index: number }) {
   const nav = useNavigate();
-  const slug = article.slug || article._id;
   const img = article.imageUrl;
   const sportType = article.sport?.sportType;
   const sportEmoji = sportType === "pilka_nozna" ? "⚽" : sportType === "zuzel" ? "🏍️" : sportType === "siatkowka" ? "🏐" : "🏆";
@@ -47,7 +47,7 @@ function SportArticleCard({ article, index }: { article: any; index: number }) {
       transition={{ delay: Math.min(index * 0.06, 0.4), duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
       whileHover={{ y: -6 }}
       className="group cursor-pointer"
-      onClick={() => nav(`/${slug}`)}
+      onClick={() => nav(getArticleHref(article))}
     >
       <div className="relative overflow-hidden rounded-3xl border border-border/40 bg-card shadow-sm transition-all duration-300 group-hover:border-blue-400/50 group-hover:shadow-xl group-hover:shadow-blue-500/10">
         {img && (
@@ -257,7 +257,6 @@ export default function SportPage() {
             </div>
             <div className="grid gap-5 md:grid-cols-2">
               {filteredArticles.filter(a => a.featured).slice(0, 2).map((article, index) => {
-                const slug = article.slug || article._id;
                 return (
                   <motion.div
                     key={article._id}
@@ -266,7 +265,7 @@ export default function SportPage() {
                     transition={{ delay: index * 0.1 }}
                     whileHover={{ scale: 1.02, y: -4 }}
                     className="group relative cursor-pointer overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-700 dark:from-[#0a1628] dark:via-[#0d1f3c] dark:to-[#0a1628] p-7 shadow-2xl border border-blue-400/30 dark:border-blue-500/20"
-                    onClick={() => window.location.href = `/${slug}`}
+                    onClick={() => window.location.href = getArticleHref(article)}
                   >
                     <div className="absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-indigo-600/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                     <div className="absolute top-0 right-0 h-40 w-40 rounded-full bg-white/10 dark:bg-blue-500/10 blur-3xl" />

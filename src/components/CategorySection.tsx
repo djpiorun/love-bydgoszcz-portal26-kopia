@@ -5,6 +5,7 @@ import ArticleCard from "./ArticleCard";
 import { ChevronRight } from "lucide-react";
 import { useNavigate } from "react-router";
 import { Button } from "@/components/ui/button";
+import { getCategoryHref } from "@/lib/articleRouting";
 
 interface CategorySectionProps {
   id: string;
@@ -109,7 +110,7 @@ export default function CategorySection({ id, title, category, description, icon
   const shellClass = categoryShells[category];
   const orbClass = categoryOrbs[category];
   const buttonColorClass = categoryButtonColors[category];
-  const categoryHref = `/${category}`;
+  const categoryHref = getCategoryHref(category);
 
   return (
     <section id={id} className={`pt-8 pb-8 scroll-mt-20 ${className}`}>

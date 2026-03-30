@@ -11,7 +11,7 @@ import { HomepageDirectoryFeedSections } from "@/components/landing/HomepageDire
 import HomepageHeroAd from "@/components/ads/HomepageHeroAd";
 import PartnerLogosStrip from "@/components/ads/PartnerLogosStrip";
 import SEO from "@/components/SEO";
-import { Building2, Music, Palette, Briefcase, UtensilsCrossed, Users, Zap, MapPin, ChevronRight } from "lucide-react";
+import { Building2, Music, Palette, Briefcase, UtensilsCrossed, Users, Zap, MapPin, ChevronRight, Trophy, HardHat, Target } from "lucide-react";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Link } from "react-router";
@@ -76,6 +76,42 @@ const categorySections = [
     accentColor: "bg-rose-100",
     bgColor: "bg-muted/30",
   },
+  {
+    id: "sport",
+    title: "Sport",
+    category: "sport" as const,
+    description: "Mecze, wyniki i lokalne emocje sportowe",
+    icon: <Trophy className="w-5 h-5 text-blue-600" />,
+    accentColor: "bg-blue-100",
+    bgColor: "",
+  },
+  {
+    id: "polityka",
+    title: "Polityka",
+    category: "polityka" as const,
+    description: "Samorząd, decyzje i lokalna debata",
+    icon: <Building2 className="w-5 h-5 text-slate-700" />,
+    accentColor: "bg-slate-100",
+    bgColor: "bg-muted/30",
+  },
+  {
+    id: "inwestycje",
+    title: "Inwestycje",
+    category: "inwestycje" as const,
+    description: "Budowy, remonty i rozwój infrastruktury",
+    icon: <HardHat className="w-5 h-5 text-amber-600" />,
+    accentColor: "bg-amber-100",
+    bgColor: "",
+  },
+  {
+    id: "nasze-dzialania",
+    title: "Nasze Działania",
+    category: "nasze_dzialania" as const,
+    description: "Akcje, kampanie i projekty redakcji",
+    icon: <Target className="w-5 h-5 text-purple-600" />,
+    accentColor: "bg-purple-100",
+    bgColor: "bg-muted/30",
+  },
 ];
 
 function HomepageUpdatesStrip() {
@@ -94,6 +130,10 @@ function HomepageUpdatesStrip() {
     gastronomia: "bg-orange-100 text-orange-700 dark:bg-orange-500/18 dark:text-orange-200",
     bydgoszczanie: "bg-cyan-100 text-cyan-700 dark:bg-cyan-500/18 dark:text-cyan-200",
     medyczna: "bg-teal-100 text-teal-700 dark:bg-teal-500/18 dark:text-teal-200",
+    sport: "bg-blue-100 text-blue-700 dark:bg-blue-500/18 dark:text-blue-200",
+    polityka: "bg-slate-100 text-slate-700 dark:bg-slate-500/18 dark:text-slate-200",
+    inwestycje: "bg-amber-100 text-amber-700 dark:bg-amber-500/18 dark:text-amber-200",
+    nasze_dzialania: "bg-purple-100 text-purple-700 dark:bg-purple-500/18 dark:text-purple-200",
   };
 
   const CATEGORY_LABELS: Record<string, string> = {
@@ -104,6 +144,10 @@ function HomepageUpdatesStrip() {
     gastronomia: "Gastronomia",
     bydgoszczanie: "Bydgoszczanie",
     medyczna: "Medycyna",
+    sport: "Sport",
+    polityka: "Polityka",
+    inwestycje: "Inwestycje",
+    nasze_dzialania: "Nasze Działania",
   };
 
   const latest = updates?.slice(0, 5) ?? [];

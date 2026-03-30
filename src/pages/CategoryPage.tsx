@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { getArticleHref } from "@/lib/articleRouting";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 interface CategoryTheme {
@@ -349,7 +350,6 @@ function HeroSlider({ articles, chipColor, heroGradient, config }: { articles: a
   const article = articles[active];
   const img = article.imageUrl || "/assets/logo-lovebydgoszcz.png";
   const authorImg = article.authorImageUrl || null;
-  const slug = article.slug || article._id;
 
   const handleTouchStart = (e: React.TouchEvent) => {
     touchStartX.current = e.touches[0].clientX;
@@ -403,7 +403,7 @@ function HeroSlider({ articles, chipColor, heroGradient, config }: { articles: a
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.97 }}
           transition={{ duration: 0.38, ease: "easeOut" }}
-          onClick={() => nav(`/${slug}`)}
+          onClick={() => nav(getArticleHref(article))}
           className="relative block h-[22rem] w-full overflow-hidden text-left active:scale-[0.985] transition-transform duration-150"
         >
           <img src={img} alt={article.title} className="h-full w-full object-cover" />
@@ -458,14 +458,13 @@ function HeroSlider({ articles, chipColor, heroGradient, config }: { articles: a
 function ArticleListItem({ article, index, chipColor }: { article: any; index: number; chipColor: string }) {
   const nav = useNavigate();
   const img = article.imageUrl || "/assets/logo-lovebydgoszcz.png";
-  const slug = article.slug || article._id;
   return (
     <motion.button
       type="button"
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.22, delay: Math.min(index * 0.04, 0.28) }}
-      onClick={() => nav(`/${slug}`)}
+      onClick={() => nav(getArticleHref(article))}
       className="group flex w-full items-start gap-3.5 py-3.5 text-left transition-colors duration-150 active:bg-muted/40 border-b border-border/20 last:border-0"
     >
       <div className="relative h-[5.5rem] w-[5.5rem] shrink-0 overflow-hidden rounded-[1.15rem] shadow-sm">
@@ -494,14 +493,13 @@ function ArticleListItem({ article, index, chipColor }: { article: any; index: n
 function PopularCard({ article, rank, chipColor, headerFrom, headerTo }: { article: any; rank: number; chipColor: string; headerFrom: string; headerTo: string }) {
   const nav = useNavigate();
   const img = article.imageUrl || "/assets/logo-lovebydgoszcz.png";
-  const slug = article.slug || article._id;
   return (
     <motion.button
       type="button"
       initial={{ opacity: 0, x: 16 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.25, delay: rank * 0.06 }}
-      onClick={() => nav(`/${slug}`)}
+      onClick={() => nav(getArticleHref(article))}
       className="group relative w-[11rem] shrink-0 text-left active:scale-[0.97] transition-transform duration-150"
     >
       <div className="overflow-hidden rounded-[1.7rem] shadow-[0_14px_36px_-18px_rgba(15,23,42,0.38)]">
@@ -609,7 +607,6 @@ function EditorialOverlayCard({
   const nav = useNavigate();
   const img = article.imageUrl || "/assets/logo-lovebydgoszcz.png";
   const authorImg = article.authorImageUrl || null;
-  const slug = article.slug || article._id;
 
   return (
     <motion.button
@@ -617,7 +614,7 @@ function EditorialOverlayCard({
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.28, delay: Math.min(index * 0.08, 0.22) }}
-      onClick={() => nav(`/${slug}`)}
+      onClick={() => nav(getArticleHref(article))}
       className="group relative block w-full overflow-hidden rounded-[1.5rem] text-left active:scale-[0.985] transition-transform duration-150 shadow-[0_8px_24px_-10px_rgba(15,23,42,0.35)]"
     >
       <div className="relative h-[13rem] w-full overflow-hidden">

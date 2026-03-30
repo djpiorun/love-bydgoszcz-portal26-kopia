@@ -264,8 +264,20 @@ export const getBySlug = query({
       .query("articles")
       .withIndex("by_slug", (q) => q.eq("slug", args.slug))
       .first();
-    if (!article || !isPublicArticle(article)) return null;
-    return await hydrateInterviewBlocks(ctx, article);
+    if (article && isPublicArticle(article)) {
+      return await hydrateInterviewBlocks(ctx, article);
+    }
+
+    // Legacy fallback for older entries that never had `slug` persisted.
+    const legacyArticles = await ctx.db
+      .query("articles")
+      .withIndex("by_publishedAt")
+      .order("desc")
+      .take(2000);
+    const legacyArticle = legacyArticles.find((entry) => buildArticleSlug(entry.title) === args.slug);
+
+    if (!legacyArticle || !isPublicArticle(legacyArticle)) return null;
+    return await hydrateInterviewBlocks(ctx, legacyArticle);
   },
 });
 

@@ -5,6 +5,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ArticleCard from "@/components/ArticleCard";
 import { motion } from "framer-motion";
+import { getArticleHref } from "@/lib/articleRouting";
 import { User, FileText, ShieldCheck, Mail, Phone, Globe, Facebook, Instagram, Twitter, ArrowLeft, Clock, ChevronRight } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 
@@ -200,7 +201,7 @@ function MobileAuthorPage({ decodedName }: { decodedName: string }) {
                     initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.3, delay: i * 0.06 }}
-                    onClick={() => nav(`/${article.slug || article._id}`)}
+                    onClick={() => nav(getArticleHref(article))}
                     className="relative block w-full overflow-hidden rounded-[1.75rem] text-left active:scale-[0.985] transition-transform duration-150 bg-card border border-border/30 shadow-[0_8px_28px_-12px_rgba(0,0,0,0.22)]"
                   >
                     <div className="relative h-[11rem] w-full overflow-hidden">
@@ -245,7 +246,7 @@ function MobileAuthorPage({ decodedName }: { decodedName: string }) {
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.22, delay: i * 0.04 }}
-                    onClick={() => nav(`/${article.slug || article._id}`)}
+                    onClick={() => nav(getArticleHref(article))}
                     className="flex w-full items-start gap-3.5 px-1 py-3.5 text-left active:bg-muted/40 transition-colors duration-100 rounded-xl border-b border-border/30 last:border-0"
                   >
                     <div className="h-[5rem] w-[5rem] shrink-0 overflow-hidden rounded-[1rem] shadow-sm">
