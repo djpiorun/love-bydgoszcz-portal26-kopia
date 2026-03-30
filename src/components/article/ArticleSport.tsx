@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Trophy, Calendar, MapPin, Users, TrendingUp, Award } from "lucide-react";
+import { Trophy, Calendar, MapPin, Users, TrendingUp, Award, Zap, Clock } from "lucide-react";
 
 interface SportTeam {
   id: string;
@@ -53,7 +53,7 @@ interface ArticleSportProps {
 export default function ArticleSport({ data }: ArticleSportProps) {
   if (!data.enabled || !data.isMatchReport) return null;
 
-  const getSportIcon = () => {
+  const getSportEmoji = () => {
     switch (data.sportType) {
       case "pilka_nozna": return "⚽";
       case "zuzel": return "🏍️";
@@ -62,155 +62,125 @@ export default function ArticleSport({ data }: ArticleSportProps) {
     }
   };
 
-  const getStatusColor = () => {
-    switch (data.matchStatus) {
-      case "trwa": return "bg-green-500";
-      case "zakonczony": return "bg-slate-500";
-      case "odwolany": return "bg-red-500";
-      default: return "bg-blue-500";
-    }
-  };
+  const isLive = data.matchStatus === "trwa";
+  const isFinished = data.matchStatus === "zakonczony";
 
-  const getStatusLabel = () => {
-    switch (data.matchStatus) {
-      case "trwa": return "NA ŻYWO";
-      case "zakonczony": return "KONIEC";
-      case "odwolany": return "ODWOŁANY";
-      default: return "ZAPOWIEDŹ";
-    }
+  const statusConfig = {
+    trwa: { label: "NA ŻYWO", bg: "bg-green-500", pulse: true },
+    zakonczony: { label: "KONIEC", bg: "bg-slate-600", pulse: false },
+    odwolany: { label: "ODWOŁANY", bg: "bg-red-500", pulse: false },
+    zaplanowany: { label: "ZAPOWIEDŹ", bg: "bg-blue-500", pulse: false },
   };
+  const statusCfg = statusConfig[data.matchStatus || "zaplanowany"];
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="my-8 space-y-6"
+      className="my-8 space-y-5"
     >
-      {/* Scoreboard */}
-      <div className="relative overflow-hidden rounded-3xl border border-border/50 bg-gradient-to-br from-slate-50 via-white to-slate-50/50 p-6 shadow-lg dark:from-slate-900 dark:via-slate-800 dark:to-slate-900/50 dark:border-border/30">
-        {/* Background decoration */}
-        <div className="pointer-events-none absolute inset-0 opacity-40 dark:opacity-20">
-          <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-primary/10 blur-3xl" />
-          <div className="absolute -bottom-10 -left-10 h-40 w-40 rounded-full bg-blue-500/10 blur-3xl" />
+      {/* ── SCOREBOARD ─────────────────────────────────────────────────── */}
+      <div className="relative overflow-hidden rounded-3xl bg-[#0a0f1e] shadow-2xl">
+        {/* Background glow */}
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 h-40 w-80 rounded-full bg-blue-600/20 blur-3xl" />
+          <div className="absolute inset-0 bg-[linear-gradient(to_right,#3b82f610_1px,transparent_1px),linear-gradient(to_bottom,#3b82f610_1px,transparent_1px)] bg-[size:3rem_3rem]" />
         </div>
 
-        <div className="relative z-10">
-          {/* Match Info Header */}
+        <div className="relative z-10 p-6">
+          {/* Header row */}
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <span className="text-2xl">{getSportIcon()}</span>
+            <div className="flex items-center gap-2.5">
+              <span className="text-2xl">{getSportEmoji()}</span>
               <div>
-                {data.league && (
-                  <p className="text-xs font-black uppercase tracking-wider text-muted-foreground">
-                    {data.league}
-                  </p>
-                )}
-                {data.round && (
-                  <p className="text-xs text-muted-foreground">{data.round}</p>
-                )}
+                {data.league && <p className="text-xs font-black uppercase tracking-wider text-blue-300/70">{data.league}</p>}
+                {data.round && <p className="text-[10px] text-slate-500">{data.round}</p>}
               </div>
             </div>
-            <div className={`rounded-full px-3 py-1 text-xs font-black uppercase tracking-wider text-white ${getStatusColor()}`}>
-              {getStatusLabel()}
+            <div className={`flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-black uppercase tracking-wider text-white ${statusCfg.bg}`}>
+              {statusCfg.pulse && (
+                <motion.div
+                  animate={{ scale: [1, 1.5, 1], opacity: [1, 0.4, 1] }}
+                  transition={{ duration: 1.2, repeat: Infinity }}
+                  className="h-2 w-2 rounded-full bg-white"
+                />
+              )}
+              {statusCfg.label}
             </div>
           </div>
 
-          {/* Teams and Score */}
-          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-6">
-            {/* Home Team */}
-            <motion.div
-              whileHover={{ scale: 1.02 }}
-              className="flex flex-col items-center gap-3 text-center"
-            >
+          {/* Teams + Score */}
+          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-4">
+            {/* Home */}
+            <motion.div whileHover={{ scale: 1.03 }} className="flex flex-col items-center gap-3 text-center">
               {data.homeTeam?.logo ? (
-                <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-white p-3 shadow-md dark:bg-slate-800">
-                  <img
-                    src={data.homeTeam.logo}
-                    alt={data.homeTeam.name}
-                    className="h-full w-full object-contain"
-                  />
+                <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-white/5 p-3 border border-white/10">
+                  <img src={data.homeTeam.logo} alt={data.homeTeam.name} className="h-full w-full object-contain" />
                 </div>
               ) : (
                 <div
-                  className="flex h-20 w-20 items-center justify-center rounded-2xl text-3xl font-black text-white shadow-md"
-                  style={{ backgroundColor: data.homeTeam?.color || "#3b82f6" }}
+                  className="flex h-20 w-20 items-center justify-center rounded-2xl text-3xl font-black text-white shadow-lg border border-white/10"
+                  style={{ backgroundColor: `${data.homeTeam?.color || "#3b82f6"}30`, borderColor: `${data.homeTeam?.color || "#3b82f6"}40` }}
                 >
-                  {data.homeTeam?.shortName?.[0] || "H"}
+                  <span style={{ color: data.homeTeam?.color || "#60a5fa" }}>{data.homeTeam?.shortName?.[0] || "H"}</span>
                 </div>
               )}
               <div>
-                <h3 className="text-lg font-black text-foreground">
-                  {data.homeTeam?.name || "Gospodarz"}
-                </h3>
-                <p className="text-xs text-muted-foreground">
-                  {data.homeTeam?.shortName}
-                </p>
+                <h3 className="text-base font-black text-white">{data.homeTeam?.name || "Gospodarz"}</h3>
+                {data.homeTeam?.shortName && <p className="text-xs text-slate-500">{data.homeTeam.shortName}</p>}
               </div>
             </motion.div>
 
             {/* Score */}
-            <div className="flex flex-col items-center">
-              <div className="flex items-center gap-3">
-                <span className="text-5xl font-black text-foreground md:text-6xl">
-                  {data.homeScore || "0"}
-                </span>
-                <span className="text-3xl font-black text-muted-foreground">
-                  :
-                </span>
-                <span className="text-5xl font-black text-foreground md:text-6xl">
-                  {data.awayScore || "0"}
-                </span>
+            <div className="flex flex-col items-center gap-2">
+              <div className="flex items-center gap-2">
+                <span className="text-6xl font-black text-white md:text-7xl tabular-nums">{data.homeScore || "0"}</span>
+                <span className="text-3xl font-black text-slate-600">:</span>
+                <span className="text-6xl font-black text-white md:text-7xl tabular-nums">{data.awayScore || "0"}</span>
               </div>
+              {isLive && (
+                <motion.div
+                  animate={{ opacity: [1, 0.4, 1] }}
+                  transition={{ duration: 1.5, repeat: Infinity }}
+                  className="flex items-center gap-1 text-xs font-bold text-green-400"
+                >
+                  <Clock className="h-3 w-3" />
+                  NA ŻYWO
+                </motion.div>
+              )}
             </div>
 
-            {/* Away Team */}
-            <motion.div
-              whileHover={{ scale: 1.02 }}
-              className="flex flex-col items-center gap-3 text-center"
-            >
+            {/* Away */}
+            <motion.div whileHover={{ scale: 1.03 }} className="flex flex-col items-center gap-3 text-center">
               {data.awayTeam?.logo ? (
-                <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-white p-3 shadow-md dark:bg-slate-800">
-                  <img
-                    src={data.awayTeam.logo}
-                    alt={data.awayTeam.name}
-                    className="h-full w-full object-contain"
-                  />
+                <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-white/5 p-3 border border-white/10">
+                  <img src={data.awayTeam.logo} alt={data.awayTeam.name} className="h-full w-full object-contain" />
                 </div>
               ) : (
                 <div
-                  className="flex h-20 w-20 items-center justify-center rounded-2xl text-3xl font-black text-white shadow-md"
-                  style={{ backgroundColor: data.awayTeam?.color || "#ef4444" }}
+                  className="flex h-20 w-20 items-center justify-center rounded-2xl text-3xl font-black text-white shadow-lg border border-white/10"
+                  style={{ backgroundColor: `${data.awayTeam?.color || "#ef4444"}30`, borderColor: `${data.awayTeam?.color || "#ef4444"}40` }}
                 >
-                  {data.awayTeam?.shortName?.[0] || "A"}
+                  <span style={{ color: data.awayTeam?.color || "#f87171" }}>{data.awayTeam?.shortName?.[0] || "A"}</span>
                 </div>
               )}
               <div>
-                <h3 className="text-lg font-black text-foreground">
-                  {data.awayTeam?.name || "Gość"}
-                </h3>
-                <p className="text-xs text-muted-foreground">
-                  {data.awayTeam?.shortName}
-                </p>
+                <h3 className="text-base font-black text-white">{data.awayTeam?.name || "Gość"}</h3>
+                {data.awayTeam?.shortName && <p className="text-xs text-slate-500">{data.awayTeam.shortName}</p>}
               </div>
             </motion.div>
           </div>
 
-          {/* Match Details */}
-          <div className="mt-6 flex flex-wrap justify-center gap-4 border-t border-border/50 pt-4 text-sm dark:border-border/30">
+          {/* Match details */}
+          <div className="mt-6 flex flex-wrap justify-center gap-4 border-t border-white/5 pt-4 text-sm">
             {data.matchDate && (
-              <div className="flex items-center gap-2 text-muted-foreground">
+              <div className="flex items-center gap-2 text-slate-400">
                 <Calendar className="h-4 w-4" />
-                <span>{new Date(data.matchDate).toLocaleDateString("pl-PL", {
-                  year: "numeric",
-                  month: "long",
-                  day: "numeric",
-                  hour: "2-digit",
-                  minute: "2-digit"
-                })}</span>
+                <span>{new Date(data.matchDate).toLocaleDateString("pl-PL", { year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" })}</span>
               </div>
             )}
             {data.matchLocation && (
-              <div className="flex items-center gap-2 text-muted-foreground">
+              <div className="flex items-center gap-2 text-slate-400">
                 <MapPin className="h-4 w-4" />
                 <span>{data.matchLocation}</span>
               </div>
@@ -219,78 +189,78 @@ export default function ArticleSport({ data }: ArticleSportProps) {
         </div>
       </div>
 
-      {/* Match Stats */}
+      {/* ── MATCH STATS ─────────────────────────────────────────────────── */}
       {data.matchStats && data.matchStats.length > 0 && (
-        <div className="rounded-3xl border border-border/50 bg-card p-6 dark:border-border/30">
-          <h3 className="mb-4 flex items-center gap-2 text-lg font-black">
-            <TrendingUp className="h-5 w-5 text-primary" />
+        <div className="rounded-3xl border border-border/40 bg-card p-6">
+          <h3 className="mb-5 flex items-center gap-2 text-base font-black">
+            <TrendingUp className="h-5 w-5 text-blue-500" />
             Statystyki meczu
           </h3>
           <div className="space-y-4">
-            {data.matchStats.map((stat, index) => (
-              <div key={index} className="space-y-2">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="font-bold text-foreground">{stat.homeValue}</span>
-                  <span className="text-xs font-black uppercase tracking-wider text-muted-foreground">
-                    {stat.label}
-                  </span>
-                  <span className="font-bold text-foreground">{stat.awayValue}</span>
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <div className="h-2 overflow-hidden rounded-full bg-muted">
-                    <div
-                      className="h-full rounded-full bg-primary"
-                      style={{
-                        width: `${(parseFloat(stat.homeValue) / (parseFloat(stat.homeValue) + parseFloat(stat.awayValue))) * 100}%`
-                      }}
+            {data.matchStats.map((stat, index) => {
+              const homeVal = parseFloat(stat.homeValue) || 0;
+              const awayVal = parseFloat(stat.awayValue) || 0;
+              const total = homeVal + awayVal || 1;
+              const homePct = (homeVal / total) * 100;
+              return (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: index * 0.05 }}
+                  className="space-y-2"
+                >
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="font-black text-foreground">{stat.homeValue}</span>
+                    <span className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">{stat.label}</span>
+                    <span className="font-black text-foreground">{stat.awayValue}</span>
+                  </div>
+                  <div className="flex h-2 overflow-hidden rounded-full bg-muted gap-0.5">
+                    <motion.div
+                      initial={{ width: 0 }}
+                      animate={{ width: `${homePct}%` }}
+                      transition={{ duration: 0.8, delay: index * 0.05, ease: "easeOut" }}
+                      className="h-full rounded-l-full bg-blue-500"
+                    />
+                    <motion.div
+                      initial={{ width: 0 }}
+                      animate={{ width: `${100 - homePct}%` }}
+                      transition={{ duration: 0.8, delay: index * 0.05, ease: "easeOut" }}
+                      className="h-full rounded-r-full bg-red-500"
                     />
                   </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-muted">
-                    <div
-                      className="h-full rounded-full bg-red-500"
-                      style={{
-                        width: `${(parseFloat(stat.awayValue) / (parseFloat(stat.homeValue) + parseFloat(stat.awayValue))) * 100}%`
-                      }}
-                    />
-                  </div>
-                </div>
-              </div>
-            ))}
+                </motion.div>
+              );
+            })}
           </div>
         </div>
       )}
 
-      {/* Lineups */}
-      {(data.homeLineup || data.awayLineup) && (
-        <div className="grid gap-6 md:grid-cols-2">
-          {/* Home Lineup */}
+      {/* ── LINEUPS ─────────────────────────────────────────────────────── */}
+      {(data.homeLineup?.length || data.awayLineup?.length) ? (
+        <div className="grid gap-4 md:grid-cols-2">
           {data.homeLineup && data.homeLineup.length > 0 && (
-            <div className="rounded-3xl border border-border/50 bg-card p-6 dark:border-border/30">
-              <h3 className="mb-4 flex items-center gap-2 text-lg font-black">
-                <Users className="h-5 w-5" style={{ color: data.homeTeam?.color || "#3b82f6" }} />
+            <div className="rounded-3xl border border-border/40 bg-card p-5">
+              <h3 className="mb-4 flex items-center gap-2 text-base font-black">
+                <Users className="h-4 w-4" style={{ color: data.homeTeam?.color || "#3b82f6" }} />
                 Skład {data.homeTeam?.shortName || "Gospodarzy"}
               </h3>
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 {data.homeLineup.map((player) => (
-                  <div
-                    key={player.id}
-                    className="flex items-center gap-3 rounded-xl bg-muted/50 p-3 transition-colors hover:bg-muted"
-                  >
+                  <div key={player.id} className="flex items-center gap-3 rounded-xl bg-muted/40 px-3 py-2.5 transition-colors hover:bg-muted">
                     {player.number && (
-                      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-sm font-black text-primary">
+                      <span className="flex h-7 w-7 items-center justify-center rounded-lg text-xs font-black" style={{ backgroundColor: `${data.homeTeam?.color || "#3b82f6"}20`, color: data.homeTeam?.color || "#3b82f6" }}>
                         {player.number}
                       </span>
                     )}
-                    <div className="flex-1">
-                      <p className="font-bold text-foreground">{player.name}</p>
-                      {player.position && (
-                        <p className="text-xs text-muted-foreground">{player.position}</p>
-                      )}
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-bold text-foreground truncate">{player.name}</p>
+                      {player.position && <p className="text-[10px] text-muted-foreground">{player.position}</p>}
                     </div>
                     {player.rating && (
                       <div className="flex items-center gap-1">
-                        <Award className="h-4 w-4 text-yellow-500" />
-                        <span className="text-sm font-bold text-foreground">{player.rating}</span>
+                        <Award className="h-3.5 w-3.5 text-yellow-500" />
+                        <span className="text-sm font-black text-foreground">{player.rating}</span>
                       </div>
                     )}
                   </div>
@@ -298,35 +268,28 @@ export default function ArticleSport({ data }: ArticleSportProps) {
               </div>
             </div>
           )}
-
-          {/* Away Lineup */}
           {data.awayLineup && data.awayLineup.length > 0 && (
-            <div className="rounded-3xl border border-border/50 bg-card p-6 dark:border-border/30">
-              <h3 className="mb-4 flex items-center gap-2 text-lg font-black">
-                <Users className="h-5 w-5" style={{ color: data.awayTeam?.color || "#ef4444" }} />
+            <div className="rounded-3xl border border-border/40 bg-card p-5">
+              <h3 className="mb-4 flex items-center gap-2 text-base font-black">
+                <Users className="h-4 w-4" style={{ color: data.awayTeam?.color || "#ef4444" }} />
                 Skład {data.awayTeam?.shortName || "Gości"}
               </h3>
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 {data.awayLineup.map((player) => (
-                  <div
-                    key={player.id}
-                    className="flex items-center gap-3 rounded-xl bg-muted/50 p-3 transition-colors hover:bg-muted"
-                  >
+                  <div key={player.id} className="flex items-center gap-3 rounded-xl bg-muted/40 px-3 py-2.5 transition-colors hover:bg-muted">
                     {player.number && (
-                      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-500/10 text-sm font-black text-red-600 dark:text-red-400">
+                      <span className="flex h-7 w-7 items-center justify-center rounded-lg text-xs font-black" style={{ backgroundColor: `${data.awayTeam?.color || "#ef4444"}20`, color: data.awayTeam?.color || "#ef4444" }}>
                         {player.number}
                       </span>
                     )}
-                    <div className="flex-1">
-                      <p className="font-bold text-foreground">{player.name}</p>
-                      {player.position && (
-                        <p className="text-xs text-muted-foreground">{player.position}</p>
-                      )}
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-bold text-foreground truncate">{player.name}</p>
+                      {player.position && <p className="text-[10px] text-muted-foreground">{player.position}</p>}
                     </div>
                     {player.rating && (
                       <div className="flex items-center gap-1">
-                        <Award className="h-4 w-4 text-yellow-500" />
-                        <span className="text-sm font-bold text-foreground">{player.rating}</span>
+                        <Award className="h-3.5 w-3.5 text-yellow-500" />
+                        <span className="text-sm font-black text-foreground">{player.rating}</span>
                       </div>
                     )}
                   </div>
@@ -335,28 +298,28 @@ export default function ArticleSport({ data }: ArticleSportProps) {
             </div>
           )}
         </div>
-      )}
+      ) : null}
 
-      {/* Match Highlights */}
+      {/* ── HIGHLIGHTS ──────────────────────────────────────────────────── */}
       {data.matchHighlights && data.matchHighlights.length > 0 && (
-        <div className="rounded-3xl border border-border/50 bg-card p-6 dark:border-border/30">
-          <h3 className="mb-4 flex items-center gap-2 text-lg font-black">
-            <Trophy className="h-5 w-5 text-primary" />
+        <div className="rounded-3xl border border-border/40 bg-card p-6">
+          <h3 className="mb-4 flex items-center gap-2 text-base font-black">
+            <Zap className="h-5 w-5 text-yellow-500" />
             Najważniejsze momenty
           </h3>
-          <ul className="space-y-3">
+          <ul className="space-y-2.5">
             {data.matchHighlights.map((highlight, index) => (
               <motion.li
                 key={index}
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: index * 0.1 }}
+                transition={{ delay: index * 0.08 }}
                 className="flex items-start gap-3 text-sm text-foreground"
               >
-                <span className="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-black text-primary">
+                <span className="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-blue-500/10 text-xs font-black text-blue-600 dark:text-blue-400">
                   {index + 1}
                 </span>
-                <span>{highlight}</span>
+                <span className="leading-relaxed">{highlight}</span>
               </motion.li>
             ))}
           </ul>
