@@ -2,6 +2,7 @@ import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import BackToTop from "@/components/BackToTop";
 import ArticleCard from "@/components/ArticleCard";
 import { Target, Heart, Sparkles, Users, Lightbulb, Handshake, Megaphone, Rocket } from "lucide-react";
 import { motion, useScroll, useTransform } from "framer-motion";
@@ -292,6 +293,104 @@ export default function OurActionsPage() {
 
       {/* Content */}
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        {/* Featured Actions Section */}
+        {filteredArticles && filteredArticles.some(a => a.featured) && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mb-16"
+          >
+            <div className="mb-8 flex items-center gap-3">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-600 to-pink-600 shadow-xl">
+                <Sparkles className="h-6 w-6 text-white" />
+              </div>
+              <div>
+                <h2 className="text-3xl font-black text-foreground">W centrum uwagi</h2>
+                <p className="text-sm text-muted-foreground">Nasze najważniejsze inicjatywy</p>
+              </div>
+            </div>
+
+            <div className="grid gap-6 lg:grid-cols-2">
+              {filteredArticles
+                .filter(a => a.featured)
+                .slice(0, 2)
+                .map((article, index) => {
+                  const action = (article as any).ourActions;
+                  return (
+                    <motion.div
+                      key={article._id}
+                      initial={{ opacity: 0, scale: 0.9 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{
+                        delay: index * 0.15,
+                        type: "spring",
+                        stiffness: 100
+                      }}
+                      whileHover={{ scale: 1.03, y: -6 }}
+                      className="group relative overflow-hidden rounded-3xl bg-gradient-to-br from-rose-500 via-pink-500 to-red-500 p-8 shadow-2xl"
+                    >
+                      {/* Animated Background Pattern */}
+                      <div className="absolute inset-0 opacity-20">
+                        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.1),transparent_50%)]" />
+                      </div>
+
+                      {/* Sparkle Decoration */}
+                      <motion.div
+                        animate={{
+                          scale: [1, 1.2, 1],
+                          rotate: [0, 180, 360]
+                        }}
+                        transition={{
+                          duration: 4,
+                          repeat: Infinity,
+                          ease: "easeInOut"
+                        }}
+                        className="absolute right-8 top-8 opacity-20"
+                      >
+                        <Sparkles className="h-16 w-16 text-white" />
+                      </motion.div>
+
+                      <div className="relative z-10">
+                        <div className="mb-4 flex items-center gap-2">
+                          <div className="rounded-full bg-white px-4 py-1.5 shadow-lg">
+                            <span className="text-sm font-black uppercase text-rose-700">★ Wyróżnione</span>
+                          </div>
+                          {action?.actionType && (
+                            <div className="rounded-full bg-white/30 px-3 py-1 backdrop-blur-sm">
+                              <span className="text-xs font-bold uppercase text-white">
+                                {action.actionType === "akcja" && "🎯 Akcja"}
+                                {action.actionType === "projekt" && "🚀 Projekt"}
+                                {action.actionType === "kampania" && "📢 Kampania"}
+                                {action.actionType === "wspolpraca" && "🤝 Współpraca"}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+
+                        <h3 className="mb-3 text-2xl font-black leading-tight text-white">
+                          {article.title}
+                        </h3>
+
+                        <p className="mb-4 leading-relaxed text-rose-50">{article.excerpt}</p>
+
+                        {action?.results && (
+                          <div className="rounded-2xl bg-white/20 p-4 backdrop-blur-sm">
+                            <p className="text-sm font-bold text-white">{action.results}</p>
+                          </div>
+                        )}
+
+                        <div className="mt-4 flex items-center gap-2 text-sm text-rose-100">
+                          <Heart className="h-4 w-4" />
+                          <span className="font-medium">Redakcja Love Bydgoszcz</span>
+                        </div>
+                      </div>
+                    </motion.div>
+                  );
+                })}
+            </div>
+          </motion.div>
+        )}
+
         {!filteredArticles ? (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {[...Array(6)].map((_, i) => (
@@ -387,6 +486,7 @@ export default function OurActionsPage() {
         )}
       </div>
 
+      <BackToTop />
       <Footer />
     </div>
   );

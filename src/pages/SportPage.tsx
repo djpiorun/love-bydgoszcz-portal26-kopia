@@ -3,10 +3,12 @@ import { api } from "@/convex/_generated/api";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ArticleCard from "@/components/ArticleCard";
+import BackToTop from "@/components/BackToTop";
 import { Trophy, TrendingUp, Filter, Flame, Target, Award } from "lucide-react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
+import { useCountUp } from "@/hooks/useCountUp";
 
 export default function SportPage() {
   const articles = useQuery(api.articles.list, { category: "sport", limit: 50 });
@@ -31,6 +33,11 @@ export default function SportPage() {
     siatkowka: articles?.filter(a => (a as any).sport?.sportType === "siatkowka").length || 0,
   };
 
+  const animatedTotal = useCountUp(stats.total);
+  const animatedPilka = useCountUp(stats.pilka);
+  const animatedZuzel = useCountUp(stats.zuzel);
+  const animatedSiatkowka = useCountUp(stats.siatkowka);
+
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
@@ -45,6 +52,38 @@ export default function SportPage() {
           <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff0a_1px,transparent_1px),linear-gradient(to_bottom,#ffffff0a_1px,transparent_1px)] bg-[size:4rem_4rem]" />
           <div className="absolute right-0 top-0 h-[600px] w-[600px] -translate-y-1/3 translate-x-1/3 rounded-full bg-blue-400/20 blur-[120px]" />
           <div className="absolute bottom-0 left-0 h-[500px] w-[500px] -translate-x-1/3 translate-y-1/3 rounded-full bg-indigo-400/20 blur-[120px]" />
+
+          {/* Floating Trophy Icons */}
+          <motion.div
+            animate={{
+              y: [0, -20, 0],
+              rotate: [0, 5, 0]
+            }}
+            transition={{
+              duration: 4,
+              repeat: Infinity,
+              ease: "easeInOut"
+            }}
+            className="absolute left-[10%] top-[20%] opacity-10"
+          >
+            <Trophy className="h-24 w-24 text-white" />
+          </motion.div>
+
+          <motion.div
+            animate={{
+              y: [0, 15, 0],
+              rotate: [0, -5, 0]
+            }}
+            transition={{
+              duration: 5,
+              repeat: Infinity,
+              ease: "easeInOut",
+              delay: 1
+            }}
+            className="absolute right-[15%] top-[60%] opacity-10"
+          >
+            <Award className="h-20 w-20 text-white" />
+          </motion.div>
         </motion.div>
 
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -85,22 +124,34 @@ export default function SportPage() {
               transition={{ delay: 0.4 }}
               className="mx-auto flex max-w-3xl flex-wrap justify-center gap-4"
             >
-              <div className="rounded-2xl bg-white/10 px-6 py-3 backdrop-blur-sm">
-                <p className="text-3xl font-black text-white">{stats.total}</p>
+              <motion.div
+                whileHover={{ scale: 1.05 }}
+                className="rounded-2xl bg-white/10 px-6 py-3 backdrop-blur-sm"
+              >
+                <p className="text-3xl font-black text-white">{animatedTotal}</p>
                 <p className="text-xs font-bold uppercase tracking-wider text-blue-100">Artykułów</p>
-              </div>
-              <div className="rounded-2xl bg-white/10 px-6 py-3 backdrop-blur-sm">
-                <p className="text-3xl font-black text-white">{stats.pilka}</p>
+              </motion.div>
+              <motion.div
+                whileHover={{ scale: 1.05 }}
+                className="rounded-2xl bg-white/10 px-6 py-3 backdrop-blur-sm"
+              >
+                <p className="text-3xl font-black text-white">{animatedPilka}</p>
                 <p className="text-xs font-bold uppercase tracking-wider text-blue-100">Piłka nożna</p>
-              </div>
-              <div className="rounded-2xl bg-white/10 px-6 py-3 backdrop-blur-sm">
-                <p className="text-3xl font-black text-white">{stats.zuzel}</p>
+              </motion.div>
+              <motion.div
+                whileHover={{ scale: 1.05 }}
+                className="rounded-2xl bg-white/10 px-6 py-3 backdrop-blur-sm"
+              >
+                <p className="text-3xl font-black text-white">{animatedZuzel}</p>
                 <p className="text-xs font-bold uppercase tracking-wider text-blue-100">Żużel</p>
-              </div>
-              <div className="rounded-2xl bg-white/10 px-6 py-3 backdrop-blur-sm">
-                <p className="text-3xl font-black text-white">{stats.siatkowka}</p>
+              </motion.div>
+              <motion.div
+                whileHover={{ scale: 1.05 }}
+                className="rounded-2xl bg-white/10 px-6 py-3 backdrop-blur-sm"
+              >
+                <p className="text-3xl font-black text-white">{animatedSiatkowka}</p>
                 <p className="text-xs font-bold uppercase tracking-wider text-blue-100">Siatkówka</p>
-              </div>
+              </motion.div>
             </motion.div>
           </motion.div>
         </div>
@@ -212,6 +263,76 @@ export default function SportPage() {
 
       {/* Content - Enhanced Grid */}
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        {/* Featured Section */}
+        {filteredArticles && filteredArticles.some(a => a.featured) && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mb-16"
+          >
+            <div className="mb-8 flex items-center gap-3">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-yellow-500 to-orange-600 shadow-lg">
+                <Flame className="h-6 w-6 text-white" />
+              </div>
+              <div>
+                <h2 className="text-3xl font-black text-foreground">Najgorętsze</h2>
+                <p className="text-sm text-muted-foreground">Wyróżnione relacje sportowe</p>
+              </div>
+            </div>
+
+            <div className="grid gap-6 md:grid-cols-2">
+              {filteredArticles
+                .filter(a => a.featured)
+                .slice(0, 2)
+                .map((article, index) => (
+                  <motion.div
+                    key={article._id}
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: index * 0.1 }}
+                    whileHover={{ scale: 1.02, y: -4 }}
+                    className="group relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-500 to-indigo-600 p-8 shadow-2xl"
+                  >
+                    <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4wNSI+PHBhdGggZD0iTTM2IDM0djItMnptMC0ydjItMnptLTItMmgyLTJ6bTAtMmgyLTJ6bS0yLTJoMi0yem0wLTJoMi0yem0tMi0yaDItMnptMC0yaDItMnoiLz48L2c+PC9nPjwvc3ZnPg==')] opacity-30" />
+
+                    <div className="relative z-10">
+                      <div className="mb-4 flex items-center gap-2">
+                        <div className="rounded-full bg-yellow-400 px-3 py-1">
+                          <span className="text-xs font-black uppercase text-blue-900">Wyróżnione</span>
+                        </div>
+                        {(article as any).sport?.sportType && (
+                          <div className="rounded-full bg-white/20 px-3 py-1 backdrop-blur-sm">
+                            <span className="text-xs font-bold text-white">
+                              {(article as any).sport.sportType === "pilka_nozna" && "⚽ Piłka nożna"}
+                              {(article as any).sport.sportType === "zuzel" && "🏍️ Żużel"}
+                              {(article as any).sport.sportType === "siatkowka" && "🏐 Siatkówka"}
+                              {(article as any).sport.sportType === "inne" && "🏆 Inne"}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+
+                      <h3 className="mb-3 text-2xl font-black leading-tight text-white">
+                        {article.title}
+                      </h3>
+
+                      <p className="mb-4 text-blue-100">{article.excerpt}</p>
+
+                      <div className="flex items-center gap-4 text-sm text-blue-100">
+                        <span className="flex items-center gap-1">
+                          <Trophy className="h-4 w-4" />
+                          {article.author}
+                        </span>
+                        <span>•</span>
+                        <span>{new Date(article.publishedAt).toLocaleDateString('pl-PL')}</span>
+                      </div>
+                    </div>
+                  </motion.div>
+                ))}
+            </div>
+          </motion.div>
+        )}
+
         {!filteredArticles ? (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {[...Array(6)].map((_, i) => (
@@ -299,6 +420,7 @@ export default function SportPage() {
         )}
       </div>
 
+      <BackToTop />
       <Footer />
     </div>
   );

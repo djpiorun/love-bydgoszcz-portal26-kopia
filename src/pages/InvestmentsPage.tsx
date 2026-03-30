@@ -2,6 +2,7 @@ import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import BackToTop from "@/components/BackToTop";
 import ArticleCard from "@/components/ArticleCard";
 import { HardHat, TrendingUp, Activity, CheckCircle2, Clock, AlertCircle, BarChart3 } from "lucide-react";
 import { motion, useScroll, useTransform } from "framer-motion";
@@ -246,6 +247,89 @@ export default function InvestmentsPage() {
 
       {/* Content */}
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        {/* Featured Projects Section */}
+        {filteredArticles && filteredArticles.some(a => a.featured) && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mb-16"
+          >
+            <div className="mb-8 flex items-center gap-3">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-600 to-red-600 shadow-lg">
+                <TrendingUp className="h-6 w-6 text-white" />
+              </div>
+              <div>
+                <h2 className="text-3xl font-black text-foreground">Inwestycje priorytetowe</h2>
+                <p className="text-sm text-muted-foreground">Najważniejsze projekty w mieście</p>
+              </div>
+            </div>
+
+            <div className="grid gap-6 lg:grid-cols-2">
+              {filteredArticles
+                .filter(a => a.featured)
+                .slice(0, 2)
+                .map((article, index) => {
+                  const investment = (article as any).investment;
+                  return (
+                    <motion.div
+                      key={article._id}
+                      initial={{ opacity: 0, x: index === 0 ? -20 : 20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: index * 0.1, duration: 0.5 }}
+                      whileHover={{ scale: 1.02, y: -4 }}
+                      className="group relative overflow-hidden rounded-3xl bg-gradient-to-br from-orange-600 via-amber-600 to-yellow-600 p-8 shadow-2xl"
+                    >
+                      {/* Progress Bar Background */}
+                      <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/5 to-white/0" />
+
+                      <div className="relative z-10">
+                        <div className="mb-4 flex items-center justify-between">
+                          <div className="rounded-full bg-white px-4 py-1.5 shadow-lg">
+                            <span className="text-sm font-black uppercase text-orange-700">Priorytet</span>
+                          </div>
+                          {investment?.progressPercent !== undefined && (
+                            <div className="flex items-center gap-2">
+                              <div className="h-2 w-24 overflow-hidden rounded-full bg-white/30">
+                                <div
+                                  className="h-full bg-white transition-all duration-1000"
+                                  style={{ width: `${investment.progressPercent}%` }}
+                                />
+                              </div>
+                              <span className="text-lg font-black text-white">{investment.progressPercent}%</span>
+                            </div>
+                          )}
+                        </div>
+
+                        <h3 className="mb-3 text-2xl font-black leading-tight text-white">
+                          {article.title}
+                        </h3>
+
+                        <p className="mb-4 text-orange-100">{article.excerpt}</p>
+
+                        <div className="flex flex-wrap gap-2">
+                          {investment?.projectStatus && (
+                            <div className="rounded-full bg-white/20 px-3 py-1 backdrop-blur-sm">
+                              <span className="text-xs font-bold uppercase tracking-wider text-white">
+                                {investment.projectStatus === "w_trakcie" && "W REALIZACJI"}
+                                {investment.projectStatus === "planowana" && "PLANOWANA"}
+                                {investment.projectStatus === "zakonczona" && "ZAKOŃCZONA"}
+                              </span>
+                            </div>
+                          )}
+                          {investment?.location && (
+                            <div className="rounded-full bg-white/20 px-3 py-1 backdrop-blur-sm">
+                              <span className="text-xs font-bold text-white">{investment.location}</span>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </motion.div>
+                  );
+                })}
+            </div>
+          </motion.div>
+        )}
+
         {!filteredArticles ? (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {[...Array(6)].map((_, i) => (
@@ -349,6 +433,7 @@ export default function InvestmentsPage() {
         )}
       </div>
 
+      <BackToTop />
       <Footer />
     </div>
   );

@@ -2,6 +2,7 @@ import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import BackToTop from "@/components/BackToTop";
 import ArticleCard from "@/components/ArticleCard";
 import { Building2, Users, FileText, TrendingUp, Scale, BadgeCheck } from "lucide-react";
 import { motion, useScroll, useTransform } from "framer-motion";
@@ -291,6 +292,7 @@ export default function PoliticsPage() {
         )}
       </div>
 
+      <BackToTop />
       <Footer />
     </div>
   );
