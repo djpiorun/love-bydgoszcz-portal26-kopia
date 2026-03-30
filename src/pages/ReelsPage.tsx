@@ -214,7 +214,7 @@ export default function ReelsPage() {
       onTouchEnd={handleTouchEnd}
     >
       {/* Progress Bar */}
-      <div className={`absolute z-40 h-[3px] bg-white/15 ${isMobile ? 'inset-x-0 top-0' : 'left-1/2 -translate-x-1/2 top-0 w-full max-w-[450px]'}`}>
+      <div className={`absolute z-40 h-[3px] bg-white/15 ${isMobile ? 'inset-x-0 top-0' : 'left-1/2 -translate-x-1/2 top-0 w-full max-w-[450px] rounded-t-3xl overflow-hidden'}`}>
         <motion.div
           className="h-full bg-blue-500 shadow-[0_0_16px_rgba(59,130,246,0.6)]"
           animate={{ width: `${timerProgress}%` }}
