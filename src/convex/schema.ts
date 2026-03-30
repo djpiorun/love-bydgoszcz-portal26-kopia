@@ -1394,6 +1394,28 @@ const schema = defineSchema(
       .index("by_sportType", ["sportType"])
       .searchIndex("search_name", { searchField: "name" }),
 
+    sport_players: defineTable({
+      fullName: v.string(),
+      slug: v.string(),
+      teamId: v.optional(v.id("sport_teams")),
+      teamName: v.optional(v.string()),
+      sportType: v.union(
+        v.literal("pilka_nozna"),
+        v.literal("zuzel"),
+        v.literal("siatkowka"),
+        v.literal("inne"),
+      ),
+      number: v.optional(v.string()),
+      position: v.optional(v.string()),
+      photo: v.optional(v.string()),
+      bio: v.optional(v.string()),
+      isActive: v.optional(v.boolean()),
+    })
+      .index("by_slug", ["slug"])
+      .index("by_team", ["teamId"])
+      .index("by_sportType", ["sportType"])
+      .searchIndex("search_name", { searchField: "fullName" }),
+
     investments: defineTable({
       projectName: v.string(),
       slug: v.string(),

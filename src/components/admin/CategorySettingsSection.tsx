@@ -47,6 +47,20 @@ type PoliticianForm = {
   isActive: boolean;
 };
 
+type SportPlayerForm = {
+  id?: Id<"sport_players">;
+  fullName: string;
+  slug: string;
+  teamId?: Id<"sport_teams">;
+  teamName: string;
+  sportType: "pilka_nozna" | "zuzel" | "siatkowka" | "inne";
+  number: string;
+  position: string;
+  photo: string;
+  bio: string;
+  isActive: boolean;
+};
+
 function createTeamDraft(): SportTeamForm {
   return {
     name: "",
@@ -76,6 +90,20 @@ function createPoliticianDraft(): PoliticianForm {
   };
 }
 
+function createPlayerDraft(): SportPlayerForm {
+  return {
+    fullName: "",
+    slug: "",
+    teamName: "",
+    sportType: "pilka_nozna",
+    number: "",
+    position: "",
+    photo: "",
+    bio: "",
+    isActive: true,
+  };
+}
+
 function normalizeSlug(value: string) {
   return value
     .toLowerCase()
@@ -87,18 +115,22 @@ function normalizeSlug(value: string) {
 export default function CategorySettingsSection() {
   const categories = useQuery(api.settings.getCategories) as CategoryItem[] | undefined;
   const teams = useQuery(api.sportTeams.list) as any[] | undefined;
+  const players = useQuery((api as any).sportPlayers.list) as any[] | undefined;
   const politicians = useQuery(api.politicians.list) as any[] | undefined;
   const saveCategory = useMutation(api.settings.saveCategory);
   const deleteCategory = useMutation(api.settings.deleteCategory);
   const seedDefaultCategories = useMutation(api.settings.seedDefaultCategories);
   const saveTeam = useMutation(api.sportTeams.save);
   const removeTeam = useMutation(api.sportTeams.remove);
+  const savePlayer = useMutation((api as any).sportPlayers.save);
+  const removePlayer = useMutation((api as any).sportPlayers.remove);
   const savePolitician = useMutation(api.politicians.save);
   const removePolitician = useMutation(api.politicians.remove);
 
   const [activeCategoryKey, setActiveCategoryKey] = useState("miasto");
   const [draftCategory, setDraftCategory] = useState<CategoryItem | null>(null);
   const [teamDraft, setTeamDraft] = useState<SportTeamForm>(createTeamDraft());
+  const [playerDraft, setPlayerDraft] = useState<SportPlayerForm>(createPlayerDraft());
   const [politicianDraft, setPoliticianDraft] = useState<PoliticianForm>(createPoliticianDraft());
 
   const resolvedCategories = useMemo(() => {
@@ -269,6 +301,32 @@ export default function CategorySettingsSection() {
     }
   };
 
+  const handleSavePlayer = async () => {
+    if (!playerDraft.fullName.trim()) {
+      toast.error("Imię i nazwisko zawodnika jest wymagane");
+      return;
+    }
+    try {
+      await savePlayer({
+        id: playerDraft.id,
+        fullName: playerDraft.fullName.trim(),
+        slug: normalizeSlug(playerDraft.slug || playerDraft.fullName),
+        teamId: playerDraft.teamId,
+        teamName: playerDraft.teamName.trim() || undefined,
+        sportType: playerDraft.sportType,
+        number: playerDraft.number.trim() || undefined,
+        position: playerDraft.position.trim() || undefined,
+        photo: playerDraft.photo.trim() || undefined,
+        bio: playerDraft.bio.trim() || undefined,
+        isActive: playerDraft.isActive,
+      });
+      setPlayerDraft(createPlayerDraft());
+      toast.success("Zawodnik zapisany");
+    } catch {
+      toast.error("Nie udało się zapisać zawodnika");
+    }
+  };
+
   const activeDefinition = draftCategory ? getAdminCategoryDefinition(draftCategory.key) : undefined;
   const isSportCategory = draftCategory?.key === "sport";
   const isPoliticsCategory = draftCategory?.key === "polityka";
@@ -411,58 +469,126 @@ export default function CategorySettingsSection() {
           </div>
 
           {isSportCategory && (
-            <div className="rounded-3xl border border-slate-200 bg-white p-5">
-              <div className="mb-4 flex items-center gap-2">
-                <Trophy className="h-5 w-5 text-blue-600" />
-                <div>
-                  <h3 className="text-base font-bold text-slate-900">Baza drużyn</h3>
-                  <p className="text-sm text-slate-500">Drużyny są dostępne później w edytorze artykułów sportowych.</p>
-                </div>
-              </div>
-
-              <div className="grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 md:grid-cols-2">
-                <input value={teamDraft.name} onChange={(e) => setTeamDraft((current) => ({ ...current, name: e.target.value, slug: normalizeSlug(e.target.value) }))} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20" placeholder="Nazwa drużyny" />
-                <input value={teamDraft.shortName} onChange={(e) => setTeamDraft((current) => ({ ...current, shortName: e.target.value }))} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20" placeholder="Skrót" />
-                <input value={teamDraft.slug} onChange={(e) => setTeamDraft((current) => ({ ...current, slug: normalizeSlug(e.target.value) }))} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20" placeholder="Slug" />
-                <select value={teamDraft.sportType} onChange={(e) => setTeamDraft((current) => ({ ...current, sportType: e.target.value as SportTeamForm["sportType"] }))} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20">
-                  <option value="pilka_nozna">Piłka nożna</option>
-                  <option value="siatkowka">Siatkówka</option>
-                  <option value="zuzel">Żużel</option>
-                  <option value="inne">Inne</option>
-                </select>
-                <input value={teamDraft.league} onChange={(e) => setTeamDraft((current) => ({ ...current, league: e.target.value }))} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20" placeholder="Liga" />
-                <input value={teamDraft.city} onChange={(e) => setTeamDraft((current) => ({ ...current, city: e.target.value }))} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20" placeholder="Miasto" />
-                <input value={teamDraft.stadium} onChange={(e) => setTeamDraft((current) => ({ ...current, stadium: e.target.value }))} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20" placeholder="Stadion / obiekt" />
-                <input value={teamDraft.website} onChange={(e) => setTeamDraft((current) => ({ ...current, website: e.target.value }))} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20" placeholder="Strona WWW" />
-                <div className="md:col-span-2 flex items-center justify-between">
-                  <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
-                    <input type="checkbox" checked={teamDraft.isActive} onChange={(e) => setTeamDraft((current) => ({ ...current, isActive: e.target.checked }))} />
-                    Aktywna
-                  </label>
-                  <button type="button" onClick={handleSaveTeam} className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-sm font-bold text-white">
-                    <Check className="h-4 w-4" />
-                    Zapisz drużynę
-                  </button>
-                </div>
-              </div>
-
-              <div className="mt-4 space-y-2">
-                {(teams ?? []).map((team) => (
-                  <div key={team._id} className="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
-                    <div>
-                      <p className="font-semibold text-slate-900">{team.name}</p>
-                      <p className="text-xs text-slate-500">{team.sportType} {team.league ? `• ${team.league}` : ""}</p>
-                    </div>
-                    <div className="flex gap-2">
-                      <button type="button" onClick={() => setTeamDraft({ id: team._id, name: team.name, shortName: team.shortName ?? "", slug: team.slug, sportType: team.sportType, league: team.league ?? "", city: team.city ?? "", stadium: team.stadium ?? "", website: team.website ?? "", isActive: team.isActive !== false })} className="rounded-lg bg-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700">
-                        <Pencil className="h-3.5 w-3.5" />
-                      </button>
-                      <button type="button" onClick={() => void removeTeam({ id: team._id }).then(() => toast.success("Drużyna usunięta")).catch(() => toast.error("Nie udało się usunąć drużyny"))} className="rounded-lg bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700">
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
+            <div className="grid gap-6 xl:grid-cols-2">
+              <div className="rounded-3xl border border-slate-200 bg-white p-5">
+                <div className="mb-4 flex items-center gap-2">
+                  <Trophy className="h-5 w-5 text-blue-600" />
+                  <div>
+                    <h3 className="text-base font-bold text-slate-900">Baza drużyn</h3>
+                    <p className="text-sm text-slate-500">Drużyny są dostępne później w edytorze artykułów sportowych.</p>
                   </div>
-                ))}
+                </div>
+
+                <div className="grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 md:grid-cols-2">
+                  <input value={teamDraft.name} onChange={(e) => setTeamDraft((current) => ({ ...current, name: e.target.value, slug: normalizeSlug(e.target.value) }))} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20" placeholder="Nazwa drużyny" />
+                  <input value={teamDraft.shortName} onChange={(e) => setTeamDraft((current) => ({ ...current, shortName: e.target.value }))} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20" placeholder="Skrót" />
+                  <input value={teamDraft.slug} onChange={(e) => setTeamDraft((current) => ({ ...current, slug: normalizeSlug(e.target.value) }))} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20" placeholder="Slug" />
+                  <select value={teamDraft.sportType} onChange={(e) => setTeamDraft((current) => ({ ...current, sportType: e.target.value as SportTeamForm["sportType"] }))} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20">
+                    <option value="pilka_nozna">Piłka nożna</option>
+                    <option value="siatkowka">Siatkówka</option>
+                    <option value="zuzel">Żużel</option>
+                    <option value="inne">Inne</option>
+                  </select>
+                  <input value={teamDraft.league} onChange={(e) => setTeamDraft((current) => ({ ...current, league: e.target.value }))} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20" placeholder="Liga" />
+                  <input value={teamDraft.city} onChange={(e) => setTeamDraft((current) => ({ ...current, city: e.target.value }))} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20" placeholder="Miasto" />
+                  <input value={teamDraft.stadium} onChange={(e) => setTeamDraft((current) => ({ ...current, stadium: e.target.value }))} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20" placeholder="Stadion / obiekt" />
+                  <input value={teamDraft.website} onChange={(e) => setTeamDraft((current) => ({ ...current, website: e.target.value }))} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20" placeholder="Strona WWW" />
+                  <div className="md:col-span-2 flex items-center justify-between">
+                    <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+                      <input type="checkbox" checked={teamDraft.isActive} onChange={(e) => setTeamDraft((current) => ({ ...current, isActive: e.target.checked }))} />
+                      Aktywna
+                    </label>
+                    <button type="button" onClick={handleSaveTeam} className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-sm font-bold text-white">
+                      <Check className="h-4 w-4" />
+                      Zapisz drużynę
+                    </button>
+                  </div>
+                </div>
+
+                <div className="mt-4 space-y-2">
+                  {(teams ?? []).map((team) => (
+                    <div key={team._id} className="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
+                      <div>
+                        <p className="font-semibold text-slate-900">{team.name}</p>
+                        <p className="text-xs text-slate-500">{team.sportType} {team.league ? `• ${team.league}` : ""}</p>
+                      </div>
+                      <div className="flex gap-2">
+                        <button type="button" onClick={() => setTeamDraft({ id: team._id, name: team.name, shortName: team.shortName ?? "", slug: team.slug, sportType: team.sportType, league: team.league ?? "", city: team.city ?? "", stadium: team.stadium ?? "", website: team.website ?? "", isActive: team.isActive !== false })} className="rounded-lg bg-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700">
+                          <Pencil className="h-3.5 w-3.5" />
+                        </button>
+                        <button type="button" onClick={() => void removeTeam({ id: team._id }).then(() => toast.success("Drużyna usunięta")).catch(() => toast.error("Nie udało się usunąć drużyny"))} className="rounded-lg bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700">
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="rounded-3xl border border-slate-200 bg-white p-5">
+                <div className="mb-4 flex items-center gap-2">
+                  <Users className="h-5 w-5 text-blue-700" />
+                  <div>
+                    <h3 className="text-base font-bold text-slate-900">Baza zawodników</h3>
+                    <p className="text-sm text-slate-500">Przygotowana pod składy, relacje meczowe i profile sportowe.</p>
+                  </div>
+                </div>
+
+                <div className="grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 md:grid-cols-2">
+                  <input value={playerDraft.fullName} onChange={(e) => setPlayerDraft((current) => ({ ...current, fullName: e.target.value, slug: normalizeSlug(e.target.value) }))} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20" placeholder="Imię i nazwisko" />
+                  <input value={playerDraft.slug} onChange={(e) => setPlayerDraft((current) => ({ ...current, slug: normalizeSlug(e.target.value) }))} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20" placeholder="Slug" />
+                  <select value={playerDraft.teamId ?? ""} onChange={(e) => {
+                    const team = teams?.find((item) => item._id === e.target.value);
+                    setPlayerDraft((current) => ({
+                      ...current,
+                      teamId: team?._id,
+                      teamName: team?.name ?? "",
+                      sportType: team?.sportType ?? current.sportType,
+                    }));
+                  }} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20">
+                    <option value="">Bez przypisania do drużyny</option>
+                    {(teams ?? []).map((team) => <option key={team._id} value={team._id}>{team.name}</option>)}
+                  </select>
+                  <select value={playerDraft.sportType} onChange={(e) => setPlayerDraft((current) => ({ ...current, sportType: e.target.value as SportPlayerForm["sportType"] }))} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20">
+                    <option value="pilka_nozna">Piłka nożna</option>
+                    <option value="siatkowka">Siatkówka</option>
+                    <option value="zuzel">Żużel</option>
+                    <option value="inne">Inne</option>
+                  </select>
+                  <input value={playerDraft.number} onChange={(e) => setPlayerDraft((current) => ({ ...current, number: e.target.value }))} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20" placeholder="Numer" />
+                  <input value={playerDraft.position} onChange={(e) => setPlayerDraft((current) => ({ ...current, position: e.target.value }))} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20" placeholder="Pozycja" />
+                  <input value={playerDraft.photo} onChange={(e) => setPlayerDraft((current) => ({ ...current, photo: e.target.value }))} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20 md:col-span-2" placeholder="URL zdjęcia" />
+                  <textarea value={playerDraft.bio} onChange={(e) => setPlayerDraft((current) => ({ ...current, bio: e.target.value }))} className="md:col-span-2 min-h-[96px] rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20" placeholder="Krótki bio zawodnika" />
+                  <div className="md:col-span-2 flex items-center justify-between">
+                    <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+                      <input type="checkbox" checked={playerDraft.isActive} onChange={(e) => setPlayerDraft((current) => ({ ...current, isActive: e.target.checked }))} />
+                      Aktywny
+                    </label>
+                    <button type="button" onClick={handleSavePlayer} className="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2 text-sm font-bold text-white">
+                      <Check className="h-4 w-4" />
+                      Zapisz zawodnika
+                    </button>
+                  </div>
+                </div>
+
+                <div className="mt-4 space-y-2">
+                  {(players ?? []).map((player) => (
+                    <div key={player._id} className="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
+                      <div>
+                        <p className="font-semibold text-slate-900">{player.fullName}</p>
+                        <p className="text-xs text-slate-500">{player.teamName || "Bez drużyny"} {player.position ? `• ${player.position}` : ""} {player.number ? `• #${player.number}` : ""}</p>
+                      </div>
+                      <div className="flex gap-2">
+                        <button type="button" onClick={() => setPlayerDraft({ id: player._id, fullName: player.fullName, slug: player.slug, teamId: player.teamId, teamName: player.teamName ?? "", sportType: player.sportType, number: player.number ?? "", position: player.position ?? "", photo: player.photo ?? "", bio: player.bio ?? "", isActive: player.isActive !== false })} className="rounded-lg bg-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700">
+                          <Pencil className="h-3.5 w-3.5" />
+                        </button>
+                        <button type="button" onClick={() => void removePlayer({ id: player._id }).then(() => toast.success("Zawodnik usunięty")).catch(() => toast.error("Nie udało się usunąć zawodnika"))} className="rounded-lg bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700">
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           )}
