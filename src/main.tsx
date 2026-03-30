@@ -164,6 +164,7 @@ createRoot(document.getElementById("root")!).render(
               <Route path="/polityka/politycy" element={<PoliticiansDatabase />} />
               <Route path="/inwestycje" element={<InvestmentsPage />} />
               <Route path="/inwestycje/tracking" element={<InvestmentsTracking />} />
+              <Route path="/nasze-dzialania" element={<OurActionsPage />} />
               <Route path="/nasze_dzialania" element={<OurActionsPage />} />
               <Route path="/:slug" element={<DynamicRoute />} />
               <Route path="/panel" element={<AdminLayout />}>

@@ -3,7 +3,10 @@ import CategoryPage from "./CategoryPage";
 import ArticlePage from "./ArticlePage";
 import AuthorPage from "./AuthorPage";
 
-const categories = ["miasto", "rozrywka", "kultura", "biznes", "gastronomia", "medyczna", "bydgoszczanie"];
+const categories = [
+  "miasto", "rozrywka", "kultura", "biznes", "gastronomia", "medyczna", "bydgoszczanie",
+  "sport", "polityka", "inwestycje", "nasze-dzialania", "nasze_dzialania"
+];
 
 export default function DynamicRoute() {
   const { slug } = useParams<{ slug: string }>();

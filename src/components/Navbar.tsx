@@ -15,12 +15,20 @@ import {
   Sun,
   Moon,
   ChevronRight,
+  Trophy,
+  Building2,
+  HardHat,
+  Target,
 } from "lucide-react";
 import { useNavigate, useLocation } from "react-router";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 const navLinks = [
   { name: "Wiadomości", path: "/miasto", icon: Newspaper },
+  { name: "Sport", path: "/sport", icon: Trophy },
+  { name: "Polityka", path: "/polityka", icon: Building2 },
+  { name: "Inwestycje", path: "/inwestycje", icon: HardHat },
+  { name: "Nasze Działania", path: "/nasze-dzialania", icon: Target },
   { name: "Aktualizacje", path: "/aktualizacje", icon: Bell },
   { name: "Bydgoszczanie", path: "/bydgoszczanie", icon: Users },
   { name: "Medycyna", path: "/medyczna", icon: HeartPulse },

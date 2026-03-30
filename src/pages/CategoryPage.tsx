@@ -1154,7 +1154,9 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
 
 // ─── Desktop Category Page ────────────────────────────────────────────────────
 export default function CategoryPage() {
-  const { slug } = useParams();
+  const { slug: rawSlug } = useParams();
+  // Normalize slug: nasze-dzialania → nasze_dzialania
+  const slug = rawSlug === "nasze-dzialania" ? "nasze_dzialania" : rawSlug;
   const [currentPage, setCurrentPage] = useState(1);
   const isMobile = useIsMobile();
   const [sortBy, setSortBy] = useState<"popular" | "newest" | "recommended">("popular");
