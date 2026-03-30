@@ -14,6 +14,7 @@ import type * as articles from "../articles.js";
 import type * as auth from "../auth.js";
 import type * as auth_emailOtp from "../auth/emailOtp.js";
 import type * as auth_password from "../auth/password.js";
+import type * as categoryEntities from "../categoryEntities.js";
 import type * as comments from "../comments.js";
 import type * as crons from "../crons.js";
 import type * as events from "../events.js";
@@ -33,6 +34,7 @@ import type * as seedCategoryExamples from "../seedCategoryExamples.js";
 import type * as seedMedical from "../seedMedical.js";
 import type * as seedUpdates from "../seedUpdates.js";
 import type * as settings from "../settings.js";
+import type * as sportPlayers from "../sportPlayers.js";
 import type * as sportTeams from "../sportTeams.js";
 import type * as stories from "../stories.js";
 import type * as updates from "../updates.js";
@@ -52,6 +54,7 @@ declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   "auth/emailOtp": typeof auth_emailOtp;
   "auth/password": typeof auth_password;
+  categoryEntities: typeof categoryEntities;
   comments: typeof comments;
   crons: typeof crons;
   events: typeof events;
@@ -71,6 +74,7 @@ declare const fullApi: ApiFromModules<{
   seedMedical: typeof seedMedical;
   seedUpdates: typeof seedUpdates;
   settings: typeof settings;
+  sportPlayers: typeof sportPlayers;
   sportTeams: typeof sportTeams;
   stories: typeof stories;
   updates: typeof updates;
@@ -82,6 +86,7 @@ declare const fullApi: ApiFromModules<{
  * A utility for referencing Convex functions in your app's public API.
  *
  * Usage:
+ * 
  * ```js
  * const myFunctionReference = api.myModule.myFunction;
  * ```
