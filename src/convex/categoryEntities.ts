@@ -1,10 +1,11 @@
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 
+// Category entities management
 export const list = query({
   args: {},
   handler: async (ctx) => {
-    return await ctx.db.query("category_entities").collect();
+    return await ctx.db.query("category_entities").take(500);
   },
 });
 
@@ -14,7 +15,7 @@ export const byCategory = query({
     return await ctx.db
       .query("category_entities")
       .withIndex("by_category", (q) => q.eq("categoryKey", args.categoryKey))
-      .collect();
+      .take(200);
   },
 });
 
@@ -24,7 +25,7 @@ export const byCategoryAndType = query({
     return await ctx.db
       .query("category_entities")
       .withIndex("by_category_entity_type", (q) => q.eq("categoryKey", args.categoryKey).eq("entityType", args.entityType))
-      .collect();
+      .take(100);
   },
 });
 

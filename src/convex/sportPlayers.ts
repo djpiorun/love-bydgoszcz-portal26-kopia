@@ -1,13 +1,14 @@
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 
+// Sport players management
 export const list = query({
   args: {},
   handler: async (ctx) => {
     return await ctx.db
       .query("sport_players")
       .filter((q) => q.eq(q.field("isActive"), true))
-      .collect();
+      .take(500);
   },
 });
 
