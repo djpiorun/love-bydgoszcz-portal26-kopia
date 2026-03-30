@@ -22,6 +22,20 @@ export const byTeam = query({
   },
 });
 
+export const byIds = query({
+  args: { ids: v.array(v.string()) },
+  handler: async (ctx, args) => {
+    const items = await Promise.all(
+      args.ids.map(async (id) => {
+        const normalizedId = ctx.db.normalizeId("sport_players", id);
+        return normalizedId ? await ctx.db.get(normalizedId) : null;
+      }),
+    );
+
+    return items.filter(Boolean);
+  },
+});
+
 export const save = mutation({
   args: {
     id: v.optional(v.id("sport_players")),

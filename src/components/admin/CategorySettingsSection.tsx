@@ -12,6 +12,7 @@ type CategoryItem = {
   label: string;
   description?: string;
   color?: string;
+  icon?: string;
   type?: "basic" | "advanced";
   routeSlug?: string;
   subcategories?: AdminCategorySubcategory[];
@@ -61,6 +62,74 @@ type SportPlayerForm = {
   isActive: boolean;
 };
 
+type CategoryEntityItem = {
+  _id: Id<"category_entities">;
+  categoryKey: string;
+  entityType: string;
+  name: string;
+  slug: string;
+  description?: string;
+  color?: string;
+  icon?: string;
+  parentId?: Id<"category_entities">;
+  externalRef?: string;
+  metadata?: string;
+  isActive?: boolean;
+  order?: number;
+};
+
+type CategoryEntityForm = {
+  id?: Id<"category_entities">;
+  entityType: string;
+  name: string;
+  slug: string;
+  description: string;
+  color: string;
+  icon: string;
+  parentId?: Id<"category_entities">;
+  externalRef: string;
+  metadata: string;
+  isActive: boolean;
+  order: number;
+};
+
+type EntitySectionConfig = {
+  type: string;
+  label: string;
+  description: string;
+  supportsParent?: boolean;
+};
+
+const ENTITY_SECTION_CONFIG: Record<string, EntitySectionConfig[]> = {
+  sport: [
+    { type: "sport_league", label: "Ligi", description: "Rozgrywki ligowe dostępne do przypinania w artykułach." },
+    { type: "sport_season", label: "Sezony", description: "Sezony powiązane z ligami i materiałami sportowymi.", supportsParent: true },
+    { type: "sport_table", label: "Tabele i rankingi", description: "Ranking lub tabela ligowa dla artykułu.", supportsParent: true },
+    { type: "sport_event", label: "Wydarzenia i mecze", description: "Mecze, kolejki i wydarzenia sportowe.", supportsParent: true },
+  ],
+  polityka: [
+    { type: "political_group", label: "Ugrupowania", description: "Partie, komitety i kluby polityczne." },
+    { type: "political_position", label: "Stanowiska", description: "Stanowiska i funkcje publiczne." },
+    { type: "political_material_type", label: "Typy materiałów", description: "Format materiału politycznego." },
+    { type: "political_event", label: "Wydarzenia polityczne", description: "Timeline, głosowania i wydarzenia.", supportsParent: true },
+  ],
+  inwestycje: [
+    { type: "investment_entity", label: "Inwestycje", description: "Główna baza inwestycji." },
+    { type: "investment_contractor", label: "Wykonawcy", description: "Firmy i wykonawcy." },
+    { type: "investment_location", label: "Lokalizacje", description: "Adresy i obszary inwestycji." },
+    { type: "investment_status", label: "Statusy", description: "Status realizacji inwestycji." },
+    { type: "investment_phase", label: "Etapy", description: "Etapy prac i harmonogram." },
+    { type: "investment_type", label: "Typy inwestycji", description: "Typy i segmenty inwestycyjne." },
+  ],
+  nasze_dzialania: [
+    { type: "action_partner", label: "Partnerzy", description: "Partnerzy akcji, projektów i kampanii." },
+    { type: "action_project", label: "Projekty", description: "Projekty redakcyjne i społeczne." },
+    { type: "action_campaign", label: "Kampanie", description: "Kampanie przypinane do artykułów." },
+    { type: "action_type", label: "Typy działań", description: "Typy aktywności i formatów działań." },
+    { type: "action_result", label: "Wyniki i efekty", description: "Rezultaty, KPI i efekty działań." },
+  ],
+};
+
 function createTeamDraft(): SportTeamForm {
   return {
     name: "",
@@ -104,6 +173,21 @@ function createPlayerDraft(): SportPlayerForm {
   };
 }
 
+function createEntityDraft(entityType = ""): CategoryEntityForm {
+  return {
+    entityType,
+    name: "",
+    slug: "",
+    description: "",
+    color: "#0f172a",
+    icon: "",
+    externalRef: "",
+    metadata: "",
+    isActive: true,
+    order: 0,
+  };
+}
+
 function normalizeSlug(value: string) {
   return value
     .toLowerCase()
@@ -113,10 +197,21 @@ function normalizeSlug(value: string) {
 }
 
 export default function CategorySettingsSection() {
+  const [activeCategoryKey, setActiveCategoryKey] = useState("miasto");
+  const [draftCategory, setDraftCategory] = useState<CategoryItem | null>(null);
+  const [teamDraft, setTeamDraft] = useState<SportTeamForm>(createTeamDraft());
+  const [playerDraft, setPlayerDraft] = useState<SportPlayerForm>(createPlayerDraft());
+  const [politicianDraft, setPoliticianDraft] = useState<PoliticianForm>(createPoliticianDraft());
+  const [entityDrafts, setEntityDrafts] = useState<Record<string, CategoryEntityForm>>({});
+
   const categories = useQuery(api.settings.getCategories) as CategoryItem[] | undefined;
   const teams = useQuery(api.sportTeams.list) as any[] | undefined;
   const players = useQuery((api as any).sportPlayers.list) as any[] | undefined;
   const politicians = useQuery(api.politicians.list) as any[] | undefined;
+  const categoryEntities = useQuery(
+    (api as any).categoryEntities.byCategory,
+    draftCategory?.key ? { categoryKey: draftCategory.key } : "skip",
+  ) as CategoryEntityItem[] | undefined;
   const saveCategory = useMutation(api.settings.saveCategory);
   const deleteCategory = useMutation(api.settings.deleteCategory);
   const seedDefaultCategories = useMutation(api.settings.seedDefaultCategories);
@@ -126,20 +221,17 @@ export default function CategorySettingsSection() {
   const removePlayer = useMutation((api as any).sportPlayers.remove);
   const savePolitician = useMutation(api.politicians.save);
   const removePolitician = useMutation(api.politicians.remove);
-
-  const [activeCategoryKey, setActiveCategoryKey] = useState("miasto");
-  const [draftCategory, setDraftCategory] = useState<CategoryItem | null>(null);
-  const [teamDraft, setTeamDraft] = useState<SportTeamForm>(createTeamDraft());
-  const [playerDraft, setPlayerDraft] = useState<SportPlayerForm>(createPlayerDraft());
-  const [politicianDraft, setPoliticianDraft] = useState<PoliticianForm>(createPoliticianDraft());
+  const saveCategoryEntity = useMutation((api as any).categoryEntities.save);
+  const removeCategoryEntity = useMutation((api as any).categoryEntities.remove);
 
   const resolvedCategories = useMemo(() => {
     if (categories && categories.length > 0) return categories;
-    return ADMIN_CATEGORY_DEFINITIONS.map((category, index) => ({
+      return ADMIN_CATEGORY_DEFINITIONS.map((category, index) => ({
       key: category.value,
       label: category.label,
       description: category.description,
       color: category.color,
+      icon: "",
       type: category.type,
       routeSlug: category.routeSlug,
       subcategories: category.subcategories,
@@ -182,7 +274,7 @@ export default function CategorySettingsSection() {
         label: draftCategory.label.trim(),
         description: draftCategory.description?.trim() || undefined,
         color: draftCategory.color || undefined,
-        icon: undefined,
+        icon: draftCategory.icon?.trim() || undefined,
         type: draftCategory.type,
         routeSlug: draftCategory.routeSlug?.trim() || undefined,
         subcategories: draftCategory.subcategories?.filter((item) => item.label.trim()).map((item) => ({
@@ -330,6 +422,83 @@ export default function CategorySettingsSection() {
   const activeDefinition = draftCategory ? getAdminCategoryDefinition(draftCategory.key) : undefined;
   const isSportCategory = draftCategory?.key === "sport";
   const isPoliticsCategory = draftCategory?.key === "polityka";
+  const advancedEntitySections = draftCategory ? ENTITY_SECTION_CONFIG[draftCategory.key] ?? [] : [];
+
+  const handleCreateCategory = () => {
+    setActiveCategoryKey("__new__");
+    setDraftCategory({
+      key: "",
+      label: "Nowa kategoria",
+      description: "",
+      color: "#3b82f6",
+      icon: "",
+      type: "basic",
+      routeSlug: "",
+      subcategories: [],
+      order: resolvedCategories.length + 1,
+      isActive: true,
+      isDefault: false,
+    });
+  };
+
+  const updateEntityDraft = (entityType: string, patch: Partial<CategoryEntityForm>) => {
+    setEntityDrafts((current) => ({
+      ...current,
+      [entityType]: {
+        ...(current[entityType] ?? createEntityDraft(entityType)),
+        ...patch,
+      },
+    }));
+  };
+
+  const handleSaveEntity = async (entityType: string) => {
+    const draft = entityDrafts[entityType] ?? createEntityDraft(entityType);
+    if (!draftCategory?.key || !draft.name.trim()) {
+      toast.error("Nazwa encji jest wymagana");
+      return;
+    }
+    try {
+      await saveCategoryEntity({
+        id: draft.id,
+        categoryKey: draftCategory.key,
+        entityType,
+        name: draft.name.trim(),
+        slug: normalizeSlug(draft.slug || draft.name),
+        description: draft.description.trim() || undefined,
+        color: draft.color.trim() || undefined,
+        icon: draft.icon.trim() || undefined,
+        parentId: draft.parentId,
+        externalRef: draft.externalRef.trim() || undefined,
+        metadata: draft.metadata.trim() || undefined,
+        isActive: draft.isActive,
+        order: draft.order || undefined,
+      });
+      setEntityDrafts((current) => ({ ...current, [entityType]: createEntityDraft(entityType) }));
+      toast.success("Encja zapisana");
+    } catch {
+      toast.error("Nie udało się zapisać encji");
+    }
+  };
+
+  const handleEditEntity = (entity: CategoryEntityItem) => {
+    setEntityDrafts((current) => ({
+      ...current,
+      [entity.entityType]: {
+        id: entity._id,
+        entityType: entity.entityType,
+        name: entity.name,
+        slug: entity.slug,
+        description: entity.description ?? "",
+        color: entity.color ?? "#0f172a",
+        icon: entity.icon ?? "",
+        parentId: entity.parentId,
+        externalRef: entity.externalRef ?? "",
+        metadata: entity.metadata ?? "",
+        isActive: entity.isActive !== false,
+        order: entity.order ?? 0,
+      },
+    }));
+  };
 
   return (
     <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -350,6 +519,13 @@ export default function CategorySettingsSection() {
             Inicjalizuj system
           </button>
         )}
+        <button
+          type="button"
+          onClick={handleCreateCategory}
+          className="rounded-xl border border-dashed border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 transition-colors hover:bg-slate-50"
+        >
+          + Nowa kategoria
+        </button>
       </div>
 
       <div className="mb-6 flex flex-wrap gap-2">
@@ -417,6 +593,10 @@ export default function CategorySettingsSection() {
                   <input type="color" value={draftCategory.color || "#3b82f6"} onChange={(e) => setDraftCategory({ ...draftCategory, color: e.target.value })} className="h-11 w-14 rounded-lg border border-slate-200" />
                   <input value={draftCategory.color ?? ""} onChange={(e) => setDraftCategory({ ...draftCategory, color: e.target.value })} className="flex-1 rounded-xl border border-slate-200 bg-white px-4 py-2.5 outline-none focus:ring-2 focus:ring-primary/20" />
                 </div>
+              </label>
+              <label className="space-y-2 text-sm font-semibold text-slate-700">
+                <span>Ikona</span>
+                <input value={draftCategory.icon ?? ""} onChange={(e) => setDraftCategory({ ...draftCategory, icon: e.target.value })} className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 outline-none focus:ring-2 focus:ring-primary/20" placeholder="np. trophy, building, megaphone" />
               </label>
               <div className="flex items-end gap-6 pb-2">
                 <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
@@ -643,6 +823,86 @@ export default function CategorySettingsSection() {
                   </div>
                 ))}
               </div>
+            </div>
+          )}
+
+          {draftCategory?.type === "advanced" && advancedEntitySections.length > 0 && (
+            <div className="space-y-6">
+              {advancedEntitySections.map((section) => {
+                const draft = entityDrafts[section.type] ?? createEntityDraft(section.type);
+                const items = (categoryEntities ?? []).filter((entity) => entity.entityType === section.type);
+                const parentOptions = (categoryEntities ?? []).filter((entity) => entity.entityType !== section.type || section.supportsParent);
+                return (
+                  <div key={section.type} className="rounded-3xl border border-slate-200 bg-white p-5">
+                    <div className="mb-4">
+                      <h3 className="text-base font-bold text-slate-900">{section.label}</h3>
+                      <p className="text-sm text-slate-500">{section.description}</p>
+                    </div>
+
+                    <div className="grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 md:grid-cols-2">
+                      <input value={draft.name} onChange={(e) => updateEntityDraft(section.type, { entityType: section.type, name: e.target.value, slug: normalizeSlug(e.target.value) })} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20" placeholder={`Nazwa: ${section.label}`} />
+                      <input value={draft.slug} onChange={(e) => updateEntityDraft(section.type, { entityType: section.type, slug: normalizeSlug(e.target.value) })} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20" placeholder="Slug" />
+                      <input value={draft.icon} onChange={(e) => updateEntityDraft(section.type, { entityType: section.type, icon: e.target.value })} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20" placeholder="Ikona" />
+                      <div className="flex items-center gap-3">
+                        <input type="color" value={draft.color || "#0f172a"} onChange={(e) => updateEntityDraft(section.type, { entityType: section.type, color: e.target.value })} className="h-11 w-14 rounded-lg border border-slate-200" />
+                        <input value={draft.color} onChange={(e) => updateEntityDraft(section.type, { entityType: section.type, color: e.target.value })} className="flex-1 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20" placeholder="#0f172a" />
+                      </div>
+                      <input value={draft.externalRef} onChange={(e) => updateEntityDraft(section.type, { entityType: section.type, externalRef: e.target.value })} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20" placeholder="External ref / kod" />
+                      <input value={String(draft.order)} onChange={(e) => updateEntityDraft(section.type, { entityType: section.type, order: Number(e.target.value) || 0 })} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20" placeholder="Kolejność" />
+                      {section.supportsParent && (
+                        <select value={draft.parentId ?? ""} onChange={(e) => updateEntityDraft(section.type, { entityType: section.type, parentId: (e.target.value || undefined) as Id<"category_entities"> | undefined })} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20">
+                          <option value="">Bez powiązania nadrzędnego</option>
+                          {parentOptions.map((entity) => (
+                            <option key={entity._id} value={entity._id}>
+                              {entity.name} ({entity.entityType})
+                            </option>
+                          ))}
+                        </select>
+                      )}
+                      <textarea value={draft.description} onChange={(e) => updateEntityDraft(section.type, { entityType: section.type, description: e.target.value })} className="min-h-[92px] rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20 md:col-span-2" placeholder="Opis encji" />
+                      <textarea value={draft.metadata} onChange={(e) => updateEntityDraft(section.type, { entityType: section.type, metadata: e.target.value })} className="min-h-[92px] rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20 md:col-span-2" placeholder="Dodatkowe metadane JSON / notatki redakcyjne" />
+                      <div className="md:col-span-2 flex items-center justify-between">
+                        <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+                          <input type="checkbox" checked={draft.isActive} onChange={(e) => updateEntityDraft(section.type, { entityType: section.type, isActive: e.target.checked })} />
+                          Aktywna
+                        </label>
+                        <button type="button" onClick={() => void handleSaveEntity(section.type)} className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2 text-sm font-bold text-white">
+                          <Check className="h-4 w-4" />
+                          Zapisz encję
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="mt-4 space-y-2">
+                      {items.length === 0 && (
+                        <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-4 py-6 text-sm text-slate-500">
+                          Brak wpisów w sekcji {section.label.toLowerCase()}.
+                        </div>
+                      )}
+                      {items.map((entity) => (
+                        <div key={entity._id} className="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
+                          <div className="min-w-0">
+                            <p className="font-semibold text-slate-900">{entity.name}</p>
+                            <p className="truncate text-xs text-slate-500">
+                              {entity.slug}
+                              {entity.externalRef ? ` • ${entity.externalRef}` : ""}
+                              {entity.parentId ? " • powiązanie nadrzędne" : ""}
+                            </p>
+                          </div>
+                          <div className="flex gap-2">
+                            <button type="button" onClick={() => handleEditEntity(entity)} className="rounded-lg bg-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700">
+                              <Pencil className="h-3.5 w-3.5" />
+                            </button>
+                            <button type="button" onClick={() => void removeCategoryEntity({ id: entity._id }).then(() => toast.success("Encja usunięta")).catch(() => toast.error("Nie udało się usunąć encji"))} className="rounded-lg bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700">
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>

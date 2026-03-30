@@ -684,6 +684,12 @@ type SportMatchStatDraft = {
 type ArticleSportDraft = {
   enabled: boolean;
   sportType: "pilka_nozna" | "zuzel" | "siatkowka" | "inne";
+  teamIds?: string[];
+  playerIds?: string[];
+  leagueId?: string;
+  seasonId?: string;
+  tableId?: string;
+  eventId?: string;
   isMatchReport?: boolean;
   matchDate?: string;
   matchLocation?: string;
@@ -707,6 +713,11 @@ type ArticleSportDraft = {
 
 type ArticlePoliticsDraft = {
   enabled: boolean;
+  politicianIds?: string[];
+  groupIds?: string[];
+  positionIds?: string[];
+  materialTypeId?: string;
+  eventIds?: string[];
   politicians?: Array<{
     id: string;
     fullName: string;
@@ -737,6 +748,12 @@ type ArticlePoliticsDraft = {
 
 type ArticleInvestmentDraft = {
   enabled: boolean;
+  investmentIds?: string[];
+  contractorIds?: string[];
+  locationIds?: string[];
+  statusIds?: string[];
+  phaseIds?: string[];
+  typeIds?: string[];
   projectName: string;
   projectStatus: "planowana" | "w_trakcie" | "zakonczona" | "wstrzymana";
   location?: string;
@@ -763,6 +780,11 @@ type ArticleInvestmentDraft = {
 
 type ArticleOurActionsDraft = {
   enabled: boolean;
+  partnerIds?: string[];
+  projectIds?: string[];
+  campaignIds?: string[];
+  actionTypeId?: string;
+  resultIds?: string[];
   actionType: "akcja" | "projekt" | "kampania" | "wspolpraca";
   actionStatus: "aktywna" | "zakonczona" | "planowana";
   startDate?: string;
@@ -1547,6 +1569,12 @@ function createDefaultSport(): ArticleSportDraft {
   return {
     enabled: true,
     sportType: "pilka_nozna",
+    teamIds: [],
+    playerIds: [],
+    leagueId: "",
+    seasonId: "",
+    tableId: "",
+    eventId: "",
     isMatchReport: false,
     matchDate: "",
     matchLocation: "",
@@ -1570,6 +1598,11 @@ function createDefaultSport(): ArticleSportDraft {
 function createDefaultPolitics(): ArticlePoliticsDraft {
   return {
     enabled: true,
+    politicianIds: [],
+    groupIds: [],
+    positionIds: [],
+    materialTypeId: "",
+    eventIds: [],
     politicians: [],
     mainPoliticianId: "",
     politicalContext: "",
@@ -1584,6 +1617,12 @@ function createDefaultPolitics(): ArticlePoliticsDraft {
 function createDefaultInvestment(): ArticleInvestmentDraft {
   return {
     enabled: true,
+    investmentIds: [],
+    contractorIds: [],
+    locationIds: [],
+    statusIds: [],
+    phaseIds: [],
+    typeIds: [],
     projectName: "",
     projectStatus: "planowana",
     location: "",
@@ -1606,6 +1645,11 @@ function createDefaultInvestment(): ArticleInvestmentDraft {
 function createDefaultOurActions(): ArticleOurActionsDraft {
   return {
     enabled: true,
+    partnerIds: [],
+    projectIds: [],
+    campaignIds: [],
+    actionTypeId: "",
+    resultIds: [],
     actionType: "akcja",
     actionStatus: "aktywna",
     startDate: "",
@@ -1768,6 +1812,93 @@ function NativeSelect({
     >
       {children}
     </select>
+  );
+}
+
+type RelationOption = {
+  id: string;
+  label: string;
+  description?: string;
+};
+
+function RelationSingleSelect({
+  value,
+  onChange,
+  options,
+  placeholder,
+}: {
+  value?: string;
+  onChange: (value: string) => void;
+  options: RelationOption[];
+  placeholder: string;
+}) {
+  return (
+    <NativeSelect value={value ?? ""} onChange={onChange}>
+      <option value="">{placeholder}</option>
+      {options.map((option) => (
+        <option key={option.id} value={option.id}>
+          {option.label}
+        </option>
+      ))}
+    </NativeSelect>
+  );
+}
+
+function RelationMultiSelect({
+  label,
+  values,
+  onChange,
+  options,
+  placeholder = "Filtruj...",
+}: {
+  label: string;
+  values: string[];
+  onChange: (next: string[]) => void;
+  options: RelationOption[];
+  placeholder?: string;
+}) {
+  const [search, setSearch] = useState("");
+  const normalizedSearch = search.trim().toLowerCase();
+  const filteredOptions = options.filter((option) => {
+    if (!normalizedSearch) return true;
+    return `${option.label} ${option.description ?? ""}`.toLowerCase().includes(normalizedSearch);
+  });
+
+  return (
+    <div className="space-y-2 rounded-xl border border-border bg-muted/10 p-3">
+      <div className="flex items-center justify-between gap-2">
+        <Label className="text-xs">{label}</Label>
+        <span className="text-[11px] text-muted-foreground">{values.length} wybrano</span>
+      </div>
+      <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={placeholder} className="h-8 text-sm" />
+      <div className="max-h-44 space-y-1 overflow-y-auto pr-1">
+        {filteredOptions.map((option) => {
+          const checked = values.includes(option.id);
+          return (
+            <label key={option.id} className="flex cursor-pointer items-start gap-2 rounded-lg border border-border/60 bg-background px-3 py-2 text-sm transition-colors hover:bg-muted/40">
+              <input
+                type="checkbox"
+                checked={checked}
+                onChange={(e) => onChange(
+                  e.target.checked
+                    ? [...values, option.id]
+                    : values.filter((value) => value !== option.id),
+                )}
+              />
+              <span className="min-w-0">
+                <span className="block font-medium text-foreground">{option.label}</span>
+                {option.description && <span className="block text-[11px] text-muted-foreground">{option.description}</span>}
+              </span>
+            </label>
+          );
+        })}
+        {filteredOptions.length === 0 && (
+          <div className="rounded-lg border border-dashed border-border px-3 py-4 text-xs text-muted-foreground">
+            Brak wyników.
+          </div>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -3675,7 +3806,12 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const currentUser = useQuery(api.users.currentUser);
   const dbCategories = useQuery(api.settings.getCategories);
   const sportTeams = useQuery(api.sportTeams.list) as any[] | undefined;
+  const sportPlayers = useQuery((api as any).sportPlayers.list) as any[] | undefined;
   const politiciansDirectory = useQuery(api.politicians.list) as any[] | undefined;
+  const politicsEntities = useQuery((api as any).categoryEntities.byCategory, { categoryKey: "polityka" }) as any[] | undefined;
+  const sportEntities = useQuery((api as any).categoryEntities.byCategory, { categoryKey: "sport" }) as any[] | undefined;
+  const investmentEntities = useQuery((api as any).categoryEntities.byCategory, { categoryKey: "inwestycje" }) as any[] | undefined;
+  const actionsEntities = useQuery((api as any).categoryEntities.byCategory, { categoryKey: "nasze_dzialania" }) as any[] | undefined;
   const mediaConfig = useQuery((api as any).settings.getMediaConfig, {}) as any;
 
   const [form, setForm] = useState<ArticleType>({
@@ -3842,6 +3978,50 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
 
     return mapped;
   }, [dbCategories, form.category]);
+
+  const sportEntityOptions = useMemo(() => ({
+    leagues: (sportEntities ?? []).filter((entity) => entity.entityType === "sport_league").map((entity) => ({ id: entity._id, label: entity.name, description: entity.description })),
+    seasons: (sportEntities ?? []).filter((entity) => entity.entityType === "sport_season").map((entity) => ({ id: entity._id, label: entity.name, description: entity.description })),
+    tables: (sportEntities ?? []).filter((entity) => entity.entityType === "sport_table").map((entity) => ({ id: entity._id, label: entity.name, description: entity.description })),
+    events: (sportEntities ?? []).filter((entity) => entity.entityType === "sport_event").map((entity) => ({ id: entity._id, label: entity.name, description: entity.description })),
+  }), [sportEntities]);
+
+  const politicsEntityOptions = useMemo(() => ({
+    groups: (politicsEntities ?? []).filter((entity) => entity.entityType === "political_group").map((entity) => ({ id: entity._id, label: entity.name, description: entity.description })),
+    positions: (politicsEntities ?? []).filter((entity) => entity.entityType === "political_position").map((entity) => ({ id: entity._id, label: entity.name, description: entity.description })),
+    materialTypes: (politicsEntities ?? []).filter((entity) => entity.entityType === "political_material_type").map((entity) => ({ id: entity._id, label: entity.name, description: entity.description })),
+    events: (politicsEntities ?? []).filter((entity) => entity.entityType === "political_event").map((entity) => ({ id: entity._id, label: entity.name, description: entity.description })),
+  }), [politicsEntities]);
+
+  const investmentEntityOptions = useMemo(() => ({
+    investments: (investmentEntities ?? []).filter((entity) => entity.entityType === "investment_entity").map((entity) => ({ id: entity._id, label: entity.name, description: entity.description })),
+    contractors: (investmentEntities ?? []).filter((entity) => entity.entityType === "investment_contractor").map((entity) => ({ id: entity._id, label: entity.name, description: entity.description })),
+    locations: (investmentEntities ?? []).filter((entity) => entity.entityType === "investment_location").map((entity) => ({ id: entity._id, label: entity.name, description: entity.description })),
+    statuses: (investmentEntities ?? []).filter((entity) => entity.entityType === "investment_status").map((entity) => ({ id: entity._id, label: entity.name, description: entity.description })),
+    phases: (investmentEntities ?? []).filter((entity) => entity.entityType === "investment_phase").map((entity) => ({ id: entity._id, label: entity.name, description: entity.description })),
+    types: (investmentEntities ?? []).filter((entity) => entity.entityType === "investment_type").map((entity) => ({ id: entity._id, label: entity.name, description: entity.description })),
+  }), [investmentEntities]);
+
+  const actionEntityOptions = useMemo(() => ({
+    partners: (actionsEntities ?? []).filter((entity) => entity.entityType === "action_partner").map((entity) => ({ id: entity._id, label: entity.name, description: entity.description })),
+    projects: (actionsEntities ?? []).filter((entity) => entity.entityType === "action_project").map((entity) => ({ id: entity._id, label: entity.name, description: entity.description })),
+    campaigns: (actionsEntities ?? []).filter((entity) => entity.entityType === "action_campaign").map((entity) => ({ id: entity._id, label: entity.name, description: entity.description })),
+    actionTypes: (actionsEntities ?? []).filter((entity) => entity.entityType === "action_type").map((entity) => ({ id: entity._id, label: entity.name, description: entity.description })),
+    results: (actionsEntities ?? []).filter((entity) => entity.entityType === "action_result").map((entity) => ({ id: entity._id, label: entity.name, description: entity.description })),
+  }), [actionsEntities]);
+
+  const sportTeamOptions = useMemo(
+    () => (sportTeams ?? []).map((team) => ({ id: team._id, label: team.name, description: [team.sportType, team.league].filter(Boolean).join(" • ") })),
+    [sportTeams],
+  );
+  const sportPlayerOptions = useMemo(
+    () => (sportPlayers ?? []).map((player) => ({ id: player._id, label: player.fullName, description: [player.teamName, player.position].filter(Boolean).join(" • ") })),
+    [sportPlayers],
+  );
+  const politicianOptions = useMemo(
+    () => (politiciansDirectory ?? []).map((politician) => ({ id: politician._id, label: politician.fullName, description: [politician.party, politician.position].filter(Boolean).join(" • ") })),
+    [politiciansDirectory],
+  );
 
   // Auto-generate slug from title
   useEffect(() => {
@@ -4386,6 +4566,12 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
       } : undefined;
       const normalizedSport = isSportCategory && form.sport ? {
         ...form.sport,
+        teamIds: form.sport.teamIds?.filter(Boolean) || undefined,
+        playerIds: form.sport.playerIds?.filter(Boolean) || undefined,
+        leagueId: form.sport.leagueId || undefined,
+        seasonId: form.sport.seasonId || undefined,
+        tableId: form.sport.tableId || undefined,
+        eventId: form.sport.eventId || undefined,
         matchDate: form.sport.matchDate?.trim() || undefined,
         matchLocation: form.sport.matchLocation?.trim() || undefined,
         league: form.sport.league?.trim() || undefined,
@@ -4394,18 +4580,57 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
         homeScore: form.sport.homeScore?.trim() || undefined,
         awayScore: form.sport.awayScore?.trim() || undefined,
       } : undefined;
+      const normalizedPoliticalTimeline = [
+        ...politicsEntityOptions.events
+          .filter((item) => (form.politics?.eventIds ?? []).includes(item.id))
+          .map((item) => ({ id: item.id, date: new Date().toISOString(), title: item.label, description: item.description ?? "", type: "inne" as const })),
+        ...(form.politics?.timeline?.filter((item) => item.title?.trim()).map((item) => ({ ...item, description: item.description ?? "", type: item.type ?? "inne" })) ?? []),
+      ];
+      const normalizedPoliticalParties = politicsEntityOptions.groups
+        .filter((item) => (form.politics?.groupIds ?? []).includes(item.id))
+        .map((item) => item.label)
+        .filter(Boolean);
+      const normalizedRelatedPoliticians = (politiciansDirectory ?? [])
+        .filter((item) => (form.politics?.politicianIds ?? []).includes(item._id))
+        .map((item) => ({
+          id: item._id,
+          fullName: item.fullName,
+          firstName: item.firstName,
+          lastName: item.lastName,
+          photo: item.photo,
+          party: item.party,
+          position: item.position,
+          bio: item.bio,
+          facebookUrl: item.facebookUrl,
+          twitterUrl: item.twitterUrl,
+          websiteUrl: item.websiteUrl,
+        }));
+      const normalizedActionPartners = actionEntityOptions.partners
+        .filter((item) => (form.ourActions?.partnerIds ?? []).includes(item.id))
+        .map((item) => ({ id: item.id, name: item.label, url: undefined, logo: undefined }));
       const normalizedPolitics = isPoliticsCategory && form.politics ? {
         ...form.politics,
+        politicianIds: form.politics.politicianIds?.filter(Boolean) || undefined,
+        groupIds: form.politics.groupIds?.filter(Boolean) || undefined,
+        positionIds: form.politics.positionIds?.filter(Boolean) || undefined,
+        materialTypeId: form.politics.materialTypeId?.trim() || undefined,
+        eventIds: form.politics.eventIds?.filter(Boolean) || undefined,
         politicalContext: form.politics.politicalContext?.trim() || undefined,
-        parties: form.politics.parties?.filter(Boolean) || undefined,
+        parties: normalizedPoliticalParties.length ? normalizedPoliticalParties : undefined,
         topic: form.politics.topic?.trim() || undefined,
-        timeline: form.politics.timeline?.filter((item) => item.title?.trim()) || undefined,
+        timeline: normalizedPoliticalTimeline.length ? normalizedPoliticalTimeline : undefined,
         relatedLegislation: form.politics.relatedLegislation?.trim() || undefined,
-        politicians: form.politics.politicians?.filter((item) => item.fullName?.trim()) || undefined,
+        politicians: normalizedRelatedPoliticians.length ? normalizedRelatedPoliticians : undefined,
         mainPoliticianId: form.politics.mainPoliticianId?.trim() || undefined,
       } : undefined;
       const normalizedInvestment = isInvestmentCategory && form.investment ? {
         ...form.investment,
+        investmentIds: form.investment.investmentIds?.filter(Boolean) || undefined,
+        contractorIds: form.investment.contractorIds?.filter(Boolean) || undefined,
+        locationIds: form.investment.locationIds?.filter(Boolean) || undefined,
+        statusIds: form.investment.statusIds?.filter(Boolean) || undefined,
+        phaseIds: form.investment.phaseIds?.filter(Boolean) || undefined,
+        typeIds: form.investment.typeIds?.filter(Boolean) || undefined,
         projectName: form.investment.projectName.trim(),
         location: form.investment.location?.trim() || undefined,
         startDate: form.investment.startDate?.trim() || undefined,
@@ -4422,6 +4647,11 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
       } : undefined;
       const normalizedOurActions = isOurActionsCategory && form.ourActions ? {
         ...form.ourActions,
+        partnerIds: form.ourActions.partnerIds?.filter(Boolean) || undefined,
+        projectIds: form.ourActions.projectIds?.filter(Boolean) || undefined,
+        campaignIds: form.ourActions.campaignIds?.filter(Boolean) || undefined,
+        actionTypeId: form.ourActions.actionTypeId?.trim() || undefined,
+        resultIds: form.ourActions.resultIds?.filter(Boolean) || undefined,
         startDate: form.ourActions.startDate?.trim() || undefined,
         endDate: form.ourActions.endDate?.trim() || undefined,
         results: form.ourActions.results?.trim() || undefined,
@@ -4430,7 +4660,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
         ctaLabel: form.ourActions.ctaLabel?.trim() || undefined,
         ctaUrl: form.ourActions.ctaUrl?.trim() || undefined,
         videoUrl: form.ourActions.videoUrl?.trim() || undefined,
-        partners: form.ourActions.partners?.filter((item) => item.name?.trim()) || undefined,
+        partners: normalizedActionPartners.length ? normalizedActionPartners : undefined,
         milestones: form.ourActions.milestones?.filter((item) => item.title?.trim()) || undefined,
         gallery: form.ourActions.gallery?.filter(Boolean) || undefined,
       } : undefined;
@@ -5543,135 +5773,172 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                         <CollapsibleSection title="Rozszerzenia kategorii" defaultOpen={true}>
                           <div className="space-y-4">
                             {isSportCategory && (
-                              <div className="grid gap-3 md:grid-cols-2">
-                                <div>
-                                  <Label className="text-xs mb-1.5 block">Dyscyplina</Label>
-                                  <select value={form.sport?.sportType ?? "pilka_nozna"} onChange={e => updateSport({ sportType: e.target.value as ArticleSportDraft["sportType"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
-                                    <option value="pilka_nozna">Piłka nożna</option>
-                                    <option value="siatkowka">Siatkówka</option>
-                                    <option value="zuzel">Żużel</option>
-                                    <option value="inne">Inne</option>
-                                  </select>
+                              <div className="space-y-3">
+                                <div className="grid gap-3 md:grid-cols-2">
+                                  <div>
+                                    <Label className="text-xs mb-1.5 block">Dyscyplina</Label>
+                                    <select value={form.sport?.sportType ?? "pilka_nozna"} onChange={e => updateSport({ sportType: e.target.value as ArticleSportDraft["sportType"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+                                      <option value="pilka_nozna">Piłka nożna</option>
+                                      <option value="siatkowka">Siatkówka</option>
+                                      <option value="zuzel">Żużel</option>
+                                      <option value="inne">Inne</option>
+                                    </select>
+                                  </div>
+                                  <div>
+                                    <Label className="text-xs mb-1.5 block">Status meczu</Label>
+                                    <select value={form.sport?.matchStatus ?? "zaplanowany"} onChange={e => updateSport({ matchStatus: e.target.value as ArticleSportDraft["matchStatus"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+                                      <option value="zaplanowany">Zaplanowany</option>
+                                      <option value="trwa">Trwa</option>
+                                      <option value="zakonczony">Zakończony</option>
+                                      <option value="odwolany">Odwołany</option>
+                                    </select>
+                                  </div>
+                                  <div>
+                                    <Label className="text-xs mb-1.5 block">Liga</Label>
+                                    <RelationSingleSelect value={form.sport?.leagueId} onChange={(value) => updateSport({ leagueId: value, league: sportEntityOptions.leagues.find((item) => item.id === value)?.label ?? form.sport?.league })} options={sportEntityOptions.leagues} placeholder="Wybierz ligę" />
+                                  </div>
+                                  <div>
+                                    <Label className="text-xs mb-1.5 block">Sezon</Label>
+                                    <RelationSingleSelect value={form.sport?.seasonId} onChange={(value) => updateSport({ seasonId: value })} options={sportEntityOptions.seasons} placeholder="Wybierz sezon" />
+                                  </div>
+                                  <div>
+                                    <Label className="text-xs mb-1.5 block">Wydarzenie / mecz</Label>
+                                    <RelationSingleSelect value={form.sport?.eventId} onChange={(value) => updateSport({ eventId: value })} options={sportEntityOptions.events} placeholder="Wybierz wydarzenie" />
+                                  </div>
+                                  <div>
+                                    <Label className="text-xs mb-1.5 block">Tabela / ranking</Label>
+                                    <RelationSingleSelect value={form.sport?.tableId} onChange={(value) => updateSport({ tableId: value })} options={sportEntityOptions.tables} placeholder="Wybierz tabelę" />
+                                  </div>
+                                  <div>
+                                    <Label className="text-xs mb-1.5 block">Gospodarz</Label>
+                                    <RelationSingleSelect value={form.sport?.homeTeam?.id ?? ""} onChange={(value) => {
+                                      const team = sportTeams?.find((item) => item._id === value);
+                                      const existingTeamIds = new Set(form.sport?.teamIds ?? []);
+                                      if (value) existingTeamIds.add(value);
+                                      updateSport({
+                                        teamIds: Array.from(existingTeamIds),
+                                        homeTeam: team ? { id: team._id, name: team.name, shortName: team.shortName, logo: team.logo, color: team.primaryColor, type: "home" } : undefined,
+                                      });
+                                    }} options={sportTeamOptions} placeholder="Wybierz drużynę" />
+                                  </div>
+                                  <div>
+                                    <Label className="text-xs mb-1.5 block">Goście</Label>
+                                    <RelationSingleSelect value={form.sport?.awayTeam?.id ?? ""} onChange={(value) => {
+                                      const team = sportTeams?.find((item) => item._id === value);
+                                      const existingTeamIds = new Set(form.sport?.teamIds ?? []);
+                                      if (value) existingTeamIds.add(value);
+                                      updateSport({
+                                        teamIds: Array.from(existingTeamIds),
+                                        awayTeam: team ? { id: team._id, name: team.name, shortName: team.shortName, logo: team.logo, color: team.primaryColor, type: "away" } : undefined,
+                                      });
+                                    }} options={sportTeamOptions} placeholder="Wybierz drużynę" />
+                                  </div>
+                                  <Input value={form.sport?.round ?? ""} onChange={e => updateSport({ round: e.target.value })} placeholder="Kolejka / etap" className="h-9 text-sm" />
+                                  <Input value={form.sport?.matchDate ?? ""} onChange={e => updateSport({ matchDate: e.target.value })} placeholder="Data wydarzenia" className="h-9 text-sm" />
+                                  <Input value={form.sport?.matchLocation ?? ""} onChange={e => updateSport({ matchLocation: e.target.value })} placeholder="Miejsce meczu" className="h-9 text-sm" />
+                                  <Input value={form.sport?.homeScore ?? ""} onChange={e => updateSport({ homeScore: e.target.value })} placeholder="Wynik gospodarzy" className="h-9 text-sm" />
+                                  <Input value={form.sport?.awayScore ?? ""} onChange={e => updateSport({ awayScore: e.target.value })} placeholder="Wynik gości" className="h-9 text-sm" />
+                                  <Input value={form.sport?.league ?? ""} onChange={e => updateSport({ league: e.target.value })} placeholder="Nazwa ligi do wyświetlenia" className="h-9 text-sm" />
                                 </div>
-                                <div>
-                                  <Label className="text-xs mb-1.5 block">Status meczu</Label>
-                                  <select value={form.sport?.matchStatus ?? "zaplanowany"} onChange={e => updateSport({ matchStatus: e.target.value as ArticleSportDraft["matchStatus"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
-                                    <option value="zaplanowany">Zaplanowany</option>
-                                    <option value="trwa">Trwa</option>
-                                    <option value="zakonczony">Zakończony</option>
-                                    <option value="odwolany">Odwołany</option>
-                                  </select>
+                                <div className="grid gap-3 md:grid-cols-2">
+                                  <RelationMultiSelect label="Powiązane drużyny" values={form.sport?.teamIds ?? []} onChange={(next) => updateSport({ teamIds: next })} options={sportTeamOptions} placeholder="Szukaj drużyny" />
+                                  <RelationMultiSelect label="Powiązani zawodnicy" values={form.sport?.playerIds ?? []} onChange={(next) => updateSport({ playerIds: next })} options={sportPlayerOptions} placeholder="Szukaj zawodnika" />
                                 </div>
-                                <div>
-                                  <Label className="text-xs mb-1.5 block">Gospodarz</Label>
-                                  <select value={form.sport?.homeTeam?.id ?? ""} onChange={e => {
-                                    const team = sportTeams?.find((item) => item._id === e.target.value);
-                                    updateSport({
-                                      homeTeam: team ? { id: team._id, name: team.name, shortName: team.shortName, logo: team.logo, color: team.primaryColor, type: "home" } : undefined,
-                                    });
-                                  }} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
-                                    <option value="">Wybierz drużynę</option>
-                                    {(sportTeams ?? []).map((team) => <option key={team._id} value={team._id}>{team.name}</option>)}
-                                  </select>
-                                </div>
-                                <div>
-                                  <Label className="text-xs mb-1.5 block">Goście</Label>
-                                  <select value={form.sport?.awayTeam?.id ?? ""} onChange={e => {
-                                    const team = sportTeams?.find((item) => item._id === e.target.value);
-                                    updateSport({
-                                      awayTeam: team ? { id: team._id, name: team.name, shortName: team.shortName, logo: team.logo, color: team.primaryColor, type: "away" } : undefined,
-                                    });
-                                  }} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
-                                    <option value="">Wybierz drużynę</option>
-                                    {(sportTeams ?? []).map((team) => <option key={team._id} value={team._id}>{team.name}</option>)}
-                                  </select>
-                                </div>
-                                <Input value={form.sport?.league ?? ""} onChange={e => updateSport({ league: e.target.value })} placeholder="Liga / rozgrywki" className="h-9 text-sm" />
-                                <Input value={form.sport?.round ?? ""} onChange={e => updateSport({ round: e.target.value })} placeholder="Kolejka / etap" className="h-9 text-sm" />
-                                <Input value={form.sport?.matchDate ?? ""} onChange={e => updateSport({ matchDate: e.target.value })} placeholder="Data meczu" className="h-9 text-sm" />
-                                <Input value={form.sport?.matchLocation ?? ""} onChange={e => updateSport({ matchLocation: e.target.value })} placeholder="Miejsce meczu" className="h-9 text-sm" />
-                                <Input value={form.sport?.homeScore ?? ""} onChange={e => updateSport({ homeScore: e.target.value })} placeholder="Wynik gospodarzy" className="h-9 text-sm" />
-                                <Input value={form.sport?.awayScore ?? ""} onChange={e => updateSport({ awayScore: e.target.value })} placeholder="Wynik gości" className="h-9 text-sm" />
                               </div>
                             )}
 
                             {isPoliticsCategory && (
-                              <div className="grid gap-3 md:grid-cols-2">
-                                <Input value={form.politics?.topic ?? ""} onChange={e => updatePolitics({ topic: e.target.value })} placeholder="Temat polityczny" className="h-9 text-sm md:col-span-2" />
-                                <div>
-                                  <Label className="text-xs mb-1.5 block">Główny polityk</Label>
-                                  <select value={form.politics?.mainPoliticianId ?? ""} onChange={e => {
-                                    const politician = politiciansDirectory?.find((item) => item._id === e.target.value);
-                                    const existing = form.politics?.politicians ?? [];
-                                    updatePolitics({
-                                      mainPoliticianId: e.target.value,
-                                      politicians: politician && !existing.some((item) => item.id === politician._id)
-                                        ? [...existing, {
-                                            id: politician._id,
-                                            fullName: politician.fullName,
-                                            firstName: politician.firstName,
-                                            lastName: politician.lastName,
-                                            photo: politician.photo,
-                                            party: politician.party,
-                                            position: politician.position,
-                                            bio: politician.bio,
-                                            facebookUrl: politician.facebookUrl,
-                                            twitterUrl: politician.twitterUrl,
-                                            websiteUrl: politician.websiteUrl,
-                                          }]
-                                        : existing,
-                                    });
-                                  }} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
-                                    <option value="">Wybierz polityka</option>
-                                    {(politiciansDirectory ?? []).map((politician) => <option key={politician._id} value={politician._id}>{politician.fullName}</option>)}
-                                  </select>
+                              <div className="space-y-3">
+                                <div className="grid gap-3 md:grid-cols-2">
+                                  <Input value={form.politics?.topic ?? ""} onChange={e => updatePolitics({ topic: e.target.value })} placeholder="Temat polityczny" className="h-9 text-sm md:col-span-2" />
+                                  <div>
+                                    <Label className="text-xs mb-1.5 block">Główny polityk</Label>
+                                    <RelationSingleSelect value={form.politics?.mainPoliticianId} onChange={(value) => {
+                                      const uniqueIds = new Set(form.politics?.politicianIds ?? []);
+                                      if (value) uniqueIds.add(value);
+                                      updatePolitics({ mainPoliticianId: value, politicianIds: Array.from(uniqueIds) });
+                                    }} options={politicianOptions} placeholder="Wybierz polityka" />
+                                  </div>
+                                  <div>
+                                    <Label className="text-xs mb-1.5 block">Typ materiału</Label>
+                                    <RelationSingleSelect value={form.politics?.materialTypeId} onChange={(value) => updatePolitics({ materialTypeId: value })} options={politicsEntityOptions.materialTypes} placeholder="Wybierz typ materiału" />
+                                  </div>
+                                  <Textarea value={form.politics?.politicalContext ?? ""} onChange={e => updatePolitics({ politicalContext: e.target.value })} placeholder="Kontekst polityczny" className="min-h-[90px] resize-none text-sm md:col-span-2" />
+                                  <Input value={form.politics?.relatedLegislation ?? ""} onChange={e => updatePolitics({ relatedLegislation: e.target.value })} placeholder="Powiązana uchwała / ustawa" className="h-9 text-sm md:col-span-2" />
                                 </div>
-                                <Input value={(form.politics?.parties ?? []).join(", ")} onChange={e => updatePolitics({ parties: e.target.value.split(",").map((item) => item.trim()).filter(Boolean) })} placeholder="Ugrupowania, po przecinku" className="h-9 text-sm" />
-                                <Textarea value={form.politics?.politicalContext ?? ""} onChange={e => updatePolitics({ politicalContext: e.target.value })} placeholder="Kontekst polityczny" className="min-h-[90px] resize-none text-sm md:col-span-2" />
-                                <Input value={form.politics?.relatedLegislation ?? ""} onChange={e => updatePolitics({ relatedLegislation: e.target.value })} placeholder="Powiązana uchwała / ustawa" className="h-9 text-sm md:col-span-2" />
+                                <div className="grid gap-3 md:grid-cols-2">
+                                  <RelationMultiSelect label="Politycy" values={form.politics?.politicianIds ?? []} onChange={(next) => updatePolitics({ politicianIds: next })} options={politicianOptions} placeholder="Szukaj polityka" />
+                                  <RelationMultiSelect label="Ugrupowania" values={form.politics?.groupIds ?? []} onChange={(next) => updatePolitics({ groupIds: next })} options={politicsEntityOptions.groups} placeholder="Szukaj ugrupowania" />
+                                  <RelationMultiSelect label="Stanowiska" values={form.politics?.positionIds ?? []} onChange={(next) => updatePolitics({ positionIds: next })} options={politicsEntityOptions.positions} placeholder="Szukaj stanowiska" />
+                                  <RelationMultiSelect label="Wydarzenia timeline" values={form.politics?.eventIds ?? []} onChange={(next) => updatePolitics({ eventIds: next })} options={politicsEntityOptions.events} placeholder="Szukaj wydarzenia" />
+                                </div>
                               </div>
                             )}
 
                             {isInvestmentCategory && (
-                              <div className="grid gap-3 md:grid-cols-2">
-                                <Input value={form.investment?.projectName ?? ""} onChange={e => updateInvestment({ projectName: e.target.value })} placeholder="Nazwa inwestycji" className="h-9 text-sm md:col-span-2" />
-                                <select value={form.investment?.projectStatus ?? "planowana"} onChange={e => updateInvestment({ projectStatus: e.target.value as ArticleInvestmentDraft["projectStatus"] })} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
-                                  <option value="planowana">Planowana</option>
-                                  <option value="w_trakcie">W trakcie</option>
-                                  <option value="zakonczona">Zakończona</option>
-                                  <option value="wstrzymana">Wstrzymana</option>
-                                </select>
-                                <Input value={String(form.investment?.progressPercent ?? 0)} onChange={e => updateInvestment({ progressPercent: Number(e.target.value) || 0 })} placeholder="Postęp %" className="h-9 text-sm" />
-                                <Input value={form.investment?.location ?? ""} onChange={e => updateInvestment({ location: e.target.value })} placeholder="Lokalizacja" className="h-9 text-sm" />
-                                <Input value={form.investment?.budget ?? ""} onChange={e => updateInvestment({ budget: e.target.value })} placeholder="Budżet" className="h-9 text-sm" />
-                                <Input value={form.investment?.startDate ?? ""} onChange={e => updateInvestment({ startDate: e.target.value })} placeholder="Start inwestycji" className="h-9 text-sm" />
-                                <Input value={form.investment?.estimatedEndDate ?? ""} onChange={e => updateInvestment({ estimatedEndDate: e.target.value })} placeholder="Planowany koniec" className="h-9 text-sm" />
-                                <Input value={form.investment?.contractor ?? ""} onChange={e => updateInvestment({ contractor: e.target.value })} placeholder="Wykonawca" className="h-9 text-sm" />
-                                <Input value={form.investment?.investor ?? ""} onChange={e => updateInvestment({ investor: e.target.value })} placeholder="Inwestor" className="h-9 text-sm" />
-                                <Textarea value={form.investment?.impactDescription ?? ""} onChange={e => updateInvestment({ impactDescription: e.target.value })} placeholder="Wpływ inwestycji" className="min-h-[90px] resize-none text-sm md:col-span-2" />
+                              <div className="space-y-3">
+                                <div className="grid gap-3 md:grid-cols-2">
+                                  <Input value={form.investment?.projectName ?? ""} onChange={e => updateInvestment({ projectName: e.target.value })} placeholder="Nazwa inwestycji" className="h-9 text-sm md:col-span-2" />
+                                  <select value={form.investment?.projectStatus ?? "planowana"} onChange={e => updateInvestment({ projectStatus: e.target.value as ArticleInvestmentDraft["projectStatus"] })} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
+                                    <option value="planowana">Planowana</option>
+                                    <option value="w_trakcie">W trakcie</option>
+                                    <option value="zakonczona">Zakończona</option>
+                                    <option value="wstrzymana">Wstrzymana</option>
+                                  </select>
+                                  <Input value={String(form.investment?.progressPercent ?? 0)} onChange={e => updateInvestment({ progressPercent: Number(e.target.value) || 0 })} placeholder="Postęp %" className="h-9 text-sm" />
+                                  <Input value={form.investment?.location ?? ""} onChange={e => updateInvestment({ location: e.target.value })} placeholder="Lokalizacja do wyświetlenia" className="h-9 text-sm" />
+                                  <Input value={form.investment?.budget ?? ""} onChange={e => updateInvestment({ budget: e.target.value })} placeholder="Budżet" className="h-9 text-sm" />
+                                  <Input value={form.investment?.startDate ?? ""} onChange={e => updateInvestment({ startDate: e.target.value })} placeholder="Start inwestycji" className="h-9 text-sm" />
+                                  <Input value={form.investment?.estimatedEndDate ?? ""} onChange={e => updateInvestment({ estimatedEndDate: e.target.value })} placeholder="Planowany koniec" className="h-9 text-sm" />
+                                  <Input value={form.investment?.contractor ?? ""} onChange={e => updateInvestment({ contractor: e.target.value })} placeholder="Wykonawca do wyświetlenia" className="h-9 text-sm" />
+                                  <Input value={form.investment?.investor ?? ""} onChange={e => updateInvestment({ investor: e.target.value })} placeholder="Inwestor" className="h-9 text-sm" />
+                                  <Textarea value={form.investment?.impactDescription ?? ""} onChange={e => updateInvestment({ impactDescription: e.target.value })} placeholder="Wpływ inwestycji" className="min-h-[90px] resize-none text-sm md:col-span-2" />
+                                  <Input value={form.investment?.mapUrl ?? ""} onChange={e => updateInvestment({ mapUrl: e.target.value })} placeholder="Link do mapy" className="h-9 text-sm md:col-span-2" />
+                                </div>
+                                <div className="grid gap-3 md:grid-cols-2">
+                                  <RelationMultiSelect label="Inwestycje" values={form.investment?.investmentIds ?? []} onChange={(next) => updateInvestment({ investmentIds: next })} options={investmentEntityOptions.investments} placeholder="Szukaj inwestycji" />
+                                  <RelationMultiSelect label="Wykonawcy" values={form.investment?.contractorIds ?? []} onChange={(next) => updateInvestment({ contractorIds: next })} options={investmentEntityOptions.contractors} placeholder="Szukaj wykonawcy" />
+                                  <RelationMultiSelect label="Lokalizacje" values={form.investment?.locationIds ?? []} onChange={(next) => updateInvestment({ locationIds: next })} options={investmentEntityOptions.locations} placeholder="Szukaj lokalizacji" />
+                                  <RelationMultiSelect label="Typy inwestycji" values={form.investment?.typeIds ?? []} onChange={(next) => updateInvestment({ typeIds: next })} options={investmentEntityOptions.types} placeholder="Szukaj typu inwestycji" />
+                                  <RelationMultiSelect label="Etapy" values={form.investment?.phaseIds ?? []} onChange={(next) => updateInvestment({ phaseIds: next })} options={investmentEntityOptions.phases} placeholder="Szukaj etapu" />
+                                  <RelationMultiSelect label="Statusy" values={form.investment?.statusIds ?? []} onChange={(next) => updateInvestment({ statusIds: next })} options={investmentEntityOptions.statuses} placeholder="Szukaj statusu" />
+                                </div>
                               </div>
                             )}
 
                             {isOurActionsCategory && (
-                              <div className="grid gap-3 md:grid-cols-2">
-                                <select value={form.ourActions?.actionType ?? "akcja"} onChange={e => updateOurActions({ actionType: e.target.value as ArticleOurActionsDraft["actionType"] })} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
-                                  <option value="akcja">Akcja</option>
-                                  <option value="projekt">Projekt</option>
-                                  <option value="kampania">Kampania</option>
-                                  <option value="wspolpraca">Współpraca</option>
-                                </select>
-                                <select value={form.ourActions?.actionStatus ?? "aktywna"} onChange={e => updateOurActions({ actionStatus: e.target.value as ArticleOurActionsDraft["actionStatus"] })} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
-                                  <option value="aktywna">Aktywna</option>
-                                  <option value="planowana">Planowana</option>
-                                  <option value="zakonczona">Zakończona</option>
-                                </select>
-                                <Input value={form.ourActions?.startDate ?? ""} onChange={e => updateOurActions({ startDate: e.target.value })} placeholder="Data startu" className="h-9 text-sm" />
-                                <Input value={form.ourActions?.endDate ?? ""} onChange={e => updateOurActions({ endDate: e.target.value })} placeholder="Data zakończenia" className="h-9 text-sm" />
-                                <Input value={form.ourActions?.participants ?? ""} onChange={e => updateOurActions({ participants: e.target.value })} placeholder="Uczestnicy / skala" className="h-9 text-sm md:col-span-2" />
-                                <Textarea value={form.ourActions?.results ?? ""} onChange={e => updateOurActions({ results: e.target.value })} placeholder="Rezultaty działań" className="min-h-[90px] resize-none text-sm md:col-span-2" />
-                                <Textarea value={form.ourActions?.impact ?? ""} onChange={e => updateOurActions({ impact: e.target.value })} placeholder="Wpływ / efekt społeczny" className="min-h-[90px] resize-none text-sm md:col-span-2" />
-                                <Input value={form.ourActions?.ctaLabel ?? ""} onChange={e => updateOurActions({ ctaLabel: e.target.value })} placeholder="Tekst CTA" className="h-9 text-sm" />
-                                <Input value={form.ourActions?.ctaUrl ?? ""} onChange={e => updateOurActions({ ctaUrl: e.target.value })} placeholder="Link CTA" className="h-9 text-sm" />
+                              <div className="space-y-3">
+                                <div className="grid gap-3 md:grid-cols-2">
+                                  <select value={form.ourActions?.actionType ?? "akcja"} onChange={e => updateOurActions({ actionType: e.target.value as ArticleOurActionsDraft["actionType"] })} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
+                                    <option value="akcja">Akcja</option>
+                                    <option value="projekt">Projekt</option>
+                                    <option value="kampania">Kampania</option>
+                                    <option value="wspolpraca">Współpraca</option>
+                                  </select>
+                                  <select value={form.ourActions?.actionStatus ?? "aktywna"} onChange={e => updateOurActions({ actionStatus: e.target.value as ArticleOurActionsDraft["actionStatus"] })} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
+                                    <option value="aktywna">Aktywna</option>
+                                    <option value="planowana">Planowana</option>
+                                    <option value="zakonczona">Zakończona</option>
+                                  </select>
+                                  <div>
+                                    <Label className="text-xs mb-1.5 block">Typ działania z bazy</Label>
+                                    <RelationSingleSelect value={form.ourActions?.actionTypeId} onChange={(value) => updateOurActions({ actionTypeId: value })} options={actionEntityOptions.actionTypes} placeholder="Wybierz typ działania" />
+                                  </div>
+                                  <Input value={form.ourActions?.startDate ?? ""} onChange={e => updateOurActions({ startDate: e.target.value })} placeholder="Data startu" className="h-9 text-sm" />
+                                  <Input value={form.ourActions?.endDate ?? ""} onChange={e => updateOurActions({ endDate: e.target.value })} placeholder="Data zakończenia" className="h-9 text-sm" />
+                                  <Input value={form.ourActions?.participants ?? ""} onChange={e => updateOurActions({ participants: e.target.value })} placeholder="Uczestnicy / skala" className="h-9 text-sm md:col-span-2" />
+                                  <Textarea value={form.ourActions?.results ?? ""} onChange={e => updateOurActions({ results: e.target.value })} placeholder="Rezultaty działań" className="min-h-[90px] resize-none text-sm md:col-span-2" />
+                                  <Textarea value={form.ourActions?.impact ?? ""} onChange={e => updateOurActions({ impact: e.target.value })} placeholder="Wpływ / efekt społeczny" className="min-h-[90px] resize-none text-sm md:col-span-2" />
+                                  <Input value={form.ourActions?.ctaLabel ?? ""} onChange={e => updateOurActions({ ctaLabel: e.target.value })} placeholder="Tekst CTA" className="h-9 text-sm" />
+                                  <Input value={form.ourActions?.ctaUrl ?? ""} onChange={e => updateOurActions({ ctaUrl: e.target.value })} placeholder="Link CTA" className="h-9 text-sm" />
+                                  <Input value={form.ourActions?.videoUrl ?? ""} onChange={e => updateOurActions({ videoUrl: e.target.value })} placeholder="Link do wideo / embed" className="h-9 text-sm md:col-span-2" />
+                                </div>
+                                <div className="grid gap-3 md:grid-cols-2">
+                                  <RelationMultiSelect label="Partnerzy" values={form.ourActions?.partnerIds ?? []} onChange={(next) => updateOurActions({ partnerIds: next })} options={actionEntityOptions.partners} placeholder="Szukaj partnera" />
+                                  <RelationMultiSelect label="Projekty" values={form.ourActions?.projectIds ?? []} onChange={(next) => updateOurActions({ projectIds: next })} options={actionEntityOptions.projects} placeholder="Szukaj projektu" />
+                                  <RelationMultiSelect label="Kampanie" values={form.ourActions?.campaignIds ?? []} onChange={(next) => updateOurActions({ campaignIds: next })} options={actionEntityOptions.campaigns} placeholder="Szukaj kampanii" />
+                                  <RelationMultiSelect label="Wyniki / efekty" values={form.ourActions?.resultIds ?? []} onChange={(next) => updateOurActions({ resultIds: next })} options={actionEntityOptions.results} placeholder="Szukaj efektu" />
+                                </div>
                               </div>
                             )}
                           </div>

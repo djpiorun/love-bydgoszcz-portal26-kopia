@@ -38,6 +38,20 @@ export const byParty = query({
   },
 });
 
+export const byIds = query({
+  args: { ids: v.array(v.string()) },
+  handler: async (ctx, args) => {
+    const items = await Promise.all(
+      args.ids.map(async (id) => {
+        const normalizedId = ctx.db.normalizeId("politicians", id);
+        return normalizedId ? await ctx.db.get(normalizedId) : null;
+      }),
+    );
+
+    return items.filter(Boolean);
+  },
+});
+
 export const search = query({
   args: { searchTerm: v.string() },
   handler: async (ctx, args) => {

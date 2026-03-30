@@ -650,6 +650,12 @@ export const articleSportValidator = v.object({
   redCards: v.optional(v.array(v.string())),
   matchHighlights: v.optional(v.array(v.string())),
   leagueTableUrl: v.optional(v.string()),
+  teamIds: v.optional(v.array(v.string())),
+  playerIds: v.optional(v.array(v.string())),
+  leagueId: v.optional(v.string()),
+  seasonId: v.optional(v.string()),
+  tableId: v.optional(v.string()),
+  eventId: v.optional(v.string()),
   styleVariant: v.union(
     v.literal("dynamic"),
     v.literal("modern"),
@@ -694,6 +700,11 @@ export const articlePoliticsValidator = v.object({
   topic: v.optional(v.string()),
   timeline: v.optional(v.array(politicalEventValidator)),
   relatedLegislation: v.optional(v.string()),
+  politicianIds: v.optional(v.array(v.string())),
+  groupIds: v.optional(v.array(v.string())),
+  positionIds: v.optional(v.array(v.string())),
+  materialTypeId: v.optional(v.string()),
+  eventIds: v.optional(v.array(v.string())),
   styleVariant: v.union(
     v.literal("editorial"),
     v.literal("news"),
@@ -736,6 +747,12 @@ export const articleInvestmentValidator = v.object({
   beforeImages: v.optional(v.array(v.string())),
   afterImages: v.optional(v.array(v.string())),
   impactDescription: v.optional(v.string()),
+  investmentIds: v.optional(v.array(v.string())),
+  contractorIds: v.optional(v.array(v.string())),
+  locationIds: v.optional(v.array(v.string())),
+  statusIds: v.optional(v.array(v.string())),
+  phaseIds: v.optional(v.array(v.string())),
+  typeIds: v.optional(v.array(v.string())),
   styleVariant: v.union(
     v.literal("technical"),
     v.literal("visual"),
@@ -783,6 +800,11 @@ export const articleOurActionsValidator = v.object({
   ctaLabel: v.optional(v.string()),
   ctaUrl: v.optional(v.string()),
   videoUrl: v.optional(v.string()),
+  partnerIds: v.optional(v.array(v.string())),
+  projectIds: v.optional(v.array(v.string())),
+  campaignIds: v.optional(v.array(v.string())),
+  actionTypeId: v.optional(v.string()),
+  resultIds: v.optional(v.array(v.string())),
   styleVariant: v.union(
     v.literal("storytelling"),
     v.literal("brand"),
@@ -1108,6 +1130,26 @@ const schema = defineSchema(
       isActive: v.boolean(),
       isDefault: v.optional(v.boolean()),
     }).index("by_key", ["key"]).index("by_order", ["order"]),
+
+    category_entities: defineTable({
+      categoryKey: v.string(),
+      entityType: v.string(),
+      name: v.string(),
+      slug: v.string(),
+      description: v.optional(v.string()),
+      color: v.optional(v.string()),
+      icon: v.optional(v.string()),
+      parentId: v.optional(v.id("category_entities")),
+      externalRef: v.optional(v.string()),
+      metadata: v.optional(v.string()),
+      isActive: v.boolean(),
+      order: v.optional(v.number()),
+    })
+      .index("by_slug", ["slug"])
+      .index("by_category", ["categoryKey"])
+      .index("by_entity_type", ["entityType"])
+      .index("by_category_entity_type", ["categoryKey", "entityType"])
+      .searchIndex("search_name", { searchField: "name" }),
 
     gtfs_routes: defineTable({
       route_id: v.string(),
