@@ -54,6 +54,39 @@ export const search = query({
   },
 });
 
+export const save = mutation({
+  args: {
+    id: v.optional(v.id("politicians")),
+    fullName: v.string(),
+    firstName: v.optional(v.string()),
+    lastName: v.optional(v.string()),
+    slug: v.string(),
+    photo: v.optional(v.string()),
+    party: v.optional(v.string()),
+    position: v.optional(v.string()),
+    bio: v.optional(v.string()),
+    facebookUrl: v.optional(v.string()),
+    twitterUrl: v.optional(v.string()),
+    websiteUrl: v.optional(v.string()),
+    isActive: v.optional(v.boolean()),
+  },
+  handler: async (ctx, args) => {
+    const { id, ...data } = args;
+    if (id) {
+      await ctx.db.patch(id, data);
+      return id;
+    }
+    return await ctx.db.insert("politicians", data);
+  },
+});
+
+export const remove = mutation({
+  args: { id: v.id("politicians") },
+  handler: async (ctx, args) => {
+    await ctx.db.delete(args.id);
+  },
+});
+
 export const seedPoliticians = mutation({
   args: {},
   handler: async (ctx) => {

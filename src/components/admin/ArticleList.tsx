@@ -2,16 +2,7 @@ import { Search, Filter, Edit, Trash2, Image as ImageIcon, ChevronLeft, ChevronR
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
-
-const FALLBACK_CATEGORIES = [
-  { value: "miasto", label: "Miasto" },
-  { value: "rozrywka", label: "Rozrywka" },
-  { value: "kultura", label: "Kultura" },
-  { value: "biznes", label: "Biznes" },
-  { value: "gastronomia", label: "Gastronomia" },
-  { value: "bydgoszczanie", label: "Bydgoszczanie" },
-  { value: "medyczna", label: "Medyczna Bydgoszcz" },
-];
+import { ADMIN_FALLBACK_CATEGORIES } from "@/lib/adminCategories";
 
 const LABEL_OPTIONS = [
   { value: "all", label: "Wszystkie etykiety" },
@@ -39,7 +30,7 @@ export default function ArticleList({
   const categories = useMemo(() => {
     const active = dbCategories?.filter((category) => category.isActive !== false) ?? [];
     if (active.length === 0) {
-      return FALLBACK_CATEGORIES;
+      return ADMIN_FALLBACK_CATEGORIES;
     }
     return active.map((category) => ({
       value: category.key,

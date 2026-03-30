@@ -1,5 +1,13 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
+import { ADMIN_CATEGORY_DEFINITIONS } from "@/lib/adminCategories";
+
+const categorySubitemValidator = v.object({
+  key: v.string(),
+  label: v.string(),
+  description: v.optional(v.string()),
+  isActive: v.optional(v.boolean()),
+});
 
 export const get = query({
   args: {},
@@ -61,16 +69,18 @@ export const getCategories = query({
   handler: async (ctx) => {
     const categories = await ctx.db.query("category_settings").withIndex("by_order").collect();
     if (categories.length === 0) {
-      // Return defaults if none exist
-      return [
-        { key: "miasto", label: "Miasto", color: "#3b82f6", order: 1, isActive: true, isDefault: true },
-        { key: "rozrywka", label: "Rozrywka", color: "#8b5cf6", order: 2, isActive: true, isDefault: true },
-        { key: "kultura", label: "Kultura", color: "#ec4899", order: 3, isActive: true, isDefault: true },
-        { key: "biznes", label: "Biznes", color: "#f59e0b", order: 4, isActive: true, isDefault: true },
-        { key: "gastronomia", label: "Gastronomia", color: "#10b981", order: 5, isActive: true, isDefault: true },
-        { key: "bydgoszczanie", label: "Bydgoszczanie", color: "#f43f5e", order: 6, isActive: true, isDefault: true },
-        { key: "medyczna", label: "Medyczna Bydgoszcz", color: "#14b8a6", order: 7, isActive: true, isDefault: true },
-      ];
+      return ADMIN_CATEGORY_DEFINITIONS.map((category, index) => ({
+        key: category.value,
+        label: category.label,
+        description: category.description,
+        color: category.color,
+        type: category.type,
+        routeSlug: category.routeSlug,
+        subcategories: category.subcategories,
+        order: index + 1,
+        isActive: true,
+        isDefault: true,
+      }));
     }
     return categories;
   },
@@ -84,6 +94,9 @@ export const saveCategory = mutation({
     description: v.optional(v.string()),
     color: v.optional(v.string()),
     icon: v.optional(v.string()),
+    type: v.optional(v.union(v.literal("basic"), v.literal("advanced"))),
+    routeSlug: v.optional(v.string()),
+    subcategories: v.optional(v.array(categorySubitemValidator)),
     order: v.number(),
     isActive: v.boolean(),
     isDefault: v.optional(v.boolean()),
@@ -110,15 +123,18 @@ export const seedDefaultCategories = mutation({
   handler: async (ctx) => {
     const existing = await ctx.db.query("category_settings").take(1);
     if (existing.length > 0) return;
-    const defaults = [
-      { key: "miasto", label: "Miasto", color: "#3b82f6", order: 1, isActive: true, isDefault: true },
-      { key: "rozrywka", label: "Rozrywka", color: "#8b5cf6", order: 2, isActive: true, isDefault: true },
-      { key: "kultura", label: "Kultura", color: "#ec4899", order: 3, isActive: true, isDefault: true },
-      { key: "biznes", label: "Biznes", color: "#f59e0b", order: 4, isActive: true, isDefault: true },
-      { key: "gastronomia", label: "Gastronomia", color: "#10b981", order: 5, isActive: true, isDefault: true },
-      { key: "bydgoszczanie", label: "Bydgoszczanie", color: "#f43f5e", order: 6, isActive: true, isDefault: true },
-      { key: "medyczna", label: "Medyczna Bydgoszcz", color: "#14b8a6", order: 7, isActive: true, isDefault: true },
-    ];
+    const defaults = ADMIN_CATEGORY_DEFINITIONS.map((category, index) => ({
+      key: category.value,
+      label: category.label,
+      description: category.description,
+      color: category.color,
+      type: category.type,
+      routeSlug: category.routeSlug,
+      subcategories: category.subcategories,
+      order: index + 1,
+      isActive: true,
+      isDefault: true,
+    }));
     for (const cat of defaults) {
       await ctx.db.insert("category_settings", cat);
     }

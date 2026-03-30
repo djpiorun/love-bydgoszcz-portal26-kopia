@@ -5,19 +5,9 @@ import { api } from "@/convex/_generated/api";
 import ArticleFormMain from "@/components/admin/article-form/ArticleFormMain";
 import ArticleFormSidebar from "@/components/admin/article-form/ArticleFormSidebar";
 import ArticleFormManagement from "@/components/admin/article-form/ArticleFormManagement";
+import { ADMIN_FALLBACK_CATEGORIES } from "@/lib/adminCategories";
 
-// Fallback categories if DB is empty
-const FALLBACK_CATEGORIES = [
-  { value: "miasto", label: "Miasto" },
-  { value: "rozrywka", label: "Rozrywka" },
-  { value: "kultura", label: "Kultura" },
-  { value: "biznes", label: "Biznes" },
-  { value: "gastronomia", label: "Gastronomia" },
-  { value: "bydgoszczanie", label: "Bydgoszczanie" },
-  { value: "medyczna", label: "Medyczna Bydgoszcz" },
-];
-
-export const CATEGORIES = FALLBACK_CATEGORIES;
+export const CATEGORIES = ADMIN_FALLBACK_CATEGORIES;
 
 export default function ArticleForm({
   formData,
@@ -35,7 +25,7 @@ export default function ArticleForm({
       ? dbCategories
           .filter((c: any) => c.isActive !== false)
           .map((c: any) => ({ value: c.key, label: c.label }))
-      : FALLBACK_CATEGORIES;
+      : ADMIN_FALLBACK_CATEGORIES;
 
   const validateForm = () => {
     if (!formData.title?.trim()) return "Tytuł jest wymagany";

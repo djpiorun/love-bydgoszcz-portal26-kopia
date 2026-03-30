@@ -1,9 +1,10 @@
-import { Tag, Plus, Pencil, Trash2, X, Check, GripVertical } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { useMutation, useQuery } from "convex/react";
+import { Check, Pencil, Plus, Save, Settings2, Shield, Trash2, Trophy, Users } from "lucide-react";
 import { toast } from "sonner";
-import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { useState } from "react";
 import { Id } from "@/convex/_generated/dataModel";
+import { ADMIN_CATEGORY_DEFINITIONS, getAdminCategoryDefinition, type AdminCategorySubcategory } from "@/lib/adminCategories";
 
 type CategoryItem = {
   _id?: Id<"category_settings">;
@@ -11,293 +12,515 @@ type CategoryItem = {
   label: string;
   description?: string;
   color?: string;
+  type?: "basic" | "advanced";
+  routeSlug?: string;
+  subcategories?: AdminCategorySubcategory[];
   order: number;
   isActive: boolean;
   isDefault?: boolean;
 };
 
+type SportTeamForm = {
+  id?: Id<"sport_teams">;
+  name: string;
+  shortName: string;
+  slug: string;
+  sportType: "pilka_nozna" | "zuzel" | "siatkowka" | "inne";
+  league: string;
+  city: string;
+  stadium: string;
+  website: string;
+  isActive: boolean;
+};
+
+type PoliticianForm = {
+  id?: Id<"politicians">;
+  fullName: string;
+  slug: string;
+  party: string;
+  position: string;
+  photo: string;
+  websiteUrl: string;
+  facebookUrl: string;
+  twitterUrl: string;
+  bio: string;
+  isActive: boolean;
+};
+
+function createTeamDraft(): SportTeamForm {
+  return {
+    name: "",
+    shortName: "",
+    slug: "",
+    sportType: "pilka_nozna",
+    league: "",
+    city: "Bydgoszcz",
+    stadium: "",
+    website: "",
+    isActive: true,
+  };
+}
+
+function createPoliticianDraft(): PoliticianForm {
+  return {
+    fullName: "",
+    slug: "",
+    party: "",
+    position: "",
+    photo: "",
+    websiteUrl: "",
+    facebookUrl: "",
+    twitterUrl: "",
+    bio: "",
+    isActive: true,
+  };
+}
+
+function normalizeSlug(value: string) {
+  return value
+    .toLowerCase()
+    .replace(/[ąćęłńóśźż]/g, (char) => ({ ą: "a", ć: "c", ę: "e", ł: "l", ń: "n", ó: "o", ś: "s", ź: "z", ż: "z" }[char] ?? char))
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
 export default function CategorySettingsSection() {
-  const categories = useQuery(api.settings.getCategories);
+  const categories = useQuery(api.settings.getCategories) as CategoryItem[] | undefined;
+  const teams = useQuery(api.sportTeams.list) as any[] | undefined;
+  const politicians = useQuery(api.politicians.list) as any[] | undefined;
   const saveCategory = useMutation(api.settings.saveCategory);
   const deleteCategory = useMutation(api.settings.deleteCategory);
   const seedDefaultCategories = useMutation(api.settings.seedDefaultCategories);
+  const saveTeam = useMutation(api.sportTeams.save);
+  const removeTeam = useMutation(api.sportTeams.remove);
+  const savePolitician = useMutation(api.politicians.save);
+  const removePolitician = useMutation(api.politicians.remove);
 
-  const [editingCategory, setEditingCategory] = useState<CategoryItem | null>(null);
-  const [isAddingCategory, setIsAddingCategory] = useState(false);
-  const [newCategory, setNewCategory] = useState<Omit<CategoryItem, "_id">>({
-    key: "",
-    label: "",
-    description: "",
-    color: "#3b82f6",
-    order: 99,
-    isActive: true,
-  });
+  const [activeCategoryKey, setActiveCategoryKey] = useState("miasto");
+  const [draftCategory, setDraftCategory] = useState<CategoryItem | null>(null);
+  const [teamDraft, setTeamDraft] = useState<SportTeamForm>(createTeamDraft());
+  const [politicianDraft, setPoliticianDraft] = useState<PoliticianForm>(createPoliticianDraft());
 
-  const handleSaveCategory = async (cat: CategoryItem) => {
-    if (!cat.key.trim() || !cat.label.trim()) {
+  const resolvedCategories = useMemo(() => {
+    if (categories && categories.length > 0) return categories;
+    return ADMIN_CATEGORY_DEFINITIONS.map((category, index) => ({
+      key: category.value,
+      label: category.label,
+      description: category.description,
+      color: category.color,
+      type: category.type,
+      routeSlug: category.routeSlug,
+      subcategories: category.subcategories,
+      order: index + 1,
+      isActive: true,
+      isDefault: true,
+    }));
+  }, [categories]);
+
+  useEffect(() => {
+    if (!resolvedCategories.length) return;
+    const current = resolvedCategories.find((category) => category.key === activeCategoryKey);
+    const nextCategory = current ?? resolvedCategories[0];
+    setActiveCategoryKey(nextCategory.key);
+    setDraftCategory({
+      ...nextCategory,
+      subcategories: nextCategory.subcategories ? [...nextCategory.subcategories] : [],
+    });
+  }, [activeCategoryKey, resolvedCategories]);
+
+  const handleSeedCategories = async () => {
+    try {
+      await seedDefaultCategories({});
+      toast.success("Kategorie systemowe zostały zainicjalizowane");
+    } catch {
+      toast.error("Nie udało się zainicjalizować kategorii");
+    }
+  };
+
+  const handleSaveCategory = async () => {
+    if (!draftCategory) return;
+    if (!draftCategory.key.trim() || !draftCategory.label.trim()) {
       toast.error("Klucz i nazwa kategorii są wymagane");
       return;
     }
     try {
       await saveCategory({
-        id: cat._id,
-        key: cat.key.trim().toLowerCase(),
-        label: cat.label.trim(),
-        description: cat.description,
-        color: cat.color,
-        order: cat.order,
-        isActive: cat.isActive,
-        isDefault: cat.isDefault,
+        id: draftCategory._id,
+        key: draftCategory.key.trim(),
+        label: draftCategory.label.trim(),
+        description: draftCategory.description?.trim() || undefined,
+        color: draftCategory.color || undefined,
+        icon: undefined,
+        type: draftCategory.type,
+        routeSlug: draftCategory.routeSlug?.trim() || undefined,
+        subcategories: draftCategory.subcategories?.filter((item) => item.label.trim()).map((item) => ({
+          key: item.key.trim() || normalizeSlug(item.label),
+          label: item.label.trim(),
+          description: item.description?.trim() || undefined,
+          isActive: item.isActive !== false,
+        })),
+        order: draftCategory.order,
+        isActive: draftCategory.isActive,
+        isDefault: draftCategory.isDefault,
       });
       toast.success("Kategoria zapisana");
-      setEditingCategory(null);
-      setIsAddingCategory(false);
-      setNewCategory({ key: "", label: "", description: "", color: "#3b82f6", order: 99, isActive: true });
-    } catch (error) {
-      toast.error("Błąd podczas zapisywania kategorii");
+    } catch {
+      toast.error("Nie udało się zapisać kategorii");
     }
   };
 
-  const handleDeleteCategory = async (id: Id<"category_settings">, isDefault?: boolean) => {
-    if (isDefault) {
-      toast.error("Nie można usunąć domyślnej kategorii systemowej");
+  const handleDeleteCategory = async () => {
+    if (!draftCategory?._id) return;
+    if (draftCategory.isDefault) {
+      toast.error("Systemowej kategorii nie można usunąć");
       return;
     }
     try {
-      await deleteCategory({ id });
+      await deleteCategory({ id: draftCategory._id });
       toast.success("Kategoria usunięta");
-    } catch (error) {
-      toast.error("Błąd podczas usuwania kategorii");
+    } catch {
+      toast.error("Nie udało się usunąć kategorii");
     }
   };
 
-  const handleSeedCategories = async () => {
+  const handleAddSubcategory = () => {
+    setDraftCategory((current) => current ? {
+      ...current,
+      subcategories: [
+        ...(current.subcategories ?? []),
+        { key: "", label: "", description: "", isActive: true },
+      ],
+    } : current);
+  };
+
+  const handleUpdateSubcategory = (index: number, patch: Partial<AdminCategorySubcategory>) => {
+    setDraftCategory((current) => {
+      if (!current) return current;
+      const next = [...(current.subcategories ?? [])];
+      next[index] = { ...next[index], ...patch };
+      return { ...current, subcategories: next };
+    });
+  };
+
+  const handleRemoveSubcategory = (index: number) => {
+    setDraftCategory((current) => {
+      if (!current) return current;
+      return {
+        ...current,
+        subcategories: (current.subcategories ?? []).filter((_, itemIndex) => itemIndex !== index),
+      };
+    });
+  };
+
+  const handleSaveTeam = async () => {
+    if (!teamDraft.name.trim()) {
+      toast.error("Nazwa drużyny jest wymagana");
+      return;
+    }
     try {
-      await seedDefaultCategories({});
-      toast.success("Domyślne kategorie zostały zainicjalizowane");
-    } catch (error) {
-      toast.error("Błąd inicjalizacji kategorii");
+      await saveTeam({
+        id: teamDraft.id,
+        name: teamDraft.name.trim(),
+        shortName: teamDraft.shortName.trim() || undefined,
+        slug: normalizeSlug(teamDraft.slug || teamDraft.name),
+        sportType: teamDraft.sportType,
+        league: teamDraft.league.trim() || undefined,
+        city: teamDraft.city.trim() || undefined,
+        stadium: teamDraft.stadium.trim() || undefined,
+        website: teamDraft.website.trim() || undefined,
+        logo: undefined,
+        primaryColor: undefined,
+        secondaryColor: undefined,
+        founded: undefined,
+        isActive: teamDraft.isActive,
+      });
+      setTeamDraft(createTeamDraft());
+      toast.success("Drużyna zapisana");
+    } catch {
+      toast.error("Nie udało się zapisać drużyny");
     }
   };
+
+  const handleSavePolitician = async () => {
+    if (!politicianDraft.fullName.trim()) {
+      toast.error("Imię i nazwisko polityka jest wymagane");
+      return;
+    }
+    try {
+      await savePolitician({
+        id: politicianDraft.id,
+        fullName: politicianDraft.fullName.trim(),
+        slug: normalizeSlug(politicianDraft.slug || politicianDraft.fullName),
+        firstName: politicianDraft.fullName.trim().split(" ")[0] || undefined,
+        lastName: politicianDraft.fullName.trim().split(" ").slice(1).join(" ") || undefined,
+        party: politicianDraft.party.trim() || undefined,
+        position: politicianDraft.position.trim() || undefined,
+        photo: politicianDraft.photo.trim() || undefined,
+        websiteUrl: politicianDraft.websiteUrl.trim() || undefined,
+        facebookUrl: politicianDraft.facebookUrl.trim() || undefined,
+        twitterUrl: politicianDraft.twitterUrl.trim() || undefined,
+        bio: politicianDraft.bio.trim() || undefined,
+        isActive: politicianDraft.isActive,
+      });
+      setPoliticianDraft(createPoliticianDraft());
+      toast.success("Polityk zapisany");
+    } catch {
+      toast.error("Nie udało się zapisać polityka");
+    }
+  };
+
+  const activeDefinition = draftCategory ? getAdminCategoryDefinition(draftCategory.key) : undefined;
+  const isSportCategory = draftCategory?.key === "sport";
+  const isPoliticsCategory = draftCategory?.key === "polityka";
 
   return (
-    <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm">
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-bold flex items-center gap-2">
-          <Tag className="w-5 h-5 text-primary" />
-          Kategorie artykułów
-        </h2>
-        <div className="flex gap-2">
-          {(!categories || categories.length === 0) && (
-            <button
-              onClick={handleSeedCategories}
-              className="text-sm px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 font-semibold transition-colors"
-            >
-              Inicjalizuj domyślne
-            </button>
-          )}
-          <button
-            onClick={() => { setIsAddingCategory(true); setEditingCategory(null); }}
-            className="flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-xl font-bold text-sm hover:bg-primary/90 transition-colors"
-          >
-            <Plus className="w-4 h-4" /> Dodaj kategorię
-          </button>
+    <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="mb-6 flex items-center justify-between gap-4">
+        <div>
+          <h2 className="flex items-center gap-2 text-xl font-bold text-slate-900">
+            <Settings2 className="h-5 w-5 text-primary" />
+            Kategorie
+          </h2>
+          <p className="mt-1 text-sm text-slate-500">Zarządzanie kategoriami podstawowymi i zaawansowanymi oraz ich rozszerzeniami.</p>
         </div>
+        {(!categories || categories.length === 0) && (
+          <button
+            type="button"
+            onClick={handleSeedCategories}
+            className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100"
+          >
+            Inicjalizuj system
+          </button>
+        )}
       </div>
 
-      {isAddingCategory && (
-        <div className="mb-4 p-4 rounded-2xl border-2 border-primary/30 bg-primary/5">
-          <p className="font-bold text-sm mb-3 text-primary">Nowa kategoria</p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-semibold mb-1 text-slate-600">Klucz (slug)</label>
-              <input
-                type="text"
-                placeholder="np. sport"
-                value={newCategory.key}
-                onChange={e => setNewCategory(p => ({ ...p, key: e.target.value.toLowerCase().replace(/\s+/g, '-') }))}
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:ring-2 focus:ring-primary/20"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold mb-1 text-slate-600">Nazwa wyświetlana</label>
-              <input
-                type="text"
-                placeholder="np. Sport"
-                value={newCategory.label}
-                onChange={e => setNewCategory(p => ({ ...p, label: e.target.value }))}
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:ring-2 focus:ring-primary/20"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold mb-1 text-slate-600">Opis (opcjonalny)</label>
-              <input
-                type="text"
-                placeholder="Krótki opis kategorii"
-                value={newCategory.description || ""}
-                onChange={e => setNewCategory(p => ({ ...p, description: e.target.value }))}
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:ring-2 focus:ring-primary/20"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold mb-1 text-slate-600">Kolor</label>
-              <div className="flex items-center gap-2">
-                <input
-                  type="color"
-                  value={newCategory.color || "#3b82f6"}
-                  onChange={e => setNewCategory(p => ({ ...p, color: e.target.value }))}
-                  className="w-10 h-10 rounded-lg border border-slate-200 cursor-pointer"
-                />
-                <input
-                  type="text"
-                  value={newCategory.color || "#3b82f6"}
-                  onChange={e => setNewCategory(p => ({ ...p, color: e.target.value }))}
-                  className="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:ring-2 focus:ring-primary/20"
-                />
-              </div>
-            </div>
-            <div>
-              <label className="block text-xs font-semibold mb-1 text-slate-600">Kolejność</label>
-              <input
-                type="number"
-                value={newCategory.order}
-                onChange={e => setNewCategory(p => ({ ...p, order: parseInt(e.target.value) || 99 }))}
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:ring-2 focus:ring-primary/20"
-              />
-            </div>
-            <div className="flex items-center gap-2 pt-5">
-              <input
-                type="checkbox"
-                id="newCatActive"
-                checked={newCategory.isActive}
-                onChange={e => setNewCategory(p => ({ ...p, isActive: e.target.checked }))}
-                className="w-4 h-4 rounded"
-              />
-              <label htmlFor="newCatActive" className="text-sm font-semibold text-slate-700">Aktywna</label>
-            </div>
-          </div>
-          <div className="flex gap-2 mt-4">
-            <button
-              onClick={() => handleSaveCategory(newCategory)}
-              className="flex items-center gap-2 bg-green-600 text-white px-4 py-2 rounded-xl font-bold text-sm hover:bg-green-700 transition-colors"
-            >
-              <Check className="w-4 h-4" /> Zapisz
-            </button>
-            <button
-              onClick={() => { setIsAddingCategory(false); setNewCategory({ key: "", label: "", description: "", color: "#3b82f6", order: 99, isActive: true }); }}
-              className="flex items-center gap-2 bg-slate-100 text-slate-700 px-4 py-2 rounded-xl font-bold text-sm hover:bg-slate-200 transition-colors"
-            >
-              <X className="w-4 h-4" /> Anuluj
-            </button>
-          </div>
-        </div>
-      )}
+      <div className="mb-6 flex flex-wrap gap-2">
+        {resolvedCategories.map((category) => (
+          <button
+            key={category.key}
+            type="button"
+            onClick={() => setActiveCategoryKey(category.key)}
+            className={`rounded-2xl border px-4 py-2.5 text-sm font-bold transition-all ${
+              activeCategoryKey === category.key
+                ? "border-slate-900 bg-slate-900 text-white shadow-sm"
+                : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
+            }`}
+          >
+            {category.label}
+          </button>
+        ))}
+      </div>
 
-      <div className="space-y-2">
-        {categories && categories.length > 0 ? (
-          categories.map((cat: any) => (
-            <div key={cat._id || cat.key} className="flex items-center gap-3 p-3 rounded-2xl border border-slate-100 bg-slate-50 hover:bg-white transition-colors group">
-              <GripVertical className="w-4 h-4 text-slate-300 shrink-0" />
-              <div
-                className="w-4 h-4 rounded-full shrink-0 border border-white shadow-sm"
-                style={{ backgroundColor: cat.color || "#94a3b8" }}
-              />
-              {editingCategory && (editingCategory._id === cat._id || (editingCategory.key === cat.key && !cat._id)) ? (
-                <div className="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  <input
-                    type="text"
-                    value={editingCategory.label}
-                    onChange={e => setEditingCategory(p => p ? { ...p, label: e.target.value } : p)}
-                    className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:ring-2 focus:ring-primary/20"
-                    placeholder="Nazwa"
-                  />
-                  <input
-                    type="text"
-                    value={editingCategory.description || ""}
-                    onChange={e => setEditingCategory(p => p ? { ...p, description: e.target.value } : p)}
-                    className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:ring-2 focus:ring-primary/20"
-                    placeholder="Opis"
-                  />
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="color"
-                      value={editingCategory.color || "#3b82f6"}
-                      onChange={e => setEditingCategory(p => p ? { ...p, color: e.target.value } : p)}
-                      className="w-8 h-8 rounded-lg border border-slate-200 cursor-pointer"
-                    />
-                    <input
-                      type="number"
-                      value={editingCategory.order}
-                      onChange={e => setEditingCategory(p => p ? { ...p, order: parseInt(e.target.value) || 1 } : p)}
-                      className="w-16 px-2 py-1.5 rounded-xl border border-slate-200 bg-white text-sm outline-none"
-                      placeholder="Kolejność"
-                    />
-                    <input
-                      type="checkbox"
-                      checked={editingCategory.isActive}
-                      onChange={e => setEditingCategory(p => p ? { ...p, isActive: e.target.checked } : p)}
-                      className="w-4 h-4 rounded"
-                      title="Aktywna"
-                    />
-                  </div>
-                </div>
-              ) : (
-                <div className="flex-1 flex items-center gap-3 min-w-0">
-                  <span className="font-bold text-slate-800 text-sm">{cat.label}</span>
-                  <span className="text-xs text-slate-400 font-mono bg-slate-100 px-2 py-0.5 rounded-lg">{cat.key}</span>
-                  {cat.description && <span className="text-xs text-slate-500 truncate hidden sm:block">{cat.description}</span>}
-                  {!cat.isActive && <span className="text-xs text-amber-600 bg-amber-50 px-2 py-0.5 rounded-lg font-semibold">Nieaktywna</span>}
-                  {cat.isDefault && <span className="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded-lg font-semibold">Systemowa</span>}
-                </div>
-              )}
-              <div className="flex items-center gap-1 shrink-0">
-                {editingCategory?._id === cat._id || (editingCategory?.key === cat.key && !cat._id) ? (
-                  <>
-                    <button
-                      onClick={() => editingCategory && handleSaveCategory(editingCategory)}
-                      className="p-1.5 rounded-lg bg-green-100 text-green-700 hover:bg-green-200 transition-colors"
-                      title="Zapisz"
-                    >
-                      <Check className="w-4 h-4" />
-                    </button>
-                    <button
-                      onClick={() => setEditingCategory(null)}
-                      className="p-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors"
-                      title="Anuluj"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <button
-                      onClick={() => setEditingCategory({ ...cat })}
-                      className="p-1.5 rounded-lg opacity-0 group-hover:opacity-100 bg-slate-100 text-slate-600 hover:bg-blue-100 hover:text-blue-700 transition-all"
-                      title="Edytuj"
-                    >
-                      <Pencil className="w-4 h-4" />
-                    </button>
-                    {!cat.isDefault && cat._id && (
-                      <button
-                        onClick={() => handleDeleteCategory(cat._id, cat.isDefault)}
-                        className="p-1.5 rounded-lg opacity-0 group-hover:opacity-100 bg-slate-100 text-slate-600 hover:bg-red-100 hover:text-red-700 transition-all"
-                        title="Usuń"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    )}
-                  </>
+      {draftCategory && (
+        <div className="space-y-6">
+          <div className="rounded-3xl border border-slate-200 bg-slate-50 p-5">
+            <div className="mb-4 flex items-center justify-between gap-4">
+              <div>
+                <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-500">
+                  {draftCategory.type === "advanced" ? "Kategoria zaawansowana" : "Kategoria podstawowa"}
+                </p>
+                <h3 className="mt-1 text-lg font-bold text-slate-900">{draftCategory.label}</h3>
+                {activeDefinition?.description && <p className="mt-1 text-sm text-slate-500">{activeDefinition.description}</p>}
+              </div>
+              <div className="flex gap-2">
+                <button type="button" onClick={handleSaveCategory} className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">
+                  <Save className="h-4 w-4" />
+                  Zapisz kategorię
+                </button>
+                {!draftCategory.isDefault && draftCategory._id && (
+                  <button type="button" onClick={handleDeleteCategory} className="inline-flex items-center gap-2 rounded-xl bg-red-50 px-4 py-2 text-sm font-bold text-red-700">
+                    <Trash2 className="h-4 w-4" />
+                    Usuń
+                  </button>
                 )}
               </div>
             </div>
-          ))
-        ) : (
-          <div className="text-center py-8 text-slate-400">
-            <Tag className="w-8 h-8 mx-auto mb-2 opacity-40" />
-            <p className="text-sm">Brak kategorii. Kliknij „Inicjalizuj domyślne" lub dodaj ręcznie.</p>
+
+            <div className="grid gap-4 md:grid-cols-2">
+              <label className="space-y-2 text-sm font-semibold text-slate-700">
+                <span>Nazwa kategorii</span>
+                <input value={draftCategory.label} onChange={(e) => setDraftCategory({ ...draftCategory, label: e.target.value })} className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 outline-none focus:ring-2 focus:ring-primary/20" />
+              </label>
+              <label className="space-y-2 text-sm font-semibold text-slate-700">
+                <span>Klucz systemowy</span>
+                <input value={draftCategory.key} onChange={(e) => setDraftCategory({ ...draftCategory, key: normalizeSlug(e.target.value) })} className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 outline-none focus:ring-2 focus:ring-primary/20" />
+              </label>
+              <label className="space-y-2 text-sm font-semibold text-slate-700">
+                <span>Opis</span>
+                <input value={draftCategory.description ?? ""} onChange={(e) => setDraftCategory({ ...draftCategory, description: e.target.value })} className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 outline-none focus:ring-2 focus:ring-primary/20" />
+              </label>
+              <label className="space-y-2 text-sm font-semibold text-slate-700">
+                <span>Route slug</span>
+                <input value={draftCategory.routeSlug ?? ""} onChange={(e) => setDraftCategory({ ...draftCategory, routeSlug: normalizeSlug(e.target.value) })} className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 outline-none focus:ring-2 focus:ring-primary/20" placeholder={draftCategory.key} />
+              </label>
+              <label className="space-y-2 text-sm font-semibold text-slate-700">
+                <span>Kolor</span>
+                <div className="flex items-center gap-3">
+                  <input type="color" value={draftCategory.color || "#3b82f6"} onChange={(e) => setDraftCategory({ ...draftCategory, color: e.target.value })} className="h-11 w-14 rounded-lg border border-slate-200" />
+                  <input value={draftCategory.color ?? ""} onChange={(e) => setDraftCategory({ ...draftCategory, color: e.target.value })} className="flex-1 rounded-xl border border-slate-200 bg-white px-4 py-2.5 outline-none focus:ring-2 focus:ring-primary/20" />
+                </div>
+              </label>
+              <div className="flex items-end gap-6 pb-2">
+                <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+                  <input type="checkbox" checked={draftCategory.isActive} onChange={(e) => setDraftCategory({ ...draftCategory, isActive: e.target.checked })} />
+                  Aktywna
+                </label>
+                <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+                  <input type="checkbox" checked={draftCategory.type === "advanced"} onChange={(e) => setDraftCategory({ ...draftCategory, type: e.target.checked ? "advanced" : "basic" })} />
+                  Tryb zaawansowany
+                </label>
+              </div>
+            </div>
           </div>
-        )}
-      </div>
+
+          <div className="rounded-3xl border border-slate-200 bg-white p-5">
+            <div className="mb-4 flex items-center justify-between">
+              <div>
+                <h3 className="text-base font-bold text-slate-900">Podkategorie i słowniki</h3>
+                <p className="text-sm text-slate-500">
+                  {isSportCategory ? "Dyscypliny i typy materiałów sportowych." : isPoliticsCategory ? "Ugrupowania i segmenty polityczne." : "Słownik pomocniczy dla tej kategorii."}
+                </p>
+              </div>
+              <button type="button" onClick={handleAddSubcategory} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 text-sm font-bold text-slate-700">
+                <Plus className="h-4 w-4" />
+                Dodaj pozycję
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              {(draftCategory.subcategories ?? []).map((subcategory, index) => (
+                <div key={`${subcategory.key}-${index}`} className="grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 md:grid-cols-[1fr_1fr_1.2fr_auto_auto]">
+                  <input value={subcategory.label} onChange={(e) => handleUpdateSubcategory(index, { label: e.target.value, key: normalizeSlug(e.target.value) })} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/20" placeholder="Nazwa" />
+                  <input value={subcategory.key} onChange={(e) => handleUpdateSubcategory(index, { key: normalizeSlug(e.target.value) })} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/20" placeholder="Klucz" />
+                  <input value={subcategory.description ?? ""} onChange={(e) => handleUpdateSubcategory(index, { description: e.target.value })} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/20" placeholder="Opis" />
+                  <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+                    <input type="checkbox" checked={subcategory.isActive !== false} onChange={(e) => handleUpdateSubcategory(index, { isActive: e.target.checked })} />
+                    Aktywna
+                  </label>
+                  <button type="button" onClick={() => handleRemoveSubcategory(index)} className="inline-flex items-center justify-center rounded-xl bg-red-50 px-3 py-2 text-red-700">
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              ))}
+              {(draftCategory.subcategories ?? []).length === 0 && (
+                <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-4 py-6 text-sm text-slate-500">
+                  Brak zdefiniowanych podkategorii.
+                </div>
+              )}
+            </div>
+          </div>
+
+          {isSportCategory && (
+            <div className="rounded-3xl border border-slate-200 bg-white p-5">
+              <div className="mb-4 flex items-center gap-2">
+                <Trophy className="h-5 w-5 text-blue-600" />
+                <div>
+                  <h3 className="text-base font-bold text-slate-900">Baza drużyn</h3>
+                  <p className="text-sm text-slate-500">Drużyny są dostępne później w edytorze artykułów sportowych.</p>
+                </div>
+              </div>
+
+              <div className="grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 md:grid-cols-2">
+                <input value={teamDraft.name} onChange={(e) => setTeamDraft((current) => ({ ...current, name: e.target.value, slug: normalizeSlug(e.target.value) }))} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20" placeholder="Nazwa drużyny" />
+                <input value={teamDraft.shortName} onChange={(e) => setTeamDraft((current) => ({ ...current, shortName: e.target.value }))} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20" placeholder="Skrót" />
+                <input value={teamDraft.slug} onChange={(e) => setTeamDraft((current) => ({ ...current, slug: normalizeSlug(e.target.value) }))} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20" placeholder="Slug" />
+                <select value={teamDraft.sportType} onChange={(e) => setTeamDraft((current) => ({ ...current, sportType: e.target.value as SportTeamForm["sportType"] }))} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20">
+                  <option value="pilka_nozna">Piłka nożna</option>
+                  <option value="siatkowka">Siatkówka</option>
+                  <option value="zuzel">Żużel</option>
+                  <option value="inne">Inne</option>
+                </select>
+                <input value={teamDraft.league} onChange={(e) => setTeamDraft((current) => ({ ...current, league: e.target.value }))} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20" placeholder="Liga" />
+                <input value={teamDraft.city} onChange={(e) => setTeamDraft((current) => ({ ...current, city: e.target.value }))} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20" placeholder="Miasto" />
+                <input value={teamDraft.stadium} onChange={(e) => setTeamDraft((current) => ({ ...current, stadium: e.target.value }))} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20" placeholder="Stadion / obiekt" />
+                <input value={teamDraft.website} onChange={(e) => setTeamDraft((current) => ({ ...current, website: e.target.value }))} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20" placeholder="Strona WWW" />
+                <div className="md:col-span-2 flex items-center justify-between">
+                  <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+                    <input type="checkbox" checked={teamDraft.isActive} onChange={(e) => setTeamDraft((current) => ({ ...current, isActive: e.target.checked }))} />
+                    Aktywna
+                  </label>
+                  <button type="button" onClick={handleSaveTeam} className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-sm font-bold text-white">
+                    <Check className="h-4 w-4" />
+                    Zapisz drużynę
+                  </button>
+                </div>
+              </div>
+
+              <div className="mt-4 space-y-2">
+                {(teams ?? []).map((team) => (
+                  <div key={team._id} className="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
+                    <div>
+                      <p className="font-semibold text-slate-900">{team.name}</p>
+                      <p className="text-xs text-slate-500">{team.sportType} {team.league ? `• ${team.league}` : ""}</p>
+                    </div>
+                    <div className="flex gap-2">
+                      <button type="button" onClick={() => setTeamDraft({ id: team._id, name: team.name, shortName: team.shortName ?? "", slug: team.slug, sportType: team.sportType, league: team.league ?? "", city: team.city ?? "", stadium: team.stadium ?? "", website: team.website ?? "", isActive: team.isActive !== false })} className="rounded-lg bg-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700">
+                        <Pencil className="h-3.5 w-3.5" />
+                      </button>
+                      <button type="button" onClick={() => void removeTeam({ id: team._id }).then(() => toast.success("Drużyna usunięta")).catch(() => toast.error("Nie udało się usunąć drużyny"))} className="rounded-lg bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700">
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {isPoliticsCategory && (
+            <div className="rounded-3xl border border-slate-200 bg-white p-5">
+              <div className="mb-4 flex items-center gap-2">
+                <Users className="h-5 w-5 text-slate-700" />
+                <div>
+                  <h3 className="text-base font-bold text-slate-900">Baza polityków</h3>
+                  <p className="text-sm text-slate-500">Politycy będą dostępni do przypinania bezpośrednio w artykułach politycznych.</p>
+                </div>
+              </div>
+
+              <div className="grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 md:grid-cols-2">
+                <input value={politicianDraft.fullName} onChange={(e) => setPoliticianDraft((current) => ({ ...current, fullName: e.target.value, slug: normalizeSlug(e.target.value) }))} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20" placeholder="Imię i nazwisko" />
+                <input value={politicianDraft.slug} onChange={(e) => setPoliticianDraft((current) => ({ ...current, slug: normalizeSlug(e.target.value) }))} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20" placeholder="Slug" />
+                <input value={politicianDraft.party} onChange={(e) => setPoliticianDraft((current) => ({ ...current, party: e.target.value }))} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20" placeholder="Ugrupowanie" />
+                <input value={politicianDraft.position} onChange={(e) => setPoliticianDraft((current) => ({ ...current, position: e.target.value }))} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20" placeholder="Funkcja / stanowisko" />
+                <input value={politicianDraft.photo} onChange={(e) => setPoliticianDraft((current) => ({ ...current, photo: e.target.value }))} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20" placeholder="URL zdjęcia" />
+                <input value={politicianDraft.websiteUrl} onChange={(e) => setPoliticianDraft((current) => ({ ...current, websiteUrl: e.target.value }))} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20" placeholder="Strona WWW" />
+                <input value={politicianDraft.facebookUrl} onChange={(e) => setPoliticianDraft((current) => ({ ...current, facebookUrl: e.target.value }))} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20" placeholder="Facebook URL" />
+                <input value={politicianDraft.twitterUrl} onChange={(e) => setPoliticianDraft((current) => ({ ...current, twitterUrl: e.target.value }))} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20" placeholder="Twitter / X URL" />
+                <textarea value={politicianDraft.bio} onChange={(e) => setPoliticianDraft((current) => ({ ...current, bio: e.target.value }))} className="md:col-span-2 min-h-[96px] rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20" placeholder="Krótki bio" />
+                <div className="md:col-span-2 flex items-center justify-between">
+                  <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+                    <input type="checkbox" checked={politicianDraft.isActive} onChange={(e) => setPoliticianDraft((current) => ({ ...current, isActive: e.target.checked }))} />
+                    Aktywny
+                  </label>
+                  <button type="button" onClick={handleSavePolitician} className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2 text-sm font-bold text-white">
+                    <Shield className="h-4 w-4" />
+                    Zapisz polityka
+                  </button>
+                </div>
+              </div>
+
+              <div className="mt-4 space-y-2">
+                {(politicians ?? []).map((politician) => (
+                  <div key={politician._id} className="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
+                    <div>
+                      <p className="font-semibold text-slate-900">{politician.fullName}</p>
+                      <p className="text-xs text-slate-500">{politician.party || "Brak ugrupowania"} {politician.position ? `• ${politician.position}` : ""}</p>
+                    </div>
+                    <div className="flex gap-2">
+                      <button type="button" onClick={() => setPoliticianDraft({ id: politician._id, fullName: politician.fullName, slug: politician.slug, party: politician.party ?? "", position: politician.position ?? "", photo: politician.photo ?? "", websiteUrl: politician.websiteUrl ?? "", facebookUrl: politician.facebookUrl ?? "", twitterUrl: politician.twitterUrl ?? "", bio: politician.bio ?? "", isActive: politician.isActive !== false })} className="rounded-lg bg-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700">
+                        <Pencil className="h-3.5 w-3.5" />
+                      </button>
+                      <button type="button" onClick={() => void removePolitician({ id: politician._id }).then(() => toast.success("Polityk usunięty")).catch(() => toast.error("Nie udało się usunąć polityka"))} className="rounded-lg bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700">
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

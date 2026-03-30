@@ -1,4 +1,4 @@
-import { query } from "./_generated/server";
+import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 
 export const list = query({
@@ -56,5 +56,44 @@ export const search = query({
       .take(20);
 
     return results;
+  },
+});
+
+export const save = mutation({
+  args: {
+    id: v.optional(v.id("sport_teams")),
+    name: v.string(),
+    shortName: v.optional(v.string()),
+    slug: v.string(),
+    logo: v.optional(v.string()),
+    primaryColor: v.optional(v.string()),
+    secondaryColor: v.optional(v.string()),
+    sportType: v.union(
+      v.literal("pilka_nozna"),
+      v.literal("zuzel"),
+      v.literal("siatkowka"),
+      v.literal("inne"),
+    ),
+    league: v.optional(v.string()),
+    city: v.optional(v.string()),
+    stadium: v.optional(v.string()),
+    founded: v.optional(v.string()),
+    website: v.optional(v.string()),
+    isActive: v.optional(v.boolean()),
+  },
+  handler: async (ctx, args) => {
+    const { id, ...data } = args;
+    if (id) {
+      await ctx.db.patch(id, data);
+      return id;
+    }
+    return await ctx.db.insert("sport_teams", data);
+  },
+});
+
+export const remove = mutation({
+  args: { id: v.id("sport_teams") },
+  handler: async (ctx, args) => {
+    await ctx.db.delete(args.id);
   },
 });

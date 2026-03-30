@@ -1,6 +1,6 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
-import { articleAnalysisValidator, articleAnnouncementValidator, articleBydgoszczanieValidator, articleDialogValidator, articleInterviewValidator, articleOpinionValidator, articlePollValidator, articleQuizValidator, articleReportValidator, articleSponsoredValidator, categoryValidator } from "./schema";
+import { articleAnalysisValidator, articleAnnouncementValidator, articleBydgoszczanieValidator, articleDialogValidator, articleInterviewValidator, articleInvestmentValidator, articleOpinionValidator, articleOurActionsValidator, articlePollValidator, articlePoliticsValidator, articleQuizValidator, articleReportValidator, articleSportValidator, articleSponsoredValidator, categoryValidator } from "./schema";
 import { paginationOptsValidator } from "convex/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
 
@@ -350,6 +350,10 @@ export const create = mutation({
     footerInfo: v.optional(v.string()),
     sourceFromContact: v.optional(v.string()),
     skipHomepage: v.optional(v.boolean()),
+    sport: v.optional(articleSportValidator),
+    politics: v.optional(articlePoliticsValidator),
+    investment: v.optional(articleInvestmentValidator),
+    ourActions: v.optional(articleOurActionsValidator),
     graphicsLayout: v.optional(v.string()),
     categoryLayout: v.optional(v.string()),
     authorFooterStyle: v.optional(v.union(
@@ -490,6 +494,10 @@ export const update = mutation({
     footerInfo: v.optional(v.string()),
     sourceFromContact: v.optional(v.string()),
     skipHomepage: v.optional(v.boolean()),
+    sport: v.optional(articleSportValidator),
+    politics: v.optional(articlePoliticsValidator),
+    investment: v.optional(articleInvestmentValidator),
+    ourActions: v.optional(articleOurActionsValidator),
     graphicsLayout: v.optional(v.string()),
     categoryLayout: v.optional(v.string()),
     authorFooterStyle: v.optional(v.union(

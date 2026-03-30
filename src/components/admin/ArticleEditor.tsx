@@ -41,16 +41,24 @@ import LinkExtension from "@tiptap/extension-link";
 import TextAlign from "@tiptap/extension-text-align";
 import UnderlineExtension from "@tiptap/extension-underline";
 import Placeholder from "@tiptap/extension-placeholder";
+import { ADMIN_CATEGORY_DEFINITIONS } from "@/lib/adminCategories";
 
-const CATEGORIES = [
-  { value: "miasto", label: "Miasto", color: "bg-blue-500" },
-  { value: "rozrywka", label: "Rozrywka", color: "bg-purple-500" },
-  { value: "kultura", label: "Kultura", color: "bg-amber-500" },
-  { value: "biznes", label: "Biznes", color: "bg-emerald-500" },
-  { value: "gastronomia", label: "Gastronomia", color: "bg-orange-500" },
-  { value: "bydgoszczanie", label: "Bydgoszczanie", color: "bg-rose-500" },
-  { value: "medyczna", label: "Medyczna", color: "bg-teal-500" },
-];
+const CATEGORIES = ADMIN_CATEGORY_DEFINITIONS.map((category) => ({
+  value: category.value,
+  label: category.label,
+  color:
+    category.value === "sport" ? "bg-blue-600" :
+    category.value === "polityka" ? "bg-slate-700" :
+    category.value === "inwestycje" ? "bg-amber-600" :
+    category.value === "nasze_dzialania" ? "bg-pink-600" :
+    category.value === "miasto" ? "bg-blue-500" :
+    category.value === "rozrywka" ? "bg-purple-500" :
+    category.value === "kultura" ? "bg-amber-500" :
+    category.value === "biznes" ? "bg-emerald-500" :
+    category.value === "gastronomia" ? "bg-orange-500" :
+    category.value === "bydgoszczanie" ? "bg-rose-500" :
+    "bg-teal-500",
+}));
 
 const ARTICLE_TYPES = [
   { value: "news", label: "Wiadomość", icon: Newspaper },
@@ -591,6 +599,10 @@ type ArticleType = {
   skipHomepage?: boolean;
   personName?: string;
   bydgoszczanie?: ArticleBydgoszczanieDraft;
+  sport?: ArticleSportDraft;
+  politics?: ArticlePoliticsDraft;
+  investment?: ArticleInvestmentDraft;
+  ourActions?: ArticleOurActionsDraft;
   sourceName?: string;
   sourceUrl?: string;
   expertQuote?: string;
@@ -644,6 +656,127 @@ type ArticleBydgoszczanieDraft = {
   storyTitle?: string;
   storyDescription?: string;
   gallery?: string[];
+};
+
+type SportTeamDraft = {
+  id: string;
+  name: string;
+  shortName?: string;
+  logo?: string;
+  color?: string;
+  type: "home" | "away";
+};
+
+type SportPlayerDraft = {
+  id: string;
+  name: string;
+  number?: string;
+  position?: string;
+  rating?: number;
+};
+
+type SportMatchStatDraft = {
+  label: string;
+  homeValue: string;
+  awayValue: string;
+};
+
+type ArticleSportDraft = {
+  enabled: boolean;
+  sportType: "pilka_nozna" | "zuzel" | "siatkowka" | "inne";
+  isMatchReport?: boolean;
+  matchDate?: string;
+  matchLocation?: string;
+  league?: string;
+  round?: string;
+  homeTeam?: SportTeamDraft;
+  awayTeam?: SportTeamDraft;
+  homeScore?: string;
+  awayScore?: string;
+  matchStatus?: "zaplanowany" | "trwa" | "zakonczony" | "odwolany";
+  homeLineup?: SportPlayerDraft[];
+  awayLineup?: SportPlayerDraft[];
+  matchStats?: SportMatchStatDraft[];
+  scorers?: string[];
+  yellowCards?: string[];
+  redCards?: string[];
+  matchHighlights?: string[];
+  leagueTableUrl?: string;
+  styleVariant: "dynamic" | "modern" | "classic";
+};
+
+type ArticlePoliticsDraft = {
+  enabled: boolean;
+  politicians?: Array<{
+    id: string;
+    fullName: string;
+    firstName?: string;
+    lastName?: string;
+    photo?: string;
+    party?: string;
+    position?: string;
+    bio?: string;
+    facebookUrl?: string;
+    twitterUrl?: string;
+    websiteUrl?: string;
+  }>;
+  mainPoliticianId?: string;
+  politicalContext?: string;
+  parties?: string[];
+  topic?: string;
+  timeline?: Array<{
+    id: string;
+    date: string;
+    title: string;
+    description?: string;
+    type?: "wypowiedz" | "decyzja" | "glosowanie" | "inne";
+  }>;
+  relatedLegislation?: string;
+  styleVariant: "editorial" | "news" | "analysis";
+};
+
+type ArticleInvestmentDraft = {
+  enabled: boolean;
+  projectName: string;
+  projectStatus: "planowana" | "w_trakcie" | "zakonczona" | "wstrzymana";
+  location?: string;
+  startDate?: string;
+  endDate?: string;
+  estimatedEndDate?: string;
+  budget?: string;
+  contractor?: string;
+  investor?: string;
+  progressPercent?: number;
+  timeline?: Array<{
+    id: string;
+    date: string;
+    title: string;
+    description?: string;
+    status: "completed" | "current" | "upcoming";
+  }>;
+  mapUrl?: string;
+  beforeImages?: string[];
+  afterImages?: string[];
+  impactDescription?: string;
+  styleVariant: "technical" | "visual" | "report";
+};
+
+type ArticleOurActionsDraft = {
+  enabled: boolean;
+  actionType: "akcja" | "projekt" | "kampania" | "wspolpraca";
+  actionStatus: "aktywna" | "zakonczona" | "planowana";
+  startDate?: string;
+  endDate?: string;
+  partners?: Array<{ id: string; name: string; logo?: string; url?: string }>;
+  milestones?: Array<{ id: string; date: string; title: string; description?: string; imageUrl?: string }>;
+  results?: string;
+  participants?: string;
+  impact?: string;
+  gallery?: string[];
+  ctaLabel?: string;
+  ctaUrl?: string;
+  videoUrl?: string;
+  styleVariant: "storytelling" | "brand" | "impact";
 };
 
 type PollOptionDraft = {
@@ -1407,6 +1540,86 @@ function createDefaultBydgoszczanie(): ArticleBydgoszczanieDraft {
     storyTitle: "",
     storyDescription: "",
     gallery: [],
+  };
+}
+
+function createDefaultSport(): ArticleSportDraft {
+  return {
+    enabled: true,
+    sportType: "pilka_nozna",
+    isMatchReport: false,
+    matchDate: "",
+    matchLocation: "",
+    league: "",
+    round: "",
+    homeScore: "",
+    awayScore: "",
+    matchStatus: "zaplanowany",
+    homeLineup: [],
+    awayLineup: [],
+    matchStats: [],
+    scorers: [],
+    yellowCards: [],
+    redCards: [],
+    matchHighlights: [],
+    leagueTableUrl: "",
+    styleVariant: "dynamic",
+  };
+}
+
+function createDefaultPolitics(): ArticlePoliticsDraft {
+  return {
+    enabled: true,
+    politicians: [],
+    mainPoliticianId: "",
+    politicalContext: "",
+    parties: [],
+    topic: "",
+    timeline: [],
+    relatedLegislation: "",
+    styleVariant: "editorial",
+  };
+}
+
+function createDefaultInvestment(): ArticleInvestmentDraft {
+  return {
+    enabled: true,
+    projectName: "",
+    projectStatus: "planowana",
+    location: "",
+    startDate: "",
+    endDate: "",
+    estimatedEndDate: "",
+    budget: "",
+    contractor: "",
+    investor: "",
+    progressPercent: 0,
+    timeline: [],
+    mapUrl: "",
+    beforeImages: [],
+    afterImages: [],
+    impactDescription: "",
+    styleVariant: "technical",
+  };
+}
+
+function createDefaultOurActions(): ArticleOurActionsDraft {
+  return {
+    enabled: true,
+    actionType: "akcja",
+    actionStatus: "aktywna",
+    startDate: "",
+    endDate: "",
+    partners: [],
+    milestones: [],
+    results: "",
+    participants: "",
+    impact: "",
+    gallery: [],
+    ctaLabel: "",
+    ctaUrl: "",
+    videoUrl: "",
+    styleVariant: "storytelling",
   };
 }
 
@@ -3461,6 +3674,8 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const updates = useQuery(api.articles.getUpdates, article?._id ? { articleId: article._id } : "skip");
   const currentUser = useQuery(api.users.currentUser);
   const dbCategories = useQuery(api.settings.getCategories);
+  const sportTeams = useQuery(api.sportTeams.list) as any[] | undefined;
+  const politiciansDirectory = useQuery(api.politicians.list) as any[] | undefined;
   const mediaConfig = useQuery((api as any).settings.getMediaConfig, {}) as any;
 
   const [form, setForm] = useState<ArticleType>({
@@ -3488,6 +3703,10 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
       ...createDefaultBydgoszczanie(),
       displayName: article?.personName ?? "",
     },
+    sport: (article as any)?.sport ?? createDefaultSport(),
+    politics: (article as any)?.politics ?? createDefaultPolitics(),
+    investment: (article as any)?.investment ?? createDefaultInvestment(),
+    ourActions: (article as any)?.ourActions ?? createDefaultOurActions(),
     sourceName: article?.sourceName ?? "",
     sourceUrl: article?.sourceUrl ?? "",
     expertQuote: article?.expertQuote ?? "",
@@ -3560,6 +3779,38 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
       ...current,
       bydgoszczanie: {
         ...(current.bydgoszczanie ?? createDefaultBydgoszczanie()),
+        ...patch,
+      },
+    }));
+  const updateSport = (patch: Partial<ArticleSportDraft>) =>
+    setForm((current) => ({
+      ...current,
+      sport: {
+        ...(current.sport ?? createDefaultSport()),
+        ...patch,
+      },
+    }));
+  const updatePolitics = (patch: Partial<ArticlePoliticsDraft>) =>
+    setForm((current) => ({
+      ...current,
+      politics: {
+        ...(current.politics ?? createDefaultPolitics()),
+        ...patch,
+      },
+    }));
+  const updateInvestment = (patch: Partial<ArticleInvestmentDraft>) =>
+    setForm((current) => ({
+      ...current,
+      investment: {
+        ...(current.investment ?? createDefaultInvestment()),
+        ...patch,
+      },
+    }));
+  const updateOurActions = (patch: Partial<ArticleOurActionsDraft>) =>
+    setForm((current) => ({
+      ...current,
+      ourActions: {
+        ...(current.ourActions ?? createDefaultOurActions()),
         ...patch,
       },
     }));
@@ -3856,6 +4107,10 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const isAnnouncementArticle = form.articleType === "press_release";
   const isSponsoredArticle = form.articleType === "sponsored";
   const isBydgoszczanieCategory = form.category === "bydgoszczanie";
+  const isSportCategory = form.category === "sport";
+  const isPoliticsCategory = form.category === "polityka";
+  const isInvestmentCategory = form.category === "inwestycje";
+  const isOurActionsCategory = form.category === "nasze_dzialania";
   const now = Date.now();
   const isFuturePublication = form.publishedAt > now;
   const activeLabelsCount = [
@@ -4041,6 +4296,8 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     if (!isQuizArticle && !isInterviewArticle && !isAnalysisArticle && !isReportArticle && !isOpinionArticle && !isDialogArticle && !isAnnouncementArticle && !isSponsoredArticle && (!form.content.trim() || form.content === "<p></p>")) { toast.error("Treść jest wymagana"); return; }
     if (!form.author.trim()) { toast.error("Autor jest wymagany"); return; }
     if (isBydgoszczanieCategory && !form.bydgoszczanie?.displayName?.trim()) { toast.error("W kategorii Bydgoszczanie podaj imie i nazwisko lub pseudonim"); return; }
+    if (isSportCategory && !form.sport?.sportType) { toast.error("W artykule sportowym wybierz dyscyplinę"); return; }
+    if (isInvestmentCategory && !form.investment?.projectName?.trim()) { toast.error("W inwestycjach podaj nazwę projektu"); return; }
     if (isQuizArticle) {
       if (!form.quiz?.title.trim()) { toast.error("Tytuł quizu jest wymagany"); return; }
       if (!form.quiz?.questions.length) { toast.error("Quiz musi mieć przynajmniej jedno pytanie"); return; }
@@ -4127,6 +4384,56 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
         storyDescription: form.bydgoszczanie.storyDescription?.trim() || undefined,
         gallery: form.bydgoszczanie.gallery?.filter((item) => item.trim()) || undefined,
       } : undefined;
+      const normalizedSport = isSportCategory && form.sport ? {
+        ...form.sport,
+        matchDate: form.sport.matchDate?.trim() || undefined,
+        matchLocation: form.sport.matchLocation?.trim() || undefined,
+        league: form.sport.league?.trim() || undefined,
+        round: form.sport.round?.trim() || undefined,
+        leagueTableUrl: form.sport.leagueTableUrl?.trim() || undefined,
+        homeScore: form.sport.homeScore?.trim() || undefined,
+        awayScore: form.sport.awayScore?.trim() || undefined,
+      } : undefined;
+      const normalizedPolitics = isPoliticsCategory && form.politics ? {
+        ...form.politics,
+        politicalContext: form.politics.politicalContext?.trim() || undefined,
+        parties: form.politics.parties?.filter(Boolean) || undefined,
+        topic: form.politics.topic?.trim() || undefined,
+        timeline: form.politics.timeline?.filter((item) => item.title?.trim()) || undefined,
+        relatedLegislation: form.politics.relatedLegislation?.trim() || undefined,
+        politicians: form.politics.politicians?.filter((item) => item.fullName?.trim()) || undefined,
+        mainPoliticianId: form.politics.mainPoliticianId?.trim() || undefined,
+      } : undefined;
+      const normalizedInvestment = isInvestmentCategory && form.investment ? {
+        ...form.investment,
+        projectName: form.investment.projectName.trim(),
+        location: form.investment.location?.trim() || undefined,
+        startDate: form.investment.startDate?.trim() || undefined,
+        endDate: form.investment.endDate?.trim() || undefined,
+        estimatedEndDate: form.investment.estimatedEndDate?.trim() || undefined,
+        budget: form.investment.budget?.trim() || undefined,
+        contractor: form.investment.contractor?.trim() || undefined,
+        investor: form.investment.investor?.trim() || undefined,
+        mapUrl: form.investment.mapUrl?.trim() || undefined,
+        impactDescription: form.investment.impactDescription?.trim() || undefined,
+        timeline: form.investment.timeline?.filter((item) => item.title?.trim()) || undefined,
+        beforeImages: form.investment.beforeImages?.filter(Boolean) || undefined,
+        afterImages: form.investment.afterImages?.filter(Boolean) || undefined,
+      } : undefined;
+      const normalizedOurActions = isOurActionsCategory && form.ourActions ? {
+        ...form.ourActions,
+        startDate: form.ourActions.startDate?.trim() || undefined,
+        endDate: form.ourActions.endDate?.trim() || undefined,
+        results: form.ourActions.results?.trim() || undefined,
+        participants: form.ourActions.participants?.trim() || undefined,
+        impact: form.ourActions.impact?.trim() || undefined,
+        ctaLabel: form.ourActions.ctaLabel?.trim() || undefined,
+        ctaUrl: form.ourActions.ctaUrl?.trim() || undefined,
+        videoUrl: form.ourActions.videoUrl?.trim() || undefined,
+        partners: form.ourActions.partners?.filter((item) => item.name?.trim()) || undefined,
+        milestones: form.ourActions.milestones?.filter((item) => item.title?.trim()) || undefined,
+        gallery: form.ourActions.gallery?.filter(Boolean) || undefined,
+      } : undefined;
       const normalizedContent = isInterviewArticle ? "<p>[interview]</p>" : form.content;
       const payload = {
         title: form.title,
@@ -4153,6 +4460,10 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
         updatedAt: form.updatedAt || undefined,
         personName: (isBydgoszczanieCategory ? normalizedBydgoszczanie?.displayName : form.personName)?.trim() || undefined,
         bydgoszczanie: normalizedBydgoszczanie,
+        sport: normalizedSport,
+        politics: normalizedPolitics,
+        investment: normalizedInvestment,
+        ourActions: normalizedOurActions,
         sourceName: form.sourceName || undefined,
         sourceUrl: form.sourceUrl || undefined,
         expertQuote: form.expertQuote || undefined,
@@ -5227,6 +5538,145 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                           </div>
                         </div>
                       </CollapsibleSection>
+
+                      {(isSportCategory || isPoliticsCategory || isInvestmentCategory || isOurActionsCategory) && (
+                        <CollapsibleSection title="Rozszerzenia kategorii" defaultOpen={true}>
+                          <div className="space-y-4">
+                            {isSportCategory && (
+                              <div className="grid gap-3 md:grid-cols-2">
+                                <div>
+                                  <Label className="text-xs mb-1.5 block">Dyscyplina</Label>
+                                  <select value={form.sport?.sportType ?? "pilka_nozna"} onChange={e => updateSport({ sportType: e.target.value as ArticleSportDraft["sportType"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+                                    <option value="pilka_nozna">Piłka nożna</option>
+                                    <option value="siatkowka">Siatkówka</option>
+                                    <option value="zuzel">Żużel</option>
+                                    <option value="inne">Inne</option>
+                                  </select>
+                                </div>
+                                <div>
+                                  <Label className="text-xs mb-1.5 block">Status meczu</Label>
+                                  <select value={form.sport?.matchStatus ?? "zaplanowany"} onChange={e => updateSport({ matchStatus: e.target.value as ArticleSportDraft["matchStatus"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+                                    <option value="zaplanowany">Zaplanowany</option>
+                                    <option value="trwa">Trwa</option>
+                                    <option value="zakonczony">Zakończony</option>
+                                    <option value="odwolany">Odwołany</option>
+                                  </select>
+                                </div>
+                                <div>
+                                  <Label className="text-xs mb-1.5 block">Gospodarz</Label>
+                                  <select value={form.sport?.homeTeam?.id ?? ""} onChange={e => {
+                                    const team = sportTeams?.find((item) => item._id === e.target.value);
+                                    updateSport({
+                                      homeTeam: team ? { id: team._id, name: team.name, shortName: team.shortName, logo: team.logo, color: team.primaryColor, type: "home" } : undefined,
+                                    });
+                                  }} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+                                    <option value="">Wybierz drużynę</option>
+                                    {(sportTeams ?? []).map((team) => <option key={team._id} value={team._id}>{team.name}</option>)}
+                                  </select>
+                                </div>
+                                <div>
+                                  <Label className="text-xs mb-1.5 block">Goście</Label>
+                                  <select value={form.sport?.awayTeam?.id ?? ""} onChange={e => {
+                                    const team = sportTeams?.find((item) => item._id === e.target.value);
+                                    updateSport({
+                                      awayTeam: team ? { id: team._id, name: team.name, shortName: team.shortName, logo: team.logo, color: team.primaryColor, type: "away" } : undefined,
+                                    });
+                                  }} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+                                    <option value="">Wybierz drużynę</option>
+                                    {(sportTeams ?? []).map((team) => <option key={team._id} value={team._id}>{team.name}</option>)}
+                                  </select>
+                                </div>
+                                <Input value={form.sport?.league ?? ""} onChange={e => updateSport({ league: e.target.value })} placeholder="Liga / rozgrywki" className="h-9 text-sm" />
+                                <Input value={form.sport?.round ?? ""} onChange={e => updateSport({ round: e.target.value })} placeholder="Kolejka / etap" className="h-9 text-sm" />
+                                <Input value={form.sport?.matchDate ?? ""} onChange={e => updateSport({ matchDate: e.target.value })} placeholder="Data meczu" className="h-9 text-sm" />
+                                <Input value={form.sport?.matchLocation ?? ""} onChange={e => updateSport({ matchLocation: e.target.value })} placeholder="Miejsce meczu" className="h-9 text-sm" />
+                                <Input value={form.sport?.homeScore ?? ""} onChange={e => updateSport({ homeScore: e.target.value })} placeholder="Wynik gospodarzy" className="h-9 text-sm" />
+                                <Input value={form.sport?.awayScore ?? ""} onChange={e => updateSport({ awayScore: e.target.value })} placeholder="Wynik gości" className="h-9 text-sm" />
+                              </div>
+                            )}
+
+                            {isPoliticsCategory && (
+                              <div className="grid gap-3 md:grid-cols-2">
+                                <Input value={form.politics?.topic ?? ""} onChange={e => updatePolitics({ topic: e.target.value })} placeholder="Temat polityczny" className="h-9 text-sm md:col-span-2" />
+                                <div>
+                                  <Label className="text-xs mb-1.5 block">Główny polityk</Label>
+                                  <select value={form.politics?.mainPoliticianId ?? ""} onChange={e => {
+                                    const politician = politiciansDirectory?.find((item) => item._id === e.target.value);
+                                    const existing = form.politics?.politicians ?? [];
+                                    updatePolitics({
+                                      mainPoliticianId: e.target.value,
+                                      politicians: politician && !existing.some((item) => item.id === politician._id)
+                                        ? [...existing, {
+                                            id: politician._id,
+                                            fullName: politician.fullName,
+                                            firstName: politician.firstName,
+                                            lastName: politician.lastName,
+                                            photo: politician.photo,
+                                            party: politician.party,
+                                            position: politician.position,
+                                            bio: politician.bio,
+                                            facebookUrl: politician.facebookUrl,
+                                            twitterUrl: politician.twitterUrl,
+                                            websiteUrl: politician.websiteUrl,
+                                          }]
+                                        : existing,
+                                    });
+                                  }} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+                                    <option value="">Wybierz polityka</option>
+                                    {(politiciansDirectory ?? []).map((politician) => <option key={politician._id} value={politician._id}>{politician.fullName}</option>)}
+                                  </select>
+                                </div>
+                                <Input value={(form.politics?.parties ?? []).join(", ")} onChange={e => updatePolitics({ parties: e.target.value.split(",").map((item) => item.trim()).filter(Boolean) })} placeholder="Ugrupowania, po przecinku" className="h-9 text-sm" />
+                                <Textarea value={form.politics?.politicalContext ?? ""} onChange={e => updatePolitics({ politicalContext: e.target.value })} placeholder="Kontekst polityczny" className="min-h-[90px] resize-none text-sm md:col-span-2" />
+                                <Input value={form.politics?.relatedLegislation ?? ""} onChange={e => updatePolitics({ relatedLegislation: e.target.value })} placeholder="Powiązana uchwała / ustawa" className="h-9 text-sm md:col-span-2" />
+                              </div>
+                            )}
+
+                            {isInvestmentCategory && (
+                              <div className="grid gap-3 md:grid-cols-2">
+                                <Input value={form.investment?.projectName ?? ""} onChange={e => updateInvestment({ projectName: e.target.value })} placeholder="Nazwa inwestycji" className="h-9 text-sm md:col-span-2" />
+                                <select value={form.investment?.projectStatus ?? "planowana"} onChange={e => updateInvestment({ projectStatus: e.target.value as ArticleInvestmentDraft["projectStatus"] })} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
+                                  <option value="planowana">Planowana</option>
+                                  <option value="w_trakcie">W trakcie</option>
+                                  <option value="zakonczona">Zakończona</option>
+                                  <option value="wstrzymana">Wstrzymana</option>
+                                </select>
+                                <Input value={String(form.investment?.progressPercent ?? 0)} onChange={e => updateInvestment({ progressPercent: Number(e.target.value) || 0 })} placeholder="Postęp %" className="h-9 text-sm" />
+                                <Input value={form.investment?.location ?? ""} onChange={e => updateInvestment({ location: e.target.value })} placeholder="Lokalizacja" className="h-9 text-sm" />
+                                <Input value={form.investment?.budget ?? ""} onChange={e => updateInvestment({ budget: e.target.value })} placeholder="Budżet" className="h-9 text-sm" />
+                                <Input value={form.investment?.startDate ?? ""} onChange={e => updateInvestment({ startDate: e.target.value })} placeholder="Start inwestycji" className="h-9 text-sm" />
+                                <Input value={form.investment?.estimatedEndDate ?? ""} onChange={e => updateInvestment({ estimatedEndDate: e.target.value })} placeholder="Planowany koniec" className="h-9 text-sm" />
+                                <Input value={form.investment?.contractor ?? ""} onChange={e => updateInvestment({ contractor: e.target.value })} placeholder="Wykonawca" className="h-9 text-sm" />
+                                <Input value={form.investment?.investor ?? ""} onChange={e => updateInvestment({ investor: e.target.value })} placeholder="Inwestor" className="h-9 text-sm" />
+                                <Textarea value={form.investment?.impactDescription ?? ""} onChange={e => updateInvestment({ impactDescription: e.target.value })} placeholder="Wpływ inwestycji" className="min-h-[90px] resize-none text-sm md:col-span-2" />
+                              </div>
+                            )}
+
+                            {isOurActionsCategory && (
+                              <div className="grid gap-3 md:grid-cols-2">
+                                <select value={form.ourActions?.actionType ?? "akcja"} onChange={e => updateOurActions({ actionType: e.target.value as ArticleOurActionsDraft["actionType"] })} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
+                                  <option value="akcja">Akcja</option>
+                                  <option value="projekt">Projekt</option>
+                                  <option value="kampania">Kampania</option>
+                                  <option value="wspolpraca">Współpraca</option>
+                                </select>
+                                <select value={form.ourActions?.actionStatus ?? "aktywna"} onChange={e => updateOurActions({ actionStatus: e.target.value as ArticleOurActionsDraft["actionStatus"] })} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
+                                  <option value="aktywna">Aktywna</option>
+                                  <option value="planowana">Planowana</option>
+                                  <option value="zakonczona">Zakończona</option>
+                                </select>
+                                <Input value={form.ourActions?.startDate ?? ""} onChange={e => updateOurActions({ startDate: e.target.value })} placeholder="Data startu" className="h-9 text-sm" />
+                                <Input value={form.ourActions?.endDate ?? ""} onChange={e => updateOurActions({ endDate: e.target.value })} placeholder="Data zakończenia" className="h-9 text-sm" />
+                                <Input value={form.ourActions?.participants ?? ""} onChange={e => updateOurActions({ participants: e.target.value })} placeholder="Uczestnicy / skala" className="h-9 text-sm md:col-span-2" />
+                                <Textarea value={form.ourActions?.results ?? ""} onChange={e => updateOurActions({ results: e.target.value })} placeholder="Rezultaty działań" className="min-h-[90px] resize-none text-sm md:col-span-2" />
+                                <Textarea value={form.ourActions?.impact ?? ""} onChange={e => updateOurActions({ impact: e.target.value })} placeholder="Wpływ / efekt społeczny" className="min-h-[90px] resize-none text-sm md:col-span-2" />
+                                <Input value={form.ourActions?.ctaLabel ?? ""} onChange={e => updateOurActions({ ctaLabel: e.target.value })} placeholder="Tekst CTA" className="h-9 text-sm" />
+                                <Input value={form.ourActions?.ctaUrl ?? ""} onChange={e => updateOurActions({ ctaUrl: e.target.value })} placeholder="Link CTA" className="h-9 text-sm" />
+                              </div>
+                            )}
+                          </div>
+                        </CollapsibleSection>
+                      )}
 
                       <CollapsibleSection title="Zespół redakcyjny" defaultOpen={true}>
                         <div className="grid gap-3 md:grid-cols-2">
