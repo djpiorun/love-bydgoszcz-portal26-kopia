@@ -1331,94 +1331,6 @@ export default function ArticlePage() {
     api.comments.countByTarget,
     article?._id ? { targetId: article._id, targetType: "article" } : "skip"
   );
-  const relatedSportTeams = useQuery(
-    (api as any).sportTeams.byIds,
-    article?.category === "sport" && (article as any).sport?.teamIds?.length
-      ? { ids: (article as any).sport.teamIds }
-      : "skip"
-  ) as any[] | undefined;
-  const relatedSportPlayers = useQuery(
-    (api as any).sportPlayers.byIds,
-    article?.category === "sport" && (article as any).sport?.playerIds?.length
-      ? { ids: (article as any).sport.playerIds }
-      : "skip"
-  ) as any[] | undefined;
-  const relatedPoliticians = useQuery(
-    (api as any).politicians.byIds,
-    article?.category === "polityka" && (article as any).politics?.politicianIds?.length
-      ? { ids: (article as any).politics.politicianIds }
-      : "skip"
-  ) as any[] | undefined;
-  const relatedSportEntities = useQuery(
-    (api as any).categoryEntities.byIds,
-    article?.category === "sport" && [
-      (article as any).sport?.leagueId,
-      (article as any).sport?.seasonId,
-      (article as any).sport?.tableId,
-      (article as any).sport?.eventId,
-    ].filter(Boolean).length
-      ? { ids: [
-        (article as any).sport?.leagueId,
-        (article as any).sport?.seasonId,
-        (article as any).sport?.tableId,
-        (article as any).sport?.eventId,
-      ].filter(Boolean) }
-      : "skip"
-  ) as any[] | undefined;
-  const relatedPoliticsEntities = useQuery(
-    (api as any).categoryEntities.byIds,
-    article?.category === "polityka" && [
-      ...((article as any).politics?.groupIds ?? []),
-      ...((article as any).politics?.positionIds ?? []),
-      ...((article as any).politics?.eventIds ?? []),
-      (article as any).politics?.materialTypeId,
-    ].filter(Boolean).length
-      ? { ids: [
-        ...((article as any).politics?.groupIds ?? []),
-        ...((article as any).politics?.positionIds ?? []),
-        ...((article as any).politics?.eventIds ?? []),
-        (article as any).politics?.materialTypeId,
-      ].filter(Boolean) }
-      : "skip"
-  ) as any[] | undefined;
-  const relatedInvestmentEntities = useQuery(
-    (api as any).categoryEntities.byIds,
-    article?.category === "inwestycje" && [
-      ...((article as any).investment?.investmentIds ?? []),
-      ...((article as any).investment?.contractorIds ?? []),
-      ...((article as any).investment?.locationIds ?? []),
-      ...((article as any).investment?.statusIds ?? []),
-      ...((article as any).investment?.phaseIds ?? []),
-      ...((article as any).investment?.typeIds ?? []),
-    ].filter(Boolean).length
-      ? { ids: [
-        ...((article as any).investment?.investmentIds ?? []),
-        ...((article as any).investment?.contractorIds ?? []),
-        ...((article as any).investment?.locationIds ?? []),
-        ...((article as any).investment?.statusIds ?? []),
-        ...((article as any).investment?.phaseIds ?? []),
-        ...((article as any).investment?.typeIds ?? []),
-      ].filter(Boolean) }
-      : "skip"
-  ) as any[] | undefined;
-  const relatedActionsEntities = useQuery(
-    (api as any).categoryEntities.byIds,
-    article?.category === "nasze_dzialania" && [
-      ...((article as any).ourActions?.partnerIds ?? []),
-      ...((article as any).ourActions?.projectIds ?? []),
-      ...((article as any).ourActions?.campaignIds ?? []),
-      ...((article as any).ourActions?.resultIds ?? []),
-      (article as any).ourActions?.actionTypeId,
-    ].filter(Boolean).length
-      ? { ids: [
-        ...((article as any).ourActions?.partnerIds ?? []),
-        ...((article as any).ourActions?.projectIds ?? []),
-        ...((article as any).ourActions?.campaignIds ?? []),
-        ...((article as any).ourActions?.resultIds ?? []),
-        (article as any).ourActions?.actionTypeId,
-      ].filter(Boolean) }
-      : "skip"
-  ) as any[] | undefined;
   const canonicalHref = article ? getArticleHref(article) : null;
 
   if (!id) return <NotFound />;
@@ -1444,115 +1356,6 @@ export default function ArticlePage() {
   }
 
   const articleTypeInfo = article.articleType && article.articleType !== "news" ? articleTypeLabels[article.articleType] : null;
-  const sportEntityMap = new Map((relatedSportEntities ?? []).map((item) => [item._id, item]));
-  const politicsEntityMap = new Map((relatedPoliticsEntities ?? []).map((item) => [item._id, item]));
-  const investmentEntityMap = new Map((relatedInvestmentEntities ?? []).map((item) => [item._id, item]));
-  const actionsEntityMap = new Map((relatedActionsEntities ?? []).map((item) => [item._id, item]));
-  const resolvedSportData = article.category === "sport" && (article as any).sport ? (() => {
-    const sport = (article as any).sport;
-    const homeTeam = sport.homeTeam ?? (relatedSportTeams ?? []).find((team) => team._id === sport.teamIds?.[0]);
-    const awayTeam = sport.awayTeam ?? (relatedSportTeams ?? []).find((team) => team._id === sport.teamIds?.[1]);
-    return {
-      ...sport,
-      league: sport.league || sportEntityMap.get(sport.leagueId)?.name,
-      round: sport.round || sportEntityMap.get(sport.seasonId)?.name,
-      homeTeam: homeTeam ? {
-        id: homeTeam.id ?? homeTeam._id,
-        name: homeTeam.name,
-        shortName: homeTeam.shortName,
-        logo: homeTeam.logo,
-        color: homeTeam.color ?? homeTeam.primaryColor,
-        type: "home" as const,
-      } : undefined,
-      awayTeam: awayTeam ? {
-        id: awayTeam.id ?? awayTeam._id,
-        name: awayTeam.name,
-        shortName: awayTeam.shortName,
-        logo: awayTeam.logo,
-        color: awayTeam.color ?? awayTeam.primaryColor,
-        type: "away" as const,
-      } : undefined,
-      homeLineup: sport.homeLineup?.length ? sport.homeLineup : (relatedSportPlayers ?? [])
-        .filter((player) => !homeTeam || player.teamId === homeTeam._id)
-        .map((player) => ({ id: player._id, name: player.fullName, number: player.number, position: player.position })),
-      awayLineup: sport.awayLineup?.length ? sport.awayLineup : (relatedSportPlayers ?? [])
-        .filter((player) => !awayTeam || player.teamId === awayTeam._id)
-        .map((player) => ({ id: player._id, name: player.fullName, number: player.number, position: player.position })),
-      leagueTableUrl: sport.leagueTableUrl || sportEntityMap.get(sport.tableId)?.externalRef,
-    };
-  })() : undefined;
-  const resolvedPoliticsData = article.category === "polityka" && (article as any).politics ? (() => {
-    const politics = (article as any).politics;
-    return {
-      ...politics,
-      politicians: (relatedPoliticians ?? []).map((item) => ({
-        id: item._id,
-        fullName: item.fullName,
-        firstName: item.firstName,
-        lastName: item.lastName,
-        photo: item.photo,
-        party: item.party,
-        position: item.position,
-        bio: item.bio,
-        facebookUrl: item.facebookUrl,
-        twitterUrl: item.twitterUrl,
-        websiteUrl: item.websiteUrl,
-      })),
-      parties: politics.parties?.length ? politics.parties : (politics.groupIds ?? []).map((id: string) => politicsEntityMap.get(id)?.name).filter(Boolean),
-      timeline: politics.timeline?.length ? politics.timeline : (politics.eventIds ?? []).map((id: string) => ({
-        id,
-        date: new Date().toISOString(),
-        title: politicsEntityMap.get(id)?.name ?? "Wydarzenie polityczne",
-        description: politicsEntityMap.get(id)?.description,
-        type: "inne" as const,
-      })),
-      relatedLegislation: politics.relatedLegislation || politicsEntityMap.get(politics.materialTypeId)?.name,
-    };
-  })() : undefined;
-  const resolvedInvestmentData = article.category === "inwestycje" && (article as any).investment ? (() => {
-    const investment = (article as any).investment;
-    return {
-      ...investment,
-      projectName: investment.projectName || investmentEntityMap.get(investment.investmentIds?.[0])?.name || "Inwestycja",
-      location: investment.location || investmentEntityMap.get(investment.locationIds?.[0])?.name,
-      contractor: investment.contractor || investmentEntityMap.get(investment.contractorIds?.[0])?.name,
-      impactDescription: investment.impactDescription || investmentEntityMap.get(investment.typeIds?.[0])?.description,
-      timeline: investment.timeline?.length ? investment.timeline : (investment.phaseIds ?? []).map((id: string) => ({
-        id,
-        date: new Date().toISOString(),
-        title: investmentEntityMap.get(id)?.name ?? "Etap inwestycji",
-        description: investmentEntityMap.get(id)?.description,
-        status: "upcoming" as const,
-      })),
-    };
-  })() : undefined;
-  const resolvedOurActionsData = article.category === "nasze_dzialania" && (article as any).ourActions ? (() => {
-    const ourActions = (article as any).ourActions;
-    const resultLabels = (ourActions.resultIds ?? []).map((id: string) => actionsEntityMap.get(id)?.name).filter(Boolean);
-    return {
-      ...ourActions,
-      partners: ourActions.partners?.length ? ourActions.partners : (ourActions.partnerIds ?? []).map((id: string) => ({
-        id,
-        name: actionsEntityMap.get(id)?.name ?? "Partner",
-        logo: undefined,
-        url: actionsEntityMap.get(id)?.externalRef,
-      })),
-      results: ourActions.results || resultLabels.join(", "),
-      milestones: ourActions.milestones?.length ? ourActions.milestones : (ourActions.projectIds ?? []).map((id: string) => ({
-        id,
-        date: new Date().toISOString(),
-        title: actionsEntityMap.get(id)?.name ?? "Projekt",
-        description: actionsEntityMap.get(id)?.description,
-      })),
-    };
-  })() : undefined;
-  const enrichedArticle = {
-    ...article,
-    sport: resolvedSportData ?? (article as any).sport,
-    politics: resolvedPoliticsData ?? (article as any).politics,
-    investment: resolvedInvestmentData ?? (article as any).investment,
-    ourActions: resolvedOurActionsData ?? (article as any).ourActions,
-  };
   const extraSources = (() => {
     try {
       return article.sourceFromContact ? JSON.parse(article.sourceFromContact) : [];
@@ -1780,7 +1583,7 @@ export default function ArticlePage() {
                 {elementOrder.map((elementId) =>
                   renderElement(
                     elementId,
-                    enrichedArticle,
+                    article,
                     updates,
                     commentCount,
                     hasSource,
@@ -2023,7 +1826,7 @@ export default function ArticlePage() {
                 {elementOrder.map((elementId) =>
                   renderElement(
                     elementId,
-                    enrichedArticle,
+                    article,
                     updates,
                     commentCount,
                     hasSource,
@@ -2041,7 +1844,7 @@ export default function ArticlePage() {
                   {elementOrder.map((elementId) =>
                     renderElement(
                       elementId,
-                      enrichedArticle,
+                      article,
                       updates,
                       commentCount,
                       hasSource,
@@ -2078,7 +1881,7 @@ export default function ArticlePage() {
               {elementOrder.map((elementId) =>
                 renderElement(
                   elementId,
-                  enrichedArticle,
+                  article,
                   updates,
                   commentCount,
                   hasSource,
