@@ -231,10 +231,23 @@ export default function CategorySettingsSection() {
   const removePolitician = useMutation(api.politicians.remove);
   const saveInvestment = useMutation(api.investments.save);
   const removeInvestment = useMutation(api.investments.remove);
+  const seedSportTeams = useMutation(api.sportTeams.seedSportTeams);
+  const seedSportPlayers = useMutation(api.sportPlayers.seedSportPlayers);
   const seedInvestments = useMutation(api.investments.seedInvestments);
   const seedPoliticians = useMutation(api.politicians.seedPoliticians);
+  const seedCategoryEntities = useMutation(api.categoryEntities.seedCategoryEntities);
   const saveCategoryEntity = useMutation(api.categoryEntities.save);
   const removeCategoryEntity = useMutation(api.categoryEntities.remove);
+
+  // Auto-seed all reference data on first mount
+  useEffect(() => {
+    void seedSportTeams({}).catch(() => {});
+    void seedSportPlayers({}).catch(() => {});
+    void seedPoliticians({}).catch(() => {});
+    void seedInvestments({}).catch(() => {});
+    void seedCategoryEntities({}).catch(() => {});
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const resolvedCategories = useMemo(() => {
     if (categories && categories.length > 0) return categories;
@@ -255,6 +268,16 @@ export default function CategorySettingsSection() {
     setActiveCategoryKey(next.key);
     setDraftCategory({ ...next, subcategories: next.subcategories ? [...next.subcategories] : [] });
   }, [activeCategoryKey, resolvedCategories]);
+
+  // Auto-seed all reference data on first mount
+  useEffect(() => {
+    void seedSportTeams({}).catch(() => {});
+    void seedSportPlayers({}).catch(() => {});
+    void seedPoliticians({}).catch(() => {});
+    void seedInvestments({}).catch(() => {});
+    void seedCategoryEntities({}).catch(() => {});
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     setActiveSubTab("settings");
@@ -792,7 +815,7 @@ export default function CategorySettingsSection() {
                   ))}
                 </div>
                 <div className="flex justify-end">
-                  <button type="button" onClick={() => void seedInvestments().then(() => toast.success("Dane przykładowe załadowane")).catch(() => toast.error("Błąd"))} className="rounded-xl border border-slate-200 dark:border-slate-700 px-4 py-2 text-xs font-bold text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800">
+                  <button type="button" style={{display:"none"}} onClick={() => void seedInvestments().then(() => toast.success("Dane przykładowe załadowane")).catch(() => toast.error("Błąd"))} className="rounded-xl border border-slate-200 dark:border-slate-700 px-4 py-2 text-xs font-bold text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800">
                     Załaduj przykładowe drużyny
                   </button>
                 </div>
@@ -904,7 +927,7 @@ export default function CategorySettingsSection() {
                   {(!politicians || politicians.length === 0) && (
                     <div className="rounded-xl border border-dashed border-slate-200 bg-white dark:bg-slate-900 px-4 py-6 text-center">
                       <p className="text-sm text-slate-400 mb-3">Brak polityków. Dodaj pierwszego polityka powyżej.</p>
-                      <button type="button" onClick={() => void seedPoliticians().then(() => toast.success("Politycy załadowani")).catch(() => toast.error("Błąd"))} className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-500 hover:bg-slate-50">
+                      <button type="button" style={{display:"none"}} onClick={() => void seedPoliticians().then(() => toast.success("Politycy załadowani")).catch(() => toast.error("Błąd"))} className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-500 hover:bg-slate-50">
                         Załaduj przykładowych polityków
                       </button>
                     </div>
@@ -980,7 +1003,7 @@ export default function CategorySettingsSection() {
                   {(!investments || investments.length === 0) && (
                     <div className="rounded-xl border border-dashed border-slate-200 bg-white dark:bg-slate-900 px-4 py-6 text-center">
                       <p className="text-sm text-slate-400 mb-3">Brak inwestycji. Dodaj pierwszą inwestycję powyżej.</p>
-                      <button type="button" onClick={() => void seedInvestments().then(() => toast.success("Inwestycje załadowane")).catch(() => toast.error("Błąd"))} className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-500 hover:bg-slate-50">
+                      <button type="button" style={{display:"none"}} onClick={() => void seedInvestments().then(() => toast.success("Inwestycje załadowane")).catch(() => toast.error("Błąd"))} className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-500 hover:bg-slate-50">
                         Załaduj przykładowe inwestycje
                       </button>
                     </div>

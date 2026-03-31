@@ -1,9 +1,7 @@
-import { useQuery, useMutation } from "convex/react";
+import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { FileText, Image as ImageIcon, Calendar, Users, TrendingUp, MessageSquare, Heart, Zap, Megaphone, Database, CheckCircle, Loader2 } from "lucide-react";
+import { FileText, Image as ImageIcon, Calendar, Users, TrendingUp, MessageSquare, Heart, Zap, Megaphone } from "lucide-react";
 import { Link } from "react-router";
-import { useState } from "react";
-import { toast } from "sonner";
 
 export default function AdminDashboard() {
   const articles = useQuery(api.articles.getAll);
@@ -12,41 +10,6 @@ export default function AdminDashboard() {
   const comments = useQuery(api.comments.getAll);
   const obituaries = useQuery(api.obituaries.getAdminObituaries);
 
-  const seedCategoryExamples = useMutation(api.seedCategoryExamples.seedAll);
-  const seedCategoryData = useMutation(api.seedCategoryData.seedAll);
-  const seedSportTeams = useMutation(api.sportTeams.seedSportTeams);
-  const seedPoliticians = useMutation(api.politicians.seedPoliticians);
-  const seedInvestments = useMutation(api.investments.seedInvestments);
-
-  const [seeding, setSeeding] = useState<string | null>(null);
-  const [seeded, setSeeded] = useState<Set<string>>(new Set());
-
-  const runSeed = async (key: string, fn: () => Promise<unknown>, label: string) => {
-    setSeeding(key);
-    try {
-      await fn();
-      setSeeded(prev => new Set([...prev, key]));
-      toast.success(`${label} — dane dodane`);
-    } catch (e: unknown) {
-      const msg = e instanceof Error ? e.message : String(e);
-      if (msg.includes("already seeded") || msg.includes("skipped")) {
-        toast.info(`${label} — dane już istnieją`);
-        setSeeded(prev => new Set([...prev, key]));
-      } else {
-        toast.error(`Błąd: ${msg}`);
-      }
-    } finally {
-      setSeeding(null);
-    }
-  };
-
-  const seedButtons = [
-    { key: "teams", label: "Drużyny sportowe", fn: () => seedSportTeams({}) },
-    { key: "politicians", label: "Politycy", fn: () => seedPoliticians({}) },
-    { key: "investments", label: "Inwestycje (baza)", fn: () => seedInvestments({}) },
-    { key: "examples", label: "Artykuły przykładowe (1 na kategorię)", fn: () => seedCategoryExamples({}) },
-    { key: "full", label: "Pełny zestaw artykułów (40 artykułów)", fn: () => seedCategoryData({}) },
-  ];
 
   const stats = [
     { label: "Artykuły", value: articles?.length || 0, icon: FileText, color: "bg-blue-500", link: "/panel/artykuly" },
@@ -94,39 +57,6 @@ export default function AdminDashboard() {
         ))}
       </div>
 
-      {/* Demo Data Seed Panel */}
-      <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm mb-8">
-        <div className="flex items-center gap-2 mb-4">
-          <Database className="w-5 h-5 text-slate-600" />
-          <h2 className="text-lg font-bold text-slate-900">Dane demonstracyjne</h2>
-          <span className="text-xs text-slate-400 font-normal ml-1">— uzupełnij portal przykładową treścią</span>
-        </div>
-        <div className="flex flex-wrap gap-3">
-          {seedButtons.map(({ key, label, fn }) => (
-            <button
-              key={key}
-              type="button"
-              disabled={seeding !== null}
-              onClick={() => runSeed(key, fn, label)}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl border text-sm font-semibold transition-all ${
-                seeded.has(key)
-                  ? "bg-green-50 border-green-200 text-green-700"
-                  : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100 hover:border-slate-300"
-              } disabled:opacity-60 disabled:cursor-not-allowed`}
-            >
-              {seeding === key ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              ) : seeded.has(key) ? (
-                <CheckCircle className="w-3.5 h-3.5" />
-              ) : (
-                <Database className="w-3.5 h-3.5" />
-              )}
-              {label}
-            </button>
-          ))}
-        </div>
-        <p className="text-xs text-slate-400 mt-3">Każdy przycisk jest bezpieczny — nie duplikuje danych, jeśli już istnieją.</p>
-      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8">
         <div className="bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm">
