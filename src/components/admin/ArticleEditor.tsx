@@ -6216,6 +6216,41 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                                     </button>
                                   </div>
                                 </div>
+
+                                {/* E. Materiały wizualne */}
+                                <div>
+                                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2.5 border-b border-border pb-1">E. Materiały wizualne (przed / po)</p>
+                                  <div className="space-y-3">
+                                    {/* Zdjęcia przed */}
+                                    <div>
+                                      <div className="flex items-center justify-between mb-1.5">
+                                        <Label className="text-xs">Zdjęcia — stan przed</Label>
+                                        <button type="button" onClick={() => updateInvestment({ beforeImages: [...(form.investment?.beforeImages ?? []), ""] })} className="text-xs text-primary hover:underline flex items-center gap-1"><Plus className="w-3 h-3" />Dodaj URL</button>
+                                      </div>
+                                      {(form.investment?.beforeImages ?? []).length === 0 && <p className="text-xs text-muted-foreground italic">Brak zdjęć</p>}
+                                      {(form.investment?.beforeImages ?? []).map((url, idx) => (
+                                        <div key={idx} className="flex gap-1.5 mb-1.5">
+                                          <Input value={url} onChange={e => { const next = [...(form.investment?.beforeImages ?? [])]; next[idx] = e.target.value; updateInvestment({ beforeImages: next }); }} placeholder="https://... (URL zdjęcia)" className="h-8 text-sm flex-1" />
+                                          <button type="button" onClick={() => { const next = (form.investment?.beforeImages ?? []).filter((_, i) => i !== idx); updateInvestment({ beforeImages: next.length ? next : undefined }); }} className="h-8 w-8 flex items-center justify-center rounded hover:bg-red-50 hover:text-red-600 text-muted-foreground"><Trash2 className="w-3.5 h-3.5" /></button>
+                                        </div>
+                                      ))}
+                                    </div>
+                                    {/* Zdjęcia po */}
+                                    <div>
+                                      <div className="flex items-center justify-between mb-1.5">
+                                        <Label className="text-xs">Zdjęcia — stan po</Label>
+                                        <button type="button" onClick={() => updateInvestment({ afterImages: [...(form.investment?.afterImages ?? []), ""] })} className="text-xs text-primary hover:underline flex items-center gap-1"><Plus className="w-3 h-3" />Dodaj URL</button>
+                                      </div>
+                                      {(form.investment?.afterImages ?? []).length === 0 && <p className="text-xs text-muted-foreground italic">Brak zdjęć</p>}
+                                      {(form.investment?.afterImages ?? []).map((url, idx) => (
+                                        <div key={idx} className="flex gap-1.5 mb-1.5">
+                                          <Input value={url} onChange={e => { const next = [...(form.investment?.afterImages ?? [])]; next[idx] = e.target.value; updateInvestment({ afterImages: next }); }} placeholder="https://... (URL zdjęcia)" className="h-8 text-sm flex-1" />
+                                          <button type="button" onClick={() => { const next = (form.investment?.afterImages ?? []).filter((_, i) => i !== idx); updateInvestment({ afterImages: next.length ? next : undefined }); }} className="h-8 w-8 flex items-center justify-center rounded hover:bg-red-50 hover:text-red-600 text-muted-foreground"><Trash2 className="w-3.5 h-3.5" /></button>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  </div>
+                                </div>
                               </div>
                             )}
 
