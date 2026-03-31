@@ -208,9 +208,10 @@ export default function CategorySettingsSection() {
   const teams = useQuery(api.sportTeams.list, activeCategoryKey === "sport" ? {} : "skip") as any[] | undefined;
   const players = useQuery(api.sportPlayers.list, activeCategoryKey === "sport" ? {} : "skip") as any[] | undefined;
   const politicians = useQuery(api.politicians.list, activeCategoryKey === "polityka" ? {} : "skip") as any[] | undefined;
+  const hasEntitySections = activeCategoryKey in ENTITY_SECTION_CONFIG;
   const categoryEntities = useQuery(
     api.categoryEntities.byCategory,
-    activeCategoryKey && activeCategoryKey !== "__new__" ? { categoryKey: activeCategoryKey } : "skip",
+    hasEntitySections && activeCategoryKey !== "__new__" ? { categoryKey: activeCategoryKey } : "skip",
   ) as CategoryEntityItem[] | undefined;
   const saveCategory = useMutation(api.settings.saveCategory);
   const deleteCategory = useMutation(api.settings.deleteCategory);
