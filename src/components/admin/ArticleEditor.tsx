@@ -5781,182 +5781,515 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
 
                       {(isSportCategory || isPoliticsCategory || isInvestmentCategory || isOurActionsCategory) && (
                         <CollapsibleSection title="Rozszerzenia kategorii" defaultOpen={true}>
-                          <div className="space-y-4">
+                          <div className="space-y-6">
+
+                            {/* ── SPORT ── */}
                             {isSportCategory && (
-                              <div className="space-y-3">
-                                <div className="grid gap-3 md:grid-cols-2">
-                                  <div>
-                                    <Label className="text-xs mb-1.5 block">Dyscyplina</Label>
-                                    <select value={form.sport?.sportType ?? "pilka_nozna"} onChange={e => updateSport({ sportType: e.target.value as ArticleSportDraft["sportType"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
-                                      <option value="pilka_nozna">Piłka nożna</option>
-                                      <option value="siatkowka">Siatkówka</option>
-                                      <option value="zuzel">Żużel</option>
-                                      <option value="inne">Inne</option>
-                                    </select>
+                              <div className="space-y-5">
+
+                                {/* A. Podstawy wydarzenia */}
+                                <div>
+                                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2.5 border-b border-border pb-1">A. Podstawy wydarzenia</p>
+                                  <div className="grid gap-3 md:grid-cols-2">
+                                    <div>
+                                      <Label className="text-xs mb-1.5 block">Dyscyplina</Label>
+                                      <select value={form.sport?.sportType ?? "pilka_nozna"} onChange={e => updateSport({ sportType: e.target.value as ArticleSportDraft["sportType"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+                                        <option value="pilka_nozna">Piłka nożna</option>
+                                        <option value="siatkowka">Siatkówka</option>
+                                        <option value="zuzel">Żużel</option>
+                                        <option value="inne">Inne</option>
+                                      </select>
+                                    </div>
+                                    <div>
+                                      <Label className="text-xs mb-1.5 block">Status meczu / wydarzenia</Label>
+                                      <select value={form.sport?.matchStatus ?? "zaplanowany"} onChange={e => updateSport({ matchStatus: e.target.value as ArticleSportDraft["matchStatus"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+                                        <option value="zaplanowany">Zaplanowany</option>
+                                        <option value="trwa">Trwa</option>
+                                        <option value="zakonczony">Zakończony</option>
+                                        <option value="odwolany">Odwołany</option>
+                                      </select>
+                                    </div>
+                                    <div>
+                                      <Label className="text-xs mb-1.5 block">Liga / rozgrywki</Label>
+                                      <RelationSingleSelect value={form.sport?.leagueId} onChange={(value) => updateSport({ leagueId: value, league: sportEntityOptions.leagues.find((item) => item.id === value)?.label ?? form.sport?.league })} options={sportEntityOptions.leagues} placeholder="Wybierz ligę" />
+                                    </div>
+                                    <div>
+                                      <Label className="text-xs mb-1.5 block">Sezon</Label>
+                                      <RelationSingleSelect value={form.sport?.seasonId} onChange={(value) => updateSport({ seasonId: value })} options={sportEntityOptions.seasons} placeholder="Wybierz sezon" />
+                                    </div>
+                                    <div>
+                                      <Label className="text-xs mb-1.5 block">Wydarzenie / mecz</Label>
+                                      <RelationSingleSelect value={form.sport?.eventId} onChange={(value) => updateSport({ eventId: value })} options={sportEntityOptions.events} placeholder="Wybierz wydarzenie" />
+                                    </div>
+                                    <div>
+                                      <Label className="text-xs mb-1.5 block">Tabela / ranking</Label>
+                                      <RelationSingleSelect value={form.sport?.tableId} onChange={(value) => updateSport({ tableId: value })} options={sportEntityOptions.tables} placeholder="Wybierz tabelę" />
+                                    </div>
+                                    <div>
+                                      <Label className="text-xs mb-1.5 block">Kolejka / etap</Label>
+                                      <Input value={form.sport?.round ?? ""} onChange={e => updateSport({ round: e.target.value })} placeholder="np. 12. kolejka" className="h-9 text-sm" />
+                                    </div>
+                                    <div>
+                                      <Label className="text-xs mb-1.5 block">Data wydarzenia</Label>
+                                      <Input value={form.sport?.matchDate ?? ""} onChange={e => updateSport({ matchDate: e.target.value })} placeholder="np. 2025-03-15" className="h-9 text-sm" />
+                                    </div>
+                                    <div>
+                                      <Label className="text-xs mb-1.5 block">Miejsce</Label>
+                                      <Input value={form.sport?.matchLocation ?? ""} onChange={e => updateSport({ matchLocation: e.target.value })} placeholder="np. Stadion Zawisza" className="h-9 text-sm" />
+                                    </div>
+                                    <div>
+                                      <Label className="text-xs mb-1.5 block">Nazwa ligi (wyświetlana)</Label>
+                                      <Input value={form.sport?.league ?? ""} onChange={e => updateSport({ league: e.target.value })} placeholder="np. Ekstraliga" className="h-9 text-sm" />
+                                    </div>
                                   </div>
-                                  <div>
-                                    <Label className="text-xs mb-1.5 block">Status meczu</Label>
-                                    <select value={form.sport?.matchStatus ?? "zaplanowany"} onChange={e => updateSport({ matchStatus: e.target.value as ArticleSportDraft["matchStatus"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
-                                      <option value="zaplanowany">Zaplanowany</option>
-                                      <option value="trwa">Trwa</option>
-                                      <option value="zakonczony">Zakończony</option>
-                                      <option value="odwolany">Odwołany</option>
-                                    </select>
-                                  </div>
-                                  <div>
-                                    <Label className="text-xs mb-1.5 block">Liga</Label>
-                                    <RelationSingleSelect value={form.sport?.leagueId} onChange={(value) => updateSport({ leagueId: value, league: sportEntityOptions.leagues.find((item) => item.id === value)?.label ?? form.sport?.league })} options={sportEntityOptions.leagues} placeholder="Wybierz ligę" />
-                                  </div>
-                                  <div>
-                                    <Label className="text-xs mb-1.5 block">Sezon</Label>
-                                    <RelationSingleSelect value={form.sport?.seasonId} onChange={(value) => updateSport({ seasonId: value })} options={sportEntityOptions.seasons} placeholder="Wybierz sezon" />
-                                  </div>
-                                  <div>
-                                    <Label className="text-xs mb-1.5 block">Wydarzenie / mecz</Label>
-                                    <RelationSingleSelect value={form.sport?.eventId} onChange={(value) => updateSport({ eventId: value })} options={sportEntityOptions.events} placeholder="Wybierz wydarzenie" />
-                                  </div>
-                                  <div>
-                                    <Label className="text-xs mb-1.5 block">Tabela / ranking</Label>
-                                    <RelationSingleSelect value={form.sport?.tableId} onChange={(value) => updateSport({ tableId: value })} options={sportEntityOptions.tables} placeholder="Wybierz tabelę" />
-                                  </div>
-                                  <div>
-                                    <Label className="text-xs mb-1.5 block">Gospodarz</Label>
-                                    <RelationSingleSelect value={form.sport?.homeTeam?.id ?? ""} onChange={(value) => {
-                                      const team = sportTeams?.find((item) => item._id === value);
-                                      const existingTeamIds = new Set(form.sport?.teamIds ?? []);
-                                      if (value) existingTeamIds.add(value);
-                                      updateSport({
-                                        teamIds: Array.from(existingTeamIds),
-                                        homeTeam: team ? { id: team._id, name: team.name, shortName: team.shortName, logo: team.logo, color: team.primaryColor, type: "home" } : undefined,
-                                      });
-                                    }} options={sportTeamOptions} placeholder="Wybierz drużynę" />
-                                  </div>
-                                  <div>
-                                    <Label className="text-xs mb-1.5 block">Goście</Label>
-                                    <RelationSingleSelect value={form.sport?.awayTeam?.id ?? ""} onChange={(value) => {
-                                      const team = sportTeams?.find((item) => item._id === value);
-                                      const existingTeamIds = new Set(form.sport?.teamIds ?? []);
-                                      if (value) existingTeamIds.add(value);
-                                      updateSport({
-                                        teamIds: Array.from(existingTeamIds),
-                                        awayTeam: team ? { id: team._id, name: team.name, shortName: team.shortName, logo: team.logo, color: team.primaryColor, type: "away" } : undefined,
-                                      });
-                                    }} options={sportTeamOptions} placeholder="Wybierz drużynę" />
-                                  </div>
-                                  <Input value={form.sport?.round ?? ""} onChange={e => updateSport({ round: e.target.value })} placeholder="Kolejka / etap" className="h-9 text-sm" />
-                                  <Input value={form.sport?.matchDate ?? ""} onChange={e => updateSport({ matchDate: e.target.value })} placeholder="Data wydarzenia" className="h-9 text-sm" />
-                                  <Input value={form.sport?.matchLocation ?? ""} onChange={e => updateSport({ matchLocation: e.target.value })} placeholder="Miejsce meczu" className="h-9 text-sm" />
-                                  <Input value={form.sport?.homeScore ?? ""} onChange={e => updateSport({ homeScore: e.target.value })} placeholder="Wynik gospodarzy" className="h-9 text-sm" />
-                                  <Input value={form.sport?.awayScore ?? ""} onChange={e => updateSport({ awayScore: e.target.value })} placeholder="Wynik gości" className="h-9 text-sm" />
-                                  <Input value={form.sport?.league ?? ""} onChange={e => updateSport({ league: e.target.value })} placeholder="Nazwa ligi do wyświetlenia" className="h-9 text-sm" />
                                 </div>
-                                <div className="grid gap-3 md:grid-cols-2">
-                                  <RelationMultiSelect label="Powiązane drużyny" values={form.sport?.teamIds ?? []} onChange={(next) => updateSport({ teamIds: next })} options={sportTeamOptions} placeholder="Szukaj drużyny" />
-                                  <RelationMultiSelect label="Powiązani zawodnicy" values={form.sport?.playerIds ?? []} onChange={(next) => updateSport({ playerIds: next })} options={sportPlayerOptions} placeholder="Szukaj zawodnika" />
+
+                                {/* B. Drużyny i wynik */}
+                                <div>
+                                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2.5 border-b border-border pb-1">B. Drużyny i wynik</p>
+                                  <div className="grid gap-3 md:grid-cols-2">
+                                    <div>
+                                      <Label className="text-xs mb-1.5 block">Gospodarz</Label>
+                                      <RelationSingleSelect value={form.sport?.homeTeam?.id ?? ""} onChange={(value) => {
+                                        const team = sportTeams?.find((item) => item._id === value);
+                                        const existingTeamIds = new Set(form.sport?.teamIds ?? []);
+                                        if (value) existingTeamIds.add(value);
+                                        updateSport({ teamIds: Array.from(existingTeamIds), homeTeam: team ? { id: team._id, name: team.name, shortName: team.shortName, logo: team.logo, color: team.primaryColor, type: "home" } : undefined });
+                                      }} options={sportTeamOptions} placeholder="Wybierz drużynę" />
+                                    </div>
+                                    <div>
+                                      <Label className="text-xs mb-1.5 block">Gość</Label>
+                                      <RelationSingleSelect value={form.sport?.awayTeam?.id ?? ""} onChange={(value) => {
+                                        const team = sportTeams?.find((item) => item._id === value);
+                                        const existingTeamIds = new Set(form.sport?.teamIds ?? []);
+                                        if (value) existingTeamIds.add(value);
+                                        updateSport({ teamIds: Array.from(existingTeamIds), awayTeam: team ? { id: team._id, name: team.name, shortName: team.shortName, logo: team.logo, color: team.primaryColor, type: "away" } : undefined });
+                                      }} options={sportTeamOptions} placeholder="Wybierz drużynę" />
+                                    </div>
+                                    <div>
+                                      <Label className="text-xs mb-1.5 block">Wynik gospodarzy</Label>
+                                      <Input value={form.sport?.homeScore ?? ""} onChange={e => updateSport({ homeScore: e.target.value })} placeholder="np. 2" className="h-9 text-sm" />
+                                    </div>
+                                    <div>
+                                      <Label className="text-xs mb-1.5 block">Wynik gości</Label>
+                                      <Input value={form.sport?.awayScore ?? ""} onChange={e => updateSport({ awayScore: e.target.value })} placeholder="np. 1" className="h-9 text-sm" />
+                                    </div>
+                                  </div>
+                                </div>
+
+                                {/* C. Relacje sportowe */}
+                                <div>
+                                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2.5 border-b border-border pb-1">C. Relacje sportowe</p>
+                                  <div className="grid gap-3 md:grid-cols-2">
+                                    <RelationMultiSelect label="Powiązane drużyny" values={form.sport?.teamIds ?? []} onChange={(next) => updateSport({ teamIds: next })} options={sportTeamOptions} placeholder="Szukaj drużyny" />
+                                    <RelationMultiSelect label="Powiązani zawodnicy" values={form.sport?.playerIds ?? []} onChange={(next) => updateSport({ playerIds: next })} options={sportPlayerOptions} placeholder="Szukaj zawodnika" />
+                                  </div>
+                                </div>
+
+                                {/* D. Bloki redakcyjne */}
+                                <div>
+                                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2.5 border-b border-border pb-1">D. Bloki redakcyjne</p>
+                                  <div className="space-y-3">
+                                    {/* Strzelcy */}
+                                    <div>
+                                      <div className="flex items-center justify-between mb-1.5">
+                                        <Label className="text-xs">Strzelcy / autorzy punktów</Label>
+                                        <button type="button" onClick={() => updateSport({ scorers: [...(form.sport?.scorers ?? []), ""] })} className="text-xs text-primary hover:underline flex items-center gap-1"><Plus className="w-3 h-3" />Dodaj</button>
+                                      </div>
+                                      {(form.sport?.scorers ?? []).length === 0 && <p className="text-xs text-muted-foreground italic">Brak strzelców</p>}
+                                      {(form.sport?.scorers ?? []).map((scorer, idx) => (
+                                        <div key={idx} className="flex gap-1.5 mb-1.5">
+                                          <Input value={scorer} onChange={e => { const next = [...(form.sport?.scorers ?? [])]; next[idx] = e.target.value; updateSport({ scorers: next }); }} placeholder="np. Jan Kowalski 45'" className="h-8 text-sm flex-1" />
+                                          <button type="button" onClick={() => { const next = (form.sport?.scorers ?? []).filter((_, i) => i !== idx); updateSport({ scorers: next.length ? next : undefined }); }} className="h-8 w-8 flex items-center justify-center rounded hover:bg-red-50 hover:text-red-600 text-muted-foreground"><Trash2 className="w-3.5 h-3.5" /></button>
+                                        </div>
+                                      ))}
+                                    </div>
+                                    {/* Żółte kartki */}
+                                    <div>
+                                      <div className="flex items-center justify-between mb-1.5">
+                                        <Label className="text-xs">Żółte kartki</Label>
+                                        <button type="button" onClick={() => updateSport({ yellowCards: [...(form.sport?.yellowCards ?? []), ""] })} className="text-xs text-primary hover:underline flex items-center gap-1"><Plus className="w-3 h-3" />Dodaj</button>
+                                      </div>
+                                      {(form.sport?.yellowCards ?? []).length === 0 && <p className="text-xs text-muted-foreground italic">Brak</p>}
+                                      {(form.sport?.yellowCards ?? []).map((card, idx) => (
+                                        <div key={idx} className="flex gap-1.5 mb-1.5">
+                                          <Input value={card} onChange={e => { const next = [...(form.sport?.yellowCards ?? [])]; next[idx] = e.target.value; updateSport({ yellowCards: next }); }} placeholder="np. Jan Kowalski 67'" className="h-8 text-sm flex-1" />
+                                          <button type="button" onClick={() => { const next = (form.sport?.yellowCards ?? []).filter((_, i) => i !== idx); updateSport({ yellowCards: next.length ? next : undefined }); }} className="h-8 w-8 flex items-center justify-center rounded hover:bg-red-50 hover:text-red-600 text-muted-foreground"><Trash2 className="w-3.5 h-3.5" /></button>
+                                        </div>
+                                      ))}
+                                    </div>
+                                    {/* Czerwone kartki */}
+                                    <div>
+                                      <div className="flex items-center justify-between mb-1.5">
+                                        <Label className="text-xs">Czerwone kartki</Label>
+                                        <button type="button" onClick={() => updateSport({ redCards: [...(form.sport?.redCards ?? []), ""] })} className="text-xs text-primary hover:underline flex items-center gap-1"><Plus className="w-3 h-3" />Dodaj</button>
+                                      </div>
+                                      {(form.sport?.redCards ?? []).length === 0 && <p className="text-xs text-muted-foreground italic">Brak</p>}
+                                      {(form.sport?.redCards ?? []).map((card, idx) => (
+                                        <div key={idx} className="flex gap-1.5 mb-1.5">
+                                          <Input value={card} onChange={e => { const next = [...(form.sport?.redCards ?? [])]; next[idx] = e.target.value; updateSport({ redCards: next }); }} placeholder="np. Piotr Nowak 80'" className="h-8 text-sm flex-1" />
+                                          <button type="button" onClick={() => { const next = (form.sport?.redCards ?? []).filter((_, i) => i !== idx); updateSport({ redCards: next.length ? next : undefined }); }} className="h-8 w-8 flex items-center justify-center rounded hover:bg-red-50 hover:text-red-600 text-muted-foreground"><Trash2 className="w-3.5 h-3.5" /></button>
+                                        </div>
+                                      ))}
+                                    </div>
+                                    {/* Highlights */}
+                                    <div>
+                                      <div className="flex items-center justify-between mb-1.5">
+                                        <Label className="text-xs">Skrót / highlights (linki)</Label>
+                                        <button type="button" onClick={() => updateSport({ matchHighlights: [...(form.sport?.matchHighlights ?? []), ""] })} className="text-xs text-primary hover:underline flex items-center gap-1"><Plus className="w-3 h-3" />Dodaj</button>
+                                      </div>
+                                      {(form.sport?.matchHighlights ?? []).length === 0 && <p className="text-xs text-muted-foreground italic">Brak linków</p>}
+                                      {(form.sport?.matchHighlights ?? []).map((url, idx) => (
+                                        <div key={idx} className="flex gap-1.5 mb-1.5">
+                                          <Input value={url} onChange={e => { const next = [...(form.sport?.matchHighlights ?? [])]; next[idx] = e.target.value; updateSport({ matchHighlights: next }); }} placeholder="https://youtube.com/..." className="h-8 text-sm flex-1" />
+                                          <button type="button" onClick={() => { const next = (form.sport?.matchHighlights ?? []).filter((_, i) => i !== idx); updateSport({ matchHighlights: next.length ? next : undefined }); }} className="h-8 w-8 flex items-center justify-center rounded hover:bg-red-50 hover:text-red-600 text-muted-foreground"><Trash2 className="w-3.5 h-3.5" /></button>
+                                        </div>
+                                      ))}
+                                    </div>
+                                    {/* Tabela URL */}
+                                    <div>
+                                      <Label className="text-xs mb-1.5 block">Link do tabeli / rankingu</Label>
+                                      <Input value={form.sport?.leagueTableUrl ?? ""} onChange={e => updateSport({ leagueTableUrl: e.target.value })} placeholder="https://..." className="h-9 text-sm" />
+                                    </div>
+                                  </div>
                                 </div>
                               </div>
                             )}
 
+                            {/* ── POLITYKA ── */}
                             {isPoliticsCategory && (
-                              <div className="space-y-3">
-                                <div className="grid gap-3 md:grid-cols-2">
-                                  <Input value={form.politics?.topic ?? ""} onChange={e => updatePolitics({ topic: e.target.value })} placeholder="Temat polityczny" className="h-9 text-sm md:col-span-2" />
-                                  <div>
-                                    <Label className="text-xs mb-1.5 block">Główny polityk</Label>
-                                    <RelationSingleSelect value={form.politics?.mainPoliticianId} onChange={(value) => {
-                                      const uniqueIds = new Set(form.politics?.politicianIds ?? []);
-                                      if (value) uniqueIds.add(value);
-                                      updatePolitics({ mainPoliticianId: value, politicianIds: Array.from(uniqueIds) });
-                                    }} options={politicianOptions} placeholder="Wybierz polityka" />
+                              <div className="space-y-5">
+
+                                {/* A. Klasyfikacja */}
+                                <div>
+                                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2.5 border-b border-border pb-1">A. Klasyfikacja</p>
+                                  <div className="grid gap-3 md:grid-cols-2">
+                                    <div className="md:col-span-2">
+                                      <Label className="text-xs mb-1.5 block">Temat</Label>
+                                      <Input value={form.politics?.topic ?? ""} onChange={e => updatePolitics({ topic: e.target.value })} placeholder="Temat polityczny" className="h-9 text-sm" />
+                                    </div>
+                                    <div>
+                                      <Label className="text-xs mb-1.5 block">Główne ugrupowanie / partia</Label>
+                                      <Input value={form.politics?.party ?? ""} onChange={e => updatePolitics({ party: e.target.value })} placeholder="np. PiS, KO, TD..." className="h-9 text-sm" />
+                                    </div>
+                                    <div>
+                                      <Label className="text-xs mb-1.5 block">Typ materiału</Label>
+                                      <RelationSingleSelect value={form.politics?.materialTypeId} onChange={(value) => updatePolitics({ materialTypeId: value })} options={politicsEntityOptions.materialTypes} placeholder="Wybierz typ materiału" />
+                                    </div>
                                   </div>
-                                  <div>
-                                    <Label className="text-xs mb-1.5 block">Typ materiału</Label>
-                                    <RelationSingleSelect value={form.politics?.materialTypeId} onChange={(value) => updatePolitics({ materialTypeId: value })} options={politicsEntityOptions.materialTypes} placeholder="Wybierz typ materiału" />
-                                  </div>
-                                  <Textarea value={form.politics?.politicalContext ?? ""} onChange={e => updatePolitics({ politicalContext: e.target.value })} placeholder="Kontekst polityczny" className="min-h-[90px] resize-none text-sm md:col-span-2" />
-                                  <Input value={form.politics?.relatedLegislation ?? ""} onChange={e => updatePolitics({ relatedLegislation: e.target.value })} placeholder="Powiązana uchwała / ustawa" className="h-9 text-sm md:col-span-2" />
-                                  <Input value={form.politics?.party ?? ""} onChange={e => updatePolitics({ party: e.target.value })} placeholder="Główne ugrupowanie / partia" className="h-9 text-sm md:col-span-2" />
                                 </div>
-                                <div className="grid gap-3 md:grid-cols-2">
-                                  <RelationMultiSelect label="Politycy" values={form.politics?.politicianIds ?? []} onChange={(next) => updatePolitics({ politicianIds: next })} options={politicianOptions} placeholder="Szukaj polityka" />
-                                  <RelationMultiSelect label="Ugrupowania" values={form.politics?.groupIds ?? []} onChange={(next) => updatePolitics({ groupIds: next })} options={politicsEntityOptions.groups} placeholder="Szukaj ugrupowania" />
-                                  <RelationMultiSelect label="Stanowiska" values={form.politics?.positionIds ?? []} onChange={(next) => updatePolitics({ positionIds: next })} options={politicsEntityOptions.positions} placeholder="Szukaj stanowiska" />
-                                  <RelationMultiSelect label="Wydarzenia timeline" values={form.politics?.eventIds ?? []} onChange={(next) => updatePolitics({ eventIds: next })} options={politicsEntityOptions.events} placeholder="Szukaj wydarzenia" />
+
+                                {/* B. Kontekst redakcyjny */}
+                                <div>
+                                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2.5 border-b border-border pb-1">B. Kontekst redakcyjny</p>
+                                  <div className="grid gap-3 md:grid-cols-2">
+                                    <div className="md:col-span-2">
+                                      <Label className="text-xs mb-1.5 block">Kontekst polityczny</Label>
+                                      <Textarea value={form.politics?.politicalContext ?? ""} onChange={e => updatePolitics({ politicalContext: e.target.value })} placeholder="Opisz kontekst polityczny artykułu..." className="min-h-[90px] resize-none text-sm" />
+                                    </div>
+                                    <div className="md:col-span-2">
+                                      <Label className="text-xs mb-1.5 block">Powiązana uchwała / ustawa / sprawa</Label>
+                                      <Input value={form.politics?.relatedLegislation ?? ""} onChange={e => updatePolitics({ relatedLegislation: e.target.value })} placeholder="np. Uchwała nr 123/2025..." className="h-9 text-sm" />
+                                    </div>
+                                  </div>
+                                </div>
+
+                                {/* C. Relacje polityczne */}
+                                <div>
+                                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2.5 border-b border-border pb-1">C. Relacje polityczne</p>
+                                  <div className="grid gap-3 md:grid-cols-2">
+                                    <div className="md:col-span-2">
+                                      <Label className="text-xs mb-1.5 block">Główny polityk</Label>
+                                      <RelationSingleSelect value={form.politics?.mainPoliticianId} onChange={(value) => {
+                                        const uniqueIds = new Set(form.politics?.politicianIds ?? []);
+                                        if (value) uniqueIds.add(value);
+                                        updatePolitics({ mainPoliticianId: value, politicianIds: Array.from(uniqueIds) });
+                                      }} options={politicianOptions} placeholder="Wybierz polityka" />
+                                    </div>
+                                    <RelationMultiSelect label="Politycy powiązani" values={form.politics?.politicianIds ?? []} onChange={(next) => updatePolitics({ politicianIds: next })} options={politicianOptions} placeholder="Szukaj polityka" />
+                                    <RelationMultiSelect label="Ugrupowania" values={form.politics?.groupIds ?? []} onChange={(next) => updatePolitics({ groupIds: next })} options={politicsEntityOptions.groups} placeholder="Szukaj ugrupowania" />
+                                    <RelationMultiSelect label="Stanowiska" values={form.politics?.positionIds ?? []} onChange={(next) => updatePolitics({ positionIds: next })} options={politicsEntityOptions.positions} placeholder="Szukaj stanowiska" />
+                                    <RelationMultiSelect label="Wydarzenia (słownik)" values={form.politics?.eventIds ?? []} onChange={(next) => updatePolitics({ eventIds: next })} options={politicsEntityOptions.events} placeholder="Szukaj wydarzenia" />
+                                  </div>
+                                </div>
+
+                                {/* D. Timeline sprawy */}
+                                <div>
+                                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2.5 border-b border-border pb-1">D. Timeline sprawy</p>
+                                  <div className="space-y-2">
+                                    {(form.politics?.timeline ?? []).length === 0 && <p className="text-xs text-muted-foreground italic">Brak wpisów w timeline</p>}
+                                    {(form.politics?.timeline ?? []).map((item, idx) => (
+                                      <div key={item.id} className="rounded-lg border border-border bg-muted/30 p-3 space-y-2">
+                                        <div className="flex items-center justify-between">
+                                          <span className="text-xs font-medium text-muted-foreground">Wpis #{idx + 1}</span>
+                                          <button type="button" onClick={() => { const next = (form.politics?.timeline ?? []).filter((_, i) => i !== idx); updatePolitics({ timeline: next.length ? next : undefined }); }} className="h-6 w-6 flex items-center justify-center rounded hover:bg-red-50 hover:text-red-600 text-muted-foreground"><Trash2 className="w-3 h-3" /></button>
+                                        </div>
+                                        <div className="grid gap-2 md:grid-cols-2">
+                                          <Input value={item.date} onChange={e => { const next = [...(form.politics?.timeline ?? [])]; next[idx] = { ...next[idx], date: e.target.value }; updatePolitics({ timeline: next }); }} placeholder="Data (np. 2025-01-15)" className="h-8 text-xs" />
+                                          <select value={item.type ?? "inne"} onChange={e => { const next = [...(form.politics?.timeline ?? [])]; next[idx] = { ...next[idx], type: e.target.value as "wypowiedz" | "decyzja" | "glosowanie" | "inne" }; updatePolitics({ timeline: next }); }} className="h-8 rounded-md border border-input bg-background px-2 text-xs">
+                                            <option value="wypowiedz">Wypowiedź</option>
+                                            <option value="decyzja">Decyzja</option>
+                                            <option value="glosowanie">Głosowanie</option>
+                                            <option value="inne">Inne</option>
+                                          </select>
+                                          <Input value={item.title} onChange={e => { const next = [...(form.politics?.timeline ?? [])]; next[idx] = { ...next[idx], title: e.target.value }; updatePolitics({ timeline: next }); }} placeholder="Tytuł wpisu" className="h-8 text-xs md:col-span-2" />
+                                          <Textarea value={item.description ?? ""} onChange={e => { const next = [...(form.politics?.timeline ?? [])]; next[idx] = { ...next[idx], description: e.target.value }; updatePolitics({ timeline: next }); }} placeholder="Opis (opcjonalnie)" className="min-h-[60px] resize-none text-xs md:col-span-2" />
+                                        </div>
+                                      </div>
+                                    ))}
+                                    <button type="button" onClick={() => { const newItem = { id: `tl-${Date.now()}`, date: "", title: "", description: "", type: "inne" as const }; updatePolitics({ timeline: [...(form.politics?.timeline ?? []), newItem] }); }} className="w-full h-8 border border-dashed border-border rounded-md text-xs text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors flex items-center justify-center gap-1.5">
+                                      <Plus className="w-3 h-3" /> Dodaj wpis do timeline
+                                    </button>
+                                  </div>
                                 </div>
                               </div>
                             )}
 
+                            {/* ── INWESTYCJE ── */}
                             {isInvestmentCategory && (
-                              <div className="space-y-3">
-                                <div className="grid gap-3 md:grid-cols-2">
-                                  <Input value={form.investment?.projectName ?? ""} onChange={e => updateInvestment({ projectName: e.target.value })} placeholder="Nazwa inwestycji" className="h-9 text-sm md:col-span-2" />
-                                  <select value={form.investment?.projectStatus ?? "planowana"} onChange={e => updateInvestment({ projectStatus: e.target.value as ArticleInvestmentDraft["projectStatus"] })} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
-                                    <option value="planowana">Planowana</option>
-                                    <option value="w_trakcie">W trakcie</option>
-                                    <option value="zakonczona">Zakończona</option>
-                                    <option value="wstrzymana">Wstrzymana</option>
-                                  </select>
-                                  <Input value={String(form.investment?.progressPercent ?? 0)} onChange={e => updateInvestment({ progressPercent: Number(e.target.value) || 0 })} placeholder="Postęp %" className="h-9 text-sm" />
-                                  <Input value={form.investment?.location ?? ""} onChange={e => updateInvestment({ location: e.target.value })} placeholder="Lokalizacja do wyświetlenia" className="h-9 text-sm" />
-                                  <Input value={form.investment?.budget ?? ""} onChange={e => updateInvestment({ budget: e.target.value })} placeholder="Budżet" className="h-9 text-sm" />
-                                  <Input value={form.investment?.startDate ?? ""} onChange={e => updateInvestment({ startDate: e.target.value })} placeholder="Start inwestycji" className="h-9 text-sm" />
-                                  <Input value={form.investment?.estimatedEndDate ?? ""} onChange={e => updateInvestment({ estimatedEndDate: e.target.value })} placeholder="Planowany koniec" className="h-9 text-sm" />
-                                  <Input value={form.investment?.contractor ?? ""} onChange={e => updateInvestment({ contractor: e.target.value })} placeholder="Wykonawca do wyświetlenia" className="h-9 text-sm" />
-                                  <Input value={form.investment?.investor ?? ""} onChange={e => updateInvestment({ investor: e.target.value })} placeholder="Inwestor" className="h-9 text-sm" />
-                                  <Textarea value={form.investment?.impactDescription ?? ""} onChange={e => updateInvestment({ impactDescription: e.target.value })} placeholder="Wpływ inwestycji" className="min-h-[90px] resize-none text-sm md:col-span-2" />
-                                  <Input value={form.investment?.district ?? ""} onChange={e => updateInvestment({ district: e.target.value })} placeholder="Dzielnica" className="h-9 text-sm" />
-                                  <Input value={form.investment?.mapUrl ?? ""} onChange={e => updateInvestment({ mapUrl: e.target.value })} placeholder="Link do mapy" className="h-9 text-sm" />
-                                </div>
-                                <div className="grid gap-3 md:grid-cols-2">
-                                  <div className="md:col-span-2">
-                                    <Label className="text-xs mb-1.5 block">Główna inwestycja z bazy</Label>
-                                    <RelationSingleSelect value={form.investment?.linkedInvestmentId} onChange={(value) => updateInvestment({ linkedInvestmentId: value })} options={investmentEntityOptions.investments} placeholder="Wybierz główną inwestycję" />
+                              <div className="space-y-5">
+
+                                {/* A. Podstawy inwestycji */}
+                                <div>
+                                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2.5 border-b border-border pb-1">A. Podstawy inwestycji</p>
+                                  <div className="grid gap-3 md:grid-cols-2">
+                                    <div className="md:col-span-2">
+                                      <Label className="text-xs mb-1.5 block">Nazwa inwestycji</Label>
+                                      <Input value={form.investment?.projectName ?? ""} onChange={e => updateInvestment({ projectName: e.target.value })} placeholder="Pełna nazwa inwestycji" className="h-9 text-sm" />
+                                    </div>
+                                    <div className="md:col-span-2">
+                                      <Label className="text-xs mb-1.5 block">Główna inwestycja z bazy</Label>
+                                      <RelationSingleSelect value={form.investment?.linkedInvestmentId} onChange={(value) => updateInvestment({ linkedInvestmentId: value })} options={investmentEntityOptions.investments} placeholder="Wybierz główną inwestycję" />
+                                    </div>
+                                    <div>
+                                      <Label className="text-xs mb-1.5 block">Status inwestycji</Label>
+                                      <select value={form.investment?.projectStatus ?? "planowana"} onChange={e => updateInvestment({ projectStatus: e.target.value as ArticleInvestmentDraft["projectStatus"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+                                        <option value="planowana">Planowana</option>
+                                        <option value="w_trakcie">W trakcie</option>
+                                        <option value="zakonczona">Zakończona</option>
+                                        <option value="wstrzymana">Wstrzymana</option>
+                                      </select>
+                                    </div>
+                                    <div>
+                                      <Label className="text-xs mb-1.5 block">Dzielnica</Label>
+                                      <Input value={form.investment?.district ?? ""} onChange={e => updateInvestment({ district: e.target.value })} placeholder="np. Śródmieście" className="h-9 text-sm" />
+                                    </div>
+                                    <div>
+                                      <Label className="text-xs mb-1.5 block">Lokalizacja</Label>
+                                      <Input value={form.investment?.location ?? ""} onChange={e => updateInvestment({ location: e.target.value })} placeholder="Adres / opis lokalizacji" className="h-9 text-sm" />
+                                    </div>
+                                    <div>
+                                      <Label className="text-xs mb-1.5 block">Inwestor / deweloper</Label>
+                                      <Input value={form.investment?.investor ?? ""} onChange={e => updateInvestment({ investor: e.target.value })} placeholder="np. Miasto Bydgoszcz" className="h-9 text-sm" />
+                                    </div>
+                                    <div>
+                                      <Label className="text-xs mb-1.5 block">Wykonawca</Label>
+                                      <Input value={form.investment?.contractor ?? ""} onChange={e => updateInvestment({ contractor: e.target.value })} placeholder="Firma wykonawcza" className="h-9 text-sm" />
+                                    </div>
+                                    <div>
+                                      <Label className="text-xs mb-1.5 block">Link do mapy</Label>
+                                      <Input value={form.investment?.mapUrl ?? ""} onChange={e => updateInvestment({ mapUrl: e.target.value })} placeholder="https://..." className="h-9 text-sm" />
+                                    </div>
                                   </div>
-                                  <RelationMultiSelect label="Inwestycje" values={form.investment?.investmentIds ?? []} onChange={(next) => updateInvestment({ investmentIds: next })} options={investmentEntityOptions.investments} placeholder="Szukaj inwestycji" />
-                                  <RelationMultiSelect label="Wykonawcy" values={form.investment?.contractorIds ?? []} onChange={(next) => updateInvestment({ contractorIds: next })} options={investmentEntityOptions.contractors} placeholder="Szukaj wykonawcy" />
-                                  <RelationMultiSelect label="Lokalizacje" values={form.investment?.locationIds ?? []} onChange={(next) => updateInvestment({ locationIds: next })} options={investmentEntityOptions.locations} placeholder="Szukaj lokalizacji" />
-                                  <RelationMultiSelect label="Typy inwestycji" values={form.investment?.typeIds ?? []} onChange={(next) => updateInvestment({ typeIds: next })} options={investmentEntityOptions.types} placeholder="Szukaj typu inwestycji" />
-                                  <RelationMultiSelect label="Etapy" values={form.investment?.phaseIds ?? []} onChange={(next) => updateInvestment({ phaseIds: next })} options={investmentEntityOptions.phases} placeholder="Szukaj etapu" />
-                                  <RelationMultiSelect label="Statusy" values={form.investment?.statusIds ?? []} onChange={(next) => updateInvestment({ statusIds: next })} options={investmentEntityOptions.statuses} placeholder="Szukaj statusu" />
+                                </div>
+
+                                {/* B. Parametry */}
+                                <div>
+                                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2.5 border-b border-border pb-1">B. Parametry</p>
+                                  <div className="grid gap-3 md:grid-cols-2">
+                                    <div>
+                                      <Label className="text-xs mb-1.5 block">Budżet / koszt</Label>
+                                      <Input value={form.investment?.budget ?? ""} onChange={e => updateInvestment({ budget: e.target.value })} placeholder="np. 12 mln zł" className="h-9 text-sm" />
+                                    </div>
+                                    <div>
+                                      <Label className="text-xs mb-1.5 block">Postęp (%)</Label>
+                                      <Input type="number" min={0} max={100} value={String(form.investment?.progressPercent ?? 0)} onChange={e => updateInvestment({ progressPercent: Number(e.target.value) || 0 })} placeholder="0–100" className="h-9 text-sm" />
+                                    </div>
+                                    <div>
+                                      <Label className="text-xs mb-1.5 block">Data startu</Label>
+                                      <Input value={form.investment?.startDate ?? ""} onChange={e => updateInvestment({ startDate: e.target.value })} placeholder="np. 2024-03-01" className="h-9 text-sm" />
+                                    </div>
+                                    <div>
+                                      <Label className="text-xs mb-1.5 block">Planowany koniec</Label>
+                                      <Input value={form.investment?.estimatedEndDate ?? ""} onChange={e => updateInvestment({ estimatedEndDate: e.target.value })} placeholder="np. 2025-12-31" className="h-9 text-sm" />
+                                    </div>
+                                    <div className="md:col-span-2">
+                                      <Label className="text-xs mb-1.5 block">Wpływ inwestycji</Label>
+                                      <Textarea value={form.investment?.impactDescription ?? ""} onChange={e => updateInvestment({ impactDescription: e.target.value })} placeholder="Opisz wpływ inwestycji na miasto / mieszkańców..." className="min-h-[80px] resize-none text-sm" />
+                                    </div>
+                                  </div>
+                                </div>
+
+                                {/* C. Relacje słownikowe */}
+                                <div>
+                                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2.5 border-b border-border pb-1">C. Relacje słownikowe</p>
+                                  <div className="grid gap-3 md:grid-cols-2">
+                                    <RelationMultiSelect label="Inwestycje powiązane" values={form.investment?.investmentIds ?? []} onChange={(next) => updateInvestment({ investmentIds: next })} options={investmentEntityOptions.investments} placeholder="Szukaj inwestycji" />
+                                    <RelationMultiSelect label="Wykonawcy" values={form.investment?.contractorIds ?? []} onChange={(next) => updateInvestment({ contractorIds: next })} options={investmentEntityOptions.contractors} placeholder="Szukaj wykonawcy" />
+                                    <RelationMultiSelect label="Lokalizacje" values={form.investment?.locationIds ?? []} onChange={(next) => updateInvestment({ locationIds: next })} options={investmentEntityOptions.locations} placeholder="Szukaj lokalizacji" />
+                                    <RelationMultiSelect label="Typy inwestycji" values={form.investment?.typeIds ?? []} onChange={(next) => updateInvestment({ typeIds: next })} options={investmentEntityOptions.types} placeholder="Szukaj typu" />
+                                    <RelationMultiSelect label="Etapy" values={form.investment?.phaseIds ?? []} onChange={(next) => updateInvestment({ phaseIds: next })} options={investmentEntityOptions.phases} placeholder="Szukaj etapu" />
+                                    <RelationMultiSelect label="Statusy" values={form.investment?.statusIds ?? []} onChange={(next) => updateInvestment({ statusIds: next })} options={investmentEntityOptions.statuses} placeholder="Szukaj statusu" />
+                                  </div>
+                                </div>
+
+                                {/* D. Timeline inwestycji */}
+                                <div>
+                                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2.5 border-b border-border pb-1">D. Harmonogram / timeline</p>
+                                  <div className="space-y-2">
+                                    {(form.investment?.timeline ?? []).length === 0 && <p className="text-xs text-muted-foreground italic">Brak wpisów w harmonogramie</p>}
+                                    {(form.investment?.timeline ?? []).map((item, idx) => (
+                                      <div key={item.id} className="rounded-lg border border-border bg-muted/30 p-3 space-y-2">
+                                        <div className="flex items-center justify-between">
+                                          <span className="text-xs font-medium text-muted-foreground">Etap #{idx + 1}</span>
+                                          <button type="button" onClick={() => { const next = (form.investment?.timeline ?? []).filter((_, i) => i !== idx); updateInvestment({ timeline: next.length ? next : undefined }); }} className="h-6 w-6 flex items-center justify-center rounded hover:bg-red-50 hover:text-red-600 text-muted-foreground"><Trash2 className="w-3 h-3" /></button>
+                                        </div>
+                                        <div className="grid gap-2 md:grid-cols-2">
+                                          <Input value={item.date} onChange={e => { const next = [...(form.investment?.timeline ?? [])]; next[idx] = { ...next[idx], date: e.target.value }; updateInvestment({ timeline: next }); }} placeholder="Data (np. 2025-06-01)" className="h-8 text-xs" />
+                                          <select value={item.status} onChange={e => { const next = [...(form.investment?.timeline ?? [])]; next[idx] = { ...next[idx], status: e.target.value as "completed" | "current" | "upcoming" }; updateInvestment({ timeline: next }); }} className="h-8 rounded-md border border-input bg-background px-2 text-xs">
+                                            <option value="completed">Zakończony</option>
+                                            <option value="current">W trakcie</option>
+                                            <option value="upcoming">Planowany</option>
+                                          </select>
+                                          <Input value={item.title} onChange={e => { const next = [...(form.investment?.timeline ?? [])]; next[idx] = { ...next[idx], title: e.target.value }; updateInvestment({ timeline: next }); }} placeholder="Tytuł etapu" className="h-8 text-xs md:col-span-2" />
+                                          <Textarea value={item.description ?? ""} onChange={e => { const next = [...(form.investment?.timeline ?? [])]; next[idx] = { ...next[idx], description: e.target.value }; updateInvestment({ timeline: next }); }} placeholder="Opis etapu (opcjonalnie)" className="min-h-[60px] resize-none text-xs md:col-span-2" />
+                                        </div>
+                                      </div>
+                                    ))}
+                                    <button type="button" onClick={() => { const newItem = { id: `inv-tl-${Date.now()}`, date: "", title: "", description: "", status: "upcoming" as const }; updateInvestment({ timeline: [...(form.investment?.timeline ?? []), newItem] }); }} className="w-full h-8 border border-dashed border-border rounded-md text-xs text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors flex items-center justify-center gap-1.5">
+                                      <Plus className="w-3 h-3" /> Dodaj etap harmonogramu
+                                    </button>
+                                  </div>
                                 </div>
                               </div>
                             )}
 
+                            {/* ── NASZE DZIAŁANIA ── */}
                             {isOurActionsCategory && (
-                              <div className="space-y-3">
-                                <div className="grid gap-3 md:grid-cols-2">
-                                  <select value={form.ourActions?.actionType ?? "akcja"} onChange={e => updateOurActions({ actionType: e.target.value as ArticleOurActionsDraft["actionType"] })} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
-                                    <option value="akcja">Akcja</option>
-                                    <option value="projekt">Projekt</option>
-                                    <option value="kampania">Kampania</option>
-                                    <option value="wspolpraca">Współpraca</option>
-                                  </select>
-                                  <select value={form.ourActions?.actionStatus ?? "aktywna"} onChange={e => updateOurActions({ actionStatus: e.target.value as ArticleOurActionsDraft["actionStatus"] })} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
-                                    <option value="aktywna">Aktywna</option>
-                                    <option value="planowana">Planowana</option>
-                                    <option value="zakonczona">Zakończona</option>
-                                  </select>
-                                  <div>
-                                    <Label className="text-xs mb-1.5 block">Typ działania z bazy</Label>
-                                    <RelationSingleSelect value={form.ourActions?.actionTypeId} onChange={(value) => updateOurActions({ actionTypeId: value })} options={actionEntityOptions.actionTypes} placeholder="Wybierz typ działania" />
+                              <div className="space-y-5">
+
+                                {/* A. Klasyfikacja */}
+                                <div>
+                                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2.5 border-b border-border pb-1">A. Klasyfikacja</p>
+                                  <div className="grid gap-3 md:grid-cols-2">
+                                    <div>
+                                      <Label className="text-xs mb-1.5 block">Typ działania</Label>
+                                      <select value={form.ourActions?.actionType ?? "akcja"} onChange={e => updateOurActions({ actionType: e.target.value as ArticleOurActionsDraft["actionType"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+                                        <option value="akcja">Akcja</option>
+                                        <option value="projekt">Projekt</option>
+                                        <option value="kampania">Kampania</option>
+                                        <option value="wspolpraca">Współpraca</option>
+                                      </select>
+                                    </div>
+                                    <div>
+                                      <Label className="text-xs mb-1.5 block">Status działania</Label>
+                                      <select value={form.ourActions?.actionStatus ?? "aktywna"} onChange={e => updateOurActions({ actionStatus: e.target.value as ArticleOurActionsDraft["actionStatus"] })} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+                                        <option value="aktywna">Aktywna</option>
+                                        <option value="planowana">Planowana</option>
+                                        <option value="zakonczona">Zakończona</option>
+                                      </select>
+                                    </div>
+                                    <div>
+                                      <Label className="text-xs mb-1.5 block">Typ działania z bazy</Label>
+                                      <RelationSingleSelect value={form.ourActions?.actionTypeId} onChange={(value) => updateOurActions({ actionTypeId: value })} options={actionEntityOptions.actionTypes} placeholder="Wybierz typ działania" />
+                                    </div>
+                                    <div>
+                                      <Label className="text-xs mb-1.5 block">Data startu</Label>
+                                      <Input value={form.ourActions?.startDate ?? ""} onChange={e => updateOurActions({ startDate: e.target.value })} placeholder="np. 2025-01-01" className="h-9 text-sm" />
+                                    </div>
+                                    <div>
+                                      <Label className="text-xs mb-1.5 block">Data zakończenia</Label>
+                                      <Input value={form.ourActions?.endDate ?? ""} onChange={e => updateOurActions({ endDate: e.target.value })} placeholder="np. 2025-06-30" className="h-9 text-sm" />
+                                    </div>
                                   </div>
-                                  <Input value={form.ourActions?.startDate ?? ""} onChange={e => updateOurActions({ startDate: e.target.value })} placeholder="Data startu" className="h-9 text-sm" />
-                                  <Input value={form.ourActions?.endDate ?? ""} onChange={e => updateOurActions({ endDate: e.target.value })} placeholder="Data zakończenia" className="h-9 text-sm" />
-                                  <Input value={form.ourActions?.participants ?? ""} onChange={e => updateOurActions({ participants: e.target.value })} placeholder="Uczestnicy / skala" className="h-9 text-sm md:col-span-2" />
-                                  <Textarea value={form.ourActions?.results ?? ""} onChange={e => updateOurActions({ results: e.target.value })} placeholder="Rezultaty działań" className="min-h-[90px] resize-none text-sm md:col-span-2" />
-                                  <Textarea value={form.ourActions?.impact ?? ""} onChange={e => updateOurActions({ impact: e.target.value })} placeholder="Wpływ / efekt społeczny" className="min-h-[90px] resize-none text-sm md:col-span-2" />
-                                  <Input value={form.ourActions?.ctaLabel ?? ""} onChange={e => updateOurActions({ ctaLabel: e.target.value })} placeholder="Tekst CTA" className="h-9 text-sm" />
-                                  <Input value={form.ourActions?.ctaUrl ?? ""} onChange={e => updateOurActions({ ctaUrl: e.target.value })} placeholder="Link CTA" className="h-9 text-sm" />
-                                  <Input value={form.ourActions?.videoUrl ?? ""} onChange={e => updateOurActions({ videoUrl: e.target.value })} placeholder="Link do wideo / embed" className="h-9 text-sm md:col-span-2" />
                                 </div>
-                                <div className="grid gap-3 md:grid-cols-2">
-                                  <RelationMultiSelect label="Partnerzy" values={form.ourActions?.partnerIds ?? []} onChange={(next) => updateOurActions({ partnerIds: next })} options={actionEntityOptions.partners} placeholder="Szukaj partnera" />
-                                  <RelationMultiSelect label="Projekty" values={form.ourActions?.projectIds ?? []} onChange={(next) => updateOurActions({ projectIds: next })} options={actionEntityOptions.projects} placeholder="Szukaj projektu" />
-                                  <RelationMultiSelect label="Kampanie" values={form.ourActions?.campaignIds ?? []} onChange={(next) => updateOurActions({ campaignIds: next })} options={actionEntityOptions.campaigns} placeholder="Szukaj kampanii" />
-                                  <RelationMultiSelect label="Wyniki / efekty" values={form.ourActions?.resultIds ?? []} onChange={(next) => updateOurActions({ resultIds: next })} options={actionEntityOptions.results} placeholder="Szukaj efektu" />
+
+                                {/* B. Dane redakcyjne */}
+                                <div>
+                                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2.5 border-b border-border pb-1">B. Dane redakcyjne</p>
+                                  <div className="grid gap-3 md:grid-cols-2">
+                                    <div className="md:col-span-2">
+                                      <Label className="text-xs mb-1.5 block">Uczestnicy / skala</Label>
+                                      <Input value={form.ourActions?.participants ?? ""} onChange={e => updateOurActions({ participants: e.target.value })} placeholder="np. 500 uczestników, 20 szkół" className="h-9 text-sm" />
+                                    </div>
+                                    <div className="md:col-span-2">
+                                      <Label className="text-xs mb-1.5 block">Rezultaty działań</Label>
+                                      <Textarea value={form.ourActions?.results ?? ""} onChange={e => updateOurActions({ results: e.target.value })} placeholder="Opisz osiągnięte rezultaty..." className="min-h-[80px] resize-none text-sm" />
+                                    </div>
+                                    <div className="md:col-span-2">
+                                      <Label className="text-xs mb-1.5 block">Wpływ / efekt społeczny</Label>
+                                      <Textarea value={form.ourActions?.impact ?? ""} onChange={e => updateOurActions({ impact: e.target.value })} placeholder="Opisz wpływ na społeczność..." className="min-h-[80px] resize-none text-sm" />
+                                    </div>
+                                    <div>
+                                      <Label className="text-xs mb-1.5 block">Tekst CTA</Label>
+                                      <Input value={form.ourActions?.ctaLabel ?? ""} onChange={e => updateOurActions({ ctaLabel: e.target.value })} placeholder="np. Dołącz do akcji" className="h-9 text-sm" />
+                                    </div>
+                                    <div>
+                                      <Label className="text-xs mb-1.5 block">Link CTA</Label>
+                                      <Input value={form.ourActions?.ctaUrl ?? ""} onChange={e => updateOurActions({ ctaUrl: e.target.value })} placeholder="https://..." className="h-9 text-sm" />
+                                    </div>
+                                    <div className="md:col-span-2">
+                                      <Label className="text-xs mb-1.5 block">Link do wideo / embed</Label>
+                                      <Input value={form.ourActions?.videoUrl ?? ""} onChange={e => updateOurActions({ videoUrl: e.target.value })} placeholder="https://youtube.com/..." className="h-9 text-sm" />
+                                    </div>
+                                  </div>
+                                </div>
+
+                                {/* C. Relacje */}
+                                <div>
+                                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2.5 border-b border-border pb-1">C. Relacje</p>
+                                  <div className="grid gap-3 md:grid-cols-2">
+                                    <RelationMultiSelect label="Partnerzy" values={form.ourActions?.partnerIds ?? []} onChange={(next) => updateOurActions({ partnerIds: next })} options={actionEntityOptions.partners} placeholder="Szukaj partnera" />
+                                    <RelationMultiSelect label="Projekty" values={form.ourActions?.projectIds ?? []} onChange={(next) => updateOurActions({ projectIds: next })} options={actionEntityOptions.projects} placeholder="Szukaj projektu" />
+                                    <RelationMultiSelect label="Kampanie" values={form.ourActions?.campaignIds ?? []} onChange={(next) => updateOurActions({ campaignIds: next })} options={actionEntityOptions.campaigns} placeholder="Szukaj kampanii" />
+                                    <RelationMultiSelect label="Wyniki / efekty" values={form.ourActions?.resultIds ?? []} onChange={(next) => updateOurActions({ resultIds: next })} options={actionEntityOptions.results} placeholder="Szukaj efektu" />
+                                  </div>
+                                </div>
+
+                                {/* D. Milestones */}
+                                <div>
+                                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2.5 border-b border-border pb-1">D. Milestones / kamienie milowe</p>
+                                  <div className="space-y-2">
+                                    {(form.ourActions?.milestones ?? []).length === 0 && <p className="text-xs text-muted-foreground italic">Brak kamieni milowych</p>}
+                                    {(form.ourActions?.milestones ?? []).map((item, idx) => (
+                                      <div key={item.id} className="rounded-lg border border-border bg-muted/30 p-3 space-y-2">
+                                        <div className="flex items-center justify-between">
+                                          <span className="text-xs font-medium text-muted-foreground">Milestone #{idx + 1}</span>
+                                          <button type="button" onClick={() => { const next = (form.ourActions?.milestones ?? []).filter((_, i) => i !== idx); updateOurActions({ milestones: next.length ? next : undefined }); }} className="h-6 w-6 flex items-center justify-center rounded hover:bg-red-50 hover:text-red-600 text-muted-foreground"><Trash2 className="w-3 h-3" /></button>
+                                        </div>
+                                        <div className="grid gap-2 md:grid-cols-2">
+                                          <Input value={item.date} onChange={e => { const next = [...(form.ourActions?.milestones ?? [])]; next[idx] = { ...next[idx], date: e.target.value }; updateOurActions({ milestones: next }); }} placeholder="Data" className="h-8 text-xs" />
+                                          <Input value={item.title} onChange={e => { const next = [...(form.ourActions?.milestones ?? [])]; next[idx] = { ...next[idx], title: e.target.value }; updateOurActions({ milestones: next }); }} placeholder="Tytuł" className="h-8 text-xs" />
+                                          <Textarea value={item.description ?? ""} onChange={e => { const next = [...(form.ourActions?.milestones ?? [])]; next[idx] = { ...next[idx], description: e.target.value }; updateOurActions({ milestones: next }); }} placeholder="Opis (opcjonalnie)" className="min-h-[60px] resize-none text-xs md:col-span-2" />
+                                          <Input value={item.imageUrl ?? ""} onChange={e => { const next = [...(form.ourActions?.milestones ?? [])]; next[idx] = { ...next[idx], imageUrl: e.target.value }; updateOurActions({ milestones: next }); }} placeholder="URL zdjęcia (opcjonalnie)" className="h-8 text-xs md:col-span-2" />
+                                        </div>
+                                      </div>
+                                    ))}
+                                    <button type="button" onClick={() => { const newItem = { id: `ms-${Date.now()}`, date: "", title: "", description: "", imageUrl: "" }; updateOurActions({ milestones: [...(form.ourActions?.milestones ?? []), newItem] }); }} className="w-full h-8 border border-dashed border-border rounded-md text-xs text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors flex items-center justify-center gap-1.5">
+                                      <Plus className="w-3 h-3" /> Dodaj milestone
+                                    </button>
+                                  </div>
+                                </div>
+
+                                {/* E. Galeria */}
+                                <div>
+                                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2.5 border-b border-border pb-1">E. Galeria</p>
+                                  <div className="space-y-2">
+                                    {(form.ourActions?.gallery ?? []).length === 0 && <p className="text-xs text-muted-foreground italic">Brak zdjęć w galerii</p>}
+                                    {(form.ourActions?.gallery ?? []).map((url, idx) => (
+                                      <div key={idx} className="flex gap-1.5">
+                                        <Input value={url} onChange={e => { const next = [...(form.ourActions?.gallery ?? [])]; next[idx] = e.target.value; updateOurActions({ gallery: next }); }} placeholder="URL zdjęcia" className="h-8 text-sm flex-1" />
+                                        <button type="button" onClick={() => { const next = (form.ourActions?.gallery ?? []).filter((_, i) => i !== idx); updateOurActions({ gallery: next.length ? next : undefined }); }} className="h-8 w-8 flex items-center justify-center rounded hover:bg-red-50 hover:text-red-600 text-muted-foreground"><Trash2 className="w-3.5 h-3.5" /></button>
+                                      </div>
+                                    ))}
+                                    <button type="button" onClick={() => updateOurActions({ gallery: [...(form.ourActions?.gallery ?? []), ""] })} className="w-full h-8 border border-dashed border-border rounded-md text-xs text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors flex items-center justify-center gap-1.5">
+                                      <Plus className="w-3 h-3" /> Dodaj zdjęcie do galerii
+                                    </button>
+                                  </div>
                                 </div>
                               </div>
                             )}
+
                           </div>
                         </CollapsibleSection>
                       )}
