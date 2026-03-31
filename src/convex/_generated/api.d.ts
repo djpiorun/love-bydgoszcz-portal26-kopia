@@ -86,7 +86,6 @@ declare const fullApi: ApiFromModules<{
  * A utility for referencing Convex functions in your app's public API.
  *
  * Usage:
- * 
  * ```js
  * const myFunctionReference = api.myModule.myFunction;
  * ```
