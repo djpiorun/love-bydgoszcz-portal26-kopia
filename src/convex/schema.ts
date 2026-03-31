@@ -1484,6 +1484,48 @@ const schema = defineSchema(
       .index("by_slug", ["slug"])
       .index("by_status", ["projectStatus"])
       .searchIndex("search_name", { searchField: "projectName" }),
+
+    // Category hero display config — which items show in category hero and in what order
+    category_hero_config: defineTable({
+      categoryKey: v.string(),
+      itemId: v.string(), // ID of politician/team/investment
+      itemType: v.string(), // "politician" | "sport_team" | "investment"
+      order: v.number(),
+      isVisible: v.boolean(),
+    })
+      .index("by_category", ["categoryKey"])
+      .index("by_category_and_type", ["categoryKey", "itemType"]),
+
+    // Match results — quick-create sport results without full articles
+    match_results: defineTable({
+      homeTeamId: v.optional(v.string()),
+      homeTeamName: v.string(),
+      homeTeamLogo: v.optional(v.string()),
+      awayTeamId: v.optional(v.string()),
+      awayTeamName: v.string(),
+      awayTeamLogo: v.optional(v.string()),
+      homeScore: v.string(),
+      awayScore: v.string(),
+      matchDate: v.string(),
+      league: v.optional(v.string()),
+      round: v.optional(v.string()),
+      sportType: v.union(
+        v.literal("pilka_nozna"),
+        v.literal("zuzel"),
+        v.literal("siatkowka"),
+        v.literal("inne"),
+      ),
+      matchStatus: v.union(
+        v.literal("zaplanowany"),
+        v.literal("trwa"),
+        v.literal("zakonczony"),
+        v.literal("odwolany"),
+      ),
+      notes: v.optional(v.string()),
+      linkedArticleId: v.optional(v.string()),
+    })
+      .index("by_matchDate", ["matchDate"])
+      .index("by_sportType", ["sportType"]),
   },
   {
     schemaValidation: false,

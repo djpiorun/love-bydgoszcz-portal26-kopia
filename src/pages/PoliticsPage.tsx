@@ -3,11 +3,10 @@ import { api } from "@/convex/_generated/api";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import BackToTop from "@/components/BackToTop";
-import ArticleCard from "@/components/ArticleCard";
 import { Building2, FileText, Users, ChevronRight, BookOpen, Scale, Landmark, Globe, TrendingUp } from "lucide-react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useState, useRef } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, Link } from "react-router";
 import { getArticleHref } from "@/lib/articleRouting";
 import { useResolvedArticles } from "@/hooks/use-resolved-articles";
 
@@ -78,9 +77,37 @@ function PoliticsArticleCard({ article, index }: { article: any; index: number }
   );
 }
 
+// Politician cover circle
+function PoliticianCover({ politician }: { politician: any }) {
+  return (
+    <Link to={`/polityka/polityk/${politician.slug}`}>
+      <motion.div
+        whileHover={{ scale: 1.08, y: -4 }}
+        className="flex flex-col items-center gap-2 cursor-pointer group"
+      >
+        <div className="relative h-16 w-16 rounded-full border-2 border-white/30 bg-white/15 backdrop-blur-sm overflow-hidden shadow-lg group-hover:border-white/60 transition-all">
+          {politician.photo ? (
+            <img src={politician.photo} alt={politician.fullName} className="h-full w-full object-cover" />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center bg-slate-600 text-lg font-black text-white">
+              {politician.fullName[0]}
+            </div>
+          )}
+        </div>
+        <div className="text-center">
+          <p className="text-[10px] font-bold text-white/80 leading-tight max-w-[72px] group-hover:text-white transition-colors">{politician.fullName.split(" ")[0]}</p>
+          <p className="text-[9px] text-white/50 leading-tight max-w-[72px]">{politician.fullName.split(" ").slice(1).join(" ")}</p>
+        </div>
+      </motion.div>
+    </Link>
+  );
+}
+
 export default function PoliticsPage() {
   const articles = useQuery(api.articles.list, { category: "polityka", limit: 50 });
   const resolvedArticles = useResolvedArticles(articles);
+  const allPoliticians = useQuery(api.politicians.list, {});
+  const heroConfig = useQuery(api.categoryHeroConfig.getByCategory, { categoryKey: "polityka" });
   const [partyFilter, setPartyFilter] = useState<string>("all");
   const heroRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
@@ -100,6 +127,20 @@ export default function PoliticsPage() {
     ].filter(Boolean)) || []
   )];
 
+  // Determine which politicians to show in hero
+  const heroPoliticians = (() => {
+    if (!allPoliticians) return [];
+    if (heroConfig && heroConfig.length > 0) {
+      const visibleConfig = heroConfig
+        .filter(c => c.isVisible)
+        .sort((a, b) => a.order - b.order);
+      return visibleConfig
+        .map(c => allPoliticians.find(p => p._id === c.itemId))
+        .filter(Boolean);
+    }
+    return allPoliticians.slice(0, 8);
+  })();
+
   if (resolvedArticles === undefined) return <PoliticsSkeleton />;
 
   return (
@@ -109,7 +150,6 @@ export default function PoliticsPage() {
       {/* ── HERO ─────────────────────────────────────────────────────────── */}
       <div ref={heroRef} className="relative overflow-hidden bg-gradient-to-br from-slate-700 via-slate-800 to-slate-900 dark:from-[#0a0e1a] dark:via-[#0d1020] dark:to-[#0a0e1a] pt-24 pb-0">
         <motion.div style={{ y: heroY, opacity: heroOpacity }} className="pointer-events-none absolute inset-0">
-          {/* Subtle grid */}
           <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff08_1px,transparent_1px),linear-gradient(to_bottom,#ffffff08_1px,transparent_1px)] bg-[size:4rem_4rem]" />
           <div className="absolute right-0 top-0 h-[600px] w-[600px] -translate-y-1/3 translate-x-1/3 rounded-full bg-slate-400/10 dark:bg-slate-600/15 blur-[140px]" />
           <div className="absolute bottom-0 left-0 h-[400px] w-[400px] -translate-x-1/3 translate-y-1/3 rounded-full bg-blue-400/8 dark:bg-blue-600/10 blur-[120px]" />
@@ -140,7 +180,7 @@ export default function PoliticsPage() {
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-            className="text-center pb-16"
+            className="text-center pb-8"
           >
             <motion.div
               initial={{ scale: 0.8, opacity: 0 }}
@@ -158,7 +198,7 @@ export default function PoliticsPage() {
               <span className="text-white/60 text-5xl md:text-6xl font-bold">i Samorząd</span>
             </h1>
 
-            <p className="mx-auto mb-10 max-w-xl text-base leading-relaxed text-white/60">
+            <p className="mx-auto mb-8 max-w-xl text-base leading-relaxed text-white/60">
               Analizy, komentarze i relacje z życia politycznego Bydgoszczy i regionu
             </p>
 
@@ -167,11 +207,12 @@ export default function PoliticsPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.35 }}
-              className="mx-auto flex max-w-lg flex-wrap justify-center gap-3"
+              className="mx-auto flex max-w-lg flex-wrap justify-center gap-3 mb-10"
             >
               {[
                 { value: articles?.length || 0, label: "Artykułów", Icon: FileText },
                 { value: parties.length, label: "Partii", Icon: Building2 },
+                { value: allPoliticians?.length || 0, label: "Polityków", Icon: Users },
               ].map((stat, i) => (
                 <motion.div
                   key={i}
@@ -186,6 +227,38 @@ export default function PoliticsPage() {
                 </motion.div>
               ))}
             </motion.div>
+
+            {/* Politician covers strip */}
+            {heroPoliticians.length > 0 && (
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.5 }}
+                className="mb-8"
+              >
+                <p className="mb-4 text-xs font-bold uppercase tracking-widest text-white/50">Politycy</p>
+                <div className="flex flex-wrap justify-center gap-5">
+                  {heroPoliticians.map((politician: any, i: number) => (
+                    <motion.div
+                      key={politician._id}
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ delay: 0.5 + i * 0.06 }}
+                    >
+                      <PoliticianCover politician={politician} />
+                    </motion.div>
+                  ))}
+                </div>
+                <Link
+                  to="/polityka/politycy"
+                  className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-white/50 hover:text-white/80 transition-colors"
+                >
+                  <Users className="h-3.5 w-3.5" />
+                  Wszyscy politycy
+                  <ChevronRight className="h-3 w-3" />
+                </Link>
+              </motion.div>
+            )}
           </motion.div>
         </div>
 

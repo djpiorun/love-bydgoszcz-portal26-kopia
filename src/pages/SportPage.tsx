@@ -2,14 +2,13 @@ import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import ArticleCard from "@/components/ArticleCard";
 import BackToTop from "@/components/BackToTop";
-import { Trophy, TrendingUp, Flame, Target, Award, Zap, ChevronRight, Clock, Star } from "lucide-react";
+import { Trophy, TrendingUp, Flame, Target, Award, Zap, ChevronRight, Clock, Star, ExternalLink } from "lucide-react";
 import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
 import { useState, useRef } from "react";
 import { useCountUp } from "@/hooks/useCountUp";
 import { useResolvedArticles } from "@/hooks/use-resolved-articles";
-import { useNavigate } from "react-router";
+import { useNavigate, Link } from "react-router";
 import { getArticleHref } from "@/lib/articleRouting";
 
 const SPORT_FILTERS = [
@@ -87,9 +86,56 @@ function SportArticleCard({ article, index }: { article: any; index: number }) {
   );
 }
 
+// Team logo circle component
+function TeamCircle({ team }: { team: any }) {
+  return (
+    <motion.div
+      whileHover={{ scale: 1.08, y: -4 }}
+      className="flex flex-col items-center gap-2 cursor-pointer group"
+    >
+      <div className="relative h-16 w-16 rounded-full border-2 border-white/30 bg-white/15 backdrop-blur-sm overflow-hidden flex items-center justify-center shadow-lg group-hover:border-white/60 transition-all">
+        {team.logo ? (
+          <img src={team.logo} alt={team.name} className="h-12 w-12 object-contain" />
+        ) : (
+          <span className="text-lg font-black text-white">{(team.shortName || team.name).slice(0, 3)}</span>
+        )}
+      </div>
+      <span className="text-[10px] font-bold text-white/70 text-center leading-tight max-w-[72px] group-hover:text-white transition-colors">{team.shortName || team.name}</span>
+    </motion.div>
+  );
+}
+
+// Match result card
+function MatchResultCard({ match }: { match: any }) {
+  const isFinished = match.matchStatus === "zakonczony";
+  const isLive = match.matchStatus === "trwa";
+  const sportEmoji = match.sportType === "pilka_nozna" ? "⚽" : match.sportType === "zuzel" ? "🏍️" : match.sportType === "siatkowka" ? "🏐" : "🏆";
+
+  return (
+    <div className="flex items-center gap-3 rounded-2xl border border-border/40 bg-card px-4 py-3 shadow-sm">
+      <span className="text-base">{sportEmoji}</span>
+      <div className="flex flex-1 items-center justify-between gap-2 min-w-0">
+        <span className="text-sm font-bold text-foreground truncate">{match.homeTeamName}</span>
+        <div className="flex items-center gap-1.5 shrink-0">
+          {isLive && (
+            <motion.div animate={{ opacity: [1, 0.3, 1] }} transition={{ duration: 1.2, repeat: Infinity }} className="h-2 w-2 rounded-full bg-red-500" />
+          )}
+          <span className={`text-base font-black ${isFinished ? "text-foreground" : "text-muted-foreground"}`}>
+            {match.homeScore} : {match.awayScore}
+          </span>
+        </div>
+        <span className="text-sm font-bold text-foreground truncate text-right">{match.awayTeamName}</span>
+      </div>
+    </div>
+  );
+}
+
 export default function SportPage() {
   const articles = useQuery(api.articles.list, { category: "sport", limit: 50 });
   const resolvedArticles = useResolvedArticles(articles);
+  const allTeams = useQuery(api.sportTeams.list, {});
+  const heroConfig = useQuery(api.categoryHeroConfig.getByCategory, { categoryKey: "sport" });
+  const recentMatches = useQuery(api.matchResults.recent, {});
   const [sportFilter, setSportFilter] = useState<string>("all");
   const heroRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
@@ -97,6 +143,20 @@ export default function SportPage() {
   const heroOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
 
   const filteredArticles = resolvedArticles?.filter(a => sportFilter === "all" || (a as any).sport?.sportType === sportFilter);
+
+  // Determine which teams to show in hero (from config or all teams)
+  const heroTeams = (() => {
+    if (!allTeams) return [];
+    if (heroConfig && heroConfig.length > 0) {
+      const visibleConfig = heroConfig
+        .filter(c => c.isVisible)
+        .sort((a, b) => a.order - b.order);
+      return visibleConfig
+        .map(c => allTeams.find(t => t._id === c.itemId))
+        .filter(Boolean);
+    }
+    return allTeams.slice(0, 8);
+  })();
 
   const stats = {
     total: resolvedArticles?.length || 0,
@@ -150,7 +210,7 @@ export default function SportPage() {
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-            className="text-center pb-16"
+            className="text-center pb-8"
           >
             {/* Live badge */}
             <motion.div
@@ -175,7 +235,7 @@ export default function SportPage() {
               <span className="text-white/80">Emocje</span>
             </h1>
 
-            <p className="mx-auto mb-10 max-w-xl text-base leading-relaxed text-white/70">
+            <p className="mx-auto mb-8 max-w-xl text-base leading-relaxed text-white/70">
               Relacje na żywo, wyniki meczów, składy drużyn i wszystko o sporcie w Bydgoszczy
             </p>
 
@@ -184,7 +244,7 @@ export default function SportPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.35 }}
-              className="mx-auto flex max-w-2xl flex-wrap justify-center gap-3"
+              className="mx-auto flex max-w-2xl flex-wrap justify-center gap-3 mb-10"
             >
               {[
                 { value: animatedTotal, label: "Artykułów", icon: "📰" },
@@ -205,6 +265,30 @@ export default function SportPage() {
                 </motion.div>
               ))}
             </motion.div>
+
+            {/* Teams strip */}
+            {heroTeams.length > 0 && (
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.5 }}
+                className="mb-8"
+              >
+                <p className="mb-4 text-xs font-bold uppercase tracking-widest text-white/50">Nasze drużyny</p>
+                <div className="flex flex-wrap justify-center gap-5">
+                  {heroTeams.map((team: any, i: number) => (
+                    <motion.div
+                      key={team._id}
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ delay: 0.5 + i * 0.06 }}
+                    >
+                      <TeamCircle team={team} />
+                    </motion.div>
+                  ))}
+                </div>
+              </motion.div>
+            )}
           </motion.div>
         </div>
 
@@ -215,6 +299,23 @@ export default function SportPage() {
           </svg>
         </div>
       </div>
+
+      {/* ── RECENT MATCH RESULTS ──────────────────────────────────────────── */}
+      {recentMatches && recentMatches.length > 0 && (
+        <div className="border-b border-border/40 bg-muted/30">
+          <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
+            <div className="flex items-center gap-2 mb-3">
+              <Trophy className="h-4 w-4 text-blue-600" />
+              <span className="text-sm font-black text-foreground">Ostatnie wyniki</span>
+            </div>
+            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {recentMatches.slice(0, 6).map((match) => (
+                <MatchResultCard key={match._id} match={match} />
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ── STICKY FILTER BAR ─────────────────────────────────────────────── */}
       <div className="sticky top-16 z-40 border-b border-border/40 bg-background/90 backdrop-blur-xl">
