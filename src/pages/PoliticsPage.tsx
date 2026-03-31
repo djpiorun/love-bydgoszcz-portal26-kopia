@@ -130,15 +130,16 @@ export default function PoliticsPage() {
   // Determine which politicians to show in hero
   const heroPoliticians = (() => {
     if (!allPoliticians) return [];
+    const activePoliticians = allPoliticians.filter(p => p.isActive !== false);
     if (heroConfig && heroConfig.length > 0) {
       const visibleConfig = heroConfig
         .filter(c => c.isVisible)
         .sort((a, b) => a.order - b.order);
       return visibleConfig
-        .map(c => allPoliticians.find(p => p._id === c.itemId))
+        .map(c => activePoliticians.find(p => p._id === c.itemId))
         .filter(Boolean);
     }
-    return allPoliticians.slice(0, 8);
+    return activePoliticians.slice(0, 8);
   })();
 
   if (resolvedArticles === undefined) return <PoliticsSkeleton />;

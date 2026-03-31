@@ -154,15 +154,16 @@ export default function InvestmentsPage() {
   // Determine which investments to show in hero
   const heroInvestments = (() => {
     if (!allInvestments) return [];
+    const activeInvestments = allInvestments.filter(inv => inv.isActive !== false);
     if (heroConfig && heroConfig.length > 0) {
       const visibleConfig = heroConfig
         .filter(c => c.isVisible)
         .sort((a, b) => a.order - b.order);
       return visibleConfig
-        .map(c => allInvestments.find(inv => inv._id === c.itemId))
+        .map(c => activeInvestments.find(inv => inv._id === c.itemId))
         .filter(Boolean);
     }
-    return allInvestments.filter(inv => inv.projectStatus === "w_trakcie").slice(0, 5);
+    return activeInvestments.filter(inv => inv.projectStatus === "w_trakcie").slice(0, 5);
   })();
 
   if (resolvedArticles === undefined) return <InvestmentSkeleton />;

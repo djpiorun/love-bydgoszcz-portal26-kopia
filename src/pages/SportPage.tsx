@@ -147,15 +147,16 @@ export default function SportPage() {
   // Determine which teams to show in hero (from config or all teams)
   const heroTeams = (() => {
     if (!allTeams) return [];
+    const activeTeams = allTeams.filter(t => t.isActive !== false);
     if (heroConfig && heroConfig.length > 0) {
       const visibleConfig = heroConfig
         .filter(c => c.isVisible)
         .sort((a, b) => a.order - b.order);
       return visibleConfig
-        .map(c => allTeams.find(t => t._id === c.itemId))
+        .map(c => activeTeams.find(t => t._id === c.itemId))
         .filter(Boolean);
     }
-    return allTeams.slice(0, 8);
+    return activeTeams.slice(0, 8);
   })();
 
   const stats = {
