@@ -743,6 +743,7 @@ type ArticlePoliticsDraft = {
     type?: "wypowiedz" | "decyzja" | "glosowanie" | "inne";
   }>;
   relatedLegislation?: string;
+  party?: string;
   styleVariant: "editorial" | "news" | "analysis";
 };
 
@@ -754,6 +755,8 @@ type ArticleInvestmentDraft = {
   statusIds?: string[];
   phaseIds?: string[];
   typeIds?: string[];
+  linkedInvestmentId?: string;
+  district?: string;
   projectName: string;
   projectStatus: "planowana" | "w_trakcie" | "zakonczona" | "wstrzymana";
   location?: string;
@@ -1607,6 +1610,7 @@ function createDefaultPolitics(): ArticlePoliticsDraft {
     mainPoliticianId: "",
     politicalContext: "",
     parties: [],
+    party: "",
     topic: "",
     timeline: [],
     relatedLegislation: "",
@@ -1623,6 +1627,8 @@ function createDefaultInvestment(): ArticleInvestmentDraft {
     statusIds: [],
     phaseIds: [],
     typeIds: [],
+    linkedInvestmentId: "",
+    district: "",
     projectName: "",
     projectStatus: "planowana",
     location: "",
@@ -4623,6 +4629,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
         relatedLegislation: form.politics.relatedLegislation?.trim() || undefined,
         politicians: normalizedRelatedPoliticians.length ? normalizedRelatedPoliticians : undefined,
         mainPoliticianId: form.politics.mainPoliticianId?.trim() || undefined,
+        party: form.politics.party?.trim() || undefined,
       } : undefined;
       const normalizedInvestment = isInvestmentCategory && form.investment ? {
         ...form.investment,
@@ -4645,6 +4652,8 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
         timeline: form.investment.timeline?.filter((item) => item.title?.trim()) || undefined,
         beforeImages: form.investment.beforeImages?.filter(Boolean) || undefined,
         afterImages: form.investment.afterImages?.filter(Boolean) || undefined,
+        district: form.investment.district?.trim() || undefined,
+        linkedInvestmentId: form.investment.linkedInvestmentId?.trim() || undefined,
       } : undefined;
       const normalizedOurActions = isOurActionsCategory && form.ourActions ? {
         ...form.ourActions,
@@ -5866,6 +5875,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                                   </div>
                                   <Textarea value={form.politics?.politicalContext ?? ""} onChange={e => updatePolitics({ politicalContext: e.target.value })} placeholder="Kontekst polityczny" className="min-h-[90px] resize-none text-sm md:col-span-2" />
                                   <Input value={form.politics?.relatedLegislation ?? ""} onChange={e => updatePolitics({ relatedLegislation: e.target.value })} placeholder="Powiązana uchwała / ustawa" className="h-9 text-sm md:col-span-2" />
+                                  <Input value={form.politics?.party ?? ""} onChange={e => updatePolitics({ party: e.target.value })} placeholder="Główne ugrupowanie / partia" className="h-9 text-sm md:col-span-2" />
                                 </div>
                                 <div className="grid gap-3 md:grid-cols-2">
                                   <RelationMultiSelect label="Politycy" values={form.politics?.politicianIds ?? []} onChange={(next) => updatePolitics({ politicianIds: next })} options={politicianOptions} placeholder="Szukaj polityka" />
@@ -5894,9 +5904,14 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                                   <Input value={form.investment?.contractor ?? ""} onChange={e => updateInvestment({ contractor: e.target.value })} placeholder="Wykonawca do wyświetlenia" className="h-9 text-sm" />
                                   <Input value={form.investment?.investor ?? ""} onChange={e => updateInvestment({ investor: e.target.value })} placeholder="Inwestor" className="h-9 text-sm" />
                                   <Textarea value={form.investment?.impactDescription ?? ""} onChange={e => updateInvestment({ impactDescription: e.target.value })} placeholder="Wpływ inwestycji" className="min-h-[90px] resize-none text-sm md:col-span-2" />
-                                  <Input value={form.investment?.mapUrl ?? ""} onChange={e => updateInvestment({ mapUrl: e.target.value })} placeholder="Link do mapy" className="h-9 text-sm md:col-span-2" />
+                                  <Input value={form.investment?.district ?? ""} onChange={e => updateInvestment({ district: e.target.value })} placeholder="Dzielnica" className="h-9 text-sm" />
+                                  <Input value={form.investment?.mapUrl ?? ""} onChange={e => updateInvestment({ mapUrl: e.target.value })} placeholder="Link do mapy" className="h-9 text-sm" />
                                 </div>
                                 <div className="grid gap-3 md:grid-cols-2">
+                                  <div className="md:col-span-2">
+                                    <Label className="text-xs mb-1.5 block">Główna inwestycja z bazy</Label>
+                                    <RelationSingleSelect value={form.investment?.linkedInvestmentId} onChange={(value) => updateInvestment({ linkedInvestmentId: value })} options={investmentEntityOptions.investments} placeholder="Wybierz główną inwestycję" />
+                                  </div>
                                   <RelationMultiSelect label="Inwestycje" values={form.investment?.investmentIds ?? []} onChange={(next) => updateInvestment({ investmentIds: next })} options={investmentEntityOptions.investments} placeholder="Szukaj inwestycji" />
                                   <RelationMultiSelect label="Wykonawcy" values={form.investment?.contractorIds ?? []} onChange={(next) => updateInvestment({ contractorIds: next })} options={investmentEntityOptions.contractors} placeholder="Szukaj wykonawcy" />
                                   <RelationMultiSelect label="Lokalizacje" values={form.investment?.locationIds ?? []} onChange={(next) => updateInvestment({ locationIds: next })} options={investmentEntityOptions.locations} placeholder="Szukaj lokalizacji" />
