@@ -206,11 +206,11 @@ export default function CategorySettingsSection() {
 
   const categories = useQuery(api.settings.getCategories) as CategoryItem[] | undefined;
   const teams = useQuery(api.sportTeams.list) as any[] | undefined;
-  const players = useQuery(api.sportPlayers.list, "skip") as any[] | undefined;
+  const players = useQuery(api.sportPlayers.list) as any[] | undefined;
   const politicians = useQuery(api.politicians.list) as any[] | undefined;
   const categoryEntities = useQuery(
     api.categoryEntities.byCategory,
-    "skip",
+    activeCategoryKey && activeCategoryKey !== "__new__" ? { categoryKey: activeCategoryKey } : "skip",
   ) as CategoryEntityItem[] | undefined;
   const saveCategory = useMutation(api.settings.saveCategory);
   const deleteCategory = useMutation(api.settings.deleteCategory);
