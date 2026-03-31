@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { useParams } from "react-router";
+import { useParams, Navigate } from "react-router";
 import NotFound from "@/pages/NotFound";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
@@ -123,6 +123,15 @@ function CategoryBackground({ slug }: { slug: string }) {
     </div>
   );
 }
+
+// ─── Advanced category redirects ─────────────────────────────────────────────
+const ADVANCED_CATEGORY_ROUTES: Record<string, string> = {
+  sport: "/sport",
+  polityka: "/polityka",
+  inwestycje: "/inwestycje",
+  nasze_dzialania: "/nasze-dzialania",
+  "nasze-dzialania": "/nasze-dzialania",
+};
 
 // ─── Category config ──────────────────────────────────────────────────────────
 const categoryConfig: Record<string, CategoryConfig> = {

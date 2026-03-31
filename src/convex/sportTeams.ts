@@ -111,3 +111,73 @@ export const remove = mutation({
     await ctx.db.delete(args.id);
   },
 });
+
+export const seedSportTeams = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const existing = await ctx.db.query("sport_teams").take(1);
+    if (existing.length > 0) return { skipped: true, message: "Sport teams already seeded" };
+
+    const teams = [
+      {
+        name: "Zawisza Bydgoszcz",
+        shortName: "ZAW",
+        slug: "zawisza-bydgoszcz",
+        sportType: "pilka_nozna" as const,
+        league: "IV liga",
+        city: "Bydgoszcz",
+        stadium: "Stadion Zawiszy",
+        website: "https://zawisza.bydgoszcz.pl",
+        isActive: true,
+      },
+      {
+        name: "Chemik Bydgoszcz",
+        shortName: "CHE",
+        slug: "chemik-bydgoszcz",
+        sportType: "pilka_nozna" as const,
+        league: "IV liga",
+        city: "Bydgoszcz",
+        stadium: "Stadion Chemika",
+        isActive: true,
+      },
+      {
+        name: "Sparta Bydgoszcz",
+        shortName: "SPA",
+        slug: "sparta-bydgoszcz",
+        sportType: "zuzel" as const,
+        league: "PGE Ekstraliga",
+        city: "Bydgoszcz",
+        stadium: "Stadion Polonii",
+        website: "https://sparta.bydgoszcz.pl",
+        isActive: true,
+      },
+      {
+        name: "Polonia Bydgoszcz",
+        shortName: "POL",
+        slug: "polonia-bydgoszcz",
+        sportType: "zuzel" as const,
+        league: "1. Liga Żużlowa",
+        city: "Bydgoszcz",
+        stadium: "Stadion Polonii",
+        isActive: true,
+      },
+      {
+        name: "Łuczniczka Bydgoszcz",
+        shortName: "ŁUC",
+        slug: "luczniczka-bydgoszcz",
+        sportType: "siatkowka" as const,
+        league: "PlusLiga",
+        city: "Bydgoszcz",
+        stadium: "Hala Łuczniczka",
+        website: "https://luczniczka.pl",
+        isActive: true,
+      },
+    ];
+
+    for (const team of teams) {
+      await ctx.db.insert("sport_teams", team);
+    }
+
+    return { success: true, count: teams.length };
+  },
+});
