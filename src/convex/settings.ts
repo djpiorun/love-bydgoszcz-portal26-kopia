@@ -137,8 +137,8 @@ export const deleteCategory = mutation({
 export const seedDefaultCategories = mutation({
   args: {},
   handler: async (ctx) => {
-    const existing = await ctx.db.query("category_settings").take(1);
-    if (existing.length > 0) return;
+    const existing = await ctx.db.query("category_settings").collect();
+    const existingKeys = new Set(existing.map((c) => c.key));
     const defaults = ADMIN_CATEGORY_DEFINITIONS.map((category, index) => ({
       key: category.value,
       label: category.label,
@@ -151,8 +151,13 @@ export const seedDefaultCategories = mutation({
       isActive: true,
       isDefault: true,
     }));
+    let added = 0;
     for (const cat of defaults) {
-      await ctx.db.insert("category_settings", cat);
+      if (!existingKeys.has(cat.key)) {
+        await ctx.db.insert("category_settings", cat);
+        added++;
+      }
     }
+    return { added, total: defaults.length };
   },
 });

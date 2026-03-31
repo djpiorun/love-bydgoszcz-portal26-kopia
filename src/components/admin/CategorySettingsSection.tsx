@@ -510,15 +510,13 @@ export default function CategorySettingsSection() {
           </h2>
           <p className="mt-1 text-sm text-slate-500">Zarządzanie kategoriami podstawowymi i zaawansowanymi oraz ich rozszerzeniami.</p>
         </div>
-        {(!categories || categories.length === 0) && (
-          <button
-            type="button"
-            onClick={handleSeedCategories}
-            className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100"
-          >
-            Inicjalizuj system
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={handleSeedCategories}
+          className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100"
+        >
+          Synchronizuj kategorie
+        </button>
         <button
           type="button"
           onClick={handleCreateCategory}
