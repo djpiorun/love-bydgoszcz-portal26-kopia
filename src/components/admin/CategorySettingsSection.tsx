@@ -317,6 +317,11 @@ export default function CategorySettingsSection() {
     const swapIdx = direction === "up" ? idx - 1 : idx + 1;
     if (swapIdx < 0 || swapIdx >= sorted.length) return;
     const swapCat = sorted[swapIdx];
+    // Block reorder for fallback categories without a DB id
+    if (!cat._id || !swapCat._id) {
+      toast.error("Nie można zmienić kolejności kategorii systemowych bez zapisu w bazie. Najpierw zapisz ustawienia kategorii.");
+      return;
+    }
     try {
       await Promise.all([
         saveCategory({ id: cat._id, key: cat.key, label: cat.label, description: cat.description, color: cat.color, icon: cat.icon, type: cat.type, routeSlug: cat.routeSlug, subcategories: cat.subcategories, order: swapCat.order, isActive: cat.isActive, isDefault: cat.isDefault }),
@@ -627,7 +632,7 @@ export default function CategorySettingsSection() {
                   {activeCategory.isActive ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
                   {activeCategory.isActive ? "Aktywna" : "Ukryta"}
                 </button>
-                {!activeCategory.isDefault && (
+                {!activeCategory.isDefault && !ADVANCED_KEYS.has(activeCategory.key) && (
                   <button
                     type="button"
                     onClick={() => void handleDeleteCategory()}
