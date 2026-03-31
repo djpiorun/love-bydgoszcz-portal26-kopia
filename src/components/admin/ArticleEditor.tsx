@@ -4586,6 +4586,13 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
         leagueTableUrl: form.sport.leagueTableUrl?.trim() || undefined,
         homeScore: form.sport.homeScore?.trim() || undefined,
         awayScore: form.sport.awayScore?.trim() || undefined,
+        scorers: form.sport.scorers?.filter(Boolean).length ? form.sport.scorers.filter(Boolean) : undefined,
+        yellowCards: form.sport.yellowCards?.filter(Boolean).length ? form.sport.yellowCards.filter(Boolean) : undefined,
+        redCards: form.sport.redCards?.filter(Boolean).length ? form.sport.redCards.filter(Boolean) : undefined,
+        matchHighlights: form.sport.matchHighlights?.filter(Boolean).length ? form.sport.matchHighlights.filter(Boolean) : undefined,
+        homeLineup: form.sport.homeLineup?.filter((p) => p.name?.trim()).length ? form.sport.homeLineup.filter((p) => p.name?.trim()) : undefined,
+        awayLineup: form.sport.awayLineup?.filter((p) => p.name?.trim()).length ? form.sport.awayLineup.filter((p) => p.name?.trim()) : undefined,
+        matchStats: form.sport.matchStats?.filter((s) => s.label?.trim()).length ? form.sport.matchStats.filter((s) => s.label?.trim()) : undefined,
       } : undefined;
       const normalizedPoliticalTimeline = [
         ...politicsEntityOptions.events
@@ -5950,6 +5957,54 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                                     <div>
                                       <Label className="text-xs mb-1.5 block">Link do tabeli / rankingu</Label>
                                       <Input value={form.sport?.leagueTableUrl ?? ""} onChange={e => updateSport({ leagueTableUrl: e.target.value })} placeholder="https://..." className="h-9 text-sm" />
+                                    </div>
+                                    {/* Skład gospodarzy */}
+                                    <div>
+                                      <div className="flex items-center justify-between mb-1.5">
+                                        <Label className="text-xs">Skład gospodarzy</Label>
+                                        <button type="button" onClick={() => updateSport({ homeLineup: [...(form.sport?.homeLineup ?? []), { id: crypto.randomUUID(), name: "", number: "", position: undefined }] })} className="text-xs text-primary hover:underline flex items-center gap-1"><Plus className="w-3 h-3" />Dodaj</button>
+                                      </div>
+                                      {(form.sport?.homeLineup ?? []).length === 0 && <p className="text-xs text-muted-foreground italic">Brak zawodników</p>}
+                                      {(form.sport?.homeLineup ?? []).map((player, idx) => (
+                                        <div key={player.id ?? idx} className="flex gap-1.5 mb-1.5 items-center">
+                                          <Input value={player.number ?? ""} onChange={e => { const next = [...(form.sport?.homeLineup ?? [])]; next[idx] = { ...next[idx], number: e.target.value || undefined }; updateSport({ homeLineup: next }); }} placeholder="#" className="h-8 text-sm w-14 flex-shrink-0" />
+                                          <Input value={player.name} onChange={e => { const next = [...(form.sport?.homeLineup ?? [])]; next[idx] = { ...next[idx], name: e.target.value }; updateSport({ homeLineup: next }); }} placeholder="Imię i nazwisko" className="h-8 text-sm flex-1" />
+                                          <Input value={player.position ?? ""} onChange={e => { const next = [...(form.sport?.homeLineup ?? [])]; next[idx] = { ...next[idx], position: e.target.value || undefined }; updateSport({ homeLineup: next }); }} placeholder="Pozycja" className="h-8 text-sm w-24 flex-shrink-0" />
+                                          <button type="button" onClick={() => { const next = (form.sport?.homeLineup ?? []).filter((_, i) => i !== idx); updateSport({ homeLineup: next.length ? next : undefined }); }} className="h-8 w-8 flex items-center justify-center rounded hover:bg-red-50 hover:text-red-600 text-muted-foreground flex-shrink-0"><Trash2 className="w-3.5 h-3.5" /></button>
+                                        </div>
+                                      ))}
+                                    </div>
+                                    {/* Skład gości */}
+                                    <div>
+                                      <div className="flex items-center justify-between mb-1.5">
+                                        <Label className="text-xs">Skład gości</Label>
+                                        <button type="button" onClick={() => updateSport({ awayLineup: [...(form.sport?.awayLineup ?? []), { id: crypto.randomUUID(), name: "", number: "", position: undefined }] })} className="text-xs text-primary hover:underline flex items-center gap-1"><Plus className="w-3 h-3" />Dodaj</button>
+                                      </div>
+                                      {(form.sport?.awayLineup ?? []).length === 0 && <p className="text-xs text-muted-foreground italic">Brak zawodników</p>}
+                                      {(form.sport?.awayLineup ?? []).map((player, idx) => (
+                                        <div key={player.id ?? idx} className="flex gap-1.5 mb-1.5 items-center">
+                                          <Input value={player.number ?? ""} onChange={e => { const next = [...(form.sport?.awayLineup ?? [])]; next[idx] = { ...next[idx], number: e.target.value || undefined }; updateSport({ awayLineup: next }); }} placeholder="#" className="h-8 text-sm w-14 flex-shrink-0" />
+                                          <Input value={player.name} onChange={e => { const next = [...(form.sport?.awayLineup ?? [])]; next[idx] = { ...next[idx], name: e.target.value }; updateSport({ awayLineup: next }); }} placeholder="Imię i nazwisko" className="h-8 text-sm flex-1" />
+                                          <Input value={player.position ?? ""} onChange={e => { const next = [...(form.sport?.awayLineup ?? [])]; next[idx] = { ...next[idx], position: e.target.value || undefined }; updateSport({ awayLineup: next }); }} placeholder="Pozycja" className="h-8 text-sm w-24 flex-shrink-0" />
+                                          <button type="button" onClick={() => { const next = (form.sport?.awayLineup ?? []).filter((_, i) => i !== idx); updateSport({ awayLineup: next.length ? next : undefined }); }} className="h-8 w-8 flex items-center justify-center rounded hover:bg-red-50 hover:text-red-600 text-muted-foreground flex-shrink-0"><Trash2 className="w-3.5 h-3.5" /></button>
+                                        </div>
+                                      ))}
+                                    </div>
+                                    {/* Statystyki meczu */}
+                                    <div>
+                                      <div className="flex items-center justify-between mb-1.5">
+                                        <Label className="text-xs">Statystyki meczu</Label>
+                                        <button type="button" onClick={() => updateSport({ matchStats: [...(form.sport?.matchStats ?? []), { label: "", homeValue: "", awayValue: "" }] })} className="text-xs text-primary hover:underline flex items-center gap-1"><Plus className="w-3 h-3" />Dodaj</button>
+                                      </div>
+                                      {(form.sport?.matchStats ?? []).length === 0 && <p className="text-xs text-muted-foreground italic">Brak statystyk</p>}
+                                      {(form.sport?.matchStats ?? []).map((stat, idx) => (
+                                        <div key={idx} className="flex gap-1.5 mb-1.5 items-center">
+                                          <Input value={stat.label} onChange={e => { const next = [...(form.sport?.matchStats ?? [])]; next[idx] = { ...next[idx], label: e.target.value }; updateSport({ matchStats: next }); }} placeholder="Statystyka (np. Posiadanie piłki)" className="h-8 text-sm flex-1" />
+                                          <Input value={stat.homeValue} onChange={e => { const next = [...(form.sport?.matchStats ?? [])]; next[idx] = { ...next[idx], homeValue: e.target.value }; updateSport({ matchStats: next }); }} placeholder="Gosp." className="h-8 text-sm w-20 flex-shrink-0" />
+                                          <Input value={stat.awayValue} onChange={e => { const next = [...(form.sport?.matchStats ?? [])]; next[idx] = { ...next[idx], awayValue: e.target.value }; updateSport({ matchStats: next }); }} placeholder="Gość" className="h-8 text-sm w-20 flex-shrink-0" />
+                                          <button type="button" onClick={() => { const next = (form.sport?.matchStats ?? []).filter((_, i) => i !== idx); updateSport({ matchStats: next.length ? next : undefined }); }} className="h-8 w-8 flex items-center justify-center rounded hover:bg-red-50 hover:text-red-600 text-muted-foreground flex-shrink-0"><Trash2 className="w-3.5 h-3.5" /></button>
+                                        </div>
+                                      ))}
                                     </div>
                                   </div>
                                 </div>
