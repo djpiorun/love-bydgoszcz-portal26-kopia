@@ -82,7 +82,23 @@ export const getCategories = query({
         isDefault: true,
       }));
     }
-    return categories;
+    // Merge DB categories with ADMIN_CATEGORY_DEFINITIONS to ensure all categories are present
+    const dbKeys = new Set(categories.map((c) => c.key));
+    const missing = ADMIN_CATEGORY_DEFINITIONS
+      .filter((def) => !dbKeys.has(def.value))
+      .map((def, i) => ({
+        key: def.value,
+        label: def.label,
+        description: def.description,
+        color: def.color,
+        type: def.type,
+        routeSlug: def.routeSlug,
+        subcategories: def.subcategories,
+        order: categories.length + i + 1,
+        isActive: true,
+        isDefault: true,
+      }));
+    return [...categories, ...missing];
   },
 });
 

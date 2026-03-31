@@ -29,6 +29,7 @@ import AdminAds from "./pages/admin/AdminAds.tsx";
 import AdminObituaries from "./pages/admin/AdminObituaries.tsx";
 import AdminChat from "./pages/admin/AdminChat.tsx";
 import AdminMedia from "./pages/admin/AdminMedia.tsx";
+import AdminCategories from "./pages/admin/AdminCategories.tsx";
 import WeatherPage from "./pages/WeatherPage";
 import TimetablePage from "./pages/TimetablePage";
 import RoutePage from "./pages/RoutePage";
@@ -178,6 +179,7 @@ createRoot(document.getElementById("root")!).render(
                 <Route path="reklama" element={<AdminAds />} />
                 <Route path="nekrologi" element={<AdminObituaries />} />
                 <Route path="aktualizacje" element={<AdminUpdates />} />
+                <Route path="kategorie" element={<AdminCategories />} />
                 <Route path="chat" element={<AdminChat />} />
                 <Route path="ustawienia" element={<AdminSettings />} />
               </Route>
