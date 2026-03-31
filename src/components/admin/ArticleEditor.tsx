@@ -3806,12 +3806,13 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const currentUser = useQuery(api.users.currentUser);
   const dbCategories = useQuery(api.settings.getCategories);
   const sportTeams = useQuery(api.sportTeams.list) as any[] | undefined;
-  const sportPlayers = useQuery(api.sportPlayers.list, "skip") as any[] | undefined;
+  const sportPlayers = useQuery(api.sportPlayers.list) as any[] | undefined;
   const politiciansDirectory = useQuery(api.politicians.list) as any[] | undefined;
-  const politicsEntities = useQuery(api.categoryEntities.byCategory, "skip") as any[] | undefined;
-  const sportEntities = useQuery(api.categoryEntities.byCategory, "skip") as any[] | undefined;
-  const investmentEntities = useQuery(api.categoryEntities.byCategory, "skip") as any[] | undefined;
-  const actionsEntities = useQuery(api.categoryEntities.byCategory, "skip") as any[] | undefined;
+  const investmentsDirectory = useQuery(api.investments.list) as any[] | undefined;
+  const politicsEntities = useQuery(api.categoryEntities.byCategory, { categoryKey: "polityka" }) as any[] | undefined;
+  const sportEntities = useQuery(api.categoryEntities.byCategory, { categoryKey: "sport" }) as any[] | undefined;
+  const investmentEntities = useQuery(api.categoryEntities.byCategory, { categoryKey: "inwestycje" }) as any[] | undefined;
+  const actionsEntities = useQuery(api.categoryEntities.byCategory, { categoryKey: "nasze_dzialania" }) as any[] | undefined;
   const mediaConfig = useQuery(api.settings.getMediaConfig, {}) as any;
 
   const [form, setForm] = useState<ArticleType>({
@@ -3994,13 +3995,16 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   }), [politicsEntities]);
 
   const investmentEntityOptions = useMemo(() => ({
-    investments: (investmentEntities ?? []).filter((entity) => entity.entityType === "investment_entity").map((entity) => ({ id: entity._id, label: entity.name, description: entity.description })),
+    investments: [
+      ...(investmentsDirectory ?? []).map((inv: any) => ({ id: inv._id, label: inv.projectName, description: [inv.projectStatus, inv.location].filter(Boolean).join(" • ") })),
+      ...(investmentEntities ?? []).filter((entity) => entity.entityType === "investment_entity").map((entity) => ({ id: entity._id, label: entity.name, description: entity.description })),
+    ],
     contractors: (investmentEntities ?? []).filter((entity) => entity.entityType === "investment_contractor").map((entity) => ({ id: entity._id, label: entity.name, description: entity.description })),
     locations: (investmentEntities ?? []).filter((entity) => entity.entityType === "investment_location").map((entity) => ({ id: entity._id, label: entity.name, description: entity.description })),
     statuses: (investmentEntities ?? []).filter((entity) => entity.entityType === "investment_status").map((entity) => ({ id: entity._id, label: entity.name, description: entity.description })),
     phases: (investmentEntities ?? []).filter((entity) => entity.entityType === "investment_phase").map((entity) => ({ id: entity._id, label: entity.name, description: entity.description })),
     types: (investmentEntities ?? []).filter((entity) => entity.entityType === "investment_type").map((entity) => ({ id: entity._id, label: entity.name, description: entity.description })),
-  }), [investmentEntities]);
+  }), [investmentEntities, investmentsDirectory]);
 
   const actionEntityOptions = useMemo(() => ({
     partners: (actionsEntities ?? []).filter((entity) => entity.entityType === "action_partner").map((entity) => ({ id: entity._id, label: entity.name, description: entity.description })),
