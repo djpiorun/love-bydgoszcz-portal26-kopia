@@ -3995,10 +3995,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   }), [politicsEntities]);
 
   const investmentEntityOptions = useMemo(() => ({
-    investments: [
-      ...(investmentsDirectory ?? []).map((inv: any) => ({ id: inv._id, label: inv.projectName, description: [inv.projectStatus, inv.location].filter(Boolean).join(" • ") })),
-      ...(investmentEntities ?? []).filter((entity) => entity.entityType === "investment_entity").map((entity) => ({ id: entity._id, label: entity.name, description: entity.description })),
-    ],
+    investments: (investmentsDirectory ?? []).map((inv: any) => ({ id: inv._id, label: inv.projectName, description: [inv.projectStatus, inv.location].filter(Boolean).join(" • ") })),
     contractors: (investmentEntities ?? []).filter((entity) => entity.entityType === "investment_contractor").map((entity) => ({ id: entity._id, label: entity.name, description: entity.description })),
     locations: (investmentEntities ?? []).filter((entity) => entity.entityType === "investment_location").map((entity) => ({ id: entity._id, label: entity.name, description: entity.description })),
     statuses: (investmentEntities ?? []).filter((entity) => entity.entityType === "investment_status").map((entity) => ({ id: entity._id, label: entity.name, description: entity.description })),
