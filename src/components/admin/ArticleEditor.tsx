@@ -3806,12 +3806,12 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const currentUser = useQuery(api.users.currentUser);
   const dbCategories = useQuery(api.settings.getCategories);
   const sportTeams = useQuery(api.sportTeams.list) as any[] | undefined;
-  const sportPlayers = useQuery(api.sportPlayers.list) as any[] | undefined;
+  const sportPlayers = useQuery(api.sportPlayers.list, "skip") as any[] | undefined;
   const politiciansDirectory = useQuery(api.politicians.list) as any[] | undefined;
-  const politicsEntities = useQuery(api.categoryEntities.byCategory, { categoryKey: "polityka" }) as any[] | undefined;
-  const sportEntities = useQuery(api.categoryEntities.byCategory, { categoryKey: "sport" }) as any[] | undefined;
-  const investmentEntities = useQuery(api.categoryEntities.byCategory, { categoryKey: "inwestycje" }) as any[] | undefined;
-  const actionsEntities = useQuery(api.categoryEntities.byCategory, { categoryKey: "nasze_dzialania" }) as any[] | undefined;
+  const politicsEntities = useQuery(api.categoryEntities.byCategory, "skip") as any[] | undefined;
+  const sportEntities = useQuery(api.categoryEntities.byCategory, "skip") as any[] | undefined;
+  const investmentEntities = useQuery(api.categoryEntities.byCategory, "skip") as any[] | undefined;
+  const actionsEntities = useQuery(api.categoryEntities.byCategory, "skip") as any[] | undefined;
   const mediaConfig = useQuery(api.settings.getMediaConfig, {}) as any;
 
   const [form, setForm] = useState<ArticleType>({

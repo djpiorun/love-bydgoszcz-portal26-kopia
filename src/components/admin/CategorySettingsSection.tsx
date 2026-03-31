@@ -206,23 +206,23 @@ export default function CategorySettingsSection() {
 
   const categories = useQuery(api.settings.getCategories) as CategoryItem[] | undefined;
   const teams = useQuery(api.sportTeams.list) as any[] | undefined;
-  const players = useQuery((api as any).sportPlayers.list) as any[] | undefined;
+  const players = useQuery(api.sportPlayers.list, "skip") as any[] | undefined;
   const politicians = useQuery(api.politicians.list) as any[] | undefined;
   const categoryEntities = useQuery(
-    (api as any).categoryEntities.byCategory,
-    draftCategory?.key ? { categoryKey: draftCategory.key } : "skip",
+    api.categoryEntities.byCategory,
+    "skip",
   ) as CategoryEntityItem[] | undefined;
   const saveCategory = useMutation(api.settings.saveCategory);
   const deleteCategory = useMutation(api.settings.deleteCategory);
   const seedDefaultCategories = useMutation(api.settings.seedDefaultCategories);
   const saveTeam = useMutation(api.sportTeams.save);
   const removeTeam = useMutation(api.sportTeams.remove);
-  const savePlayer = useMutation((api as any).sportPlayers.save);
-  const removePlayer = useMutation((api as any).sportPlayers.remove);
+  const savePlayer = useMutation(api.sportPlayers.save);
+  const removePlayer = useMutation(api.sportPlayers.remove);
   const savePolitician = useMutation(api.politicians.save);
   const removePolitician = useMutation(api.politicians.remove);
-  const saveCategoryEntity = useMutation((api as any).categoryEntities.save);
-  const removeCategoryEntity = useMutation((api as any).categoryEntities.remove);
+  const saveCategoryEntity = useMutation(api.categoryEntities.save);
+  const removeCategoryEntity = useMutation(api.categoryEntities.remove);
 
   const resolvedCategories = useMemo(() => {
     if (categories && categories.length > 0) return categories;
