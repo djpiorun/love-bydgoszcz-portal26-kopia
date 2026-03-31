@@ -1,9 +1,4 @@
-// W tabeli articles dodać:
-scheduledAt: v.optional(v.number()),        // ✅ jest
-articleTemplate: v.optional(v.string()),    // ✅ jest  
-// Brakuje:
-gallery: v.optional(v.array(v.string())),   // galeria zdjęć
-tableOfContents: v.optional(v.boolean()),   // auto spis treści
-rating: v.optional(v.number()),             // ocena
-isVerified: v.optional(v.boolean()),        // zweryfikowany
-isPaid: v.optional(v.boolean()),            // płatny
+sport: (article as any)?.sport ?? createDefaultSport(),
+politics: (article as any)?.politics ?? createDefaultPolitics(),
+investment: (article as any)?.investment ?? createDefaultInvestment(),
+ourActions: (article as any)?.ourActions ?? createDefaultOurActions(),
