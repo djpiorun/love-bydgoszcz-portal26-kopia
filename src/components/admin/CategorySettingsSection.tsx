@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import {
   AlertCircle, BarChart3, Building2, Check, ChevronDown, ChevronRight, ChevronUp, Globe, Layers,
-  Pencil, Plus, Save, Settings2, Shield, Tag, Trash2, Trophy, Users, Archive, Eye, EyeOff,
+  Pencil, Plus, Save, Settings2, Shield, Tag, Trash2, Trophy, Users, Archive, Eye, EyeOff, Star,
 } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/convex/_generated/api";
@@ -28,7 +28,7 @@ type CategoryItem = {
 
 type SportTeamForm = {
   id?: Id<"sport_teams">;
-  name: string; shortName: string; slug: string;
+  name: string; shortName: string; slug: string; logo: string;
   sportType: "pilka_nozna" | "zuzel" | "siatkowka" | "inne";
   league: string; city: string; stadium: string; website: string; isActive: boolean;
 };
@@ -73,6 +73,13 @@ type CategoryEntityForm = {
 
 type EntitySectionConfig = {
   type: string; label: string; description: string; supportsParent?: boolean;
+};
+
+// Hero config item for local state
+type HeroConfigItem = {
+  itemId: string;
+  order: number;
+  isVisible: boolean;
 };
 
 // ─── Config ───────────────────────────────────────────────────────────────────
@@ -133,7 +140,7 @@ const ADVANCED_KEYS = new Set(["sport", "polityka", "inwestycje", "nasze_dzialan
 
 // ─── Draft factories ──────────────────────────────────────────────────────────
 
-const createTeamDraft = (): SportTeamForm => ({ name: "", shortName: "", slug: "", sportType: "pilka_nozna", league: "", city: "Bydgoszcz", stadium: "", website: "", isActive: true });
+const createTeamDraft = (): SportTeamForm => ({ name: "", shortName: "", slug: "", logo: "", sportType: "pilka_nozna", league: "", city: "Bydgoszcz", stadium: "", website: "", isActive: true });
 const createPlayerDraft = (): SportPlayerForm => ({ fullName: "", slug: "", teamName: "", sportType: "pilka_nozna", number: "", position: "", photo: "", bio: "", isActive: true });
 const createPoliticianDraft = (): PoliticianForm => ({ fullName: "", slug: "", party: "", position: "", photo: "", websiteUrl: "", facebookUrl: "", twitterUrl: "", bio: "", isActive: true });
 const createInvestmentDraft = (): InvestmentForm => ({ projectName: "", slug: "", description: "", projectStatus: "planowana", location: "", startDate: "", endDate: "", budget: "", contractor: "", investor: "Miasto Bydgoszcz", progressPercent: 0, mainImageUrl: "", isActive: true });
@@ -193,6 +200,180 @@ function StatusBadge({ status }: { status: string }) {
   return <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${s.cls}`}>{s.label}</span>;
 }
 
+// ─── Featured Config Panel ────────────────────────────────────────────────────
+
+function FeaturedConfigPanel({
+  categoryKey,
+  itemType,
+  items,
+  getItemId,
+  getItemName,
+  getItemImage,
+  existingConfig,
+  onSave,
+}: {
+  categoryKey: string;
+  itemType: string;
+  items: any[];
+  getItemId: (item: any) => string;
+  getItemName: (item: any) => string;
+  getItemImage?: (item: any) => string | undefined;
+  existingConfig: any[] | undefined;
+  onSave: (items: HeroConfigItem[]) => Promise<unknown>;
+}) {
+  const [localConfig, setLocalConfig] = useState<HeroConfigItem[]>([]);
+  const [saving, setSaving] = useState(false);
+
+  // Initialize from existing config or default all visible
+  useEffect(() => {
+    if (!items.length) return;
+    if (existingConfig && existingConfig.length > 0) {
+      // Merge existing config with current items
+      const configMap = new Map(existingConfig.map(c => [c.itemId, c]));
+      const merged: HeroConfigItem[] = items.map((item, i) => {
+        const id = getItemId(item);
+        const existing = configMap.get(id);
+        return existing
+          ? { itemId: id, order: existing.order, isVisible: existing.isVisible }
+          : { itemId: id, order: i + 1, isVisible: false };
+      });
+      setLocalConfig(merged.sort((a, b) => a.order - b.order));
+    } else {
+      // Default: first 6 visible
+      setLocalConfig(items.map((item, i) => ({
+        itemId: getItemId(item),
+        order: i + 1,
+        isVisible: i < 6,
+      })));
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [existingConfig, items.length]);
+
+  const toggleVisible = (itemId: string) => {
+    setLocalConfig(prev => prev.map(c => c.itemId === itemId ? { ...c, isVisible: !c.isVisible } : c));
+  };
+
+  const moveUp = (itemId: string) => {
+    setLocalConfig(prev => {
+      const sorted = [...prev].sort((a, b) => a.order - b.order);
+      const idx = sorted.findIndex(c => c.itemId === itemId);
+      if (idx <= 0) return prev;
+      const newConfig = [...sorted];
+      [newConfig[idx - 1].order, newConfig[idx].order] = [newConfig[idx].order, newConfig[idx - 1].order];
+      return newConfig.sort((a, b) => a.order - b.order);
+    });
+  };
+
+  const moveDown = (itemId: string) => {
+    setLocalConfig(prev => {
+      const sorted = [...prev].sort((a, b) => a.order - b.order);
+      const idx = sorted.findIndex(c => c.itemId === itemId);
+      if (idx >= sorted.length - 1) return prev;
+      const newConfig = [...sorted];
+      [newConfig[idx + 1].order, newConfig[idx].order] = [newConfig[idx].order, newConfig[idx + 1].order];
+      return newConfig.sort((a, b) => a.order - b.order);
+    });
+  };
+
+  const handleSave = async () => {
+    setSaving(true);
+    try {
+      await onSave(localConfig);
+      toast.success("Wyróżnienia zapisane");
+    } catch {
+      toast.error("Błąd zapisu wyróżnień");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const sortedConfig = [...localConfig].sort((a, b) => a.order - b.order);
+  const itemMap = new Map(items.map(item => [getItemId(item), item]));
+
+  return (
+    <div className="rounded-2xl border border-amber-200 dark:border-amber-800/50 bg-amber-50/50 dark:bg-amber-950/20 p-5">
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center gap-2">
+          <Star className="h-4 w-4 text-amber-600" />
+          <h4 className="text-sm font-black text-slate-900 dark:text-slate-100">Wyróżnienia w kategorii</h4>
+        </div>
+        <button
+          type="button"
+          onClick={handleSave}
+          disabled={saving}
+          className="inline-flex items-center gap-2 rounded-xl bg-amber-600 px-4 py-2 text-xs font-bold text-white hover:bg-amber-700 disabled:opacity-50 transition-colors"
+        >
+          <Save className="h-3.5 w-3.5" />
+          {saving ? "Zapisuję..." : "Zapisz kolejność"}
+        </button>
+      </div>
+      <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
+        Zaznacz encje, które mają być widoczne w sekcji hero strony kategorii. Użyj strzałek, aby zmienić kolejność.
+      </p>
+      <div className="space-y-2">
+        {sortedConfig.map((cfg, idx) => {
+          const item = itemMap.get(cfg.itemId);
+          if (!item) return null;
+          const img = getItemImage?.(item);
+          return (
+            <div
+              key={cfg.itemId}
+              className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 transition-all ${
+                cfg.isVisible
+                  ? "border-amber-300 dark:border-amber-700 bg-white dark:bg-slate-900"
+                  : "border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-900/50 opacity-60"
+              }`}
+            >
+              <span className="text-xs font-black text-slate-400 w-5 text-center">{idx + 1}</span>
+              {img ? (
+                <img src={img} alt="" className="h-8 w-8 rounded-full object-cover shrink-0" />
+              ) : (
+                <div className="h-8 w-8 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center shrink-0">
+                  <span className="text-xs font-black text-slate-500">{getItemName(item)[0]}</span>
+                </div>
+              )}
+              <span className="flex-1 text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">{getItemName(item)}</span>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => moveUp(cfg.itemId)}
+                  disabled={idx === 0}
+                  className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-30 transition-colors"
+                >
+                  <ChevronUp className="h-3.5 w-3.5 text-slate-500" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => moveDown(cfg.itemId)}
+                  disabled={idx === sortedConfig.length - 1}
+                  className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-30 transition-colors"
+                >
+                  <ChevronDown className="h-3.5 w-3.5 text-slate-500" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => toggleVisible(cfg.itemId)}
+                  className={`p-1 rounded-lg transition-colors ${
+                    cfg.isVisible
+                      ? "text-amber-600 hover:bg-amber-100 dark:hover:bg-amber-900/30"
+                      : "text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700"
+                  }`}
+                  title={cfg.isVisible ? "Ukryj" : "Pokaż"}
+                >
+                  {cfg.isVisible ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+                </button>
+              </div>
+            </div>
+          );
+        })}
+        {sortedConfig.length === 0 && (
+          <p className="text-sm text-slate-400 text-center py-4">Brak encji do wyróżnienia.</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
 // ─── Main component ───────────────────────────────────────────────────────────
 
 export default function CategorySettingsSection() {
@@ -219,6 +400,11 @@ export default function CategorySettingsSection() {
     hasEntitySections && activeCategoryKey !== "__new__" ? { categoryKey: activeCategoryKey } : "skip",
   ) as CategoryEntityItem[] | undefined;
 
+  // Hero config queries
+  const sportHeroConfig = useQuery(api.categoryHeroConfig.getByCategory, activeCategoryKey === "sport" ? { categoryKey: "sport" } : "skip");
+  const politicsHeroConfig = useQuery(api.categoryHeroConfig.getByCategory, activeCategoryKey === "polityka" ? { categoryKey: "polityka" } : "skip");
+  const investmentsHeroConfig = useQuery(api.categoryHeroConfig.getByCategory, activeCategoryKey === "inwestycje" ? { categoryKey: "inwestycje" } : "skip");
+
   // Mutations
   const saveCategory = useMutation(api.settings.saveCategory);
   const deleteCategory = useMutation(api.settings.deleteCategory);
@@ -238,6 +424,7 @@ export default function CategorySettingsSection() {
   const seedCategoryEntities = useMutation(api.categoryEntities.seedCategoryEntities);
   const saveCategoryEntity = useMutation(api.categoryEntities.save);
   const removeCategoryEntity = useMutation(api.categoryEntities.remove);
+  const upsertHeroConfig = useMutation(api.categoryHeroConfig.upsertForCategory);
 
   // Auto-seed all reference data on first mount
   useEffect(() => {
@@ -268,16 +455,6 @@ export default function CategorySettingsSection() {
     setActiveCategoryKey(next.key);
     setDraftCategory({ ...next, subcategories: next.subcategories ? [...next.subcategories] : [] });
   }, [activeCategoryKey, resolvedCategories]);
-
-  // Auto-seed all reference data on first mount
-  useEffect(() => {
-    void seedSportTeams({}).catch(() => {});
-    void seedSportPlayers({}).catch(() => {});
-    void seedPoliticians({}).catch(() => {});
-    void seedInvestments({}).catch(() => {});
-    void seedCategoryEntities({}).catch(() => {});
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   useEffect(() => {
     setActiveSubTab("settings");
@@ -340,7 +517,6 @@ export default function CategorySettingsSection() {
     const swapIdx = direction === "up" ? idx - 1 : idx + 1;
     if (swapIdx < 0 || swapIdx >= sorted.length) return;
     const swapCat = sorted[swapIdx];
-    // Block reorder for fallback categories without a DB id
     if (!cat._id || !swapCat._id) {
       toast.error("Nie można zmienić kolejności kategorii systemowych bez zapisu w bazie. Najpierw zapisz ustawienia kategorii.");
       return;
@@ -373,14 +549,14 @@ export default function CategorySettingsSection() {
         label: newCategoryDraft.label!.trim(),
         description: newCategoryDraft.description?.trim() || undefined,
         color: newCategoryDraft.color || "#3b82f6",
-        type: newCategoryDraft.type ?? "basic",
+        type: newCategoryDraft.type || "basic",
         order: newCategoryDraft.order ?? 99,
         isActive: true,
         isDefault: false,
       });
+      toast.success("Kategoria dodana");
       setShowNewCategoryForm(false);
       setNewCategoryDraft({ label: "", key: "", type: "basic", isActive: true, order: 99 });
-      toast.success("Kategoria dodana");
     } catch { toast.error("Nie udało się dodać kategorii"); }
   };
 
@@ -391,27 +567,27 @@ export default function CategorySettingsSection() {
         id: teamDraft.id,
         name: teamDraft.name.trim(),
         shortName: teamDraft.shortName.trim() || undefined,
-        slug: normalizeSlug(teamDraft.slug || teamDraft.name),
+        slug: teamDraft.slug || normalizeSlug(teamDraft.name),
+        logo: teamDraft.logo.trim() || undefined,
         sportType: teamDraft.sportType,
         league: teamDraft.league.trim() || undefined,
         city: teamDraft.city.trim() || undefined,
         stadium: teamDraft.stadium.trim() || undefined,
         website: teamDraft.website.trim() || undefined,
-        logo: undefined, primaryColor: undefined, secondaryColor: undefined, founded: undefined,
         isActive: teamDraft.isActive,
       });
+      toast.success(teamDraft.id ? "Drużyna zaktualizowana" : "Drużyna dodana");
       setTeamDraft(createTeamDraft());
-      toast.success("Drużyna zapisana");
     } catch { toast.error("Nie udało się zapisać drużyny"); }
   };
 
   const handleSavePlayer = async () => {
-    if (!playerDraft.fullName.trim()) { toast.error("Imię i nazwisko zawodnika jest wymagane"); return; }
+    if (!playerDraft.fullName.trim()) { toast.error("Imię i nazwisko są wymagane"); return; }
     try {
       await savePlayer({
         id: playerDraft.id,
         fullName: playerDraft.fullName.trim(),
-        slug: normalizeSlug(playerDraft.slug || playerDraft.fullName),
+        slug: playerDraft.slug || normalizeSlug(playerDraft.fullName),
         teamId: playerDraft.teamId,
         teamName: playerDraft.teamName.trim() || undefined,
         sportType: playerDraft.sportType,
@@ -421,20 +597,18 @@ export default function CategorySettingsSection() {
         bio: playerDraft.bio.trim() || undefined,
         isActive: playerDraft.isActive,
       });
+      toast.success(playerDraft.id ? "Zawodnik zaktualizowany" : "Zawodnik dodany");
       setPlayerDraft(createPlayerDraft());
-      toast.success("Zawodnik zapisany");
     } catch { toast.error("Nie udało się zapisać zawodnika"); }
   };
 
   const handleSavePolitician = async () => {
-    if (!politicianDraft.fullName.trim()) { toast.error("Imię i nazwisko polityka jest wymagane"); return; }
+    if (!politicianDraft.fullName.trim()) { toast.error("Imię i nazwisko są wymagane"); return; }
     try {
       await savePolitician({
         id: politicianDraft.id,
         fullName: politicianDraft.fullName.trim(),
-        slug: normalizeSlug(politicianDraft.slug || politicianDraft.fullName),
-        firstName: politicianDraft.fullName.trim().split(" ")[0] || undefined,
-        lastName: politicianDraft.fullName.trim().split(" ").slice(1).join(" ") || undefined,
+        slug: politicianDraft.slug || normalizeSlug(politicianDraft.fullName),
         party: politicianDraft.party.trim() || undefined,
         position: politicianDraft.position.trim() || undefined,
         photo: politicianDraft.photo.trim() || undefined,
@@ -444,18 +618,18 @@ export default function CategorySettingsSection() {
         bio: politicianDraft.bio.trim() || undefined,
         isActive: politicianDraft.isActive,
       });
+      toast.success(politicianDraft.id ? "Polityk zaktualizowany" : "Polityk dodany");
       setPoliticianDraft(createPoliticianDraft());
-      toast.success("Polityk zapisany");
     } catch { toast.error("Nie udało się zapisać polityka"); }
   };
 
   const handleSaveInvestment = async () => {
-    if (!investmentDraft.projectName.trim()) { toast.error("Nazwa projektu jest wymagana"); return; }
+    if (!investmentDraft.projectName.trim()) { toast.error("Nazwa inwestycji jest wymagana"); return; }
     try {
       await saveInvestment({
         id: investmentDraft.id,
         projectName: investmentDraft.projectName.trim(),
-        slug: normalizeSlug(investmentDraft.slug || investmentDraft.projectName),
+        slug: investmentDraft.slug || normalizeSlug(investmentDraft.projectName),
         description: investmentDraft.description.trim() || undefined,
         projectStatus: investmentDraft.projectStatus,
         location: investmentDraft.location.trim() || undefined,
@@ -468,21 +642,21 @@ export default function CategorySettingsSection() {
         mainImageUrl: investmentDraft.mainImageUrl.trim() || undefined,
         isActive: investmentDraft.isActive,
       });
+      toast.success(investmentDraft.id ? "Inwestycja zaktualizowana" : "Inwestycja dodana");
       setInvestmentDraft(createInvestmentDraft());
-      toast.success("Inwestycja zapisana");
     } catch { toast.error("Nie udało się zapisać inwestycji"); }
   };
 
   const handleSaveEntity = async (entityType: string) => {
     const draft = entityDrafts[entityType] ?? createEntityDraft(entityType);
-    if (!draft.name.trim()) { toast.error("Nazwa encji jest wymagana"); return; }
+    if (!draft.name.trim()) { toast.error("Nazwa jest wymagana"); return; }
     try {
       await saveCategoryEntity({
         id: draft.id,
         categoryKey: activeCategoryKey,
-        entityType: draft.entityType || entityType,
+        entityType: draft.entityType,
         name: draft.name.trim(),
-        slug: normalizeSlug(draft.slug || draft.name),
+        slug: draft.slug || normalizeSlug(draft.name),
         description: draft.description.trim() || undefined,
         color: draft.color || undefined,
         icon: draft.icon.trim() || undefined,
@@ -492,13 +666,13 @@ export default function CategorySettingsSection() {
         isActive: draft.isActive,
         order: draft.order,
       });
-      setEntityDrafts((prev) => ({ ...prev, [entityType]: createEntityDraft(entityType) }));
       toast.success("Encja zapisana");
+      setEntityDrafts(prev => ({ ...prev, [entityType]: createEntityDraft(entityType) }));
     } catch { toast.error("Nie udało się zapisać encji"); }
   };
 
   const handleEditEntity = (entity: CategoryEntityItem) => {
-    setEntityDrafts((prev) => ({
+    setEntityDrafts(prev => ({
       ...prev,
       [entity.entityType]: {
         id: entity._id,
@@ -517,166 +691,117 @@ export default function CategorySettingsSection() {
     }));
   };
 
-  const updateEntityDraft = (entityType: string, patch: Partial<CategoryEntityForm>) => {
-    setEntityDrafts((prev) => ({
+  const updateEntityDraft = (entityType: string, updates: Partial<CategoryEntityForm>) => {
+    setEntityDrafts(prev => ({
       ...prev,
-      [entityType]: { ...(prev[entityType] ?? createEntityDraft(entityType)), ...patch },
+      [entityType]: { ...(prev[entityType] ?? createEntityDraft(entityType)), ...updates },
     }));
   };
 
-  const activeCategory = resolvedCategories.find((c) => c.key === activeCategoryKey);
-  const isAdvanced = ADVANCED_KEYS.has(activeCategoryKey);
-  const tabs = isAdvanced ? (ADVANCED_TABS[activeCategoryKey] ?? [{ key: "settings", label: "Ustawienia", icon: <Settings2 className="h-4 w-4" /> }]) : [];
-  const entitySections = ENTITY_SECTION_CONFIG[activeCategoryKey] ?? [];
-
   // ── Render ───────────────────────────────────────────────────────────────────
 
-  const renderCategoryList = (cats: CategoryItem[], groupLabel: string, groupColor: string) => (
-    <div className="mb-4">
-      <div className="px-3 py-1.5 mb-1">
-        <span className="text-[10px] font-black uppercase tracking-widest" style={{ color: groupColor }}>{groupLabel}</span>
-      </div>
-      {cats.sort((a, b) => a.order - b.order).map((cat) => {
-        const isActive = cat.key === activeCategoryKey;
-        return (
-          <div key={cat.key} className={`group flex items-center gap-2 rounded-xl px-3 py-2 cursor-pointer transition-all ${isActive ? "bg-primary/8 border border-primary/20" : "hover:bg-slate-50 dark:hover:bg-slate-800/50"}`}>
-            <button
-              type="button"
-              className="flex-1 flex items-center gap-2.5 min-w-0 text-left"
-              onClick={() => setActiveCategoryKey(cat.key)}
-            >
-              <span className="h-2.5 w-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: cat.color ?? "#94a3b8" }} />
-              <span className={`flex-1 truncate text-sm font-semibold ${isActive ? "text-primary" : "text-slate-700 dark:text-slate-300"}`}>{cat.label}</span>
-              {!cat.isActive && <EyeOff className="h-3 w-3 text-slate-400 flex-shrink-0" />}
-            </button>
-            <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
-              <button type="button" onClick={() => handleMoveOrder(cat, "up")} className="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700" title="Przesuń wyżej">
-                <ChevronUp className="h-3 w-3 text-slate-500" />
-              </button>
-              <button type="button" onClick={() => handleMoveOrder(cat, "down")} className="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700" title="Przesuń niżej">
-                <ChevronDown className="h-3 w-3 text-slate-500" />
-              </button>
-              <button type="button" onClick={() => handleToggleActive(cat)} className="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700" title={cat.isActive ? "Ukryj" : "Aktywuj"}>
-                {cat.isActive ? <Eye className="h-3 w-3 text-slate-500" /> : <EyeOff className="h-3 w-3 text-amber-500" />}
-              </button>
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
+  const isAdvanced = ADVANCED_KEYS.has(activeCategoryKey);
+  const entitySections = ENTITY_SECTION_CONFIG[activeCategoryKey] ?? [];
+  const tabs = ADVANCED_TABS[activeCategoryKey] ?? [];
 
   return (
     <div className="flex gap-6 min-h-[600px]">
-      {/* ── Left sidebar: category list ── */}
-      <div className="w-64 flex-shrink-0 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-3 flex flex-col">
-        <div className="flex items-center justify-between mb-3 px-1">
-          <span className="text-xs font-black uppercase tracking-widest text-slate-500">Kategorie</span>
-          <button
-            type="button"
-            onClick={() => setShowNewCategoryForm(true)}
-            className="flex items-center gap-1 rounded-lg bg-primary/10 px-2 py-1 text-xs font-bold text-primary hover:bg-primary/20 transition-colors"
-          >
-            <Plus className="h-3 w-3" />
-            Nowa
-          </button>
+      {/* ── LEFT SIDEBAR ──────────────────────────────────────────────────── */}
+      <div className="w-64 shrink-0 space-y-2">
+        {/* Standard categories */}
+        <div className="mb-1">
+          <p className="px-2 py-1 text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">Standardowe</p>
+          {standardCategories.map((cat) => (
+            <button
+              key={cat.key}
+              type="button"
+              onClick={() => setActiveCategoryKey(cat.key)}
+              className={`w-full flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-semibold transition-all ${
+                activeCategoryKey === cat.key
+                  ? "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 shadow-sm"
+                  : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+              }`}
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                {cat.color && <span className="h-2 w-2 rounded-full shrink-0" style={{ backgroundColor: cat.color }} />}
+                <span className="truncate">{cat.label}</span>
+              </div>
+              {!cat.isActive && <EyeOff className="h-3.5 w-3.5 shrink-0 text-slate-400" />}
+            </button>
+          ))}
         </div>
 
-        <div className="flex-1 overflow-y-auto">
-          {renderCategoryList(standardCategories, "Standardowe", "#64748b")}
-          {renderCategoryList(advancedCategories, "Rozszerzone", "#2563eb")}
+        {/* Advanced categories */}
+        <div>
+          <p className="px-2 py-1 text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">Rozszerzone</p>
+          {advancedCategories.map((cat) => (
+            <button
+              key={cat.key}
+              type="button"
+              onClick={() => setActiveCategoryKey(cat.key)}
+              className={`w-full flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-semibold transition-all ${
+                activeCategoryKey === cat.key
+                  ? "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 shadow-sm"
+                  : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+              }`}
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                {cat.color && <span className="h-2 w-2 rounded-full shrink-0" style={{ backgroundColor: cat.color }} />}
+                <span className="truncate">{cat.label}</span>
+                <span className="shrink-0 rounded-full bg-primary/10 px-1.5 py-0.5 text-[9px] font-black text-primary">PRO</span>
+              </div>
+              {!cat.isActive && <EyeOff className="h-3.5 w-3.5 shrink-0 text-slate-400" />}
+            </button>
+          ))}
         </div>
 
-        <div className="mt-3 pt-3 border-t border-slate-200 dark:border-slate-700">
+        {/* Add new category */}
+        <div className="pt-2 border-t border-slate-200 dark:border-slate-700">
           <button
             type="button"
-            onClick={() => void seedDefaultCategories().then(() => toast.success("Kategorie domyślne załadowane")).catch(() => toast.error("Błąd"))}
-            className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
+            onClick={() => setShowNewCategoryForm(!showNewCategoryForm)}
+            className="w-full flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all"
           >
-            Załaduj domyślne
+            <Plus className="h-4 w-4" />
+            Nowa kategoria
           </button>
         </div>
       </div>
 
-      {/* ── Right panel ── */}
+      {/* ── MAIN PANEL ────────────────────────────────────────────────────── */}
       <div className="flex-1 min-w-0">
         {/* New category form */}
         {showNewCategoryForm && (
-          <div className="mb-6 rounded-2xl border border-primary/20 bg-primary/5 p-5">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-sm font-black text-slate-900 dark:text-slate-100">Nowa kategoria</h3>
-              <button type="button" onClick={() => setShowNewCategoryForm(false)} className="text-xs text-slate-500 hover:text-slate-700">Anuluj</button>
-            </div>
+          <div className="mb-6 rounded-2xl border border-primary/30 bg-primary/5 p-5">
+            <h4 className="mb-4 text-sm font-black text-slate-900 dark:text-slate-100">Nowa kategoria</h4>
             <div className="grid gap-3 md:grid-cols-2">
-              <FieldInput label="Nazwa" value={newCategoryDraft.label ?? ""} onChange={(v) => setNewCategoryDraft(p => ({ ...p, label: v, key: p.key || normalizeSlug(v) }))} placeholder="np. Kultura" />
-              <FieldInput label="Klucz (slug)" value={newCategoryDraft.key ?? ""} onChange={(v) => setNewCategoryDraft(p => ({ ...p, key: normalizeSlug(v) }))} placeholder="np. kultura" />
-              <FieldInput label="Opis" value={newCategoryDraft.description ?? ""} onChange={(v) => setNewCategoryDraft(p => ({ ...p, description: v }))} placeholder="Krótki opis kategorii" className="md:col-span-2" />
-              <label className="space-y-1.5 text-sm font-semibold text-slate-700 dark:text-slate-300">
-                <span>Typ</span>
-                <select value={newCategoryDraft.type ?? "basic"} onChange={(e) => setNewCategoryDraft(p => ({ ...p, type: e.target.value as "basic" | "advanced" }))} className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2.5 text-sm outline-none">
-                  <option value="basic">Standardowa</option>
-                  <option value="advanced">Rozszerzona</option>
-                </select>
-              </label>
-              <label className="space-y-1.5 text-sm font-semibold text-slate-700 dark:text-slate-300">
-                <span>Kolor</span>
-                <div className="flex items-center gap-2">
-                  <input type="color" value={newCategoryDraft.color ?? "#3b82f6"} onChange={(e) => setNewCategoryDraft(p => ({ ...p, color: e.target.value }))} className="h-10 w-12 rounded-lg border border-slate-200 cursor-pointer" />
-                  <input value={newCategoryDraft.color ?? "#3b82f6"} onChange={(e) => setNewCategoryDraft(p => ({ ...p, color: e.target.value }))} className="flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm outline-none" />
-                </div>
-              </label>
-            </div>
-            <div className="mt-4 flex justify-end">
-              <button type="button" onClick={() => void handleAddNewCategory()} className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground hover:bg-primary/90 transition-colors">
-                <Plus className="h-4 w-4" />
-                Dodaj kategorię
-              </button>
+              <FieldInput label="Nazwa" value={newCategoryDraft.label ?? ""} onChange={(v) => setNewCategoryDraft(d => ({ ...d, label: v, key: normalizeSlug(v) }))} placeholder="np. Edukacja" />
+              <FieldInput label="Klucz (slug)" value={newCategoryDraft.key ?? ""} onChange={(v) => setNewCategoryDraft(d => ({ ...d, key: normalizeSlug(v) }))} placeholder="np. edukacja" />
+              <FieldInput label="Opis" value={newCategoryDraft.description ?? ""} onChange={(v) => setNewCategoryDraft(d => ({ ...d, description: v }))} className="md:col-span-2" />
+              <div className="md:col-span-2 flex justify-end gap-2">
+                <button type="button" onClick={() => setShowNewCategoryForm(false)} className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50">Anuluj</button>
+                <button type="button" onClick={handleAddNewCategory} className="rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground hover:bg-primary/90">Dodaj kategorię</button>
+              </div>
             </div>
           </div>
         )}
 
-        {activeCategory && draftCategory && (
-          <div>
-            {/* Category header */}
-            <div className="flex items-center justify-between mb-5">
-              <div className="flex items-center gap-3">
-                <span className="h-4 w-4 rounded-full" style={{ backgroundColor: activeCategory.color ?? "#94a3b8" }} />
-                <div>
-                  <h2 className="text-xl font-black text-slate-900 dark:text-slate-100">{activeCategory.label}</h2>
-                  <p className="text-xs text-slate-500">/{activeCategory.routeSlug ?? activeCategory.key} · {activeCategory.type === "advanced" ? "Rozszerzona" : "Standardowa"} · {activeCategory.isActive ? "Aktywna" : "Ukryta"}</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleToggleActive(activeCategory)}
-                  className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-colors ${activeCategory.isActive ? "bg-green-50 text-green-700 hover:bg-green-100" : "bg-amber-50 text-amber-700 hover:bg-amber-100"}`}
-                >
-                  {activeCategory.isActive ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
-                  {activeCategory.isActive ? "Aktywna" : "Ukryta"}
-                </button>
-                {!activeCategory.isDefault && !ADVANCED_KEYS.has(activeCategory.key) && (
-                  <button
-                    type="button"
-                    onClick={() => void handleDeleteCategory()}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-red-50 px-3 py-2 text-xs font-bold text-red-700 hover:bg-red-100 transition-colors"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    Usuń
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {/* Tabs for advanced categories */}
+        {/* Category header */}
+        {draftCategory && (
+          <div className="space-y-5">
+            {/* Sub-tabs for advanced categories */}
             {isAdvanced && tabs.length > 0 && (
-              <div className="flex gap-1 mb-5 rounded-xl bg-slate-100 dark:bg-slate-800 p-1">
-                {tabs.map((tab) => (
+              <div className="flex gap-1 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-1">
+                {tabs.map(tab => (
                   <button
                     key={tab.key}
                     type="button"
                     onClick={() => setActiveSubTab(tab.key)}
-                    className={`flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition-all ${activeSubTab === tab.key ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 shadow-sm" : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"}`}
+                    className={`flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-all ${
+                      activeSubTab === tab.key
+                        ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-sm"
+                        : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
+                    }`}
                   >
                     {tab.icon}
                     {tab.label}
@@ -685,76 +810,72 @@ export default function CategorySettingsSection() {
               </div>
             )}
 
-            {/* Settings tab (always shown for basic, or when settings tab active for advanced) */}
+            {/* Settings tab (always shown for basic, or when selected for advanced) */}
             {(!isAdvanced || activeSubTab === "settings") && (
-              <div className="space-y-5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5">
-                <div className="grid gap-4 md:grid-cols-2">
-                  <FieldInput label="Nazwa kategorii" value={draftCategory.label} onChange={(v) => setDraftCategory((d) => d ? { ...d, label: v } : d)} />
-                  <FieldInput label="Klucz (key)" value={draftCategory.key} onChange={(v) => setDraftCategory((d) => d ? { ...d, key: v } : d)} />
-                  <FieldInput label="Slug w URL" value={draftCategory.routeSlug ?? ""} onChange={(v) => setDraftCategory((d) => d ? { ...d, routeSlug: v } : d)} placeholder={draftCategory.key} />
-                  <FieldInput label="Kolejność" value={String(draftCategory.order)} onChange={(v) => setDraftCategory((d) => d ? { ...d, order: Number(v) || 1 } : d)} type="number" />
-                  <FieldTextarea label="Opis" value={draftCategory.description ?? ""} onChange={(v) => setDraftCategory((d) => d ? { ...d, description: v } : d)} className="md:col-span-2" />
-                  <label className="space-y-1.5 text-sm font-semibold text-slate-700 dark:text-slate-300">
-                    <span>Kolor</span>
-                    <div className="flex items-center gap-2">
-                      <input type="color" value={draftCategory.color ?? "#3b82f6"} onChange={(e) => setDraftCategory((d) => d ? { ...d, color: e.target.value } : d)} className="h-10 w-12 rounded-lg border border-slate-200 cursor-pointer" />
-                      <input value={draftCategory.color ?? ""} onChange={(e) => setDraftCategory((d) => d ? { ...d, color: e.target.value } : d)} className="flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm outline-none" />
+              <div className="space-y-5">
+                {/* Category info */}
+                <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5">
+                  <div className="flex items-center justify-between mb-4">
+                    <h4 className="text-sm font-black text-slate-900 dark:text-slate-100">Ustawienia kategorii</h4>
+                    <div className="flex gap-2">
+                      <button type="button" onClick={() => handleToggleActive(draftCategory)} className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-colors ${draftCategory.isActive ? "bg-green-50 text-green-700 hover:bg-green-100" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}>
+                        {draftCategory.isActive ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+                        {draftCategory.isActive ? "Aktywna" : "Ukryta"}
+                      </button>
+                      <button type="button" onClick={handleSaveCategory} className="flex items-center gap-1.5 rounded-xl bg-slate-900 dark:bg-slate-100 px-3 py-1.5 text-xs font-bold text-white dark:text-slate-900 hover:bg-slate-800">
+                        <Save className="h-3.5 w-3.5" />
+                        Zapisz
+                      </button>
                     </div>
-                  </label>
-                  <label className="space-y-1.5 text-sm font-semibold text-slate-700 dark:text-slate-300">
-                    <span>Typ</span>
-                    <select value={draftCategory.type ?? "basic"} onChange={(e) => setDraftCategory((d) => d ? { ...d, type: e.target.value as "basic" | "advanced" } : d)} className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2.5 text-sm outline-none">
-                      <option value="basic">Standardowa</option>
-                      <option value="advanced">Rozszerzona</option>
-                    </select>
-                  </label>
-                  <div className="md:col-span-2 flex items-center gap-3">
-                    <label className="flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
-                      <input type="checkbox" checked={draftCategory.isActive} onChange={(e) => setDraftCategory((d) => d ? { ...d, isActive: e.target.checked } : d)} />
-                      Aktywna / widoczna
+                  </div>
+                  <div className="grid gap-3 md:grid-cols-2">
+                    <FieldInput label="Nazwa" value={draftCategory.label} onChange={(v) => setDraftCategory(d => d ? { ...d, label: v } : d)} />
+                    <FieldInput label="Klucz" value={draftCategory.key} onChange={(v) => setDraftCategory(d => d ? { ...d, key: v } : d)} />
+                    <FieldInput label="Opis" value={draftCategory.description ?? ""} onChange={(v) => setDraftCategory(d => d ? { ...d, description: v } : d)} className="md:col-span-2" />
+                    <label className="space-y-1.5 text-sm font-semibold text-slate-700 dark:text-slate-300">
+                      <span>Kolor</span>
+                      <div className="flex items-center gap-2">
+                        <input type="color" value={draftCategory.color || "#3b82f6"} onChange={(e) => setDraftCategory(d => d ? { ...d, color: e.target.value } : d)} className="h-10 w-12 rounded-lg border border-slate-200 cursor-pointer" />
+                        <input value={draftCategory.color ?? ""} onChange={(e) => setDraftCategory(d => d ? { ...d, color: e.target.value } : d)} className="flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm outline-none" />
+                      </div>
                     </label>
+                    <FieldInput label="Kolejność" value={String(draftCategory.order)} onChange={(v) => setDraftCategory(d => d ? { ...d, order: Number(v) || 1 } : d)} type="number" />
                   </div>
                 </div>
 
                 {/* Subcategories */}
                 {draftCategory.subcategories && draftCategory.subcategories.length > 0 && (
-                  <div>
-                    <p className="text-xs font-black uppercase tracking-widest text-slate-500 mb-2">Podkategorie</p>
+                  <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5">
+                    <h4 className="mb-4 text-sm font-black text-slate-900 dark:text-slate-100">Podkategorie</h4>
                     <div className="space-y-2">
                       {draftCategory.subcategories.map((sub, i) => (
-                        <div key={i} className="flex items-center gap-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-4 py-2.5">
+                        <div key={i} className="flex items-center gap-3 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 px-3 py-2">
                           <input
-                            value={sub.label}
-                            onChange={(e) => setDraftCategory((d) => {
-                              if (!d) return d;
-                              const subs = [...(d.subcategories ?? [])];
-                              subs[i] = { ...subs[i], label: e.target.value };
-                              return { ...d, subcategories: subs };
-                            })}
-                            className="flex-1 bg-transparent text-sm font-semibold text-slate-900 dark:text-slate-100 outline-none"
+                            type="checkbox"
+                            checked={sub.isActive !== false}
+                            onChange={(e) => {
+                              const updated = [...(draftCategory.subcategories ?? [])];
+                              updated[i] = { ...updated[i], isActive: e.target.checked };
+                              setDraftCategory(d => d ? { ...d, subcategories: updated } : d);
+                            }}
                           />
+                          <span className="flex-1 text-sm font-semibold text-slate-700 dark:text-slate-300">{sub.label}</span>
                           <span className="text-xs text-slate-400">{sub.key}</span>
-                          <label className="flex items-center gap-1 text-xs text-slate-500 cursor-pointer">
-                            <input type="checkbox" checked={sub.isActive !== false} onChange={(e) => setDraftCategory((d) => {
-                              if (!d) return d;
-                              const subs = [...(d.subcategories ?? [])];
-                              subs[i] = { ...subs[i], isActive: e.target.checked };
-                              return { ...d, subcategories: subs };
-                            })} />
-                            Aktywna
-                          </label>
                         </div>
                       ))}
                     </div>
                   </div>
                 )}
 
-                <div className="flex justify-end">
-                  <button type="button" onClick={() => void handleSaveCategory()} className="inline-flex items-center gap-2 rounded-xl bg-slate-900 dark:bg-slate-100 px-5 py-2.5 text-sm font-bold text-white dark:text-slate-900 hover:bg-slate-700 dark:hover:bg-slate-200 transition-colors">
-                    <Save className="h-4 w-4" />
-                    Zapisz kategorię
-                  </button>
-                </div>
+                {/* Delete */}
+                {draftCategory._id && !draftCategory.isDefault && (
+                  <div className="flex justify-end">
+                    <button type="button" onClick={handleDeleteCategory} className="flex items-center gap-1.5 rounded-xl bg-red-50 px-3 py-2 text-xs font-bold text-red-700 hover:bg-red-100 transition-colors">
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Usuń kategorię
+                    </button>
+                  </div>
+                )}
               </div>
             )}
 
@@ -776,6 +897,7 @@ export default function CategorySettingsSection() {
                         <option value="inne">Inne</option>
                       </select>
                     </label>
+                    <FieldInput label="Logo (URL)" value={teamDraft.logo} onChange={(v) => setTeamDraft((d) => ({ ...d, logo: v }))} placeholder="https://..." className="md:col-span-2" />
                     <FieldInput label="Liga" value={teamDraft.league} onChange={(v) => setTeamDraft((d) => ({ ...d, league: v }))} placeholder="np. Ekstraklasa" />
                     <FieldInput label="Miasto" value={teamDraft.city} onChange={(v) => setTeamDraft((d) => ({ ...d, city: v }))} />
                     <FieldInput label="Stadion" value={teamDraft.stadium} onChange={(v) => setTeamDraft((d) => ({ ...d, stadium: v }))} />
@@ -799,12 +921,21 @@ export default function CategorySettingsSection() {
                   {(!teams || teams.length === 0) && <p className="rounded-xl border border-dashed border-slate-200 bg-white dark:bg-slate-900 px-4 py-6 text-sm text-slate-400 text-center">Brak drużyn. Dodaj pierwszą drużynę powyżej.</p>}
                   {(teams ?? []).map((team: any) => (
                     <div key={team._id} className="flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-3">
-                      <div>
-                        <p className="font-bold text-slate-900 dark:text-slate-100">{team.name} {team.shortName && <span className="text-slate-400 font-normal">({team.shortName})</span>}</p>
-                        <p className="text-xs text-slate-500">{team.sportType} · {team.league ?? "—"} · {team.city ?? "—"}</p>
+                      <div className="flex items-center gap-3">
+                        {team.logo ? (
+                          <img src={team.logo} alt="" className="h-9 w-9 rounded-full object-contain bg-slate-100 p-1" />
+                        ) : (
+                          <div className="h-9 w-9 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
+                            <Trophy className="h-4 w-4 text-blue-600" />
+                          </div>
+                        )}
+                        <div>
+                          <p className="font-bold text-slate-900 dark:text-slate-100">{team.name} {team.shortName && <span className="text-slate-400 font-normal">({team.shortName})</span>}</p>
+                          <p className="text-xs text-slate-500">{team.sportType} · {team.league ?? "—"} · {team.city ?? "—"}</p>
+                        </div>
                       </div>
                       <div className="flex gap-2">
-                        <button type="button" onClick={() => setTeamDraft({ id: team._id, name: team.name, shortName: team.shortName ?? "", slug: team.slug, sportType: team.sportType, league: team.league ?? "", city: team.city ?? "", stadium: team.stadium ?? "", website: team.website ?? "", isActive: team.isActive !== false })} className="rounded-lg bg-slate-100 dark:bg-slate-700 px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-200">
+                        <button type="button" onClick={() => setTeamDraft({ id: team._id, name: team.name, shortName: team.shortName ?? "", slug: team.slug, logo: team.logo ?? "", sportType: team.sportType, league: team.league ?? "", city: team.city ?? "", stadium: team.stadium ?? "", website: team.website ?? "", isActive: team.isActive !== false })} className="rounded-lg bg-slate-100 dark:bg-slate-700 px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-200">
                           <Pencil className="h-3.5 w-3.5" />
                         </button>
                         <button type="button" onClick={() => void removeTeam({ id: team._id }).then(() => toast.success("Drużyna usunięta")).catch(() => toast.error("Błąd"))} className="rounded-lg bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700 hover:bg-red-100">
@@ -814,11 +945,20 @@ export default function CategorySettingsSection() {
                     </div>
                   ))}
                 </div>
-                <div className="flex justify-end">
-                  <button type="button" style={{display:"none"}} onClick={() => void seedInvestments().then(() => toast.success("Dane przykładowe załadowane")).catch(() => toast.error("Błąd"))} className="rounded-xl border border-slate-200 dark:border-slate-700 px-4 py-2 text-xs font-bold text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800">
-                    Załaduj przykładowe drużyny
-                  </button>
-                </div>
+
+                {/* Featured config for teams */}
+                {teams && teams.length > 0 && (
+                  <FeaturedConfigPanel
+                    categoryKey="sport"
+                    itemType="sport_team"
+                    items={teams}
+                    getItemId={(t) => t._id}
+                    getItemName={(t) => t.name}
+                    getItemImage={(t) => t.logo}
+                    existingConfig={sportHeroConfig}
+                    onSave={(items) => upsertHeroConfig({ categoryKey: "sport", itemType: "sport_team", items })}
+                  />
+                )}
               </div>
             )}
 
@@ -925,17 +1065,18 @@ export default function CategorySettingsSection() {
                 </div>
                 <div className="space-y-2">
                   {(!politicians || politicians.length === 0) && (
-                    <div className="rounded-xl border border-dashed border-slate-200 bg-white dark:bg-slate-900 px-4 py-6 text-center">
-                      <p className="text-sm text-slate-400 mb-3">Brak polityków. Dodaj pierwszego polityka powyżej.</p>
-                      <button type="button" style={{display:"none"}} onClick={() => void seedPoliticians().then(() => toast.success("Politycy załadowani")).catch(() => toast.error("Błąd"))} className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-500 hover:bg-slate-50">
-                        Załaduj przykładowych polityków
-                      </button>
-                    </div>
+                    <p className="rounded-xl border border-dashed border-slate-200 bg-white dark:bg-slate-900 px-4 py-6 text-sm text-slate-400 text-center">Brak polityków. Dodaj pierwszego polityka powyżej.</p>
                   )}
                   {(politicians ?? []).map((politician: any) => (
                     <div key={politician._id} className="flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-3">
                       <div className="flex items-center gap-3">
-                        {politician.photo && <img src={politician.photo} alt="" className="h-9 w-9 rounded-full object-cover" />}
+                        {politician.photo ? (
+                          <img src={politician.photo} alt="" className="h-9 w-9 rounded-full object-cover" />
+                        ) : (
+                          <div className="h-9 w-9 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center">
+                            <span className="text-xs font-black text-slate-500">{politician.fullName[0]}</span>
+                          </div>
+                        )}
                         <div>
                           <p className="font-bold text-slate-900 dark:text-slate-100">{politician.fullName}</p>
                           <p className="text-xs text-slate-500">{politician.party ?? "—"} · {politician.position ?? "—"}</p>
@@ -952,6 +1093,20 @@ export default function CategorySettingsSection() {
                     </div>
                   ))}
                 </div>
+
+                {/* Featured config for politicians */}
+                {politicians && politicians.length > 0 && (
+                  <FeaturedConfigPanel
+                    categoryKey="polityka"
+                    itemType="politician"
+                    items={politicians}
+                    getItemId={(p) => p._id}
+                    getItemName={(p) => p.fullName}
+                    getItemImage={(p) => p.photo}
+                    existingConfig={politicsHeroConfig}
+                    onSave={(items) => upsertHeroConfig({ categoryKey: "polityka", itemType: "politician", items })}
+                  />
+                )}
               </div>
             )}
 
@@ -961,7 +1116,7 @@ export default function CategorySettingsSection() {
                 <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5">
                   <h4 className="text-sm font-black text-slate-900 dark:text-slate-100 mb-4">{investmentDraft.id ? "Edytuj inwestycję" : "Nowa inwestycja"}</h4>
                   <div className="grid gap-3 md:grid-cols-2">
-                    <FieldInput label="Nazwa projektu" value={investmentDraft.projectName} onChange={(v) => setInvestmentDraft((d) => ({ ...d, projectName: v, slug: normalizeSlug(v) }))} className="md:col-span-2" />
+                    <FieldInput label="Nazwa projektu" value={investmentDraft.projectName} onChange={(v) => setInvestmentDraft((d) => ({ ...d, projectName: v, slug: normalizeSlug(v) }))} />
                     <FieldInput label="Slug" value={investmentDraft.slug} onChange={(v) => setInvestmentDraft((d) => ({ ...d, slug: normalizeSlug(v) }))} />
                     <label className="space-y-1.5 text-sm font-semibold text-slate-700 dark:text-slate-300">
                       <span>Status</span>
@@ -973,14 +1128,14 @@ export default function CategorySettingsSection() {
                       </select>
                     </label>
                     <FieldInput label="Lokalizacja" value={investmentDraft.location} onChange={(v) => setInvestmentDraft((d) => ({ ...d, location: v }))} />
-                    <FieldInput label="Budżet" value={investmentDraft.budget} onChange={(v) => setInvestmentDraft((d) => ({ ...d, budget: v }))} placeholder="np. 5 mln zł" />
-                    <FieldInput label="Data startu" value={investmentDraft.startDate} onChange={(v) => setInvestmentDraft((d) => ({ ...d, startDate: v }))} placeholder="np. 2024-01" />
-                    <FieldInput label="Data zakończenia" value={investmentDraft.endDate} onChange={(v) => setInvestmentDraft((d) => ({ ...d, endDate: v }))} placeholder="np. 2025-12" />
+                    <FieldInput label="Budżet" value={investmentDraft.budget} onChange={(v) => setInvestmentDraft((d) => ({ ...d, budget: v }))} placeholder="np. 45 mln zł" />
                     <FieldInput label="Wykonawca" value={investmentDraft.contractor} onChange={(v) => setInvestmentDraft((d) => ({ ...d, contractor: v }))} />
                     <FieldInput label="Inwestor" value={investmentDraft.investor} onChange={(v) => setInvestmentDraft((d) => ({ ...d, investor: v }))} />
+                    <FieldInput label="Data rozpoczęcia" value={investmentDraft.startDate} onChange={(v) => setInvestmentDraft((d) => ({ ...d, startDate: v }))} type="date" />
+                    <FieldInput label="Data zakończenia" value={investmentDraft.endDate} onChange={(v) => setInvestmentDraft((d) => ({ ...d, endDate: v }))} type="date" />
                     <label className="space-y-1.5 text-sm font-semibold text-slate-700 dark:text-slate-300">
                       <span>Postęp (%)</span>
-                      <input type="number" min={0} max={100} value={investmentDraft.progressPercent} onChange={(e) => setInvestmentDraft((d) => ({ ...d, progressPercent: Number(e.target.value) || 0 }))} className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2.5 text-sm outline-none" />
+                      <input type="number" min={0} max={100} value={investmentDraft.progressPercent} onChange={(e) => setInvestmentDraft((d) => ({ ...d, progressPercent: Number(e.target.value) }))} className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2.5 text-sm outline-none" />
                     </label>
                     <FieldInput label="Zdjęcie główne (URL)" value={investmentDraft.mainImageUrl} onChange={(v) => setInvestmentDraft((d) => ({ ...d, mainImageUrl: v }))} />
                     <FieldTextarea label="Opis" value={investmentDraft.description} onChange={(v) => setInvestmentDraft((d) => ({ ...d, description: v }))} className="md:col-span-2" />
@@ -1001,12 +1156,7 @@ export default function CategorySettingsSection() {
                 </div>
                 <div className="space-y-2">
                   {(!investments || investments.length === 0) && (
-                    <div className="rounded-xl border border-dashed border-slate-200 bg-white dark:bg-slate-900 px-4 py-6 text-center">
-                      <p className="text-sm text-slate-400 mb-3">Brak inwestycji. Dodaj pierwszą inwestycję powyżej.</p>
-                      <button type="button" style={{display:"none"}} onClick={() => void seedInvestments().then(() => toast.success("Inwestycje załadowane")).catch(() => toast.error("Błąd"))} className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-500 hover:bg-slate-50">
-                        Załaduj przykładowe inwestycje
-                      </button>
-                    </div>
+                    <p className="rounded-xl border border-dashed border-slate-200 bg-white dark:bg-slate-900 px-4 py-6 text-sm text-slate-400 text-center">Brak inwestycji. Dodaj pierwszą inwestycję powyżej.</p>
                   )}
                   {(investments ?? []).map((inv: any) => (
                     <div key={inv._id} className="flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-3">
@@ -1031,6 +1181,20 @@ export default function CategorySettingsSection() {
                     </div>
                   ))}
                 </div>
+
+                {/* Featured config for investments */}
+                {investments && investments.length > 0 && (
+                  <FeaturedConfigPanel
+                    categoryKey="inwestycje"
+                    itemType="investment"
+                    items={investments}
+                    getItemId={(inv) => inv._id}
+                    getItemName={(inv) => inv.projectName}
+                    getItemImage={(inv) => inv.mainImageUrl}
+                    existingConfig={investmentsHeroConfig}
+                    onSave={(items) => upsertHeroConfig({ categoryKey: "inwestycje", itemType: "investment", items })}
+                  />
+                )}
               </div>
             )}
 
