@@ -205,9 +205,9 @@ export default function CategorySettingsSection() {
   const [entityDrafts, setEntityDrafts] = useState<Record<string, CategoryEntityForm>>({});
 
   const categories = useQuery(api.settings.getCategories) as CategoryItem[] | undefined;
-  const teams = useQuery(api.sportTeams.list) as any[] | undefined;
-  const players = useQuery(api.sportPlayers.list) as any[] | undefined;
-  const politicians = useQuery(api.politicians.list) as any[] | undefined;
+  const teams = useQuery(api.sportTeams.list, activeCategoryKey === "sport" ? {} : "skip") as any[] | undefined;
+  const players = useQuery(api.sportPlayers.list, activeCategoryKey === "sport" ? {} : "skip") as any[] | undefined;
+  const politicians = useQuery(api.politicians.list, activeCategoryKey === "polityka" ? {} : "skip") as any[] | undefined;
   const categoryEntities = useQuery(
     api.categoryEntities.byCategory,
     activeCategoryKey && activeCategoryKey !== "__new__" ? { categoryKey: activeCategoryKey } : "skip",
