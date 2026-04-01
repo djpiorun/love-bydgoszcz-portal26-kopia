@@ -59,35 +59,49 @@ function SportArticleCard({ article, index }: { article: any; index: number }) {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 24 }}
+      initial={{ opacity: 0, y: 28 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: Math.min(index * 0.06, 0.4), duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-      whileHover={{ y: -6 }}
+      transition={{ delay: Math.min(index * 0.07, 0.45), duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+      whileHover={{ y: -8, transition: { duration: 0.25, ease: "easeOut" } }}
       className="group cursor-pointer h-full"
       onClick={() => nav(getArticleHref(article))}
     >
-      <div className="relative flex flex-col overflow-hidden rounded-3xl border border-border/40 bg-card shadow-sm transition-all duration-300 group-hover:border-blue-400/50 group-hover:shadow-xl group-hover:shadow-blue-500/10 h-full">
+      <div className="relative flex flex-col overflow-hidden rounded-3xl border border-border/40 bg-card shadow-sm transition-all duration-300 group-hover:border-blue-400/60 group-hover:shadow-2xl group-hover:shadow-blue-500/15 h-full">
         {img ? (
-          <div className="relative h-48 overflow-hidden shrink-0">
-            <img src={img} alt={article.title} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-            <div className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1 backdrop-blur-sm">
+          <div className="relative h-52 overflow-hidden shrink-0">
+            <img src={img} alt={article.title} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+            <div className="absolute inset-0 bg-blue-600/0 group-hover:bg-blue-600/10 transition-colors duration-500" />
+            <div className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1 backdrop-blur-sm border border-white/10">
               <span className="text-sm">{sportEmoji}</span>
               <span className="text-[10px] font-black uppercase tracking-wider text-white">
                 {SPORT_TYPE_LABEL[sportType] || "Sport"}
               </span>
             </div>
             {article.featured && (
-              <div className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-yellow-500 px-2.5 py-1">
+              <div className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-yellow-400 px-2.5 py-1 shadow-lg">
                 <Star className="h-3 w-3 text-yellow-900" />
                 <span className="text-[10px] font-black text-yellow-900">HOT</span>
               </div>
             )}
+            {fixtureLabel && (
+              <div className="absolute bottom-3 left-3 right-3">
+                <div className="rounded-xl bg-black/70 backdrop-blur-sm border border-white/10 px-3 py-1.5">
+                  <p className="text-xs font-black text-white truncate">{fixtureLabel}</p>
+                </div>
+              </div>
+            )}
           </div>
         ) : (
-          <div className="relative h-48 shrink-0 bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-blue-950/30 dark:to-indigo-950/30 flex items-center justify-center">
-            <span className="text-5xl opacity-30">{sportEmoji}</span>
-            <div className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-blue-600/80 px-2.5 py-1">
+          <div className="relative h-52 shrink-0 bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-blue-950/30 dark:to-indigo-950/30 flex items-center justify-center overflow-hidden">
+            <motion.span
+              animate={{ rotate: [0, 5, -5, 0], scale: [1, 1.05, 1] }}
+              transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+              className="text-7xl opacity-20"
+            >
+              {sportEmoji}
+            </motion.span>
+            <div className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-blue-600/80 px-2.5 py-1 border border-blue-400/30">
               <span className="text-[10px] font-black uppercase tracking-wider text-white">
                 {SPORT_TYPE_LABEL[sportType] || "Sport"}
               </span>
@@ -95,27 +109,31 @@ function SportArticleCard({ article, index }: { article: any; index: number }) {
           </div>
         )}
         <div className="flex flex-col flex-1 p-5">
-          <h3 className="mb-2 line-clamp-2 text-base font-black leading-tight text-foreground group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">{article.title}</h3>
-          {fixtureLabel && <p className="mb-2 text-xs font-semibold text-blue-700 dark:text-blue-300">{fixtureLabel}</p>}
+          <h3 className="mb-2 line-clamp-2 text-base font-black leading-tight text-foreground group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-200">{article.title}</h3>
           {article.excerpt && <p className="mb-3 line-clamp-2 text-sm text-muted-foreground leading-relaxed flex-1">{article.excerpt}</p>}
           <div className="flex items-center justify-between mt-auto pt-3 border-t border-border/40">
             <div className="flex items-center gap-2">
-              <span className="text-xs text-muted-foreground">{article.author || "Love Bydgoszcz"}</span>
+              <span className="text-xs text-muted-foreground truncate max-w-[100px]">{article.author || "Love Bydgoszcz"}</span>
               {date && (
                 <>
                   <span className="text-muted-foreground/40">·</span>
-                  <span className="flex items-center gap-1 text-xs text-muted-foreground/70">
+                  <span className="flex items-center gap-1 text-xs text-muted-foreground/70 shrink-0">
                     <Calendar className="h-3 w-3" />{date}
                   </span>
                 </>
               )}
             </div>
-            <div className="flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-blue-400 opacity-0 group-hover:opacity-100 transition-opacity">
+            <motion.div
+              initial={{ opacity: 0, x: -4 }}
+              whileHover={{ opacity: 1, x: 0 }}
+              className="flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-blue-400 group-hover:opacity-100 opacity-0 transition-opacity"
+            >
               Czytaj <ChevronRight className="h-3 w-3" />
-            </div>
+            </motion.div>
           </div>
         </div>
-        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-blue-500 to-indigo-500 scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left" />
+        {/* Animated bottom accent */}
+        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-blue-500 via-indigo-500 to-blue-500 scale-x-0 group-hover:scale-x-100 transition-transform duration-400 origin-left" />
       </div>
     </motion.div>
   );

@@ -45,23 +45,23 @@ function PoliticsArticleCard({ article, index }: { article: any; index: number }
   const img = article.imageUrl;
   const party = article.__relationMeta?.primaryParty || (article as any).politics?.politicians?.[0]?.party;
   const partyClass = party ? (PARTY_COLORS[party] || "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700") : null;
-  const materialType = article.__relationMeta?.politicalMaterialType;
   const date = article.publishedAt ? new Date(article.publishedAt).toLocaleDateString("pl-PL", { day: "numeric", month: "short" }) : null;
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 28 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: Math.min(index * 0.06, 0.4), duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-      whileHover={{ y: -5 }}
+      transition={{ delay: Math.min(index * 0.07, 0.45), duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+      whileHover={{ y: -8, transition: { duration: 0.25, ease: "easeOut" } }}
       className="group cursor-pointer h-full"
       onClick={() => nav(getArticleHref(article))}
     >
-      <div className="relative flex flex-col overflow-hidden rounded-2xl border border-border/50 bg-card shadow-sm transition-all duration-300 group-hover:border-slate-400/50 dark:group-hover:border-slate-600/50 group-hover:shadow-lg h-full">
+      <div className="relative flex flex-col overflow-hidden rounded-2xl border border-border/50 bg-card shadow-sm transition-all duration-300 group-hover:border-slate-400/60 dark:group-hover:border-slate-500/60 group-hover:shadow-2xl group-hover:shadow-slate-500/10 h-full">
         {img ? (
-          <div className="relative h-44 overflow-hidden shrink-0">
-            <img src={img} alt={article.title} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+          <div className="relative h-52 overflow-hidden shrink-0">
+            <img src={img} alt={article.title} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+            <div className="absolute inset-0 bg-slate-800/0 group-hover:bg-slate-800/10 transition-colors duration-500" />
             {partyClass && (
               <div className={`absolute left-3 top-3 rounded-full border px-2.5 py-1 text-[10px] font-black uppercase tracking-wider backdrop-blur-sm ${partyClass}`}>
                 {party}
@@ -69,8 +69,13 @@ function PoliticsArticleCard({ article, index }: { article: any; index: number }
             )}
           </div>
         ) : (
-          <div className="relative h-44 shrink-0 bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800/50 dark:to-slate-900/50 flex items-center justify-center">
-            <Scale className="h-12 w-12 text-slate-300 dark:text-slate-600" />
+          <div className="relative h-52 shrink-0 bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800/50 dark:to-slate-900/50 flex items-center justify-center overflow-hidden">
+            <motion.div
+              animate={{ rotate: [0, 3, -3, 0] }}
+              transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+            >
+              <Scale className="h-14 w-14 text-slate-300 dark:text-slate-600" />
+            </motion.div>
             {partyClass && (
               <div className={`absolute left-3 top-3 rounded-full border px-2.5 py-1 text-[10px] font-black uppercase tracking-wider ${partyClass}`}>
                 {party}
@@ -79,27 +84,26 @@ function PoliticsArticleCard({ article, index }: { article: any; index: number }
           </div>
         )}
         <div className="flex flex-col flex-1 p-5">
-          <h3 className="mb-2 line-clamp-2 text-base font-bold leading-snug text-foreground group-hover:text-slate-600 dark:group-hover:text-slate-300 transition-colors">{article.title}</h3>
-          {materialType && <p className="mb-2 text-xs font-semibold text-slate-600 dark:text-slate-300">{materialType}</p>}
+          <h3 className="mb-2 line-clamp-2 text-base font-black leading-tight text-foreground group-hover:text-slate-700 dark:group-hover:text-slate-300 transition-colors duration-200">{article.title}</h3>
           {article.excerpt && <p className="mb-3 line-clamp-2 text-sm text-muted-foreground leading-relaxed flex-1">{article.excerpt}</p>}
           <div className="flex items-center justify-between mt-auto pt-3 border-t border-border/40">
             <div className="flex items-center gap-2">
-              <span className="text-xs text-muted-foreground">{article.author || "Love Bydgoszcz"}</span>
+              <span className="text-xs text-muted-foreground truncate max-w-[100px]">{article.author || "Love Bydgoszcz"}</span>
               {date && (
                 <>
                   <span className="text-muted-foreground/40">·</span>
-                  <span className="flex items-center gap-1 text-xs text-muted-foreground/70">
+                  <span className="flex items-center gap-1 text-xs text-muted-foreground/70 shrink-0">
                     <Calendar className="h-3 w-3" />{date}
                   </span>
                 </>
               )}
             </div>
-            <div className="flex items-center gap-1 text-xs font-semibold text-slate-500 dark:text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity">
+            <div className="flex items-center gap-1 text-xs font-bold text-slate-600 dark:text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity">
               Czytaj <ChevronRight className="h-3 w-3" />
             </div>
           </div>
         </div>
-        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-slate-400 to-slate-600 dark:from-slate-500 dark:to-slate-300 scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left" />
+        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-slate-500 via-slate-400 to-slate-500 scale-x-0 group-hover:scale-x-100 transition-transform duration-400 origin-left" />
       </div>
     </motion.div>
   );

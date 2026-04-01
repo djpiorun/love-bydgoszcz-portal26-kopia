@@ -50,17 +50,18 @@ function InvestmentCard({ article, index }: { article: any; index: number }) {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 28 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: Math.min(index * 0.06, 0.4), duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-      whileHover={{ y: -5 }}
+      transition={{ delay: Math.min(index * 0.07, 0.45), duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+      whileHover={{ y: -8, transition: { duration: 0.25, ease: "easeOut" } }}
       className="group cursor-pointer h-full"
       onClick={() => nav(getArticleHref(article))}
     >
-      <div className="relative flex flex-col overflow-hidden rounded-3xl border border-border/40 bg-card shadow-sm transition-all duration-300 group-hover:border-orange-400/50 group-hover:shadow-xl group-hover:shadow-orange-500/10 h-full">
+        <div className="relative flex flex-col overflow-hidden rounded-3xl border border-border/40 bg-card shadow-sm transition-all duration-300 group-hover:border-orange-400/60 group-hover:shadow-2xl group-hover:shadow-orange-500/15 h-full">
         {article.imageUrl ? (
-          <div className="relative h-44 overflow-hidden shrink-0">
-            <img src={article.imageUrl} alt={article.title} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+          <div className="relative h-48 overflow-hidden shrink-0">
+            <img src={article.imageUrl} alt={article.title} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
+            <div className="absolute inset-0 bg-orange-600/0 group-hover:bg-orange-600/10 transition-colors duration-500" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
             <div className={`absolute left-3 top-3 rounded-full border px-2.5 py-1 text-[10px] font-black uppercase tracking-wider backdrop-blur-sm ${cfg.light}`}>
               {cfg.label}

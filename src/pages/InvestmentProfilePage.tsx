@@ -4,15 +4,47 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { useParams, Link, useNavigate } from "react-router";
 import { motion } from "framer-motion";
-import { HardHat, MapPin, Calendar, ChevronLeft, FileText, Building2, Activity, CheckCircle2, Clock, AlertCircle, BarChart3, Wrench } from "lucide-react";
+import { HardHat, MapPin, Calendar, ChevronLeft, FileText, Building2, Activity, CheckCircle2, Clock, AlertCircle, BarChart3, Wrench, ArrowRight, TrendingUp } from "lucide-react";
 import { getArticleHref } from "@/lib/articleRouting";
 import { useResolvedArticles } from "@/hooks/use-resolved-articles";
 
 const STATUS_CONFIG = {
-  planowana: { label: "Planowana", Icon: Clock, cls: "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/30 dark:text-blue-300 dark:border-blue-800" },
-  w_trakcie: { label: "W trakcie", Icon: Activity, cls: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/30 dark:text-amber-300 dark:border-amber-800" },
-  zakonczona: { label: "Zakończona", Icon: CheckCircle2, cls: "bg-green-50 text-green-700 border-green-200 dark:bg-green-950/30 dark:text-green-300 dark:border-green-800" },
-  wstrzymana: { label: "Wstrzymana", Icon: AlertCircle, cls: "bg-red-50 text-red-700 border-red-200 dark:bg-red-950/30 dark:text-red-300 dark:border-red-800" },
+  planowana: {
+    label: "Planowana",
+    Icon: Clock,
+    cls: "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/30 dark:text-blue-300 dark:border-blue-800",
+    heroFrom: "from-blue-700",
+    heroVia: "via-blue-800",
+    heroTo: "to-indigo-900",
+    glow: "bg-blue-500/20",
+  },
+  w_trakcie: {
+    label: "W trakcie",
+    Icon: Activity,
+    cls: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/30 dark:text-amber-300 dark:border-amber-800",
+    heroFrom: "from-orange-700",
+    heroVia: "via-amber-800",
+    heroTo: "to-orange-900",
+    glow: "bg-orange-500/20",
+  },
+  zakonczona: {
+    label: "Zakończona",
+    Icon: CheckCircle2,
+    cls: "bg-green-50 text-green-700 border-green-200 dark:bg-green-950/30 dark:text-green-300 dark:border-green-800",
+    heroFrom: "from-green-700",
+    heroVia: "via-emerald-800",
+    heroTo: "to-green-900",
+    glow: "bg-green-500/20",
+  },
+  wstrzymana: {
+    label: "Wstrzymana",
+    Icon: AlertCircle,
+    cls: "bg-red-50 text-red-700 border-red-200 dark:bg-red-950/30 dark:text-red-300 dark:border-red-800",
+    heroFrom: "from-red-700",
+    heroVia: "via-rose-800",
+    heroTo: "to-red-900",
+    glow: "bg-red-500/20",
+  },
 };
 
 export default function InvestmentProfilePage() {
@@ -22,14 +54,12 @@ export default function InvestmentProfilePage() {
   const allArticles = useQuery(api.articles.list, { category: "inwestycje", limit: 100 });
   const resolvedArticles = useResolvedArticles(allArticles);
 
-  // Filter articles related to this investment
   const relatedArticles = resolvedArticles?.filter(a => {
     const inv = (a as any).investment;
     if (!inv) return false;
     const invId = investment?._id;
     if (inv.linkedInvestmentId === invId || inv.linkedInvestmentId === slug) return true;
     if (inv.investmentIds?.includes(invId) || inv.investmentIds?.includes(slug)) return true;
-    // Name match fallback
     if (investment?.projectName && inv.projectName === investment.projectName) return true;
     return false;
   }).slice(0, 8) || [];
@@ -62,32 +92,69 @@ export default function InvestmentProfilePage() {
   const statusCfg = STATUS_CONFIG[statusKey] || STATUS_CONFIG.planowana;
   const StatusIcon = statusCfg.Icon;
 
+  const params = [
+    { label: "Inwestor", value: investment.investor, Icon: Building2, show: !!investment.investor },
+    { label: "Wykonawca", value: investment.contractor, Icon: Wrench, show: !!investment.contractor },
+    { label: "Budżet", value: investment.budget, Icon: BarChart3, show: !!investment.budget },
+    { label: "Lokalizacja", value: investment.location, Icon: MapPin, show: !!investment.location },
+    { label: "Start", value: investment.startDate, Icon: Calendar, show: !!investment.startDate },
+    { label: "Koniec", value: investment.endDate, Icon: Calendar, show: !!investment.endDate },
+  ].filter(p => p.show);
+
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
 
-      {/* Hero */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-orange-600 via-amber-700 to-orange-800 dark:from-[#1a0800] dark:via-[#251200] dark:to-[#1a0800] pt-24 pb-0">
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff10_1px,transparent_1px),linear-gradient(to_bottom,#ffffff10_1px,transparent_1px)] bg-[size:3rem_3rem]" />
-        <div className="absolute right-0 top-0 h-[500px] w-[500px] -translate-y-1/3 translate-x-1/3 rounded-full bg-white/10 blur-[120px]" />
+      {/* ── HERO ─────────────────────────────────────────────────────────── */}
+      <div className={`relative overflow-hidden bg-gradient-to-br ${statusCfg.heroFrom} ${statusCfg.heroVia} ${statusCfg.heroTo} pt-24 pb-0`}>
+        {/* Grid texture */}
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff08_1px,transparent_1px),linear-gradient(to_bottom,#ffffff08_1px,transparent_1px)] bg-[size:3rem_3rem]" />
+        {/* Glow orbs */}
+        <div className={`absolute right-0 top-0 h-[600px] w-[600px] -translate-y-1/3 translate-x-1/3 rounded-full ${statusCfg.glow} blur-[140px]`} />
+        <div className={`absolute bottom-0 left-0 h-[400px] w-[400px] translate-y-1/3 -translate-x-1/3 rounded-full ${statusCfg.glow} blur-[120px]`} />
 
+        {/* Cover image overlay */}
         {investment.mainImageUrl && (
           <div className="absolute inset-0 overflow-hidden">
-            <img src={investment.mainImageUrl} alt={investment.projectName} className="h-full w-full object-cover opacity-20" />
-            <div className="absolute inset-0 bg-gradient-to-b from-orange-700/80 via-orange-800/90 to-orange-900" />
+            <img src={investment.mainImageUrl} alt={investment.projectName} className="h-full w-full object-cover opacity-15" />
+            <div className={`absolute inset-0 bg-gradient-to-b ${statusCfg.heroFrom}/80 via-transparent to-${statusCfg.heroTo}/90`} />
           </div>
         )}
 
-        <div className="relative z-10 mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 pb-10">
-          <Link to="/inwestycje" className="mb-8 inline-flex items-center gap-2 text-sm font-bold text-white/60 hover:text-white transition-colors">
-            <ChevronLeft className="h-4 w-4" />
-            Inwestycje
-          </Link>
+        {/* Floating icons */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          {[
+            { top: "20%", left: "5%", delay: 0, dur: 5 },
+            { top: "55%", right: "6%", delay: 1, dur: 7 },
+            { bottom: "30%", left: "12%", delay: 0.5, dur: 6 },
+          ].map((pos, i) => (
+            <motion.div
+              key={i}
+              animate={{ y: [0, -12, 0], rotate: [0, i % 2 === 0 ? 8 : -8, 0] }}
+              transition={{ duration: pos.dur, repeat: Infinity, ease: "easeInOut", delay: pos.delay }}
+              className="absolute opacity-[0.08]"
+              style={{ top: (pos as any).top, left: (pos as any).left, right: (pos as any).right, bottom: (pos as any).bottom }}
+            >
+              <HardHat className="h-16 w-16 text-white" />
+            </motion.div>
+          ))}
+        </div>
+
+        <div className="relative z-10 mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 pb-12">
+          <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.4 }}>
+            <Link to="/inwestycje" className="mb-8 inline-flex items-center gap-2 text-sm font-bold text-white/50 hover:text-white transition-colors">
+              <ChevronLeft className="h-4 w-4" />
+              Inwestycje
+            </Link>
+          </motion.div>
+
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
           >
-            <div className="mb-4 flex flex-wrap items-center gap-2">
+            {/* Status + location badges */}
+            <div className="mb-5 flex flex-wrap items-center gap-2">
               <div className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-black uppercase tracking-wider ${statusCfg.cls}`}>
                 <StatusIcon className="h-3.5 w-3.5" />
                 {statusCfg.label}
@@ -100,26 +167,35 @@ export default function InvestmentProfilePage() {
               )}
             </div>
 
-            <h1 className="mb-4 text-4xl font-black leading-tight text-white md:text-5xl">{investment.projectName}</h1>
+            <h1 className="mb-4 text-4xl font-black leading-tight text-white md:text-5xl lg:text-6xl">
+              {investment.projectName}
+            </h1>
 
             {investment.description && (
-              <p className="mb-6 max-w-2xl text-base leading-relaxed text-white/70">{investment.description}</p>
+              <p className="mb-8 max-w-2xl text-base leading-relaxed text-white/65">{investment.description}</p>
             )}
 
             {/* Progress bar */}
             {investment.progressPercent !== undefined && (
-              <div className="max-w-md">
+              <div className="max-w-lg">
                 <div className="mb-2 flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-white/60">Postęp realizacji</span>
-                  <span className="text-lg font-black text-white">{investment.progressPercent}%</span>
+                  <div className="flex items-center gap-2">
+                    <TrendingUp className="h-4 w-4 text-white/60" />
+                    <span className="text-xs font-bold uppercase tracking-wider text-white/60">Postęp realizacji</span>
+                  </div>
+                  <span className="text-2xl font-black text-white">{investment.progressPercent}%</span>
                 </div>
-                <div className="h-2.5 overflow-hidden rounded-full bg-white/20">
+                <div className="h-3 overflow-hidden rounded-full bg-white/20">
                   <motion.div
                     initial={{ width: 0 }}
                     animate={{ width: `${investment.progressPercent}%` }}
-                    transition={{ duration: 1.2, ease: "easeOut", delay: 0.3 }}
-                    className="h-full rounded-full bg-white"
+                    transition={{ duration: 1.4, ease: "easeOut", delay: 0.4 }}
+                    className="h-full rounded-full bg-white shadow-lg"
                   />
+                </div>
+                <div className="mt-1.5 flex justify-between text-[10px] font-bold text-white/40">
+                  <span>0%</span>
+                  <span>100%</span>
                 </div>
               </div>
             )}
@@ -128,69 +204,75 @@ export default function InvestmentProfilePage() {
 
         {/* Wave */}
         <div className="relative z-10">
-          <svg viewBox="0 0 1440 60" preserveAspectRatio="none" className="h-12 w-full block">
-            <path d="M0,30 C360,60 720,0 1080,30 C1260,45 1380,15 1440,30 L1440,60 L0,60 Z" className="fill-background" />
+          <svg viewBox="0 0 1440 80" preserveAspectRatio="none" className="h-16 w-full block">
+            <path d="M0,40 C360,80 720,0 1080,40 C1260,60 1380,20 1440,40 L1440,80 L0,80 Z" className="fill-background" />
           </svg>
         </div>
       </div>
 
-      {/* Content */}
-      <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
-        {/* Key parameters */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="mb-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
-        >
-          {[
-            { label: "Inwestor", value: investment.investor, Icon: Building2, show: !!investment.investor },
-            { label: "Wykonawca", value: investment.contractor, Icon: Wrench, show: !!investment.contractor },
-            { label: "Budżet", value: investment.budget, Icon: BarChart3, show: !!investment.budget },
-            { label: "Lokalizacja", value: investment.location, Icon: MapPin, show: !!investment.location },
-            { label: "Planowany start", value: investment.startDate, Icon: Calendar, show: !!investment.startDate },
-            { label: "Planowane zakończenie", value: investment.endDate, Icon: Calendar, show: !!investment.endDate },
-          ].filter(d => d.show).map((detail, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 + i * 0.05 }}
-              className="rounded-2xl border border-border/50 bg-card p-5"
-            >
-              <div className="mb-2 flex items-center gap-2">
-                <detail.Icon className="h-4 w-4 text-orange-500 dark:text-orange-400" />
-                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{detail.label}</p>
-              </div>
-              <p className="text-base font-black text-foreground">{detail.value}</p>
-            </motion.div>
-          ))}
-        </motion.div>
+      {/* ── CONTENT ──────────────────────────────────────────────────────── */}
+      <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
+
+        {/* Key parameters grid */}
+        {params.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="mb-12"
+          >
+            <h2 className="mb-4 text-sm font-black uppercase tracking-widest text-muted-foreground">Parametry projektu</h2>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {params.map((param, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.1 + i * 0.06 }}
+                  whileHover={{ y: -3, transition: { duration: 0.2 } }}
+                  className="group flex items-center gap-4 rounded-2xl border border-border/50 bg-card p-5 shadow-sm hover:border-border hover:shadow-md transition-all duration-200"
+                >
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-muted group-hover:bg-orange-100 dark:group-hover:bg-orange-950/30 transition-colors">
+                    <param.Icon className="h-5 w-5 text-muted-foreground group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{param.label}</p>
+                    <p className="text-sm font-black text-foreground truncate">{param.value}</p>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </motion.div>
+        )}
 
         {/* Timeline if available */}
         {(investment as any).timeline && (investment as any).timeline.length > 0 && (
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="mb-10"
+            className="mb-12"
           >
-            <div className="mb-6 flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-500 to-amber-600 shadow-lg">
-                <Calendar className="h-5 w-5 text-white" />
-              </div>
-              <h2 className="text-2xl font-black text-foreground">Harmonogram</h2>
-            </div>
-            <div className="space-y-3">
+            <h2 className="mb-6 text-sm font-black uppercase tracking-widest text-muted-foreground">Harmonogram</h2>
+            <div className="relative pl-6">
+              <div className="absolute left-2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-orange-400 via-orange-300 to-transparent" />
               {(investment as any).timeline.map((phase: any, i: number) => (
-                <div key={i} className="flex gap-4 rounded-2xl border border-border/50 bg-card p-4">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-orange-100 dark:bg-orange-950/30 text-xs font-black text-orange-700 dark:text-orange-300">{i + 1}</div>
-                  <div>
-                    <p className="font-bold text-foreground">{phase.title || phase.phase}</p>
-                    {phase.description && <p className="mt-1 text-sm text-muted-foreground">{phase.description}</p>}
-                    {phase.date && <p className="mt-1 text-xs text-muted-foreground/70">{phase.date}</p>}
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, x: -16 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.2 + i * 0.08 }}
+                  className="relative mb-6 last:mb-0"
+                >
+                  <div className="absolute -left-[18px] top-1.5 h-3 w-3 rounded-full border-2 border-orange-400 bg-background" />
+                  <div className="rounded-2xl border border-border/50 bg-card p-4 shadow-sm">
+                    <div className="flex items-start justify-between gap-2 mb-1">
+                      <h3 className="text-sm font-black text-foreground">{phase.name || phase.title}</h3>
+                      {phase.date && <span className="shrink-0 text-xs text-muted-foreground">{phase.date}</span>}
+                    </div>
+                    {phase.description && <p className="text-xs text-muted-foreground leading-relaxed">{phase.description}</p>}
                   </div>
-                </div>
+                </motion.div>
               ))}
             </div>
           </motion.div>
@@ -199,18 +281,23 @@ export default function InvestmentProfilePage() {
         {/* Related articles */}
         {relatedArticles.length > 0 ? (
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.25 }}
           >
-            <div className="mb-6 flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-500 to-amber-600 shadow-lg">
-                <FileText className="h-5 w-5 text-white" />
+            <div className="mb-6 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-600 to-amber-600 shadow-lg">
+                  <FileText className="h-5 w-5 text-white" />
+                </div>
+                <div>
+                  <h2 className="text-2xl font-black text-foreground">Powiązane artykuły</h2>
+                  <p className="text-xs text-muted-foreground">{relatedArticles.length} materiałów</p>
+                </div>
               </div>
-              <div>
-                <h2 className="text-2xl font-black text-foreground">Artykuły o inwestycji</h2>
-                <p className="text-xs text-muted-foreground">{relatedArticles.length} materiałów</p>
-              </div>
+              <Link to="/inwestycje" className="hidden sm:flex items-center gap-1 text-xs font-bold text-muted-foreground hover:text-foreground transition-colors">
+                Więcej inwestycji <ArrowRight className="h-3 w-3" />
+              </Link>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               {relatedArticles.map((article, i) => (
@@ -219,17 +306,20 @@ export default function InvestmentProfilePage() {
                   initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.25 + i * 0.06 }}
+                  whileHover={{ y: -4, transition: { duration: 0.2 } }}
                   onClick={() => nav(getArticleHref(article))}
-                  className="group flex cursor-pointer gap-4 rounded-2xl border border-border/50 bg-card p-4 hover:border-orange-400/40 hover:shadow-md transition-all"
+                  className="group flex cursor-pointer gap-4 rounded-2xl border border-border/50 bg-card p-4 hover:border-orange-400/50 hover:shadow-lg hover:shadow-orange-500/10 transition-all duration-200"
                 >
                   {article.imageUrl ? (
-                    <img src={article.imageUrl} alt={article.title} className="h-16 w-20 shrink-0 rounded-xl object-cover" />
+                    <div className="h-16 w-20 shrink-0 overflow-hidden rounded-xl">
+                      <img src={article.imageUrl} alt={article.title} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                    </div>
                   ) : (
                     <div className="flex h-16 w-20 shrink-0 items-center justify-center rounded-xl bg-orange-50 dark:bg-orange-950/30">
-                      <HardHat className="h-7 w-7 text-orange-400" />
+                      <HardHat className="h-7 w-7 text-orange-300 dark:text-orange-700" />
                     </div>
                   )}
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex flex-col justify-center">
                     <h3 className="line-clamp-2 text-sm font-bold text-foreground group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors">{article.title}</h3>
                     <p className="mt-1 text-xs text-muted-foreground">{new Date(article.publishedAt).toLocaleDateString("pl-PL")}</p>
                   </div>
@@ -242,11 +332,17 @@ export default function InvestmentProfilePage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.25 }}
-            className="rounded-3xl border border-dashed border-border/60 bg-muted/30 py-16 text-center"
+            className="rounded-3xl border border-dashed border-border/60 bg-muted/20 py-20 text-center"
           >
-            <HardHat className="mx-auto mb-3 h-10 w-10 text-muted-foreground/40" />
+            <motion.div
+              animate={{ y: [0, -8, 0] }}
+              transition={{ duration: 3, repeat: Infinity }}
+              className="mb-4 flex justify-center"
+            >
+              <HardHat className="h-12 w-12 text-muted-foreground/30" />
+            </motion.div>
             <p className="text-sm font-bold text-muted-foreground">Brak artykułów powiązanych z tą inwestycją</p>
-            <Link to="/inwestycje" className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-orange-600 hover:underline">
+            <Link to="/inwestycje" className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-4 py-2 text-xs font-bold text-primary hover:bg-primary/20 transition-colors">
               <ChevronLeft className="h-3 w-3" />
               Wróć do inwestycji
             </Link>
