@@ -52,25 +52,25 @@ const NAV_TOOLTIPS: Record<string, string> = {
 
 // Core categories always visible in main nav
 const mainNavLinks = [
-  { name: "Wiadomości",    path: "/miasto",          icon: Newspaper },
-  { name: "Sport",         path: "/sport",           icon: Trophy },
-  { name: "Polityka",      path: "/polityka",        icon: Building2 },
-  { name: "Inwestycje",    path: "/inwestycje",      icon: HardHat },
-  { name: "Kultura",       path: "/kultura",         icon: Music },
-  { name: "Gastronomia",   path: "/gastronomia",     icon: Utensils },
+  { name: "Wiadomości",      path: "/miasto",          icon: Newspaper },
+  { name: "Sport",           path: "/sport",           icon: Trophy },
+  { name: "Polityka",        path: "/polityka",        icon: Building2 },
+  { name: "Inwestycje",      path: "/inwestycje",      icon: HardHat },
+  { name: "Nasze Działania", path: "/nasze-dzialania", icon: Target },
+  { name: "Kultura",         path: "/kultura",         icon: Music },
 ];
 
-// Secondary categories in "Więcej" dropdown
+// Secondary categories in "Więcej" dropdown — split into 2 columns
 const moreLinks = [
-  { name: "Nasze Działania", path: "/nasze-dzialania", icon: Target,    desc: "To, co robimy lokalnie" },
-  { name: "Rozrywka",        path: "/rozrywka",        icon: Laugh,     desc: "Czas wolny i atrakcje" },
-  { name: "Biznes",          path: "/biznes",          icon: Briefcase, desc: "Lokalna gospodarka" },
-  { name: "Aktualizacje",    path: "/aktualizacje",    icon: Bell,      desc: "Bieżące aktualizacje portalu" },
-  { name: "Bydgoszczanie",   path: "/bydgoszczanie",   icon: Users,     desc: "Ludzie i społeczność" },
-  { name: "Medycyna",        path: "/medyczna",        icon: HeartPulse,desc: "Zdrowie i medycyna" },
-  { name: "Nekrologi",       path: "/nekrolog",        icon: Heart,     desc: "Strefa Pamięci" },
-  { name: "Transport",       path: "/rozklad-jazdy",   icon: TramFront, desc: "Rozkład jazdy MZK" },
-  { name: "Pogoda",          path: "/pogoda",          icon: CloudSun,  desc: "Aktualna pogoda" },
+  { name: "Gastronomia",   path: "/gastronomia",     icon: Utensils,   desc: "Kuchnia bydgoska" },
+  { name: "Rozrywka",      path: "/rozrywka",        icon: Laugh,      desc: "Czas wolny i atrakcje" },
+  { name: "Biznes",        path: "/biznes",          icon: Briefcase,  desc: "Lokalna gospodarka" },
+  { name: "Bydgoszczanie", path: "/bydgoszczanie",   icon: Users,      desc: "Ludzie i społeczność" },
+  { name: "Medycyna",      path: "/medyczna",        icon: HeartPulse, desc: "Zdrowie i medycyna" },
+  { name: "Aktualizacje",  path: "/aktualizacje",    icon: Bell,       desc: "Bieżące aktualizacje" },
+  { name: "Nekrologi",     path: "/nekrolog",        icon: Heart,      desc: "Strefa Pamięci" },
+  { name: "Transport",     path: "/rozklad-jazdy",   icon: TramFront,  desc: "Rozkład jazdy MZK" },
+  { name: "Pogoda",        path: "/pogoda",          icon: CloudSun,   desc: "Aktualna pogoda" },
 ];
 
 const kontaktLinks = [
@@ -78,7 +78,7 @@ const kontaktLinks = [
   { name: "Napisz do nas",   path: "/kontakt",         icon: Mail,   desc: "Formularz kontaktowy" },
 ];
 
-// All links for mobile drawer
+// All links for mobile drawer (deduplicated)
 const allLinks = [
   ...mainNavLinks,
   ...moreLinks.map(l => ({ name: l.name, path: l.path, icon: l.icon })),
@@ -326,7 +326,7 @@ export default function Navbar() {
               <div className="h-5 w-px bg-border/50 shrink-0" />
 
               {/* Nav — no overflow-x-auto so tooltips aren't clipped */}
-              <nav className="hidden lg:flex items-center gap-0.5 flex-1 min-w-0">
+              <nav className="hidden lg:flex items-center gap-1 flex-1 min-w-0">
                 {mainNavLinks.map((link) => {
                   const isActive = location.pathname === link.path || location.pathname.startsWith(link.path + "/");
                   return (
@@ -365,7 +365,7 @@ export default function Navbar() {
                   <AnimatePresence>
                     {moreOpen && (
                       <DropdownPanel align="left">
-                        <div className="w-60 grid grid-cols-1">
+                        <div className="w-[28rem] grid grid-cols-2 gap-0.5">
                           {moreLinks.map((link) => (
                             <DropdownItem
                               key={link.path}
