@@ -123,19 +123,21 @@ function SportArticleCard({ article, index }: { article: any; index: number }) {
 
 function TeamCircle({ team }: { team: any }) {
   return (
-    <motion.div
-      whileHover={{ scale: 1.08, y: -4 }}
-      className="flex flex-col items-center gap-2 cursor-pointer group"
-    >
-      <div className="relative h-16 w-16 rounded-full border-2 border-white/30 bg-white/15 backdrop-blur-sm overflow-hidden flex items-center justify-center shadow-lg group-hover:border-white/60 transition-all duration-300">
-        {team.logo ? (
-          <img src={team.logo} alt={team.name} className="h-12 w-12 object-contain" />
-        ) : (
-          <span className="text-base font-black text-white">{(team.shortName || team.name).slice(0, 3)}</span>
-        )}
-      </div>
-      <span className="text-[10px] font-bold text-white/70 text-center leading-tight max-w-[72px] group-hover:text-white transition-colors">{team.shortName || team.name}</span>
-    </motion.div>
+    <Link to={`/sport/druzyna/${team.slug}`}>
+      <motion.div
+        whileHover={{ scale: 1.08, y: -4 }}
+        className="flex flex-col items-center gap-2 cursor-pointer group"
+      >
+        <div className="relative h-16 w-16 rounded-full border-2 border-white/30 bg-white/15 backdrop-blur-sm overflow-hidden flex items-center justify-center shadow-lg group-hover:border-white/60 transition-all duration-300">
+          {team.logo ? (
+            <img src={team.logo} alt={team.name} className="h-12 w-12 object-contain" />
+          ) : (
+            <span className="text-base font-black text-white">{(team.shortName || team.name).slice(0, 3)}</span>
+          )}
+        </div>
+        <span className="text-[10px] font-bold text-white/70 text-center leading-tight max-w-[72px] group-hover:text-white transition-colors">{team.shortName || team.name}</span>
+      </motion.div>
+    </Link>
   );
 }
 

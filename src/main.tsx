@@ -46,6 +46,8 @@ import InvestmentsPage from "./pages/InvestmentsPage.tsx";
 import OurActionsPage from "./pages/OurActionsPage.tsx";
 import PoliticiansDatabase from "./pages/PoliticiansDatabase.tsx";
 import PoliticianProfilePage from "./pages/PoliticianProfilePage.tsx";
+import SportTeamProfilePage from "./pages/SportTeamProfilePage.tsx";
+import InvestmentProfilePage from "./pages/InvestmentProfilePage.tsx";
 import InvestmentsTracking from "./pages/InvestmentsTracking.tsx";
 import MobileBottomNav from "./components/MobileBottomNav.tsx";
 import MobileGlobalTopBar from "./components/mobile/MobileGlobalTopBar.tsx";
@@ -167,6 +169,8 @@ createRoot(document.getElementById("root")!).render(
               <Route path="/polityka/polityk/:slug" element={<PoliticianProfilePage />} />
               <Route path="/inwestycje" element={<InvestmentsPage />} />
               <Route path="/inwestycje/tracking" element={<InvestmentsTracking />} />
+              <Route path="/inwestycje/:slug" element={<InvestmentProfilePage />} />
+              <Route path="/sport/druzyna/:slug" element={<SportTeamProfilePage />} />
               <Route path="/nasze-dzialania" element={<OurActionsPage />} />
               <Route path="/nasze_dzialania" element={<OurActionsPage />} />
               <Route path="/:slug" element={<DynamicRoute />} />

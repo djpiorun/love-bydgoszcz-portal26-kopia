@@ -16,8 +16,16 @@ export default function PoliticianProfilePage() {
   const relatedArticles = articles?.filter(a => {
     const politics = (a as any).politics;
     if (!politics) return false;
-    return politics.politicians?.some((p: any) => p.id === slug || p.id === politician?._id) ||
-      politics.mainPoliticianId === slug || politics.mainPoliticianId === politician?._id;
+    const id = politician?._id;
+    // Check mainPoliticianId
+    if (id && politics.mainPoliticianId === id) return true;
+    // Check politicianIds array
+    if (id && politics.politicianIds?.includes(id)) return true;
+    // Check nested politicians array (by id or slug)
+    if (politics.politicians?.some((p: any) => p.id === id || p.slug === slug)) return true;
+    // Fallback: name match
+    if (politician?.fullName && politics.politicians?.some((p: any) => p.name === politician.fullName)) return true;
+    return false;
   }).slice(0, 6);
 
   if (politician === undefined) {

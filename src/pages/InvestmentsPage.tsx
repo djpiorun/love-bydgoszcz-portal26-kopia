@@ -125,7 +125,7 @@ function InvestmentCard({ article, index }: { article: any; index: number }) {
 function InvestmentHeroCard({ investment }: { investment: any }) {
   const statusCfg = STATUS_CONFIG[investment.projectStatus as keyof typeof STATUS_CONFIG] || STATUS_CONFIG.planowana;
   return (
-    <Link to={`/inwestycje/${investment.slug}`}>
+    <Link to={`/inwestycje/inwestycja/${investment.slug}`}>
       <motion.div
         whileHover={{ scale: 1.04, y: -4 }}
         className="flex flex-col gap-2 rounded-2xl border border-white/20 bg-white/10 backdrop-blur-sm p-3 cursor-pointer group hover:border-white/40 transition-all duration-300 min-w-[140px] max-w-[160px]"
