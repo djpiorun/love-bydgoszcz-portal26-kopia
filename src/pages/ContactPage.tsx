@@ -12,6 +12,41 @@ const fadeUp = (delay = 0) => ({
   transition: { duration: 0.5, delay, ease: "easeOut" as const },
 });
 
+const contactInfo = [
+  {
+    icon: Mail,
+    label: "E-mail",
+    value: "redakcja@lovebydgoszcz.pl",
+    href: "mailto:redakcja@lovebydgoszcz.pl",
+  },
+  {
+    icon: Phone,
+    label: "Telefon",
+    value: "+48 52 335 30 00",
+    href: "tel:+48523353000",
+  },
+  {
+    icon: MapPin,
+    label: "Adres",
+    value: "Bydgoszcz, Polska",
+    sub: "Kujawsko-Pomorskie",
+    href: null,
+  },
+  {
+    icon: Clock,
+    label: "Godziny pracy",
+    value: "Pon–Pt: 8:00–18:00",
+    sub: "Sob: 9:00–14:00",
+    href: null,
+  },
+];
+
+const socialLinks = [
+  { icon: Facebook, href: "https://facebook.com/lovebydgoszcz", hoverBg: "#1877F2", label: "Facebook" },
+  { icon: Instagram, href: "https://instagram.com/lovebydgoszcz", hoverBg: "#E4405F", label: "Instagram" },
+  { icon: Youtube, href: "#", hoverBg: "#FF0000", label: "YouTube" },
+];
+
 export default function ContactPage() {
   const navigate = useNavigate();
   const [form, setForm] = useState({ name: "", email: "", subject: "", message: "" });
@@ -35,7 +70,7 @@ export default function ContactPage() {
       <Navbar />
 
       {/* Hero */}
-      <section className="relative overflow-hidden pt-24 pb-12 sm:pt-28 sm:pb-16">
+      <section className="relative overflow-hidden pt-24 pb-12">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_30%,rgba(244,63,94,0.07),transparent_40%),radial-gradient(circle_at_80%_70%,rgba(14,165,233,0.06),transparent_40%)]" />
         <div className="relative z-10 mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center">
           <motion.div {...fadeUp(0)}>
@@ -43,41 +78,43 @@ export default function ContactPage() {
               <Mail className="h-3.5 w-3.5" />
               Kontakt z redakcją
             </div>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-foreground mb-4 leading-tight">
+            <h1 className="text-3xl sm:text-4xl font-black text-foreground mb-3 leading-tight">
               Napisz do nas
             </h1>
-            <p className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              Masz pytanie, propozycję artykułu lub chcesz nawiązać współpracę?<br className="hidden sm:block" /> Jesteśmy tu dla Ciebie.
+            <p className="text-base text-muted-foreground max-w-xl mx-auto leading-relaxed">
+              Masz pytanie, propozycję artykułu lub chcesz nawiązać współpracę? Jesteśmy tu dla Ciebie.
             </p>
           </motion.div>
         </div>
       </section>
 
       {/* Main content */}
-      <section className="pb-16 sm:pb-24">
+      <section className="pb-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-8">
+          <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
 
             {/* Sidebar */}
             <motion.div className="lg:col-span-2 space-y-4" {...fadeUp(0.1)}>
 
               {/* Contact info */}
               <div className="rounded-3xl border border-border/60 bg-card p-6 shadow-sm">
-                <h2 className="text-base font-black text-foreground mb-5">Dane kontaktowe</h2>
+                <h2 className="text-sm font-black text-foreground mb-4 uppercase tracking-wide">Dane kontaktowe</h2>
                 <div className="space-y-4">
-                  {[
-                    { icon: Mail,   label: "E-mail",          content: <a href="mailto:redakcja@lovebydgoszcz.pl" className="text-sm font-semibold text-foreground hover:text-primary transition-colors">redakcja@lovebydgoszcz.pl</a> },
-                    { icon: Phone,  label: "Telefon",         content: <a href="tel:+48523353000" className="text-sm font-semibold text-foreground hover:text-primary transition-colors">+48 52 335 30 00</a> },
-                    { icon: MapPin, label: "Adres",           content: <><p className="text-sm font-semibold text-foreground">Bydgoszcz, Polska</p><p className="text-xs text-muted-foreground">Kujawsko-Pomorskie</p></> },
-                    { icon: Clock,  label: "Godziny pracy",   content: <><p className="text-sm font-semibold text-foreground">Pon–Pt: 8:00–18:00</p><p className="text-xs text-muted-foreground">Sob: 9:00–14:00</p></> },
-                  ].map(({ icon: Icon, label, content }) => (
+                  {contactInfo.map(({ icon: Icon, label, value, sub, href }) => (
                     <div key={label} className="flex items-start gap-3">
                       <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                         <Icon className="h-4 w-4" />
                       </div>
                       <div>
-                        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-0.5">{label}</p>
-                        {content}
+                        <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide mb-0.5">{label}</p>
+                        {href ? (
+                          <a href={href} className="text-sm font-semibold text-foreground hover:text-primary transition-colors">
+                            {value}
+                          </a>
+                        ) : (
+                          <p className="text-sm font-semibold text-foreground">{value}</p>
+                        )}
+                        {sub && <p className="text-xs text-muted-foreground">{sub}</p>}
                       </div>
                     </div>
                   ))}
@@ -86,19 +123,18 @@ export default function ContactPage() {
 
               {/* Social */}
               <div className="rounded-3xl border border-border/60 bg-card p-5 shadow-sm">
-                <h3 className="text-sm font-black text-foreground mb-3">Social media</h3>
+                <h3 className="text-xs font-black text-foreground mb-3 uppercase tracking-wide">Social media</h3>
                 <div className="flex gap-2.5">
-                  {[
-                    { href: "https://facebook.com/lovebydgoszcz", icon: Facebook, hoverClass: "hover:border-[#1877F2] hover:bg-[#1877F2] hover:text-white" },
-                    { href: "https://instagram.com/lovebydgoszcz", icon: Instagram, hoverClass: "hover:border-[#E4405F] hover:bg-[#E4405F] hover:text-white" },
-                    { href: "#", icon: Youtube, hoverClass: "hover:border-[#FF0000] hover:bg-[#FF0000] hover:text-white" },
-                  ].map(({ href, icon: Icon, hoverClass }) => (
+                  {socialLinks.map(({ icon: Icon, href, label }) => (
                     <a
-                      key={href}
+                      key={label}
                       href={href}
                       target="_blank"
                       rel="noreferrer"
-                      className={`flex h-10 w-10 items-center justify-center rounded-xl border border-border text-muted-foreground transition-all duration-200 ${hoverClass}`}
+                      aria-label={label}
+                      className="flex h-10 w-10 items-center justify-center rounded-xl border border-border text-muted-foreground transition-all duration-200 hover:scale-105 hover:text-white"
+                      onMouseEnter={e => { const el = e.currentTarget as HTMLElement; el.style.backgroundColor = label === "Facebook" ? "#1877F2" : label === "Instagram" ? "#E4405F" : "#FF0000"; el.style.borderColor = "transparent"; }}
+                      onMouseLeave={e => { const el = e.currentTarget as HTMLElement; el.style.backgroundColor = ""; el.style.borderColor = ""; }}
                     >
                       <Icon className="h-4 w-4" />
                     </a>
