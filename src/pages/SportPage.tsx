@@ -3,8 +3,8 @@ import { api } from "@/convex/_generated/api";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import BackToTop from "@/components/BackToTop";
-import { Trophy, TrendingUp, Flame, Target, Award, Zap, ChevronRight, Clock, Star, ExternalLink } from "lucide-react";
-import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
+import { Trophy, TrendingUp, Flame, Award, ChevronRight, Star, Calendar } from "lucide-react";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { useState, useRef } from "react";
 import { useCountUp } from "@/hooks/useCountUp";
 import { useResolvedArticles } from "@/hooks/use-resolved-articles";
@@ -19,14 +19,29 @@ const SPORT_FILTERS = [
   { id: "inne", label: "Inne", emoji: "🥊", color: "from-purple-600 to-pink-600", shadow: "shadow-purple-500/30" },
 ];
 
+const SPORT_TYPE_LABEL: Record<string, string> = {
+  pilka_nozna: "Piłka nożna",
+  zuzel: "Żużel",
+  siatkowka: "Siatkówka",
+  inne: "Sport",
+};
+
 function SportSkeleton() {
   return (
     <div className="min-h-screen bg-background">
+      <Navbar />
       <div className="h-[520px] animate-pulse bg-blue-100 dark:bg-blue-900/20" />
       <div className="mx-auto max-w-7xl px-4 py-12">
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {[...Array(6)].map((_, i) => (
-            <div key={i} className="h-80 rounded-3xl bg-muted animate-pulse" style={{ animationDelay: `${i * 80}ms` }} />
+            <div key={i} className="overflow-hidden rounded-3xl border border-border/40 bg-card animate-pulse" style={{ animationDelay: `${i * 80}ms` }}>
+              <div className="h-48 bg-muted" />
+              <div className="p-5 space-y-3">
+                <div className="h-4 bg-muted rounded-full w-3/4" />
+                <div className="h-3 bg-muted rounded-full w-full" />
+                <div className="h-3 bg-muted rounded-full w-2/3" />
+              </div>
+            </div>
           ))}
         </div>
       </div>
@@ -40,6 +55,7 @@ function SportArticleCard({ article, index }: { article: any; index: number }) {
   const sportType = article.sport?.sportType;
   const sportEmoji = sportType === "pilka_nozna" ? "⚽" : sportType === "zuzel" ? "🏍️" : sportType === "siatkowka" ? "🏐" : "🏆";
   const fixtureLabel = [article.__relationMeta?.primarySportTeam, article.__relationMeta?.secondarySportTeam].filter(Boolean).join(" vs ");
+  const date = article.publishedAt ? new Date(article.publishedAt).toLocaleDateString("pl-PL", { day: "numeric", month: "short" }) : null;
 
   return (
     <motion.div
@@ -47,18 +63,18 @@ function SportArticleCard({ article, index }: { article: any; index: number }) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: Math.min(index * 0.06, 0.4), duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
       whileHover={{ y: -6 }}
-      className="group cursor-pointer"
+      className="group cursor-pointer h-full"
       onClick={() => nav(getArticleHref(article))}
     >
-      <div className="relative overflow-hidden rounded-3xl border border-border/40 bg-card shadow-sm transition-all duration-300 group-hover:border-blue-400/50 group-hover:shadow-xl group-hover:shadow-blue-500/10">
-        {img && (
-          <div className="relative h-48 overflow-hidden">
+      <div className="relative flex flex-col overflow-hidden rounded-3xl border border-border/40 bg-card shadow-sm transition-all duration-300 group-hover:border-blue-400/50 group-hover:shadow-xl group-hover:shadow-blue-500/10 h-full">
+        {img ? (
+          <div className="relative h-48 overflow-hidden shrink-0">
             <img src={img} alt={article.title} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
             <div className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1 backdrop-blur-sm">
               <span className="text-sm">{sportEmoji}</span>
               <span className="text-[10px] font-black uppercase tracking-wider text-white">
-                {sportType === "pilka_nozna" ? "Piłka" : sportType === "zuzel" ? "Żużel" : sportType === "siatkowka" ? "Siatkówka" : "Sport"}
+                {SPORT_TYPE_LABEL[sportType] || "Sport"}
               </span>
             </div>
             {article.featured && (
@@ -68,13 +84,32 @@ function SportArticleCard({ article, index }: { article: any; index: number }) {
               </div>
             )}
           </div>
+        ) : (
+          <div className="relative h-48 shrink-0 bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-blue-950/30 dark:to-indigo-950/30 flex items-center justify-center">
+            <span className="text-5xl opacity-30">{sportEmoji}</span>
+            <div className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-blue-600/80 px-2.5 py-1">
+              <span className="text-[10px] font-black uppercase tracking-wider text-white">
+                {SPORT_TYPE_LABEL[sportType] || "Sport"}
+              </span>
+            </div>
+          </div>
         )}
-        <div className="p-5">
+        <div className="flex flex-col flex-1 p-5">
           <h3 className="mb-2 line-clamp-2 text-base font-black leading-tight text-foreground group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">{article.title}</h3>
           {fixtureLabel && <p className="mb-2 text-xs font-semibold text-blue-700 dark:text-blue-300">{fixtureLabel}</p>}
-          {article.excerpt && <p className="mb-3 line-clamp-2 text-sm text-muted-foreground leading-relaxed">{article.excerpt}</p>}
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-muted-foreground">{article.author || "Love Bydgoszcz"}</span>
+          {article.excerpt && <p className="mb-3 line-clamp-2 text-sm text-muted-foreground leading-relaxed flex-1">{article.excerpt}</p>}
+          <div className="flex items-center justify-between mt-auto pt-3 border-t border-border/40">
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-muted-foreground">{article.author || "Love Bydgoszcz"}</span>
+              {date && (
+                <>
+                  <span className="text-muted-foreground/40">·</span>
+                  <span className="flex items-center gap-1 text-xs text-muted-foreground/70">
+                    <Calendar className="h-3 w-3" />{date}
+                  </span>
+                </>
+              )}
+            </div>
             <div className="flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-blue-400 opacity-0 group-hover:opacity-100 transition-opacity">
               Czytaj <ChevronRight className="h-3 w-3" />
             </div>
@@ -86,18 +121,17 @@ function SportArticleCard({ article, index }: { article: any; index: number }) {
   );
 }
 
-// Team logo circle component
 function TeamCircle({ team }: { team: any }) {
   return (
     <motion.div
       whileHover={{ scale: 1.08, y: -4 }}
       className="flex flex-col items-center gap-2 cursor-pointer group"
     >
-      <div className="relative h-16 w-16 rounded-full border-2 border-white/30 bg-white/15 backdrop-blur-sm overflow-hidden flex items-center justify-center shadow-lg group-hover:border-white/60 transition-all">
+      <div className="relative h-16 w-16 rounded-full border-2 border-white/30 bg-white/15 backdrop-blur-sm overflow-hidden flex items-center justify-center shadow-lg group-hover:border-white/60 transition-all duration-300">
         {team.logo ? (
           <img src={team.logo} alt={team.name} className="h-12 w-12 object-contain" />
         ) : (
-          <span className="text-lg font-black text-white">{(team.shortName || team.name).slice(0, 3)}</span>
+          <span className="text-base font-black text-white">{(team.shortName || team.name).slice(0, 3)}</span>
         )}
       </div>
       <span className="text-[10px] font-bold text-white/70 text-center leading-tight max-w-[72px] group-hover:text-white transition-colors">{team.shortName || team.name}</span>
@@ -105,7 +139,6 @@ function TeamCircle({ team }: { team: any }) {
   );
 }
 
-// Match result card
 function MatchResultCard({ match }: { match: any }) {
   const isFinished = match.matchStatus === "zakonczony";
   const isLive = match.matchStatus === "trwa";
@@ -144,17 +177,12 @@ export default function SportPage() {
 
   const filteredArticles = resolvedArticles?.filter(a => sportFilter === "all" || (a as any).sport?.sportType === sportFilter);
 
-  // Determine which teams to show in hero (from config or all teams)
   const heroTeams = (() => {
     if (!allTeams) return [];
     const activeTeams = allTeams.filter(t => t.isActive !== false);
     if (heroConfig && heroConfig.length > 0) {
-      const visibleConfig = heroConfig
-        .filter(c => c.isVisible)
-        .sort((a, b) => a.order - b.order);
-      return visibleConfig
-        .map(c => activeTeams.find(t => t._id === c.itemId))
-        .filter(Boolean);
+      const visibleConfig = heroConfig.filter(c => c.isVisible).sort((a, b) => a.order - b.order);
+      return visibleConfig.map(c => activeTeams.find(t => t._id === c.itemId)).filter(Boolean);
     }
     return activeTeams.slice(0, 8);
   })();
@@ -173,13 +201,15 @@ export default function SportPage() {
 
   if (resolvedArticles === undefined) return <SportSkeleton />;
 
+  const featuredArticles = filteredArticles?.filter(a => a.featured) || [];
+  const regularArticles = filteredArticles?.filter(a => !a.featured) || [];
+
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
 
       {/* ── HERO ─────────────────────────────────────────────────────────── */}
       <div ref={heroRef} className="relative overflow-hidden bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 dark:from-[#0a0f1e] dark:via-[#0d1530] dark:to-[#0a0f1e] pt-24 pb-0">
-        {/* Animated grid */}
         <motion.div style={{ y: heroY, opacity: heroOpacity }} className="pointer-events-none absolute inset-0">
           <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff15_1px,transparent_1px),linear-gradient(to_bottom,#ffffff15_1px,transparent_1px)] dark:bg-[linear-gradient(to_right,#3b82f620_1px,transparent_1px),linear-gradient(to_bottom,#3b82f620_1px,transparent_1px)] bg-[size:3rem_3rem]" />
           <div className="absolute right-0 top-0 h-[700px] w-[700px] -translate-y-1/4 translate-x-1/4 rounded-full bg-white/10 dark:bg-blue-600/20 blur-[140px]" />
@@ -198,7 +228,7 @@ export default function SportPage() {
               key={i}
               animate={{ y: [0, -16, 0], rotate: [0, i % 2 === 0 ? 8 : -8, 0] }}
               transition={{ duration: dur, repeat: Infinity, ease: "easeInOut", delay }}
-              className={`absolute ${size} opacity-[0.15]`}
+              className={`absolute ${size} opacity-[0.12]`}
               style={pos as any}
             >
               {emoji}
@@ -213,7 +243,6 @@ export default function SportPage() {
             transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
             className="text-center pb-8"
           >
-            {/* Live badge */}
             <motion.div
               initial={{ scale: 0.8, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
@@ -229,7 +258,6 @@ export default function SportPage() {
               <span className="text-sm font-black uppercase tracking-widest text-white">Sport w Bydgoszczy</span>
             </motion.div>
 
-            {/* Title */}
             <h1 className="mb-5 text-6xl font-black leading-[0.95] tracking-[-0.04em] text-white md:text-8xl">
               Sportowe
               <br />
@@ -293,7 +321,6 @@ export default function SportPage() {
           </motion.div>
         </div>
 
-        {/* Wave */}
         <div className="relative z-10">
           <svg viewBox="0 0 1440 80" preserveAspectRatio="none" className="h-16 w-full block">
             <path d="M0,40 C360,80 720,0 1080,40 C1260,60 1380,20 1440,40 L1440,80 L0,80 Z" className="fill-background" />
@@ -350,7 +377,7 @@ export default function SportPage() {
       {/* ── CONTENT ───────────────────────────────────────────────────────── */}
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         {/* Featured */}
-        {filteredArticles && filteredArticles.some(a => a.featured) && (
+        {featuredArticles.length > 0 && (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-12">
             <div className="mb-6 flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-yellow-500 to-orange-600 shadow-lg">
@@ -362,47 +389,42 @@ export default function SportPage() {
               </div>
             </div>
             <div className="grid gap-5 md:grid-cols-2">
-              {filteredArticles.filter(a => a.featured).slice(0, 2).map((article, index) => {
-                return (
-                  <motion.div
-                    key={article._id}
-                    initial={{ opacity: 0, scale: 0.96 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: index * 0.1 }}
-                    whileHover={{ scale: 1.02, y: -4 }}
-                    className="group relative cursor-pointer overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-700 dark:from-[#0a1628] dark:via-[#0d1f3c] dark:to-[#0a1628] p-7 shadow-2xl border border-blue-400/30 dark:border-blue-500/20"
-                    onClick={() => window.location.href = getArticleHref(article)}
-                  >
-                    <div className="absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-indigo-600/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                    <div className="absolute top-0 right-0 h-40 w-40 rounded-full bg-white/10 dark:bg-blue-500/10 blur-3xl" />
-                    <div className="relative z-10">
-                      <div className="mb-4 flex items-center gap-2">
-                        <div className="rounded-full bg-yellow-400/90 px-3 py-1">
-                          <span className="text-xs font-black uppercase text-yellow-900">⚡ Wyróżnione</span>
-                        </div>
-                        {(article as any).sport?.sportType && (
-                          <div className="rounded-full border border-white/20 bg-white/15 px-3 py-1 backdrop-blur-sm">
-                            <span className="text-xs font-bold text-white">
-                              {(article as any).sport.sportType === "pilka_nozna" && "⚽ Piłka nożna"}
-                              {(article as any).sport.sportType === "zuzel" && "🏍️ Żużel"}
-                              {(article as any).sport.sportType === "siatkowka" && "🏐 Siatkówka"}
-                              {(article as any).sport.sportType === "inne" && "🏆 Inne"}
-                            </span>
-                          </div>
-                        )}
+              {featuredArticles.slice(0, 2).map((article, index) => (
+                <motion.div
+                  key={article._id}
+                  initial={{ opacity: 0, scale: 0.96 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: index * 0.1 }}
+                  whileHover={{ scale: 1.02, y: -4 }}
+                  className="group relative cursor-pointer overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-700 dark:from-[#0a1628] dark:via-[#0d1f3c] dark:to-[#0a1628] p-7 shadow-2xl border border-blue-400/30 dark:border-blue-500/20"
+                  onClick={() => window.location.href = getArticleHref(article)}
+                >
+                  <div className="absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-indigo-600/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                  <div className="absolute top-0 right-0 h-40 w-40 rounded-full bg-white/10 dark:bg-blue-500/10 blur-3xl" />
+                  <div className="relative z-10">
+                    <div className="mb-4 flex items-center gap-2">
+                      <div className="rounded-full bg-yellow-400/90 px-3 py-1">
+                        <span className="text-xs font-black uppercase text-yellow-900">⚡ Wyróżnione</span>
                       </div>
-                      <h3 className="mb-3 text-xl font-black leading-tight text-white">{article.title}</h3>
-                      <p className="mb-4 text-sm leading-relaxed text-white/60">{article.excerpt}</p>
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs text-white/40">{article.author}</span>
-                        <div className="flex items-center gap-1 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-bold text-white opacity-0 group-hover:opacity-100 transition-opacity">
-                          Czytaj <ChevronRight className="h-3 w-3" />
+                      {(article as any).sport?.sportType && (
+                        <div className="rounded-full border border-white/20 bg-white/15 px-3 py-1 backdrop-blur-sm">
+                          <span className="text-xs font-bold text-white">
+                            {SPORT_TYPE_LABEL[(article as any).sport.sportType] || "Sport"}
+                          </span>
                         </div>
+                      )}
+                    </div>
+                    <h3 className="mb-3 text-xl font-black leading-tight text-white">{article.title}</h3>
+                    <p className="mb-4 text-sm leading-relaxed text-white/60">{article.excerpt}</p>
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs text-white/40">{article.author}</span>
+                      <div className="flex items-center gap-1 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-bold text-white opacity-0 group-hover:opacity-100 transition-opacity">
+                        Czytaj <ChevronRight className="h-3 w-3" />
                       </div>
                     </div>
-                  </motion.div>
-                );
-              })}
+                  </div>
+                </motion.div>
+              ))}
             </div>
           </motion.div>
         )}
@@ -419,20 +441,26 @@ export default function SportPage() {
         )}
 
         {/* Grid */}
-        {filteredArticles && filteredArticles.length > 0 && (
+        {regularArticles.length > 0 && (
           <>
-            <div className="mb-6 flex items-center gap-2">
-              <Award className="h-4 w-4 text-muted-foreground" />
-              <p className="text-sm font-bold text-muted-foreground">
-                <span className="text-foreground">{filteredArticles.length}</span> artykułów
-              </p>
+            <div className="mb-6 flex items-center gap-3">
+              <Award className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+              <h2 className="text-lg font-black text-foreground">Wszystkie materiały</h2>
+              <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-bold text-muted-foreground">{regularArticles.length}</span>
             </div>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {filteredArticles.map((article, index) => (
+              {regularArticles.map((article, index) => (
                 <SportArticleCard key={article._id} article={article} index={index} />
               ))}
             </div>
           </>
+        )}
+        {featuredArticles.length > 0 && regularArticles.length === 0 && filteredArticles && filteredArticles.length > 0 && (
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 mt-8">
+            {featuredArticles.slice(2).map((article, index) => (
+              <SportArticleCard key={article._id} article={article} index={index} />
+            ))}
+          </div>
         )}
       </div>
 

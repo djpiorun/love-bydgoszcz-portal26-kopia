@@ -3,7 +3,7 @@ import { api } from "@/convex/_generated/api";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import BackToTop from "@/components/BackToTop";
-import { HardHat, TrendingUp, Activity, CheckCircle2, Clock, AlertCircle, BarChart3, MapPin, ChevronRight, Wrench, Building2 } from "lucide-react";
+import { HardHat, TrendingUp, Activity, CheckCircle2, Clock, AlertCircle, BarChart3, MapPin, ChevronRight, Wrench, Building2, Calendar } from "lucide-react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useState, useRef } from "react";
 import { Link, useNavigate } from "react-router";
@@ -21,11 +21,19 @@ const STATUS_CONFIG = {
 function InvestmentSkeleton() {
   return (
     <div className="min-h-screen bg-background">
+      <Navbar />
       <div className="h-[480px] animate-pulse bg-orange-50 dark:bg-orange-900/10" />
       <div className="mx-auto max-w-7xl px-4 py-12">
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {[...Array(6)].map((_, i) => (
-            <div key={i} className="h-80 rounded-3xl bg-muted animate-pulse" style={{ animationDelay: `${i * 80}ms` }} />
+            <div key={i} className="overflow-hidden rounded-3xl border border-border/40 bg-card animate-pulse" style={{ animationDelay: `${i * 80}ms` }}>
+              <div className="h-44 bg-muted" />
+              <div className="p-5 space-y-3">
+                <div className="h-2 bg-muted rounded-full w-full" />
+                <div className="h-4 bg-muted rounded-full w-3/4" />
+                <div className="h-3 bg-muted rounded-full w-full" />
+              </div>
+            </div>
           ))}
         </div>
       </div>
@@ -38,6 +46,7 @@ function InvestmentCard({ article, index }: { article: any; index: number }) {
   const investment = (article as any).investment;
   const statusKey = investment?.projectStatus || "planowana";
   const cfg = STATUS_CONFIG[statusKey as keyof typeof STATUS_CONFIG] || STATUS_CONFIG.planowana;
+  const date = article.publishedAt ? new Date(article.publishedAt).toLocaleDateString("pl-PL", { day: "numeric", month: "short" }) : null;
 
   return (
     <motion.div
@@ -45,20 +54,27 @@ function InvestmentCard({ article, index }: { article: any; index: number }) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: Math.min(index * 0.06, 0.4), duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
       whileHover={{ y: -5 }}
-      className="group cursor-pointer"
+      className="group cursor-pointer h-full"
       onClick={() => nav(getArticleHref(article))}
     >
-      <div className="relative overflow-hidden rounded-3xl border border-border/40 bg-card shadow-sm transition-all duration-300 group-hover:border-orange-400/50 group-hover:shadow-xl group-hover:shadow-orange-500/10">
-        {article.imageUrl && (
-          <div className="relative h-44 overflow-hidden">
+      <div className="relative flex flex-col overflow-hidden rounded-3xl border border-border/40 bg-card shadow-sm transition-all duration-300 group-hover:border-orange-400/50 group-hover:shadow-xl group-hover:shadow-orange-500/10 h-full">
+        {article.imageUrl ? (
+          <div className="relative h-44 overflow-hidden shrink-0">
             <img src={article.imageUrl} alt={article.title} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
             <div className={`absolute left-3 top-3 rounded-full border px-2.5 py-1 text-[10px] font-black uppercase tracking-wider backdrop-blur-sm ${cfg.light}`}>
               {cfg.label}
             </div>
           </div>
+        ) : (
+          <div className="relative h-44 shrink-0 bg-gradient-to-br from-orange-50 to-amber-100 dark:from-orange-950/30 dark:to-amber-950/30 flex items-center justify-center">
+            <HardHat className="h-12 w-12 text-orange-300 dark:text-orange-700" />
+            <div className={`absolute left-3 top-3 rounded-full border px-2.5 py-1 text-[10px] font-black uppercase tracking-wider ${cfg.light}`}>
+              {cfg.label}
+            </div>
+          </div>
         )}
-        <div className="p-5">
+        <div className="flex flex-col flex-1 p-5">
           {investment?.progressPercent !== undefined && (
             <div className="mb-3">
               <div className="flex items-center justify-between mb-1">
@@ -78,14 +94,24 @@ function InvestmentCard({ article, index }: { article: any; index: number }) {
           <h3 className="mb-2 line-clamp-2 text-base font-black leading-tight text-foreground group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors">{article.title}</h3>
           {investment?.location && (
             <div className="mb-2 flex items-center gap-1.5 text-xs text-muted-foreground">
-              <MapPin className="h-3 w-3" />
-              {investment.location}
+              <MapPin className="h-3 w-3 shrink-0" />
+              <span className="truncate">{investment.location}</span>
             </div>
           )}
-          {article.excerpt && <p className="mb-3 line-clamp-2 text-sm text-muted-foreground leading-relaxed">{article.excerpt}</p>}
-          <div className="flex items-center justify-between border-t border-border/40 pt-3">
-            <span className="text-xs text-muted-foreground">{investment?.budget || article.author}</span>
-            <div className="flex items-center gap-1 text-xs font-bold text-orange-600 dark:text-orange-400 opacity-0 group-hover:opacity-100 transition-opacity">
+          {article.excerpt && <p className="mb-3 line-clamp-2 text-sm text-muted-foreground leading-relaxed flex-1">{article.excerpt}</p>}
+          <div className="flex items-center justify-between mt-auto pt-3 border-t border-border/40">
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-muted-foreground truncate max-w-[100px]">{investment?.budget || article.author}</span>
+              {date && (
+                <>
+                  <span className="text-muted-foreground/40">·</span>
+                  <span className="flex items-center gap-1 text-xs text-muted-foreground/70 shrink-0">
+                    <Calendar className="h-3 w-3" />{date}
+                  </span>
+                </>
+              )}
+            </div>
+            <div className="flex items-center gap-1 text-xs font-bold text-orange-600 dark:text-orange-400 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
               Czytaj <ChevronRight className="h-3 w-3" />
             </div>
           </div>
@@ -96,14 +122,13 @@ function InvestmentCard({ article, index }: { article: any; index: number }) {
   );
 }
 
-// Investment cover card for hero strip
 function InvestmentHeroCard({ investment }: { investment: any }) {
   const statusCfg = STATUS_CONFIG[investment.projectStatus as keyof typeof STATUS_CONFIG] || STATUS_CONFIG.planowana;
   return (
     <Link to={`/inwestycje/${investment.slug}`}>
       <motion.div
         whileHover={{ scale: 1.04, y: -4 }}
-        className="flex flex-col gap-2 rounded-2xl border border-white/20 bg-white/10 backdrop-blur-sm p-3 cursor-pointer group hover:border-white/40 transition-all min-w-[140px] max-w-[160px]"
+        className="flex flex-col gap-2 rounded-2xl border border-white/20 bg-white/10 backdrop-blur-sm p-3 cursor-pointer group hover:border-white/40 transition-all duration-300 min-w-[140px] max-w-[160px]"
       >
         {investment.mainImageUrl ? (
           <div className="h-16 w-full rounded-xl overflow-hidden">
@@ -122,7 +147,7 @@ function InvestmentHeroCard({ investment }: { investment: any }) {
         </div>
         {investment.progressPercent !== undefined && (
           <div className="h-1 overflow-hidden rounded-full bg-white/20">
-            <div className="h-full rounded-full bg-white/70" style={{ width: `${investment.progressPercent}%` }} />
+            <div className="h-full rounded-full bg-white/70 transition-all" style={{ width: `${investment.progressPercent}%` }} />
           </div>
         )}
       </motion.div>
@@ -151,22 +176,20 @@ export default function InvestmentsPage() {
     return resolvedArticles?.filter(a => (a as any).investment?.projectStatus === id).length || 0;
   };
 
-  // Determine which investments to show in hero
   const heroInvestments = (() => {
     if (!allInvestments) return [];
     const activeInvestments = allInvestments.filter(inv => inv.isActive !== false);
     if (heroConfig && heroConfig.length > 0) {
-      const visibleConfig = heroConfig
-        .filter(c => c.isVisible)
-        .sort((a, b) => a.order - b.order);
-      return visibleConfig
-        .map(c => activeInvestments.find(inv => inv._id === c.itemId))
-        .filter(Boolean);
+      const visibleConfig = heroConfig.filter(c => c.isVisible).sort((a, b) => a.order - b.order);
+      return visibleConfig.map(c => activeInvestments.find(inv => inv._id === c.itemId)).filter(Boolean);
     }
     return activeInvestments.filter(inv => inv.projectStatus === "w_trakcie").slice(0, 5);
   })();
 
   if (resolvedArticles === undefined) return <InvestmentSkeleton />;
+
+  const featuredArticles = filteredArticles?.filter(a => a.featured) || [];
+  const regularArticles = filteredArticles?.filter(a => !a.featured) || [];
 
   return (
     <div className="min-h-screen bg-background">
@@ -180,7 +203,6 @@ export default function InvestmentsPage() {
           <div className="absolute bottom-0 left-0 h-[400px] w-[400px] -translate-x-1/3 translate-y-1/3 rounded-full bg-amber-300/15 blur-[120px]" />
         </motion.div>
 
-        {/* Floating icons */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           {[
             { Icon: HardHat, top: "20%", left: "6%", dur: 8, delay: 0 },
@@ -227,7 +249,6 @@ export default function InvestmentsPage() {
               Śledź postęp realizacji inwestycji w Bydgoszczy — od planowania do oddania do użytku
             </p>
 
-            {/* Stats */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -254,7 +275,6 @@ export default function InvestmentsPage() {
               ))}
             </motion.div>
 
-            {/* Investments strip */}
             {heroInvestments.length > 0 && (
               <motion.div
                 initial={{ opacity: 0, y: 16 }}
@@ -288,7 +308,6 @@ export default function InvestmentsPage() {
           </motion.div>
         </div>
 
-        {/* Wave */}
         <div className="relative z-10">
           <svg viewBox="0 0 1440 80" preserveAspectRatio="none" className="h-16 w-full block">
             <path d="M0,40 C360,80 720,0 1080,40 C1260,60 1380,20 1440,40 L1440,80 L0,80 Z" className="fill-background" />
@@ -327,8 +346,7 @@ export default function InvestmentsPage() {
 
       {/* ── CONTENT ───────────────────────────────────────────────────────── */}
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        {/* Featured */}
-        {filteredArticles && filteredArticles.some(a => a.featured) && (
+        {featuredArticles.length > 0 && (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-12">
             <div className="mb-6 flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-600 to-red-600 shadow-lg">
@@ -340,7 +358,7 @@ export default function InvestmentsPage() {
               </div>
             </div>
             <div className="grid gap-5 md:grid-cols-2">
-              {filteredArticles.filter(a => a.featured).slice(0, 2).map((article, index) => {
+              {featuredArticles.slice(0, 2).map((article, index) => {
                 const investment = (article as any).investment;
                 return (
                   <motion.div
@@ -353,6 +371,7 @@ export default function InvestmentsPage() {
                     onClick={() => window.location.href = getArticleHref(article)}
                   >
                     <div className="absolute top-0 right-0 h-40 w-40 rounded-full bg-white/10 dark:bg-orange-500/10 blur-3xl" />
+                    <div className="absolute inset-0 bg-gradient-to-br from-white/3 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                     <div className="relative z-10">
                       <div className="mb-4 flex items-center justify-between">
                         <div className="rounded-full bg-white/20 border border-white/30 px-3 py-1">
@@ -394,7 +413,6 @@ export default function InvestmentsPage() {
           </motion.div>
         )}
 
-        {/* Empty state */}
         {filteredArticles?.length === 0 && (
           <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="py-24 text-center">
             <div className="mx-auto mb-6 flex h-24 w-24 items-center justify-center rounded-full bg-orange-100 dark:bg-orange-900/20">
@@ -405,17 +423,15 @@ export default function InvestmentsPage() {
           </motion.div>
         )}
 
-        {/* Grid */}
-        {filteredArticles && filteredArticles.length > 0 && (
+        {regularArticles.length > 0 && (
           <>
-            <div className="mb-6 flex items-center gap-2">
-              <HardHat className="h-4 w-4 text-muted-foreground" />
-              <p className="text-sm font-bold text-muted-foreground">
-                <span className="text-foreground">{filteredArticles.length}</span> inwestycji
-              </p>
+            <div className="mb-6 flex items-center gap-3">
+              <HardHat className="h-5 w-5 text-orange-500 dark:text-orange-400" />
+              <h2 className="text-lg font-black text-foreground">Wszystkie inwestycje</h2>
+              <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-bold text-muted-foreground">{regularArticles.length}</span>
             </div>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {filteredArticles.map((article, index) => (
+              {regularArticles.map((article, index) => (
                 <InvestmentCard key={article._id} article={article} index={index} />
               ))}
             </div>

@@ -3,7 +3,7 @@ import { api } from "@/convex/_generated/api";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import BackToTop from "@/components/BackToTop";
-import { Building2, FileText, Users, ChevronRight, BookOpen, Scale, Landmark, Globe, TrendingUp } from "lucide-react";
+import { Building2, FileText, Users, ChevronRight, BookOpen, Scale, Landmark, Globe, Calendar } from "lucide-react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useState, useRef } from "react";
 import { useNavigate, Link } from "react-router";
@@ -20,11 +20,19 @@ const PARTY_COLORS: Record<string, string> = {
 function PoliticsSkeleton() {
   return (
     <div className="min-h-screen bg-background">
+      <Navbar />
       <div className="h-[480px] animate-pulse bg-slate-100 dark:bg-slate-900/50" />
       <div className="mx-auto max-w-7xl px-4 py-12">
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {[...Array(6)].map((_, i) => (
-            <div key={i} className="h-80 rounded-2xl bg-muted animate-pulse" style={{ animationDelay: `${i * 80}ms` }} />
+            <div key={i} className="overflow-hidden rounded-2xl border border-border/40 bg-card animate-pulse" style={{ animationDelay: `${i * 80}ms` }}>
+              <div className="h-44 bg-muted" />
+              <div className="p-5 space-y-3">
+                <div className="h-4 bg-muted rounded-full w-3/4" />
+                <div className="h-3 bg-muted rounded-full w-full" />
+                <div className="h-3 bg-muted rounded-full w-2/3" />
+              </div>
+            </div>
           ))}
         </div>
       </div>
@@ -38,6 +46,7 @@ function PoliticsArticleCard({ article, index }: { article: any; index: number }
   const party = article.__relationMeta?.primaryParty || (article as any).politics?.politicians?.[0]?.party;
   const partyClass = party ? (PARTY_COLORS[party] || "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700") : null;
   const materialType = article.__relationMeta?.politicalMaterialType;
+  const date = article.publishedAt ? new Date(article.publishedAt).toLocaleDateString("pl-PL", { day: "numeric", month: "short" }) : null;
 
   return (
     <motion.div
@@ -45,12 +54,12 @@ function PoliticsArticleCard({ article, index }: { article: any; index: number }
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: Math.min(index * 0.06, 0.4), duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
       whileHover={{ y: -5 }}
-      className="group cursor-pointer"
+      className="group cursor-pointer h-full"
       onClick={() => nav(getArticleHref(article))}
     >
-      <div className="relative overflow-hidden rounded-2xl border border-border/50 bg-card shadow-sm transition-all duration-300 group-hover:border-slate-400/50 dark:group-hover:border-slate-600/50 group-hover:shadow-lg">
-        {img && (
-          <div className="relative h-44 overflow-hidden">
+      <div className="relative flex flex-col overflow-hidden rounded-2xl border border-border/50 bg-card shadow-sm transition-all duration-300 group-hover:border-slate-400/50 dark:group-hover:border-slate-600/50 group-hover:shadow-lg h-full">
+        {img ? (
+          <div className="relative h-44 overflow-hidden shrink-0">
             <img src={img} alt={article.title} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
             {partyClass && (
@@ -59,13 +68,32 @@ function PoliticsArticleCard({ article, index }: { article: any; index: number }
               </div>
             )}
           </div>
+        ) : (
+          <div className="relative h-44 shrink-0 bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800/50 dark:to-slate-900/50 flex items-center justify-center">
+            <Scale className="h-12 w-12 text-slate-300 dark:text-slate-600" />
+            {partyClass && (
+              <div className={`absolute left-3 top-3 rounded-full border px-2.5 py-1 text-[10px] font-black uppercase tracking-wider ${partyClass}`}>
+                {party}
+              </div>
+            )}
+          </div>
         )}
-        <div className="p-5">
+        <div className="flex flex-col flex-1 p-5">
           <h3 className="mb-2 line-clamp-2 text-base font-bold leading-snug text-foreground group-hover:text-slate-600 dark:group-hover:text-slate-300 transition-colors">{article.title}</h3>
           {materialType && <p className="mb-2 text-xs font-semibold text-slate-600 dark:text-slate-300">{materialType}</p>}
-          {article.excerpt && <p className="mb-3 line-clamp-2 text-sm text-muted-foreground leading-relaxed">{article.excerpt}</p>}
-          <div className="flex items-center justify-between border-t border-border/40 pt-3">
-            <span className="text-xs text-muted-foreground">{article.author || "Love Bydgoszcz"}</span>
+          {article.excerpt && <p className="mb-3 line-clamp-2 text-sm text-muted-foreground leading-relaxed flex-1">{article.excerpt}</p>}
+          <div className="flex items-center justify-between mt-auto pt-3 border-t border-border/40">
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-muted-foreground">{article.author || "Love Bydgoszcz"}</span>
+              {date && (
+                <>
+                  <span className="text-muted-foreground/40">·</span>
+                  <span className="flex items-center gap-1 text-xs text-muted-foreground/70">
+                    <Calendar className="h-3 w-3" />{date}
+                  </span>
+                </>
+              )}
+            </div>
             <div className="flex items-center gap-1 text-xs font-semibold text-slate-500 dark:text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity">
               Czytaj <ChevronRight className="h-3 w-3" />
             </div>
@@ -77,7 +105,6 @@ function PoliticsArticleCard({ article, index }: { article: any; index: number }
   );
 }
 
-// Politician cover circle
 function PoliticianCover({ politician }: { politician: any }) {
   return (
     <Link to={`/polityka/polityk/${politician.slug}`}>
@@ -85,7 +112,7 @@ function PoliticianCover({ politician }: { politician: any }) {
         whileHover={{ scale: 1.08, y: -4 }}
         className="flex flex-col items-center gap-2 cursor-pointer group"
       >
-        <div className="relative h-16 w-16 rounded-full border-2 border-white/30 bg-white/15 backdrop-blur-sm overflow-hidden shadow-lg group-hover:border-white/60 transition-all">
+        <div className="relative h-16 w-16 rounded-full border-2 border-white/30 bg-white/15 backdrop-blur-sm overflow-hidden shadow-lg group-hover:border-white/60 transition-all duration-300">
           {politician.photo ? (
             <img src={politician.photo} alt={politician.fullName} className="h-full w-full object-cover" />
           ) : (
@@ -94,9 +121,9 @@ function PoliticianCover({ politician }: { politician: any }) {
             </div>
           )}
         </div>
-        <div className="text-center">
-          <p className="text-[10px] font-bold text-white/80 leading-tight max-w-[72px] group-hover:text-white transition-colors">{politician.fullName.split(" ")[0]}</p>
-          <p className="text-[9px] text-white/50 leading-tight max-w-[72px]">{politician.fullName.split(" ").slice(1).join(" ")}</p>
+        <div className="text-center max-w-[80px]">
+          <p className="text-[10px] font-bold text-white/80 leading-tight group-hover:text-white transition-colors truncate">{politician.fullName}</p>
+          {politician.party && <p className="text-[9px] text-white/45 leading-tight truncate">{politician.party}</p>}
         </div>
       </motion.div>
     </Link>
@@ -127,22 +154,20 @@ export default function PoliticsPage() {
     ].filter(Boolean)) || []
   )];
 
-  // Determine which politicians to show in hero
   const heroPoliticians = (() => {
     if (!allPoliticians) return [];
-    const activePoliticians = allPoliticians.filter(p => p.isActive !== false);
+    const active = allPoliticians.filter(p => p.isActive !== false);
     if (heroConfig && heroConfig.length > 0) {
-      const visibleConfig = heroConfig
-        .filter(c => c.isVisible)
-        .sort((a, b) => a.order - b.order);
-      return visibleConfig
-        .map(c => activePoliticians.find(p => p._id === c.itemId))
-        .filter(Boolean);
+      const visibleConfig = heroConfig.filter(c => c.isVisible).sort((a, b) => a.order - b.order);
+      return visibleConfig.map(c => active.find(p => p._id === c.itemId)).filter(Boolean);
     }
-    return activePoliticians.slice(0, 8);
+    return active.slice(0, 8);
   })();
 
   if (resolvedArticles === undefined) return <PoliticsSkeleton />;
+
+  const featuredArticles = filteredArticles?.filter(a => a.featured) || [];
+  const regularArticles = filteredArticles?.filter(a => !a.featured) || [];
 
   return (
     <div className="min-h-screen bg-background">
@@ -156,7 +181,6 @@ export default function PoliticsPage() {
           <div className="absolute bottom-0 left-0 h-[400px] w-[400px] -translate-x-1/3 translate-y-1/3 rounded-full bg-blue-400/8 dark:bg-blue-600/10 blur-[120px]" />
         </motion.div>
 
-        {/* Decorative icons */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           {[
             { Icon: Landmark, top: "20%", left: "6%", dur: 8, delay: 0 },
@@ -166,7 +190,7 @@ export default function PoliticsPage() {
           ].map(({ Icon, dur, delay, ...pos }, i) => (
             <motion.div
               key={i}
-              animate={{ y: [0, -12, 0], opacity: [0.06, 0.12, 0.06] }}
+              animate={{ y: [0, -12, 0], opacity: [0.05, 0.1, 0.05] }}
               transition={{ duration: dur, repeat: Infinity, ease: "easeInOut", delay }}
               className="absolute text-white"
               style={pos as any}
@@ -203,7 +227,6 @@ export default function PoliticsPage() {
               Analizy, komentarze i relacje z życia politycznego Bydgoszczy i regionu
             </p>
 
-            {/* Stats */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -229,7 +252,6 @@ export default function PoliticsPage() {
               ))}
             </motion.div>
 
-            {/* Politician covers strip */}
             {heroPoliticians.length > 0 && (
               <motion.div
                 initial={{ opacity: 0, y: 16 }}
@@ -263,7 +285,6 @@ export default function PoliticsPage() {
           </motion.div>
         </div>
 
-        {/* Wave */}
         <div className="relative z-10">
           <svg viewBox="0 0 1440 80" preserveAspectRatio="none" className="h-16 w-full block">
             <path d="M0,40 C360,80 720,0 1080,40 C1260,60 1380,20 1440,40 L1440,80 L0,80 Z" className="fill-background" />
@@ -285,7 +306,7 @@ export default function PoliticsPage() {
                 onClick={() => setPartyFilter("all")}
                 className={`flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-all duration-200 ${
                   partyFilter === "all"
-                    ? "bg-slate-800 dark:bg-slate-200 text-white dark:text-slate-900 shadow-lg"
+                    ? "bg-slate-700 dark:bg-slate-300 text-white dark:text-slate-900 shadow-lg"
                     : "bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground"
                 }`}
               >
@@ -299,7 +320,7 @@ export default function PoliticsPage() {
                   onClick={() => setPartyFilter(party)}
                   className={`flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-all duration-200 ${
                     partyFilter === party
-                      ? "bg-slate-800 dark:bg-slate-200 text-white dark:text-slate-900 shadow-lg"
+                      ? "bg-slate-700 dark:bg-slate-300 text-white dark:text-slate-900 shadow-lg"
                       : "bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground"
                   }`}
                 >
@@ -313,8 +334,7 @@ export default function PoliticsPage() {
 
       {/* ── CONTENT ───────────────────────────────────────────────────────── */}
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        {/* Featured editorial cards */}
-        {filteredArticles && filteredArticles.some(a => a.featured) && (
+        {featuredArticles.length > 0 && (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-12">
             <div className="mb-6 flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-700 dark:bg-slate-600 shadow-lg">
@@ -326,7 +346,7 @@ export default function PoliticsPage() {
               </div>
             </div>
             <div className="grid gap-5 md:grid-cols-2">
-              {filteredArticles.filter(a => a.featured).slice(0, 2).map((article, index) => {
+              {featuredArticles.slice(0, 2).map((article, index) => {
                 const party = (article as any).politics?.politicians?.[0]?.party;
                 return (
                   <motion.div
@@ -339,6 +359,7 @@ export default function PoliticsPage() {
                     onClick={() => window.location.href = getArticleHref(article)}
                   >
                     <div className="absolute top-0 right-0 h-40 w-40 rounded-full bg-white/5 blur-3xl" />
+                    <div className="absolute inset-0 bg-gradient-to-br from-white/3 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                     <div className="relative z-10">
                       <div className="mb-4 flex items-center gap-2">
                         <div className="flex items-center gap-1.5 rounded-full bg-white/15 border border-white/20 px-3 py-1">
@@ -367,28 +388,25 @@ export default function PoliticsPage() {
           </motion.div>
         )}
 
-        {/* Empty state */}
         {filteredArticles?.length === 0 && (
           <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="py-24 text-center">
-            <div className="mx-auto mb-6 flex h-24 w-24 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-900/50">
-              <Building2 className="h-12 w-12 text-slate-500" />
+            <div className="mx-auto mb-6 flex h-24 w-24 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800">
+              <Scale className="h-12 w-12 text-slate-400 dark:text-slate-500" />
             </div>
             <h3 className="mb-2 text-2xl font-black text-foreground">Brak artykułów</h3>
-            <p className="text-muted-foreground">Nie znaleziono artykułów politycznych.</p>
+            <p className="text-muted-foreground">Nie znaleziono artykułów dla wybranej partii.</p>
           </motion.div>
         )}
 
-        {/* Grid */}
-        {filteredArticles && filteredArticles.length > 0 && (
+        {regularArticles.length > 0 && (
           <>
-            <div className="mb-6 flex items-center gap-2">
-              <FileText className="h-4 w-4 text-muted-foreground" />
-              <p className="text-sm font-bold text-muted-foreground">
-                <span className="text-foreground">{filteredArticles.length}</span> artykułów
-              </p>
+            <div className="mb-6 flex items-center gap-3">
+              <FileText className="h-5 w-5 text-slate-500 dark:text-slate-400" />
+              <h2 className="text-lg font-black text-foreground">Wszystkie materiały</h2>
+              <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-bold text-muted-foreground">{regularArticles.length}</span>
             </div>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {filteredArticles.map((article, index) => (
+              {regularArticles.map((article, index) => (
                 <PoliticsArticleCard key={article._id} article={article} index={index} />
               ))}
             </div>
