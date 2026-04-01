@@ -35,6 +35,7 @@ export const upsert = mutation({
       v.literal("dropdown_group"),
       v.literal("external_link"),
     ),
+    parentId: v.optional(v.id("menu_items")),
   },
   handler: async (ctx, args) => {
     const { id, ...data } = args;
@@ -49,6 +50,12 @@ export const upsert = mutation({
 export const remove = mutation({
   args: { id: v.id("menu_items") },
   handler: async (ctx, args) => {
+    // Also remove children
+    const children = await ctx.db
+      .query("menu_items")
+      .withIndex("by_parent", q => q.eq("parentId", args.id))
+      .take(100);
+    await Promise.all(children.map(c => ctx.db.delete(c._id)));
     await ctx.db.delete(args.id);
   },
 });
@@ -69,26 +76,26 @@ export const seedDefault = mutation({
     if (existing.length > 0) return { seeded: false };
 
     const defaults = [
-      // Main nav
-      { label: "Wiadomości", path: "/miasto",          icon: "Newspaper",   tooltip: "Najnowsze miejskie informacje",          order: 1,  isActive: true, placement: "main" as const,    type: "category_link" as const },
-      { label: "Rozrywka",   path: "/rozrywka",        icon: "Laugh",       tooltip: "Czas wolny i to, co dzieje się w mieście", order: 2,  isActive: true, placement: "main" as const,    type: "category_link" as const },
-      { label: "Kultura",    path: "/kultura",         icon: "Music",       tooltip: "Wydarzenia, sztuka i lokalne życie",      order: 3,  isActive: true, placement: "main" as const,    type: "category_link" as const },
-      { label: "Gastronomia",path: "/gastronomia",     icon: "Utensils",    tooltip: "Kuchnia bydgoska w jednym miejscu",       order: 4,  isActive: true, placement: "main" as const,    type: "category_link" as const },
-      { label: "Medycyna",   path: "/medyczna",        icon: "HeartPulse",  tooltip: "Zdrowie i medycyna w mieście",            order: 5,  isActive: true, placement: "main" as const,    type: "category_link" as const },
-      { label: "Biznes",     path: "/biznes",          icon: "Briefcase",   tooltip: "Lokalna gospodarka i przedsiębiorczość",  order: 6,  isActive: true, placement: "main" as const,    type: "category_link" as const },
-      { label: "Sport",      path: "/sport",           icon: "Trophy",      tooltip: "Miejska kultura sportu i wyniki",         order: 7,  isActive: true, placement: "main" as const,    type: "category_link" as const },
-      { label: "Inwestycje", path: "/inwestycje",      icon: "HardHat",     tooltip: "Rozwój miasta i najważniejsze zmiany",    order: 8,  isActive: true, placement: "main" as const,    type: "category_link" as const },
-      { label: "Polityka",   path: "/polityka",        icon: "Building2",   tooltip: "Sprawy miasta, decyzje i ludzie",         order: 9,  isActive: true, placement: "main" as const,    type: "category_link" as const },
+      // Main nav — order per requested sequence
+      { label: "Wiadomości",      path: "/miasto",          icon: "Newspaper",   tooltip: "Najnowsze miejskie informacje",            order: 1,  isActive: true, placement: "main" as const,    type: "category_link" as const },
+      { label: "Rozrywka",        path: "/rozrywka",        icon: "Laugh",       tooltip: "Czas wolny i to, co dzieje się w mieście", order: 2,  isActive: true, placement: "main" as const,    type: "category_link" as const },
+      { label: "Kultura",         path: "/kultura",         icon: "Music",       tooltip: "Wydarzenia, sztuka i lokalne życie",        order: 3,  isActive: true, placement: "main" as const,    type: "category_link" as const },
+      { label: "Gastronomia",     path: "/gastronomia",     icon: "Utensils",    tooltip: "Kuchnia bydgoska w jednym miejscu",         order: 4,  isActive: true, placement: "main" as const,    type: "category_link" as const },
+      { label: "Medycyna",        path: "/medyczna",        icon: "HeartPulse",  tooltip: "Zdrowie i medycyna w mieście",              order: 5,  isActive: true, placement: "main" as const,    type: "category_link" as const },
+      { label: "Biznes",          path: "/biznes",          icon: "Briefcase",   tooltip: "Lokalna gospodarka i przedsiębiorczość",    order: 6,  isActive: true, placement: "main" as const,    type: "category_link" as const },
+      { label: "Sport",           path: "/sport",           icon: "Trophy",      tooltip: "Miejska kultura sportu i wyniki",           order: 7,  isActive: true, placement: "main" as const,    type: "category_link" as const },
+      { label: "Inwestycje",      path: "/inwestycje",      icon: "HardHat",     tooltip: "Rozwój miasta i najważniejsze zmiany",      order: 8,  isActive: true, placement: "main" as const,    type: "category_link" as const },
+      { label: "Polityka",        path: "/polityka",        icon: "Building2",   tooltip: "Sprawy miasta, decyzje i ludzie",           order: 9,  isActive: true, placement: "main" as const,    type: "category_link" as const },
       // More dropdown
-      { label: "Nasze Działania", path: "/nasze-dzialania", icon: "Target",   tooltip: "To, co robimy lokalnie",              order: 10, isActive: true, placement: "more" as const,    type: "internal_link" as const },
-      { label: "Bydgoszczanie",   path: "/bydgoszczanie",   icon: "Users",    tooltip: "Ludzie i społeczność Bydgoszczy",      order: 11, isActive: true, placement: "more" as const,    type: "category_link" as const },
-      { label: "Aktualizacje",    path: "/aktualizacje",    icon: "Bell",     tooltip: "Bieżące aktualizacje portalu",         order: 12, isActive: true, placement: "more" as const,    type: "internal_link" as const },
-      { label: "Nekrologi",       path: "/nekrolog",        icon: "Heart",    tooltip: "Strefa Pamięci — nekrologi",           order: 13, isActive: true, placement: "more" as const,    type: "internal_link" as const },
-      { label: "Transport",       path: "/rozklad-jazdy",   icon: "TramFront",tooltip: "Rozkład jazdy MZK Bydgoszcz",         order: 14, isActive: true, placement: "more" as const,    type: "internal_link" as const },
-      { label: "Pogoda",          path: "/pogoda",          icon: "CloudSun", tooltip: "Aktualna pogoda w Bydgoszczy",         order: 15, isActive: true, placement: "more" as const,    type: "internal_link" as const },
+      { label: "Nasze Działania", path: "/nasze-dzialania", icon: "Target",      tooltip: "To, co robimy lokalnie",                   order: 10, isActive: true, placement: "more" as const,    type: "internal_link" as const },
+      { label: "Bydgoszczanie",   path: "/bydgoszczanie",   icon: "Users",       tooltip: "Ludzie i społeczność Bydgoszczy",          order: 11, isActive: true, placement: "more" as const,    type: "category_link" as const },
+      { label: "Aktualizacje",    path: "/aktualizacje",    icon: "Bell",        tooltip: "Bieżące aktualizacje portalu",             order: 12, isActive: true, placement: "more" as const,    type: "internal_link" as const },
+      { label: "Nekrologi",       path: "/nekrolog",        icon: "Heart",       tooltip: "Strefa Pamięci — nekrologi",               order: 13, isActive: true, placement: "more" as const,    type: "internal_link" as const },
+      { label: "Transport",       path: "/rozklad-jazdy",   icon: "TramFront",   tooltip: "Rozkład jazdy MZK Bydgoszcz",             order: 14, isActive: true, placement: "more" as const,    type: "internal_link" as const },
+      { label: "Pogoda",          path: "/pogoda",          icon: "CloudSun",    tooltip: "Aktualna pogoda w Bydgoszczy",             order: 15, isActive: true, placement: "more" as const,    type: "internal_link" as const },
       // Kontakt dropdown
-      { label: "Nasze Działania", path: "/nasze-dzialania", icon: "Target",   tooltip: "Inicjatywy i projekty redakcji",       order: 16, isActive: true, placement: "kontakt" as const, type: "internal_link" as const },
-      { label: "Napisz do nas",   path: "/kontakt",         icon: "Mail",     tooltip: "Formularz kontaktowy",                 order: 17, isActive: true, placement: "kontakt" as const, type: "internal_link" as const },
+      { label: "Nasze Działania", path: "/nasze-dzialania", icon: "Target",      tooltip: "Inicjatywy i projekty redakcji",           order: 16, isActive: true, placement: "kontakt" as const, type: "internal_link" as const },
+      { label: "Napisz do nas",   path: "/kontakt",         icon: "Mail",        tooltip: "Formularz kontaktowy",                     order: 17, isActive: true, placement: "kontakt" as const, type: "internal_link" as const },
     ];
 
     await Promise.all(defaults.map(item => ctx.db.insert("menu_items", item)));

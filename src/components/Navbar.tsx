@@ -4,11 +4,24 @@ import {
   Newspaper, Bell, Users, Heart, TramFront, CloudSun, HeartPulse,
   PlaySquare, Search, Menu, X, Sun, Moon, ChevronDown, Trophy,
   Building2, HardHat, Target, MoreHorizontal, Mail, Phone, MapPin,
-  Utensils, Music, Laugh, Briefcase,
+  Utensils, Music, Laugh, Briefcase, LucideIcon,
 } from "lucide-react";
 import { useNavigate, useLocation } from "react-router";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api";
 
+// ── Icon resolver ────────────────────────────────────────────────────────────
+const ICON_MAP: Record<string, LucideIcon> = {
+  Newspaper, Bell, Users, Heart, TramFront, CloudSun, HeartPulse,
+  Trophy, Building2, HardHat, Target, Mail, Phone, MapPin,
+  Utensils, Music, Laugh, Briefcase, MoreHorizontal, ChevronDown,
+};
+function resolveIcon(name: string): LucideIcon {
+  return ICON_MAP[name] ?? Newspaper;
+}
+
+// ── Category active colors ───────────────────────────────────────────────────
 const CATEGORY_COLORS: Record<string, { active: string; dot: string }> = {
   "/sport":           { active: "bg-blue-600 text-white",    dot: "bg-blue-500" },
   "/polityka":        { active: "bg-slate-700 text-white",   dot: "bg-slate-500" },
@@ -31,61 +44,36 @@ function getActiveCfg(pathname: string) {
   return match ? CATEGORY_COLORS[match] : DEFAULT_ACTIVE;
 }
 
-const NAV_TOOLTIPS: Record<string, string> = {
-  "/miasto":          "Najnowsze miejskie informacje",
-  "/sport":           "Miejska kultura sportu i wyniki",
-  "/polityka":        "Sprawy miasta, decyzje i ludzie",
-  "/inwestycje":      "Rozwój miasta i najważniejsze zmiany",
-  "/nasze-dzialania": "To, co robimy lokalnie",
-  "/kultura":         "Wydarzenia, sztuka i lokalne życie",
-  "/gastronomia":     "Kuchnia bydgoska w jednym miejscu",
-  "/rozrywka":        "Czas wolny i to, co dzieje się w mieście",
-  "/biznes":          "Lokalna gospodarka i przedsiębiorczość",
-  "/aktualizacje":    "Bieżące aktualizacje portalu",
-  "/bydgoszczanie":   "Ludzie i społeczność Bydgoszczy",
-  "/medyczna":        "Zdrowie i medycyna w mieście",
-  "/nekrolog":        "Strefa Pamięci — nekrologi",
-  "/rozklad-jazdy":   "Rozkład jazdy MZK Bydgoszcz",
-  "/pogoda":          "Aktualna pogoda w Bydgoszczy",
-  "/kontakt":         "Skontaktuj się z redakcją",
-};
+// ── Static fallback data (used while Convex loads) ───────────────────────────
+type StaticItem = { name: string; path: string; icon: LucideIcon; tooltip?: string; desc?: string };
 
-// Core categories always visible in main nav
-const mainNavLinks = [
-  { name: "Wiadomości",      path: "/miasto",          icon: Newspaper },
-  { name: "Sport",           path: "/sport",           icon: Trophy },
-  { name: "Polityka",        path: "/polityka",        icon: Building2 },
-  { name: "Inwestycje",      path: "/inwestycje",      icon: HardHat },
-  { name: "Nasze Działania", path: "/nasze-dzialania", icon: Target },
-  { name: "Kultura",         path: "/kultura",         icon: Music },
+const STATIC_MAIN: StaticItem[] = [
+  { name: "Wiadomości",      path: "/miasto",          icon: Newspaper,  tooltip: "Najnowsze miejskie informacje" },
+  { name: "Rozrywka",        path: "/rozrywka",        icon: Laugh,      tooltip: "Czas wolny i to, co dzieje się w mieście" },
+  { name: "Kultura",         path: "/kultura",         icon: Music,      tooltip: "Wydarzenia, sztuka i lokalne życie" },
+  { name: "Gastronomia",     path: "/gastronomia",     icon: Utensils,   tooltip: "Kuchnia bydgoska w jednym miejscu" },
+  { name: "Medycyna",        path: "/medyczna",        icon: HeartPulse, tooltip: "Zdrowie i medycyna w mieście" },
+  { name: "Biznes",          path: "/biznes",          icon: Briefcase,  tooltip: "Lokalna gospodarka i przedsiębiorczość" },
+  { name: "Sport",           path: "/sport",           icon: Trophy,     tooltip: "Miejska kultura sportu i wyniki" },
+  { name: "Inwestycje",      path: "/inwestycje",      icon: HardHat,    tooltip: "Rozwój miasta i najważniejsze zmiany" },
+  { name: "Polityka",        path: "/polityka",        icon: Building2,  tooltip: "Sprawy miasta, decyzje i ludzie" },
 ];
 
-// Secondary categories in "Więcej" dropdown — split into 2 columns
-const moreLinks = [
-  { name: "Gastronomia",   path: "/gastronomia",     icon: Utensils,   desc: "Kuchnia bydgoska" },
-  { name: "Rozrywka",      path: "/rozrywka",        icon: Laugh,      desc: "Czas wolny i atrakcje" },
-  { name: "Biznes",        path: "/biznes",          icon: Briefcase,  desc: "Lokalna gospodarka" },
-  { name: "Bydgoszczanie", path: "/bydgoszczanie",   icon: Users,      desc: "Ludzie i społeczność" },
-  { name: "Medycyna",      path: "/medyczna",        icon: HeartPulse, desc: "Zdrowie i medycyna" },
-  { name: "Aktualizacje",  path: "/aktualizacje",    icon: Bell,       desc: "Bieżące aktualizacje" },
-  { name: "Nekrologi",     path: "/nekrolog",        icon: Heart,      desc: "Strefa Pamięci" },
-  { name: "Transport",     path: "/rozklad-jazdy",   icon: TramFront,  desc: "Rozkład jazdy MZK" },
-  { name: "Pogoda",        path: "/pogoda",          icon: CloudSun,   desc: "Aktualna pogoda" },
+const STATIC_MORE: StaticItem[] = [
+  { name: "Nasze Działania", path: "/nasze-dzialania", icon: Target,    desc: "To, co robimy lokalnie" },
+  { name: "Bydgoszczanie",   path: "/bydgoszczanie",   icon: Users,     desc: "Ludzie i społeczność" },
+  { name: "Aktualizacje",    path: "/aktualizacje",    icon: Bell,      desc: "Bieżące aktualizacje" },
+  { name: "Nekrologi",       path: "/nekrolog",        icon: Heart,     desc: "Strefa Pamięci" },
+  { name: "Transport",       path: "/rozklad-jazdy",   icon: TramFront, desc: "Rozkład jazdy MZK" },
+  { name: "Pogoda",          path: "/pogoda",          icon: CloudSun,  desc: "Aktualna pogoda" },
 ];
 
-const kontaktLinks = [
+const STATIC_KONTAKT: StaticItem[] = [
   { name: "Nasze Działania", path: "/nasze-dzialania", icon: Target, desc: "Inicjatywy i projekty redakcji" },
   { name: "Napisz do nas",   path: "/kontakt",         icon: Mail,   desc: "Formularz kontaktowy" },
 ];
 
-// All links for mobile drawer (deduplicated)
-const allLinks = [
-  ...mainNavLinks,
-  ...moreLinks.map(l => ({ name: l.name, path: l.path, icon: l.icon })),
-  { name: "Kontakt", path: "/kontakt", icon: Mail },
-];
-
-// Tooltip rendered at fixed position — anchored to the real DOM element via getBoundingClientRect
+// ── Tooltip component ────────────────────────────────────────────────────────
 function NavTooltip({ text, anchorRef }: { text: string; anchorRef: React.RefObject<HTMLDivElement | null> }) {
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
 
@@ -126,13 +114,13 @@ function NavTooltip({ text, anchorRef }: { text: string; anchorRef: React.RefObj
   );
 }
 
-// Single nav button with tooltip — each button owns its own ref, so tooltip is always anchored to it
+// ── NavBtn ───────────────────────────────────────────────────────────────────
 function NavBtn({
   link,
   isActive,
   onClick,
 }: {
-  link: { name: string; path: string; icon: React.ElementType };
+  link: StaticItem;
   isActive: boolean;
   onClick: () => void;
 }) {
@@ -140,7 +128,6 @@ function NavBtn({
   const ref = useRef<HTMLDivElement>(null);
   const cfg = getActiveCfg(link.path);
   const Icon = link.icon;
-  const tooltip = NAV_TOOLTIPS[link.path];
 
   return (
     <div
@@ -163,14 +150,15 @@ function NavBtn({
         <span className="whitespace-nowrap">{link.name}</span>
       </motion.button>
       <AnimatePresence>
-        {hovered && tooltip && !isActive && (
-          <NavTooltip text={tooltip} anchorRef={ref} />
+        {hovered && link.tooltip && !isActive && (
+          <NavTooltip text={link.tooltip} anchorRef={ref} />
         )}
       </AnimatePresence>
     </div>
   );
 }
 
+// ── DropdownPanel ────────────────────────────────────────────────────────────
 function DropdownPanel({ children, align = "left" }: { children: React.ReactNode; align?: "left" | "right" }) {
   return (
     <motion.div
@@ -187,6 +175,7 @@ function DropdownPanel({ children, align = "left" }: { children: React.ReactNode
   );
 }
 
+// ── DropdownItem ─────────────────────────────────────────────────────────────
 function DropdownItem({
   icon: Icon,
   name,
@@ -195,7 +184,7 @@ function DropdownItem({
   activeClass,
   onClick,
 }: {
-  icon: React.ElementType;
+  icon: LucideIcon;
   name: string;
   desc?: string;
   isActive: boolean;
@@ -228,6 +217,7 @@ function DropdownItem({
   );
 }
 
+// ── Main Navbar ──────────────────────────────────────────────────────────────
 export default function Navbar() {
   const [scrolled, setScrolled]       = useState(false);
   const [mobileOpen, setMobileOpen]   = useState(false);
@@ -242,6 +232,39 @@ export default function Navbar() {
   const location   = useLocation();
   const isMobile   = useIsMobile();
 
+  // ── Convex data ────────────────────────────────────────────────────────────
+  const menuData = useQuery(api.menuItems.list);
+
+  // Convert Convex data to StaticItem format, falling back to static arrays
+  const mainNavLinks: StaticItem[] = menuData
+    ? menuData
+        .filter(i => i.placement === "main" && i.isActive)
+        .sort((a, b) => a.order - b.order)
+        .map(i => ({ name: i.label, path: i.path, icon: resolveIcon(i.icon), tooltip: i.tooltip }))
+    : STATIC_MAIN;
+
+  const moreLinks: StaticItem[] = menuData
+    ? menuData
+        .filter(i => i.placement === "more" && i.isActive)
+        .sort((a, b) => a.order - b.order)
+        .map(i => ({ name: i.label, path: i.path, icon: resolveIcon(i.icon), tooltip: i.tooltip, desc: i.tooltip }))
+    : STATIC_MORE;
+
+  const kontaktLinks: StaticItem[] = menuData
+    ? menuData
+        .filter(i => i.placement === "kontakt" && i.isActive)
+        .sort((a, b) => a.order - b.order)
+        .map(i => ({ name: i.label, path: i.path, icon: resolveIcon(i.icon), tooltip: i.tooltip, desc: i.tooltip }))
+    : STATIC_KONTAKT;
+
+  // All links for mobile drawer
+  const allLinks: StaticItem[] = [
+    ...mainNavLinks,
+    ...moreLinks,
+    { name: "Kontakt", path: "/kontakt", icon: Mail },
+  ];
+
+  // ── Effects ────────────────────────────────────────────────────────────────
   useEffect(() => {
     const saved = window.localStorage.getItem("lovebydgoszcz-theme");
     const dark = saved === "night";
@@ -325,7 +348,7 @@ export default function Navbar() {
 
               <div className="h-5 w-px bg-border/50 shrink-0" />
 
-              {/* Nav — no overflow-x-auto so tooltips aren't clipped */}
+              {/* Nav */}
               <nav className="hidden lg:flex items-center gap-1 flex-1 min-w-0">
                 {mainNavLinks.map((link) => {
                   const isActive = location.pathname === link.path || location.pathname.startsWith(link.path + "/");
@@ -449,7 +472,7 @@ export default function Navbar() {
 
               {/* Right actions */}
               <div className="flex items-center gap-1 ml-auto shrink-0">
-                {/* Day/Night toggle — inline pill */}
+                {/* Day/Night toggle */}
                 <button
                   type="button"
                   onClick={toggleTheme}
@@ -462,131 +485,91 @@ export default function Navbar() {
                       isNightMode ? "translate-x-[1.75rem]" : "translate-x-0"
                     }`}
                   />
-                  <span className={`relative z-10 flex h-7 w-7 items-center justify-center transition-colors duration-300 ${!isNightMode ? "text-primary" : "text-muted-foreground"}`}>
-                    <Sun className="h-3.5 w-3.5" />
-                  </span>
-                  <span className={`relative z-10 flex h-7 w-7 items-center justify-center transition-colors duration-300 ${isNightMode ? "text-primary" : "text-muted-foreground"}`}>
-                    <Moon className="h-3.5 w-3.5" />
-                  </span>
+                  <Sun className="absolute left-1.5 h-3.5 w-3.5 text-amber-500 transition-opacity duration-300" style={{ opacity: isNightMode ? 0.3 : 1 }} />
+                  <Moon className="absolute right-1.5 h-3.5 w-3.5 text-slate-400 transition-opacity duration-300" style={{ opacity: isNightMode ? 1 : 0.3 }} />
                 </button>
 
-                <button
-                  onClick={() => navigate("/rolka")}
-                  className="hidden sm:flex items-center justify-center w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-500 text-white rounded-xl hover:opacity-90 transition-all duration-200 hover:scale-105 active:scale-95 shadow-sm"
-                  aria-label="Rolki"
-                >
-                  <PlaySquare className="w-3.5 h-3.5" />
-                </button>
-                <button
+                {/* Search */}
+                <motion.button
                   onClick={() => setSearchOpen(v => !v)}
-                  className="w-8 h-8 flex items-center justify-center rounded-xl hover:bg-muted transition-all duration-200 text-foreground/70 hover:text-foreground"
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="flex h-8 w-8 items-center justify-center rounded-xl border border-border/60 bg-muted text-muted-foreground hover:text-foreground transition-colors"
+                  aria-label="Szukaj"
                 >
-                  <Search className="w-4 h-4" />
-                </button>
-                <button
-                  onClick={() => setMobileOpen(v => !v)}
-                  className="lg:hidden w-8 h-8 flex items-center justify-center rounded-xl hover:bg-muted transition-colors text-foreground"
-                >
-                  <motion.div
-                    animate={{ rotate: mobileOpen ? 90 : 0 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
-                  </motion.div>
-                </button>
+                  <Search className="h-3.5 w-3.5" />
+                </motion.button>
               </div>
             </div>
-
-            {/* Tablet dropdown */}
-            <AnimatePresence>
-              {mobileOpen && (
-                <motion.div
-                  initial={{ opacity: 0, y: -6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.2 }}
-                  className="lg:hidden mt-2 rounded-2xl border border-border/50 bg-background/98 backdrop-blur-xl p-2 shadow-xl"
-                >
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-1">
-                    {allLinks.map((link) => {
-                      const Icon = link.icon;
-                      const isActive = location.pathname === link.path || location.pathname.startsWith(link.path + "/");
-                      const cfg = getActiveCfg(link.path);
-                      return (
-                        <button
-                          key={link.path}
-                          onClick={() => goTo(link.path)}
-                          className={`flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition-all duration-150 ${
-                            isActive ? cfg.active : "text-foreground hover:bg-muted"
-                          }`}
-                        >
-                          <Icon className="h-4 w-4 shrink-0" />
-                          <span className="truncate">{link.name}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
           </div>
         )}
 
         {/* ── MOBILE ──────────────────────────────────────────────────── */}
         {isMobile && (
-          <div className="px-3 pt-2">
-            <div className="mx-auto max-w-md rounded-2xl border border-border/60 bg-card/96 px-3 py-2 shadow-lg backdrop-blur-xl">
-              <div className="flex items-center justify-between gap-2">
-                <button onClick={() => goTo("/")} className="flex items-center gap-2 min-w-0">
-                  <img src="/logo-love-bydgoszcz.png" alt="Love Bydgoszcz" className="h-7 w-auto object-contain shrink-0" />
-                  <span className="truncate text-sm font-black text-foreground">Love Bydgoszcz</span>
-                </button>
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <button
-                    onClick={() => setSearchOpen(v => !v)}
-                    className="flex h-8 w-8 items-center justify-center rounded-xl bg-muted text-foreground"
-                  >
-                    <Search className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    onClick={() => setMobileOpen(v => !v)}
-                    className={`flex h-8 w-8 items-center justify-center rounded-xl transition-all duration-200 ${
-                      mobileOpen ? "bg-foreground text-background" : "bg-primary text-primary-foreground"
-                    }`}
-                  >
-                    <motion.div animate={{ rotate: mobileOpen ? 90 : 0 }} transition={{ duration: 0.2 }}>
-                      {mobileOpen ? <X className="h-3.5 w-3.5" /> : <Menu className="h-3.5 w-3.5" />}
-                    </motion.div>
-                  </button>
-                </div>
-              </div>
+          <div className="px-3 pt-3">
+            <div className={`flex items-center justify-between rounded-2xl border px-3 py-2 backdrop-blur-xl transition-all duration-300 ${navBg}`}>
+              <button
+                onClick={() => goTo("/")}
+                className="flex items-center group"
+                aria-label="Love Bydgoszcz — strona główna"
+              >
+                <img
+                  src="/logo-love-bydgoszcz.png"
+                  alt="Love Bydgoszcz"
+                  className="h-7 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
+                />
+              </button>
 
-              {/* Mobile search */}
-              <AnimatePresence>
-                {searchOpen && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: "auto", opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.18 }}
-                    className="overflow-hidden"
-                  >
-                    <div className="relative mt-2">
-                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-                      <input
-                        autoFocus
-                        type="text"
-                        placeholder="Szukaj..."
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        onKeyDown={handleSearch}
-                        className="h-9 w-full rounded-xl border border-border bg-background pl-9 pr-4 text-sm text-foreground outline-none focus:border-primary"
-                      />
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+              <div className="flex items-center gap-1">
+                <button
+                  onClick={toggleTheme}
+                  className="flex h-8 w-8 items-center justify-center rounded-xl border border-border/60 bg-muted text-muted-foreground hover:text-foreground transition-colors"
+                  aria-label={isNightMode ? "Tryb dzienny" : "Tryb nocny"}
+                >
+                  {isNightMode ? <Sun className="h-3.5 w-3.5 text-amber-500" /> : <Moon className="h-3.5 w-3.5" />}
+                </button>
+                <button
+                  onClick={() => setSearchOpen(v => !v)}
+                  className="flex h-8 w-8 items-center justify-center rounded-xl border border-border/60 bg-muted text-muted-foreground hover:text-foreground transition-colors"
+                  aria-label="Szukaj"
+                >
+                  <Search className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  onClick={() => setMobileOpen(v => !v)}
+                  className="flex h-8 w-8 items-center justify-center rounded-xl border border-border/60 bg-muted text-muted-foreground hover:text-foreground transition-colors"
+                  aria-label="Menu"
+                >
+                  {mobileOpen ? <X className="h-3.5 w-3.5" /> : <Menu className="h-3.5 w-3.5" />}
+                </button>
+              </div>
             </div>
+
+            {/* Mobile search */}
+            <AnimatePresence>
+              {searchOpen && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.18 }}
+                  className="overflow-hidden"
+                >
+                  <div className="relative mt-2">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+                    <input
+                      autoFocus
+                      type="text"
+                      placeholder="Szukaj..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      onKeyDown={handleSearch}
+                      className="h-9 w-full rounded-xl border border-border bg-background pl-9 pr-4 text-sm text-foreground outline-none focus:border-primary"
+                    />
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             {/* Mobile menu drawer */}
             <AnimatePresence>

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import {
-  Plus, Pencil, Trash2, GripVertical, Eye, EyeOff, Save, X, ChevronDown,
+  Plus, Pencil, Trash2, GripVertical, Eye, EyeOff, Save, X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -22,6 +22,7 @@ interface FormState {
   isActive: boolean;
   placement: Placement;
   type: ItemType;
+  parentId?: Id<"menu_items">;
 }
 
 const EMPTY_FORM: FormState = {
@@ -77,6 +78,7 @@ export default function AdminMenu() {
       isActive: item.isActive,
       placement: item.placement,
       type: item.type,
+      parentId: item.parentId as Id<"menu_items"> | undefined,
     });
   };
 
@@ -103,6 +105,7 @@ export default function AdminMenu() {
         isActive: form.isActive,
         placement: form.placement,
         type: form.type,
+        parentId: form.parentId || undefined,
       });
       toast.success(form.id ? "Pozycja zaktualizowana" : "Pozycja dodana");
       setForm(null);
@@ -136,6 +139,7 @@ export default function AdminMenu() {
       isActive: !item.isActive,
       placement: item.placement,
       type: item.type,
+      parentId: item.parentId as Id<"menu_items"> | undefined,
     });
     toast.success(item.isActive ? "Ukryto pozycję" : "Pokazano pozycję");
   };
@@ -145,6 +149,9 @@ export default function AdminMenu() {
     more: items?.filter(i => i.placement === "more").sort((a, b) => a.order - b.order) ?? [],
     kontakt: items?.filter(i => i.placement === "kontakt").sort((a, b) => a.order - b.order) ?? [],
   };
+
+  // Parent items for dropdown (only top-level items)
+  const parentOptions = items?.filter(i => !i.parentId) ?? [];
 
   return (
     <div className="p-6 max-w-5xl mx-auto space-y-6">
@@ -253,6 +260,19 @@ export default function AdminMenu() {
                   <option value="external_link">Link zewnętrzny</option>
                 </select>
               </div>
+              <div>
+                <label className="block text-xs font-bold text-muted-foreground mb-1">Element nadrzędny (opcjonalnie)</label>
+                <select
+                  value={form.parentId ?? ""}
+                  onChange={e => setForm(f => f ? { ...f, parentId: e.target.value ? e.target.value as Id<"menu_items"> : undefined } : f)}
+                  className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary"
+                >
+                  <option value="">— brak (pozycja główna) —</option>
+                  {parentOptions.filter(p => p._id !== form.id).map(p => (
+                    <option key={p._id} value={p._id}>{p.label} ({p.path})</option>
+                  ))}
+                </select>
+              </div>
               <div className="flex items-center gap-2 pt-5">
                 <input
                   type="checkbox"
@@ -306,7 +326,7 @@ export default function AdminMenu() {
                       item.isActive
                         ? "border-border bg-card"
                         : "border-border/40 bg-muted/30 opacity-60"
-                    }`}
+                    } ${item.parentId ? "ml-6 border-l-2 border-l-primary/20" : ""}`}
                   >
                     <GripVertical className="h-4 w-4 text-muted-foreground/40 shrink-0" />
                     <div className="flex items-center gap-2 flex-1 min-w-0">
@@ -317,6 +337,9 @@ export default function AdminMenu() {
                         <span className="text-[10px] text-muted-foreground/70 truncate hidden md:block italic">
                           "{item.tooltip}"
                         </span>
+                      )}
+                      {item.parentId && (
+                        <span className="text-[10px] bg-primary/10 text-primary px-1.5 py-0.5 rounded-full shrink-0">child</span>
                       )}
                     </div>
                     <div className="flex items-center gap-1 shrink-0">

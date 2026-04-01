@@ -1546,9 +1546,11 @@ const schema = defineSchema(
         v.literal("dropdown_group"),
         v.literal("external_link"),
       ),
+      parentId: v.optional(v.id("menu_items")), // for nested/child items
     })
       .index("by_placement", ["placement"])
-      .index("by_order", ["order"]),
+      .index("by_order", ["order"])
+      .index("by_parent", ["parentId"]),
   },
   {
     schemaValidation: false,
