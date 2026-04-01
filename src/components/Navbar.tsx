@@ -47,25 +47,27 @@ function getActiveCfg(pathname: string) {
 // ── Static fallback data (used while Convex loads) ───────────────────────────
 type StaticItem = { name: string; path: string; icon: LucideIcon; tooltip?: string; desc?: string };
 
+// Reduced to 5 core items — fits comfortably at all desktop widths
 const STATIC_MAIN: StaticItem[] = [
-  { name: "Wiadomości",      path: "/miasto",          icon: Newspaper,  tooltip: "Najnowsze miejskie informacje" },
-  { name: "Rozrywka",        path: "/rozrywka",        icon: Laugh,      tooltip: "Czas wolny i to, co dzieje się w mieście" },
-  { name: "Kultura",         path: "/kultura",         icon: Music,      tooltip: "Wydarzenia, sztuka i lokalne życie" },
-  { name: "Gastronomia",     path: "/gastronomia",     icon: Utensils,   tooltip: "Kuchnia bydgoska w jednym miejscu" },
-  { name: "Medycyna",        path: "/medyczna",        icon: HeartPulse, tooltip: "Zdrowie i medycyna w mieście" },
-  { name: "Biznes",          path: "/biznes",          icon: Briefcase,  tooltip: "Lokalna gospodarka i przedsiębiorczość" },
-  { name: "Sport",           path: "/sport",           icon: Trophy,     tooltip: "Miejska kultura sportu i wyniki" },
-  { name: "Inwestycje",      path: "/inwestycje",      icon: HardHat,    tooltip: "Rozwój miasta i najważniejsze zmiany" },
-  { name: "Polityka",        path: "/polityka",        icon: Building2,  tooltip: "Sprawy miasta, decyzje i ludzie" },
+  { name: "Wiadomości", path: "/miasto",    icon: Newspaper,  tooltip: "Najnowsze miejskie informacje" },
+  { name: "Sport",      path: "/sport",     icon: Trophy,     tooltip: "Miejska kultura sportu i wyniki" },
+  { name: "Inwestycje", path: "/inwestycje",icon: HardHat,    tooltip: "Rozwój miasta i najważniejsze zmiany" },
+  { name: "Polityka",   path: "/polityka",  icon: Building2,  tooltip: "Sprawy miasta, decyzje i ludzie" },
+  { name: "Kultura",    path: "/kultura",   icon: Music,      tooltip: "Wydarzenia, sztuka i lokalne życie" },
 ];
 
+// Everything else goes into "Więcej"
 const STATIC_MORE: StaticItem[] = [
-  { name: "Nasze Działania", path: "/nasze-dzialania", icon: Target,    desc: "To, co robimy lokalnie" },
-  { name: "Bydgoszczanie",   path: "/bydgoszczanie",   icon: Users,     desc: "Ludzie i społeczność" },
-  { name: "Aktualizacje",    path: "/aktualizacje",    icon: Bell,      desc: "Bieżące aktualizacje" },
-  { name: "Nekrologi",       path: "/nekrolog",        icon: Heart,     desc: "Strefa Pamięci" },
-  { name: "Transport",       path: "/rozklad-jazdy",   icon: TramFront, desc: "Rozkład jazdy MZK" },
-  { name: "Pogoda",          path: "/pogoda",          icon: CloudSun,  desc: "Aktualna pogoda" },
+  { name: "Rozrywka",        path: "/rozrywka",        icon: Laugh,      desc: "Czas wolny i atrakcje" },
+  { name: "Gastronomia",     path: "/gastronomia",     icon: Utensils,   desc: "Kuchnia bydgoska" },
+  { name: "Medycyna",        path: "/medyczna",        icon: HeartPulse, desc: "Zdrowie i medycyna" },
+  { name: "Biznes",          path: "/biznes",          icon: Briefcase,  desc: "Lokalna gospodarka" },
+  { name: "Nasze Działania", path: "/nasze-dzialania", icon: Target,     desc: "To, co robimy lokalnie" },
+  { name: "Bydgoszczanie",   path: "/bydgoszczanie",   icon: Users,      desc: "Ludzie i społeczność" },
+  { name: "Aktualizacje",    path: "/aktualizacje",    icon: Bell,       desc: "Bieżące aktualizacje" },
+  { name: "Nekrologi",       path: "/nekrolog",        icon: Heart,      desc: "Strefa Pamięci" },
+  { name: "Transport",       path: "/rozklad-jazdy",   icon: TramFront,  desc: "Rozkład jazdy MZK" },
+  { name: "Pogoda",          path: "/pogoda",          icon: CloudSun,   desc: "Aktualna pogoda" },
 ];
 
 const STATIC_KONTAKT: StaticItem[] = [
@@ -336,20 +338,20 @@ export default function Navbar() {
               {/* Logo */}
               <button
                 onClick={() => goTo("/")}
-                className="flex shrink-0 items-center group mr-2"
+                className="flex shrink-0 items-center group mr-1"
                 aria-label="Love Bydgoszcz — strona główna"
               >
                 <img
                   src="/logo-love-bydgoszcz.png"
                   alt="Love Bydgoszcz"
-                  className="h-8 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
+                  className="h-7 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
                 />
               </button>
 
               <div className="h-5 w-px bg-border/50 shrink-0" />
 
-              {/* Nav */}
-              <nav className="hidden lg:flex items-center gap-1 flex-1 min-w-0">
+              {/* Nav — flex with overflow hidden so it never wraps */}
+              <nav className="hidden lg:flex items-center gap-0.5 flex-1 min-w-0 overflow-hidden">
                 {mainNavLinks.map((link) => {
                   const isActive = location.pathname === link.path || location.pathname.startsWith(link.path + "/");
                   return (
@@ -368,14 +370,14 @@ export default function Navbar() {
                     onClick={() => setMoreOpen(v => !v)}
                     whileHover={{ scale: 1.03 }}
                     whileTap={{ scale: 0.96 }}
-                    className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[12.5px] font-bold transition-all duration-200 ${
+                    className={`flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[12px] font-bold transition-all duration-200 ${
                       isMoreActive || moreOpen
                         ? "bg-muted text-foreground"
                         : "text-foreground/65 hover:bg-muted/70 hover:text-foreground"
                     }`}
                   >
-                    <MoreHorizontal className="h-3.5 w-3.5" />
-                    <span>Więcej</span>
+                    <MoreHorizontal className="h-3.5 w-3.5 shrink-0" />
+                    <span className="whitespace-nowrap">Więcej</span>
                     <motion.span
                       animate={{ rotate: moreOpen ? 180 : 0 }}
                       transition={{ duration: 0.2 }}
@@ -416,14 +418,14 @@ export default function Navbar() {
                     onClick={() => setKontaktOpen(v => !v)}
                     whileHover={{ scale: 1.03 }}
                     whileTap={{ scale: 0.96 }}
-                    className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[12.5px] font-bold transition-all duration-200 ${
+                    className={`flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[12px] font-bold transition-all duration-200 ${
                       isKontaktActive || kontaktOpen
                         ? "bg-rose-600 text-white shadow-sm"
                         : "text-foreground/65 hover:bg-muted/70 hover:text-foreground"
                     }`}
                   >
-                    <Mail className="h-3.5 w-3.5" />
-                    <span>Kontakt</span>
+                    <Mail className="h-3.5 w-3.5 shrink-0" />
+                    <span className="whitespace-nowrap">Kontakt</span>
                     <motion.span
                       animate={{ rotate: kontaktOpen ? 180 : 0 }}
                       transition={{ duration: 0.2 }}
@@ -470,34 +472,25 @@ export default function Navbar() {
                 </div>
               </nav>
 
-              {/* Right actions */}
-              <div className="flex items-center gap-1 ml-auto shrink-0">
-                {/* Day/Night toggle */}
-                <button
-                  type="button"
-                  onClick={toggleTheme}
-                  aria-label={isNightMode ? "Tryb dzienny" : "Tryb nocny"}
-                  aria-pressed={isNightMode}
-                  className="relative flex h-8 w-[3.75rem] items-center rounded-full border border-border/60 bg-muted px-0.5 transition-all duration-300 hover:border-primary/40"
-                >
-                  <div
-                    className={`absolute h-7 w-7 rounded-full bg-background shadow-sm transition-transform duration-300 ${
-                      isNightMode ? "translate-x-[1.75rem]" : "translate-x-0"
-                    }`}
-                  />
-                  <Sun className="absolute left-1.5 h-3.5 w-3.5 text-amber-500 transition-opacity duration-300" style={{ opacity: isNightMode ? 0.3 : 1 }} />
-                  <Moon className="absolute right-1.5 h-3.5 w-3.5 text-slate-400 transition-opacity duration-300" style={{ opacity: isNightMode ? 1 : 0.3 }} />
-                </button>
-
-                {/* Search */}
+              {/* Right controls */}
+              <div className="hidden lg:flex items-center gap-1 shrink-0 ml-auto">
                 <motion.button
-                  onClick={() => setSearchOpen(v => !v)}
+                  onClick={() => setSearchOpen(true)}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
-                  className="flex h-8 w-8 items-center justify-center rounded-xl border border-border/60 bg-muted text-muted-foreground hover:text-foreground transition-colors"
+                  className="flex h-8 w-8 items-center justify-center rounded-xl text-foreground/60 hover:bg-muted/70 hover:text-foreground transition-all"
                   aria-label="Szukaj"
                 >
-                  <Search className="h-3.5 w-3.5" />
+                  <Search className="h-4 w-4" />
+                </motion.button>
+                <motion.button
+                  onClick={toggleTheme}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="flex h-8 w-8 items-center justify-center rounded-xl text-foreground/60 hover:bg-muted/70 hover:text-foreground transition-all"
+                  aria-label={isNightMode ? "Tryb dzienny" : "Tryb nocny"}
+                >
+                  {isNightMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
                 </motion.button>
               </div>
             </div>
@@ -510,38 +503,27 @@ export default function Navbar() {
             <div className={`flex items-center justify-between rounded-2xl border px-3 py-2 backdrop-blur-xl transition-all duration-300 ${navBg}`}>
               <button
                 onClick={() => goTo("/")}
-                className="flex items-center group"
-                aria-label="Love Bydgoszcz — strona główna"
+                className="flex shrink-0 items-center"
+                aria-label="Love Bydgoszcz"
               >
-                <img
-                  src="/logo-love-bydgoszcz.png"
-                  alt="Love Bydgoszcz"
-                  className="h-7 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
-                />
+                <img src="/logo-love-bydgoszcz.png" alt="Love Bydgoszcz" className="h-7 w-auto object-contain" />
               </button>
-
               <div className="flex items-center gap-1">
-                <button
-                  onClick={toggleTheme}
-                  className="flex h-8 w-8 items-center justify-center rounded-xl border border-border/60 bg-muted text-muted-foreground hover:text-foreground transition-colors"
-                  aria-label={isNightMode ? "Tryb dzienny" : "Tryb nocny"}
-                >
-                  {isNightMode ? <Sun className="h-3.5 w-3.5 text-amber-500" /> : <Moon className="h-3.5 w-3.5" />}
-                </button>
-                <button
+                <motion.button
                   onClick={() => setSearchOpen(v => !v)}
-                  className="flex h-8 w-8 items-center justify-center rounded-xl border border-border/60 bg-muted text-muted-foreground hover:text-foreground transition-colors"
-                  aria-label="Szukaj"
+                  whileTap={{ scale: 0.95 }}
+                  className="flex h-8 w-8 items-center justify-center rounded-xl text-foreground/60 hover:bg-muted/70 transition-all"
                 >
-                  <Search className="h-3.5 w-3.5" />
-                </button>
-                <button
+                  <Search className="h-4 w-4" />
+                </motion.button>
+                <motion.button
                   onClick={() => setMobileOpen(v => !v)}
-                  className="flex h-8 w-8 items-center justify-center rounded-xl border border-border/60 bg-muted text-muted-foreground hover:text-foreground transition-colors"
-                  aria-label="Menu"
+                  whileTap={{ scale: 0.95 }}
+                  className="flex h-8 w-8 items-center justify-center rounded-xl text-foreground/60 hover:bg-muted/70 transition-all"
+                  aria-label={mobileOpen ? "Zamknij menu" : "Otwórz menu"}
                 >
-                  {mobileOpen ? <X className="h-3.5 w-3.5" /> : <Menu className="h-3.5 w-3.5" />}
-                </button>
+                  {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+                </motion.button>
               </div>
             </div>
 
