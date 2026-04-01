@@ -4,6 +4,7 @@ import {
   Newspaper, Bell, Users, Heart, TramFront, CloudSun, HeartPulse,
   PlaySquare, Search, Menu, X, Sun, Moon, ChevronDown, Trophy,
   Building2, HardHat, Target, MoreHorizontal, Mail, Phone, MapPin,
+  Utensils, Music, Laugh, Briefcase,
 } from "lucide-react";
 import { useNavigate, useLocation } from "react-router";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -16,6 +17,10 @@ const CATEGORY_COLORS: Record<string, { active: string; dot: string }> = {
   "/nasze_dzialania": { active: "bg-emerald-600 text-white", dot: "bg-emerald-500" },
   "/medyczna":        { active: "bg-teal-600 text-white",    dot: "bg-teal-500" },
   "/kontakt":         { active: "bg-rose-600 text-white",    dot: "bg-rose-500" },
+  "/kultura":         { active: "bg-violet-600 text-white",  dot: "bg-violet-500" },
+  "/gastronomia":     { active: "bg-amber-600 text-white",   dot: "bg-amber-500" },
+  "/rozrywka":        { active: "bg-pink-600 text-white",    dot: "bg-pink-500" },
+  "/biznes":          { active: "bg-cyan-700 text-white",    dot: "bg-cyan-600" },
 };
 const DEFAULT_ACTIVE = { active: "bg-primary text-primary-foreground", dot: "bg-primary" };
 
@@ -29,9 +34,13 @@ function getActiveCfg(pathname: string) {
 const NAV_TOOLTIPS: Record<string, string> = {
   "/miasto":          "Najnowsze miejskie informacje",
   "/sport":           "Miejska kultura sportu i wyniki",
-  "/polityka":        "Polityka lokalna i samorząd",
-  "/inwestycje":      "Inwestycje i rozwój Bydgoszczy",
-  "/nasze-dzialania": "Nasze inicjatywy i projekty",
+  "/polityka":        "Sprawy miasta, decyzje i ludzie",
+  "/inwestycje":      "Rozwój miasta i najważniejsze zmiany",
+  "/nasze-dzialania": "To, co robimy lokalnie",
+  "/kultura":         "Wydarzenia, sztuka i lokalne życie",
+  "/gastronomia":     "Kuchnia bydgoska w jednym miejscu",
+  "/rozrywka":        "Czas wolny i to, co dzieje się w mieście",
+  "/biznes":          "Lokalna gospodarka i przedsiębiorczość",
   "/aktualizacje":    "Bieżące aktualizacje portalu",
   "/bydgoszczanie":   "Ludzie i społeczność Bydgoszczy",
   "/medyczna":        "Zdrowie i medycyna w mieście",
@@ -41,20 +50,27 @@ const NAV_TOOLTIPS: Record<string, string> = {
   "/kontakt":         "Skontaktuj się z redakcją",
 };
 
+// Core categories always visible in main nav
 const mainNavLinks = [
   { name: "Wiadomości",    path: "/miasto",          icon: Newspaper },
   { name: "Sport",         path: "/sport",           icon: Trophy },
   { name: "Polityka",      path: "/polityka",        icon: Building2 },
   { name: "Inwestycje",    path: "/inwestycje",      icon: HardHat },
-  { name: "Aktualizacje",  path: "/aktualizacje",    icon: Bell },
-  { name: "Bydgoszczanie", path: "/bydgoszczanie",   icon: Users },
-  { name: "Medycyna",      path: "/medyczna",        icon: HeartPulse },
+  { name: "Kultura",       path: "/kultura",         icon: Music },
+  { name: "Gastronomia",   path: "/gastronomia",     icon: Utensils },
 ];
 
+// Secondary categories in "Więcej" dropdown
 const moreLinks = [
-  { name: "Nekrologi", path: "/nekrolog",      icon: Heart,     desc: "Strefa Pamięci — nekrologi" },
-  { name: "Transport", path: "/rozklad-jazdy", icon: TramFront, desc: "Rozkład jazdy MZK Bydgoszcz" },
-  { name: "Pogoda",    path: "/pogoda",        icon: CloudSun,  desc: "Aktualna pogoda w Bydgoszczy" },
+  { name: "Nasze Działania", path: "/nasze-dzialania", icon: Target,    desc: "To, co robimy lokalnie" },
+  { name: "Rozrywka",        path: "/rozrywka",        icon: Laugh,     desc: "Czas wolny i atrakcje" },
+  { name: "Biznes",          path: "/biznes",          icon: Briefcase, desc: "Lokalna gospodarka" },
+  { name: "Aktualizacje",    path: "/aktualizacje",    icon: Bell,      desc: "Bieżące aktualizacje portalu" },
+  { name: "Bydgoszczanie",   path: "/bydgoszczanie",   icon: Users,     desc: "Ludzie i społeczność" },
+  { name: "Medycyna",        path: "/medyczna",        icon: HeartPulse,desc: "Zdrowie i medycyna" },
+  { name: "Nekrologi",       path: "/nekrolog",        icon: Heart,     desc: "Strefa Pamięci" },
+  { name: "Transport",       path: "/rozklad-jazdy",   icon: TramFront, desc: "Rozkład jazdy MZK" },
+  { name: "Pogoda",          path: "/pogoda",          icon: CloudSun,  desc: "Aktualna pogoda" },
 ];
 
 const kontaktLinks = [
@@ -62,14 +78,14 @@ const kontaktLinks = [
   { name: "Napisz do nas",   path: "/kontakt",         icon: Mail,   desc: "Formularz kontaktowy" },
 ];
 
+// All links for mobile drawer
 const allLinks = [
   ...mainNavLinks,
   ...moreLinks.map(l => ({ name: l.name, path: l.path, icon: l.icon })),
-  { name: "Nasze Działania", path: "/nasze-dzialania", icon: Target },
-  { name: "Kontakt",         path: "/kontakt",         icon: Mail },
+  { name: "Kontakt", path: "/kontakt", icon: Mail },
 ];
 
-// Tooltip rendered at fixed position to avoid overflow clipping
+// Tooltip rendered at fixed position — anchored to the real DOM element via getBoundingClientRect
 function NavTooltip({ text, anchorRef }: { text: string; anchorRef: React.RefObject<HTMLDivElement | null> }) {
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
 
@@ -101,7 +117,6 @@ function NavTooltip({ text, anchorRef }: { text: string; anchorRef: React.RefObj
     >
       <div className="relative whitespace-nowrap rounded-xl border border-border/60 bg-card px-3 py-1.5 text-[11px] font-semibold text-foreground shadow-lg backdrop-blur-sm">
         {text}
-        {/* Caret — clipped so no border artifact */}
         <div
           className="absolute -top-[5px] left-1/2 -translate-x-1/2 h-2.5 w-2.5 rotate-45 bg-card border-l border-t border-border/60"
           style={{ clipPath: "polygon(0 0, 100% 0, 0 100%)" }}
@@ -111,6 +126,7 @@ function NavTooltip({ text, anchorRef }: { text: string; anchorRef: React.RefObj
   );
 }
 
+// Single nav button with tooltip — each button owns its own ref, so tooltip is always anchored to it
 function NavBtn({
   link,
   isActive,
@@ -155,7 +171,6 @@ function NavBtn({
   );
 }
 
-// Dropdown panel shared by Więcej and Kontakt
 function DropdownPanel({ children, align = "left" }: { children: React.ReactNode; align?: "left" | "right" }) {
   return (
     <motion.div
@@ -310,16 +325,16 @@ export default function Navbar() {
 
               <div className="h-5 w-px bg-border/50 shrink-0" />
 
-              {/* Nav — no overflow-x-auto so tooltips aren't clipped; nowrap keeps items on one line */}
+              {/* Nav — no overflow-x-auto so tooltips aren't clipped */}
               <nav className="hidden lg:flex items-center gap-0.5 flex-1 min-w-0">
                 {mainNavLinks.map((link) => {
                   const isActive = location.pathname === link.path || location.pathname.startsWith(link.path + "/");
                   return (
-                    <NavBtn key={link.name} link={link} isActive={isActive} onClick={() => goTo(link.path)} />
+                    <NavBtn key={link.path} link={link} isActive={isActive} onClick={() => goTo(link.path)} />
                   );
                 })}
 
-                {/* Więcej */}
+                {/* Więcej dropdown */}
                 <div
                   ref={moreRef}
                   className="relative shrink-0"
@@ -350,10 +365,10 @@ export default function Navbar() {
                   <AnimatePresence>
                     {moreOpen && (
                       <DropdownPanel align="left">
-                        <div className="w-56">
+                        <div className="w-60 grid grid-cols-1">
                           {moreLinks.map((link) => (
                             <DropdownItem
-                              key={link.name}
+                              key={link.path}
                               icon={link.icon}
                               name={link.name}
                               desc={link.desc}
@@ -367,7 +382,7 @@ export default function Navbar() {
                   </AnimatePresence>
                 </div>
 
-                {/* Kontakt */}
+                {/* Kontakt dropdown */}
                 <div
                   ref={kontaktRef}
                   className="relative shrink-0"
@@ -401,7 +416,7 @@ export default function Navbar() {
                         <div className="w-64">
                           {kontaktLinks.map((link) => (
                             <DropdownItem
-                              key={link.name}
+                              key={link.path}
                               icon={link.icon}
                               name={link.name}
                               desc={link.desc}
@@ -465,27 +480,19 @@ export default function Navbar() {
                 <button
                   onClick={() => setSearchOpen(v => !v)}
                   className="w-8 h-8 flex items-center justify-center rounded-xl hover:bg-muted transition-all duration-200 text-foreground/70 hover:text-foreground"
-                  aria-label="Szukaj"
                 >
                   <Search className="w-4 h-4" />
                 </button>
-                {/* Tablet hamburger */}
                 <button
                   onClick={() => setMobileOpen(v => !v)}
                   className="lg:hidden w-8 h-8 flex items-center justify-center rounded-xl hover:bg-muted transition-colors text-foreground"
-                  aria-label={mobileOpen ? "Zamknij menu" : "Otwórz menu"}
                 >
-                  <AnimatePresence mode="wait" initial={false}>
-                    {mobileOpen ? (
-                      <motion.span key="x" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.15 }}>
-                        <X className="w-4 h-4" />
-                      </motion.span>
-                    ) : (
-                      <motion.span key="menu" initial={{ rotate: 90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -90, opacity: 0 }} transition={{ duration: 0.15 }}>
-                        <Menu className="w-4 h-4" />
-                      </motion.span>
-                    )}
-                  </AnimatePresence>
+                  <motion.div
+                    animate={{ rotate: mobileOpen ? 90 : 0 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+                  </motion.div>
                 </button>
               </div>
             </div>
@@ -494,10 +501,10 @@ export default function Navbar() {
             <AnimatePresence>
               {mobileOpen && (
                 <motion.div
-                  initial={{ opacity: 0, y: -8, scale: 0.98 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -8, scale: 0.98 }}
-                  transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                  initial={{ opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.2 }}
                   className="lg:hidden mt-2 rounded-2xl border border-border/50 bg-background/98 backdrop-blur-xl p-2 shadow-xl"
                 >
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-1">
@@ -509,7 +516,7 @@ export default function Navbar() {
                         <button
                           key={link.path}
                           onClick={() => goTo(link.path)}
-                          className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold transition-all duration-150 ${
+                          className={`flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition-all duration-150 ${
                             isActive ? cfg.active : "text-foreground hover:bg-muted"
                           }`}
                         >
@@ -538,7 +545,6 @@ export default function Navbar() {
                   <button
                     onClick={() => setSearchOpen(v => !v)}
                     className="flex h-8 w-8 items-center justify-center rounded-xl bg-muted text-foreground"
-                    aria-label="Szukaj"
                   >
                     <Search className="h-3.5 w-3.5" />
                   </button>
@@ -547,19 +553,10 @@ export default function Navbar() {
                     className={`flex h-8 w-8 items-center justify-center rounded-xl transition-all duration-200 ${
                       mobileOpen ? "bg-foreground text-background" : "bg-primary text-primary-foreground"
                     }`}
-                    aria-label={mobileOpen ? "Zamknij menu" : "Otwórz menu"}
                   >
-                    <AnimatePresence mode="wait" initial={false}>
-                      {mobileOpen ? (
-                        <motion.span key="x" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.15 }}>
-                          <X className="h-3.5 w-3.5" />
-                        </motion.span>
-                      ) : (
-                        <motion.span key="menu" initial={{ rotate: 90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -90, opacity: 0 }} transition={{ duration: 0.15 }}>
-                          <Menu className="h-3.5 w-3.5" />
-                        </motion.span>
-                      )}
-                    </AnimatePresence>
+                    <motion.div animate={{ rotate: mobileOpen ? 90 : 0 }} transition={{ duration: 0.2 }}>
+                      {mobileOpen ? <X className="h-3.5 w-3.5" /> : <Menu className="h-3.5 w-3.5" />}
+                    </motion.div>
                   </button>
                 </div>
               </div>
@@ -629,7 +626,6 @@ export default function Navbar() {
                         Rolki
                       </button>
                     </div>
-                    {/* Day/Night in mobile drawer */}
                     <div className="pt-1 border-t border-border/40 mt-1">
                       <button
                         onClick={toggleTheme}
