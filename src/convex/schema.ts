@@ -1551,6 +1551,32 @@ const schema = defineSchema(
       .index("by_placement", ["placement"])
       .index("by_order", ["order"])
       .index("by_parent", ["parentId"]),
+
+    // Static/informational pages (like WordPress pages)
+    pages: defineTable({
+      title: v.string(),
+      slug: v.string(),
+      excerpt: v.optional(v.string()),
+      content: v.optional(v.string()),
+      status: v.union(v.literal("draft"), v.literal("published")),
+      pageType: v.union(
+        v.literal("standard"),
+        v.literal("contact"),
+        v.literal("legal"),
+        v.literal("about"),
+        v.literal("editorial"),
+      ),
+      isVisibleInMenu: v.boolean(),
+      isVisibleInFooter: v.boolean(),
+      order: v.number(),
+      seoTitle: v.optional(v.string()),
+      seoDescription: v.optional(v.string()),
+      heroImage: v.optional(v.string()),
+      updatedAt: v.number(),
+    })
+      .index("by_slug", ["slug"])
+      .index("by_status", ["status"])
+      .index("by_order", ["order"]),
   },
   {
     schemaValidation: false,

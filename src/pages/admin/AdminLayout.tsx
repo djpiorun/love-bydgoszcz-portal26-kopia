@@ -2,7 +2,7 @@ import { Outlet, Link, useLocation, Navigate } from "react-router";
 import { 
   LayoutDashboard, FileText, Image as ImageIcon, Calendar, Settings, 
   Users, MessageSquare, LogOut, Menu, X, Megaphone, Zap, Bot,
-  ChevronLeft, ChevronRight, Newspaper, Heart, FolderOpen, Tag, Navigation
+  ChevronLeft, ChevronRight, Newspaper, Heart, FolderOpen, Tag, Navigation, BookOpen
 } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
@@ -34,6 +34,7 @@ export default function AdminLayout() {
       label: "Treści",
       items: [
         { path: "/panel/artykuly", icon: FileText, label: "Artykuły" },
+        { path: "/panel/strony", icon: BookOpen, label: "Strony" },
         { path: "/panel/aktualizacje", icon: Zap, label: "Aktualizacje" },
         { path: "/panel/stories", icon: ImageIcon, label: "Relacje" },
         { path: "/panel/wydarzenia", icon: Calendar, label: "Wydarzenia" },

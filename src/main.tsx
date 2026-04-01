@@ -51,6 +51,8 @@ import InvestmentProfilePage from "./pages/InvestmentProfilePage.tsx";
 import InvestmentsTracking from "./pages/InvestmentsTracking.tsx";
 import ContactPage from "./pages/ContactPage.tsx";
 import AdminMenu from "./pages/admin/AdminMenu.tsx";
+import AdminPages from "./pages/admin/AdminPages.tsx";
+import StaticPage from "./pages/StaticPage.tsx";
 import MobileBottomNav from "./components/MobileBottomNav.tsx";
 import MobileGlobalTopBar from "./components/mobile/MobileGlobalTopBar.tsx";
 
@@ -176,6 +178,7 @@ createRoot(document.getElementById("root")!).render(
               <Route path="/nasze-dzialania" element={<OurActionsPage />} />
               <Route path="/nasze_dzialania" element={<OurActionsPage />} />
               <Route path="/kontakt" element={<ContactPage />} />
+              <Route path="/strona/:slug" element={<StaticPage />} />
               <Route path="/:slug" element={<DynamicRoute />} />
               <Route path="/panel" element={<AdminLayout />}>
                 <Route index element={<AdminDashboard />} />

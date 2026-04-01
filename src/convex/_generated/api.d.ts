@@ -29,6 +29,7 @@ import type * as mediaLibrary from "../mediaLibrary.js";
 import type * as menuItems from "../menuItems.js";
 import type * as newsletter from "../newsletter.js";
 import type * as obituaries from "../obituaries.js";
+import type * as pages from "../pages.js";
 import type * as politicians from "../politicians.js";
 import type * as seed from "../seed.js";
 import type * as seedAuthors from "../seedAuthors.js";
@@ -73,6 +74,7 @@ declare const fullApi: ApiFromModules<{
   menuItems: typeof menuItems;
   newsletter: typeof newsletter;
   obituaries: typeof obituaries;
+  pages: typeof pages;
   politicians: typeof politicians;
   seed: typeof seed;
   seedAuthors: typeof seedAuthors;
