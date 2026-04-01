@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Newspaper, Bell, Users, Heart, TramFront, CloudSun, HeartPulse,
   PlaySquare, Search, Menu, X, Sun, Moon, ChevronDown, Trophy,
-  Building2, HardHat, Target, MoreHorizontal,
+  Building2, HardHat, Target, MoreHorizontal, Mail, Phone, MapPin,
 } from "lucide-react";
 import { useNavigate, useLocation } from "react-router";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -16,6 +16,7 @@ const CATEGORY_COLORS: Record<string, { active: string; dot: string }> = {
   "/nasze-dzialania": { active: "bg-emerald-600 text-white", dot: "bg-emerald-500" },
   "/nasze_dzialania": { active: "bg-emerald-600 text-white", dot: "bg-emerald-500" },
   "/medyczna":        { active: "bg-teal-600 text-white",    dot: "bg-teal-500" },
+  "/kontakt":         { active: "bg-rose-600 text-white",    dot: "bg-rose-500" },
 };
 
 const DEFAULT_ACTIVE = { active: "bg-primary text-primary-foreground", dot: "bg-primary" };
@@ -27,15 +28,30 @@ function getActiveCfg(pathname: string) {
   return match ? CATEGORY_COLORS[match] : DEFAULT_ACTIVE;
 }
 
+// Tooltip descriptions for each nav item
+const NAV_TOOLTIPS: Record<string, string> = {
+  "/miasto":          "Najnowsze miejskie informacje",
+  "/sport":           "Miejska kultura sportu i wyniki",
+  "/polityka":        "Polityka lokalna i samorząd",
+  "/inwestycje":      "Inwestycje i rozwój Bydgoszczy",
+  "/nasze-dzialania": "Nasze inicjatywy i projekty",
+  "/aktualizacje":    "Bieżące aktualizacje portalu",
+  "/bydgoszczanie":   "Ludzie i społeczność Bydgoszczy",
+  "/medyczna":        "Zdrowie i medycyna w mieście",
+  "/nekrolog":        "Strefa Pamięci — nekrologi",
+  "/rozklad-jazdy":   "Rozkład jazdy MZK Bydgoszcz",
+  "/pogoda":          "Aktualna pogoda w Bydgoszczy",
+  "/kontakt":         "Skontaktuj się z redakcją",
+};
+
 const mainNavLinks = [
-  { name: "Wiadomości",      path: "/miasto",          icon: Newspaper },
-  { name: "Sport",           path: "/sport",           icon: Trophy },
-  { name: "Polityka",        path: "/polityka",        icon: Building2 },
-  { name: "Inwestycje",      path: "/inwestycje",      icon: HardHat },
-  { name: "Nasze Działania", path: "/nasze-dzialania", icon: Target },
-  { name: "Aktualizacje",    path: "/aktualizacje",    icon: Bell },
-  { name: "Bydgoszczanie",   path: "/bydgoszczanie",   icon: Users },
-  { name: "Medycyna",        path: "/medyczna",        icon: HeartPulse },
+  { name: "Wiadomości",    path: "/miasto",          icon: Newspaper },
+  { name: "Sport",         path: "/sport",           icon: Trophy },
+  { name: "Polityka",      path: "/polityka",        icon: Building2 },
+  { name: "Inwestycje",    path: "/inwestycje",      icon: HardHat },
+  { name: "Aktualizacje",  path: "/aktualizacje",    icon: Bell },
+  { name: "Bydgoszczanie", path: "/bydgoszczanie",   icon: Users },
+  { name: "Medycyna",      path: "/medyczna",        icon: HeartPulse },
 ];
 
 const moreLinks = [
@@ -44,19 +60,87 @@ const moreLinks = [
   { name: "Pogoda",    path: "/pogoda",        icon: CloudSun },
 ];
 
-const allLinks = [...mainNavLinks, ...moreLinks];
+const kontaktLinks = [
+  { name: "Nasze Działania", path: "/nasze-dzialania", icon: Target, desc: "Inicjatywy i projekty redakcji" },
+  { name: "Napisz do nas",   path: "/kontakt",         icon: Mail,   desc: "Formularz kontaktowy" },
+];
+
+const allLinks = [...mainNavLinks, ...moreLinks, { name: "Kontakt", path: "/kontakt", icon: Mail }];
+
+// Tooltip component
+function NavTooltip({ text }: { text: string }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 6, scale: 0.92 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: 6, scale: 0.92 }}
+      transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
+      className="absolute top-full left-1/2 -translate-x-1/2 mt-2 z-50 pointer-events-none"
+    >
+      <div className="whitespace-nowrap rounded-xl border border-border/60 bg-card/98 px-3 py-1.5 text-[11px] font-semibold text-foreground shadow-lg backdrop-blur-xl">
+        {text}
+        <div className="absolute -top-1.5 left-1/2 -translate-x-1/2 h-3 w-3 rotate-45 rounded-sm border-l border-t border-border/60 bg-card/98" />
+      </div>
+    </motion.div>
+  );
+}
+
+// Single nav button with tooltip
+function NavBtn({
+  link,
+  isActive,
+  onClick,
+}: {
+  link: { name: string; path: string; icon: React.ElementType };
+  isActive: boolean;
+  onClick: () => void;
+}) {
+  const [hovered, setHovered] = useState(false);
+  const cfg = getActiveCfg(link.path);
+  const Icon = link.icon;
+  const tooltip = NAV_TOOLTIPS[link.path];
+
+  return (
+    <div
+      className="relative"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+    >
+      <motion.button
+        onClick={onClick}
+        whileHover={{ scale: 1.03 }}
+        whileTap={{ scale: 0.96 }}
+        className={`relative flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-[12.5px] font-bold transition-all duration-200 ${
+          isActive
+            ? `${cfg.active} shadow-sm`
+            : "text-foreground/65 hover:bg-muted/70 hover:text-foreground"
+        }`}
+      >
+        <Icon className="h-3.5 w-3.5 shrink-0" />
+        <span className="whitespace-nowrap">{link.name}</span>
+      </motion.button>
+      <AnimatePresence>
+        {hovered && tooltip && !isActive && (
+          <NavTooltip text={tooltip} />
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
 
 export default function Navbar() {
-  const [scrolled, setScrolled]     = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
+  const [scrolled, setScrolled]       = useState(false);
+  const [mobileOpen, setMobileOpen]   = useState(false);
+  const [searchOpen, setSearchOpen]   = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [isNightMode, setIsNightMode] = useState(false);
-  const [moreOpen, setMoreOpen]     = useState(false);
-  const moreRef = useRef<HTMLDivElement>(null);
-  const navigate  = useNavigate();
-  const location  = useLocation();
-  const isMobile  = useIsMobile();
+  const [moreOpen, setMoreOpen]       = useState(false);
+  const [kontaktOpen, setKontaktOpen] = useState(false);
+  const moreRef    = useRef<HTMLDivElement>(null);
+  const kontaktRef = useRef<HTMLDivElement>(null);
+  const navigate   = useNavigate();
+  const location   = useLocation();
+  const isMobile   = useIsMobile();
 
   useEffect(() => {
     const saved = window.localStorage.getItem("lovebydgoszcz-theme");
@@ -74,12 +158,13 @@ export default function Navbar() {
   useEffect(() => {
     const handler = (e: MouseEvent) => {
       if (moreRef.current && !moreRef.current.contains(e.target as Node)) setMoreOpen(false);
+      if (kontaktRef.current && !kontaktRef.current.contains(e.target as Node)) setKontaktOpen(false);
     };
     document.addEventListener("mousedown", handler);
     return () => document.removeEventListener("mousedown", handler);
   }, []);
 
-  useEffect(() => { setMobileOpen(false); setMoreOpen(false); }, [location.pathname]);
+  useEffect(() => { setMobileOpen(false); setMoreOpen(false); setKontaktOpen(false); }, [location.pathname]);
 
   const toggleTheme = () => {
     const next = !isNightMode;
@@ -89,7 +174,7 @@ export default function Navbar() {
   };
 
   const goTo = (path: string) => {
-    setMobileOpen(false); setMoreOpen(false);
+    setMobileOpen(false); setMoreOpen(false); setKontaktOpen(false);
     navigate(path);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -102,7 +187,7 @@ export default function Navbar() {
   };
 
   const isMoreActive = moreLinks.some(l => location.pathname === l.path || location.pathname.startsWith(l.path + "/"));
-  const activeCfg = getActiveCfg(location.pathname);
+  const isKontaktActive = location.pathname === "/kontakt" || location.pathname === "/nasze-dzialania" || location.pathname.startsWith("/nasze-dzialania/");
 
   return (
     <>
@@ -117,12 +202,11 @@ export default function Navbar() {
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-3">
             <motion.div
               animate={scrolled
-                ? { backgroundColor: "var(--navbar-bg-scrolled)", boxShadow: "0 4px 24px -4px rgba(0,0,0,0.12)", borderColor: "rgba(0,0,0,0.08)" }
+                ? { backgroundColor: "color-mix(in oklab, var(--background) 96%, transparent)", boxShadow: "0 4px 24px -4px rgba(0,0,0,0.12)", borderColor: "rgba(0,0,0,0.08)" }
                 : { backgroundColor: "transparent", boxShadow: "none", borderColor: "transparent" }
               }
               transition={{ duration: 0.3 }}
               className="flex items-center gap-2 rounded-2xl border px-3 py-2 backdrop-blur-xl"
-              style={{ "--navbar-bg-scrolled": "color-mix(in oklab, var(--background) 96%, transparent)" } as any}
             >
               {/* Logo */}
               <button
@@ -143,33 +227,28 @@ export default function Navbar() {
               {/* Nav links */}
               <nav className="hidden lg:flex items-center gap-0.5 flex-1 min-w-0 overflow-x-auto scrollbar-hide">
                 {mainNavLinks.map((link) => {
-                  const Icon = link.icon;
                   const isActive = location.pathname === link.path || location.pathname.startsWith(link.path + "/");
-                  const cfg = getActiveCfg(link.path);
                   return (
-                    <motion.button
+                    <NavBtn
                       key={link.name}
+                      link={link}
+                      isActive={isActive}
                       onClick={() => goTo(link.path)}
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.97 }}
-                      className={`relative flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-[12.5px] font-bold transition-all duration-200 ${
-                        isActive
-                          ? `${cfg.active} shadow-sm`
-                          : "text-foreground/65 hover:bg-muted/70 hover:text-foreground"
-                      }`}
-                    >
-                      <Icon className="h-3.5 w-3.5 shrink-0" />
-                      <span className="whitespace-nowrap">{link.name}</span>
-                    </motion.button>
+                    />
                   );
                 })}
 
-                {/* Więcej dropdown */}
-                <div ref={moreRef} className="relative shrink-0">
+                {/* Więcej dropdown — opens on hover OR click */}
+                <div
+                  ref={moreRef}
+                  className="relative shrink-0"
+                  onMouseEnter={() => setMoreOpen(true)}
+                  onMouseLeave={() => setMoreOpen(false)}
+                >
                   <motion.button
                     onClick={() => setMoreOpen(v => !v)}
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.97 }}
+                    whileHover={{ scale: 1.03 }}
+                    whileTap={{ scale: 0.96 }}
                     className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[12.5px] font-bold transition-all duration-200 ${
                       isMoreActive || moreOpen
                         ? "bg-muted text-foreground"
@@ -190,24 +269,100 @@ export default function Navbar() {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 6, scale: 0.96 }}
                         transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-                        className="absolute top-full left-0 mt-2 w-44 rounded-2xl border border-border/60 bg-card/98 p-1.5 shadow-xl backdrop-blur-xl z-50"
+                        className="absolute top-full left-0 mt-1.5 w-52 rounded-2xl border border-border/60 bg-card/98 p-1.5 shadow-xl backdrop-blur-xl z-50"
                       >
                         {moreLinks.map((link) => {
+                          const Icon = link.icon;
+                          const isActive = location.pathname === link.path || location.pathname.startsWith(link.path + "/");
+                          const tooltip = NAV_TOOLTIPS[link.path];
+                          return (
+                            <button
+                              key={link.name}
+                              onClick={() => goTo(link.path)}
+                              className={`group flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-sm transition-all duration-150 ${
+                                isActive ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-muted"
+                              }`}
+                            >
+                              <Icon className="h-4 w-4 shrink-0 mt-0.5" />
+                              <div className="text-left">
+                                <div className="font-semibold leading-tight">{link.name}</div>
+                                {tooltip && <div className="text-[11px] opacity-60 mt-0.5 leading-tight">{tooltip}</div>}
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+
+                {/* Kontakt dropdown — opens on hover OR click */}
+                <div
+                  ref={kontaktRef}
+                  className="relative shrink-0"
+                  onMouseEnter={() => setKontaktOpen(true)}
+                  onMouseLeave={() => setKontaktOpen(false)}
+                >
+                  <motion.button
+                    onClick={() => setKontaktOpen(v => !v)}
+                    whileHover={{ scale: 1.03 }}
+                    whileTap={{ scale: 0.96 }}
+                    className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[12.5px] font-bold transition-all duration-200 ${
+                      isKontaktActive || kontaktOpen
+                        ? "bg-rose-600 text-white shadow-sm"
+                        : "text-foreground/65 hover:bg-muted/70 hover:text-foreground"
+                    }`}
+                  >
+                    <Mail className="h-3.5 w-3.5" />
+                    <span>Kontakt</span>
+                    <motion.span animate={{ rotate: kontaktOpen ? 180 : 0 }} transition={{ duration: 0.2 }}>
+                      <ChevronDown className="h-3 w-3" />
+                    </motion.span>
+                  </motion.button>
+
+                  <AnimatePresence>
+                    {kontaktOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 6, scale: 0.96 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 6, scale: 0.96 }}
+                        transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                        className="absolute top-full right-0 mt-1.5 w-60 rounded-2xl border border-border/60 bg-card/98 p-1.5 shadow-xl backdrop-blur-xl z-50"
+                      >
+                        {kontaktLinks.map((link) => {
                           const Icon = link.icon;
                           const isActive = location.pathname === link.path || location.pathname.startsWith(link.path + "/");
                           return (
                             <button
                               key={link.name}
                               onClick={() => goTo(link.path)}
-                              className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold transition-all duration-150 ${
-                                isActive ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-muted"
+                              className={`flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-sm transition-all duration-150 ${
+                                isActive ? "bg-rose-600 text-white" : "text-foreground hover:bg-muted"
                               }`}
                             >
-                              <Icon className="h-4 w-4 shrink-0" />
-                              {link.name}
+                              <Icon className="h-4 w-4 shrink-0 mt-0.5" />
+                              <div className="text-left">
+                                <div className="font-semibold leading-tight">{link.name}</div>
+                                <div className="text-[11px] opacity-60 mt-0.5 leading-tight">{link.desc}</div>
+                              </div>
                             </button>
                           );
                         })}
+                        <div className="mx-3 my-2 border-t border-border/40" />
+                        <div className="px-3 py-2 space-y-1.5">
+                          <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+                            <Mail className="h-3.5 w-3.5 text-primary" />
+                            <span>redakcja@lovebydgoszcz.pl</span>
+                          </div>
+                          <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+                            <Phone className="h-3.5 w-3.5 text-primary" />
+                            <span>+48 52 335 30 00</span>
+                          </div>
+                          <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+                            <MapPin className="h-3.5 w-3.5 text-primary" />
+                            <span>Bydgoszcz, Polska</span>
+                          </div>
+                        </div>
                       </motion.div>
                     )}
                   </AnimatePresence>
@@ -229,7 +384,6 @@ export default function Navbar() {
                 >
                   <Search className="w-4 h-4" />
                 </button>
-                {/* Mobile hamburger (tablet) */}
                 <button
                   onClick={() => setMobileOpen(v => !v)}
                   className="lg:hidden w-8 h-8 flex items-center justify-center rounded-xl hover:bg-muted transition-colors text-foreground"
@@ -301,7 +455,6 @@ export default function Navbar() {
                 </div>
               </div>
 
-              {/* Mobile search */}
               <AnimatePresence>
                 {searchOpen && (
                   <motion.div
@@ -328,7 +481,6 @@ export default function Navbar() {
               </AnimatePresence>
             </div>
 
-            {/* Mobile menu */}
             <AnimatePresence>
               {mobileOpen && (
                 <motion.div
@@ -343,16 +495,20 @@ export default function Navbar() {
                       const Icon = link.icon;
                       const isActive = location.pathname === link.path || location.pathname.startsWith(link.path + "/");
                       const cfg = getActiveCfg(link.path);
+                      const tooltip = NAV_TOOLTIPS[link.path];
                       return (
                         <button
                           key={link.name}
                           onClick={() => goTo(link.path)}
-                          className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-all duration-150 ${
-                            isActive ? `${cfg.active}` : "text-foreground hover:bg-muted/60"
+                          className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm transition-all duration-150 ${
+                            isActive ? `${cfg.active} font-bold` : "text-foreground hover:bg-muted/60"
                           }`}
                         >
                           <Icon className="h-4 w-4 shrink-0" />
-                          <span className="flex-1 text-left">{link.name}</span>
+                          <div className="flex-1 text-left">
+                            <div className="font-semibold leading-tight">{link.name}</div>
+                            {tooltip && <div className="text-[11px] opacity-55 leading-tight mt-0.5">{tooltip}</div>}
+                          </div>
                           {isActive && <div className={`h-1.5 w-1.5 rounded-full ${cfg.dot}`} />}
                         </button>
                       );
@@ -398,21 +554,21 @@ export default function Navbar() {
                     <input
                       autoFocus
                       type="text"
-                      placeholder="Szukaj artykułów, wydarzeń, miejsc..."
+                      placeholder="Szukaj artykułów, wydarzeń, miejsc... (Enter)"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       onKeyDown={handleSearch}
-                      className="w-full pl-14 pr-12 py-4 bg-card rounded-2xl text-base border-2 border-border focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all shadow-2xl"
+                      className="w-full pl-14 pr-5 py-4 bg-card rounded-2xl text-base border-2 border-border focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all shadow-2xl"
                     />
                     <button
                       onClick={() => setSearchOpen(false)}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center justify-center w-7 h-7 rounded-lg hover:bg-muted transition-colors"
+                      className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center justify-center w-8 h-8 rounded-xl hover:bg-muted transition-colors"
                     >
                       <X className="w-4 h-4 text-muted-foreground" />
                     </button>
                   </div>
-                  <p className="mt-2 text-center text-xs text-white/60">
-                    Wciśnij <kbd className="px-1.5 py-0.5 rounded bg-white/20 font-mono text-xs">Enter</kbd> aby wyszukać
+                  <p className="mt-2.5 text-center text-xs text-muted-foreground">
+                    Wciśnij <kbd className="px-1.5 py-0.5 rounded bg-muted font-mono text-xs">Enter</kbd> aby wyszukać
                   </p>
                 </motion.div>
               </motion.div>
@@ -427,11 +583,15 @@ export default function Navbar() {
         onClick={toggleTheme}
         aria-label={isNightMode ? "Tryb dzienny" : "Tryb nocny"}
         aria-pressed={isNightMode}
-        className={`fixed z-[170] flex items-center rounded-full border border-border/70 bg-card/92 px-1 shadow-md backdrop-blur-md transition-all duration-300 hover:border-primary/40 hover:shadow-lg ${
-          isMobile ? "right-3 top-[3.75rem] h-8" : "right-4 top-3.5 h-8 sm:right-5"
+        className={`fixed z-[170] group flex items-center rounded-full border border-border/75 bg-card/92 px-1 shadow-md backdrop-blur-md transition-all duration-300 hover:border-primary/35 hover:shadow-lg dark:border-primary/18 dark:bg-card/80 ${
+          isMobile ? "right-4 top-[4.25rem] h-8" : "right-4 top-3.5 h-8 sm:right-5"
         }`}
       >
-        <div className={`absolute top-0.5 h-7 w-7 rounded-full bg-primary/12 transition-transform duration-300 dark:bg-primary/20 ${isNightMode ? "translate-x-7" : "translate-x-0"}`} />
+        <div
+          className={`absolute top-0.5 h-7 w-7 rounded-full bg-primary/12 transition-transform duration-300 dark:bg-primary/20 ${
+            isNightMode ? "translate-x-7" : "translate-x-0"
+          }`}
+        />
         <span className={`relative z-10 flex h-7 w-7 items-center justify-center rounded-full transition-colors duration-300 ${!isNightMode ? "text-primary" : "text-muted-foreground"}`}>
           <Sun className="h-3.5 w-3.5" />
         </span>

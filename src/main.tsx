@@ -49,6 +49,7 @@ import PoliticianProfilePage from "./pages/PoliticianProfilePage.tsx";
 import SportTeamProfilePage from "./pages/SportTeamProfilePage.tsx";
 import InvestmentProfilePage from "./pages/InvestmentProfilePage.tsx";
 import InvestmentsTracking from "./pages/InvestmentsTracking.tsx";
+import ContactPage from "./pages/ContactPage.tsx";
 import MobileBottomNav from "./components/MobileBottomNav.tsx";
 import MobileGlobalTopBar from "./components/mobile/MobileGlobalTopBar.tsx";
 
@@ -173,6 +174,7 @@ createRoot(document.getElementById("root")!).render(
               <Route path="/sport/druzyna/:slug" element={<SportTeamProfilePage />} />
               <Route path="/nasze-dzialania" element={<OurActionsPage />} />
               <Route path="/nasze_dzialania" element={<OurActionsPage />} />
+              <Route path="/kontakt" element={<ContactPage />} />
               <Route path="/:slug" element={<DynamicRoute />} />
               <Route path="/panel" element={<AdminLayout />}>
                 <Route index element={<AdminDashboard />} />
