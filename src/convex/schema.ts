@@ -1526,6 +1526,29 @@ const schema = defineSchema(
     })
       .index("by_matchDate", ["matchDate"])
       .index("by_sportType", ["sportType"]),
+
+    // Menu items — configurable navigation structure
+    menu_items: defineTable({
+      label: v.string(),
+      path: v.string(),
+      icon: v.string(), // lucide icon name as string
+      tooltip: v.optional(v.string()),
+      order: v.number(),
+      isActive: v.boolean(),
+      placement: v.union(
+        v.literal("main"),      // visible in main nav bar
+        v.literal("more"),      // in "Więcej" dropdown
+        v.literal("kontakt"),   // in "Kontakt" dropdown
+      ),
+      type: v.union(
+        v.literal("internal_link"),
+        v.literal("category_link"),
+        v.literal("dropdown_group"),
+        v.literal("external_link"),
+      ),
+    })
+      .index("by_placement", ["placement"])
+      .index("by_order", ["order"]),
   },
   {
     schemaValidation: false,

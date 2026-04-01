@@ -26,6 +26,7 @@ import type * as investments from "../investments.js";
 import type * as matchResults from "../matchResults.js";
 import type * as media from "../media.js";
 import type * as mediaLibrary from "../mediaLibrary.js";
+import type * as menuItems from "../menuItems.js";
 import type * as newsletter from "../newsletter.js";
 import type * as obituaries from "../obituaries.js";
 import type * as politicians from "../politicians.js";
@@ -69,6 +70,7 @@ declare const fullApi: ApiFromModules<{
   matchResults: typeof matchResults;
   media: typeof media;
   mediaLibrary: typeof mediaLibrary;
+  menuItems: typeof menuItems;
   newsletter: typeof newsletter;
   obituaries: typeof obituaries;
   politicians: typeof politicians;

@@ -50,6 +50,7 @@ import SportTeamProfilePage from "./pages/SportTeamProfilePage.tsx";
 import InvestmentProfilePage from "./pages/InvestmentProfilePage.tsx";
 import InvestmentsTracking from "./pages/InvestmentsTracking.tsx";
 import ContactPage from "./pages/ContactPage.tsx";
+import AdminMenu from "./pages/admin/AdminMenu.tsx";
 import MobileBottomNav from "./components/MobileBottomNav.tsx";
 import MobileGlobalTopBar from "./components/mobile/MobileGlobalTopBar.tsx";
 
@@ -189,7 +190,8 @@ createRoot(document.getElementById("root")!).render(
                 <Route path="aktualizacje" element={<AdminUpdates />} />
                 <Route path="kategorie" element={<AdminCategories />} />
                 <Route path="chat" element={<AdminChat />} />
-                <Route path="ustawienia" element={<AdminSettings />} />
+                <Route path="menu" element={<AdminMenu />} />
+              <Route path="ustawienia" element={<AdminSettings />} />
               </Route>
               <Route path="/logowanie" element={<AuthPage redirectAfterAuth="/panel" />} />
               <Route path="/auth" element={<AuthPage redirectAfterAuth="/panel" />} />
