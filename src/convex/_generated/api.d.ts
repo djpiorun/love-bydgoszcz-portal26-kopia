@@ -33,6 +33,7 @@ import type * as seed from "../seed.js";
 import type * as seedAuthors from "../seedAuthors.js";
 import type * as seedCategoryData from "../seedCategoryData.js";
 import type * as seedCategoryExamples from "../seedCategoryExamples.js";
+import type * as seedMaster from "../seedMaster.js";
 import type * as seedMedical from "../seedMedical.js";
 import type * as seedUpdates from "../seedUpdates.js";
 import type * as settings from "../settings.js";
@@ -75,6 +76,7 @@ declare const fullApi: ApiFromModules<{
   seedAuthors: typeof seedAuthors;
   seedCategoryData: typeof seedCategoryData;
   seedCategoryExamples: typeof seedCategoryExamples;
+  seedMaster: typeof seedMaster;
   seedMedical: typeof seedMedical;
   seedUpdates: typeof seedUpdates;
   settings: typeof settings;

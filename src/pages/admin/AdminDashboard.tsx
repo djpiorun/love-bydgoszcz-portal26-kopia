@@ -1,7 +1,9 @@
-import { useQuery } from "convex/react";
+import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { FileText, Image as ImageIcon, Calendar, Users, TrendingUp, MessageSquare, Heart, Zap, Megaphone } from "lucide-react";
+import { FileText, Image as ImageIcon, Calendar, Users, TrendingUp, MessageSquare, Heart, Zap, Megaphone, Database, CheckCircle, Loader2 } from "lucide-react";
 import { Link } from "react-router";
+import { useState } from "react";
+import { toast } from "sonner";
 
 export default function AdminDashboard() {
   const articles = useQuery(api.articles.getAll);
@@ -9,7 +11,22 @@ export default function AdminDashboard() {
   const events = useQuery(api.events.getAll);
   const comments = useQuery(api.comments.getAll);
   const obituaries = useQuery(api.obituaries.getAdminObituaries);
+  const seedMaster = useMutation(api.seedMaster.seedMasterAll);
+  const [seeding, setSeeding] = useState(false);
+  const [seedDone, setSeedDone] = useState(false);
 
+  const handleSeed = async () => {
+    setSeeding(true);
+    try {
+      const result = await seedMaster({});
+      setSeedDone(true);
+      toast.success("Dane testowe zostały załadowane! Odśwież stronę kategorii.");
+    } catch (e: any) {
+      toast.error("Błąd podczas ładowania danych: " + (e?.message || "Nieznany błąd"));
+    } finally {
+      setSeeding(false);
+    }
+  };
 
   const stats = [
     { label: "Artykuły", value: articles?.length || 0, icon: FileText, color: "bg-blue-500", link: "/panel/artykuly" },
@@ -30,6 +47,30 @@ export default function AdminDashboard() {
       <div className="mb-8">
         <h1 className="text-3xl font-black text-slate-900">Pulpit</h1>
         <p className="text-slate-500 mt-1">Witaj w panelu zarządzania portalem Love Bydgoszcz.</p>
+      </div>
+
+      {/* Seed panel */}
+      <div className="mb-6 rounded-2xl border border-blue-200 bg-blue-50 p-5 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white">
+          <Database className="w-5 h-5" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="font-bold text-blue-900 text-sm">Dane demonstracyjne</p>
+          <p className="text-xs text-blue-700 mt-0.5">Załaduj artykuły, polityków, drużyny sportowe, inwestycje i wyniki meczów do kategorii Sport, Polityka i Inwestycje.</p>
+        </div>
+        <button
+          onClick={handleSeed}
+          disabled={seeding || seedDone}
+          className="flex shrink-0 items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-blue-700 disabled:opacity-60 transition-all"
+        >
+          {seeding ? (
+            <><Loader2 className="w-4 h-4 animate-spin" /> Ładowanie...</>
+          ) : seedDone ? (
+            <><CheckCircle className="w-4 h-4" /> Załadowano!</>
+          ) : (
+            <><Database className="w-4 h-4" /> Załaduj dane demo</>
+          )}
+        </button>
       </div>
 
       {/* Main stats */}
