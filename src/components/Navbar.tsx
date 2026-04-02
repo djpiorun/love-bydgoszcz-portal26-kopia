@@ -40,6 +40,13 @@ function getCfg(pathname: string) {
   return match ? CATEGORY_COLORS[match] : DEFAULT_CFG;
 }
 
+// Pages that have dark hero backgrounds (transparent nav looks good at top)
+const DARK_HERO_PAGES = ["/", "/sport", "/inwestycje", "/polityka", "/nasze-dzialania", "/nasze_dzialania", "/nekrolog", "/pogoda", "/rozklad-jazdy", "/rozklad", "/aktualizacje", "/miasto", "/biznes", "/kultura", "/gastronomia", "/rozrywka", "/medyczna", "/bydgoszczanie", "/autor"];
+
+function hasDarkHero(pathname: string): boolean {
+  return DARK_HERO_PAGES.some(p => pathname === p || pathname.startsWith(p + "/"));
+}
+
 type NavItem = { name: string; path: string; icon: LucideIcon; tooltip?: string; desc?: string };
 
 const ROW1_ITEMS: NavItem[] = [
@@ -281,8 +288,9 @@ export default function Navbar() {
   const isMoreActive = moreLinks.some(l => location.pathname === l.path || location.pathname.startsWith(l.path + "/"));
   const isKontaktActive = location.pathname === "/kontakt";
 
-  // Transparent at top on ALL pages, frosted glass when scrolled
-  const showGlass = scrolled;
+  // Transparent at top only on pages with dark hero backgrounds; frosted glass on light pages or when scrolled
+  const isDarkHero = hasDarkHero(location.pathname);
+  const showGlass = scrolled || !isDarkHero;
 
   const renderDropdowns = () => (
     <>

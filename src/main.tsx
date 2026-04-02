@@ -6,6 +6,7 @@ import { ConvexReactClient } from "convex/react";
 import { useEffect, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router";
+import { AnimatePresence, motion } from "framer-motion";
 import "./index.css";
 import "./types/global.d.ts";
 
@@ -140,6 +141,72 @@ function MobileViewportPadding() {
   return null;
 }
 
+function AnimatedRoutes() {
+  const location = useLocation();
+  return (
+    <AnimatePresence mode="wait">
+      <motion.div
+        key={location.pathname}
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -8 }}
+        transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+      >
+        <Routes location={location}>
+          <Route path="/" element={<Landing />} />
+          <Route path="/wydarzenie/:id" element={<EventPage />} />
+          <Route path="/szukaj" element={<SearchPage />} />
+          <Route path="/rolka" element={<ReelsPage />} />
+          <Route path="/rolka/:category" element={<ReelsPage />} />
+          <Route path="/pogoda" element={<WeatherPage />} />
+          <Route path="/rozklad" element={<TimetablePage />} />
+          <Route path="/rozklad-jazdy" element={<TimetablePage />} />
+          <Route path="/rozklad-jazdy/linia/:routeId" element={<RoutePage />} />
+          <Route path="/rozklad-jazdy/przystanek/:stopId" element={<StopPage />} />
+          <Route path="/nekrolog" element={<ObituariesPage />} />
+          <Route path="/nekrolog/:slug" element={<ObituaryPage />} />
+          <Route path="/autor" element={<AuthorsListPage />} />
+          <Route path="/autor/:name" element={<AuthorPage />} />
+          <Route path="/aktualizacje" element={<UpdatesPage />} />
+          <Route path="/profil" element={<ProfilePage />} />
+          <Route path="/sport" element={<SportPage />} />
+          <Route path="/polityka" element={<PoliticsPage />} />
+          <Route path="/polityka/politycy" element={<PoliticiansDatabase />} />
+          <Route path="/polityka/polityk/:slug" element={<PoliticianProfilePage />} />
+          <Route path="/inwestycje" element={<InvestmentsPage />} />
+          <Route path="/inwestycje/tracking" element={<InvestmentsTracking />} />
+          <Route path="/inwestycje/:slug" element={<InvestmentProfilePage />} />
+          <Route path="/sport/druzyna/:slug" element={<SportTeamProfilePage />} />
+          <Route path="/nasze-dzialania" element={<OurActionsPage />} />
+          <Route path="/nasze_dzialania" element={<OurActionsPage />} />
+          <Route path="/kontakt" element={<ContactPage />} />
+          <Route path="/strona/:slug" element={<StaticPage />} />
+          <Route path="/:slug" element={<DynamicRoute />} />
+          <Route path="/panel" element={<AdminLayout />}>
+            <Route index element={<AdminDashboard />} />
+            <Route path="artykuly" element={<AdminArticles />} />
+            <Route path="stories" element={<AdminStories />} />
+            <Route path="wydarzenia" element={<AdminEvents />} />
+            <Route path="media" element={<AdminMedia />} />
+            <Route path="komentarze" element={<AdminComments />} />
+            <Route path="uzytkownicy" element={<AdminUsers />} />
+            <Route path="reklama" element={<AdminAds />} />
+            <Route path="nekrologi" element={<AdminObituaries />} />
+            <Route path="aktualizacje" element={<AdminUpdates />} />
+            <Route path="kategorie" element={<AdminCategories />} />
+            <Route path="chat" element={<AdminChat />} />
+            <Route path="menu" element={<AdminMenu />} />
+            <Route path="ustawienia" element={<AdminSettings />} />
+          </Route>
+          <Route path="/logowanie" element={<AuthPage redirectAfterAuth="/panel" />} />
+          <Route path="/auth" element={<AuthPage redirectAfterAuth="/panel" />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </motion.div>
+    </AnimatePresence>
+  );
+}
+
 createRoot(document.getElementById("root")!).render(
   <>
     <InstrumentationProvider>
@@ -150,56 +217,7 @@ createRoot(document.getElementById("root")!).render(
           <MobileViewportPadding />
           <ThemeColorSync />
           <Suspense fallback={<RouteLoading />}>
-            <Routes>
-              <Route path="/" element={<Landing />} />
-              <Route path="/wydarzenie/:id" element={<EventPage />} />
-              <Route path="/szukaj" element={<SearchPage />} />
-              <Route path="/rolka" element={<ReelsPage />} />
-              <Route path="/rolka/:category" element={<ReelsPage />} />
-              <Route path="/pogoda" element={<WeatherPage />} />
-              <Route path="/rozklad" element={<TimetablePage />} />
-              <Route path="/rozklad-jazdy" element={<TimetablePage />} />
-              <Route path="/rozklad-jazdy/linia/:routeId" element={<RoutePage />} />
-              <Route path="/rozklad-jazdy/przystanek/:stopId" element={<StopPage />} />
-              <Route path="/nekrolog" element={<ObituariesPage />} />
-              <Route path="/nekrolog/:slug" element={<ObituaryPage />} />
-              <Route path="/autor" element={<AuthorsListPage />} />
-              <Route path="/autor/:name" element={<AuthorPage />} />
-              <Route path="/aktualizacje" element={<UpdatesPage />} />
-              <Route path="/profil" element={<ProfilePage />} />
-              <Route path="/sport" element={<SportPage />} />
-              <Route path="/polityka" element={<PoliticsPage />} />
-              <Route path="/polityka/politycy" element={<PoliticiansDatabase />} />
-              <Route path="/polityka/polityk/:slug" element={<PoliticianProfilePage />} />
-              <Route path="/inwestycje" element={<InvestmentsPage />} />
-              <Route path="/inwestycje/tracking" element={<InvestmentsTracking />} />
-              <Route path="/inwestycje/:slug" element={<InvestmentProfilePage />} />
-              <Route path="/sport/druzyna/:slug" element={<SportTeamProfilePage />} />
-              <Route path="/nasze-dzialania" element={<OurActionsPage />} />
-              <Route path="/nasze_dzialania" element={<OurActionsPage />} />
-              <Route path="/kontakt" element={<ContactPage />} />
-              <Route path="/strona/:slug" element={<StaticPage />} />
-              <Route path="/:slug" element={<DynamicRoute />} />
-              <Route path="/panel" element={<AdminLayout />}>
-                <Route index element={<AdminDashboard />} />
-                <Route path="artykuly" element={<AdminArticles />} />
-                <Route path="stories" element={<AdminStories />} />
-                <Route path="wydarzenia" element={<AdminEvents />} />
-                <Route path="media" element={<AdminMedia />} />
-                <Route path="komentarze" element={<AdminComments />} />
-                <Route path="uzytkownicy" element={<AdminUsers />} />
-                <Route path="reklama" element={<AdminAds />} />
-                <Route path="nekrologi" element={<AdminObituaries />} />
-                <Route path="aktualizacje" element={<AdminUpdates />} />
-                <Route path="kategorie" element={<AdminCategories />} />
-                <Route path="chat" element={<AdminChat />} />
-                <Route path="menu" element={<AdminMenu />} />
-              <Route path="ustawienia" element={<AdminSettings />} />
-              </Route>
-              <Route path="/logowanie" element={<AuthPage redirectAfterAuth="/panel" />} />
-              <Route path="/auth" element={<AuthPage redirectAfterAuth="/panel" />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
+            <AnimatedRoutes />
           </Suspense>
           <MobileGlobalTopBar />
           <MobileBottomNav />
