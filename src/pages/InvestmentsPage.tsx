@@ -228,16 +228,16 @@ export default function InvestmentsPage() {
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-            className="text-center pb-8"
+            className="text-left pb-8"
           >
             <motion.div
               initial={{ scale: 0.8, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ delay: 0.15, duration: 0.6 }}
-              className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-orange-400/60 bg-orange-500/80 px-5 py-2.5 backdrop-blur-sm shadow-lg shadow-orange-500/30"
+              className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-3 py-1 backdrop-blur-sm"
             >
-              <HardHat className="h-4 w-4 text-white" />
-              <span className="text-sm font-black uppercase tracking-widest text-white">Inwestycje Bydgoszczy</span>
+              <HardHat className="h-3 w-3 text-white" />
+              <span className="text-[11px] font-black uppercase tracking-widest text-white">Inwestycje Bydgoskie</span>
             </motion.div>
 
             <h1 className="mb-5 text-6xl font-black leading-[0.95] tracking-[-0.04em] text-white md:text-8xl">

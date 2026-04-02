@@ -96,8 +96,8 @@ function NavTooltip({ text }: { text: string }) {
 }
 
 // Row 1 NavBtn — fills with category color on hover
-function Row1Btn({ link, isActive, onClick, index, glass = false }: {
-  link: NavItem; isActive: boolean; onClick: () => void; index: number; glass?: boolean;
+function Row1Btn({ link, isActive, onClick, index, onDarkHero = false }: {
+  link: NavItem; isActive: boolean; onClick: () => void; index: number; onDarkHero?: boolean;
 }) {
   const [hovered, setHovered] = useState(false);
   const cfg = getCfg(link.path);
@@ -116,7 +116,9 @@ function Row1Btn({ link, isActive, onClick, index, glass = false }: {
         className={`flex items-center gap-1.5 rounded-xl px-3 py-2 text-[13px] font-bold transition-all duration-200 ${
           isActive
             ? `${cfg.active} shadow-sm`
-            : `text-foreground/80 dark:text-white/80 ${cfg.hoverBg}`
+            : onDarkHero
+              ? `text-white/90 hover:bg-white/15 hover:text-white`
+              : `text-foreground/80 dark:text-white/80 ${cfg.hoverBg}`
         }`}
       >
         <Icon className="h-3.5 w-3.5 shrink-0" />
@@ -132,8 +134,8 @@ function Row1Btn({ link, isActive, onClick, index, glass = false }: {
 }
 
 // Row 2 NavBtn — text + icon turn category color on hover
-function Row2Btn({ link, isActive, onClick, index }: {
-  link: NavItem; isActive: boolean; onClick: () => void; index: number;
+function Row2Btn({ link, isActive, onClick, index, onDarkHero = false }: {
+  link: NavItem; isActive: boolean; onClick: () => void; index: number; onDarkHero?: boolean;
 }) {
   const [hovered, setHovered] = useState(false);
   const cfg = getCfg(link.path);
@@ -153,11 +155,13 @@ function Row2Btn({ link, isActive, onClick, index }: {
         className={`flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[12px] font-bold transition-all duration-200 ${
           isActive
             ? `${cfg.active} shadow-sm`
-            : "text-foreground/65 dark:text-white/60 hover:bg-muted/60 dark:hover:bg-white/8"
+            : onDarkHero
+              ? "text-white/80 hover:bg-white/15 hover:text-white"
+              : "text-foreground/65 dark:text-white/60 hover:bg-muted/60 dark:hover:bg-white/8"
         }`}
       >
-        <Icon className={`h-3.5 w-3.5 shrink-0 transition-colors duration-200 ${!isActive ? cfg.hoverIcon : ""}`} />
-        <span className={`whitespace-nowrap transition-colors duration-200 ${!isActive ? cfg.hoverText : ""}`}>{link.name}</span>
+        <Icon className={`h-3.5 w-3.5 shrink-0 transition-colors duration-200 ${!isActive && !onDarkHero ? cfg.hoverIcon : ""}`} />
+        <span className={`whitespace-nowrap transition-colors duration-200 ${!isActive && !onDarkHero ? cfg.hoverText : ""}`}>{link.name}</span>
       </motion.button>
       <AnimatePresence>
         {hovered && link.tooltip && !isActive && (
@@ -291,6 +295,8 @@ export default function Navbar() {
   // Transparent at top only on pages with dark hero backgrounds; frosted glass on light pages or when scrolled
   const isDarkHero = hasDarkHero(location.pathname);
   const showGlass = scrolled || !isDarkHero;
+  // On dark hero pages at top (not scrolled), nav text should be white
+  const onDarkHeroAtTop = isDarkHero && !scrolled;
 
   const renderDropdowns = () => (
     <>
@@ -304,7 +310,9 @@ export default function Navbar() {
           className={`flex items-center gap-1 rounded-xl px-2.5 py-2 text-[13px] font-bold transition-all duration-200 ${
             isMoreActive || moreOpen
               ? "bg-muted text-foreground"
-              : "text-foreground/80 dark:text-white/80 hover:bg-muted/80 dark:hover:bg-white/10 hover:text-foreground dark:hover:text-white"
+              : onDarkHeroAtTop
+                ? "text-white/90 hover:bg-white/15 hover:text-white"
+                : "text-foreground/80 dark:text-white/80 hover:bg-muted/80 dark:hover:bg-white/10 hover:text-foreground dark:hover:text-white"
           }`}
         >
           <MoreHorizontal className="h-3.5 w-3.5 shrink-0" />
@@ -350,50 +358,19 @@ export default function Navbar() {
         onMouseEnter={() => setKontaktOpen(true)} onMouseLeave={() => setKontaktOpen(false)}
       >
         <motion.button
-          onClick={() => setKontaktOpen(v => !v)}
+          onClick={() => goTo("/kontakt")}
           whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.95 }}
-          className={`flex items-center gap-1 rounded-xl px-2.5 py-2 text-[13px] font-bold transition-all duration-200 ${
-            isKontaktActive || kontaktOpen
-              ? "bg-muted text-foreground"
-              : "text-foreground/80 dark:text-white/80 hover:bg-muted/80 dark:hover:bg-white/10 hover:text-foreground dark:hover:text-white"
+          className={`flex items-center gap-1.5 rounded-xl px-2.5 py-2 text-[13px] font-bold transition-all duration-200 ${
+            isKontaktActive
+              ? "bg-rose-600 text-white shadow-sm"
+              : onDarkHeroAtTop
+                ? "text-white/90 hover:bg-white/15 hover:text-white"
+                : "text-foreground/80 dark:text-white/80 hover:bg-rose-50 dark:hover:bg-rose-950/30 hover:text-rose-600 dark:hover:text-rose-400"
           }`}
         >
           <Mail className="h-3.5 w-3.5 shrink-0" />
           <span className="whitespace-nowrap">Kontakt</span>
-          <motion.span animate={{ rotate: kontaktOpen ? 180 : 0 }} transition={{ duration: 0.2 }} className="flex items-center">
-            <ChevronDown className="h-3 w-3" />
-          </motion.span>
         </motion.button>
-        <AnimatePresence>
-          {kontaktOpen && (
-            <DropdownPanel align="right">
-              <div className="w-56 p-1">
-                {kontaktLinks.map((link, i) => {
-                  const cfg = getCfg(link.path);
-                  const isActive = location.pathname === link.path || location.pathname.startsWith(link.path + "/");
-                  return (
-                    <motion.div
-                      key={link.path}
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.15, delay: i * 0.04 }}
-                    >
-                      <DropdownItem
-                        icon={link.icon}
-                        name={link.name}
-                        desc={link.desc}
-                        isActive={isActive}
-                        activeClass={cfg.active}
-                        accentClass={cfg.accent}
-                        onClick={() => goTo(link.path)}
-                      />
-                    </motion.div>
-                  );
-                })}
-              </div>
-            </DropdownPanel>
-          )}
-        </AnimatePresence>
       </div>
     </>
   );
@@ -471,7 +448,7 @@ export default function Navbar() {
     );
   }
 
-  // Row 1 container: transparent at top, frosted glass when scrolled
+  // Row 1 container: transparent at top on dark-hero pages, frosted glass everywhere else
   const row1Class = showGlass
     ? "flex items-center gap-0 px-3 py-1.5 rounded-2xl border border-border/50 bg-background/92 backdrop-blur-xl shadow-[0_4px_24px_-4px_rgba(0,0,0,0.10)]"
     : "flex items-center gap-0 px-2 py-1";
@@ -479,7 +456,7 @@ export default function Navbar() {
   // Row 2 container: subtle pill, always visible
   const row2Class = showGlass
     ? "flex items-center gap-0 rounded-2xl px-1.5 py-0.5 border border-border/40 bg-background/80 backdrop-blur-xl"
-    : "flex items-center gap-0 rounded-2xl px-1.5 py-0.5 backdrop-blur-sm border border-foreground/8 dark:border-white/8 bg-foreground/4 dark:bg-white/5";
+    : "flex items-center gap-0 rounded-2xl px-1.5 py-0.5 backdrop-blur-sm border border-white/15 dark:border-white/8 bg-white/10 dark:bg-white/5";
 
   return (
     <>
@@ -509,13 +486,27 @@ export default function Navbar() {
                     <div className="flex items-center gap-0">
                       {ROW1_ITEMS.map((link, i) => {
                         const isActive = location.pathname === link.path || location.pathname.startsWith(link.path + "/");
-                        return <Row1Btn key={link.path} link={link} isActive={isActive} onClick={() => goTo(link.path)} index={i} />;
+                        return <Row1Btn key={link.path} link={link} isActive={isActive} onClick={() => goTo(link.path)} index={i} onDarkHero={onDarkHeroAtTop} />;
                       })}
                       <div className="flex items-center gap-0 ml-1">
                         {renderDropdowns()}
                       </div>
                     </div>
                     <div className="flex-1" />
+                    {/* Rolki button */}
+                    <motion.button
+                      onClick={() => goTo("/rolka")}
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[12px] font-bold mr-1 transition-all duration-200 ${
+                        onDarkHeroAtTop
+                          ? "bg-white/15 text-white border border-white/25 hover:bg-white/25"
+                          : "bg-gradient-to-r from-purple-500/15 to-pink-500/15 text-purple-600 dark:text-purple-400 border border-purple-200/50 dark:border-purple-700/30 hover:from-purple-500/25 hover:to-pink-500/25"
+                      }`}
+                    >
+                      <PlaySquare className="h-3.5 w-3.5 shrink-0" />
+                      <span>Rolki</span>
+                    </motion.button>
                     <RightControls />
                   </div>
 
@@ -532,8 +523,8 @@ export default function Navbar() {
                         const isActive = location.pathname === link.path || location.pathname.startsWith(link.path + "/");
                         return (
                           <div key={link.path} className="flex items-center">
-                            {i > 0 && <div className="h-3 w-px mx-0.5 bg-border/40 dark:bg-white/12" />}
-                            <Row2Btn link={link} isActive={isActive} onClick={() => goTo(link.path)} index={i} />
+                            {i > 0 && <div className={`h-3 w-px mx-0.5 ${onDarkHeroAtTop ? "bg-white/20" : "bg-border/40 dark:bg-white/12"}`} />}
+                            <Row2Btn link={link} isActive={isActive} onClick={() => goTo(link.path)} index={i} onDarkHero={onDarkHeroAtTop} />
                           </div>
                         );
                       })}
@@ -561,6 +552,16 @@ export default function Navbar() {
                       {renderDropdowns()}
                     </div>
                   </nav>
+                  {/* Rolki button compact */}
+                  <motion.button
+                    onClick={() => goTo("/rolka")}
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    className="flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[12px] font-bold mr-1 bg-gradient-to-r from-purple-500/15 to-pink-500/15 text-purple-600 dark:text-purple-400 border border-purple-200/50 dark:border-purple-700/30 hover:from-purple-500/25 hover:to-pink-500/25 transition-all duration-200"
+                  >
+                    <PlaySquare className="h-3.5 w-3.5 shrink-0" />
+                    <span>Rolki</span>
+                  </motion.button>
                   <RightControls />
                 </motion.div>
               )}
@@ -583,14 +584,14 @@ export default function Navbar() {
                 <Search className="h-4 w-4" />
               </motion.button>
               <motion.button onClick={toggleTheme} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
-                className="relative flex h-8 w-8 items-center justify-center rounded-xl text-foreground/60 hover:bg-muted/70 transition-all overflow-hidden">
+                className="flex h-8 w-8 items-center justify-center rounded-xl text-foreground/60 hover:bg-muted/70 transition-all">
                 <AnimatePresence mode="wait">
                   {isNightMode ? (
-                    <motion.span key="sun" initial={{ scale: 0, rotate: -180, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} exit={{ scale: 0, rotate: 180, opacity: 0 }} transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}>
+                    <motion.span key="sun" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.15 }}>
                       <Sun className="h-4 w-4 text-amber-400" />
                     </motion.span>
                   ) : (
-                    <motion.span key="moon" initial={{ scale: 0, rotate: 180, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} exit={{ scale: 0, rotate: -180, opacity: 0 }} transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}>
+                    <motion.span key="moon" initial={{ rotate: 90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -90, opacity: 0 }} transition={{ duration: 0.15 }}>
                       <Moon className="h-4 w-4" />
                     </motion.span>
                   )}
