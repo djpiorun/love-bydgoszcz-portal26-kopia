@@ -11,42 +11,35 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 
-// ── Icon resolver ────────────────────────────────────────────────────────────
 const ICON_MAP: Record<string, LucideIcon> = {
   Newspaper, Bell, Users, Heart, TramFront, CloudSun, HeartPulse,
   Trophy, Building2, HardHat, Target, Mail, Phone, MapPin,
   Utensils, Music, Laugh, Briefcase, MoreHorizontal, ChevronDown,
 };
-function resolveIcon(name: string): LucideIcon {
-  return ICON_MAP[name] ?? Newspaper;
-}
+function resolveIcon(name: string): LucideIcon { return ICON_MAP[name] ?? Newspaper; }
 
-// ── Category colors ───────────────────────────────────────────────────────────
-const CATEGORY_COLORS: Record<string, {
-  active: string; dot: string; hoverBg: string; hoverText: string; hoverIcon: string;
-}> = {
-  "/sport":           { active: "bg-blue-600 text-white",    dot: "bg-blue-500",    hoverBg: "hover:bg-blue-600 hover:text-white",    hoverText: "group-hover:text-blue-600 dark:group-hover:text-blue-400",    hoverIcon: "group-hover:text-blue-600 dark:group-hover:text-blue-400" },
-  "/polityka":        { active: "bg-slate-700 text-white",   dot: "bg-slate-500",   hoverBg: "hover:bg-slate-700 hover:text-white",   hoverText: "group-hover:text-slate-700 dark:group-hover:text-slate-300",  hoverIcon: "group-hover:text-slate-700 dark:group-hover:text-slate-300" },
-  "/inwestycje":      { active: "bg-orange-600 text-white",  dot: "bg-orange-500",  hoverBg: "hover:bg-orange-600 hover:text-white",  hoverText: "group-hover:text-orange-600 dark:group-hover:text-orange-400", hoverIcon: "group-hover:text-orange-600 dark:group-hover:text-orange-400" },
-  "/nasze-dzialania": { active: "bg-emerald-600 text-white", dot: "bg-emerald-500", hoverBg: "hover:bg-emerald-600 hover:text-white", hoverText: "group-hover:text-emerald-600 dark:group-hover:text-emerald-400", hoverIcon: "group-hover:text-emerald-600 dark:group-hover:text-emerald-400" },
-  "/nasze_dzialania": { active: "bg-emerald-600 text-white", dot: "bg-emerald-500", hoverBg: "hover:bg-emerald-600 hover:text-white", hoverText: "group-hover:text-emerald-600 dark:group-hover:text-emerald-400", hoverIcon: "group-hover:text-emerald-600 dark:group-hover:text-emerald-400" },
-  "/medyczna":        { active: "bg-teal-600 text-white",    dot: "bg-teal-500",    hoverBg: "hover:bg-teal-600 hover:text-white",    hoverText: "group-hover:text-teal-600 dark:group-hover:text-teal-400",    hoverIcon: "group-hover:text-teal-600 dark:group-hover:text-teal-400" },
-  "/kontakt":         { active: "bg-rose-600 text-white",    dot: "bg-rose-500",    hoverBg: "hover:bg-rose-600 hover:text-white",    hoverText: "group-hover:text-rose-600 dark:group-hover:text-rose-400",    hoverIcon: "group-hover:text-rose-600 dark:group-hover:text-rose-400" },
-  "/kultura":         { active: "bg-violet-600 text-white",  dot: "bg-violet-500",  hoverBg: "hover:bg-violet-600 hover:text-white",  hoverText: "group-hover:text-violet-600 dark:group-hover:text-violet-400", hoverIcon: "group-hover:text-violet-600 dark:group-hover:text-violet-400" },
-  "/gastronomia":     { active: "bg-amber-600 text-white",   dot: "bg-amber-500",   hoverBg: "hover:bg-amber-600 hover:text-white",   hoverText: "group-hover:text-amber-600 dark:group-hover:text-amber-400",  hoverIcon: "group-hover:text-amber-600 dark:group-hover:text-amber-400" },
-  "/rozrywka":        { active: "bg-pink-600 text-white",    dot: "bg-pink-500",    hoverBg: "hover:bg-pink-600 hover:text-white",    hoverText: "group-hover:text-pink-600 dark:group-hover:text-pink-400",    hoverIcon: "group-hover:text-pink-600 dark:group-hover:text-pink-400" },
-  "/biznes":          { active: "bg-cyan-700 text-white",    dot: "bg-cyan-600",    hoverBg: "hover:bg-cyan-700 hover:text-white",    hoverText: "group-hover:text-cyan-700 dark:group-hover:text-cyan-400",    hoverIcon: "group-hover:text-cyan-700 dark:group-hover:text-cyan-400" },
-  "/aktualizacje":    { active: "bg-indigo-600 text-white",  dot: "bg-indigo-500",  hoverBg: "hover:bg-indigo-600 hover:text-white",  hoverText: "group-hover:text-indigo-600 dark:group-hover:text-indigo-400", hoverIcon: "group-hover:text-indigo-600 dark:group-hover:text-indigo-400" },
-  "/miasto":          { active: "bg-primary text-primary-foreground", dot: "bg-primary", hoverBg: "hover:bg-primary hover:text-primary-foreground", hoverText: "group-hover:text-primary", hoverIcon: "group-hover:text-primary" },
+const CATEGORY_COLORS: Record<string, { active: string; dot: string; hoverBg: string; hoverText: string; hoverIcon: string; accent: string }> = {
+  "/sport":           { active: "bg-blue-600 text-white",    dot: "bg-blue-500",    hoverBg: "hover:bg-blue-600 hover:text-white",    hoverText: "group-hover:text-blue-600 dark:group-hover:text-blue-400",    hoverIcon: "group-hover:text-blue-600 dark:group-hover:text-blue-400",    accent: "bg-blue-500/15 text-blue-700 dark:text-blue-300" },
+  "/polityka":        { active: "bg-slate-700 text-white",   dot: "bg-slate-500",   hoverBg: "hover:bg-slate-700 hover:text-white",   hoverText: "group-hover:text-slate-700 dark:group-hover:text-slate-300",  hoverIcon: "group-hover:text-slate-700 dark:group-hover:text-slate-300",  accent: "bg-slate-500/15 text-slate-700 dark:text-slate-300" },
+  "/inwestycje":      { active: "bg-orange-600 text-white",  dot: "bg-orange-500",  hoverBg: "hover:bg-orange-600 hover:text-white",  hoverText: "group-hover:text-orange-600 dark:group-hover:text-orange-400", hoverIcon: "group-hover:text-orange-600 dark:group-hover:text-orange-400", accent: "bg-orange-500/15 text-orange-700 dark:text-orange-300" },
+  "/nasze-dzialania": { active: "bg-emerald-600 text-white", dot: "bg-emerald-500", hoverBg: "hover:bg-emerald-600 hover:text-white", hoverText: "group-hover:text-emerald-600 dark:group-hover:text-emerald-400", hoverIcon: "group-hover:text-emerald-600 dark:group-hover:text-emerald-400", accent: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300" },
+  "/nasze_dzialania": { active: "bg-emerald-600 text-white", dot: "bg-emerald-500", hoverBg: "hover:bg-emerald-600 hover:text-white", hoverText: "group-hover:text-emerald-600 dark:group-hover:text-emerald-400", hoverIcon: "group-hover:text-emerald-600 dark:group-hover:text-emerald-400", accent: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300" },
+  "/medyczna":        { active: "bg-teal-600 text-white",    dot: "bg-teal-500",    hoverBg: "hover:bg-teal-600 hover:text-white",    hoverText: "group-hover:text-teal-600 dark:group-hover:text-teal-400",    hoverIcon: "group-hover:text-teal-600 dark:group-hover:text-teal-400",    accent: "bg-teal-500/15 text-teal-700 dark:text-teal-300" },
+  "/kontakt":         { active: "bg-rose-600 text-white",    dot: "bg-rose-500",    hoverBg: "hover:bg-rose-600 hover:text-white",    hoverText: "group-hover:text-rose-600 dark:group-hover:text-rose-400",    hoverIcon: "group-hover:text-rose-600 dark:group-hover:text-rose-400",    accent: "bg-rose-500/15 text-rose-700 dark:text-rose-300" },
+  "/kultura":         { active: "bg-violet-600 text-white",  dot: "bg-violet-500",  hoverBg: "hover:bg-violet-600 hover:text-white",  hoverText: "group-hover:text-violet-600 dark:group-hover:text-violet-400", hoverIcon: "group-hover:text-violet-600 dark:group-hover:text-violet-400", accent: "bg-violet-500/15 text-violet-700 dark:text-violet-300" },
+  "/gastronomia":     { active: "bg-amber-600 text-white",   dot: "bg-amber-500",   hoverBg: "hover:bg-amber-600 hover:text-white",   hoverText: "group-hover:text-amber-600 dark:group-hover:text-amber-400",  hoverIcon: "group-hover:text-amber-600 dark:group-hover:text-amber-400",  accent: "bg-amber-500/15 text-amber-700 dark:text-amber-300" },
+  "/rozrywka":        { active: "bg-pink-600 text-white",    dot: "bg-pink-500",    hoverBg: "hover:bg-pink-600 hover:text-white",    hoverText: "group-hover:text-pink-600 dark:group-hover:text-pink-400",    hoverIcon: "group-hover:text-pink-600 dark:group-hover:text-pink-400",    accent: "bg-pink-500/15 text-pink-700 dark:text-pink-300" },
+  "/biznes":          { active: "bg-cyan-700 text-white",    dot: "bg-cyan-600",    hoverBg: "hover:bg-cyan-700 hover:text-white",    hoverText: "group-hover:text-cyan-700 dark:group-hover:text-cyan-400",    hoverIcon: "group-hover:text-cyan-700 dark:group-hover:text-cyan-400",    accent: "bg-cyan-500/15 text-cyan-700 dark:text-cyan-300" },
+  "/aktualizacje":    { active: "bg-indigo-600 text-white",  dot: "bg-indigo-500",  hoverBg: "hover:bg-indigo-600 hover:text-white",  hoverText: "group-hover:text-indigo-600 dark:group-hover:text-indigo-400", hoverIcon: "group-hover:text-indigo-600 dark:group-hover:text-indigo-400", accent: "bg-indigo-500/15 text-indigo-700 dark:text-indigo-300" },
+  "/miasto":          { active: "bg-primary text-primary-foreground", dot: "bg-primary", hoverBg: "hover:bg-primary hover:text-primary-foreground", hoverText: "group-hover:text-primary", hoverIcon: "group-hover:text-primary", accent: "bg-primary/15 text-primary" },
 };
-const DEFAULT_CFG = { active: "bg-primary text-primary-foreground", dot: "bg-primary", hoverBg: "hover:bg-primary hover:text-primary-foreground", hoverText: "group-hover:text-primary", hoverIcon: "group-hover:text-primary" };
+const DEFAULT_CFG = { active: "bg-primary text-primary-foreground", dot: "bg-primary", hoverBg: "hover:bg-primary hover:text-primary-foreground", hoverText: "group-hover:text-primary", hoverIcon: "group-hover:text-primary", accent: "bg-primary/15 text-primary" };
 
 function getCfg(pathname: string) {
   const match = Object.keys(CATEGORY_COLORS).find(k => pathname === k || pathname.startsWith(k + "/"));
   return match ? CATEGORY_COLORS[match] : DEFAULT_CFG;
 }
 
-// ── Static nav data ───────────────────────────────────────────────────────────
 type NavItem = { name: string; path: string; icon: LucideIcon; tooltip?: string; desc?: string };
 
 const ROW1_ITEMS: NavItem[] = [
@@ -77,7 +70,7 @@ const KONTAKT_ITEMS: NavItem[] = [
   { name: "Napisz do nas", path: "/kontakt", icon: Mail, desc: "Formularz kontaktowy" },
 ];
 
-// ── Tooltip — z-index 300 so it appears above Row 2 ──────────────────────────
+// Tooltip — high z-index, always above Row 2
 function NavTooltip({ text }: { text: string }) {
   return (
     <motion.div
@@ -85,22 +78,20 @@ function NavTooltip({ text }: { text: string }) {
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 4, scale: 0.92 }}
       transition={{ duration: 0.12, ease: "easeOut" }}
-      className="absolute top-full left-1/2 -translate-x-1/2 mt-2 z-[300] pointer-events-none"
+      style={{ zIndex: 9999 }}
+      className="absolute top-full left-1/2 -translate-x-1/2 mt-2 pointer-events-none"
     >
       <div className="relative whitespace-nowrap rounded-lg border border-border/70 bg-card/98 px-2.5 py-1 text-[10.5px] font-semibold text-foreground shadow-xl backdrop-blur-md">
         {text}
-        <div
-          className="absolute -top-[4px] left-1/2 -translate-x-1/2 h-2 w-2 rotate-45 bg-card border-l border-t border-border/70"
-          style={{ clipPath: "polygon(0 0, 100% 0, 0 100%)" }}
-        />
+        <div className="absolute -top-[4px] left-1/2 -translate-x-1/2 h-2 w-2 rotate-45 bg-card border-l border-t border-border/70" style={{ clipPath: "polygon(0 0, 100% 0, 0 100%)" }} />
       </div>
     </motion.div>
   );
 }
 
-// ── Row 1 NavBtn — fills with category color on hover ────────────────────────
-function Row1Btn({ link, isActive, onClick, index, darkHero = false }: {
-  link: NavItem; isActive: boolean; onClick: () => void; index: number; darkHero?: boolean;
+// Row 1 NavBtn — fills with category color on hover
+function Row1Btn({ link, isActive, onClick, index, glass = false }: {
+  link: NavItem; isActive: boolean; onClick: () => void; index: number; glass?: boolean;
 }) {
   const [hovered, setHovered] = useState(false);
   const cfg = getCfg(link.path);
@@ -122,9 +113,7 @@ function Row1Btn({ link, isActive, onClick, index, darkHero = false }: {
         className={`flex items-center gap-1.5 rounded-xl px-3 py-2 text-[13px] font-bold transition-all duration-200 ${
           isActive
             ? `${cfg.active} shadow-sm`
-            : darkHero
-              ? `text-white/90 ${cfg.hoverBg}`
-              : `text-foreground/80 dark:text-white/80 ${cfg.hoverBg}`
+            : `text-foreground/80 dark:text-white/80 ${cfg.hoverBg}`
         }`}
       >
         <Icon className="h-3.5 w-3.5 shrink-0" />
@@ -139,9 +128,9 @@ function Row1Btn({ link, isActive, onClick, index, darkHero = false }: {
   );
 }
 
-// ── Row 2 NavBtn — text + icon turn category color on hover ──────────────────
-function Row2Btn({ link, isActive, onClick, index, darkHero = false }: {
-  link: NavItem; isActive: boolean; onClick: () => void; index: number; darkHero?: boolean;
+// Row 2 NavBtn — text + icon turn category color on hover
+function Row2Btn({ link, isActive, onClick, index }: {
+  link: NavItem; isActive: boolean; onClick: () => void; index: number;
 }) {
   const [hovered, setHovered] = useState(false);
   const cfg = getCfg(link.path);
@@ -163,13 +152,11 @@ function Row2Btn({ link, isActive, onClick, index, darkHero = false }: {
         className={`flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[12px] font-bold transition-all duration-200 ${
           isActive
             ? `${cfg.active} shadow-sm`
-            : darkHero
-              ? "text-white/75 hover:bg-white/15 hover:text-white"
-              : "text-foreground/65 dark:text-white/60 hover:bg-muted/60 dark:hover:bg-white/8"
+            : "text-foreground/65 dark:text-white/60 hover:bg-muted/60 dark:hover:bg-white/8"
         }`}
       >
-        <Icon className={`h-3.5 w-3.5 shrink-0 transition-colors duration-200 ${!isActive && !darkHero ? cfg.hoverIcon : ""}`} />
-        <span className={`whitespace-nowrap transition-colors duration-200 ${!isActive && !darkHero ? cfg.hoverText : ""}`}>{link.name}</span>
+        <Icon className={`h-3.5 w-3.5 shrink-0 transition-colors duration-200 ${!isActive ? cfg.hoverIcon : ""}`} />
+        <span className={`whitespace-nowrap transition-colors duration-200 ${!isActive ? cfg.hoverText : ""}`}>{link.name}</span>
       </motion.button>
       <AnimatePresence>
         {hovered && link.tooltip && !isActive && (
@@ -180,7 +167,6 @@ function Row2Btn({ link, isActive, onClick, index, darkHero = false }: {
   );
 }
 
-// ── DropdownPanel ────────────────────────────────────────────────────────────
 function DropdownPanel({ children, align = "left" }: { children: React.ReactNode; align?: "left" | "right" }) {
   return (
     <motion.div
@@ -197,9 +183,8 @@ function DropdownPanel({ children, align = "left" }: { children: React.ReactNode
   );
 }
 
-// ── DropdownItem — styled button with icon, name, desc ───────────────────────
-function DropdownItem({ icon: Icon, name, desc, isActive, activeClass, onClick, color }: {
-  icon: LucideIcon; name: string; desc?: string; isActive: boolean; activeClass?: string; onClick: () => void; color?: string;
+function DropdownItem({ icon: Icon, name, desc, isActive, activeClass, onClick, accentClass }: {
+  icon: LucideIcon; name: string; desc?: string; isActive: boolean; activeClass?: string; onClick: () => void; accentClass?: string;
 }) {
   return (
     <motion.button
@@ -211,7 +196,7 @@ function DropdownItem({ icon: Icon, name, desc, isActive, activeClass, onClick, 
       }`}
     >
       <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-all duration-150 ${
-        isActive ? "bg-white/20" : `bg-muted group-hover:bg-background ${color ? `group-hover:${color}` : ""}`
+        isActive ? "bg-white/20" : `${accentClass ?? "bg-muted"} group-hover:scale-110`
       }`}>
         <Icon className="h-4 w-4" />
       </div>
@@ -223,7 +208,6 @@ function DropdownItem({ icon: Icon, name, desc, isActive, activeClass, onClick, 
   );
 }
 
-// ── Main Navbar ──────────────────────────────────────────────────────────────
 export default function Navbar() {
   const [scrolled, setScrolled]       = useState(false);
   const [mobileOpen, setMobileOpen]   = useState(false);
@@ -302,136 +286,121 @@ export default function Navbar() {
   const isMoreActive = moreLinks.some(l => location.pathname === l.path || location.pathname.startsWith(l.path + "/"));
   const isKontaktActive = location.pathname === "/kontakt";
 
-  // Detect dark hero pages (category pages with dark backgrounds)
-  const DARK_HERO_PATHS = ["/sport", "/polityka", "/inwestycje", "/nasze-dzialania", "/nasze_dzialania", "/rozrywka", "/kultura", "/gastronomia", "/medyczna", "/biznes", "/aktualizacje"];
-  const isDarkHeroPage = !scrolled && DARK_HERO_PATHS.some(p => location.pathname === p || location.pathname.startsWith(p + "/"));
+  // On homepage ("/") — transparent nav at top; on all other pages — frosted glass always
+  const isHomepage = location.pathname === "/";
+  // On homepage at top: transparent; on homepage scrolled or any other page: frosted glass
+  const showGlass = scrolled || !isHomepage;
 
-  // ── Dropdown controls ─────────────────────────────────────────────────────
-  const renderDropdowns = (darkHero = false) => {
-    // Text color for Więcej/Kontakt buttons — same as nav items
-    const btnBase = darkHero
-      ? "text-white/90"
-      : "text-foreground/80 dark:text-white/80";
-    const btnHover = "hover:bg-muted/80 dark:hover:bg-white/10 hover:text-foreground dark:hover:text-white";
-
-    return (
-      <>
-        {/* Więcej */}
-        <div ref={moreRef} className="relative shrink-0"
-          onMouseEnter={() => setMoreOpen(true)} onMouseLeave={() => setMoreOpen(false)}
+  const renderDropdowns = () => (
+    <>
+      {/* Więcej */}
+      <div ref={moreRef} className="relative shrink-0"
+        onMouseEnter={() => setMoreOpen(true)} onMouseLeave={() => setMoreOpen(false)}
+      >
+        <motion.button
+          onClick={() => setMoreOpen(v => !v)}
+          whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.95 }}
+          className={`flex items-center gap-1 rounded-xl px-2.5 py-2 text-[13px] font-bold transition-all duration-200 ${
+            isMoreActive || moreOpen
+              ? "bg-muted text-foreground"
+              : "text-foreground/80 dark:text-white/80 hover:bg-muted/80 dark:hover:bg-white/10 hover:text-foreground dark:hover:text-white"
+          }`}
         >
-          <motion.button
-            onClick={() => setMoreOpen(v => !v)}
-            whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.95 }}
-            className={`flex items-center gap-1 rounded-xl px-2.5 py-2 text-[13px] font-bold transition-all duration-200 ${
-              isMoreActive || moreOpen
-                ? "bg-muted text-foreground"
-                : `${btnBase} ${btnHover}`
-            }`}
-          >
-            <MoreHorizontal className="h-3.5 w-3.5 shrink-0" />
-            <span className="whitespace-nowrap">Więcej</span>
-            <motion.span animate={{ rotate: moreOpen ? 180 : 0 }} transition={{ duration: 0.2 }} className="flex items-center">
-              <ChevronDown className="h-3 w-3" />
-            </motion.span>
-          </motion.button>
-          <AnimatePresence>
-            {moreOpen && (
-              <DropdownPanel align="left">
-                <div className="w-64 space-y-0.5">
-                  {moreLinks.map((link, i) => (
+          <MoreHorizontal className="h-3.5 w-3.5 shrink-0" />
+          <span className="whitespace-nowrap">Więcej</span>
+          <motion.span animate={{ rotate: moreOpen ? 180 : 0 }} transition={{ duration: 0.2 }} className="flex items-center">
+            <ChevronDown className="h-3 w-3" />
+          </motion.span>
+        </motion.button>
+        <AnimatePresence>
+          {moreOpen && (
+            <DropdownPanel align="left">
+              {/* 2-column grid of styled buttons */}
+              <div className="w-[26rem] grid grid-cols-2 gap-1.5 p-1">
+                {moreLinks.map((link, i) => {
+                  const cfg = getCfg(link.path);
+                  const isActive = location.pathname === link.path || location.pathname.startsWith(link.path + "/");
+                  return (
                     <motion.div
                       key={link.path}
-                      initial={{ opacity: 0, x: -8 }}
-                      animate={{ opacity: 1, x: 0 }}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.15, delay: i * 0.04 }}
                     >
                       <DropdownItem
                         icon={link.icon}
                         name={link.name}
                         desc={link.desc}
-                        isActive={location.pathname === link.path || location.pathname.startsWith(link.path + "/")}
+                        isActive={isActive}
                         onClick={() => goTo(link.path)}
+                        accentClass={cfg.accent}
                       />
                     </motion.div>
-                  ))}
-                </div>
-              </DropdownPanel>
-            )}
-          </AnimatePresence>
-        </div>
+                  );
+                })}
+              </div>
+            </DropdownPanel>
+          )}
+        </AnimatePresence>
+      </div>
 
-        {/* Kontakt */}
-        <div ref={kontaktRef} className="relative shrink-0"
-          onMouseEnter={() => setKontaktOpen(true)} onMouseLeave={() => setKontaktOpen(false)}
+      {/* Kontakt */}
+      <div ref={kontaktRef} className="relative shrink-0"
+        onMouseEnter={() => setKontaktOpen(true)} onMouseLeave={() => setKontaktOpen(false)}
+      >
+        <motion.button
+          onClick={() => goTo("/kontakt")}
+          whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.95 }}
+          className={`flex items-center gap-1 rounded-xl px-2.5 py-2 text-[13px] font-bold transition-all duration-200 ${
+            isKontaktActive || kontaktOpen
+              ? "bg-rose-600 text-white shadow-sm"
+              : "text-foreground/80 dark:text-white/80 hover:bg-rose-600 hover:text-white"
+          }`}
         >
-          <motion.button
-            onClick={() => goTo("/kontakt")}
-            whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.95 }}
-            className={`flex items-center gap-1 rounded-xl px-2.5 py-2 text-[13px] font-bold transition-all duration-200 ${
-              isKontaktActive || kontaktOpen
-                ? "bg-rose-600 text-white shadow-sm"
-                : `${btnBase} hover:bg-rose-600 hover:text-white`
-            }`}
-          >
-            <Mail className="h-3.5 w-3.5 shrink-0" />
-            <span className="whitespace-nowrap">Kontakt</span>
-            <motion.span animate={{ rotate: kontaktOpen ? 180 : 0 }} transition={{ duration: 0.2 }} className="flex items-center">
-              <ChevronDown className="h-3 w-3" />
-            </motion.span>
-          </motion.button>
-          <AnimatePresence>
-            {kontaktOpen && (
-              <DropdownPanel align="right">
-                <div className="w-60 space-y-0.5">
-                  {kontaktLinks.map((link, i) => (
-                    <motion.div
-                      key={link.path}
-                      initial={{ opacity: 0, x: -8 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.15, delay: i * 0.04 }}
-                    >
-                      <DropdownItem
-                        icon={link.icon}
-                        name={link.name}
-                        desc={link.desc}
-                        isActive={location.pathname === link.path || location.pathname.startsWith(link.path + "/")}
-                        activeClass="bg-rose-600 text-white"
-                        onClick={() => goTo(link.path)}
-                      />
-                    </motion.div>
-                  ))}
-                  <div className="mx-2 my-1.5 border-t border-border/40" />
-                  <div className="px-2 py-1.5 space-y-2">
-                    <a href="mailto:redakcja@lovebydgoszcz.pl" className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-[12px] text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-all group">
-                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-muted group-hover:bg-background transition-colors">
-                        <Mail className="h-3.5 w-3.5 text-rose-500" />
-                      </div>
-                      <span className="font-medium">redakcja@lovebydgoszcz.pl</span>
-                    </a>
-                    <a href="tel:+48523353000" className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-[12px] text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-all group">
-                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-muted group-hover:bg-background transition-colors">
-                        <Phone className="h-3.5 w-3.5 text-rose-500" />
-                      </div>
-                      <span className="font-medium">52 335 30 00</span>
-                    </a>
-                    <div className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-[12px] text-muted-foreground">
-                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-muted">
-                        <MapPin className="h-3.5 w-3.5 text-rose-500" />
-                      </div>
-                      <span className="font-medium">Bydgoszcz, Polska</span>
-                    </div>
+          <Mail className="h-3.5 w-3.5 shrink-0" />
+          <span className="whitespace-nowrap">Kontakt</span>
+          <motion.span animate={{ rotate: kontaktOpen ? 180 : 0 }} transition={{ duration: 0.2 }} className="flex items-center">
+            <ChevronDown className="h-3 w-3" />
+          </motion.span>
+        </motion.button>
+        <AnimatePresence>
+          {kontaktOpen && (
+            <DropdownPanel align="right">
+              <div className="w-60">
+                {kontaktLinks.map((link, i) => (
+                  <motion.div key={link.path} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.15, delay: i * 0.04 }}>
+                    <DropdownItem
+                      icon={link.icon} name={link.name} desc={link.desc}
+                      isActive={location.pathname === link.path || location.pathname.startsWith(link.path + "/")}
+                      activeClass="bg-rose-600 text-white" onClick={() => goTo(link.path)}
+                      accentClass="bg-rose-500/15 text-rose-600"
+                    />
+                  </motion.div>
+                ))}
+                <div className="mx-2 my-1.5 border-t border-border/40" />
+                {/* Contact info — compact, no spacing */}
+                <div className="px-2 pb-1.5">
+                  <a href="mailto:redakcja@lovebydgoszcz.pl" className="flex items-center gap-2.5 rounded-xl px-3 py-1.5 text-[12px] text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-all group">
+                    <Mail className="h-3.5 w-3.5 text-rose-500 shrink-0" />
+                    <span className="font-medium">redakcja@lovebydgoszcz.pl</span>
+                  </a>
+                  <a href="tel:+48523353000" className="flex items-center gap-2.5 rounded-xl px-3 py-1.5 text-[12px] text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-all group">
+                    <Phone className="h-3.5 w-3.5 text-rose-500 shrink-0" />
+                    <span className="font-medium">52 335 30 00</span>
+                  </a>
+                  <div className="flex items-center gap-2.5 rounded-xl px-3 py-1.5 text-[12px] text-muted-foreground">
+                    <MapPin className="h-3.5 w-3.5 text-rose-500 shrink-0" />
+                    <span className="font-medium">Bydgoszcz, Polska</span>
                   </div>
                 </div>
-              </DropdownPanel>
-            )}
-          </AnimatePresence>
-        </div>
-      </>
-    );
-  };
+              </div>
+            </DropdownPanel>
+          )}
+        </AnimatePresence>
+      </div>
+    </>
+  );
 
-  // ── Logo ──────────────────────────────────────────────────────────────────
   const LogoBtn = ({ h = "h-8" }: { h?: string }) => (
     <motion.button
       onClick={() => goTo("/")}
@@ -448,22 +417,16 @@ export default function Navbar() {
     </motion.button>
   );
 
-  // ── Right controls ────────────────────────────────────────────────────────
-  const RightControls = ({ darkHero = false }: { darkHero?: boolean }) => (
+  const RightControls = () => (
     <div className="flex items-center gap-1 ml-1 shrink-0">
       <motion.button
         onClick={() => setSearchOpen(v => !v)}
         whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.93 }}
-        className={`flex h-8 w-8 items-center justify-center rounded-xl transition-all duration-200 ${
-          darkHero
-            ? "text-white/80 hover:bg-white/20 hover:text-white"
-            : "text-foreground/60 hover:bg-muted/80 hover:text-foreground"
-        }`}
+        className="flex h-8 w-8 items-center justify-center rounded-xl text-foreground/60 dark:text-white/70 hover:bg-muted/80 dark:hover:bg-white/10 hover:text-foreground dark:hover:text-white transition-all duration-200"
         aria-label="Szukaj"
       >
         <Search className="h-4 w-4" />
       </motion.button>
-
       <motion.button
         onClick={() => navigate("/rolka")}
         whileHover={{ scale: 1.06 }} whileTap={{ scale: 0.94 }}
@@ -472,15 +435,10 @@ export default function Navbar() {
         <PlaySquare className="h-3.5 w-3.5" />
         <span className="hidden xl:inline">Rolki</span>
       </motion.button>
-
       <motion.button
         onClick={toggleTheme}
         whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.93 }}
-        className={`flex h-8 w-8 items-center justify-center rounded-xl transition-all duration-200 ${
-          darkHero
-            ? "text-white/80 hover:bg-white/20 hover:text-white"
-            : "text-foreground/60 hover:bg-muted/80 hover:text-foreground"
-        }`}
+        className="flex h-8 w-8 items-center justify-center rounded-xl text-foreground/60 dark:text-white/70 hover:bg-muted/80 dark:hover:bg-white/10 hover:text-foreground dark:hover:text-white transition-all duration-200"
         aria-label={isNightMode ? "Tryb dzienny" : "Tryb nocny"}
       >
         <AnimatePresence mode="wait">
@@ -498,6 +456,16 @@ export default function Navbar() {
     </div>
   );
 
+  // Row 1 container: transparent on homepage top, frosted glass everywhere else
+  const row1Class = showGlass
+    ? "flex items-center gap-0 px-3 py-1.5 rounded-2xl border border-border/50 bg-background/92 backdrop-blur-xl shadow-[0_4px_24px_-4px_rgba(0,0,0,0.10)]"
+    : "flex items-center gap-0 px-2 py-1";
+
+  // Row 2 container: subtle pill, always visible
+  const row2Class = showGlass
+    ? "flex items-center gap-0 rounded-2xl px-1.5 py-0.5 border border-border/40 bg-background/80 backdrop-blur-xl"
+    : "flex items-center gap-0 rounded-2xl px-1.5 py-0.5 backdrop-blur-sm border border-foreground/8 dark:border-white/8 bg-foreground/4 dark:bg-white/5";
+
   return (
     <>
       <motion.header
@@ -511,7 +479,6 @@ export default function Navbar() {
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-2">
             <AnimatePresence mode="wait">
               {!scrolled ? (
-                /* ── EXPANDED (top of page) — transparent or dark-hero glass, two rows ── */
                 <motion.div
                   key="expanded"
                   initial={{ opacity: 0, y: -12 }}
@@ -520,45 +487,37 @@ export default function Navbar() {
                   transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
                   className="flex flex-col gap-0.5 py-1.5"
                 >
-                  {/* ── Row 1 ── */}
-                  <div className={`flex items-center gap-0 px-2 py-1 rounded-2xl transition-all duration-300 ${
-                    isDarkHeroPage
-                      ? "bg-black/35 backdrop-blur-md border border-white/12"
-                      : ""
-                  }`}>
+                  {/* Row 1 */}
+                  <div className={row1Class}>
                     <LogoBtn h="h-8" />
-                    <div className={`h-5 w-px shrink-0 mx-2 ${isDarkHeroPage ? "bg-white/25" : "bg-foreground/20 dark:bg-white/20"}`} />
+                    <div className="h-5 w-px bg-border/50 dark:bg-white/20 shrink-0 mx-2" />
                     <div className="flex items-center gap-0">
                       {ROW1_ITEMS.map((link, i) => {
                         const isActive = location.pathname === link.path || location.pathname.startsWith(link.path + "/");
-                        return <Row1Btn key={link.path} link={link} isActive={isActive} onClick={() => goTo(link.path)} index={i} darkHero={isDarkHeroPage} />;
+                        return <Row1Btn key={link.path} link={link} isActive={isActive} onClick={() => goTo(link.path)} index={i} />;
                       })}
                       <div className="flex items-center gap-0 ml-1">
-                        {renderDropdowns(isDarkHeroPage)}
+                        {renderDropdowns()}
                       </div>
                     </div>
                     <div className="flex-1" />
-                    <RightControls darkHero={isDarkHeroPage} />
+                    <RightControls />
                   </div>
 
-                  {/* ── Row 2: centered secondary items ── */}
+                  {/* Row 2 */}
                   <motion.div
                     initial={{ opacity: 0, y: -6 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.35, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
                     className="flex items-center justify-center"
                   >
-                    <div className={`flex items-center gap-0 rounded-2xl px-1.5 py-0.5 backdrop-blur-sm border transition-all duration-300 ${
-                      isDarkHeroPage
-                        ? "bg-black/25 border-white/10"
-                        : "bg-foreground/4 dark:bg-white/5 border-foreground/8 dark:border-white/8"
-                    }`}>
+                    <div className={row2Class}>
                       {ROW2_ITEMS.map((link, i) => {
                         const isActive = location.pathname === link.path || location.pathname.startsWith(link.path + "/");
                         return (
                           <div key={link.path} className="flex items-center">
-                            {i > 0 && <div className={`h-3 w-px mx-0.5 ${isDarkHeroPage ? "bg-white/15" : "bg-foreground/12 dark:bg-white/12"}`} />}
-                            <Row2Btn link={link} isActive={isActive} onClick={() => goTo(link.path)} index={i} darkHero={isDarkHeroPage} />
+                            {i > 0 && <div className="h-3 w-px mx-0.5 bg-border/40 dark:bg-white/12" />}
+                            <Row2Btn link={link} isActive={isActive} onClick={() => goTo(link.path)} index={i} />
                           </div>
                         );
                       })}
@@ -566,7 +525,7 @@ export default function Navbar() {
                   </motion.div>
                 </motion.div>
               ) : (
-                /* ── COMPACT (scrolled) — frosted glass, single row ── */
+                /* Compact scrolled */
                 <motion.div
                   key="compact"
                   initial={{ opacity: 0, y: -12 }}
@@ -583,7 +542,7 @@ export default function Navbar() {
                       return <Row1Btn key={link.path} link={link} isActive={isActive} onClick={() => goTo(link.path)} index={i} />;
                     })}
                     <div className="flex items-center gap-0 ml-1">
-                      {renderDropdowns(false)}
+                      {renderDropdowns()}
                     </div>
                   </nav>
                   <RightControls />
@@ -597,20 +556,18 @@ export default function Navbar() {
         {isMobile && (
           <div className="px-3 pt-2 pb-1">
             <div className={`flex items-center gap-2 rounded-2xl border px-3 py-2 backdrop-blur-xl transition-all duration-300 ${
-              scrolled
+              showGlass
                 ? "bg-background/94 border-border/50 shadow-[0_4px_28px_-4px_rgba(0,0,0,0.12)]"
-                : isDarkHeroPage
-                  ? "bg-black/35 border-white/12"
-                  : "bg-background/70 border-white/20 dark:border-white/10 dark:bg-background/60"
+                : "bg-background/70 border-white/20 dark:border-white/10 dark:bg-background/60"
             }`}>
               <LogoBtn h="h-7" />
               <div className="flex-1" />
               <motion.button onClick={() => setSearchOpen(v => !v)} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
-                className={`flex h-8 w-8 items-center justify-center rounded-xl transition-all ${isDarkHeroPage && !scrolled ? "text-white/80 hover:bg-white/20" : "text-foreground/60 hover:bg-muted/70"}`} aria-label="Szukaj">
+                className="flex h-8 w-8 items-center justify-center rounded-xl text-foreground/60 hover:bg-muted/70 transition-all" aria-label="Szukaj">
                 <Search className="h-4 w-4" />
               </motion.button>
               <motion.button onClick={toggleTheme} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
-                className={`flex h-8 w-8 items-center justify-center rounded-xl transition-all ${isDarkHeroPage && !scrolled ? "text-white/80 hover:bg-white/20" : "text-foreground/60 hover:bg-muted/70"}`}>
+                className="flex h-8 w-8 items-center justify-center rounded-xl text-foreground/60 hover:bg-muted/70 transition-all">
                 <AnimatePresence mode="wait">
                   {isNightMode ? (
                     <motion.span key="sun" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.15 }}>
@@ -624,7 +581,7 @@ export default function Navbar() {
                 </AnimatePresence>
               </motion.button>
               <motion.button onClick={() => setMobileOpen(v => !v)} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
-                className={`flex h-8 w-8 items-center justify-center rounded-xl transition-all ${isDarkHeroPage && !scrolled ? "text-white/80 hover:bg-white/20" : "text-foreground/60 hover:bg-muted/70"}`} aria-label="Menu">
+                className="flex h-8 w-8 items-center justify-center rounded-xl text-foreground/60 hover:bg-muted/70 transition-all" aria-label="Menu">
                 <AnimatePresence mode="wait">
                   {mobileOpen ? (
                     <motion.span key="x" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.15 }}>
@@ -639,7 +596,6 @@ export default function Navbar() {
               </motion.button>
             </div>
 
-            {/* Mobile search */}
             <AnimatePresence>
               {searchOpen && (
                 <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }}
@@ -654,7 +610,6 @@ export default function Navbar() {
               )}
             </AnimatePresence>
 
-            {/* Mobile menu drawer */}
             <AnimatePresence>
               {mobileOpen && (
                 <motion.div initial={{ opacity: 0, y: -8, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }}
