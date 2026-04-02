@@ -36,6 +36,7 @@ export const upsert = mutation({
       v.literal("external_link"),
     ),
     parentId: v.optional(v.id("menu_items")),
+    showWhenScrolled: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
     const { id, ...data } = args;

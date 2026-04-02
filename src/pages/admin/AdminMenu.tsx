@@ -23,6 +23,7 @@ interface FormState {
   placement: Placement;
   type: ItemType;
   parentId?: Id<"menu_items">;
+  showWhenScrolled?: boolean;
 }
 
 const EMPTY_FORM: FormState = {
@@ -34,6 +35,7 @@ const EMPTY_FORM: FormState = {
   isActive: true,
   placement: "main",
   type: "internal_link",
+  showWhenScrolled: false,
 };
 
 const PLACEMENT_LABELS: Record<Placement, string> = {
@@ -79,6 +81,7 @@ export default function AdminMenu() {
       placement: item.placement,
       type: item.type,
       parentId: item.parentId as Id<"menu_items"> | undefined,
+      showWhenScrolled: item.showWhenScrolled ?? false,
     });
   };
 
@@ -106,6 +109,7 @@ export default function AdminMenu() {
         placement: form.placement,
         type: form.type,
         parentId: form.parentId || undefined,
+        showWhenScrolled: form.showWhenScrolled,
       });
       toast.success(form.id ? "Pozycja zaktualizowana" : "Pozycja dodana");
       setForm(null);
@@ -140,6 +144,7 @@ export default function AdminMenu() {
       placement: item.placement,
       type: item.type,
       parentId: item.parentId as Id<"menu_items"> | undefined,
+      showWhenScrolled: item.showWhenScrolled,
     });
     toast.success(item.isActive ? "Ukryto pozycję" : "Pokazano pozycję");
   };
@@ -273,15 +278,29 @@ export default function AdminMenu() {
                   ))}
                 </select>
               </div>
-              <div className="flex items-center gap-2 pt-5">
-                <input
-                  type="checkbox"
-                  id="isActive"
-                  checked={form.isActive}
-                  onChange={e => setForm(f => f ? { ...f, isActive: e.target.checked } : f)}
-                  className="rounded"
-                />
-                <label htmlFor="isActive" className="text-sm font-semibold">Aktywna</label>
+              <div className="flex items-center gap-4 pt-5">
+                <div className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    id="isActive"
+                    checked={form.isActive}
+                    onChange={e => setForm(f => f ? { ...f, isActive: e.target.checked } : f)}
+                    className="rounded"
+                  />
+                  <label htmlFor="isActive" className="text-sm font-semibold">Aktywna</label>
+                </div>
+                {form.placement === "main" && (
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      id="showWhenScrolled"
+                      checked={(form as FormState & { showWhenScrolled?: boolean }).showWhenScrolled ?? false}
+                      onChange={e => setForm(f => f ? { ...f, showWhenScrolled: e.target.checked } as FormState & { showWhenScrolled?: boolean } : f)}
+                      className="rounded"
+                    />
+                    <label htmlFor="showWhenScrolled" className="text-sm font-semibold text-muted-foreground">Widoczna po przewinięciu</label>
+                  </div>
+                )}
               </div>
             </div>
             <div className="flex justify-end gap-2 mt-4">

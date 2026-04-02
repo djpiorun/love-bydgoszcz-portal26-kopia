@@ -1547,6 +1547,7 @@ const schema = defineSchema(
         v.literal("external_link"),
       ),
       parentId: v.optional(v.id("menu_items")), // for nested/child items
+      showWhenScrolled: v.optional(v.boolean()), // show in compact scrolled nav
     })
       .index("by_placement", ["placement"])
       .index("by_order", ["order"])
