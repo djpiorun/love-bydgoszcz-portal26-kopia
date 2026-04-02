@@ -71,8 +71,7 @@ const STATIC_MORE: StaticItem[] = [
 ];
 
 const STATIC_KONTAKT: StaticItem[] = [
-  { name: "Nasze Działania", path: "/nasze-dzialania", icon: Target, desc: "Inicjatywy i projekty redakcji" },
-  { name: "Napisz do nas",   path: "/kontakt",         icon: Mail,   desc: "Formularz kontaktowy" },
+  { name: "Napisz do nas", path: "/kontakt", icon: Mail, desc: "Formularz kontaktowy" },
 ];
 
 // ── Tooltip component ────────────────────────────────────────────────────────
@@ -311,7 +310,7 @@ export default function Navbar() {
   };
 
   const isMoreActive = moreLinks.some(l => location.pathname === l.path || location.pathname.startsWith(l.path + "/"));
-  const isKontaktActive = location.pathname === "/kontakt" || location.pathname === "/nasze-dzialania" || location.pathname.startsWith("/nasze-dzialania/");
+  const isKontaktActive = location.pathname === "/kontakt";
 
   const navBg = scrolled
     ? "bg-background/96 border-border/40 shadow-[0_4px_28px_-4px_rgba(0,0,0,0.10)]"
@@ -385,7 +384,7 @@ export default function Navbar() {
                   <AnimatePresence>
                     {moreOpen && (
                       <DropdownPanel align="left">
-                        <div className="w-[28rem] grid grid-cols-2 gap-0.5">
+                        <div className="w-[22rem] grid grid-cols-2 gap-0.5">
                           {moreLinks.map((link) => (
                             <DropdownItem
                               key={link.path}
