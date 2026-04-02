@@ -29,7 +29,7 @@ export default function HomepageHeroAd() {
 
   if (ads === undefined) {
     return (
-      <section className="relative z-20 overflow-visible px-4 pt-36 pb-1 sm:px-6 lg:px-8">
+      <section className="relative z-20 overflow-visible px-4 pt-24 pb-1 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl h-2" />
       </section>
     );
@@ -37,7 +37,7 @@ export default function HomepageHeroAd() {
 
   if (ads.length === 0 || dismissed) {
     return (
-      <section className="relative z-20 overflow-visible px-4 pt-36 pb-1 sm:px-6 lg:px-8">
+      <section className="relative z-20 overflow-visible px-4 pt-24 pb-1 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl h-2" />
       </section>
     );
@@ -53,7 +53,7 @@ export default function HomepageHeroAd() {
       ref={ref}
       initial={{ opacity: 0, y: -10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="relative z-20 overflow-visible px-4 pt-36 pb-1 sm:px-6 lg:px-8"
+      className="relative z-20 overflow-visible px-4 pt-24 pb-1 sm:px-6 lg:px-8"
     >
       <div className="mx-auto flex max-w-7xl items-center gap-3 rounded-[28px] border border-slate-200/80 bg-white/95 px-3 py-2 shadow-[0_14px_40px_rgba(15,23,42,0.08)] backdrop-blur dark:border-slate-700/70 dark:bg-slate-950/68 dark:shadow-[0_18px_48px_-24px_rgba(0,0,0,0.8)] sm:px-4">
         <div className="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.22em] text-slate-500 dark:bg-slate-800/88 dark:text-slate-200">
