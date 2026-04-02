@@ -21,35 +21,40 @@ function resolveIcon(name: string): LucideIcon {
   return ICON_MAP[name] ?? Newspaper;
 }
 
-// ── Category active colors ───────────────────────────────────────────────────
-const CATEGORY_COLORS: Record<string, { active: string; dot: string }> = {
-  "/sport":           { active: "bg-blue-600 text-white",    dot: "bg-blue-500" },
-  "/polityka":        { active: "bg-slate-700 text-white",   dot: "bg-slate-500" },
-  "/inwestycje":      { active: "bg-orange-600 text-white",  dot: "bg-orange-500" },
-  "/nasze-dzialania": { active: "bg-emerald-600 text-white", dot: "bg-emerald-500" },
-  "/nasze_dzialania": { active: "bg-emerald-600 text-white", dot: "bg-emerald-500" },
-  "/medyczna":        { active: "bg-teal-600 text-white",    dot: "bg-teal-500" },
-  "/kontakt":         { active: "bg-rose-600 text-white",    dot: "bg-rose-500" },
-  "/kultura":         { active: "bg-violet-600 text-white",  dot: "bg-violet-500" },
-  "/gastronomia":     { active: "bg-amber-600 text-white",   dot: "bg-amber-500" },
-  "/rozrywka":        { active: "bg-pink-600 text-white",    dot: "bg-pink-500" },
-  "/biznes":          { active: "bg-cyan-700 text-white",    dot: "bg-cyan-600" },
-  "/aktualizacje":    { active: "bg-indigo-600 text-white",  dot: "bg-indigo-500" },
-  "/miasto":          { active: "bg-primary text-primary-foreground", dot: "bg-primary" },
+// ── Category colors ───────────────────────────────────────────────────────────
+const CATEGORY_COLORS: Record<string, {
+  active: string;
+  dot: string;
+  hoverBg: string;       // Row 1: fill bg on hover
+  hoverText: string;     // Row 2: text color on hover
+  hoverIcon: string;     // Row 2: icon color on hover
+}> = {
+  "/sport":           { active: "bg-blue-600 text-white",    dot: "bg-blue-500",    hoverBg: "hover:bg-blue-600 hover:text-white",    hoverText: "group-hover:text-blue-600 dark:group-hover:text-blue-400",    hoverIcon: "group-hover:text-blue-600 dark:group-hover:text-blue-400" },
+  "/polityka":        { active: "bg-slate-700 text-white",   dot: "bg-slate-500",   hoverBg: "hover:bg-slate-700 hover:text-white",   hoverText: "group-hover:text-slate-700 dark:group-hover:text-slate-300",  hoverIcon: "group-hover:text-slate-700 dark:group-hover:text-slate-300" },
+  "/inwestycje":      { active: "bg-orange-600 text-white",  dot: "bg-orange-500",  hoverBg: "hover:bg-orange-600 hover:text-white",  hoverText: "group-hover:text-orange-600 dark:group-hover:text-orange-400", hoverIcon: "group-hover:text-orange-600 dark:group-hover:text-orange-400" },
+  "/nasze-dzialania": { active: "bg-emerald-600 text-white", dot: "bg-emerald-500", hoverBg: "hover:bg-emerald-600 hover:text-white", hoverText: "group-hover:text-emerald-600 dark:group-hover:text-emerald-400", hoverIcon: "group-hover:text-emerald-600 dark:group-hover:text-emerald-400" },
+  "/nasze_dzialania": { active: "bg-emerald-600 text-white", dot: "bg-emerald-500", hoverBg: "hover:bg-emerald-600 hover:text-white", hoverText: "group-hover:text-emerald-600 dark:group-hover:text-emerald-400", hoverIcon: "group-hover:text-emerald-600 dark:group-hover:text-emerald-400" },
+  "/medyczna":        { active: "bg-teal-600 text-white",    dot: "bg-teal-500",    hoverBg: "hover:bg-teal-600 hover:text-white",    hoverText: "group-hover:text-teal-600 dark:group-hover:text-teal-400",    hoverIcon: "group-hover:text-teal-600 dark:group-hover:text-teal-400" },
+  "/kontakt":         { active: "bg-rose-600 text-white",    dot: "bg-rose-500",    hoverBg: "hover:bg-rose-600 hover:text-white",    hoverText: "group-hover:text-rose-600 dark:group-hover:text-rose-400",    hoverIcon: "group-hover:text-rose-600 dark:group-hover:text-rose-400" },
+  "/kultura":         { active: "bg-violet-600 text-white",  dot: "bg-violet-500",  hoverBg: "hover:bg-violet-600 hover:text-white",  hoverText: "group-hover:text-violet-600 dark:group-hover:text-violet-400", hoverIcon: "group-hover:text-violet-600 dark:group-hover:text-violet-400" },
+  "/gastronomia":     { active: "bg-amber-600 text-white",   dot: "bg-amber-500",   hoverBg: "hover:bg-amber-600 hover:text-white",   hoverText: "group-hover:text-amber-600 dark:group-hover:text-amber-400",  hoverIcon: "group-hover:text-amber-600 dark:group-hover:text-amber-400" },
+  "/rozrywka":        { active: "bg-pink-600 text-white",    dot: "bg-pink-500",    hoverBg: "hover:bg-pink-600 hover:text-white",    hoverText: "group-hover:text-pink-600 dark:group-hover:text-pink-400",    hoverIcon: "group-hover:text-pink-600 dark:group-hover:text-pink-400" },
+  "/biznes":          { active: "bg-cyan-700 text-white",    dot: "bg-cyan-600",    hoverBg: "hover:bg-cyan-700 hover:text-white",    hoverText: "group-hover:text-cyan-700 dark:group-hover:text-cyan-400",    hoverIcon: "group-hover:text-cyan-700 dark:group-hover:text-cyan-400" },
+  "/aktualizacje":    { active: "bg-indigo-600 text-white",  dot: "bg-indigo-500",  hoverBg: "hover:bg-indigo-600 hover:text-white",  hoverText: "group-hover:text-indigo-600 dark:group-hover:text-indigo-400", hoverIcon: "group-hover:text-indigo-600 dark:group-hover:text-indigo-400" },
+  "/miasto":          { active: "bg-primary text-primary-foreground", dot: "bg-primary", hoverBg: "hover:bg-primary hover:text-primary-foreground", hoverText: "group-hover:text-primary", hoverIcon: "group-hover:text-primary" },
 };
-const DEFAULT_ACTIVE = { active: "bg-primary text-primary-foreground", dot: "bg-primary" };
+const DEFAULT_CFG = { active: "bg-primary text-primary-foreground", dot: "bg-primary", hoverBg: "hover:bg-primary hover:text-primary-foreground", hoverText: "group-hover:text-primary", hoverIcon: "group-hover:text-primary" };
 
-function getActiveCfg(pathname: string) {
+function getCfg(pathname: string) {
   const match = Object.keys(CATEGORY_COLORS).find(
     k => pathname === k || pathname.startsWith(k + "/")
   );
-  return match ? CATEGORY_COLORS[match] : DEFAULT_ACTIVE;
+  return match ? CATEGORY_COLORS[match] : DEFAULT_CFG;
 }
 
 // ── Static nav data ───────────────────────────────────────────────────────────
 type NavItem = { name: string; path: string; icon: LucideIcon; tooltip?: string; desc?: string };
 
-// Row 1 — Wiadomości, Rozrywka, Kultura, Gastronomia, Medycyna + Więcej + Kontakt
 const ROW1_ITEMS: NavItem[] = [
   { name: "Wiadomości", path: "/miasto",      icon: Newspaper,  tooltip: "Najnowsze miejskie informacje" },
   { name: "Rozrywka",   path: "/rozrywka",    icon: Laugh,      tooltip: "Czas wolny i atrakcje" },
@@ -58,7 +63,6 @@ const ROW1_ITEMS: NavItem[] = [
   { name: "Medycyna",   path: "/medyczna",    icon: HeartPulse, tooltip: "Zdrowie i medycyna w mieście" },
 ];
 
-// Row 2 — Aktualizacje, Biznes, Sport, Inwestycje, Polityka
 const ROW2_ITEMS: NavItem[] = [
   { name: "Aktualizacje", path: "/aktualizacje", icon: Bell,      tooltip: "Bieżące aktualizacje portalu" },
   { name: "Biznes",       path: "/biznes",       icon: Briefcase, tooltip: "Lokalna gospodarka i przedsiębiorczość" },
@@ -79,20 +83,20 @@ const KONTAKT_ITEMS: NavItem[] = [
   { name: "Napisz do nas", path: "/kontakt", icon: Mail, desc: "Formularz kontaktowy" },
 ];
 
-// ── Tooltip (always below its button) ────────────────────────────────────────
+// ── Tooltip ───────────────────────────────────────────────────────────────────
 function NavTooltip({ text }: { text: string }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 3, scale: 0.94 }}
+      initial={{ opacity: 0, y: 4, scale: 0.92 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: 3, scale: 0.94 }}
+      exit={{ opacity: 0, y: 4, scale: 0.92 }}
       transition={{ duration: 0.12, ease: "easeOut" }}
-      className="absolute top-full left-1/2 -translate-x-1/2 mt-1.5 z-[200] pointer-events-none"
+      className="absolute top-full left-1/2 -translate-x-1/2 mt-2 z-[200] pointer-events-none"
     >
-      <div className="relative whitespace-nowrap rounded-lg border border-border/60 bg-card/95 px-2.5 py-1 text-[10.5px] font-semibold text-foreground shadow-lg backdrop-blur-sm">
+      <div className="relative whitespace-nowrap rounded-lg border border-border/70 bg-card/98 px-2.5 py-1 text-[10.5px] font-semibold text-foreground shadow-xl backdrop-blur-md">
         {text}
         <div
-          className="absolute -top-[4px] left-1/2 -translate-x-1/2 h-2 w-2 rotate-45 bg-card border-l border-t border-border/60"
+          className="absolute -top-[4px] left-1/2 -translate-x-1/2 h-2 w-2 rotate-45 bg-card border-l border-t border-border/70"
           style={{ clipPath: "polygon(0 0, 100% 0, 0 100%)" }}
         />
       </div>
@@ -100,45 +104,32 @@ function NavTooltip({ text }: { text: string }) {
   );
 }
 
-// ── NavBtn ───────────────────────────────────────────────────────────────────
-function NavBtn({
-  link,
-  isActive,
-  onClick,
-  size = "md",
-  transparent = false,
-}: {
-  link: NavItem;
-  isActive: boolean;
-  onClick: () => void;
-  size?: "sm" | "md";
-  transparent?: boolean;
-}) {
+// ── Row 1 NavBtn — fills with category color on hover ────────────────────────
+function Row1Btn({ link, isActive, onClick, index }: { link: NavItem; isActive: boolean; onClick: () => void; index: number }) {
   const [hovered, setHovered] = useState(false);
-  const cfg = getActiveCfg(link.path);
+  const cfg = getCfg(link.path);
   const Icon = link.icon;
 
   return (
-    <div
+    <motion.div
       className="relative shrink-0"
+      initial={{ opacity: 0, y: -6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3, delay: index * 0.04, ease: [0.16, 1, 0.3, 1] }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
       <motion.button
         onClick={onClick}
-        whileHover={{ scale: 1.05 }}
+        whileHover={{ scale: 1.04 }}
         whileTap={{ scale: 0.95 }}
-        className={`flex items-center gap-1 rounded-xl transition-all duration-200 ${
-          size === "sm" ? "px-2 py-1 text-[11px]" : "px-2.5 py-1.5 text-[12px]"
-        } font-bold ${
+        className={`flex items-center gap-1.5 rounded-xl px-3 py-2 text-[13px] font-bold transition-all duration-200 ${
           isActive
             ? `${cfg.active} shadow-sm`
-            : transparent
-              ? "text-foreground/80 hover:bg-white/20 hover:text-foreground dark:text-white/80 dark:hover:bg-white/15"
-              : "text-foreground/75 hover:bg-muted/80 hover:text-foreground"
+            : `text-foreground/80 dark:text-white/80 ${cfg.hoverBg}`
         }`}
       >
-        <Icon className={`shrink-0 ${size === "sm" ? "h-3 w-3" : "h-3.5 w-3.5"}`} />
+        <Icon className="h-3.5 w-3.5 shrink-0" />
         <span className="whitespace-nowrap">{link.name}</span>
       </motion.button>
       <AnimatePresence>
@@ -146,7 +137,44 @@ function NavBtn({
           <NavTooltip text={link.tooltip} />
         )}
       </AnimatePresence>
-    </div>
+    </motion.div>
+  );
+}
+
+// ── Row 2 NavBtn — text + icon turn category color on hover ──────────────────
+function Row2Btn({ link, isActive, onClick, index }: { link: NavItem; isActive: boolean; onClick: () => void; index: number }) {
+  const [hovered, setHovered] = useState(false);
+  const cfg = getCfg(link.path);
+  const Icon = link.icon;
+
+  return (
+    <motion.div
+      className="relative shrink-0 group"
+      initial={{ opacity: 0, y: -4 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3, delay: 0.1 + index * 0.04, ease: [0.16, 1, 0.3, 1] }}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+    >
+      <motion.button
+        onClick={onClick}
+        whileHover={{ scale: 1.05 }}
+        whileTap={{ scale: 0.95 }}
+        className={`flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[12px] font-bold transition-all duration-200 ${
+          isActive
+            ? `${cfg.active} shadow-sm`
+            : "text-foreground/65 dark:text-white/60 hover:bg-muted/60 dark:hover:bg-white/8"
+        }`}
+      >
+        <Icon className={`h-3.5 w-3.5 shrink-0 transition-colors duration-200 ${!isActive ? cfg.hoverIcon : ""}`} />
+        <span className={`whitespace-nowrap transition-colors duration-200 ${!isActive ? cfg.hoverText : ""}`}>{link.name}</span>
+      </motion.button>
+      <AnimatePresence>
+        {hovered && link.tooltip && !isActive && (
+          <NavTooltip text={link.tooltip} />
+        )}
+      </AnimatePresence>
+    </motion.div>
   );
 }
 
@@ -158,7 +186,7 @@ function DropdownPanel({ children, align = "left" }: { children: React.ReactNode
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 8, scale: 0.96 }}
       transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-      className={`absolute top-full mt-2 rounded-2xl border border-border/60 bg-card p-1.5 shadow-2xl backdrop-blur-xl z-[160] ${
+      className={`absolute top-full mt-2 rounded-2xl border border-border/60 bg-card/98 p-1.5 shadow-2xl backdrop-blur-xl z-[160] ${
         align === "right" ? "right-0" : "left-0"
       }`}
     >
@@ -168,28 +196,14 @@ function DropdownPanel({ children, align = "left" }: { children: React.ReactNode
 }
 
 // ── DropdownItem ─────────────────────────────────────────────────────────────
-function DropdownItem({
-  icon: Icon,
-  name,
-  desc,
-  isActive,
-  activeClass,
-  onClick,
-}: {
-  icon: LucideIcon;
-  name: string;
-  desc?: string;
-  isActive: boolean;
-  activeClass?: string;
-  onClick: () => void;
+function DropdownItem({ icon: Icon, name, desc, isActive, activeClass, onClick }: {
+  icon: LucideIcon; name: string; desc?: string; isActive: boolean; activeClass?: string; onClick: () => void;
 }) {
   return (
     <button
       onClick={onClick}
       className={`group flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-sm transition-all duration-150 ${
-        isActive
-          ? `${activeClass ?? "bg-primary text-primary-foreground"}`
-          : "text-foreground hover:bg-muted"
+        isActive ? `${activeClass ?? "bg-primary text-primary-foreground"}` : "text-foreground hover:bg-muted"
       }`}
     >
       <div className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors ${
@@ -199,11 +213,7 @@ function DropdownItem({
       </div>
       <div className="text-left">
         <div className="font-semibold leading-tight">{name}</div>
-        {desc && (
-          <div className={`text-[11px] mt-0.5 leading-tight ${isActive ? "opacity-70" : "text-muted-foreground"}`}>
-            {desc}
-          </div>
-        )}
+        {desc && <div className={`text-[11px] mt-0.5 leading-tight ${isActive ? "opacity-70" : "text-muted-foreground"}`}>{desc}</div>}
       </div>
     </button>
   );
@@ -224,25 +234,21 @@ export default function Navbar() {
   const location   = useLocation();
   const isMobile   = useIsMobile();
 
-  // Convex data for dropdowns only
   const menuData = useQuery(api.menuItems.list);
   const hasConvexData = menuData !== undefined && menuData.length > 0;
 
   const moreLinks: NavItem[] = hasConvexData
-    ? menuData.filter(i => i.placement === "more" && i.isActive)
-        .sort((a, b) => a.order - b.order)
+    ? menuData.filter(i => i.placement === "more" && i.isActive).sort((a, b) => a.order - b.order)
         .map(i => ({ name: i.label, path: i.path, icon: resolveIcon(i.icon), tooltip: i.tooltip, desc: i.tooltip }))
     : MORE_ITEMS;
 
   const kontaktLinks: NavItem[] = hasConvexData
-    ? menuData.filter(i => i.placement === "kontakt" && i.isActive)
-        .sort((a, b) => a.order - b.order)
+    ? menuData.filter(i => i.placement === "kontakt" && i.isActive).sort((a, b) => a.order - b.order)
         .map(i => ({ name: i.label, path: i.path, icon: resolveIcon(i.icon), tooltip: i.tooltip, desc: i.tooltip }))
     : KONTAKT_ITEMS;
 
   const allLinks: NavItem[] = [...ROW1_ITEMS, ...ROW2_ITEMS, ...moreLinks, { name: "Kontakt", path: "/kontakt", icon: Mail }];
 
-  // ── Effects ────────────────────────────────────────────────────────────────
   useEffect(() => {
     const saved = window.localStorage.getItem("lovebydgoszcz-theme");
     const dark = saved === "night";
@@ -266,9 +272,7 @@ export default function Navbar() {
   }, []);
 
   useEffect(() => {
-    setMobileOpen(false);
-    setMoreOpen(false);
-    setKontaktOpen(false);
+    setMobileOpen(false); setMoreOpen(false); setKontaktOpen(false);
   }, [location.pathname]);
 
   const toggleTheme = useCallback(() => {
@@ -299,18 +303,16 @@ export default function Navbar() {
     <>
       {/* Więcej */}
       <div ref={moreRef} className="relative shrink-0"
-        onMouseEnter={() => setMoreOpen(true)}
-        onMouseLeave={() => setMoreOpen(false)}
+        onMouseEnter={() => setMoreOpen(true)} onMouseLeave={() => setMoreOpen(false)}
       >
         <motion.button
           onClick={() => setMoreOpen(v => !v)}
-          whileHover={{ scale: 1.04 }}
-          whileTap={{ scale: 0.95 }}
-          className={`flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[12px] font-bold transition-all duration-200 ${
+          whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.95 }}
+          className={`flex items-center gap-1 rounded-xl px-2.5 py-2 text-[13px] font-bold transition-all duration-200 ${
             isMoreActive || moreOpen
               ? "bg-muted text-foreground"
               : transparent
-                ? "text-foreground/80 hover:bg-white/20 hover:text-foreground dark:text-white/80 dark:hover:bg-white/15"
+                ? "text-foreground/80 dark:text-white/80 hover:bg-white/20 dark:hover:bg-white/12 hover:text-foreground"
                 : "text-foreground/75 hover:bg-muted/80 hover:text-foreground"
           }`}
         >
@@ -325,14 +327,9 @@ export default function Navbar() {
             <DropdownPanel align="left">
               <div className="w-[22rem] grid grid-cols-2 gap-0.5">
                 {moreLinks.map((link) => (
-                  <DropdownItem
-                    key={link.path}
-                    icon={link.icon}
-                    name={link.name}
-                    desc={link.desc}
+                  <DropdownItem key={link.path} icon={link.icon} name={link.name} desc={link.desc}
                     isActive={location.pathname === link.path || location.pathname.startsWith(link.path + "/")}
-                    onClick={() => goTo(link.path)}
-                  />
+                    onClick={() => goTo(link.path)} />
                 ))}
               </div>
             </DropdownPanel>
@@ -342,19 +339,17 @@ export default function Navbar() {
 
       {/* Kontakt */}
       <div ref={kontaktRef} className="relative shrink-0"
-        onMouseEnter={() => setKontaktOpen(true)}
-        onMouseLeave={() => setKontaktOpen(false)}
+        onMouseEnter={() => setKontaktOpen(true)} onMouseLeave={() => setKontaktOpen(false)}
       >
         <motion.button
           onClick={() => setKontaktOpen(v => !v)}
-          whileHover={{ scale: 1.04 }}
-          whileTap={{ scale: 0.95 }}
-          className={`flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[12px] font-bold transition-all duration-200 ${
+          whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.95 }}
+          className={`flex items-center gap-1 rounded-xl px-2.5 py-2 text-[13px] font-bold transition-all duration-200 ${
             isKontaktActive || kontaktOpen
               ? "bg-rose-600 text-white shadow-sm"
               : transparent
-                ? "text-foreground/80 hover:bg-white/20 hover:text-foreground dark:text-white/80 dark:hover:bg-white/15"
-                : "text-foreground/75 hover:bg-muted/80 hover:text-foreground"
+                ? "text-foreground/80 dark:text-white/80 hover:bg-rose-600 hover:text-white"
+                : "text-foreground/75 hover:bg-rose-600 hover:text-white"
           }`}
         >
           <Mail className="h-3.5 w-3.5 shrink-0" />
@@ -368,15 +363,9 @@ export default function Navbar() {
             <DropdownPanel align="right">
               <div className="w-56">
                 {kontaktLinks.map((link) => (
-                  <DropdownItem
-                    key={link.path}
-                    icon={link.icon}
-                    name={link.name}
-                    desc={link.desc}
+                  <DropdownItem key={link.path} icon={link.icon} name={link.name} desc={link.desc}
                     isActive={location.pathname === link.path || location.pathname.startsWith(link.path + "/")}
-                    activeClass="bg-rose-600 text-white"
-                    onClick={() => goTo(link.path)}
-                  />
+                    activeClass="bg-rose-600 text-white" onClick={() => goTo(link.path)} />
                 ))}
                 <div className="mx-3 my-1.5 border-t border-border/40" />
                 <div className="px-3 py-2">
@@ -397,8 +386,7 @@ export default function Navbar() {
   const LogoBtn = ({ h = "h-8" }: { h?: string }) => (
     <motion.button
       onClick={() => goTo("/")}
-      whileHover={{ scale: 1.04 }}
-      whileTap={{ scale: 0.97 }}
+      whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}
       className="flex shrink-0 items-center"
       aria-label="Love Bydgoszcz — strona główna"
     >
@@ -406,11 +394,62 @@ export default function Navbar() {
         src="https://harmless-tapir-303.convex.cloud/api/storage/b89b7542-a258-4f4a-92c2-9dbddb5d5619"
         alt="Love Bydgoszcz"
         className={`${h} w-auto object-contain`}
-        onError={(e) => {
-          (e.target as HTMLImageElement).src = "/assets/logo-lovebydgoszcz.png";
-        }}
+        onError={(e) => { (e.target as HTMLImageElement).src = "/assets/logo-lovebydgoszcz.png"; }}
       />
     </motion.button>
+  );
+
+  // ── Right controls ────────────────────────────────────────────────────────
+  const RightControls = ({ transparent = false }: { transparent?: boolean }) => (
+    <div className="flex items-center gap-1 ml-1 shrink-0">
+      {/* Search */}
+      <motion.button
+        onClick={() => setSearchOpen(v => !v)}
+        whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.93 }}
+        className={`flex h-8 w-8 items-center justify-center rounded-xl transition-all duration-200 ${
+          transparent
+            ? "text-foreground/70 dark:text-white/70 hover:bg-white/20 dark:hover:bg-white/12 hover:text-foreground dark:hover:text-white"
+            : "text-foreground/60 hover:bg-muted/80 hover:text-foreground"
+        }`}
+        aria-label="Szukaj"
+      >
+        <Search className="h-4 w-4" />
+      </motion.button>
+
+      {/* Rolki */}
+      <motion.button
+        onClick={() => navigate("/rolka")}
+        whileHover={{ scale: 1.06 }} whileTap={{ scale: 0.94 }}
+        className="flex h-8 items-center gap-1.5 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 px-2.5 text-[11px] font-bold text-white shadow-sm hover:shadow-md hover:from-purple-600 hover:to-pink-600 transition-all duration-200"
+      >
+        <PlaySquare className="h-3.5 w-3.5" />
+        <span className="hidden xl:inline">Rolki</span>
+      </motion.button>
+
+      {/* Theme toggle */}
+      <motion.button
+        onClick={toggleTheme}
+        whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.93 }}
+        className={`flex h-8 w-8 items-center justify-center rounded-xl transition-all duration-200 ${
+          transparent
+            ? "text-foreground/70 dark:text-white/70 hover:bg-white/20 dark:hover:bg-white/12 hover:text-foreground dark:hover:text-white"
+            : "text-foreground/60 hover:bg-muted/80 hover:text-foreground"
+        }`}
+        aria-label={isNightMode ? "Tryb dzienny" : "Tryb nocny"}
+      >
+        <AnimatePresence mode="wait">
+          {isNightMode ? (
+            <motion.span key="sun" initial={{ rotate: -90, opacity: 0, scale: 0.7 }} animate={{ rotate: 0, opacity: 1, scale: 1 }} exit={{ rotate: 90, opacity: 0, scale: 0.7 }} transition={{ duration: 0.2 }}>
+              <Sun className="h-4 w-4 text-amber-400" />
+            </motion.span>
+          ) : (
+            <motion.span key="moon" initial={{ rotate: 90, opacity: 0, scale: 0.7 }} animate={{ rotate: 0, opacity: 1, scale: 1 }} exit={{ rotate: -90, opacity: 0, scale: 0.7 }} transition={{ duration: 0.2 }}>
+              <Moon className="h-4 w-4" />
+            </motion.span>
+          )}
+        </AnimatePresence>
+      </motion.button>
+    </div>
   );
 
   return (
@@ -433,167 +472,69 @@ export default function Navbar() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -12 }}
                   transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                  className="flex flex-col gap-1 py-1.5"
+                  className="flex flex-col gap-0.5 py-1.5"
                 >
-                  {/* ── Row 1: Logo + Wiadomości, Rozrywka, Kultura, Gastronomia, Medycyna + Więcej + Kontakt ── */}
-                  <div className="flex items-center gap-1 px-2 py-1">
+                  {/* ── Row 1: Logo + items + Więcej + Kontakt — NO background ── */}
+                  <div className="flex items-center gap-0 px-1 py-0.5">
                     <LogoBtn h="h-8" />
-                    <div className="h-5 w-px bg-foreground/20 shrink-0 mx-1.5" />
-                    {/* Nav items with staggered entrance */}
-                    <div className="flex items-center gap-0.5 flex-1 min-w-0">
+                    <div className="h-5 w-px bg-foreground/20 dark:bg-white/20 shrink-0 mx-2" />
+                    {/* Row 1 items — no spacer between items and dropdowns */}
+                    <div className="flex items-center gap-0">
                       {ROW1_ITEMS.map((link, i) => {
                         const isActive = location.pathname === link.path || location.pathname.startsWith(link.path + "/");
-                        return (
-                          <motion.div
-                            key={link.path}
-                            initial={{ opacity: 0, y: -6 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.3, delay: 0.05 + i * 0.04, ease: [0.16, 1, 0.3, 1] }}
-                          >
-                            <NavBtn link={link} isActive={isActive} onClick={() => goTo(link.path)} transparent />
-                          </motion.div>
-                        );
+                        return <Row1Btn key={link.path} link={link} isActive={isActive} onClick={() => goTo(link.path)} index={i} />;
                       })}
+                      {/* Więcej and Kontakt immediately after last item */}
+                      <div className="flex items-center gap-0 ml-1">
+                        {renderDropdowns(true)}
+                      </div>
                     </div>
-                    {/* Więcej + Kontakt flush right */}
-                    <div className="flex items-center gap-0.5 shrink-0 ml-0.5">
-                      {renderDropdowns(true)}
-                    </div>
-                    {/* Right controls */}
-                    <div className="flex items-center gap-0.5 ml-2 shrink-0">
-                      <motion.button
-                        onClick={() => setSearchOpen(v => !v)}
-                        whileHover={{ scale: 1.08 }}
-                        whileTap={{ scale: 0.93 }}
-                        className="flex h-8 w-8 items-center justify-center rounded-xl text-foreground/60 hover:bg-white/20 dark:hover:bg-white/15 transition-all"
-                        aria-label="Szukaj"
-                      >
-                        <Search className="h-4 w-4" />
-                      </motion.button>
-                      {/* Rolki — gradient pill */}
-                      <motion.button
-                        onClick={() => navigate("/rolka")}
-                        whileHover={{ scale: 1.06, y: -1 }}
-                        whileTap={{ scale: 0.94 }}
-                        className="flex h-7 items-center gap-1 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 px-2.5 text-[11px] font-bold text-white shadow-md hover:shadow-lg hover:shadow-pink-500/30 transition-all"
-                      >
-                        <PlaySquare className="h-3 w-3" />
-                        <span className="hidden xl:inline">Rolki</span>
-                      </motion.button>
-                      {/* Night/day toggle */}
-                      <motion.button
-                        onClick={toggleTheme}
-                        whileHover={{ scale: 1.08, rotate: 15 }}
-                        whileTap={{ scale: 0.93 }}
-                        className="flex h-8 w-8 items-center justify-center rounded-xl text-foreground/60 hover:bg-white/20 dark:hover:bg-white/15 transition-all"
-                        aria-label={isNightMode ? "Tryb dzienny" : "Tryb nocny"}
-                      >
-                        <AnimatePresence mode="wait">
-                          {isNightMode ? (
-                            <motion.span key="sun" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.2 }}>
-                              <Sun className="h-4 w-4 text-amber-400" />
-                            </motion.span>
-                          ) : (
-                            <motion.span key="moon" initial={{ rotate: 90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -90, opacity: 0 }} transition={{ duration: 0.2 }}>
-                              <Moon className="h-4 w-4" />
-                            </motion.span>
-                          )}
-                        </AnimatePresence>
-                      </motion.button>
-                    </div>
+                    <div className="flex-1" />
+                    <RightControls transparent />
                   </div>
 
-                  {/* ── Row 2: Aktualizacje, Biznes, Sport, Inwestycje, Polityka — centered pill ── */}
+                  {/* ── Row 2: centered secondary items ── */}
                   <motion.div
                     initial={{ opacity: 0, y: -6 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.35, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+                    transition={{ duration: 0.35, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
                     className="flex items-center justify-center"
                   >
-                    <div className="flex items-center gap-0 rounded-2xl border border-foreground/10 bg-foreground/5 px-1.5 py-0.5 backdrop-blur-sm dark:border-white/10 dark:bg-white/5">
+                    <div className="flex items-center gap-0 rounded-2xl border border-foreground/8 dark:border-white/8 bg-foreground/4 dark:bg-white/5 px-1.5 py-0.5 backdrop-blur-sm">
                       {ROW2_ITEMS.map((link, i) => {
                         const isActive = location.pathname === link.path || location.pathname.startsWith(link.path + "/");
                         return (
-                          <motion.div
-                            key={link.path}
-                            className="flex items-center"
-                            initial={{ opacity: 0, y: -4 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.28, delay: 0.18 + i * 0.04, ease: [0.16, 1, 0.3, 1] }}
-                          >
-                            {i > 0 && <div className="h-3 w-px bg-foreground/15 dark:bg-white/15 mx-0.5" />}
-                            <NavBtn link={link} isActive={isActive} onClick={() => goTo(link.path)} size="sm" transparent />
-                          </motion.div>
+                          <div key={link.path} className="flex items-center">
+                            {i > 0 && <div className="h-3 w-px bg-foreground/12 dark:bg-white/12 mx-0.5" />}
+                            <Row2Btn link={link} isActive={isActive} onClick={() => goTo(link.path)} index={i} />
+                          </div>
                         );
                       })}
                     </div>
                   </motion.div>
                 </motion.div>
               ) : (
-                /* ── COMPACT (scrolled) — frosted background, single row ── */
+                /* ── COMPACT (scrolled) — frosted glass, single row ── */
                 <motion.div
                   key="compact"
-                  initial={{ opacity: 0, y: -10 }}
+                  initial={{ opacity: 0, y: -12 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.25, ease: "easeOut" }}
-                  className="flex items-center gap-1 rounded-2xl border border-border/40 bg-background/92 px-3 py-1.5 shadow-[0_4px_28px_-4px_rgba(0,0,0,0.12)] backdrop-blur-xl mt-1"
+                  exit={{ opacity: 0, y: -12 }}
+                  transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                  className="flex items-center gap-0.5 rounded-2xl border border-border/50 bg-background/92 px-3 py-1.5 shadow-[0_4px_32px_-4px_rgba(0,0,0,0.12)] backdrop-blur-xl mt-1"
                 >
                   <LogoBtn h="h-7" />
-                  <div className="h-5 w-px bg-border/50 shrink-0 mx-1" />
-
-                  {/* Compact nav — Row 1 only */}
-                  <div className="flex items-center gap-0.5 flex-1 min-w-0">
-                    {ROW1_ITEMS.map((link) => {
+                  <div className="h-5 w-px bg-border/50 shrink-0 mx-2" />
+                  <nav className="flex items-center gap-0 flex-1 min-w-0">
+                    {ROW1_ITEMS.map((link, i) => {
                       const isActive = location.pathname === link.path || location.pathname.startsWith(link.path + "/");
-                      return (
-                        <NavBtn key={link.path} link={link} isActive={isActive} onClick={() => goTo(link.path)} />
-                      );
+                      return <Row1Btn key={link.path} link={link} isActive={isActive} onClick={() => goTo(link.path)} index={i} />;
                     })}
-                    <div className="flex-1" />
-                    {renderDropdowns(false)}
-                  </div>
-
-                  {/* Right controls */}
-                  <div className="flex items-center gap-0.5 ml-1 shrink-0">
-                    <motion.button
-                      onClick={() => setSearchOpen(v => !v)}
-                      whileHover={{ scale: 1.08 }}
-                      whileTap={{ scale: 0.93 }}
-                      className="flex h-8 w-8 items-center justify-center rounded-xl text-foreground/60 hover:bg-muted/70 transition-all"
-                      aria-label="Szukaj"
-                    >
-                      <Search className="h-4 w-4" />
-                    </motion.button>
-                    <motion.button
-                      onClick={() => navigate("/rolka")}
-                      whileHover={{ scale: 1.06, y: -1 }}
-                      whileTap={{ scale: 0.94 }}
-                      className="flex h-7 items-center gap-1 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 px-2.5 text-[11px] font-bold text-white shadow-md hover:shadow-lg hover:shadow-pink-500/30 transition-all"
-                    >
-                      <PlaySquare className="h-3 w-3" />
-                      <span className="hidden xl:inline">Rolki</span>
-                    </motion.button>
-                    <motion.button
-                      onClick={toggleTheme}
-                      whileHover={{ scale: 1.08, rotate: 15 }}
-                      whileTap={{ scale: 0.93 }}
-                      className="flex h-8 w-8 items-center justify-center rounded-xl text-foreground/60 hover:bg-muted/70 transition-all"
-                      aria-label={isNightMode ? "Tryb dzienny" : "Tryb nocny"}
-                    >
-                      <AnimatePresence mode="wait">
-                        {isNightMode ? (
-                          <motion.span key="sun" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.2 }}>
-                            <Sun className="h-4 w-4 text-amber-400" />
-                          </motion.span>
-                        ) : (
-                          <motion.span key="moon" initial={{ rotate: 90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -90, opacity: 0 }} transition={{ duration: 0.2 }}>
-                            <Moon className="h-4 w-4" />
-                          </motion.span>
-                        )}
-                      </AnimatePresence>
-                    </motion.button>
-                  </div>
+                    <div className="flex items-center gap-0 ml-1">
+                      {renderDropdowns(false)}
+                    </div>
+                  </nav>
+                  <RightControls />
                 </motion.div>
               )}
             </AnimatePresence>
@@ -604,23 +545,25 @@ export default function Navbar() {
         {isMobile && (
           <div className="px-3 pt-2 pb-1">
             <div className={`flex items-center gap-2 rounded-2xl border px-3 py-2 backdrop-blur-xl transition-all duration-300 ${
-              scrolled ? "bg-background/92 border-border/40 shadow-[0_4px_28px_-4px_rgba(0,0,0,0.10)]" : "bg-transparent border-transparent"
+              scrolled
+                ? "bg-background/94 border-border/50 shadow-[0_4px_28px_-4px_rgba(0,0,0,0.12)]"
+                : "bg-background/70 border-white/20 dark:border-white/10 dark:bg-background/60"
             }`}>
               <LogoBtn h="h-7" />
               <div className="flex-1" />
-              <motion.button onClick={() => setSearchOpen(v => !v)} whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.93 }}
+              <motion.button onClick={() => setSearchOpen(v => !v)} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
                 className="flex h-8 w-8 items-center justify-center rounded-xl text-foreground/60 hover:bg-muted/70 transition-all" aria-label="Szukaj">
                 <Search className="h-4 w-4" />
               </motion.button>
-              <motion.button onClick={toggleTheme} whileHover={{ scale: 1.08, rotate: 15 }} whileTap={{ scale: 0.93 }}
+              <motion.button onClick={toggleTheme} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
                 className="flex h-8 w-8 items-center justify-center rounded-xl text-foreground/60 hover:bg-muted/70 transition-all">
                 <AnimatePresence mode="wait">
                   {isNightMode ? (
-                    <motion.span key="sun" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.2 }}>
+                    <motion.span key="sun" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.15 }}>
                       <Sun className="h-4 w-4 text-amber-400" />
                     </motion.span>
                   ) : (
-                    <motion.span key="moon" initial={{ rotate: 90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -90, opacity: 0 }} transition={{ duration: 0.2 }}>
+                    <motion.span key="moon" initial={{ rotate: 90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -90, opacity: 0 }} transition={{ duration: 0.15 }}>
                       <Moon className="h-4 w-4" />
                     </motion.span>
                   )}
@@ -667,7 +610,7 @@ export default function Navbar() {
                     {allLinks.map((link) => {
                       const Icon = link.icon;
                       const isActive = location.pathname === link.path || location.pathname.startsWith(link.path + "/");
-                      const cfg = getActiveCfg(link.path);
+                      const cfg = getCfg(link.path);
                       return (
                         <button key={link.path} onClick={() => goTo(link.path)}
                           className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-all duration-150 ${isActive ? cfg.active : "text-foreground hover:bg-muted/60"}`}>
