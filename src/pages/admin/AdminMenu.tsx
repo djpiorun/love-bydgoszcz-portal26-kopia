@@ -290,15 +290,17 @@ export default function AdminMenu() {
                   <label htmlFor="isActive" className="text-sm font-semibold">Aktywna</label>
                 </div>
                 {form.placement === "main" && (
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      id="showWhenScrolled"
-                      checked={(form as FormState & { showWhenScrolled?: boolean }).showWhenScrolled ?? false}
-                      onChange={e => setForm(f => f ? { ...f, showWhenScrolled: e.target.checked } as FormState & { showWhenScrolled?: boolean } : f)}
-                      className="rounded"
-                    />
-                    <label htmlFor="showWhenScrolled" className="text-sm font-semibold text-muted-foreground">Widoczna po przewinięciu</label>
+                  <div className="flex flex-col gap-1">
+                    <label className="text-xs font-bold text-muted-foreground">Rząd menu</label>
+                    <select
+                      value={(form as FormState & { showWhenScrolled?: boolean }).showWhenScrolled ? "row1" : "row2"}
+                      onChange={e => setForm(f => f ? { ...f, showWhenScrolled: e.target.value === "row1" } as FormState & { showWhenScrolled?: boolean } : f)}
+                      className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary"
+                    >
+                      <option value="row1">Rząd 1 — zawsze widoczny (górny + po przewinięciu)</option>
+                      <option value="row2">Rząd 2 — tylko na górze strony (drugi rząd)</option>
+                    </select>
+                    <p className="text-[10px] text-muted-foreground">Rząd 1: Wiadomości, Rozrywka, Kultura, Gastronomia, Medycyna. Rząd 2: Aktualizacje, Biznes, Sport, Inwestycje, Polityka.</p>
                   </div>
                 )}
               </div>

@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Newspaper, Bell, Users, Heart, TramFront, CloudSun, HeartPulse,
   PlaySquare, Search, Menu, X, Sun, Moon, ChevronDown, Trophy,
-  Building2, HardHat, Target, MoreHorizontal, Mail, Phone, MapPin,
+  Building2, HardHat, Target, MoreHorizontal, Mail, Phone,
   Utensils, Music, Laugh, Briefcase, LucideIcon,
 } from "lucide-react";
 import { useNavigate, useLocation } from "react-router";
@@ -14,7 +14,7 @@ import { api } from "@/convex/_generated/api";
 // ── Icon resolver ────────────────────────────────────────────────────────────
 const ICON_MAP: Record<string, LucideIcon> = {
   Newspaper, Bell, Users, Heart, TramFront, CloudSun, HeartPulse,
-  Trophy, Building2, HardHat, Target, Mail, Phone, MapPin,
+  Trophy, Building2, HardHat, Target, Mail, Phone,
   Utensils, Music, Laugh, Briefcase, MoreHorizontal, ChevronDown,
 };
 function resolveIcon(name: string): LucideIcon {
@@ -34,6 +34,7 @@ const CATEGORY_COLORS: Record<string, { active: string; dot: string }> = {
   "/gastronomia":     { active: "bg-amber-600 text-white",   dot: "bg-amber-500" },
   "/rozrywka":        { active: "bg-pink-600 text-white",    dot: "bg-pink-500" },
   "/biznes":          { active: "bg-cyan-700 text-white",    dot: "bg-cyan-600" },
+  "/aktualizacje":    { active: "bg-indigo-600 text-white",  dot: "bg-indigo-500" },
 };
 const DEFAULT_ACTIVE = { active: "bg-primary text-primary-foreground", dot: "bg-primary" };
 
@@ -45,28 +46,32 @@ function getActiveCfg(pathname: string) {
 }
 
 // ── Static data ───────────────────────────────────────────────────────────────
-type StaticItem = { name: string; path: string; icon: LucideIcon; tooltip?: string; desc?: string; showWhenScrolled?: boolean };
+type StaticItem = { name: string; path: string; icon: LucideIcon; tooltip?: string; desc?: string };
 
-// ALL main items — shown in expanded two-row mode at top of page
-const STATIC_MAIN_ALL: StaticItem[] = [
-  { name: "Wiadomości",      path: "/miasto",          icon: Newspaper,  tooltip: "Najnowsze miejskie informacje",         showWhenScrolled: true },
-  { name: "Rozrywka",        path: "/rozrywka",        icon: Laugh,      tooltip: "Czas wolny i atrakcje",                showWhenScrolled: false },
-  { name: "Kultura",         path: "/kultura",         icon: Music,      tooltip: "Wydarzenia, sztuka i lokalne życie",   showWhenScrolled: true },
-  { name: "Gastronomia",     path: "/gastronomia",     icon: Utensils,   tooltip: "Kuchnia bydgoska w jednym miejscu",    showWhenScrolled: false },
-  { name: "Medycyna",        path: "/medyczna",        icon: HeartPulse, tooltip: "Zdrowie i medycyna w mieście",         showWhenScrolled: false },
-  { name: "Biznes",          path: "/biznes",          icon: Briefcase,  tooltip: "Lokalna gospodarka i przedsiębiorczość", showWhenScrolled: false },
-  { name: "Sport",           path: "/sport",           icon: Trophy,     tooltip: "Miejska kultura sportu i wyniki",      showWhenScrolled: true },
-  { name: "Inwestycje",      path: "/inwestycje",      icon: HardHat,    tooltip: "Rozwój miasta i najważniejsze zmiany", showWhenScrolled: true },
-  { name: "Polityka",        path: "/polityka",        icon: Building2,  tooltip: "Sprawy miasta, decyzje i ludzie",      showWhenScrolled: true },
+// Row 1 — always visible (top + scrolled)
+const ROW1_ITEMS: StaticItem[] = [
+  { name: "Wiadomości", path: "/miasto",    icon: Newspaper,  tooltip: "Najnowsze miejskie informacje" },
+  { name: "Rozrywka",   path: "/rozrywka",  icon: Laugh,      tooltip: "Czas wolny i atrakcje" },
+  { name: "Kultura",    path: "/kultura",   icon: Music,      tooltip: "Wydarzenia, sztuka i lokalne życie" },
+  { name: "Gastronomia",path: "/gastronomia",icon: Utensils,  tooltip: "Kuchnia bydgoska w jednym miejscu" },
+  { name: "Medycyna",   path: "/medyczna",  icon: HeartPulse, tooltip: "Zdrowie i medycyna w mieście" },
+];
+
+// Row 2 — only visible at top (expanded mode), second row
+const ROW2_ITEMS: StaticItem[] = [
+  { name: "Aktualizacje", path: "/aktualizacje", icon: Bell,      tooltip: "Bieżące aktualizacje portalu" },
+  { name: "Biznes",       path: "/biznes",       icon: Briefcase, tooltip: "Lokalna gospodarka i przedsiębiorczość" },
+  { name: "Sport",        path: "/sport",        icon: Trophy,    tooltip: "Miejska kultura sportu i wyniki" },
+  { name: "Inwestycje",   path: "/inwestycje",   icon: HardHat,   tooltip: "Rozwój miasta i najważniejsze zmiany" },
+  { name: "Polityka",     path: "/polityka",     icon: Building2, tooltip: "Sprawy miasta, decyzje i ludzie" },
 ];
 
 const STATIC_MORE: StaticItem[] = [
-  { name: "Nasze Działania", path: "/nasze-dzialania", icon: Target,     desc: "To, co robimy lokalnie" },
-  { name: "Bydgoszczanie",   path: "/bydgoszczanie",   icon: Users,      desc: "Ludzie i społeczność" },
-  { name: "Aktualizacje",    path: "/aktualizacje",    icon: Bell,       desc: "Bieżące aktualizacje" },
-  { name: "Nekrologi",       path: "/nekrolog",        icon: Heart,      desc: "Strefa Pamięci" },
-  { name: "Transport",       path: "/rozklad-jazdy",   icon: TramFront,  desc: "Rozkład jazdy MZK" },
-  { name: "Pogoda",          path: "/pogoda",          icon: CloudSun,   desc: "Aktualna pogoda" },
+  { name: "Nasze Działania", path: "/nasze-dzialania", icon: Target,    desc: "To, co robimy lokalnie" },
+  { name: "Bydgoszczanie",   path: "/bydgoszczanie",   icon: Users,     desc: "Ludzie i społeczność" },
+  { name: "Nekrologi",       path: "/nekrolog",        icon: Heart,     desc: "Strefa Pamięci" },
+  { name: "Transport",       path: "/rozklad-jazdy",   icon: TramFront, desc: "Rozkład jazdy MZK" },
+  { name: "Pogoda",          path: "/pogoda",          icon: CloudSun,  desc: "Aktualna pogoda" },
 ];
 
 const STATIC_KONTAKT: StaticItem[] = [
@@ -119,12 +124,12 @@ function NavBtn({
   link,
   isActive,
   onClick,
-  compact = false,
+  transparent = false,
 }: {
   link: StaticItem;
   isActive: boolean;
   onClick: () => void;
-  compact?: boolean;
+  transparent?: boolean;
 }) {
   const [hovered, setHovered] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -140,18 +145,25 @@ function NavBtn({
     >
       <motion.button
         onClick={onClick}
-        whileHover={{ scale: 1.03 }}
+        whileHover={{ scale: 1.04 }}
         whileTap={{ scale: 0.96 }}
-        className={`flex items-center gap-1.5 rounded-xl transition-all duration-200 ${
-          compact ? "px-2.5 py-1 text-[11.5px]" : "px-3 py-1.5 text-[12.5px]"
-        } font-bold ${
+        className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[12.5px] font-bold transition-all duration-200 ${
           isActive
             ? `${cfg.active} shadow-sm`
-            : "text-foreground/65 hover:bg-muted/70 hover:text-foreground"
+            : transparent
+              ? "text-foreground/80 hover:bg-white/15 hover:text-foreground dark:text-white/75 dark:hover:bg-white/10 dark:hover:text-white"
+              : "text-foreground/65 hover:bg-muted/70 hover:text-foreground"
         }`}
       >
-        <Icon className={`shrink-0 ${compact ? "h-3 w-3" : "h-3.5 w-3.5"}`} />
-        <span className="whitespace-nowrap">{link.name}</span>
+        <Icon className="h-3.5 w-3.5 shrink-0" />
+        <motion.span
+          className="whitespace-nowrap"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.2 }}
+        >
+          {link.name}
+        </motion.span>
       </motion.button>
       <AnimatePresence>
         {hovered && link.tooltip && !isActive && (
@@ -221,6 +233,46 @@ function DropdownItem({
   );
 }
 
+// ── Dropdown trigger button ───────────────────────────────────────────────────
+function DropdownTrigger({
+  icon: Icon,
+  label,
+  isActive,
+  isOpen,
+  onClick,
+  transparent,
+  activeClass,
+}: {
+  icon: LucideIcon;
+  label: string;
+  isActive: boolean;
+  isOpen: boolean;
+  onClick: () => void;
+  transparent?: boolean;
+  activeClass?: string;
+}) {
+  return (
+    <motion.button
+      onClick={onClick}
+      whileHover={{ scale: 1.03 }}
+      whileTap={{ scale: 0.96 }}
+      className={`flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[12px] font-bold transition-all duration-200 ${
+        isActive || isOpen
+          ? activeClass ?? "bg-muted text-foreground"
+          : transparent
+            ? "text-foreground/80 hover:bg-white/15 hover:text-foreground dark:text-white/75 dark:hover:bg-white/10 dark:hover:text-white"
+            : "text-foreground/65 hover:bg-muted/70 hover:text-foreground"
+      }`}
+    >
+      <Icon className="h-3.5 w-3.5 shrink-0" />
+      <span className="whitespace-nowrap">{label}</span>
+      <motion.span animate={{ rotate: isOpen ? 180 : 0 }} transition={{ duration: 0.2 }} className="flex items-center">
+        <ChevronDown className="h-3 w-3" />
+      </motion.span>
+    </motion.button>
+  );
+}
+
 // ── Main Navbar ──────────────────────────────────────────────────────────────
 export default function Navbar() {
   const [scrolled, setScrolled]       = useState(false);
@@ -239,32 +291,31 @@ export default function Navbar() {
   // ── Convex data ────────────────────────────────────────────────────────────
   const menuData = useQuery(api.menuItems.list);
 
-  // Build nav arrays from Convex or static fallback
-  const rawMain = menuData?.filter(i => i.placement === "main" && i.isActive).sort((a, b) => a.order - b.order) ?? [];
-  const hasConvexData = menuData !== undefined && rawMain.length > 0;
+  // Build nav arrays — use Convex data if available, else static
+  const hasConvexData = menuData !== undefined && menuData.length > 0;
 
-  // ALL main items (for expanded two-row top nav)
-  const allMainLinks: StaticItem[] = hasConvexData
-    ? rawMain.map(i => ({ name: i.label, path: i.path, icon: resolveIcon(i.icon), tooltip: i.tooltip, showWhenScrolled: i.showWhenScrolled ?? false }))
-    : STATIC_MAIN_ALL;
+  // Row 1 items: placement "main" with showWhenScrolled: true (or static ROW1_ITEMS)
+  const row1Links: StaticItem[] = hasConvexData
+    ? menuData.filter(i => i.placement === "main" && i.isActive && (i.showWhenScrolled ?? false)).sort((a, b) => a.order - b.order).map(i => ({ name: i.label, path: i.path, icon: resolveIcon(i.icon), tooltip: i.tooltip }))
+    : ROW1_ITEMS;
 
-  // Compact items (for scrolled single-row nav) — only showWhenScrolled: true
-  const compactMainLinks: StaticItem[] = allMainLinks.filter(i => i.showWhenScrolled !== false);
+  // Row 2 items: placement "main" with showWhenScrolled: false (or static ROW2_ITEMS)
+  const row2Links: StaticItem[] = hasConvexData
+    ? menuData.filter(i => i.placement === "main" && i.isActive && !(i.showWhenScrolled ?? false)).sort((a, b) => a.order - b.order).map(i => ({ name: i.label, path: i.path, icon: resolveIcon(i.icon), tooltip: i.tooltip }))
+    : ROW2_ITEMS;
 
   const moreLinks: StaticItem[] = hasConvexData
-    ? (menuData?.filter(i => i.placement === "more" && i.isActive).sort((a, b) => a.order - b.order).map(i => ({ name: i.label, path: i.path, icon: resolveIcon(i.icon), tooltip: i.tooltip, desc: i.tooltip })) ?? STATIC_MORE)
+    ? menuData.filter(i => i.placement === "more" && i.isActive).sort((a, b) => a.order - b.order).map(i => ({ name: i.label, path: i.path, icon: resolveIcon(i.icon), tooltip: i.tooltip, desc: i.tooltip }))
     : STATIC_MORE;
 
   const kontaktLinks: StaticItem[] = hasConvexData
-    ? (menuData?.filter(i => i.placement === "kontakt" && i.isActive).sort((a, b) => a.order - b.order).map(i => ({ name: i.label, path: i.path, icon: resolveIcon(i.icon), tooltip: i.tooltip, desc: i.tooltip })) ?? STATIC_KONTAKT)
+    ? menuData.filter(i => i.placement === "kontakt" && i.isActive).sort((a, b) => a.order - b.order).map(i => ({ name: i.label, path: i.path, icon: resolveIcon(i.icon), tooltip: i.tooltip, desc: i.tooltip }))
     : STATIC_KONTAKT;
-
-  // Current nav links based on scroll state
-  const mainNavLinks = scrolled ? compactMainLinks : allMainLinks;
 
   // All links for mobile drawer
   const allLinks: StaticItem[] = [
-    ...allMainLinks,
+    ...row1Links,
+    ...row2Links,
     ...moreLinks,
     { name: "Kontakt", path: "/kontakt", icon: Mail },
   ];
@@ -278,7 +329,7 @@ export default function Navbar() {
   }, []);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    const onScroll = () => setScrolled(window.scrollY > 60);
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
@@ -320,18 +371,10 @@ export default function Navbar() {
 
   const isMoreActive = moreLinks.some(l => location.pathname === l.path || location.pathname.startsWith(l.path + "/"));
   const isKontaktActive = location.pathname === "/kontakt";
+  const isRow2Active = row2Links.some(l => location.pathname === l.path || location.pathname.startsWith(l.path + "/"));
 
-  const navBg = scrolled
-    ? "bg-background/96 border-border/40 shadow-[0_4px_28px_-4px_rgba(0,0,0,0.10)]"
-    : "bg-background/80 border-border/30 shadow-sm";
-
-  // ── Expanded two-row layout (top of page) ─────────────────────────────────
-  // Split all main links into two rows: first row has ceil(n/2), second row has floor(n/2)
-  const expandedRow1 = allMainLinks.slice(0, Math.ceil(allMainLinks.length / 2));
-  const expandedRow2 = allMainLinks.slice(Math.ceil(allMainLinks.length / 2));
-
-  // Dropdown controls (shared between expanded and compact)
-  const dropdownControls = (
+  // ── Dropdown controls (reused in both modes) ──────────────────────────────
+  const renderDropdowns = (transparent: boolean) => (
     <>
       {/* Więcej dropdown */}
       <div
@@ -340,22 +383,14 @@ export default function Navbar() {
         onMouseEnter={() => setMoreOpen(true)}
         onMouseLeave={() => setMoreOpen(false)}
       >
-        <motion.button
+        <DropdownTrigger
+          icon={MoreHorizontal}
+          label="Więcej"
+          isActive={isMoreActive || isRow2Active}
+          isOpen={moreOpen}
           onClick={() => setMoreOpen(v => !v)}
-          whileHover={{ scale: 1.03 }}
-          whileTap={{ scale: 0.96 }}
-          className={`flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[12px] font-bold transition-all duration-200 ${
-            isMoreActive || moreOpen
-              ? "bg-muted text-foreground"
-              : "text-foreground/65 hover:bg-muted/70 hover:text-foreground"
-          }`}
-        >
-          <MoreHorizontal className="h-3.5 w-3.5 shrink-0" />
-          <span className="whitespace-nowrap">Więcej</span>
-          <motion.span animate={{ rotate: moreOpen ? 180 : 0 }} transition={{ duration: 0.2 }} className="flex items-center">
-            <ChevronDown className="h-3 w-3" />
-          </motion.span>
-        </motion.button>
+          transparent={transparent}
+        />
         <AnimatePresence>
           {moreOpen && (
             <DropdownPanel align="left">
@@ -383,22 +418,15 @@ export default function Navbar() {
         onMouseEnter={() => setKontaktOpen(true)}
         onMouseLeave={() => setKontaktOpen(false)}
       >
-        <motion.button
+        <DropdownTrigger
+          icon={Mail}
+          label="Kontakt"
+          isActive={isKontaktActive}
+          isOpen={kontaktOpen}
           onClick={() => setKontaktOpen(v => !v)}
-          whileHover={{ scale: 1.03 }}
-          whileTap={{ scale: 0.96 }}
-          className={`flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[12px] font-bold transition-all duration-200 ${
-            isKontaktActive || kontaktOpen
-              ? "bg-rose-600 text-white shadow-sm"
-              : "text-foreground/65 hover:bg-muted/70 hover:text-foreground"
-          }`}
-        >
-          <Mail className="h-3.5 w-3.5 shrink-0" />
-          <span className="whitespace-nowrap">Kontakt</span>
-          <motion.span animate={{ rotate: kontaktOpen ? 180 : 0 }} transition={{ duration: 0.2 }} className="flex items-center">
-            <ChevronDown className="h-3 w-3" />
-          </motion.span>
-        </motion.button>
+          transparent={transparent}
+          activeClass="bg-rose-600 text-white shadow-sm"
+        />
         <AnimatePresence>
           {kontaktOpen && (
             <DropdownPanel align="right">
@@ -415,7 +443,7 @@ export default function Navbar() {
                   />
                 ))}
                 <div className="mx-3 my-1.5 border-t border-border/40" />
-                <div className="px-3 py-2 space-y-1.5">
+                <div className="px-3 py-2">
                   <a href="mailto:redakcja@lovebydgoszcz.pl" className="flex items-center gap-2 text-[11px] text-muted-foreground hover:text-foreground transition-colors">
                     <Mail className="h-3.5 w-3.5 text-primary shrink-0" />
                     <span>redakcja@lovebydgoszcz.pl</span>
@@ -439,164 +467,170 @@ export default function Navbar() {
       >
         {/* ── DESKTOP ─────────────────────────────────────────────────── */}
         {!isMobile && (
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-3">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-2">
             <AnimatePresence mode="wait">
               {!scrolled ? (
-                /* ── EXPANDED: two-row layout ── */
+                /* ── EXPANDED (top of page) — no background, two rows ── */
                 <motion.div
                   key="expanded"
                   initial={{ opacity: 0, y: -8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.22, ease: "easeOut" }}
-                  className={`rounded-2xl border px-4 py-2.5 backdrop-blur-xl transition-all duration-300 ${navBg}`}
+                  transition={{ duration: 0.25, ease: "easeOut" }}
+                  className="flex flex-col gap-1 py-2"
                 >
-                  {/* Row 1: Logo + first half of links + utility buttons */}
-                  <div className="flex items-center gap-2">
+                  {/* Row 1: Logo + Row1 items + Więcej + Kontakt */}
+                  <div className="flex items-center gap-1">
+                    {/* Logo */}
                     <button
                       onClick={() => goTo("/")}
-                      className="flex shrink-0 items-center group mr-1"
+                      className="flex shrink-0 items-center group mr-2"
                       aria-label="Love Bydgoszcz — strona główna"
                     >
                       <img
-                        src="/logo-love-bydgoszcz.png"
+                        src="/assets/logo-lovebydgoszcz.png"
                         alt="Love Bydgoszcz"
                         className="h-7 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).src = "/logo.png";
+                        }}
                       />
                     </button>
-                    <div className="h-5 w-px bg-border/50 shrink-0" />
-                    <nav className="hidden lg:flex items-center gap-0.5 flex-1 min-w-0">
-                      {expandedRow1.map((link) => {
+
+                    <div className="h-5 w-px bg-foreground/20 shrink-0 mr-1" />
+
+                    {/* Row 1 nav items */}
+                    <nav className="hidden lg:flex items-center gap-0.5 flex-1">
+                      {row1Links.map((link) => {
                         const isActive = location.pathname === link.path || location.pathname.startsWith(link.path + "/");
-                        return <NavBtn key={link.path} link={link} isActive={isActive} onClick={() => goTo(link.path)} />;
+                        return (
+                          <NavBtn key={link.path} link={link} isActive={isActive} onClick={() => goTo(link.path)} transparent />
+                        );
                       })}
+                      <div className="flex-1" />
+                      {renderDropdowns(true)}
                     </nav>
-                    {/* Utility buttons */}
-                    <div className="flex items-center gap-1 ml-auto shrink-0">
-                      <motion.button onClick={() => setSearchOpen(v => !v)} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
-                        className="flex h-8 w-8 items-center justify-center rounded-xl text-foreground/60 hover:bg-muted/70 transition-all" aria-label="Szukaj">
-                        <Search className="h-4 w-4" />
-                      </motion.button>
-                      <motion.button onClick={toggleTheme} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
-                        className="flex h-8 w-8 items-center justify-center rounded-xl text-foreground/60 hover:bg-muted/70 transition-all">
-                        {isNightMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-                      </motion.button>
+
+                    {/* Right controls */}
+                    <div className="flex items-center gap-1 ml-2">
                       <motion.button
-                        onClick={() => goTo("/rolka")}
+                        onClick={() => setSearchOpen(v => !v)}
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
-                        className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 px-2.5 py-1.5 text-[11px] font-bold text-white shadow-sm"
+                        className="flex h-8 w-8 items-center justify-center rounded-xl text-foreground/60 hover:bg-white/15 dark:hover:bg-white/10 transition-all"
+                        aria-label="Szukaj"
+                      >
+                        <Search className="h-4 w-4" />
+                      </motion.button>
+                      <motion.button
+                        onClick={() => navigate("/rolka")}
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
+                        className="flex h-8 items-center gap-1.5 rounded-xl px-2.5 text-[11px] font-bold text-foreground/60 hover:bg-white/15 dark:hover:bg-white/10 transition-all"
                       >
                         <PlaySquare className="h-3.5 w-3.5" />
                         <span className="hidden xl:inline">Rolki</span>
                       </motion.button>
+                      <motion.button
+                        onClick={toggleTheme}
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
+                        className="flex h-8 w-8 items-center justify-center rounded-xl text-foreground/60 hover:bg-white/15 dark:hover:bg-white/10 transition-all"
+                      >
+                        {isNightMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                      </motion.button>
                     </div>
                   </div>
-                  {/* Row 2: second half of links + dropdowns — centered */}
-                  {expandedRow2.length > 0 && (
-                    <div className="hidden lg:flex items-center justify-center gap-0.5 mt-1.5 pt-1.5 border-t border-border/20">
-                      {expandedRow2.map((link) => {
+
+                  {/* Row 2: centered secondary items */}
+                  <motion.div
+                    initial={{ opacity: 0, y: -4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.3, delay: 0.1 }}
+                    className="hidden lg:flex items-center justify-center gap-0.5"
+                  >
+                    <div className="flex items-center gap-0.5 rounded-2xl bg-foreground/5 dark:bg-white/5 px-2 py-1 backdrop-blur-sm border border-foreground/8 dark:border-white/8">
+                      {row2Links.map((link, i) => {
                         const isActive = location.pathname === link.path || location.pathname.startsWith(link.path + "/");
-                        return <NavBtn key={link.path} link={link} isActive={isActive} onClick={() => goTo(link.path)} />;
+                        return (
+                          <>
+                            {i > 0 && <div key={`sep-${link.path}`} className="h-3 w-px bg-foreground/15 dark:bg-white/15 mx-0.5" />}
+                            <NavBtn key={link.path} link={link} isActive={isActive} onClick={() => goTo(link.path)} transparent />
+                          </>
+                        );
                       })}
-                      {dropdownControls}
                     </div>
-                  )}
+                  </motion.div>
                 </motion.div>
               ) : (
-                /* ── COMPACT: single-row scrolled layout ── */
+                /* ── COMPACT (scrolled) — background, single row ── */
                 <motion.div
                   key="compact"
                   initial={{ opacity: 0, y: -8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.22, ease: "easeOut" }}
-                  className={`flex items-center gap-2 rounded-2xl border px-3 py-2 backdrop-blur-xl transition-all duration-300 ${navBg}`}
+                  transition={{ duration: 0.25, ease: "easeOut" }}
+                  className="flex items-center gap-1 rounded-2xl border border-border/40 bg-background/96 px-3 py-2 shadow-[0_4px_28px_-4px_rgba(0,0,0,0.10)] backdrop-blur-xl mt-1"
                 >
+                  {/* Logo */}
                   <button
                     onClick={() => goTo("/")}
                     className="flex shrink-0 items-center group mr-1"
                     aria-label="Love Bydgoszcz — strona główna"
                   >
                     <img
-                      src="/logo-love-bydgoszcz.png"
+                      src="/assets/logo-lovebydgoszcz.png"
                       alt="Love Bydgoszcz"
                       className="h-7 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).src = "/logo.png";
+                      }}
                     />
                   </button>
+
                   <div className="h-5 w-px bg-border/50 shrink-0" />
+
+                  {/* Compact nav */}
                   <nav className="hidden lg:flex items-center gap-0.5 flex-1 min-w-0">
-                    {mainNavLinks.map((link) => {
+                    {row1Links.map((link) => {
                       const isActive = location.pathname === link.path || location.pathname.startsWith(link.path + "/");
-                      return <NavBtn key={link.path} link={link} isActive={isActive} onClick={() => goTo(link.path)} compact />;
+                      return (
+                        <NavBtn key={link.path} link={link} isActive={isActive} onClick={() => goTo(link.path)} />
+                      );
                     })}
-                    {dropdownControls}
+                    <div className="flex-1" />
+                    {renderDropdowns(false)}
                   </nav>
-                  <div className="flex items-center gap-1 ml-auto shrink-0">
-                    <motion.button onClick={() => setSearchOpen(v => !v)} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
-                      className="flex h-8 w-8 items-center justify-center rounded-xl text-foreground/60 hover:bg-muted/70 transition-all" aria-label="Szukaj">
-                      <Search className="h-4 w-4" />
-                    </motion.button>
-                    <motion.button onClick={toggleTheme} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
-                      className="flex h-8 w-8 items-center justify-center rounded-xl text-foreground/60 hover:bg-muted/70 transition-all">
-                      {isNightMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-                    </motion.button>
+
+                  {/* Right controls */}
+                  <div className="flex items-center gap-1 ml-1">
                     <motion.button
-                      onClick={() => goTo("/rolka")}
+                      onClick={() => setSearchOpen(v => !v)}
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}
-                      className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 px-2.5 py-1.5 text-[11px] font-bold text-white shadow-sm"
+                      className="flex h-8 w-8 items-center justify-center rounded-xl text-foreground/60 hover:bg-muted/70 transition-all"
+                      aria-label="Szukaj"
+                    >
+                      <Search className="h-4 w-4" />
+                    </motion.button>
+                    <motion.button
+                      onClick={() => navigate("/rolka")}
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      className="flex h-8 items-center gap-1.5 rounded-xl px-2.5 text-[11px] font-bold text-foreground/60 hover:bg-muted/70 transition-all"
                     >
                       <PlaySquare className="h-3.5 w-3.5" />
                       <span className="hidden xl:inline">Rolki</span>
                     </motion.button>
+                    <motion.button
+                      onClick={toggleTheme}
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      className="flex h-8 w-8 items-center justify-center rounded-xl text-foreground/60 hover:bg-muted/70 transition-all"
+                    >
+                      {isNightMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                    </motion.button>
                   </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            {/* Desktop search overlay */}
-            <AnimatePresence>
-              {searchOpen && (
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                  className="fixed inset-0 z-[150] flex items-center justify-center bg-black/55 backdrop-blur-md"
-                  onClick={() => setSearchOpen(false)}
-                >
-                  <motion.div
-                    initial={{ scale: 0.93, opacity: 0, y: 12 }}
-                    animate={{ scale: 1, opacity: 1, y: 0 }}
-                    exit={{ scale: 0.93, opacity: 0, y: 12 }}
-                    transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                    className="relative w-full max-w-xl px-4"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <div className="relative">
-                      <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-                      <input
-                        autoFocus
-                        type="text"
-                        placeholder="Szukaj artykułów, wydarzeń, miejsc... (Enter)"
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        onKeyDown={handleSearch}
-                        className="w-full pl-14 pr-5 py-4 bg-card rounded-2xl text-base border-2 border-border focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all shadow-2xl"
-                      />
-                      <button
-                        onClick={() => setSearchOpen(false)}
-                        className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center justify-center w-8 h-8 rounded-xl hover:bg-muted transition-colors"
-                        aria-label="Zamknij wyszukiwarkę"
-                      >
-                        <X className="w-4 h-4 text-muted-foreground" />
-                      </button>
-                    </div>
-                    <p className="mt-2.5 text-center text-xs text-muted-foreground">
-                      Wciśnij <kbd className="px-1.5 py-0.5 rounded bg-muted font-mono text-xs">Enter</kbd> aby wyszukać
-                    </p>
-                  </motion.div>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -605,27 +639,34 @@ export default function Navbar() {
 
         {/* ── MOBILE ──────────────────────────────────────────────────── */}
         {isMobile && (
-          <div className={`px-3 pt-2 pb-2 transition-all duration-300 ${scrolled ? "bg-background/96 border-b border-border/40 shadow-sm" : ""}`}>
-            <div className="flex items-center justify-between">
-              <button onClick={() => goTo("/")} className="flex items-center group" aria-label="Love Bydgoszcz">
-                <img src="/logo-love-bydgoszcz.png" alt="Love Bydgoszcz" className="h-7 w-auto object-contain" />
+          <div className="px-3 pt-2 pb-1">
+            <div className={`flex items-center gap-2 rounded-2xl border px-3 py-2 backdrop-blur-xl transition-all duration-300 ${
+              scrolled ? "bg-background/96 border-border/40 shadow-[0_4px_28px_-4px_rgba(0,0,0,0.10)]" : "bg-transparent border-transparent"
+            }`}>
+              <button onClick={() => goTo("/")} className="flex shrink-0 items-center group" aria-label="Love Bydgoszcz">
+                <img
+                  src="/assets/logo-lovebydgoszcz.png"
+                  alt="Love Bydgoszcz"
+                  className="h-7 w-auto object-contain"
+                  onError={(e) => { (e.target as HTMLImageElement).src = "/logo.png"; }}
+                />
               </button>
-              <div className="flex items-center gap-1">
-                <motion.button onClick={() => setSearchOpen(v => !v)} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
-                  className="flex h-8 w-8 items-center justify-center rounded-xl text-foreground/60 hover:bg-muted/70 transition-all" aria-label="Szukaj">
-                  <Search className="h-4 w-4" />
-                </motion.button>
-                <motion.button onClick={toggleTheme} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
-                  className="flex h-8 w-8 items-center justify-center rounded-xl text-foreground/60 hover:bg-muted/70 transition-all">
-                  {isNightMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-                </motion.button>
-                <motion.button onClick={() => setMobileOpen(v => !v)} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
-                  className="flex h-8 w-8 items-center justify-center rounded-xl text-foreground/60 hover:bg-muted/70 transition-all" aria-label="Menu">
-                  {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-                </motion.button>
-              </div>
+              <div className="flex-1" />
+              <motion.button onClick={() => setSearchOpen(v => !v)} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
+                className="flex h-8 w-8 items-center justify-center rounded-xl text-foreground/60 hover:bg-muted/70 transition-all">
+                <Search className="h-4 w-4" />
+              </motion.button>
+              <motion.button onClick={toggleTheme} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
+                className="flex h-8 w-8 items-center justify-center rounded-xl text-foreground/60 hover:bg-muted/70 transition-all">
+                {isNightMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              </motion.button>
+              <motion.button onClick={() => setMobileOpen(v => !v)} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
+                className="flex h-8 w-8 items-center justify-center rounded-xl text-foreground/60 hover:bg-muted/70 transition-all" aria-label="Menu">
+                {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+              </motion.button>
             </div>
 
+            {/* Mobile search */}
             <AnimatePresence>
               {searchOpen && (
                 <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }}
@@ -640,6 +681,7 @@ export default function Navbar() {
               )}
             </AnimatePresence>
 
+            {/* Mobile menu drawer */}
             <AnimatePresence>
               {mobileOpen && (
                 <motion.div initial={{ opacity: 0, y: -8, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -678,6 +720,35 @@ export default function Navbar() {
               )}
             </AnimatePresence>
           </div>
+        )}
+
+        {/* Desktop search overlay */}
+        {!isMobile && (
+          <AnimatePresence>
+            {searchOpen && (
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}
+                className="fixed inset-0 z-[150] flex items-center justify-center bg-black/55 backdrop-blur-md"
+                onClick={() => setSearchOpen(false)}>
+                <motion.div initial={{ scale: 0.93, opacity: 0, y: 12 }} animate={{ scale: 1, opacity: 1, y: 0 }}
+                  exit={{ scale: 0.93, opacity: 0, y: 12 }} transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                  className="relative w-full max-w-xl px-4" onClick={(e) => e.stopPropagation()}>
+                  <div className="relative">
+                    <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                    <input autoFocus type="text" placeholder="Szukaj artykułów, wydarzeń, miejsc... (Enter)"
+                      value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} onKeyDown={handleSearch}
+                      className="w-full pl-14 pr-5 py-4 bg-card rounded-2xl text-base border-2 border-border focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all shadow-2xl" />
+                    <button onClick={() => setSearchOpen(false)}
+                      className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center justify-center w-8 h-8 rounded-xl hover:bg-muted transition-colors" aria-label="Zamknij wyszukiwarkę">
+                      <X className="w-4 h-4 text-muted-foreground" />
+                    </button>
+                  </div>
+                  <p className="mt-2.5 text-center text-xs text-muted-foreground">
+                    Wciśnij <kbd className="px-1.5 py-0.5 rounded bg-muted font-mono text-xs">Enter</kbd> aby wyszukać
+                  </p>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         )}
       </motion.header>
     </>
