@@ -35,6 +35,7 @@ const CATEGORY_COLORS: Record<string, { active: string; dot: string }> = {
   "/rozrywka":        { active: "bg-pink-600 text-white",    dot: "bg-pink-500" },
   "/biznes":          { active: "bg-cyan-700 text-white",    dot: "bg-cyan-600" },
   "/aktualizacje":    { active: "bg-indigo-600 text-white",  dot: "bg-indigo-500" },
+  "/miasto":          { active: "bg-primary text-primary-foreground", dot: "bg-primary" },
 };
 const DEFAULT_ACTIVE = { active: "bg-primary text-primary-foreground", dot: "bg-primary" };
 
@@ -45,20 +46,20 @@ function getActiveCfg(pathname: string) {
   return match ? CATEGORY_COLORS[match] : DEFAULT_ACTIVE;
 }
 
-// ── Static data ───────────────────────────────────────────────────────────────
-type StaticItem = { name: string; path: string; icon: LucideIcon; tooltip?: string; desc?: string };
+// ── Static nav data (always used for main rows) ───────────────────────────────
+type NavItem = { name: string; path: string; icon: LucideIcon; tooltip?: string; desc?: string };
 
-// Row 1 — always visible (top + scrolled): Wiadomości, Rozrywka, Kultura, Gastronomia, Medycyna
-const ROW1_ITEMS: StaticItem[] = [
-  { name: "Wiadomości", path: "/miasto",     icon: Newspaper,  tooltip: "Najnowsze miejskie informacje" },
-  { name: "Rozrywka",   path: "/rozrywka",   icon: Laugh,      tooltip: "Czas wolny i atrakcje" },
-  { name: "Kultura",    path: "/kultura",    icon: Music,      tooltip: "Wydarzenia, sztuka i lokalne życie" },
-  { name: "Gastronomia",path: "/gastronomia",icon: Utensils,   tooltip: "Kuchnia bydgoska w jednym miejscu" },
-  { name: "Medycyna",   path: "/medyczna",   icon: HeartPulse, tooltip: "Zdrowie i medycyna w mieście" },
+// Row 1 — Wiadomości, Rozrywka, Kultura, Gastronomia, Medycyna + Więcej + Kontakt
+const ROW1_ITEMS: NavItem[] = [
+  { name: "Wiadomości", path: "/miasto",      icon: Newspaper,  tooltip: "Najnowsze miejskie informacje" },
+  { name: "Rozrywka",   path: "/rozrywka",    icon: Laugh,      tooltip: "Czas wolny i atrakcje" },
+  { name: "Kultura",    path: "/kultura",     icon: Music,      tooltip: "Wydarzenia, sztuka i lokalne życie" },
+  { name: "Gastronomia",path: "/gastronomia", icon: Utensils,   tooltip: "Kuchnia bydgoska w jednym miejscu" },
+  { name: "Medycyna",   path: "/medyczna",    icon: HeartPulse, tooltip: "Zdrowie i medycyna w mieście" },
 ];
 
-// Row 2 — only visible at top (expanded mode): Aktualizacje, Biznes, Sport, Inwestycje, Polityka
-const ROW2_ITEMS: StaticItem[] = [
+// Row 2 — Aktualizacje, Biznes, Sport, Inwestycje, Polityka
+const ROW2_ITEMS: NavItem[] = [
   { name: "Aktualizacje", path: "/aktualizacje", icon: Bell,      tooltip: "Bieżące aktualizacje portalu" },
   { name: "Biznes",       path: "/biznes",       icon: Briefcase, tooltip: "Lokalna gospodarka i przedsiębiorczość" },
   { name: "Sport",        path: "/sport",        icon: Trophy,    tooltip: "Miejska kultura sportu i wyniki" },
@@ -66,7 +67,8 @@ const ROW2_ITEMS: StaticItem[] = [
   { name: "Polityka",     path: "/polityka",     icon: Building2, tooltip: "Sprawy miasta, decyzje i ludzie" },
 ];
 
-const STATIC_MORE: StaticItem[] = [
+// More dropdown
+const MORE_ITEMS: NavItem[] = [
   { name: "Nasze Działania", path: "/nasze-dzialania", icon: Target,    desc: "To, co robimy lokalnie" },
   { name: "Bydgoszczanie",   path: "/bydgoszczanie",   icon: Users,     desc: "Ludzie i społeczność" },
   { name: "Nekrologi",       path: "/nekrolog",        icon: Heart,     desc: "Strefa Pamięci" },
@@ -74,11 +76,11 @@ const STATIC_MORE: StaticItem[] = [
   { name: "Pogoda",          path: "/pogoda",          icon: CloudSun,  desc: "Aktualna pogoda" },
 ];
 
-const STATIC_KONTAKT: StaticItem[] = [
+const KONTAKT_ITEMS: NavItem[] = [
   { name: "Napisz do nas", path: "/kontakt", icon: Mail, desc: "Formularz kontaktowy" },
 ];
 
-// ── Tooltip (relative, below button) ────────────────────────────────────────
+// ── Tooltip (relative, always below its button) ──────────────────────────────
 function NavTooltip({ text }: { text: string }) {
   return (
     <motion.div
@@ -86,7 +88,7 @@ function NavTooltip({ text }: { text: string }) {
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 4, scale: 0.94 }}
       transition={{ duration: 0.13, ease: "easeOut" }}
-      className="absolute top-full left-1/2 -translate-x-1/2 mt-1.5 z-[200] pointer-events-none"
+      className="absolute top-full left-1/2 -translate-x-1/2 mt-2 z-[200] pointer-events-none"
     >
       <div className="relative whitespace-nowrap rounded-xl border border-border/60 bg-card px-3 py-1.5 text-[11px] font-semibold text-foreground shadow-lg backdrop-blur-sm">
         {text}
@@ -106,7 +108,7 @@ function NavBtn({
   onClick,
   size = "md",
 }: {
-  link: StaticItem;
+  link: NavItem;
   isActive: boolean;
   onClick: () => void;
   size?: "sm" | "md";
@@ -130,7 +132,7 @@ function NavBtn({
         } font-bold ${
           isActive
             ? `${cfg.active} shadow-sm`
-            : "text-foreground/70 hover:bg-muted/80 hover:text-foreground"
+            : "text-foreground/75 hover:bg-muted/80 hover:text-foreground"
         }`}
       >
         <Icon className={`shrink-0 ${size === "sm" ? "h-3 w-3" : "h-3.5 w-3.5"}`} />
@@ -219,37 +221,27 @@ export default function Navbar() {
   const location   = useLocation();
   const isMobile   = useIsMobile();
 
-  // ── Convex data ────────────────────────────────────────────────────────────
+  // Convex data for "more" and "kontakt" dropdowns only
   const menuData = useQuery(api.menuItems.list);
   const hasConvexData = menuData !== undefined && menuData.length > 0;
 
-  // Row 1: showWhenScrolled=true items (or static ROW1_ITEMS)
-  const row1Links: StaticItem[] = hasConvexData
-    ? menuData.filter(i => i.placement === "main" && i.isActive && (i.showWhenScrolled ?? false))
-        .sort((a, b) => a.order - b.order)
-        .map(i => ({ name: i.label, path: i.path, icon: resolveIcon(i.icon), tooltip: i.tooltip }))
-    : ROW1_ITEMS;
-
-  // Row 2: showWhenScrolled=false items (or static ROW2_ITEMS)
-  const row2Links: StaticItem[] = hasConvexData
-    ? menuData.filter(i => i.placement === "main" && i.isActive && !(i.showWhenScrolled ?? false))
-        .sort((a, b) => a.order - b.order)
-        .map(i => ({ name: i.label, path: i.path, icon: resolveIcon(i.icon), tooltip: i.tooltip }))
-    : ROW2_ITEMS;
-
-  const moreLinks: StaticItem[] = hasConvexData
+  const moreLinks: NavItem[] = hasConvexData
     ? menuData.filter(i => i.placement === "more" && i.isActive)
         .sort((a, b) => a.order - b.order)
         .map(i => ({ name: i.label, path: i.path, icon: resolveIcon(i.icon), tooltip: i.tooltip, desc: i.tooltip }))
-    : STATIC_MORE;
+    : MORE_ITEMS;
 
-  const kontaktLinks: StaticItem[] = hasConvexData
+  const kontaktLinks: NavItem[] = hasConvexData
     ? menuData.filter(i => i.placement === "kontakt" && i.isActive)
         .sort((a, b) => a.order - b.order)
         .map(i => ({ name: i.label, path: i.path, icon: resolveIcon(i.icon), tooltip: i.tooltip, desc: i.tooltip }))
-    : STATIC_KONTAKT;
+    : KONTAKT_ITEMS;
 
-  const allLinks: StaticItem[] = [...row1Links, ...row2Links, ...moreLinks, { name: "Kontakt", path: "/kontakt", icon: Mail }];
+  // Always use static data for main rows
+  const row1Links = ROW1_ITEMS;
+  const row2Links = ROW2_ITEMS;
+
+  const allLinks: NavItem[] = [...row1Links, ...row2Links, ...moreLinks, { name: "Kontakt", path: "/kontakt", icon: Mail }];
 
   // ── Effects ────────────────────────────────────────────────────────────────
   useEffect(() => {
@@ -318,7 +310,7 @@ export default function Navbar() {
           className={`flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[12px] font-bold transition-all duration-200 ${
             isMoreActive || moreOpen
               ? "bg-muted text-foreground"
-              : "text-foreground/70 hover:bg-muted/80 hover:text-foreground"
+              : "text-foreground/75 hover:bg-muted/80 hover:text-foreground"
           }`}
         >
           <MoreHorizontal className="h-3.5 w-3.5 shrink-0" />
@@ -359,7 +351,7 @@ export default function Navbar() {
           className={`flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[12px] font-bold transition-all duration-200 ${
             isKontaktActive || kontaktOpen
               ? "bg-rose-600 text-white shadow-sm"
-              : "text-foreground/70 hover:bg-muted/80 hover:text-foreground"
+              : "text-foreground/75 hover:bg-muted/80 hover:text-foreground"
           }`}
         >
           <Mail className="h-3.5 w-3.5 shrink-0" />
@@ -398,6 +390,22 @@ export default function Navbar() {
     </>
   );
 
+  // ── Logo ──────────────────────────────────────────────────────────────────
+  const Logo = ({ className = "h-8" }: { className?: string }) => (
+    <button
+      onClick={() => goTo("/")}
+      className="flex shrink-0 items-center group"
+      aria-label="Love Bydgoszcz — strona główna"
+    >
+      <img
+        src="/assets/logo-lovebydgoszcz.png"
+        alt="Love Bydgoszcz"
+        className={`${className} w-auto object-contain transition-transform duration-300 group-hover:scale-105`}
+        onError={(e) => { (e.target as HTMLImageElement).src = "/logo.png"; }}
+      />
+    </button>
+  );
+
   return (
     <>
       <motion.header
@@ -411,51 +419,40 @@ export default function Navbar() {
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-2">
             <AnimatePresence mode="wait">
               {!scrolled ? (
-                /* ── EXPANDED (top of page) — frosted glass, two rows ── */
+                /* ── EXPANDED (top of page) — two rows ── */
                 <motion.div
                   key="expanded"
                   initial={{ opacity: 0, y: -10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
                   transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                  className="flex flex-col gap-0.5 py-2"
+                  className="flex flex-col gap-1 py-1.5"
                 >
-                  {/* Row 1: Logo + Wiadomości, Rozrywka, Kultura, Gastronomia, Medycyna + Więcej + Kontakt */}
-                  <div className="flex items-center gap-1 rounded-2xl border border-white/20 bg-background/70 px-3 py-1.5 backdrop-blur-xl shadow-sm dark:border-white/10 dark:bg-background/60">
-                    {/* Logo */}
-                    <button
-                      onClick={() => goTo("/")}
-                      className="flex shrink-0 items-center group mr-2"
-                      aria-label="Love Bydgoszcz — strona główna"
-                    >
-                      <img
-                        src="/assets/logo-lovebydgoszcz.png"
-                        alt="Love Bydgoszcz"
-                        className="h-7 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
-                        onError={(e) => { (e.target as HTMLImageElement).src = "/logo.png"; }}
-                      />
-                    </button>
-
-                    <div className="h-5 w-px bg-border/50 shrink-0 mr-1" />
-
-                    {/* Row 1 nav items */}
-                    <nav className="flex items-center gap-0.5 flex-1 min-w-0">
-                      {row1Links.map((link) => {
+                  {/* ── Row 1: Logo + Wiadomości, Rozrywka, Kultura, Gastronomia, Medycyna + Więcej + Kontakt ── */}
+                  <div className="flex items-center gap-1 rounded-2xl border border-border/50 bg-background/85 px-3 py-1.5 backdrop-blur-xl shadow-sm">
+                    <Logo className="h-7" />
+                    <div className="h-5 w-px bg-border/50 shrink-0 mx-1" />
+                    <div className="flex items-center gap-0.5 flex-1 min-w-0">
+                      {row1Links.map((link, i) => {
                         const isActive = location.pathname === link.path || location.pathname.startsWith(link.path + "/");
                         return (
-                          <NavBtn key={link.path} link={link} isActive={isActive} onClick={() => goTo(link.path)} />
+                          <motion.div
+                            key={link.path}
+                            initial={{ opacity: 0, x: -8 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ duration: 0.25, delay: i * 0.04, ease: "easeOut" }}
+                          >
+                            <NavBtn link={link} isActive={isActive} onClick={() => goTo(link.path)} />
+                          </motion.div>
                         );
                       })}
-                      <div className="flex-1" />
+                    </div>
+                    <div className="flex items-center gap-0.5 shrink-0">
                       {renderDropdowns()}
-                    </nav>
-
-                    {/* Right controls */}
-                    <div className="flex items-center gap-1 ml-2 shrink-0">
+                      <div className="w-px h-5 bg-border/40 mx-1" />
                       <motion.button
                         onClick={() => setSearchOpen(v => !v)}
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
+                        whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
                         className="flex h-8 w-8 items-center justify-center rounded-xl text-foreground/60 hover:bg-muted/70 transition-all"
                         aria-label="Szukaj"
                       >
@@ -463,17 +460,15 @@ export default function Navbar() {
                       </motion.button>
                       <motion.button
                         onClick={() => navigate("/rolka")}
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
-                        className="flex h-8 items-center gap-1.5 rounded-xl px-2.5 text-[11px] font-bold text-foreground/60 hover:bg-muted/70 transition-all"
+                        whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
+                        className="flex h-8 items-center gap-1.5 rounded-xl px-2 text-[11px] font-bold text-foreground/60 hover:bg-muted/70 transition-all"
                       >
                         <PlaySquare className="h-3.5 w-3.5" />
                         <span className="hidden xl:inline">Rolki</span>
                       </motion.button>
                       <motion.button
                         onClick={toggleTheme}
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
+                        whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
                         className="flex h-8 w-8 items-center justify-center rounded-xl text-foreground/60 hover:bg-muted/70 transition-all"
                       >
                         {isNightMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
@@ -481,20 +476,26 @@ export default function Navbar() {
                     </div>
                   </div>
 
-                  {/* Row 2: Aktualizacje, Biznes, Sport, Inwestycje, Polityka — centered pill */}
+                  {/* ── Row 2: Aktualizacje, Biznes, Sport, Inwestycje, Polityka — centered pill ── */}
                   <motion.div
                     initial={{ opacity: 0, y: -6 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.35, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+                    transition={{ duration: 0.35, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
                     className="flex items-center justify-center"
                   >
-                    <div className="flex items-center gap-0.5 rounded-2xl border border-white/20 bg-background/60 px-2 py-1 backdrop-blur-xl shadow-sm dark:border-white/10 dark:bg-background/50">
+                    <div className="flex items-center gap-0.5 rounded-2xl border border-border/40 bg-background/70 px-2 py-1 backdrop-blur-xl shadow-sm">
                       {row2Links.map((link, i) => {
                         const isActive = location.pathname === link.path || location.pathname.startsWith(link.path + "/");
                         return (
                           <div key={link.path} className="flex items-center">
                             {i > 0 && <div className="h-3 w-px bg-border/40 mx-0.5" />}
-                            <NavBtn link={link} isActive={isActive} onClick={() => goTo(link.path)} size="sm" />
+                            <motion.div
+                              initial={{ opacity: 0, y: -4 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              transition={{ duration: 0.25, delay: 0.15 + i * 0.05, ease: "easeOut" }}
+                            >
+                              <NavBtn link={link} isActive={isActive} onClick={() => goTo(link.path)} size="sm" />
+                            </motion.div>
                           </div>
                         );
                       })}
@@ -511,40 +512,22 @@ export default function Navbar() {
                   transition={{ duration: 0.25, ease: "easeOut" }}
                   className="flex items-center gap-1 rounded-2xl border border-border/40 bg-background/96 px-3 py-2 shadow-[0_4px_28px_-4px_rgba(0,0,0,0.10)] backdrop-blur-xl mt-1"
                 >
-                  {/* Logo */}
-                  <button
-                    onClick={() => goTo("/")}
-                    className="flex shrink-0 items-center group mr-1"
-                    aria-label="Love Bydgoszcz — strona główna"
-                  >
-                    <img
-                      src="/assets/logo-lovebydgoszcz.png"
-                      alt="Love Bydgoszcz"
-                      className="h-7 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
-                      onError={(e) => { (e.target as HTMLImageElement).src = "/logo.png"; }}
-                    />
-                  </button>
-
-                  <div className="h-5 w-px bg-border/50 shrink-0" />
-
-                  {/* Compact nav — Row 1 only */}
-                  <nav className="flex items-center gap-0.5 flex-1 min-w-0">
+                  <Logo className="h-7" />
+                  <div className="h-5 w-px bg-border/50 shrink-0 mx-1" />
+                  <div className="flex items-center gap-0.5 flex-1 min-w-0">
                     {row1Links.map((link) => {
                       const isActive = location.pathname === link.path || location.pathname.startsWith(link.path + "/");
                       return (
                         <NavBtn key={link.path} link={link} isActive={isActive} onClick={() => goTo(link.path)} />
                       );
                     })}
-                    <div className="flex-1" />
+                  </div>
+                  <div className="flex items-center gap-0.5 shrink-0">
                     {renderDropdowns()}
-                  </nav>
-
-                  {/* Right controls */}
-                  <div className="flex items-center gap-1 ml-1 shrink-0">
+                    <div className="w-px h-5 bg-border/40 mx-1" />
                     <motion.button
                       onClick={() => setSearchOpen(v => !v)}
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
+                      whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
                       className="flex h-8 w-8 items-center justify-center rounded-xl text-foreground/60 hover:bg-muted/70 transition-all"
                       aria-label="Szukaj"
                     >
@@ -552,17 +535,15 @@ export default function Navbar() {
                     </motion.button>
                     <motion.button
                       onClick={() => navigate("/rolka")}
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                      className="flex h-8 items-center gap-1.5 rounded-xl px-2.5 text-[11px] font-bold text-foreground/60 hover:bg-muted/70 transition-all"
+                      whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
+                      className="flex h-8 items-center gap-1.5 rounded-xl px-2 text-[11px] font-bold text-foreground/60 hover:bg-muted/70 transition-all"
                     >
                       <PlaySquare className="h-3.5 w-3.5" />
                       <span className="hidden xl:inline">Rolki</span>
                     </motion.button>
                     <motion.button
                       onClick={toggleTheme}
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
+                      whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
                       className="flex h-8 w-8 items-center justify-center rounded-xl text-foreground/60 hover:bg-muted/70 transition-all"
                     >
                       {isNightMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
@@ -578,16 +559,11 @@ export default function Navbar() {
         {isMobile && (
           <div className="px-3 pt-2 pb-1">
             <div className={`flex items-center gap-2 rounded-2xl border px-3 py-2 backdrop-blur-xl transition-all duration-300 ${
-              scrolled ? "bg-background/96 border-border/40 shadow-[0_4px_28px_-4px_rgba(0,0,0,0.10)]" : "bg-background/70 border-white/20 dark:border-white/10"
+              scrolled
+                ? "bg-background/96 border-border/40 shadow-[0_4px_28px_-4px_rgba(0,0,0,0.10)]"
+                : "bg-background/80 border-border/30"
             }`}>
-              <button onClick={() => goTo("/")} className="flex shrink-0 items-center group" aria-label="Love Bydgoszcz">
-                <img
-                  src="/assets/logo-lovebydgoszcz.png"
-                  alt="Love Bydgoszcz"
-                  className="h-7 w-auto object-contain"
-                  onError={(e) => { (e.target as HTMLImageElement).src = "/logo.png"; }}
-                />
-              </button>
+              <Logo className="h-7" />
               <div className="flex-1" />
               <motion.button onClick={() => setSearchOpen(v => !v)} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
                 className="flex h-8 w-8 items-center justify-center rounded-xl text-foreground/60 hover:bg-muted/70 transition-all" aria-label="Szukaj">
