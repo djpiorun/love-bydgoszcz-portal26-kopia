@@ -197,7 +197,7 @@ export default function InvestmentsPage() {
       <Navbar />
 
       {/* ── HERO ─────────────────────────────────────────────────────────── */}
-      <div ref={heroRef} className="relative overflow-hidden bg-gradient-to-br from-orange-600 via-amber-700 to-orange-800 dark:from-[#1a0800] dark:via-[#251200] dark:to-[#1a0800] pt-24 pb-0">
+      <div ref={heroRef} className="relative overflow-hidden bg-gradient-to-br from-orange-600 via-amber-700 to-orange-800 dark:from-[#1a0800] dark:via-[#251200] dark:to-[#1a0800] pt-16 pb-0">
         <motion.div style={{ y: heroY, opacity: heroOpacity }} className="pointer-events-none absolute inset-0">
           <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff10_1px,transparent_1px),linear-gradient(to_bottom,#ffffff10_1px,transparent_1px)] bg-[size:3rem_3rem]" />
           <div className="absolute right-0 top-0 h-[600px] w-[600px] -translate-y-1/3 translate-x-1/3 rounded-full bg-white/10 blur-[140px]" />
@@ -242,40 +242,14 @@ export default function InvestmentsPage() {
               </motion.div>
             </div>
 
-            <h1 className="mb-5 text-6xl font-black leading-none tracking-[-0.04em] text-white md:text-8xl">
-              <span className="block">Inwestycje</span>
-              <span className="block text-white/70 text-5xl md:text-6xl font-bold">Miejskie</span>
-            </h1>
-
-            <p className="mx-auto mb-8 max-w-xl text-base leading-relaxed text-white/70">
-              Śledź postęp realizacji inwestycji w Bydgoszczy — od planowania do oddania do użytku
-            </p>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.35 }}
-              className="mx-auto flex max-w-2xl flex-wrap justify-center gap-3 mb-10"
-            >
-              {[
-                { value: allInvestments?.length || 0, label: "Inwestycji", icon: <Building2 className="h-5 w-5 text-white/60" /> },
-                { value: allInvestments?.filter(i => i.projectStatus === "w_trakcie").length || 0, label: "W realizacji", icon: <Activity className="h-5 w-5 text-white/60" /> },
-                { value: allInvestments?.filter(i => i.projectStatus === "planowana").length || 0, label: "Planowanych", icon: <Clock className="h-5 w-5 text-white/60" /> },
-                { value: allInvestments?.filter(i => i.projectStatus === "zakonczona").length || 0, label: "Zakończonych", icon: <CheckCircle2 className="h-5 w-5 text-white/60" /> },
-              ].map((stat, i) => (
-                <motion.div
-                  key={i}
-                  whileHover={{ scale: 1.06, y: -2 }}
-                  className="flex items-center gap-3 rounded-2xl border border-white/20 bg-white/15 px-5 py-3 backdrop-blur-sm"
-                >
-                  {stat.icon}
-                  <div className="text-left">
-                    <p className="text-2xl font-black text-white leading-none">{stat.value}</p>
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-white/60">{stat.label}</p>
-                  </div>
-                </motion.div>
-              ))}
-            </motion.div>
+            <div className="relative mb-6">
+              <h1 className="text-7xl font-black tracking-[-0.05em] text-white md:text-9xl leading-none">
+                <span className="block">Inwestycje</span>
+              </h1>
+              <h2 className="text-4xl font-bold tracking-[-0.02em] text-white/55 md:text-6xl leading-none -mt-2 md:-mt-4 ml-1">
+                Miejskie
+              </h2>
+            </div>
 
             {heroInvestments.length > 0 && (
               <motion.div
@@ -284,7 +258,11 @@ export default function InvestmentsPage() {
                 transition={{ delay: 0.5 }}
                 className="mb-8"
               >
-                <p className="mb-4 text-xs font-bold uppercase tracking-widest text-white/50">Kluczowe inwestycje</p>
+                <div className="mb-5 flex items-center gap-3">
+                  <div className="h-px flex-1 bg-white/15" />
+                  <span className="text-[11px] font-black uppercase tracking-[0.2em] text-white/60">Kluczowe inwestycje</span>
+                  <div className="h-px flex-1 bg-white/15" />
+                </div>
                 <div className="flex flex-wrap justify-center gap-3">
                   {heroInvestments.map((investment: any, i: number) => (
                     <motion.div

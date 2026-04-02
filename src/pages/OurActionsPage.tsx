@@ -116,12 +116,22 @@ export default function OurActionsPage() {
       <Navbar />
 
       {/* ── HERO ─────────────────────────────────────────────────────────── */}
-      <div ref={heroRef} className="relative overflow-hidden bg-gradient-to-br from-rose-500 via-pink-600 to-rose-700 dark:from-[#1a0408] dark:via-[#200610] dark:to-[#1a0408] pt-24 pb-0">
+      <div ref={heroRef} className="relative overflow-hidden bg-gradient-to-br from-rose-500 via-pink-600 to-rose-700 dark:from-[#1a0408] dark:via-[#200610] dark:to-[#1a0408] pt-20 pb-0">
         <motion.div style={{ y: heroY, opacity: heroOpacity }} className="pointer-events-none absolute inset-0">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,#ffffff15_0%,transparent_60%)] dark:bg-[radial-gradient(circle_at_30%_50%,#ff000010_0%,transparent_60%)]" />
           <div className="absolute right-0 top-0 h-[600px] w-[600px] -translate-y-1/3 translate-x-1/3 rounded-full bg-white/15 dark:bg-rose-500/10 blur-[140px]" />
           <div className="absolute bottom-0 left-0 h-[400px] w-[400px] -translate-x-1/3 translate-y-1/3 rounded-full bg-pink-200/20 dark:bg-pink-500/8 blur-[120px]" />
         </motion.div>
+
+        {/* Logo watermark */}
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden">
+          <img
+            src="/assets/logo-lovebydgoszcz.png"
+            alt=""
+            className="w-[520px] max-w-[70%] opacity-[0.07] select-none"
+            style={{ filter: "brightness(10)" }}
+          />
+        </div>
 
         {/* Floating hearts */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -148,7 +158,7 @@ export default function OurActionsPage() {
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-            className="text-center pb-16"
+            className="text-center pb-10"
           >
             <div className="flex justify-start mb-4">
               <motion.div
@@ -162,40 +172,14 @@ export default function OurActionsPage() {
               </motion.div>
             </div>
 
-            <h1 className="mb-5 text-6xl font-black leading-none tracking-[-0.04em] text-white md:text-8xl">
+            <h1 className="mb-4 text-6xl font-black tracking-[-0.04em] text-white md:text-8xl" style={{ lineHeight: 0.88 }}>
               <span className="block">Nasze</span>
-              <span className="block text-white/75 text-5xl md:text-6xl font-bold">Działania</span>
+              <span className="block text-white/75 text-5xl md:text-6xl font-bold" style={{ marginTop: "-0.1em" }}>Działania</span>
             </h1>
 
-            <p className="mx-auto mb-10 max-w-xl text-base leading-relaxed text-white/70">
+            <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-white/70">
               Inicjatywy, projekty i kampanie redakcji Love Bydgoszcz dla naszego miasta i społeczności
             </p>
-
-            {/* Stats */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.35 }}
-              className="mx-auto flex max-w-lg flex-wrap justify-center gap-3"
-            >
-              {[
-                { value: articles?.length || 0, label: "Działań", Icon: Heart },
-                { value: articles?.filter(a => (a as any).ourActions?.actionType === "akcja").length || 0, label: "Akcji", Icon: Target },
-                { value: articles?.filter(a => (a as any).ourActions?.actionType === "kampania").length || 0, label: "Kampanii", Icon: Megaphone },
-              ].map((stat, i) => (
-                <motion.div
-                  key={i}
-                  whileHover={{ scale: 1.06, y: -2 }}
-                  className="flex items-center gap-3 rounded-2xl border border-white/20 bg-white/15 px-5 py-3 backdrop-blur-sm"
-                >
-                  <stat.Icon className="h-4 w-4 text-white/70" />
-                  <div className="text-left">
-                    <p className="text-2xl font-black text-white leading-none">{stat.value}</p>
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-white/55">{stat.label}</p>
-                  </div>
-                </motion.div>
-              ))}
-            </motion.div>
           </motion.div>
         </div>
 

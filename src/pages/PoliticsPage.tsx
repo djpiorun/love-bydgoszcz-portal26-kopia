@@ -178,7 +178,7 @@ export default function PoliticsPage() {
       <Navbar />
 
       {/* ── HERO ─────────────────────────────────────────────────────────── */}
-      <div ref={heroRef} className="relative overflow-hidden bg-gradient-to-br from-slate-700 via-slate-800 to-slate-900 dark:from-[#0a0e1a] dark:via-[#0d1020] dark:to-[#0a0e1a] pt-24 pb-0">
+      <div ref={heroRef} className="relative overflow-hidden bg-gradient-to-br from-slate-700 via-slate-800 to-slate-900 dark:from-[#0a0e1a] dark:via-[#0d1020] dark:to-[#0a0e1a] pt-20 pb-0">
         <motion.div style={{ y: heroY, opacity: heroOpacity }} className="pointer-events-none absolute inset-0">
           <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff08_1px,transparent_1px),linear-gradient(to_bottom,#ffffff08_1px,transparent_1px)] bg-[size:4rem_4rem]" />
           <div className="absolute right-0 top-0 h-[600px] w-[600px] -translate-y-1/3 translate-x-1/3 rounded-full bg-slate-400/10 dark:bg-slate-600/15 blur-[140px]" />
@@ -223,39 +223,14 @@ export default function PoliticsPage() {
               </motion.div>
             </div>
 
-            <h1 className="mb-5 text-6xl font-black leading-none tracking-[-0.04em] text-white md:text-8xl">
-              <span className="block">Polityka</span>
-              <span className="block text-white/60 text-5xl md:text-6xl font-bold">i Samorząd</span>
-            </h1>
-
-            <p className="mx-auto mb-8 max-w-xl text-base leading-relaxed text-white/60">
-              Analizy, komentarze i relacje z życia politycznego Bydgoszczy i regionu
-            </p>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.35 }}
-              className="mx-auto flex max-w-lg flex-wrap justify-center gap-3 mb-10"
-            >
-              {[
-                { value: articles?.length || 0, label: "Artykułów", Icon: FileText },
-                { value: parties.length, label: "Partii", Icon: Building2 },
-                { value: allPoliticians?.length || 0, label: "Polityków", Icon: Users },
-              ].map((stat, i) => (
-                <motion.div
-                  key={i}
-                  whileHover={{ scale: 1.06, y: -2 }}
-                  className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/10 px-6 py-3 backdrop-blur-sm"
-                >
-                  <stat.Icon className="h-5 w-5 text-white/60" />
-                  <div className="text-left">
-                    <p className="text-2xl font-black text-white leading-none">{stat.value}</p>
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-white/50">{stat.label}</p>
-                  </div>
-                </motion.div>
-              ))}
-            </motion.div>
+            <div className="relative mb-6">
+              <h1 className="text-7xl font-black tracking-[-0.05em] text-white md:text-9xl leading-none">
+                <span className="block">Polityka</span>
+              </h1>
+              <h2 className="text-4xl font-bold tracking-[-0.02em] text-white/50 md:text-6xl leading-none -mt-2 md:-mt-4 ml-1">
+                i Samorząd
+              </h2>
+            </div>
 
             {heroPoliticians.length > 0 && (
               <motion.div
@@ -264,7 +239,11 @@ export default function PoliticsPage() {
                 transition={{ delay: 0.5 }}
                 className="mb-8"
               >
-                <p className="mb-4 text-xs font-bold uppercase tracking-widest text-white/50">Politycy</p>
+                <div className="mb-5 flex items-center gap-3">
+                  <div className="h-px flex-1 bg-white/15" />
+                  <span className="text-[11px] font-black uppercase tracking-[0.2em] text-white/60">Politycy</span>
+                  <div className="h-px flex-1 bg-white/15" />
+                </div>
                 <div className="flex flex-wrap justify-center gap-5">
                   {heroPoliticians.map((politician: any, i: number) => (
                     <motion.div
@@ -282,7 +261,7 @@ export default function PoliticsPage() {
                   className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-white/50 hover:text-white/80 transition-colors"
                 >
                   <Users className="h-3.5 w-3.5" />
-                  Wszyscy politycy
+                  Poznaj więcej samorządowców
                   <ChevronRight className="h-3 w-3" />
                 </Link>
               </motion.div>

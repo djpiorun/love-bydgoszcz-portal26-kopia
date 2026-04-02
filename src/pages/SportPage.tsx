@@ -86,8 +86,8 @@ function SportArticleCard({ article, index }: { article: any; index: number }) {
             )}
             {fixtureLabel && (
               <div className="absolute bottom-3 left-3 right-3">
-                <div className="rounded-xl bg-black/70 backdrop-blur-sm border border-white/10 px-3 py-1.5">
-                  <p className="text-xs font-black text-white truncate">{fixtureLabel}</p>
+                <div className="rounded-xl bg-black/70 backdrop-blur-sm border border-white/10 px-3 py-1.5 text-center">
+                  <p className="text-xs font-black text-white">{fixtureLabel}</p>
                 </div>
               </div>
             )}
@@ -229,7 +229,7 @@ export default function SportPage() {
       <Navbar />
 
       {/* ── HERO ─────────────────────────────────────────────────────────── */}
-      <div ref={heroRef} className="relative overflow-hidden bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 dark:from-[#0a0f1e] dark:via-[#0d1530] dark:to-[#0a0f1e] pt-24 pb-0">
+      <div ref={heroRef} className="relative overflow-hidden bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 dark:from-[#0a0f1e] dark:via-[#0d1530] dark:to-[#0a0f1e] pt-20 pb-0">
         <motion.div style={{ y: heroY, opacity: heroOpacity }} className="pointer-events-none absolute inset-0">
           <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff15_1px,transparent_1px),linear-gradient(to_bottom,#ffffff15_1px,transparent_1px)] dark:bg-[linear-gradient(to_right,#3b82f620_1px,transparent_1px),linear-gradient(to_bottom,#3b82f620_1px,transparent_1px)] bg-[size:3rem_3rem]" />
           <div className="absolute right-0 top-0 h-[700px] w-[700px] -translate-y-1/4 translate-x-1/4 rounded-full bg-white/10 dark:bg-blue-600/20 blur-[140px]" />
@@ -275,41 +275,14 @@ export default function SportPage() {
               </motion.div>
             </div>
 
-            <h1 className="mb-5 text-6xl font-black leading-none tracking-[-0.04em] text-white md:text-8xl">
-              <span className="block">Sportowe</span>
-              <span className="block text-white/80">Emocje</span>
-            </h1>
-
-            <p className="mx-auto mb-8 max-w-xl text-base leading-relaxed text-white/70">
-              Relacje na żywo, wyniki meczów, składy drużyn i wszystko o sporcie w Bydgoszczy
-            </p>
-
-            {/* Stats row */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.35 }}
-              className="mx-auto flex max-w-2xl flex-wrap justify-center gap-3 mb-10"
-            >
-              {[
-                { value: animatedTotal, label: "Artykułów", icon: "📰" },
-                { value: animatedPilka, label: "Piłka nożna", icon: "⚽" },
-                { value: animatedZuzel, label: "Żużel", icon: "🏍️" },
-                { value: animatedSiatkowka, label: "Siatkówka", icon: "🏐" },
-              ].map((stat, i) => (
-                <motion.div
-                  key={i}
-                  whileHover={{ scale: 1.06, y: -2 }}
-                  className="flex items-center gap-3 rounded-2xl border border-white/20 bg-white/15 px-5 py-3 backdrop-blur-sm"
-                >
-                  <span className="text-xl">{stat.icon}</span>
-                  <div className="text-left">
-                    <p className="text-2xl font-black text-white leading-none">{stat.value}</p>
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-white/60">{stat.label}</p>
-                  </div>
-                </motion.div>
-              ))}
-            </motion.div>
+            <div className="relative mb-6">
+              <h1 className="text-7xl font-black tracking-[-0.05em] text-white md:text-9xl leading-none">
+                <span className="block">Sportowe</span>
+              </h1>
+              <h2 className="text-4xl font-bold tracking-[-0.02em] text-white/70 md:text-6xl leading-none -mt-2 md:-mt-4 ml-1">
+                Emocje
+              </h2>
+            </div>
 
             {/* Teams strip */}
             {heroTeams.length > 0 && (
@@ -319,7 +292,11 @@ export default function SportPage() {
                 transition={{ delay: 0.5 }}
                 className="mb-8"
               >
-                <p className="mb-4 text-xs font-bold uppercase tracking-widest text-white/50">Nasze drużyny</p>
+                <div className="mb-5 flex items-center gap-3">
+                  <div className="h-px flex-1 bg-white/15" />
+                  <span className="text-[11px] font-black uppercase tracking-[0.2em] text-white/60">Nasze drużyny</span>
+                  <div className="h-px flex-1 bg-white/15" />
+                </div>
                 <div className="flex flex-wrap justify-center gap-5">
                   {heroTeams.map((team: any, i: number) => (
                     <motion.div
@@ -391,7 +368,7 @@ export default function SportPage() {
       </div>
 
       {/* ── CONTENT ───────────────────────────────────────────────────────── */}
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         {/* Featured */}
         {featuredArticles.length > 0 && (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-12">

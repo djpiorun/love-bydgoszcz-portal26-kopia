@@ -286,7 +286,7 @@ export default function Navbar() {
   const goTo = useCallback((path: string) => {
     setMobileOpen(false); setMoreOpen(false); setKontaktOpen(false);
     navigate(path);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0 });
   }, [navigate]);
 
   const handleSearch = (e: React.KeyboardEvent<HTMLInputElement>) => {
