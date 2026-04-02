@@ -281,10 +281,8 @@ export default function Navbar() {
   const isMoreActive = moreLinks.some(l => location.pathname === l.path || location.pathname.startsWith(l.path + "/"));
   const isKontaktActive = location.pathname === "/kontakt";
 
-  // On homepage ("/") — transparent nav at top; on all other pages — frosted glass always
-  const isHomepage = location.pathname === "/";
-  // On homepage at top: transparent; on homepage scrolled or any other page: frosted glass
-  const showGlass = scrolled || !isHomepage;
+  // Transparent at top on ALL pages, frosted glass when scrolled
+  const showGlass = scrolled;
 
   const renderDropdowns = () => (
     <>
@@ -327,8 +325,8 @@ export default function Navbar() {
                         desc={link.desc}
                         isActive={isActive}
                         activeClass={cfg.active}
-                        onClick={() => goTo(link.path)}
                         accentClass={cfg.accent}
+                        onClick={() => goTo(link.path)}
                       />
                     </motion.div>
                   );
@@ -344,12 +342,12 @@ export default function Navbar() {
         onMouseEnter={() => setKontaktOpen(true)} onMouseLeave={() => setKontaktOpen(false)}
       >
         <motion.button
-          onClick={() => goTo("/kontakt")}
+          onClick={() => setKontaktOpen(v => !v)}
           whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.95 }}
           className={`flex items-center gap-1 rounded-xl px-2.5 py-2 text-[13px] font-bold transition-all duration-200 ${
             isKontaktActive || kontaktOpen
-              ? "bg-rose-600 text-white shadow-sm"
-              : "text-foreground/80 dark:text-white/80 hover:bg-rose-600 hover:text-white"
+              ? "bg-muted text-foreground"
+              : "text-foreground/80 dark:text-white/80 hover:bg-muted/80 dark:hover:bg-white/10 hover:text-foreground dark:hover:text-white"
           }`}
         >
           <Mail className="h-3.5 w-3.5 shrink-0" />
@@ -361,33 +359,29 @@ export default function Navbar() {
         <AnimatePresence>
           {kontaktOpen && (
             <DropdownPanel align="right">
-              <div className="w-60">
-                {kontaktLinks.map((link, i) => (
-                  <motion.div key={link.path} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.15, delay: i * 0.04 }}>
-                    <DropdownItem
-                      icon={link.icon} name={link.name} desc={link.desc}
-                      isActive={location.pathname === link.path || location.pathname.startsWith(link.path + "/")}
-                      activeClass="bg-rose-600 text-white" onClick={() => goTo(link.path)}
-                      accentClass="bg-rose-500/15 text-rose-600"
-                    />
-                  </motion.div>
-                ))}
-                <div className="mx-2 my-1 border-t border-border/40" />
-                {/* Contact info — compact, directly one under another */}
-                <div className="px-2 pb-1">
-                  <a href="mailto:redakcja@lovebydgoszcz.pl" className="flex items-center gap-2 rounded-lg px-2.5 py-1 text-[11.5px] text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-all">
-                    <Mail className="h-3 w-3 text-rose-500 shrink-0" />
-                    <span className="font-medium">redakcja@lovebydgoszcz.pl</span>
-                  </a>
-                  <a href="tel:+48523353000" className="flex items-center gap-2 rounded-lg px-2.5 py-1 text-[11.5px] text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-all">
-                    <Phone className="h-3 w-3 text-rose-500 shrink-0" />
-                    <span className="font-medium">52 335 30 00</span>
-                  </a>
-                  <div className="flex items-center gap-2 rounded-lg px-2.5 py-1 text-[11.5px] text-muted-foreground">
-                    <MapPin className="h-3 w-3 text-rose-500 shrink-0" />
-                    <span className="font-medium">Bydgoszcz, Polska</span>
-                  </div>
-                </div>
+              <div className="w-56 p-1">
+                {kontaktLinks.map((link, i) => {
+                  const cfg = getCfg(link.path);
+                  const isActive = location.pathname === link.path || location.pathname.startsWith(link.path + "/");
+                  return (
+                    <motion.div
+                      key={link.path}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.15, delay: i * 0.04 }}
+                    >
+                      <DropdownItem
+                        icon={link.icon}
+                        name={link.name}
+                        desc={link.desc}
+                        isActive={isActive}
+                        activeClass={cfg.active}
+                        accentClass={cfg.accent}
+                        onClick={() => goTo(link.path)}
+                      />
+                    </motion.div>
+                  );
+                })}
               </div>
             </DropdownPanel>
           )}
@@ -396,62 +390,80 @@ export default function Navbar() {
     </>
   );
 
-  const LogoBtn = ({ h = "h-8" }: { h?: string }) => (
+  // Theme toggle with circular sweep animation
+  const ThemeToggle = () => (
     <motion.button
-      onClick={() => goTo("/")}
-      whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}
-      className="flex shrink-0 items-center"
-      aria-label="Love Bydgoszcz — strona główna"
+      onClick={toggleTheme}
+      whileHover={{ scale: 1.08 }}
+      whileTap={{ scale: 0.92 }}
+      className="relative flex h-8 w-8 items-center justify-center rounded-xl text-foreground/70 hover:bg-muted/70 transition-colors overflow-hidden"
+      aria-label={isNightMode ? "Tryb dzienny" : "Tryb nocny"}
     >
-      <img
-        src="https://harmless-tapir-303.convex.cloud/api/storage/b89b7542-a258-4f4a-92c2-9dbddb5d5619"
-        alt="Love Bydgoszcz"
-        className={`${h} w-auto object-contain`}
-        onError={(e) => { (e.target as HTMLImageElement).src = "/assets/logo-lovebydgoszcz.png"; }}
+      <AnimatePresence mode="wait">
+        {isNightMode ? (
+          <motion.div
+            key="sun"
+            initial={{ scale: 0, rotate: -180, opacity: 0 }}
+            animate={{ scale: 1, rotate: 0, opacity: 1 }}
+            exit={{ scale: 0, rotate: 180, opacity: 0 }}
+            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <Sun className="h-4 w-4 text-amber-400" />
+          </motion.div>
+        ) : (
+          <motion.div
+            key="moon"
+            initial={{ scale: 0, rotate: 180, opacity: 0 }}
+            animate={{ scale: 1, rotate: 0, opacity: 1 }}
+            exit={{ scale: 0, rotate: -180, opacity: 0 }}
+            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <Moon className="h-4 w-4 text-primary" />
+          </motion.div>
+        )}
+      </AnimatePresence>
+      {/* Ripple effect on toggle */}
+      <motion.div
+        key={isNightMode ? "night-ripple" : "day-ripple"}
+        initial={{ scale: 0, opacity: 0.6 }}
+        animate={{ scale: 3, opacity: 0 }}
+        transition={{ duration: 0.5, ease: "easeOut" }}
+        className={`absolute inset-0 rounded-full ${isNightMode ? "bg-amber-400/30" : "bg-primary/20"}`}
       />
     </motion.button>
   );
 
-  const RightControls = () => (
-    <div className="flex items-center gap-1 ml-1 shrink-0">
-      <motion.button
-        onClick={() => setSearchOpen(v => !v)}
-        whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.93 }}
-        className="flex h-8 w-8 items-center justify-center rounded-xl text-foreground/60 dark:text-white/70 hover:bg-muted/80 dark:hover:bg-white/10 hover:text-foreground dark:hover:text-white transition-all duration-200"
-        aria-label="Szukaj"
-      >
-        <Search className="h-4 w-4" />
-      </motion.button>
-      <motion.button
-        onClick={() => navigate("/rolka")}
-        whileHover={{ scale: 1.06 }} whileTap={{ scale: 0.94 }}
-        className="flex h-8 items-center gap-1.5 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 px-2.5 text-[11px] font-bold text-white shadow-sm hover:shadow-md hover:from-purple-600 hover:to-pink-600 transition-all duration-200"
-      >
-        <PlaySquare className="h-3.5 w-3.5" />
-        <span className="hidden xl:inline">Rolki</span>
-      </motion.button>
-      <motion.button
-        onClick={toggleTheme}
-        whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.93 }}
-        className="flex h-8 w-8 items-center justify-center rounded-xl text-foreground/60 dark:text-white/70 hover:bg-muted/80 dark:hover:bg-white/10 hover:text-foreground dark:hover:text-white transition-all duration-200"
-        aria-label={isNightMode ? "Tryb dzienny" : "Tryb nocny"}
-      >
-        <AnimatePresence mode="wait">
-          {isNightMode ? (
-            <motion.span key="sun" initial={{ rotate: -90, opacity: 0, scale: 0.7 }} animate={{ rotate: 0, opacity: 1, scale: 1 }} exit={{ rotate: 90, opacity: 0, scale: 0.7 }} transition={{ duration: 0.2 }}>
-              <Sun className="h-4 w-4 text-amber-400" />
-            </motion.span>
-          ) : (
-            <motion.span key="moon" initial={{ rotate: 90, opacity: 0, scale: 0.7 }} animate={{ rotate: 0, opacity: 1, scale: 1 }} exit={{ rotate: -90, opacity: 0, scale: 0.7 }} transition={{ duration: 0.2 }}>
-              <Moon className="h-4 w-4" />
-            </motion.span>
-          )}
-        </AnimatePresence>
-      </motion.button>
-    </div>
-  );
+  function RightControls() {
+    return (
+      <div className="flex items-center gap-1 shrink-0 ml-2">
+        <motion.button
+          onClick={() => setSearchOpen(v => !v)}
+          whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
+          className="flex h-8 w-8 items-center justify-center rounded-xl text-foreground/70 hover:bg-muted/70 transition-colors"
+          aria-label="Szukaj"
+        >
+          <Search className="h-4 w-4" />
+        </motion.button>
+        <ThemeToggle />
+      </div>
+    );
+  }
 
-  // Row 1 container: transparent on homepage top, frosted glass everywhere else
+  function LogoBtn({ h }: { h: string }) {
+    return (
+      <motion.button
+        onClick={() => goTo("/")}
+        whileHover={{ scale: 1.03 }}
+        whileTap={{ scale: 0.97 }}
+        className="flex items-center shrink-0"
+        aria-label="Strona główna"
+      >
+        <img src="/assets/logo-lovebydgoszcz.png" alt="Love Bydgoszcz" className={`${h} w-auto object-contain`} />
+      </motion.button>
+    );
+  }
+
+  // Row 1 container: transparent at top, frosted glass when scrolled
   const row1Class = showGlass
     ? "flex items-center gap-0 px-3 py-1.5 rounded-2xl border border-border/50 bg-background/92 backdrop-blur-xl shadow-[0_4px_24px_-4px_rgba(0,0,0,0.10)]"
     : "flex items-center gap-0 px-2 py-1";
@@ -563,14 +575,14 @@ export default function Navbar() {
                 <Search className="h-4 w-4" />
               </motion.button>
               <motion.button onClick={toggleTheme} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
-                className="flex h-8 w-8 items-center justify-center rounded-xl text-foreground/60 hover:bg-muted/70 transition-all">
+                className="relative flex h-8 w-8 items-center justify-center rounded-xl text-foreground/60 hover:bg-muted/70 transition-all overflow-hidden">
                 <AnimatePresence mode="wait">
                   {isNightMode ? (
-                    <motion.span key="sun" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.15 }}>
+                    <motion.span key="sun" initial={{ scale: 0, rotate: -180, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} exit={{ scale: 0, rotate: 180, opacity: 0 }} transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}>
                       <Sun className="h-4 w-4 text-amber-400" />
                     </motion.span>
                   ) : (
-                    <motion.span key="moon" initial={{ rotate: 90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -90, opacity: 0 }} transition={{ duration: 0.15 }}>
+                    <motion.span key="moon" initial={{ scale: 0, rotate: 180, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} exit={{ scale: 0, rotate: -180, opacity: 0 }} transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}>
                       <Moon className="h-4 w-4" />
                     </motion.span>
                   )}

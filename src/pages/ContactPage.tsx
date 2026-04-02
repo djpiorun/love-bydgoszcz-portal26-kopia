@@ -99,22 +99,22 @@ export default function ContactPage() {
               {/* Contact info */}
               <div className="rounded-3xl border border-border/60 bg-card p-6 shadow-sm">
                 <h2 className="text-sm font-black text-foreground mb-4 uppercase tracking-wide">Dane kontaktowe</h2>
-                <div className="space-y-4">
+                <div className="space-y-2">
                   {contactInfo.map(({ icon: Icon, label, value, sub, href }) => (
-                    <div key={label} className="flex items-start gap-3">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                        <Icon className="h-4 w-4" />
+                    <div key={label} className="group flex items-center gap-3 rounded-xl px-2 py-2 -mx-2 transition-colors duration-150 hover:bg-muted/50 cursor-default">
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary group-hover:bg-primary/20 transition-colors">
+                        <Icon className="h-3.5 w-3.5" />
                       </div>
                       <div>
-                        <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide mb-0.5">{label}</p>
+                        <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide leading-none mb-0.5">{label}</p>
                         {href ? (
-                          <a href={href} className="text-sm font-semibold text-foreground hover:text-primary transition-colors">
+                          <a href={href} className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">
                             {value}
                           </a>
                         ) : (
-                          <p className="text-sm font-semibold text-foreground">{value}</p>
+                          <p className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">{value}</p>
                         )}
-                        {sub && <p className="text-xs text-muted-foreground">{sub}</p>}
+                        {sub && <p className="text-xs text-muted-foreground leading-none mt-0.5">{sub}</p>}
                       </div>
                     </div>
                   ))}

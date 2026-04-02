@@ -234,7 +234,7 @@ export default function InvestmentsPage() {
               initial={{ scale: 0.8, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ delay: 0.15, duration: 0.6 }}
-              className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-white/30 bg-white/15 px-5 py-2.5 backdrop-blur-sm"
+              className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-orange-400/60 bg-orange-500/80 px-5 py-2.5 backdrop-blur-sm shadow-lg shadow-orange-500/30"
             >
               <HardHat className="h-4 w-4 text-white" />
               <span className="text-sm font-black uppercase tracking-widest text-white">Inwestycje Bydgoszczy</span>

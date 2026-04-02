@@ -154,10 +154,10 @@ export default function OurActionsPage() {
               initial={{ scale: 0.8, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ delay: 0.15, duration: 0.6 }}
-              className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-white/30 bg-white/15 px-5 py-2.5 backdrop-blur-sm"
+              className="mb-6 inline-flex items-center gap-2.5 rounded-2xl border border-rose-400/50 bg-rose-500/30 px-5 py-2.5 backdrop-blur-sm shadow-lg shadow-rose-500/20"
             >
               <Heart className="h-4 w-4 text-white fill-white" />
-              <span className="text-sm font-black uppercase tracking-widest text-white">Redakcja Love Bydgoszcz</span>
+              <span className="text-sm font-black uppercase tracking-widest text-white">Nasze Działania</span>
             </motion.div>
 
             <h1 className="mb-5 text-6xl font-black leading-[0.95] tracking-[-0.04em] text-white md:text-8xl">

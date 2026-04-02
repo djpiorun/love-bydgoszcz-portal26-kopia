@@ -267,14 +267,14 @@ export default function SportPage() {
               initial={{ scale: 0.8, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ delay: 0.15, duration: 0.6 }}
-              className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-white/30 bg-white/15 px-5 py-2.5 backdrop-blur-sm"
+              className="mb-6 inline-flex items-center gap-2.5 rounded-2xl border border-blue-400/50 bg-blue-500/30 px-5 py-2.5 backdrop-blur-sm shadow-lg shadow-blue-500/20"
             >
               <motion.div
                 animate={{ scale: [1, 1.4, 1], opacity: [1, 0.5, 1] }}
                 transition={{ duration: 1.5, repeat: Infinity }}
                 className="h-2 w-2 rounded-full bg-white"
               />
-              <Flame className="h-4 w-4 text-white" />
+              <Trophy className="h-4 w-4 text-white" />
               <span className="text-sm font-black uppercase tracking-widest text-white">Sport w Bydgoszczy</span>
             </motion.div>
 
