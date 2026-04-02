@@ -275,10 +275,9 @@ export default function SportPage() {
               </motion.div>
             </div>
 
-            <h1 className="mb-5 text-6xl font-black leading-[0.95] tracking-[-0.04em] text-white md:text-8xl">
-              Sportowe
-              <br />
-              <span className="text-white/80">Emocje</span>
+            <h1 className="mb-5 text-6xl font-black leading-none tracking-[-0.04em] text-white md:text-8xl">
+              <span className="block">Sportowe</span>
+              <span className="block text-white/80">Emocje</span>
             </h1>
 
             <p className="mx-auto mb-8 max-w-xl text-base leading-relaxed text-white/70">

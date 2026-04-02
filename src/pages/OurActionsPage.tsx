@@ -162,10 +162,9 @@ export default function OurActionsPage() {
               </motion.div>
             </div>
 
-            <h1 className="mb-5 text-6xl font-black leading-[0.95] tracking-[-0.04em] text-white md:text-8xl">
-              Nasze
-              <br />
-              <span className="text-white/75 text-5xl md:text-6xl font-bold">Działania</span>
+            <h1 className="mb-5 text-6xl font-black leading-none tracking-[-0.04em] text-white md:text-8xl">
+              <span className="block">Nasze</span>
+              <span className="block text-white/75 text-5xl md:text-6xl font-bold">Działania</span>
             </h1>
 
             <p className="mx-auto mb-10 max-w-xl text-base leading-relaxed text-white/70">

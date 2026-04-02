@@ -223,10 +223,9 @@ export default function PoliticsPage() {
               </motion.div>
             </div>
 
-            <h1 className="mb-5 text-6xl font-black leading-[0.95] tracking-[-0.04em] text-white md:text-8xl">
-              Polityka
-              <br />
-              <span className="text-white/60 text-5xl md:text-6xl font-bold">i Samorząd</span>
+            <h1 className="mb-5 text-6xl font-black leading-none tracking-[-0.04em] text-white md:text-8xl">
+              <span className="block">Polityka</span>
+              <span className="block text-white/60 text-5xl md:text-6xl font-bold">i Samorząd</span>
             </h1>
 
             <p className="mx-auto mb-8 max-w-xl text-base leading-relaxed text-white/60">

@@ -314,15 +314,16 @@ export default function Navbar() {
         <motion.button
           onClick={() => setMoreOpen(v => !v)}
           whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.95 }}
-          className={`flex items-center gap-1 rounded-xl px-2.5 py-2 text-[13px] font-bold transition-all duration-200 ${
+          className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-bold transition-all duration-200 border ${
             isMoreActive || moreOpen
-              ? "bg-muted text-foreground"
+              ? onDarkHeroAtTop
+                ? "bg-white/20 text-white border-white/30"
+                : "bg-foreground text-background border-foreground"
               : onDarkHeroAtTop
-                ? "text-white/90 hover:bg-white/15 hover:text-white"
-                : "text-foreground/80 dark:text-white/80 hover:bg-muted/80 dark:hover:bg-white/10 hover:text-foreground dark:hover:text-white"
+                ? "text-white/90 border-white/25 hover:bg-white/15 hover:text-white hover:border-white/40"
+                : "text-foreground/75 dark:text-white/75 border-border/60 dark:border-white/15 hover:bg-foreground hover:text-background dark:hover:bg-white dark:hover:text-black hover:border-foreground"
           }`}
         >
-          <MoreHorizontal className="h-3.5 w-3.5 shrink-0" />
           <span className="whitespace-nowrap">Więcej</span>
           <motion.span animate={{ rotate: moreOpen ? 180 : 0 }} transition={{ duration: 0.2 }} className="flex items-center">
             <ChevronDown className="h-3 w-3" />
