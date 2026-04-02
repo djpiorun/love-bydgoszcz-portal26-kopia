@@ -56,19 +56,19 @@ function getCfg(pathname: string) {
 type NavItem = { name: string; path: string; icon: LucideIcon; tooltip?: string; desc?: string };
 
 const ROW1_ITEMS: NavItem[] = [
-  { name: "Wiadomości", path: "/miasto",      icon: Newspaper,  tooltip: "Najnowsze miejskie informacje" },
-  { name: "Rozrywka",   path: "/rozrywka",    icon: Laugh,      tooltip: "Czas wolny i atrakcje" },
-  { name: "Kultura",    path: "/kultura",     icon: Music,      tooltip: "Wydarzenia, sztuka i lokalne życie" },
-  { name: "Gastronomia",path: "/gastronomia", icon: Utensils,   tooltip: "Kuchnia bydgoska w jednym miejscu" },
-  { name: "Medycyna",   path: "/medyczna",    icon: HeartPulse, tooltip: "Zdrowie i medycyna w mieście" },
+  { name: "Wiadomości",  path: "/miasto",      icon: Newspaper,  tooltip: "Najnowsze miejskie informacje" },
+  { name: "Aktualizacje",path: "/aktualizacje",icon: Bell,       tooltip: "Bieżące aktualizacje portalu" },
+  { name: "Rozrywka",    path: "/rozrywka",    icon: Laugh,      tooltip: "Czas wolny i atrakcje" },
+  { name: "Kultura",     path: "/kultura",     icon: Music,      tooltip: "Wydarzenia, sztuka i lokalne życie" },
+  { name: "Gastronomia", path: "/gastronomia", icon: Utensils,   tooltip: "Kuchnia bydgoska w jednym miejscu" },
+  { name: "Medycyna",    path: "/medyczna",    icon: HeartPulse, tooltip: "Zdrowie i medycyna w mieście" },
 ];
 
 const ROW2_ITEMS: NavItem[] = [
-  { name: "Aktualizacje", path: "/aktualizacje", icon: Bell,      tooltip: "Bieżące aktualizacje portalu" },
-  { name: "Biznes",       path: "/biznes",       icon: Briefcase, tooltip: "Lokalna gospodarka i przedsiębiorczość" },
-  { name: "Sport",        path: "/sport",        icon: Trophy,    tooltip: "Miejska kultura sportu i wyniki" },
-  { name: "Inwestycje",   path: "/inwestycje",   icon: HardHat,   tooltip: "Rozwój miasta i najważniejsze zmiany" },
-  { name: "Polityka",     path: "/polityka",     icon: Building2, tooltip: "Sprawy miasta, decyzje i ludzie" },
+  { name: "Biznes",    path: "/biznes",    icon: Briefcase, tooltip: "Lokalna gospodarka i przedsiębiorczość" },
+  { name: "Sport",     path: "/sport",     icon: Trophy,    tooltip: "Miejska kultura sportu i wyniki" },
+  { name: "Inwestycje",path: "/inwestycje",icon: HardHat,   tooltip: "Rozwój miasta i najważniejsze zmiany" },
+  { name: "Polityka",  path: "/polityka",  icon: Building2, tooltip: "Sprawy miasta, decyzje i ludzie" },
 ];
 
 const MORE_ITEMS: NavItem[] = [
@@ -105,7 +105,7 @@ function NavTooltip({ text }: { text: string }) {
 }
 
 // ── Row 1 NavBtn — fills with category color on hover ────────────────────────
-function Row1Btn({ link, isActive, onClick, index }: { link: NavItem; isActive: boolean; onClick: () => void; index: number }) {
+function Row1Btn({ link, isActive, onClick, index, darkHero = false }: { link: NavItem; isActive: boolean; onClick: () => void; index: number; darkHero?: boolean }) {
   const [hovered, setHovered] = useState(false);
   const cfg = getCfg(link.path);
   const Icon = link.icon;
@@ -126,7 +126,9 @@ function Row1Btn({ link, isActive, onClick, index }: { link: NavItem; isActive: 
         className={`flex items-center gap-1.5 rounded-xl px-3 py-2 text-[13px] font-bold transition-all duration-200 ${
           isActive
             ? `${cfg.active} shadow-sm`
-            : `text-foreground/80 dark:text-white/80 ${cfg.hoverBg}`
+            : darkHero
+              ? `text-white/90 hover:bg-white/20 hover:text-white`
+              : `text-foreground/80 dark:text-white/80 ${cfg.hoverBg}`
         }`}
       >
         <Icon className="h-3.5 w-3.5 shrink-0" />
@@ -142,7 +144,7 @@ function Row1Btn({ link, isActive, onClick, index }: { link: NavItem; isActive: 
 }
 
 // ── Row 2 NavBtn — text + icon turn category color on hover ──────────────────
-function Row2Btn({ link, isActive, onClick, index }: { link: NavItem; isActive: boolean; onClick: () => void; index: number }) {
+function Row2Btn({ link, isActive, onClick, index, darkHero = false }: { link: NavItem; isActive: boolean; onClick: () => void; index: number; darkHero?: boolean }) {
   const [hovered, setHovered] = useState(false);
   const cfg = getCfg(link.path);
   const Icon = link.icon;
@@ -163,11 +165,13 @@ function Row2Btn({ link, isActive, onClick, index }: { link: NavItem; isActive: 
         className={`flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[12px] font-bold transition-all duration-200 ${
           isActive
             ? `${cfg.active} shadow-sm`
-            : "text-foreground/65 dark:text-white/60 hover:bg-muted/60 dark:hover:bg-white/8"
+            : darkHero
+              ? "text-white/75 hover:bg-white/15 hover:text-white"
+              : "text-foreground/65 dark:text-white/60 hover:bg-muted/60 dark:hover:bg-white/8"
         }`}
       >
-        <Icon className={`h-3.5 w-3.5 shrink-0 transition-colors duration-200 ${!isActive ? cfg.hoverIcon : ""}`} />
-        <span className={`whitespace-nowrap transition-colors duration-200 ${!isActive ? cfg.hoverText : ""}`}>{link.name}</span>
+        <Icon className={`h-3.5 w-3.5 shrink-0 transition-colors duration-200 ${!isActive && !darkHero ? cfg.hoverIcon : ""}`} />
+        <span className={`whitespace-nowrap transition-colors duration-200 ${!isActive && !darkHero ? cfg.hoverText : ""}`}>{link.name}</span>
       </motion.button>
       <AnimatePresence>
         {hovered && link.tooltip && !isActive && (
@@ -298,8 +302,12 @@ export default function Navbar() {
   const isMoreActive = moreLinks.some(l => location.pathname === l.path || location.pathname.startsWith(l.path + "/"));
   const isKontaktActive = location.pathname === "/kontakt";
 
+  // Detect dark hero pages (category pages with dark backgrounds)
+  const DARK_HERO_PATHS = ["/sport", "/polityka", "/inwestycje", "/nasze-dzialania", "/nasze_dzialania", "/rozrywka", "/kultura", "/gastronomia", "/medyczna", "/biznes", "/aktualizacje"];
+  const isDarkHeroPage = !scrolled && DARK_HERO_PATHS.some(p => location.pathname === p || location.pathname.startsWith(p + "/"));
+
   // ── Dropdown controls ─────────────────────────────────────────────────────
-  const renderDropdowns = (transparent = false) => (
+  const renderDropdowns = (transparent = false, darkHero = false) => (
     <>
       {/* Więcej */}
       <div ref={moreRef} className="relative shrink-0"
@@ -311,9 +319,11 @@ export default function Navbar() {
           className={`flex items-center gap-1 rounded-xl px-2.5 py-2 text-[13px] font-bold transition-all duration-200 ${
             isMoreActive || moreOpen
               ? "bg-muted text-foreground"
-              : transparent
-                ? "text-foreground/80 dark:text-white/80 hover:bg-white/20 dark:hover:bg-white/12 hover:text-foreground"
-                : "text-foreground/75 hover:bg-muted/80 hover:text-foreground"
+              : darkHero
+                ? "text-white/90 hover:bg-white/20 hover:text-white"
+                : transparent
+                  ? "text-foreground/80 dark:text-white/80 hover:bg-white/20 dark:hover:bg-white/12 hover:text-foreground"
+                  : "text-foreground/75 hover:bg-muted/80 hover:text-foreground"
           }`}
         >
           <MoreHorizontal className="h-3.5 w-3.5 shrink-0" />
@@ -347,9 +357,11 @@ export default function Navbar() {
           className={`flex items-center gap-1 rounded-xl px-2.5 py-2 text-[13px] font-bold transition-all duration-200 ${
             isKontaktActive || kontaktOpen
               ? "bg-rose-600 text-white shadow-sm"
-              : transparent
-                ? "text-foreground/80 dark:text-white/80 hover:bg-rose-600 hover:text-white"
-                : "text-foreground/75 hover:bg-rose-600 hover:text-white"
+              : darkHero
+                ? "text-white/90 hover:bg-rose-600 hover:text-white"
+                : transparent
+                  ? "text-foreground/80 dark:text-white/80 hover:bg-rose-600 hover:text-white"
+                  : "text-foreground/75 hover:bg-rose-600 hover:text-white"
           }`}
         >
           <Mail className="h-3.5 w-3.5 shrink-0" />
@@ -474,23 +486,27 @@ export default function Navbar() {
                   transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
                   className="flex flex-col gap-0.5 py-1.5"
                 >
-                  {/* ── Row 1: Logo + items + Więcej + Kontakt — NO background ── */}
-                  <div className="flex items-center gap-0 px-1 py-0.5">
+                  {/* ── Row 1: Logo + items + Więcej + Kontakt ── */}
+                  <div className={`flex items-center gap-0 px-2 py-1 rounded-2xl transition-all duration-300 ${
+                    isDarkHeroPage
+                      ? "bg-black/30 backdrop-blur-md border border-white/10"
+                      : ""
+                  }`}>
                     <LogoBtn h="h-8" />
-                    <div className="h-5 w-px bg-foreground/20 dark:bg-white/20 shrink-0 mx-2" />
-                    {/* Row 1 items — no spacer between items and dropdowns */}
+                    <div className={`h-5 w-px shrink-0 mx-2 ${isDarkHeroPage ? "bg-white/25" : "bg-foreground/20 dark:bg-white/20"}`} />
+                    {/* Row 1 items */}
                     <div className="flex items-center gap-0">
                       {ROW1_ITEMS.map((link, i) => {
                         const isActive = location.pathname === link.path || location.pathname.startsWith(link.path + "/");
-                        return <Row1Btn key={link.path} link={link} isActive={isActive} onClick={() => goTo(link.path)} index={i} />;
+                        return <Row1Btn key={link.path} link={link} isActive={isActive} onClick={() => goTo(link.path)} index={i} darkHero={isDarkHeroPage} />;
                       })}
                       {/* Więcej and Kontakt immediately after last item */}
                       <div className="flex items-center gap-0 ml-1">
-                        {renderDropdowns(true)}
+                        {renderDropdowns(isDarkHeroPage)}
                       </div>
                     </div>
                     <div className="flex-1" />
-                    <RightControls transparent />
+                    <RightControls transparent={isDarkHeroPage} />
                   </div>
 
                   {/* ── Row 2: centered secondary items ── */}
@@ -500,13 +516,17 @@ export default function Navbar() {
                     transition={{ duration: 0.35, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
                     className="flex items-center justify-center"
                   >
-                    <div className="flex items-center gap-0 rounded-2xl border border-foreground/8 dark:border-white/8 bg-foreground/4 dark:bg-white/5 px-1.5 py-0.5 backdrop-blur-sm">
+                    <div className={`flex items-center gap-0 rounded-2xl px-1.5 py-0.5 backdrop-blur-sm border transition-all duration-300 ${
+                      isDarkHeroPage
+                        ? "bg-black/25 border-white/10"
+                        : "bg-foreground/4 dark:bg-white/5 border-foreground/8 dark:border-white/8"
+                    }`}>
                       {ROW2_ITEMS.map((link, i) => {
                         const isActive = location.pathname === link.path || location.pathname.startsWith(link.path + "/");
                         return (
                           <div key={link.path} className="flex items-center">
-                            {i > 0 && <div className="h-3 w-px bg-foreground/12 dark:bg-white/12 mx-0.5" />}
-                            <Row2Btn link={link} isActive={isActive} onClick={() => goTo(link.path)} index={i} />
+                            {i > 0 && <div className={`h-3 w-px mx-0.5 ${isDarkHeroPage ? "bg-white/15" : "bg-foreground/12 dark:bg-white/12"}`} />}
+                            <Row2Btn link={link} isActive={isActive} onClick={() => goTo(link.path)} index={i} darkHero={isDarkHeroPage} />
                           </div>
                         );
                       })}
