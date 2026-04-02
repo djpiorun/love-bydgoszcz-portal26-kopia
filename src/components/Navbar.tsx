@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Newspaper, Bell, Users, Heart, TramFront, CloudSun, HeartPulse,
   PlaySquare, Search, Menu, X, Sun, Moon, ChevronDown, Trophy,
-  Building2, HardHat, Target, MoreHorizontal, Mail,
+  Building2, HardHat, Target, MoreHorizontal, Mail, Phone, MapPin,
   Utensils, Music, Laugh, Briefcase, LucideIcon,
 } from "lucide-react";
 import { useNavigate, useLocation } from "react-router";
@@ -14,7 +14,7 @@ import { api } from "@/convex/_generated/api";
 // ── Icon resolver ────────────────────────────────────────────────────────────
 const ICON_MAP: Record<string, LucideIcon> = {
   Newspaper, Bell, Users, Heart, TramFront, CloudSun, HeartPulse,
-  Trophy, Building2, HardHat, Target, Mail,
+  Trophy, Building2, HardHat, Target, Mail, Phone, MapPin,
   Utensils, Music, Laugh, Briefcase, MoreHorizontal, ChevronDown,
 };
 function resolveIcon(name: string): LucideIcon {
@@ -23,11 +23,7 @@ function resolveIcon(name: string): LucideIcon {
 
 // ── Category colors ───────────────────────────────────────────────────────────
 const CATEGORY_COLORS: Record<string, {
-  active: string;
-  dot: string;
-  hoverBg: string;       // Row 1: fill bg on hover
-  hoverText: string;     // Row 2: text color on hover
-  hoverIcon: string;     // Row 2: icon color on hover
+  active: string; dot: string; hoverBg: string; hoverText: string; hoverIcon: string;
 }> = {
   "/sport":           { active: "bg-blue-600 text-white",    dot: "bg-blue-500",    hoverBg: "hover:bg-blue-600 hover:text-white",    hoverText: "group-hover:text-blue-600 dark:group-hover:text-blue-400",    hoverIcon: "group-hover:text-blue-600 dark:group-hover:text-blue-400" },
   "/polityka":        { active: "bg-slate-700 text-white",   dot: "bg-slate-500",   hoverBg: "hover:bg-slate-700 hover:text-white",   hoverText: "group-hover:text-slate-700 dark:group-hover:text-slate-300",  hoverIcon: "group-hover:text-slate-700 dark:group-hover:text-slate-300" },
@@ -46,9 +42,7 @@ const CATEGORY_COLORS: Record<string, {
 const DEFAULT_CFG = { active: "bg-primary text-primary-foreground", dot: "bg-primary", hoverBg: "hover:bg-primary hover:text-primary-foreground", hoverText: "group-hover:text-primary", hoverIcon: "group-hover:text-primary" };
 
 function getCfg(pathname: string) {
-  const match = Object.keys(CATEGORY_COLORS).find(
-    k => pathname === k || pathname.startsWith(k + "/")
-  );
+  const match = Object.keys(CATEGORY_COLORS).find(k => pathname === k || pathname.startsWith(k + "/"));
   return match ? CATEGORY_COLORS[match] : DEFAULT_CFG;
 }
 
@@ -83,7 +77,7 @@ const KONTAKT_ITEMS: NavItem[] = [
   { name: "Napisz do nas", path: "/kontakt", icon: Mail, desc: "Formularz kontaktowy" },
 ];
 
-// ── Tooltip ───────────────────────────────────────────────────────────────────
+// ── Tooltip — z-index 300 so it appears above Row 2 ──────────────────────────
 function NavTooltip({ text }: { text: string }) {
   return (
     <motion.div
@@ -91,7 +85,7 @@ function NavTooltip({ text }: { text: string }) {
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 4, scale: 0.92 }}
       transition={{ duration: 0.12, ease: "easeOut" }}
-      className="absolute top-full left-1/2 -translate-x-1/2 mt-2 z-[200] pointer-events-none"
+      className="absolute top-full left-1/2 -translate-x-1/2 mt-2 z-[300] pointer-events-none"
     >
       <div className="relative whitespace-nowrap rounded-lg border border-border/70 bg-card/98 px-2.5 py-1 text-[10.5px] font-semibold text-foreground shadow-xl backdrop-blur-md">
         {text}
@@ -105,7 +99,9 @@ function NavTooltip({ text }: { text: string }) {
 }
 
 // ── Row 1 NavBtn — fills with category color on hover ────────────────────────
-function Row1Btn({ link, isActive, onClick, index, darkHero = false }: { link: NavItem; isActive: boolean; onClick: () => void; index: number; darkHero?: boolean }) {
+function Row1Btn({ link, isActive, onClick, index, darkHero = false }: {
+  link: NavItem; isActive: boolean; onClick: () => void; index: number; darkHero?: boolean;
+}) {
   const [hovered, setHovered] = useState(false);
   const cfg = getCfg(link.path);
   const Icon = link.icon;
@@ -127,7 +123,7 @@ function Row1Btn({ link, isActive, onClick, index, darkHero = false }: { link: N
           isActive
             ? `${cfg.active} shadow-sm`
             : darkHero
-              ? `text-white/90 hover:bg-white/20 hover:text-white`
+              ? `text-white/90 ${cfg.hoverBg}`
               : `text-foreground/80 dark:text-white/80 ${cfg.hoverBg}`
         }`}
       >
@@ -144,7 +140,9 @@ function Row1Btn({ link, isActive, onClick, index, darkHero = false }: { link: N
 }
 
 // ── Row 2 NavBtn — text + icon turn category color on hover ──────────────────
-function Row2Btn({ link, isActive, onClick, index, darkHero = false }: { link: NavItem; isActive: boolean; onClick: () => void; index: number; darkHero?: boolean }) {
+function Row2Btn({ link, isActive, onClick, index, darkHero = false }: {
+  link: NavItem; isActive: boolean; onClick: () => void; index: number; darkHero?: boolean;
+}) {
   const [hovered, setHovered] = useState(false);
   const cfg = getCfg(link.path);
   const Icon = link.icon;
@@ -190,7 +188,7 @@ function DropdownPanel({ children, align = "left" }: { children: React.ReactNode
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 8, scale: 0.96 }}
       transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-      className={`absolute top-full mt-2 rounded-2xl border border-border/60 bg-card/98 p-1.5 shadow-2xl backdrop-blur-xl z-[160] ${
+      className={`absolute top-full mt-2 rounded-2xl border border-border/60 bg-card/98 p-2 shadow-2xl backdrop-blur-xl z-[160] ${
         align === "right" ? "right-0" : "left-0"
       }`}
     >
@@ -199,27 +197,29 @@ function DropdownPanel({ children, align = "left" }: { children: React.ReactNode
   );
 }
 
-// ── DropdownItem ─────────────────────────────────────────────────────────────
-function DropdownItem({ icon: Icon, name, desc, isActive, activeClass, onClick }: {
-  icon: LucideIcon; name: string; desc?: string; isActive: boolean; activeClass?: string; onClick: () => void;
+// ── DropdownItem — styled button with icon, name, desc ───────────────────────
+function DropdownItem({ icon: Icon, name, desc, isActive, activeClass, onClick, color }: {
+  icon: LucideIcon; name: string; desc?: string; isActive: boolean; activeClass?: string; onClick: () => void; color?: string;
 }) {
   return (
-    <button
+    <motion.button
       onClick={onClick}
-      className={`group flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-sm transition-all duration-150 ${
-        isActive ? `${activeClass ?? "bg-primary text-primary-foreground"}` : "text-foreground hover:bg-muted"
+      whileHover={{ scale: 1.02, x: 2 }}
+      whileTap={{ scale: 0.98 }}
+      className={`group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all duration-150 ${
+        isActive ? `${activeClass ?? "bg-primary text-primary-foreground"}` : "text-foreground hover:bg-muted/80"
       }`}
     >
-      <div className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors ${
-        isActive ? "bg-white/20" : "bg-muted group-hover:bg-background"
+      <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-all duration-150 ${
+        isActive ? "bg-white/20" : `bg-muted group-hover:bg-background ${color ? `group-hover:${color}` : ""}`
       }`}>
-        <Icon className="h-3.5 w-3.5" />
+        <Icon className="h-4 w-4" />
       </div>
-      <div className="text-left">
-        <div className="font-semibold leading-tight">{name}</div>
+      <div className="text-left flex-1 min-w-0">
+        <div className="font-semibold leading-tight text-[13px]">{name}</div>
         {desc && <div className={`text-[11px] mt-0.5 leading-tight ${isActive ? "opacity-70" : "text-muted-foreground"}`}>{desc}</div>}
       </div>
-    </button>
+    </motion.button>
   );
 }
 
@@ -307,92 +307,129 @@ export default function Navbar() {
   const isDarkHeroPage = !scrolled && DARK_HERO_PATHS.some(p => location.pathname === p || location.pathname.startsWith(p + "/"));
 
   // ── Dropdown controls ─────────────────────────────────────────────────────
-  const renderDropdowns = (transparent = false, darkHero = false) => (
-    <>
-      {/* Więcej */}
-      <div ref={moreRef} className="relative shrink-0"
-        onMouseEnter={() => setMoreOpen(true)} onMouseLeave={() => setMoreOpen(false)}
-      >
-        <motion.button
-          onClick={() => setMoreOpen(v => !v)}
-          whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.95 }}
-          className={`flex items-center gap-1 rounded-xl px-2.5 py-2 text-[13px] font-bold transition-all duration-200 ${
-            isMoreActive || moreOpen
-              ? "bg-muted text-foreground"
-              : darkHero
-                ? "text-white/90 hover:bg-white/20 hover:text-white"
-                : transparent
-                  ? "text-foreground/80 dark:text-white/80 hover:bg-white/20 dark:hover:bg-white/12 hover:text-foreground"
-                  : "text-foreground/75 hover:bg-muted/80 hover:text-foreground"
-          }`}
-        >
-          <MoreHorizontal className="h-3.5 w-3.5 shrink-0" />
-          <span className="whitespace-nowrap">Więcej</span>
-          <motion.span animate={{ rotate: moreOpen ? 180 : 0 }} transition={{ duration: 0.2 }} className="flex items-center">
-            <ChevronDown className="h-3 w-3" />
-          </motion.span>
-        </motion.button>
-        <AnimatePresence>
-          {moreOpen && (
-            <DropdownPanel align="left">
-              <div className="w-[22rem] grid grid-cols-2 gap-0.5">
-                {moreLinks.map((link) => (
-                  <DropdownItem key={link.path} icon={link.icon} name={link.name} desc={link.desc}
-                    isActive={location.pathname === link.path || location.pathname.startsWith(link.path + "/")}
-                    onClick={() => goTo(link.path)} />
-                ))}
-              </div>
-            </DropdownPanel>
-          )}
-        </AnimatePresence>
-      </div>
+  const renderDropdowns = (darkHero = false) => {
+    // Text color for Więcej/Kontakt buttons — same as nav items
+    const btnBase = darkHero
+      ? "text-white/90"
+      : "text-foreground/80 dark:text-white/80";
+    const btnHover = "hover:bg-muted/80 dark:hover:bg-white/10 hover:text-foreground dark:hover:text-white";
 
-      {/* Kontakt */}
-      <div ref={kontaktRef} className="relative shrink-0"
-        onMouseEnter={() => setKontaktOpen(true)} onMouseLeave={() => setKontaktOpen(false)}
-      >
-        <motion.button
-          onClick={() => setKontaktOpen(v => !v)}
-          whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.95 }}
-          className={`flex items-center gap-1 rounded-xl px-2.5 py-2 text-[13px] font-bold transition-all duration-200 ${
-            isKontaktActive || kontaktOpen
-              ? "bg-rose-600 text-white shadow-sm"
-              : darkHero
-                ? "text-white/90 hover:bg-rose-600 hover:text-white"
-                : transparent
-                  ? "text-foreground/80 dark:text-white/80 hover:bg-rose-600 hover:text-white"
-                  : "text-foreground/75 hover:bg-rose-600 hover:text-white"
-          }`}
+    return (
+      <>
+        {/* Więcej */}
+        <div ref={moreRef} className="relative shrink-0"
+          onMouseEnter={() => setMoreOpen(true)} onMouseLeave={() => setMoreOpen(false)}
         >
-          <Mail className="h-3.5 w-3.5 shrink-0" />
-          <span className="whitespace-nowrap">Kontakt</span>
-          <motion.span animate={{ rotate: kontaktOpen ? 180 : 0 }} transition={{ duration: 0.2 }} className="flex items-center">
-            <ChevronDown className="h-3 w-3" />
-          </motion.span>
-        </motion.button>
-        <AnimatePresence>
-          {kontaktOpen && (
-            <DropdownPanel align="right">
-              <div className="w-56">
-                {kontaktLinks.map((link) => (
-                  <DropdownItem key={link.path} icon={link.icon} name={link.name} desc={link.desc}
-                    isActive={location.pathname === link.path || location.pathname.startsWith(link.path + "/")}
-                    activeClass="bg-rose-600 text-white" onClick={() => goTo(link.path)} />
-                ))}
-                <div className="mx-3 my-1.5 border-t border-border/40" />
-                <div className="px-3 py-2">
-                  <a href="mailto:redakcja@lovebydgoszcz.pl" className="flex items-center gap-2 text-[11px] text-muted-foreground hover:text-foreground transition-colors">
-                    <Mail className="h-3.5 w-3.5 text-primary shrink-0" />
-                    <span>redakcja@lovebydgoszcz.pl</span>
-                  </a>
+          <motion.button
+            onClick={() => setMoreOpen(v => !v)}
+            whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.95 }}
+            className={`flex items-center gap-1 rounded-xl px-2.5 py-2 text-[13px] font-bold transition-all duration-200 ${
+              isMoreActive || moreOpen
+                ? "bg-muted text-foreground"
+                : `${btnBase} ${btnHover}`
+            }`}
+          >
+            <MoreHorizontal className="h-3.5 w-3.5 shrink-0" />
+            <span className="whitespace-nowrap">Więcej</span>
+            <motion.span animate={{ rotate: moreOpen ? 180 : 0 }} transition={{ duration: 0.2 }} className="flex items-center">
+              <ChevronDown className="h-3 w-3" />
+            </motion.span>
+          </motion.button>
+          <AnimatePresence>
+            {moreOpen && (
+              <DropdownPanel align="left">
+                <div className="w-64 space-y-0.5">
+                  {moreLinks.map((link, i) => (
+                    <motion.div
+                      key={link.path}
+                      initial={{ opacity: 0, x: -8 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.15, delay: i * 0.04 }}
+                    >
+                      <DropdownItem
+                        icon={link.icon}
+                        name={link.name}
+                        desc={link.desc}
+                        isActive={location.pathname === link.path || location.pathname.startsWith(link.path + "/")}
+                        onClick={() => goTo(link.path)}
+                      />
+                    </motion.div>
+                  ))}
                 </div>
-              </div>
-            </DropdownPanel>
-          )}
-        </AnimatePresence>
-      </div>
-    </>
-  );
+              </DropdownPanel>
+            )}
+          </AnimatePresence>
+        </div>
+
+        {/* Kontakt */}
+        <div ref={kontaktRef} className="relative shrink-0"
+          onMouseEnter={() => setKontaktOpen(true)} onMouseLeave={() => setKontaktOpen(false)}
+        >
+          <motion.button
+            onClick={() => goTo("/kontakt")}
+            whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.95 }}
+            className={`flex items-center gap-1 rounded-xl px-2.5 py-2 text-[13px] font-bold transition-all duration-200 ${
+              isKontaktActive || kontaktOpen
+                ? "bg-rose-600 text-white shadow-sm"
+                : `${btnBase} hover:bg-rose-600 hover:text-white`
+            }`}
+          >
+            <Mail className="h-3.5 w-3.5 shrink-0" />
+            <span className="whitespace-nowrap">Kontakt</span>
+            <motion.span animate={{ rotate: kontaktOpen ? 180 : 0 }} transition={{ duration: 0.2 }} className="flex items-center">
+              <ChevronDown className="h-3 w-3" />
+            </motion.span>
+          </motion.button>
+          <AnimatePresence>
+            {kontaktOpen && (
+              <DropdownPanel align="right">
+                <div className="w-60 space-y-0.5">
+                  {kontaktLinks.map((link, i) => (
+                    <motion.div
+                      key={link.path}
+                      initial={{ opacity: 0, x: -8 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.15, delay: i * 0.04 }}
+                    >
+                      <DropdownItem
+                        icon={link.icon}
+                        name={link.name}
+                        desc={link.desc}
+                        isActive={location.pathname === link.path || location.pathname.startsWith(link.path + "/")}
+                        activeClass="bg-rose-600 text-white"
+                        onClick={() => goTo(link.path)}
+                      />
+                    </motion.div>
+                  ))}
+                  <div className="mx-2 my-1.5 border-t border-border/40" />
+                  <div className="px-2 py-1.5 space-y-2">
+                    <a href="mailto:redakcja@lovebydgoszcz.pl" className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-[12px] text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-all group">
+                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-muted group-hover:bg-background transition-colors">
+                        <Mail className="h-3.5 w-3.5 text-rose-500" />
+                      </div>
+                      <span className="font-medium">redakcja@lovebydgoszcz.pl</span>
+                    </a>
+                    <a href="tel:+48523353000" className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-[12px] text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-all group">
+                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-muted group-hover:bg-background transition-colors">
+                        <Phone className="h-3.5 w-3.5 text-rose-500" />
+                      </div>
+                      <span className="font-medium">52 335 30 00</span>
+                    </a>
+                    <div className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-[12px] text-muted-foreground">
+                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-muted">
+                        <MapPin className="h-3.5 w-3.5 text-rose-500" />
+                      </div>
+                      <span className="font-medium">Bydgoszcz, Polska</span>
+                    </div>
+                  </div>
+                </div>
+              </DropdownPanel>
+            )}
+          </AnimatePresence>
+        </div>
+      </>
+    );
+  };
 
   // ── Logo ──────────────────────────────────────────────────────────────────
   const LogoBtn = ({ h = "h-8" }: { h?: string }) => (
@@ -412,15 +449,14 @@ export default function Navbar() {
   );
 
   // ── Right controls ────────────────────────────────────────────────────────
-  const RightControls = ({ transparent = false }: { transparent?: boolean }) => (
+  const RightControls = ({ darkHero = false }: { darkHero?: boolean }) => (
     <div className="flex items-center gap-1 ml-1 shrink-0">
-      {/* Search */}
       <motion.button
         onClick={() => setSearchOpen(v => !v)}
         whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.93 }}
         className={`flex h-8 w-8 items-center justify-center rounded-xl transition-all duration-200 ${
-          transparent
-            ? "text-foreground/70 dark:text-white/70 hover:bg-white/20 dark:hover:bg-white/12 hover:text-foreground dark:hover:text-white"
+          darkHero
+            ? "text-white/80 hover:bg-white/20 hover:text-white"
             : "text-foreground/60 hover:bg-muted/80 hover:text-foreground"
         }`}
         aria-label="Szukaj"
@@ -428,7 +464,6 @@ export default function Navbar() {
         <Search className="h-4 w-4" />
       </motion.button>
 
-      {/* Rolki */}
       <motion.button
         onClick={() => navigate("/rolka")}
         whileHover={{ scale: 1.06 }} whileTap={{ scale: 0.94 }}
@@ -438,13 +473,12 @@ export default function Navbar() {
         <span className="hidden xl:inline">Rolki</span>
       </motion.button>
 
-      {/* Theme toggle */}
       <motion.button
         onClick={toggleTheme}
         whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.93 }}
         className={`flex h-8 w-8 items-center justify-center rounded-xl transition-all duration-200 ${
-          transparent
-            ? "text-foreground/70 dark:text-white/70 hover:bg-white/20 dark:hover:bg-white/12 hover:text-foreground dark:hover:text-white"
+          darkHero
+            ? "text-white/80 hover:bg-white/20 hover:text-white"
             : "text-foreground/60 hover:bg-muted/80 hover:text-foreground"
         }`}
         aria-label={isNightMode ? "Tryb dzienny" : "Tryb nocny"}
@@ -477,7 +511,7 @@ export default function Navbar() {
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-2">
             <AnimatePresence mode="wait">
               {!scrolled ? (
-                /* ── EXPANDED (top of page) — transparent, two rows ── */
+                /* ── EXPANDED (top of page) — transparent or dark-hero glass, two rows ── */
                 <motion.div
                   key="expanded"
                   initial={{ opacity: 0, y: -12 }}
@@ -486,27 +520,25 @@ export default function Navbar() {
                   transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
                   className="flex flex-col gap-0.5 py-1.5"
                 >
-                  {/* ── Row 1: Logo + items + Więcej + Kontakt ── */}
+                  {/* ── Row 1 ── */}
                   <div className={`flex items-center gap-0 px-2 py-1 rounded-2xl transition-all duration-300 ${
                     isDarkHeroPage
-                      ? "bg-black/30 backdrop-blur-md border border-white/10"
+                      ? "bg-black/35 backdrop-blur-md border border-white/12"
                       : ""
                   }`}>
                     <LogoBtn h="h-8" />
                     <div className={`h-5 w-px shrink-0 mx-2 ${isDarkHeroPage ? "bg-white/25" : "bg-foreground/20 dark:bg-white/20"}`} />
-                    {/* Row 1 items */}
                     <div className="flex items-center gap-0">
                       {ROW1_ITEMS.map((link, i) => {
                         const isActive = location.pathname === link.path || location.pathname.startsWith(link.path + "/");
                         return <Row1Btn key={link.path} link={link} isActive={isActive} onClick={() => goTo(link.path)} index={i} darkHero={isDarkHeroPage} />;
                       })}
-                      {/* Więcej and Kontakt immediately after last item */}
                       <div className="flex items-center gap-0 ml-1">
                         {renderDropdowns(isDarkHeroPage)}
                       </div>
                     </div>
                     <div className="flex-1" />
-                    <RightControls transparent={isDarkHeroPage} />
+                    <RightControls darkHero={isDarkHeroPage} />
                   </div>
 
                   {/* ── Row 2: centered secondary items ── */}
@@ -567,16 +599,18 @@ export default function Navbar() {
             <div className={`flex items-center gap-2 rounded-2xl border px-3 py-2 backdrop-blur-xl transition-all duration-300 ${
               scrolled
                 ? "bg-background/94 border-border/50 shadow-[0_4px_28px_-4px_rgba(0,0,0,0.12)]"
-                : "bg-background/70 border-white/20 dark:border-white/10 dark:bg-background/60"
+                : isDarkHeroPage
+                  ? "bg-black/35 border-white/12"
+                  : "bg-background/70 border-white/20 dark:border-white/10 dark:bg-background/60"
             }`}>
               <LogoBtn h="h-7" />
               <div className="flex-1" />
               <motion.button onClick={() => setSearchOpen(v => !v)} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
-                className="flex h-8 w-8 items-center justify-center rounded-xl text-foreground/60 hover:bg-muted/70 transition-all" aria-label="Szukaj">
+                className={`flex h-8 w-8 items-center justify-center rounded-xl transition-all ${isDarkHeroPage && !scrolled ? "text-white/80 hover:bg-white/20" : "text-foreground/60 hover:bg-muted/70"}`} aria-label="Szukaj">
                 <Search className="h-4 w-4" />
               </motion.button>
               <motion.button onClick={toggleTheme} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
-                className="flex h-8 w-8 items-center justify-center rounded-xl text-foreground/60 hover:bg-muted/70 transition-all">
+                className={`flex h-8 w-8 items-center justify-center rounded-xl transition-all ${isDarkHeroPage && !scrolled ? "text-white/80 hover:bg-white/20" : "text-foreground/60 hover:bg-muted/70"}`}>
                 <AnimatePresence mode="wait">
                   {isNightMode ? (
                     <motion.span key="sun" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.15 }}>
@@ -590,7 +624,7 @@ export default function Navbar() {
                 </AnimatePresence>
               </motion.button>
               <motion.button onClick={() => setMobileOpen(v => !v)} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
-                className="flex h-8 w-8 items-center justify-center rounded-xl text-foreground/60 hover:bg-muted/70 transition-all" aria-label="Menu">
+                className={`flex h-8 w-8 items-center justify-center rounded-xl transition-all ${isDarkHeroPage && !scrolled ? "text-white/80 hover:bg-white/20" : "text-foreground/60 hover:bg-muted/70"}`} aria-label="Menu">
                 <AnimatePresence mode="wait">
                   {mobileOpen ? (
                     <motion.span key="x" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.15 }}>
