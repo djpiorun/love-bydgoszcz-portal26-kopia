@@ -43,8 +43,15 @@ function getCfg(pathname: string) {
 // Pages that have dark hero backgrounds (transparent nav looks good at top)
 const DARK_HERO_PAGES = ["/", "/sport", "/inwestycje", "/polityka", "/nasze-dzialania", "/nasze_dzialania", "/nekrolog", "/pogoda", "/rozklad-jazdy", "/rozklad", "/aktualizacje", "/miasto", "/biznes", "/kultura", "/gastronomia", "/rozrywka", "/medyczna", "/bydgoszczanie", "/autor"];
 
+// Pages where nav text should be white (dark colored hero backgrounds)
+const WHITE_TEXT_PAGES = ["/sport", "/inwestycje", "/polityka", "/nasze-dzialania", "/nasze_dzialania"];
+
 function hasDarkHero(pathname: string): boolean {
   return DARK_HERO_PAGES.some(p => pathname === p || pathname.startsWith(p + "/"));
+}
+
+function hasWhiteNavText(pathname: string): boolean {
+  return WHITE_TEXT_PAGES.some(p => pathname === p || pathname.startsWith(p + "/"));
 }
 
 type NavItem = { name: string; path: string; icon: LucideIcon; tooltip?: string; desc?: string };
@@ -295,8 +302,8 @@ export default function Navbar() {
   // Transparent at top only on pages with dark hero backgrounds; frosted glass on light pages or when scrolled
   const isDarkHero = hasDarkHero(location.pathname);
   const showGlass = scrolled || !isDarkHero;
-  // On dark hero pages at top (not scrolled), nav text should be white
-  const onDarkHeroAtTop = isDarkHero && !scrolled;
+  // On specific category pages at top (not scrolled), nav text should be white
+  const onDarkHeroAtTop = hasWhiteNavText(location.pathname) && !scrolled;
 
   const renderDropdowns = () => (
     <>
@@ -493,16 +500,12 @@ export default function Navbar() {
                       </div>
                     </div>
                     <div className="flex-1" />
-                    {/* Rolki button */}
+                    {/* Rolki button - original solid gradient */}
                     <motion.button
                       onClick={() => goTo("/rolka")}
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}
-                      className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[12px] font-bold mr-1 transition-all duration-200 ${
-                        onDarkHeroAtTop
-                          ? "bg-white/15 text-white border border-white/25 hover:bg-white/25"
-                          : "bg-gradient-to-r from-purple-500/15 to-pink-500/15 text-purple-600 dark:text-purple-400 border border-purple-200/50 dark:border-purple-700/30 hover:from-purple-500/25 hover:to-pink-500/25"
-                      }`}
+                      className="flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[12px] font-bold mr-1 bg-gradient-to-r from-purple-500 to-pink-500 text-white hover:from-purple-600 hover:to-pink-600 transition-all duration-200 shadow-sm"
                     >
                       <PlaySquare className="h-3.5 w-3.5 shrink-0" />
                       <span>Rolki</span>
@@ -557,7 +560,7 @@ export default function Navbar() {
                     onClick={() => goTo("/rolka")}
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
-                    className="flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[12px] font-bold mr-1 bg-gradient-to-r from-purple-500/15 to-pink-500/15 text-purple-600 dark:text-purple-400 border border-purple-200/50 dark:border-purple-700/30 hover:from-purple-500/25 hover:to-pink-500/25 transition-all duration-200"
+                    className="flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[12px] font-bold mr-1 bg-gradient-to-r from-purple-500 to-pink-500 text-white hover:from-purple-600 hover:to-pink-600 transition-all duration-200 shadow-sm"
                   >
                     <PlaySquare className="h-3.5 w-3.5 shrink-0" />
                     <span>Rolki</span>
