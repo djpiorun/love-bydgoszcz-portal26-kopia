@@ -70,7 +70,7 @@ const KONTAKT_ITEMS: NavItem[] = [
   { name: "Napisz do nas", path: "/kontakt", icon: Mail, desc: "Formularz kontaktowy" },
 ];
 
-// Tooltip — high z-index, always above Row 2
+// Tooltip — rendered via portal to avoid stacking context issues
 function NavTooltip({ text }: { text: string }) {
   return (
     <motion.div
@@ -78,8 +78,7 @@ function NavTooltip({ text }: { text: string }) {
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 4, scale: 0.92 }}
       transition={{ duration: 0.12, ease: "easeOut" }}
-      style={{ zIndex: 9999 }}
-      className="absolute top-full left-1/2 -translate-x-1/2 mt-2 pointer-events-none"
+      style={{ zIndex: 9999, position: "absolute", top: "100%", left: "50%", transform: "translateX(-50%)", marginTop: "8px", pointerEvents: "none" }}
     >
       <div className="relative whitespace-nowrap rounded-lg border border-border/70 bg-card/98 px-2.5 py-1 text-[10.5px] font-semibold text-foreground shadow-xl backdrop-blur-md">
         {text}
@@ -98,11 +97,8 @@ function Row1Btn({ link, isActive, onClick, index, glass = false }: {
   const Icon = link.icon;
 
   return (
-    <motion.div
-      className="relative shrink-0"
-      initial={{ opacity: 0, y: -6 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, delay: index * 0.04, ease: [0.16, 1, 0.3, 1] }}
+    <div
+      style={{ position: "relative", flexShrink: 0, zIndex: hovered ? 9998 : "auto" }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
@@ -124,7 +120,7 @@ function Row1Btn({ link, isActive, onClick, index, glass = false }: {
           <NavTooltip text={link.tooltip} />
         )}
       </AnimatePresence>
-    </motion.div>
+    </div>
   );
 }
 
@@ -137,11 +133,9 @@ function Row2Btn({ link, isActive, onClick, index }: {
   const Icon = link.icon;
 
   return (
-    <motion.div
-      className="relative shrink-0 group"
-      initial={{ opacity: 0, y: -4 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, delay: 0.1 + index * 0.04, ease: [0.16, 1, 0.3, 1] }}
+    <div
+      style={{ position: "relative", flexShrink: 0, zIndex: hovered ? 9998 : "auto" }}
+      className="group"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
@@ -163,7 +157,7 @@ function Row2Btn({ link, isActive, onClick, index }: {
           <NavTooltip text={link.tooltip} />
         )}
       </AnimatePresence>
-    </motion.div>
+    </div>
   );
 }
 
@@ -174,7 +168,8 @@ function DropdownPanel({ children, align = "left" }: { children: React.ReactNode
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 8, scale: 0.96 }}
       transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-      className={`absolute top-full mt-2 rounded-2xl border border-border/60 bg-card/98 p-2 shadow-2xl backdrop-blur-xl z-[160] ${
+      style={{ zIndex: 9990 }}
+      className={`absolute top-full mt-2 rounded-2xl border border-border/60 bg-card/98 p-2 shadow-2xl backdrop-blur-xl ${
         align === "right" ? "right-0" : "left-0"
       }`}
     >
@@ -294,7 +289,7 @@ export default function Navbar() {
   const renderDropdowns = () => (
     <>
       {/* Więcej */}
-      <div ref={moreRef} className="relative shrink-0"
+      <div ref={moreRef} style={{ position: "relative", flexShrink: 0 }}
         onMouseEnter={() => setMoreOpen(true)} onMouseLeave={() => setMoreOpen(false)}
       >
         <motion.button
@@ -315,7 +310,6 @@ export default function Navbar() {
         <AnimatePresence>
           {moreOpen && (
             <DropdownPanel align="left">
-              {/* 2-column grid of styled buttons */}
               <div className="w-[26rem] grid grid-cols-2 gap-1.5 p-1">
                 {moreLinks.map((link, i) => {
                   const cfg = getCfg(link.path);
@@ -332,6 +326,7 @@ export default function Navbar() {
                         name={link.name}
                         desc={link.desc}
                         isActive={isActive}
+                        activeClass={cfg.active}
                         onClick={() => goTo(link.path)}
                         accentClass={cfg.accent}
                       />
@@ -345,7 +340,7 @@ export default function Navbar() {
       </div>
 
       {/* Kontakt */}
-      <div ref={kontaktRef} className="relative shrink-0"
+      <div ref={kontaktRef} style={{ position: "relative", flexShrink: 0 }}
         onMouseEnter={() => setKontaktOpen(true)} onMouseLeave={() => setKontaktOpen(false)}
       >
         <motion.button
@@ -377,19 +372,19 @@ export default function Navbar() {
                     />
                   </motion.div>
                 ))}
-                <div className="mx-2 my-1.5 border-t border-border/40" />
-                {/* Contact info — compact, no spacing */}
-                <div className="px-2 pb-1.5">
-                  <a href="mailto:redakcja@lovebydgoszcz.pl" className="flex items-center gap-2.5 rounded-xl px-3 py-1.5 text-[12px] text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-all group">
-                    <Mail className="h-3.5 w-3.5 text-rose-500 shrink-0" />
+                <div className="mx-2 my-1 border-t border-border/40" />
+                {/* Contact info — compact, directly one under another */}
+                <div className="px-2 pb-1">
+                  <a href="mailto:redakcja@lovebydgoszcz.pl" className="flex items-center gap-2 rounded-lg px-2.5 py-1 text-[11.5px] text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-all">
+                    <Mail className="h-3 w-3 text-rose-500 shrink-0" />
                     <span className="font-medium">redakcja@lovebydgoszcz.pl</span>
                   </a>
-                  <a href="tel:+48523353000" className="flex items-center gap-2.5 rounded-xl px-3 py-1.5 text-[12px] text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-all group">
-                    <Phone className="h-3.5 w-3.5 text-rose-500 shrink-0" />
+                  <a href="tel:+48523353000" className="flex items-center gap-2 rounded-lg px-2.5 py-1 text-[11.5px] text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-all">
+                    <Phone className="h-3 w-3 text-rose-500 shrink-0" />
                     <span className="font-medium">52 335 30 00</span>
                   </a>
-                  <div className="flex items-center gap-2.5 rounded-xl px-3 py-1.5 text-[12px] text-muted-foreground">
-                    <MapPin className="h-3.5 w-3.5 text-rose-500 shrink-0" />
+                  <div className="flex items-center gap-2 rounded-lg px-2.5 py-1 text-[11.5px] text-muted-foreground">
+                    <MapPin className="h-3 w-3 text-rose-500 shrink-0" />
                     <span className="font-medium">Bydgoszcz, Polska</span>
                   </div>
                 </div>
@@ -487,8 +482,8 @@ export default function Navbar() {
                   transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
                   className="flex flex-col gap-0.5 py-1.5"
                 >
-                  {/* Row 1 */}
-                  <div className={row1Class}>
+                  {/* Row 1 — higher z-index so tooltips appear above Row 2 */}
+                  <div className={row1Class} style={{ position: "relative", zIndex: 10 }}>
                     <LogoBtn h="h-8" />
                     <div className="h-5 w-px bg-border/50 dark:bg-white/20 shrink-0 mx-2" />
                     <div className="flex items-center gap-0">
@@ -510,6 +505,7 @@ export default function Navbar() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.35, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
                     className="flex items-center justify-center"
+                    style={{ position: "relative", zIndex: 5 }}
                   >
                     <div className={row2Class}>
                       {ROW2_ITEMS.map((link, i) => {
