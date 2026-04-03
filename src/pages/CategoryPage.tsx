@@ -985,6 +985,12 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
             })}
           </div>
         </div>
+        {/* Wave at bottom — rendered in flow so it's not covered */}
+        <div className="relative z-10 pointer-events-none -mb-1">
+          <svg viewBox="0 0 1440 80" preserveAspectRatio="none" className="h-16 w-full block">
+            <path d="M0,40 C360,80 720,0 1080,40 C1260,60 1380,20 1440,40 L1440,80 L0,80 Z" className="fill-background" />
+          </svg>
+        </div>
       </div>
 
       {/* ── Content ── */}
