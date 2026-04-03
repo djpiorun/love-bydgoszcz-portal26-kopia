@@ -81,6 +81,7 @@ const MORE_ITEMS: NavItem[] = [
 ];
 
 const KONTAKT_ITEMS: NavItem[] = [
+  { name: "Nasze Działania", path: "/nasze-dzialania", icon: Target, desc: "To, co robimy lokalnie" },
   { name: "Napisz do nas", path: "/kontakt", icon: Mail, desc: "Formularz kontaktowy" },
 ];
 
@@ -297,7 +298,8 @@ export default function Navbar() {
   };
 
   const isMoreActive = moreLinks.some(l => location.pathname === l.path || location.pathname.startsWith(l.path + "/"));
-  const isKontaktActive = location.pathname === "/kontakt";
+  const isKontaktActive =
+    location.pathname === "/kontakt" || location.pathname.startsWith("/kontakt/");
 
   // Transparent at top only on pages with dark hero backgrounds; frosted glass on light pages or when scrolled
   const isDarkHero = hasDarkHero(location.pathname);
@@ -362,23 +364,58 @@ export default function Navbar() {
       </div>
 
       {/* Kontakt */}
-      <div ref={kontaktRef} style={{ position: "relative", flexShrink: 0 }}
-        onMouseEnter={() => setKontaktOpen(true)} onMouseLeave={() => setKontaktOpen(false)}
+      <div
+        ref={kontaktRef}
+        style={{ position: "relative", flexShrink: 0 }}
+        onMouseEnter={() => setKontaktOpen(true)}
+        onMouseLeave={() => setKontaktOpen(false)}
       >
         <motion.button
           onClick={() => goTo("/kontakt")}
-          whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.95 }}
-          className={`flex items-center gap-1.5 rounded-xl px-2.5 py-2 text-[13px] font-bold transition-all duration-200 ${
-            isKontaktActive
-              ? "bg-rose-600 text-white shadow-sm"
+          whileHover={{ scale: 1.04 }}
+          whileTap={{ scale: 0.95 }}
+          className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-bold transition-all duration-200 border ${
+            isKontaktActive || kontaktOpen
+              ? onDarkHeroAtTop
+                ? "bg-white/20 text-white border-white/30"
+                : "bg-foreground text-background border-foreground"
               : onDarkHeroAtTop
-                ? "text-white/90 hover:bg-white/15 hover:text-white"
-                : "text-foreground/80 dark:text-white/80 hover:bg-rose-50 dark:hover:bg-rose-950/30 hover:text-rose-600 dark:hover:text-rose-400"
+                ? "text-white/90 border-white/25 hover:bg-white/15 hover:text-white hover:border-white/40"
+                : "text-foreground/75 border-border/70 hover:bg-muted/70 hover:text-foreground"
           }`}
         >
           <Mail className="h-3.5 w-3.5 shrink-0" />
           <span className="whitespace-nowrap">Kontakt</span>
+          <ChevronDown
+            className={`h-3.5 w-3.5 transition-transform duration-200 ${kontaktOpen ? "rotate-180" : ""}`}
+          />
         </motion.button>
+
+        <AnimatePresence>
+          {kontaktOpen && (
+            <DropdownPanel align="right">
+              <div className="w-[300px]">
+                {kontaktLinks.map((link) => {
+                  const cfg = getCfg(link.path);
+                  const isActive = location.pathname === link.path || location.pathname.startsWith(link.path + "/");
+                  return (
+                    <DropdownItem
+                      key={link.path}
+                      icon={link.icon}
+                      name={link.name}
+                      desc={link.desc}
+                      isActive={isActive}
+                      activeClass={cfg.active}
+                      accentClass={cfg.accent}
+                      onClick={() => goTo(link.path)}
+                    />
+                  );
+                })}
+                <ContactInfoBlock />
+              </div>
+            </DropdownPanel>
+          )}
+        </AnimatePresence>
       </div>
     </>
   );
@@ -701,5 +738,26 @@ export default function Navbar() {
         )}
       </motion.header>
     </>
+  );
+}
+
+function ContactInfoBlock({ onDarkHero = false }: { onDarkHero?: boolean }) {
+  return (
+    <div className={`mt-2 border-t pt-2 ${onDarkHero ? "border-white/15" : "border-border/60"}`}>
+      <div className="space-y-1.5 rounded-xl px-3 py-2">
+        <div className={`flex items-center gap-2 text-[11px] ${onDarkHero ? "text-white/78" : "text-muted-foreground"}`}>
+          <Phone className="h-3.5 w-3.5 shrink-0" />
+          <span>+48 52 345 67 89</span>
+        </div>
+        <div className={`flex items-center gap-2 text-[11px] ${onDarkHero ? "text-white/78" : "text-muted-foreground"}`}>
+          <Mail className="h-3.5 w-3.5 shrink-0" />
+          <span>kontakt@lovebydgoszcz.pl</span>
+        </div>
+        <div className={`flex items-start gap-2 text-[11px] ${onDarkHero ? "text-white/78" : "text-muted-foreground"}`}>
+          <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          <span>Bydgoszcz, woj. kujawsko-pomorskie</span>
+        </div>
+      </div>
+    </div>
   );
 }
