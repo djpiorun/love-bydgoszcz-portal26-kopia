@@ -885,7 +885,7 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
         style={{
           background: `linear-gradient(160deg, ${config.headerFrom} 0%, ${config.headerTo} 100%)`,
           paddingTop: "calc(4.6rem + env(safe-area-inset-top, 0px))",
-          paddingBottom: "1rem",
+          paddingBottom: "0",
         }}
       >
         <CategoryBackground slug={slug} />
@@ -897,13 +897,6 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
             backgroundSize: "128px 128px",
           }}
         />
-        {/* Wave at bottom */}
-        <div className="absolute inset-x-0 bottom-0 pointer-events-none z-10">
-          <svg viewBox="0 0 1440 80" preserveAspectRatio="none" className="h-16 w-full block">
-            <path d="M0,40 C360,80 720,0 1080,40 C1260,60 1380,20 1440,40 L1440,80 L0,80 Z" className="fill-background" />
-          </svg>
-        </div>
-
         <div className="relative z-10 px-4">
           {/* Row 1: Back button + Rolka button — right under top bar */}
           <div className="flex items-center justify-between mb-2">
