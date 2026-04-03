@@ -1158,6 +1158,141 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
   );
 }
 
+// ─── Desktop Category Hero ────────────────────────────────────────────────────
+function DesktopCategoryHero({
+  config,
+  slug,
+  sortBy,
+  setSortBy,
+  setCurrentPage,
+  nav,
+}: {
+  config: CategoryConfig;
+  slug: string;
+  sortBy: string;
+  setSortBy: (s: "newest" | "popular" | "recommended") => void;
+  setCurrentPage: (p: number) => void;
+  nav: ReturnType<typeof useNavigate>;
+}) {
+  const Icon = config.icon as React.ElementType;
+  return (
+    <div className="relative">
+      {/* Hero band */}
+      <div className={`relative overflow-hidden bg-gradient-to-br ${config.heroGradient} text-white pb-10`}>
+        {/* Grid texture */}
+        <div className="absolute inset-0 pointer-events-none opacity-[0.07]"
+          style={{ backgroundImage: "linear-gradient(to right,#fff 1px,transparent 1px),linear-gradient(to bottom,#fff 1px,transparent 1px)", backgroundSize: "40px 40px" }} />
+        {/* Glow orbs */}
+        <motion.div
+          animate={{ scale: [1, 1.15, 1], opacity: [0.18, 0.28, 0.18] }}
+          transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute -top-24 -right-24 w-96 h-96 rounded-full blur-[100px] pointer-events-none"
+          style={{ background: `${config.accentHex}55` }}
+        />
+        <motion.div
+          animate={{ scale: [1, 1.1, 1], opacity: [0.12, 0.2, 0.12] }}
+          transition={{ duration: 9, repeat: Infinity, ease: "easeInOut", delay: 2 }}
+          className="absolute -bottom-16 -left-16 w-72 h-72 rounded-full blur-[80px] pointer-events-none"
+          style={{ background: `${config.accentHex}44` }}
+        />
+        {/* Animated background icons */}
+        <CategoryBackground slug={slug} />
+        <div className="absolute inset-0 bg-black/10 pointer-events-none" />
+
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-6">
+          {/* Back button */}
+          <motion.button
+            initial={{ opacity: 0, x: -16 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.4 }}
+            onClick={() => nav(-1)}
+            className="mb-8 inline-flex items-center gap-2 rounded-full bg-white/15 backdrop-blur-sm px-4 py-2 text-sm font-medium text-white hover:bg-white/25 transition-colors border border-white/20"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Powrót
+          </motion.button>
+
+          {/* Main hero content */}
+          <div className="flex flex-col items-center text-center">
+            {/* Mood badge */}
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.1 }}
+              className="mb-5 inline-flex items-center gap-2 rounded-full bg-white/15 border border-white/25 px-4 py-1.5 backdrop-blur-sm"
+            >
+              <motion.div
+                animate={{ scale: [1, 1.3, 1] }}
+                transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                className="h-1.5 w-1.5 rounded-full bg-white"
+              />
+              <span className="text-xs font-bold uppercase tracking-widest text-white/90">{config.moodLabel}</span>
+            </motion.div>
+
+            {/* Icon + title */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+              className="flex flex-col items-center gap-5"
+            >
+              <div className="relative">
+                <motion.div
+                  animate={{ rotate: [-3, 0, -3] }}
+                  transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+                  className={`w-20 h-20 rounded-2xl bg-white shadow-2xl flex items-center justify-center ${config.theme.primary}`}
+                  style={{ boxShadow: `0 20px 60px -10px ${config.accentHex}60` }}
+                >
+                  <Icon className="w-10 h-10" />
+                </motion.div>
+                {/* Glow ring */}
+                <motion.div
+                  animate={{ scale: [1, 1.2, 1], opacity: [0.4, 0.7, 0.4] }}
+                  transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+                  className="absolute inset-0 rounded-2xl pointer-events-none"
+                  style={{ boxShadow: `0 0 0 6px ${config.accentHex}30` }}
+                />
+              </div>
+              <div>
+                <h1 className="text-5xl sm:text-6xl font-black tracking-tight text-white drop-shadow-lg">{config.title}</h1>
+                <p className="mt-3 text-base sm:text-lg text-white/75 max-w-lg mx-auto leading-relaxed">{config.description}</p>
+              </div>
+            </motion.div>
+          </div>
+        </div>
+
+        {/* Wave bottom — buttons will straddle this edge */}
+        <div className="relative z-10 mb-[-22px]">
+          <svg viewBox="0 0 1440 56" preserveAspectRatio="none" className="w-full h-14 block">
+            <path d="M0,28 C360,56 720,0 1080,28 C1260,42 1380,14 1440,28 L1440,56 L0,56 Z" className="fill-background" />
+          </svg>
+        </div>
+      </div>
+
+      {/* Filter buttons — exactly straddling the hero/content boundary */}
+      <div className="relative z-20 flex justify-center gap-3">
+        {(["newest", "popular", "recommended"] as const).map((s, i) => (
+          <motion.button
+            key={s}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.25 + i * 0.07 }}
+            onClick={() => { setSortBy(s); setCurrentPage(1); }}
+            className={`px-6 py-2.5 rounded-full text-sm font-bold transition-all duration-200 shadow-lg border ${
+              sortBy === s
+                ? `${config.theme.accent} text-white border-transparent shadow-xl`
+                : `bg-card text-foreground border-border hover:bg-muted hover:shadow-md`
+            }`}
+            style={sortBy === s ? { boxShadow: `0 8px 24px -4px ${config.accentHex}50` } : {}}
+          >
+            {s === "newest" ? "Najnowsze" : s === "popular" ? "Popularne" : "Polecane"}
+          </motion.button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 // ─── Desktop Category Page ────────────────────────────────────────────────────
 export default function CategoryPage() {
   const { slug: rawSlug } = useParams();
@@ -1198,57 +1333,17 @@ export default function CategoryPage() {
 
       <main>
         {/* Category Hero */}
-        <div className={`relative overflow-hidden bg-gradient-to-br ${config.heroGradient} text-white`}>
-          <CategoryBackground slug={slug} />
-          <div className="absolute inset-0 bg-black/10" />
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-16">
-            <motion.button
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              onClick={() => nav(-1)}
-              className="mb-8 inline-flex items-center gap-2 rounded-full bg-white/15 backdrop-blur-sm px-4 py-2 text-sm font-medium hover:bg-white/20 transition-colors"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Powrót
-            </motion.button>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, ease: "easeOut" }}
-              className="flex flex-col items-center text-center"
-            >
-              <div className="flex flex-col items-center gap-4">
-                <div className={`w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white shadow-lg flex items-center justify-center ${config.theme.primary} transform -rotate-3 hover:rotate-0 transition-transform duration-300 shrink-0`}>
-                  <Icon className="w-8 h-8 sm:w-10 sm:h-10" />
-                </div>
-                <div>
-                  <h1 className="text-4xl sm:text-5xl font-black tracking-tight">{config.title}</h1>
-                  <p className="mt-3 text-base sm:text-lg text-white/80 max-w-xl mx-auto leading-relaxed">{config.description}</p>
-                </div>
-              </div>
-            </motion.div>
-          </div>
-          {/* Filter buttons — half on hero, half below */}
-          <div className="relative z-20 flex justify-center gap-3 pb-0 translate-y-[50%]">
-            {(["newest", "popular", "recommended"] as const).map((s) => (
-              <button
-                key={s}
-                onClick={() => { setSortBy(s); setCurrentPage(1); }}
-                className={`px-5 py-2.5 rounded-full text-sm font-semibold transition-all shadow-xl ${
-                  sortBy === s
-                    ? `${config.theme.accent} text-white border border-white/20`
-                    : `bg-card text-foreground border border-border hover:bg-muted`
-                }`}
-              >
-                {s === "newest" ? "Najnowsze" : s === "popular" ? "Popularne" : "Polecane"}
-              </button>
-            ))}
-          </div>
-        </div>
+        <DesktopCategoryHero
+          config={config}
+          slug={slug}
+          sortBy={sortBy}
+          setSortBy={setSortBy}
+          setCurrentPage={setCurrentPage}
+          nav={nav}
+        />
 
         {/* Articles Content */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-16 w-full">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 w-full">
           <div className="flex flex-col lg:flex-row gap-8">
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between mb-8">
