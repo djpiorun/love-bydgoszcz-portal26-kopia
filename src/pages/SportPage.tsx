@@ -207,10 +207,6 @@ export default function SportPage() {
   const heroY = useTransform(scrollYProgress, [0, 1], ["0%", "40%"]);
   const heroOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
 
-  if (articles === undefined || allTeams === undefined) {
-    return <SportSkeleton />;
-  }
-
   const safeArticles = resolvedArticles ?? [];
   const safeTeams = allTeams ?? [];
   const safeHeroConfig = heroConfig ?? [];
@@ -247,6 +243,10 @@ export default function SportPage() {
   const animatedPilka = useCountUp(stats.pilka);
   const animatedZuzel = useCountUp(stats.zuzel);
   const animatedSiatkowka = useCountUp(stats.siatkowka);
+
+  if (articles === undefined || allTeams === undefined) {
+    return <SportSkeleton />;
+  }
 
   const featuredArticles = filteredArticles.filter((a) => a.featured);
   const regularArticles = filteredArticles.filter((a) => !a.featured);
