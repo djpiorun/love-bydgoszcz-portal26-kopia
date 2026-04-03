@@ -6,10 +6,9 @@ export const list = query({
   handler: async (ctx) => {
     const teams = await ctx.db
       .query("sport_teams")
-      .filter((q) => q.eq(q.field("isActive"), true))
-      .collect();
+      .take(100);
 
-    return teams;
+    return teams.filter((team) => team.isActive !== false);
   },
 });
 
@@ -36,10 +35,9 @@ export const bySportType = query({
     const teams = await ctx.db
       .query("sport_teams")
       .withIndex("by_sportType", (q) => q.eq("sportType", args.sportType))
-      .filter((q) => q.eq(q.field("isActive"), true))
-      .collect();
+      .take(100);
 
-    return teams;
+    return teams.filter((team) => team.isActive !== false);
   },
 });
 
@@ -69,7 +67,7 @@ export const search = query({
       .withSearchIndex("search_name", (q) => q.search("name", args.searchTerm))
       .take(20);
 
-    return results;
+    return results.filter((team) => team.isActive !== false);
   },
 });
 

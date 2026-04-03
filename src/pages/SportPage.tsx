@@ -207,23 +207,40 @@ export default function SportPage() {
   const heroY = useTransform(scrollYProgress, [0, 1], ["0%", "40%"]);
   const heroOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
 
-  const filteredArticles = resolvedArticles?.filter(a => sportFilter === "all" || (a as any).sport?.sportType === sportFilter);
+  if (articles === undefined || allTeams === undefined) {
+    return <SportSkeleton />;
+  }
+
+  const safeArticles = resolvedArticles ?? [];
+  const safeTeams = allTeams ?? [];
+  const safeHeroConfig = heroConfig ?? [];
+  const safeRecentMatches = recentMatches ?? [];
+
+  const filteredArticles = safeArticles.filter(
+    (a) => sportFilter === "all" || (a as any).sport?.sportType === sportFilter
+  );
 
   const heroTeams = (() => {
-    if (!allTeams) return [];
-    const activeTeams = allTeams.filter(t => t.isActive !== false);
-    if (heroConfig && heroConfig.length > 0) {
-      const visibleConfig = heroConfig.filter(c => c.isVisible).sort((a, b) => a.order - b.order);
-      return visibleConfig.map(c => activeTeams.find(t => t._id === c.itemId)).filter(Boolean);
+    const activeTeams = safeTeams.filter((t) => t?.isActive !== false);
+    if (safeHeroConfig.length > 0) {
+      const visibleConfig = safeHeroConfig
+        .filter((c) => c?.isVisible)
+        .sort((a, b) => a.order - b.order);
+
+      const mappedTeams = visibleConfig
+        .map((c) => activeTeams.find((t) => t && t._id === c.itemId))
+        .filter(Boolean);
+
+      if (mappedTeams.length > 0) return mappedTeams;
     }
     return activeTeams.slice(0, 8);
   })();
 
   const stats = {
-    total: resolvedArticles?.length || 0,
-    pilka: resolvedArticles?.filter(a => (a as any).sport?.sportType === "pilka_nozna").length || 0,
-    zuzel: resolvedArticles?.filter(a => (a as any).sport?.sportType === "zuzel").length || 0,
-    siatkowka: resolvedArticles?.filter(a => (a as any).sport?.sportType === "siatkowka").length || 0,
+    total: safeArticles.length,
+    pilka: safeArticles.filter((a) => (a as any).sport?.sportType === "pilka_nozna").length,
+    zuzel: safeArticles.filter((a) => (a as any).sport?.sportType === "zuzel").length,
+    siatkowka: safeArticles.filter((a) => (a as any).sport?.sportType === "siatkowka").length,
   };
 
   const animatedTotal = useCountUp(stats.total);
@@ -231,10 +248,8 @@ export default function SportPage() {
   const animatedZuzel = useCountUp(stats.zuzel);
   const animatedSiatkowka = useCountUp(stats.siatkowka);
 
-  if (resolvedArticles === undefined) return <SportSkeleton />;
-
-  const featuredArticles = filteredArticles?.filter(a => a.featured) || [];
-  const regularArticles = filteredArticles?.filter(a => !a.featured) || [];
+  const featuredArticles = filteredArticles.filter((a) => a.featured);
+  const regularArticles = filteredArticles.filter((a) => !a.featured);
 
   return (
     <div className="min-h-screen bg-background">
@@ -363,7 +378,7 @@ export default function SportPage() {
       </div>
 
       {/* ── RECENT MATCH RESULTS ──────────────────────────────────────────── */}
-      {recentMatches && recentMatches.length > 0 && (
+      {safeRecentMatches.length > 0 && (
         <div className="border-b border-border/40 bg-muted/30">
           <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
             <div className="mb-3 flex items-center gap-2">
@@ -371,7 +386,7 @@ export default function SportPage() {
               <span className="text-sm font-black text-foreground">Ostatnie wyniki</span>
             </div>
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-              {recentMatches.slice(0, 6).map((match) => (
+              {safeRecentMatches.slice(0, 6).map((match) => (
                 <MatchResultCard key={match._id} match={match} />
               ))}
             </div>

@@ -36,13 +36,29 @@ export default function SportTeamProfilePage() {
   const allArticles = useQuery(api.articles.list, { category: "sport", limit: 100 });
   const resolvedArticles = useResolvedArticles(allArticles);
 
-  const relatedArticles = resolvedArticles?.filter(a => {
+  const safeArticles = resolvedArticles ?? [];
+
+  if (team === undefined || allArticles === undefined) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Navbar />
+        <div className="flex items-center justify-center py-32">
+          <div className="h-12 w-12 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+        </div>
+      </div>
+    );
+  }
+
+  const relatedArticles = safeArticles.filter((a) => {
     const sport = (a as any).sport;
     if (!sport) return false;
     const teamId = team?._id;
-    if (sport.teamIds?.includes(teamId) || sport.teamIds?.includes(slug)) return true;
-    if (sport.homeTeam?.id === teamId || sport.homeTeam?.id === slug) return true;
-    if (sport.awayTeam?.id === teamId || sport.awayTeam?.id === slug) return true;
+    if (teamId && sport.teamIds?.includes(teamId)) return true;
+    if (slug && sport.teamIds?.includes(slug)) return true;
+    if (teamId && sport.homeTeam?.id === teamId) return true;
+    if (slug && sport.homeTeam?.id === slug) return true;
+    if (teamId && sport.awayTeam?.id === teamId) return true;
+    if (slug && sport.awayTeam?.id === slug) return true;
     if (team?.name && (sport.homeTeam?.name === team.name || sport.awayTeam?.name === team.name)) return true;
     return false;
   }).slice(0, 8) || [];
@@ -297,7 +313,11 @@ export default function SportTeamProfilePage() {
                   )}
                   <div className="min-w-0 flex flex-col justify-center">
                     <h3 className="line-clamp-2 text-sm font-bold text-foreground group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">{article.title}</h3>
-                    <p className="mt-1 text-xs text-muted-foreground">{new Date(article.publishedAt).toLocaleDateString("pl-PL")}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {article.publishedAt
+                        ? new Date(article.publishedAt).toLocaleDateString("pl-PL")
+                        : "Materiał sportowy"}
+                    </p>
                   </div>
                 </motion.div>
               ))}
