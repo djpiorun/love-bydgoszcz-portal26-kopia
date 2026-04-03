@@ -1158,7 +1158,7 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
   );
 }
 
-// ─── Desktop Category Hero ────────────────────────────────────────────────────
+// ─── Desktop Category Hero (lifestyle redesign) ───────────────────────────────
 function DesktopCategoryHero({
   config,
   slug,
@@ -1175,115 +1175,289 @@ function DesktopCategoryHero({
   nav: ReturnType<typeof useNavigate>;
 }) {
   const Icon = config.icon as React.ElementType;
+  const bgIcons = config.bgIcons;
+
+  // Per-category lifestyle palette — light pastel / dark rich
+  const LIFESTYLE_PALETTE: Record<string, {
+    lightBg: string; lightAccent: string; lightText: string; lightSubtext: string; lightBadgeBg: string; lightBadgeText: string;
+    darkBg: string; darkAccent: string; darkText: string; darkSubtext: string; darkBadgeBg: string; darkBadgeText: string;
+    iconBg: string; iconColor: string; glowColor: string; accentBtn: string;
+  }> = {
+    miasto: {
+      lightBg: "bg-gradient-to-br from-sky-50 via-blue-50/80 to-white",
+      lightAccent: "bg-blue-500", lightText: "text-slate-900", lightSubtext: "text-slate-500",
+      lightBadgeBg: "bg-blue-100/80", lightBadgeText: "text-blue-700",
+      darkBg: "dark:bg-gradient-to-br dark:from-[#0a1628] dark:via-[#0d1f3c] dark:to-[#0a1628]",
+      darkAccent: "dark:bg-blue-500", darkText: "dark:text-white", darkSubtext: "dark:text-slate-400",
+      darkBadgeBg: "dark:bg-blue-900/50", darkBadgeText: "dark:text-blue-300",
+      iconBg: "bg-blue-500", iconColor: "text-white", glowColor: "#3b82f6", accentBtn: "bg-blue-500",
+    },
+    rozrywka: {
+      lightBg: "bg-gradient-to-br from-rose-50 via-pink-50/80 to-white",
+      lightAccent: "bg-rose-500", lightText: "text-slate-900", lightSubtext: "text-slate-500",
+      lightBadgeBg: "bg-rose-100/80", lightBadgeText: "text-rose-700",
+      darkBg: "dark:bg-gradient-to-br dark:from-[#1a0812] dark:via-[#2a0d1e] dark:to-[#1a0812]",
+      darkAccent: "dark:bg-rose-500", darkText: "dark:text-white", darkSubtext: "dark:text-slate-400",
+      darkBadgeBg: "dark:bg-rose-900/50", darkBadgeText: "dark:text-rose-300",
+      iconBg: "bg-rose-500", iconColor: "text-white", glowColor: "#f43f5e", accentBtn: "bg-rose-500",
+    },
+    kultura: {
+      lightBg: "bg-gradient-to-br from-amber-50 via-orange-50/80 to-white",
+      lightAccent: "bg-amber-500", lightText: "text-slate-900", lightSubtext: "text-slate-500",
+      lightBadgeBg: "bg-amber-100/80", lightBadgeText: "text-amber-700",
+      darkBg: "dark:bg-gradient-to-br dark:from-[#1a1000] dark:via-[#2a1a00] dark:to-[#1a1000]",
+      darkAccent: "dark:bg-amber-500", darkText: "dark:text-white", darkSubtext: "dark:text-slate-400",
+      darkBadgeBg: "dark:bg-amber-900/50", darkBadgeText: "dark:text-amber-300",
+      iconBg: "bg-amber-500", iconColor: "text-white", glowColor: "#f59e0b", accentBtn: "bg-amber-500",
+    },
+    biznes: {
+      lightBg: "bg-gradient-to-br from-emerald-50 via-teal-50/80 to-white",
+      lightAccent: "bg-emerald-600", lightText: "text-slate-900", lightSubtext: "text-slate-500",
+      lightBadgeBg: "bg-emerald-100/80", lightBadgeText: "text-emerald-700",
+      darkBg: "dark:bg-gradient-to-br dark:from-[#001a10] dark:via-[#002a18] dark:to-[#001a10]",
+      darkAccent: "dark:bg-emerald-500", darkText: "dark:text-white", darkSubtext: "dark:text-slate-400",
+      darkBadgeBg: "dark:bg-emerald-900/50", darkBadgeText: "dark:text-emerald-300",
+      iconBg: "bg-emerald-600", iconColor: "text-white", glowColor: "#10b981", accentBtn: "bg-emerald-600",
+    },
+    gastronomia: {
+      lightBg: "bg-gradient-to-br from-orange-50 via-amber-50/80 to-white",
+      lightAccent: "bg-orange-500", lightText: "text-slate-900", lightSubtext: "text-slate-500",
+      lightBadgeBg: "bg-orange-100/80", lightBadgeText: "text-orange-700",
+      darkBg: "dark:bg-gradient-to-br dark:from-[#1a0800] dark:via-[#2a1200] dark:to-[#1a0800]",
+      darkAccent: "dark:bg-orange-500", darkText: "dark:text-white", darkSubtext: "dark:text-slate-400",
+      darkBadgeBg: "dark:bg-orange-900/50", darkBadgeText: "dark:text-orange-300",
+      iconBg: "bg-orange-500", iconColor: "text-white", glowColor: "#f97316", accentBtn: "bg-orange-500",
+    },
+    medyczna: {
+      lightBg: "bg-gradient-to-br from-teal-50 via-cyan-50/80 to-white",
+      lightAccent: "bg-teal-500", lightText: "text-slate-900", lightSubtext: "text-slate-500",
+      lightBadgeBg: "bg-teal-100/80", lightBadgeText: "text-teal-700",
+      darkBg: "dark:bg-gradient-to-br dark:from-[#001a18] dark:via-[#002a24] dark:to-[#001a18]",
+      darkAccent: "dark:bg-teal-500", darkText: "dark:text-white", darkSubtext: "dark:text-slate-400",
+      darkBadgeBg: "dark:bg-teal-900/50", darkBadgeText: "dark:text-teal-300",
+      iconBg: "bg-teal-500", iconColor: "text-white", glowColor: "#14b8a6", accentBtn: "bg-teal-500",
+    },
+    bydgoszczanie: {
+      lightBg: "bg-gradient-to-br from-violet-50 via-purple-50/80 to-white",
+      lightAccent: "bg-violet-500", lightText: "text-slate-900", lightSubtext: "text-slate-500",
+      lightBadgeBg: "bg-violet-100/80", lightBadgeText: "text-violet-700",
+      darkBg: "dark:bg-gradient-to-br dark:from-[#0e0018] dark:via-[#180028] dark:to-[#0e0018]",
+      darkAccent: "dark:bg-violet-500", darkText: "dark:text-white", darkSubtext: "dark:text-slate-400",
+      darkBadgeBg: "dark:bg-violet-900/50", darkBadgeText: "dark:text-violet-300",
+      iconBg: "bg-violet-500", iconColor: "text-white", glowColor: "#8b5cf6", accentBtn: "bg-violet-500",
+    },
+  };
+
+  const pal = LIFESTYLE_PALETTE[slug] ?? LIFESTYLE_PALETTE["miasto"];
+
+  // Floating icon positions
+  const floatPositions = [
+    { top: "10%", right: "14%", size: "w-12 h-12", dur: 6.5, delay: 0, opacity: 0.12 },
+    { top: "35%", right: "5%", size: "w-18 h-18", dur: 8, delay: 1, opacity: 0.09 },
+    { top: "60%", right: "20%", size: "w-10 h-10", dur: 7, delay: 0.5, opacity: 0.11 },
+    { top: "18%", right: "35%", size: "w-7 h-7", dur: 9, delay: 1.5, opacity: 0.08 },
+    { top: "70%", right: "7%", size: "w-11 h-11", dur: 6, delay: 2, opacity: 0.1 },
+    { top: "48%", left: "3%", size: "w-9 h-9", dur: 7.5, delay: 0.8, opacity: 0.07 },
+  ];
+
   return (
     <div className="relative">
       {/* Hero band */}
-      <div className={`relative overflow-hidden bg-gradient-to-br ${config.heroGradient} text-white pb-10`}>
-        {/* Grid texture */}
-        <div className="absolute inset-0 pointer-events-none opacity-[0.07]"
-          style={{ backgroundImage: "linear-gradient(to right,#fff 1px,transparent 1px),linear-gradient(to bottom,#fff 1px,transparent 1px)", backgroundSize: "40px 40px" }} />
-        {/* Glow orbs */}
-        <motion.div
-          animate={{ scale: [1, 1.15, 1], opacity: [0.18, 0.28, 0.18] }}
-          transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute -top-24 -right-24 w-96 h-96 rounded-full blur-[100px] pointer-events-none"
-          style={{ background: `${config.accentHex}55` }}
-        />
-        <motion.div
-          animate={{ scale: [1, 1.1, 1], opacity: [0.12, 0.2, 0.12] }}
-          transition={{ duration: 9, repeat: Infinity, ease: "easeInOut", delay: 2 }}
-          className="absolute -bottom-16 -left-16 w-72 h-72 rounded-full blur-[80px] pointer-events-none"
-          style={{ background: `${config.accentHex}44` }}
-        />
-        {/* Animated background icons */}
-        <CategoryBackground slug={slug} />
-        <div className="absolute inset-0 bg-black/10 pointer-events-none" />
+      <div className={`relative overflow-hidden pt-24 pb-16 ${pal.lightBg} ${pal.darkBg}`}>
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-6">
+        {/* Dot grid texture — subtle */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            backgroundImage: `radial-gradient(${pal.glowColor}40 1px, transparent 1px)`,
+            backgroundSize: "32px 32px",
+            opacity: 0.4,
+          }}
+        />
+
+        {/* Glow orb — top right */}
+        <motion.div
+          animate={{ scale: [1, 1.15, 1], opacity: [0.12, 0.22, 0.12] }}
+          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute -top-40 -right-40 w-[560px] h-[560px] rounded-full pointer-events-none blur-[130px]"
+          style={{ background: `${pal.glowColor}35` }}
+        />
+        {/* Glow orb — bottom left */}
+        <motion.div
+          animate={{ scale: [1, 1.1, 1], opacity: [0.08, 0.15, 0.08] }}
+          transition={{ duration: 11, repeat: Infinity, ease: "easeInOut", delay: 3 }}
+          className="absolute -bottom-28 -left-28 w-[400px] h-[400px] rounded-full pointer-events-none blur-[110px]"
+          style={{ background: `${pal.glowColor}28` }}
+        />
+
+        {/* Floating decorative icons */}
+        {floatPositions.map((pos, i) => {
+          const FIcon = bgIcons[i % bgIcons.length] as React.ElementType;
+          const { size, dur, delay, opacity, ...style } = pos;
+          return (
+            <motion.div
+              key={i}
+              animate={{ y: [0, -14, 0], rotate: [0, i % 2 === 0 ? 9 : -9, 0] }}
+              transition={{ duration: dur, repeat: Infinity, ease: "easeInOut", delay }}
+              className={`absolute pointer-events-none ${pal.lightText} dark:text-white`}
+              style={{ ...style as any, opacity }}
+            >
+              <FIcon className={size} />
+            </motion.div>
+          );
+        })}
+
+        {/* Main content */}
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Back button */}
           <motion.button
-            initial={{ opacity: 0, x: -16 }}
+            initial={{ opacity: 0, x: -14 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.4 }}
+            transition={{ duration: 0.3 }}
             onClick={() => nav(-1)}
-            className="mb-8 inline-flex items-center gap-2 rounded-full bg-white/15 backdrop-blur-sm px-4 py-2 text-sm font-medium text-white hover:bg-white/25 transition-colors border border-white/20"
+            className={`mb-10 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold uppercase tracking-wider transition-all duration-200 ${pal.lightBadgeBg} ${pal.lightBadgeText} ${pal.darkBadgeBg} ${pal.darkBadgeText} hover:opacity-75`}
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="w-3.5 h-3.5" />
             Powrót
           </motion.button>
 
-          {/* Main hero content */}
-          <div className="flex flex-col items-center text-center">
-            {/* Mood badge */}
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.1 }}
-              className="mb-5 inline-flex items-center gap-2 rounded-full bg-white/15 border border-white/25 px-4 py-1.5 backdrop-blur-sm"
-            >
-              <motion.div
-                animate={{ scale: [1, 1.3, 1] }}
-                transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-                className="h-1.5 w-1.5 rounded-full bg-white"
-              />
-              <span className="text-xs font-bold uppercase tracking-widest text-white/90">{config.moodLabel}</span>
-            </motion.div>
+          {/* Split layout: left text + right icon */}
+          <div className="flex flex-col lg:flex-row items-center lg:items-center gap-8 lg:gap-20">
 
-            {/* Icon + title */}
+            {/* Left: text */}
+            <div className="flex-1 min-w-0">
+              {/* Mood badge */}
+              <motion.div
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: 0.08 }}
+                className={`mb-5 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] ${pal.lightBadgeBg} ${pal.lightBadgeText} ${pal.darkBadgeBg} ${pal.darkBadgeText}`}
+              >
+                <motion.span
+                  animate={{ scale: [1, 1.5, 1], opacity: [0.7, 1, 0.7] }}
+                  transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
+                  className={`inline-block h-1.5 w-1.5 rounded-full ${pal.iconBg}`}
+                />
+                {config.moodLabel}
+              </motion.div>
+
+              {/* Title */}
+              <motion.h1
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+                className={`text-5xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[0.95] ${pal.lightText} ${pal.darkText}`}
+              >
+                {config.title}
+              </motion.h1>
+
+              {/* Description */}
+              <motion.p
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, delay: 0.2 }}
+                className={`mt-5 text-base sm:text-lg leading-relaxed max-w-md ${pal.lightSubtext} ${pal.darkSubtext}`}
+              >
+                {config.description}
+              </motion.p>
+
+              {/* Meta row */}
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.4, delay: 0.3 }}
+                className={`mt-6 flex items-center gap-3 text-xs font-semibold ${pal.lightSubtext} ${pal.darkSubtext}`}
+              >
+                <span className="flex items-center gap-1.5">
+                  <Flame className="w-3.5 h-3.5" />
+                  Bydgoszcz
+                </span>
+                <span className="h-3 w-px bg-current opacity-25" />
+                <span className="flex items-center gap-1.5">
+                  <Star className="w-3.5 h-3.5" />
+                  Redakcja LoveBydgoszcz
+                </span>
+              </motion.div>
+            </div>
+
+            {/* Right: large icon display */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-              className="flex flex-col items-center gap-5"
+              initial={{ opacity: 0, scale: 0.8, rotate: -6 }}
+              animate={{ opacity: 1, scale: 1, rotate: 0 }}
+              transition={{ duration: 0.65, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
+              className="shrink-0"
             >
               <div className="relative">
+                {/* Outer glow ring */}
                 <motion.div
-                  animate={{ rotate: [-3, 0, -3] }}
+                  animate={{ scale: [1, 1.1, 1], opacity: [0.25, 0.45, 0.25] }}
                   transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                  className={`w-20 h-20 rounded-2xl bg-white shadow-2xl flex items-center justify-center ${config.theme.primary}`}
-                  style={{ boxShadow: `0 20px 60px -10px ${config.accentHex}60` }}
-                >
-                  <Icon className="w-10 h-10" />
-                </motion.div>
-                {/* Glow ring */}
-                <motion.div
-                  animate={{ scale: [1, 1.2, 1], opacity: [0.4, 0.7, 0.4] }}
-                  transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-                  className="absolute inset-0 rounded-2xl pointer-events-none"
-                  style={{ boxShadow: `0 0 0 6px ${config.accentHex}30` }}
+                  className="absolute inset-0 rounded-[2.8rem] pointer-events-none"
+                  style={{ boxShadow: `0 0 0 14px ${pal.glowColor}18, 0 0 80px 24px ${pal.glowColor}20` }}
                 />
-              </div>
-              <div>
-                <h1 className="text-5xl sm:text-6xl font-black tracking-tight text-white drop-shadow-lg">{config.title}</h1>
-                <p className="mt-3 text-base sm:text-lg text-white/75 max-w-lg mx-auto leading-relaxed">{config.description}</p>
+                {/* Main icon box */}
+                <motion.div
+                  animate={{ rotate: [-2, 2, -2], y: [0, -6, 0] }}
+                  transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+                  className={`w-36 h-36 sm:w-44 sm:h-44 rounded-[2.8rem] ${pal.iconBg} ${pal.iconColor} flex items-center justify-center shadow-2xl`}
+                  style={{ boxShadow: `0 28px 80px -16px ${pal.glowColor}55` }}
+                >
+                  <Icon className="w-18 h-18 sm:w-22 sm:h-22" style={{ width: "4.5rem", height: "4.5rem" }} />
+                </motion.div>
+                {/* Orbiting badge 1 */}
+                <motion.div
+                  animate={{ rotate: [0, 360] }}
+                  transition={{ duration: 14, repeat: Infinity, ease: "linear" }}
+                  className="absolute -top-5 -right-5"
+                  style={{ transformOrigin: "calc(50% + 5px) calc(50% + 5px)" }}
+                >
+                  <motion.div
+                    animate={{ rotate: [0, -360] }}
+                    transition={{ duration: 14, repeat: Infinity, ease: "linear" }}
+                    className={`w-11 h-11 rounded-2xl ${pal.lightBadgeBg} ${pal.darkBadgeBg} ${pal.lightBadgeText} ${pal.darkBadgeText} flex items-center justify-center shadow-lg border border-white/60 dark:border-white/10`}
+                  >
+                    {bgIcons[1] && (() => { const B = bgIcons[1] as React.ElementType; return <B className="w-5 h-5" />; })()}
+                  </motion.div>
+                </motion.div>
+                {/* Orbiting badge 2 */}
+                <motion.div
+                  animate={{ rotate: [180, 540] }}
+                  transition={{ duration: 18, repeat: Infinity, ease: "linear" }}
+                  className="absolute -bottom-4 -left-6"
+                  style={{ transformOrigin: "calc(50% + 6px) calc(50% + 4px)" }}
+                >
+                  <motion.div
+                    animate={{ rotate: [-180, -540] }}
+                    transition={{ duration: 18, repeat: Infinity, ease: "linear" }}
+                    className={`w-9 h-9 rounded-xl ${pal.lightBadgeBg} ${pal.darkBadgeBg} ${pal.lightBadgeText} ${pal.darkBadgeText} flex items-center justify-center shadow-md border border-white/60 dark:border-white/10`}
+                  >
+                    {bgIcons[2] && (() => { const C = bgIcons[2] as React.ElementType; return <C className="w-4 h-4" />; })()}
+                  </motion.div>
+                </motion.div>
               </div>
             </motion.div>
           </div>
         </div>
 
-        {/* Wave bottom — buttons will straddle this edge */}
-        <div className="relative z-10 mb-[-22px]">
-          <svg viewBox="0 0 1440 56" preserveAspectRatio="none" className="w-full h-14 block">
-            <path d="M0,28 C360,56 720,0 1080,28 C1260,42 1380,14 1440,28 L1440,56 L0,56 Z" className="fill-background" />
-          </svg>
-        </div>
+        {/* Soft bottom fade */}
+        <div className="absolute bottom-0 inset-x-0 h-20 pointer-events-none bg-gradient-to-t from-background/80 to-transparent" />
       </div>
 
-      {/* Filter buttons — exactly straddling the hero/content boundary */}
-      <div className="relative z-20 flex justify-center gap-3">
+      {/* Filter buttons — straddling the hero/content boundary */}
+      <div className="relative z-20 flex justify-center gap-3 -mt-[22px]">
         {(["newest", "popular", "recommended"] as const).map((s, i) => (
           <motion.button
             key={s}
-            initial={{ opacity: 0, y: 12 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.25 + i * 0.07 }}
+            transition={{ duration: 0.35, delay: 0.28 + i * 0.07 }}
             onClick={() => { setSortBy(s); setCurrentPage(1); }}
-            className={`px-6 py-2.5 rounded-full text-sm font-bold transition-all duration-200 shadow-lg border ${
+            className={`px-5 py-2.5 rounded-full text-sm font-bold transition-all duration-200 shadow-lg border ${
               sortBy === s
-                ? `${config.theme.accent} text-white border-transparent shadow-xl`
+                ? `${pal.accentBtn} text-white border-transparent`
                 : `bg-card text-foreground border-border hover:bg-muted hover:shadow-md`
             }`}
-            style={sortBy === s ? { boxShadow: `0 8px 24px -4px ${config.accentHex}50` } : {}}
+            style={sortBy === s ? { boxShadow: `0 8px 24px -4px ${pal.glowColor}50` } : {}}
           >
             {s === "newest" ? "Najnowsze" : s === "popular" ? "Popularne" : "Polecane"}
           </motion.button>
