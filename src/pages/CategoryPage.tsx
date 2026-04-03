@@ -885,7 +885,7 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
         style={{
           background: `linear-gradient(160deg, ${config.headerFrom} 0%, ${config.headerTo} 100%)`,
           paddingTop: "calc(4.6rem + env(safe-area-inset-top, 0px))",
-          paddingBottom: "5.5rem",
+          paddingBottom: "1rem",
         }}
       >
         <CategoryBackground slug={slug} />
@@ -897,14 +897,12 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
             backgroundSize: "128px 128px",
           }}
         />
-        {/* Gradient fade at bottom — bleeds into content */}
-        <div
-          className="absolute inset-x-0 bottom-0 pointer-events-none"
-          style={{
-            height: "12rem",
-            background: `linear-gradient(to bottom, transparent, var(--background))`,
-          }}
-        />
+        {/* Wave at bottom */}
+        <div className="absolute inset-x-0 bottom-0 pointer-events-none z-10">
+          <svg viewBox="0 0 1440 80" preserveAspectRatio="none" className="h-16 w-full block">
+            <path d="M0,40 C360,80 720,0 1080,40 C1260,60 1380,20 1440,40 L1440,80 L0,80 Z" className="fill-background" />
+          </svg>
+        </div>
 
         <div className="relative z-10 px-4">
           {/* Row 1: Back button + Rolka button — right under top bar */}
@@ -989,8 +987,8 @@ function MobileCategoryPage({ slug, config }: { slug: string; config: CategoryCo
         </div>
       </div>
 
-      {/* ── Content — overlaps the gradient fade ── */}
-      <div className="relative z-10 -mt-[4.5rem] px-4 space-y-5">
+      {/* ── Content ── */}
+      <div className="relative z-10 px-4 space-y-5 pt-2">
         {!articles ? (
           <div className="pt-[4.5rem]"><SkeletonLoader /></div>
         ) : articles.length === 0 ? (
