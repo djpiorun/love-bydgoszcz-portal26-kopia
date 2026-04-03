@@ -1307,6 +1307,16 @@ export default function ArticlePage() {
   const [ageVerified, setAgeVerified] = useState(false);
   const isMobile = useIsMobile();
 
+  const goBack = () => {
+    if (window.history.length > 1) {
+      navigate(-1);
+    } else if (article?.category) {
+      navigate(`/${article.category}`);
+    } else {
+      navigate("/");
+    }
+  };
+
   const handleMobileShare = async () => {
     const url = window.location.href;
     const title = article?.title || "Love Bydgoszcz";
@@ -1469,7 +1479,7 @@ export default function ArticlePage() {
                   initial={{ opacity: 0, x: -12 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ duration: 0.3 }}
-                  onClick={() => navigate(-1 as any)}
+                  onClick={goBack}
                   className="flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-black/35 text-white backdrop-blur-md active:scale-95 shadow-lg"
                 >
                   <ArrowLeft className="h-4 w-4" />
@@ -1712,7 +1722,7 @@ export default function ArticlePage() {
             <div className="mb-4 flex flex-col gap-3 lg:mb-5 lg:flex-row lg:items-center lg:justify-between">
               <div className="flex flex-wrap items-center gap-3 lg:pl-0">
                 <button
-                  onClick={() => navigate(-1)}
+                  onClick={goBack}
                   className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground lg:-ml-24 xl:-ml-28"
                 >
                   <ArrowLeft className="w-4 h-4" /> Wróć

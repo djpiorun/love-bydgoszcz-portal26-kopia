@@ -159,9 +159,9 @@ export default function OurActionsPage() {
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-            className="text-center pb-10"
+            className="text-center pb-4"
           >
-            <div className="flex justify-start mb-4">
+            <div className="flex justify-start mb-2">
               <motion.div
                 initial={{ scale: 0.8, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
@@ -173,23 +173,17 @@ export default function OurActionsPage() {
               </motion.div>
             </div>
 
-            <h1 className="mb-4 text-6xl font-black tracking-[-0.04em] text-white md:text-8xl" style={{ lineHeight: 0.88 }}>
+            <h1 className="mb-2 text-6xl font-black tracking-[-0.04em] text-white md:text-8xl" style={{ lineHeight: 0.88 }}>
               <span className="block">Nasze</span>
               <span className="block text-white/75 text-5xl md:text-6xl font-bold" style={{ marginTop: "-0.1em" }}>Działania</span>
             </h1>
 
-            <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-white/70">
+            <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-white/70">
               Inicjatywy, projekty i kampanie redakcji Love Bydgoszcz dla naszego miasta i społeczności
             </p>
           </motion.div>
         </div>
 
-        {/* Wave */}
-        <div className="relative z-10">
-          <svg viewBox="0 0 1440 80" preserveAspectRatio="none" className="h-16 w-full block">
-            <path d="M0,40 C360,80 720,0 1080,40 C1260,60 1380,20 1440,40 L1440,80 L0,80 Z" className="fill-background" />
-          </svg>
-        </div>
       </div>
 
       {/* ── FILTER BAR ─────────────────────────────────────────────────────── */}

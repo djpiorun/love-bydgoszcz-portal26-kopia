@@ -102,7 +102,7 @@ function PoliticsArticleCard({ article, index }: { article: any; index: number }
                   </>
                 )}
               </div>
-              <div className="flex items-center gap-1 rounded-full border border-slate-200 dark:border-slate-700 px-2.5 py-1 text-xs font-bold text-slate-600 dark:text-slate-400 opacity-0 group-hover:opacity-100 transition-all duration-200 group-hover:border-slate-400 dark:group-hover:border-slate-500 group-hover:bg-slate-50 dark:group-hover:bg-slate-800/50">
+              <div className="flex items-center gap-1 rounded-full border border-slate-200 dark:border-slate-700 px-2.5 py-1 text-xs font-bold text-slate-600 dark:text-slate-400 transition-all duration-200 group-hover:border-slate-400 dark:group-hover:border-slate-500 group-hover:bg-slate-50 dark:group-hover:bg-slate-800/50">
                 Czytaj <ChevronRight className="h-3 w-3" />
               </div>
             </div>
@@ -215,9 +215,9 @@ export default function PoliticsPage() {
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-            className="text-center pb-8"
+            className="text-center pb-4"
           >
-            <div className="flex justify-start mb-4">
+            <div className="flex justify-start mb-2">
               <motion.div
                 initial={{ scale: 0.8, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
@@ -229,7 +229,7 @@ export default function PoliticsPage() {
               </motion.div>
             </div>
 
-            <div className="relative mb-6">
+            <div className="relative mb-4">
               <h1 className="text-7xl font-black tracking-[-0.05em] text-white md:text-9xl leading-none">
                 <span className="block">Polityka</span>
               </h1>
@@ -243,9 +243,9 @@ export default function PoliticsPage() {
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.5 }}
-                className="mb-8"
+                className="mb-4"
               >
-                <div className="mb-5 flex items-center gap-3">
+                <div className="mb-3 flex items-center gap-3">
                   <div className="h-px flex-1 bg-white/15" />
                   <span className="text-[11px] font-black uppercase tracking-[0.2em] text-white/60">Politycy</span>
                   <div className="h-px flex-1 bg-white/15" />
@@ -275,11 +275,6 @@ export default function PoliticsPage() {
           </motion.div>
         </div>
 
-        <div className="relative z-10">
-          <svg viewBox="0 0 1440 80" preserveAspectRatio="none" className="h-16 w-full block">
-            <path d="M0,40 C360,80 720,0 1080,40 C1260,60 1380,20 1440,40 L1440,80 L0,80 Z" className="fill-background" />
-          </svg>
-        </div>
       </div>
 
       {/* ── FILTER BAR ─────────────────────────────────────────────────────── */}
@@ -323,10 +318,10 @@ export default function PoliticsPage() {
       </div>
 
       {/* ── CONTENT ───────────────────────────────────────────────────────── */}
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
         {featuredArticles.length > 0 && (
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
-            <div className="mb-4 flex items-center gap-3">
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
+            <div className="mb-3 flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-700 dark:bg-slate-600 shadow-lg">
                 <BookOpen className="h-5 w-5 text-white" />
               </div>

@@ -234,9 +234,9 @@ export default function InvestmentsPage() {
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-            className="text-center pb-8"
+            className="text-center pb-4"
           >
-            <div className="flex justify-start mb-4">
+            <div className="flex justify-start mb-2">
               <motion.div
                 initial={{ scale: 0.8, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
@@ -248,7 +248,7 @@ export default function InvestmentsPage() {
               </motion.div>
             </div>
 
-            <div className="relative mb-6">
+            <div className="relative mb-4">
               <h1 className="text-7xl font-black tracking-[-0.05em] text-white md:text-9xl leading-none">
                 <span className="block">Inwestycje</span>
               </h1>
@@ -262,9 +262,9 @@ export default function InvestmentsPage() {
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.5 }}
-                className="mb-8"
+                className="mb-4"
               >
-                <div className="mb-5 flex items-center gap-3">
+                <div className="mb-3 flex items-center gap-3">
                   <div className="h-px flex-1 bg-white/15" />
                   <span className="text-[11px] font-black uppercase tracking-[0.2em] text-white/60">Kluczowe inwestycje</span>
                   <div className="h-px flex-1 bg-white/15" />
@@ -294,11 +294,6 @@ export default function InvestmentsPage() {
           </motion.div>
         </div>
 
-        <div className="relative z-10">
-          <svg viewBox="0 0 1440 80" preserveAspectRatio="none" className="h-16 w-full block">
-            <path d="M0,40 C360,80 720,0 1080,40 C1260,60 1380,20 1440,40 L1440,80 L0,80 Z" className="fill-background" />
-          </svg>
-        </div>
       </div>
 
       {/* ── FILTER BAR ─────────────────────────────────────────────────────── */}
@@ -331,10 +326,10 @@ export default function InvestmentsPage() {
       </div>
 
       {/* ── CONTENT ───────────────────────────────────────────────────────── */}
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
         {featuredArticles.length > 0 && (
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
-            <div className="mb-4 flex items-center gap-3">
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
+            <div className="mb-3 flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-600 to-red-600 shadow-lg">
                 <TrendingUp className="h-5 w-5 text-white" />
               </div>
