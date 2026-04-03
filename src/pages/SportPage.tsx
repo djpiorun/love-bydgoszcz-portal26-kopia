@@ -84,13 +84,18 @@ function SportArticleCard({ article, index }: { article: any; index: number }) {
                 <span className="text-[10px] font-black text-yellow-900">HOT</span>
               </div>
             )}
-            {fixtureLabel && (
-              <div className="absolute bottom-3 left-3 right-3">
-                <div className="rounded-xl bg-black/70 backdrop-blur-sm border border-white/10 px-3 py-1.5 text-center">
-                  <p className="text-xs font-black text-white">{fixtureLabel}</p>
+            {fixtureLabel && (() => {
+              const parts = fixtureLabel.split(" vs ");
+              return (
+                <div className="absolute bottom-3 left-3 right-3">
+                  <div className="rounded-xl bg-black/75 backdrop-blur-sm border border-white/15 px-3 py-2 flex items-center justify-center gap-2">
+                    <span className="text-xs font-black text-white truncate flex-1 text-right">{parts[0]}</span>
+                    <span className="text-[10px] font-black text-blue-300 italic shrink-0 px-1">vs</span>
+                    <span className="text-xs font-black text-white truncate flex-1 text-left">{parts[1] || ""}</span>
+                  </div>
                 </div>
-              </div>
-            )}
+              );
+            })()}
           </div>
         ) : (
           <div className="relative h-52 shrink-0 bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-blue-950/30 dark:to-indigo-950/30 flex items-center justify-center overflow-hidden">
@@ -111,25 +116,26 @@ function SportArticleCard({ article, index }: { article: any; index: number }) {
         <div className="flex flex-col flex-1 p-5">
           <h3 className="mb-2 line-clamp-2 text-base font-black leading-tight text-foreground group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-200">{article.title}</h3>
           {article.excerpt && <p className="mb-3 line-clamp-2 text-sm text-muted-foreground leading-relaxed flex-1">{article.excerpt}</p>}
-          <div className="flex items-center justify-between mt-auto pt-3 border-t border-border/40">
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-muted-foreground truncate max-w-[100px]">{article.author || "Love Bydgoszcz"}</span>
-              {date && (
-                <>
-                  <span className="text-muted-foreground/40">·</span>
-                  <span className="flex items-center gap-1 text-xs text-muted-foreground/70 shrink-0">
-                    <Calendar className="h-3 w-3" />{date}
-                  </span>
-                </>
-              )}
+          <div className="mt-auto pt-3 border-t border-border/40">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-100 dark:bg-blue-900/30 text-[9px] font-black text-blue-700 dark:text-blue-300">
+                  {(article.author || "L").charAt(0).toUpperCase()}
+                </div>
+                <span className="text-xs text-muted-foreground truncate max-w-[80px]">{article.author || "Love Bydgoszcz"}</span>
+                {date && (
+                  <>
+                    <span className="text-muted-foreground/40">·</span>
+                    <span className="flex items-center gap-1 text-xs text-muted-foreground/70 shrink-0">
+                      <Calendar className="h-3 w-3" />{date}
+                    </span>
+                  </>
+                )}
+              </div>
+              <div className="flex items-center gap-1 rounded-full border border-blue-200 dark:border-blue-800/50 px-2.5 py-1 text-xs font-bold text-blue-600 dark:text-blue-400 opacity-0 group-hover:opacity-100 transition-all duration-200 group-hover:bg-blue-50 dark:group-hover:bg-blue-950/30">
+                Czytaj <ChevronRight className="h-3 w-3" />
+              </div>
             </div>
-            <motion.div
-              initial={{ opacity: 0, x: -4 }}
-              whileHover={{ opacity: 1, x: 0 }}
-              className="flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-blue-400 group-hover:opacity-100 opacity-0 transition-opacity"
-            >
-              Czytaj <ChevronRight className="h-3 w-3" />
-            </motion.div>
           </div>
         </div>
         {/* Animated bottom accent */}
@@ -184,6 +190,7 @@ function MatchResultCard({ match }: { match: any }) {
 }
 
 export default function SportPage() {
+  const nav = useNavigate();
   const articles = useQuery(api.articles.list, { category: "sport", limit: 50 });
   const resolvedArticles = useResolvedArticles(articles);
   const allTeams = useQuery(api.sportTeams.list, {});
@@ -338,8 +345,8 @@ export default function SportPage() {
         </div>
       )}
 
-      {/* ── STICKY FILTER BAR ─────────────────────────────────────────────── */}
-      <div className="sticky top-16 z-40 border-b border-border/40 bg-background/90 backdrop-blur-xl">
+      {/* ── FILTER BAR ─────────────────────────────────────────────────────── */}
+      <div className="border-b border-border/40 bg-background/90 backdrop-blur-xl">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3 overflow-x-auto py-4 scrollbar-hide">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 shadow-md">
@@ -390,7 +397,7 @@ export default function SportPage() {
                   transition={{ delay: index * 0.1 }}
                   whileHover={{ scale: 1.02, y: -4 }}
                   className="group relative cursor-pointer overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-700 dark:from-[#0a1628] dark:via-[#0d1f3c] dark:to-[#0a1628] p-7 shadow-2xl border border-blue-400/30 dark:border-blue-500/20"
-                  onClick={() => window.location.href = getArticleHref(article)}
+                  onClick={() => nav(getArticleHref(article))}
                 >
                   <div className="absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-indigo-600/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                   <div className="absolute top-0 right-0 h-40 w-40 rounded-full bg-white/10 dark:bg-blue-500/10 blur-3xl" />

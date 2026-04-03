@@ -99,6 +99,7 @@ function OurActionsCard({ article, index }: { article: any; index: number }) {
 }
 
 export default function OurActionsPage() {
+  const nav = useNavigate();
   const articles = useQuery(api.articles.list, { category: "nasze_dzialania", limit: 50 });
   const resolvedArticles = useResolvedArticles(articles);
   const [typeFilter, setTypeFilter] = useState<string>("all");
@@ -191,8 +192,8 @@ export default function OurActionsPage() {
         </div>
       </div>
 
-      {/* ── STICKY FILTER BAR ─────────────────────────────────────────────── */}
-      <div className="sticky top-16 z-40 border-b border-border/40 bg-background/90 backdrop-blur-xl">
+      {/* ── FILTER BAR ─────────────────────────────────────────────────────── */}
+      <div className="border-b border-border/40 bg-background/90 backdrop-blur-xl">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3 overflow-x-auto py-4 scrollbar-hide">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-rose-500 to-pink-600 shadow-md">
@@ -221,7 +222,7 @@ export default function OurActionsPage() {
       </div>
 
       {/* ── CONTENT ───────────────────────────────────────────────────────── */}
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         {/* Featured brand cards */}
         {filteredArticles && filteredArticles.some(a => a.featured) && (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-12">
@@ -245,7 +246,7 @@ export default function OurActionsPage() {
                     transition={{ delay: index * 0.1 }}
                     whileHover={{ scale: 1.02, y: -5 }}
                     className="group relative cursor-pointer overflow-hidden rounded-3xl bg-gradient-to-br from-rose-500 via-pink-600 to-rose-600 dark:from-[#1a0408] dark:via-[#200610] dark:to-[#1a0408] p-7 shadow-2xl border border-rose-400/30 dark:border-rose-700/30"
-                    onClick={() => window.location.href = getArticleHref(article)}
+                    onClick={() => nav(getArticleHref(article))}
                   >
                     <div className="absolute top-0 right-0 h-48 w-48 rounded-full bg-white/10 dark:bg-rose-500/10 blur-3xl" />
                     <div className="relative z-10">

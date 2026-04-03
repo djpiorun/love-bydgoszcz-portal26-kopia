@@ -100,20 +100,25 @@ function InvestmentCard({ article, index }: { article: any; index: number }) {
             </div>
           )}
           {article.excerpt && <p className="mb-3 line-clamp-2 text-sm text-muted-foreground leading-relaxed flex-1">{article.excerpt}</p>}
-          <div className="flex items-center justify-between mt-auto pt-3 border-t border-border/40">
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-muted-foreground truncate max-w-[100px]">{investment?.budget || article.author}</span>
-              {date && (
-                <>
-                  <span className="text-muted-foreground/40">·</span>
-                  <span className="flex items-center gap-1 text-xs text-muted-foreground/70 shrink-0">
-                    <Calendar className="h-3 w-3" />{date}
-                  </span>
-                </>
-              )}
-            </div>
-            <div className="flex items-center gap-1 text-xs font-bold text-orange-600 dark:text-orange-400 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
-              Czytaj <ChevronRight className="h-3 w-3" />
+          <div className="mt-auto pt-3 border-t border-border/40">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-orange-100 dark:bg-orange-900/30 text-[9px] font-black text-orange-700 dark:text-orange-300">
+                  {(article.author || "L").charAt(0).toUpperCase()}
+                </div>
+                <span className="text-xs text-muted-foreground truncate max-w-[80px]">{article.author || "Love Bydgoszcz"}</span>
+                {date && (
+                  <>
+                    <span className="text-muted-foreground/40">·</span>
+                    <span className="flex items-center gap-1 text-xs text-muted-foreground/70 shrink-0">
+                      <Calendar className="h-3 w-3" />{date}
+                    </span>
+                  </>
+                )}
+              </div>
+              <div className="flex items-center gap-1 rounded-full border border-orange-200 dark:border-orange-800/50 px-2.5 py-1 text-xs font-bold text-orange-600 dark:text-orange-400 opacity-0 group-hover:opacity-100 transition-all duration-200 group-hover:bg-orange-50 dark:group-hover:bg-orange-950/30 shrink-0">
+                Czytaj <ChevronRight className="h-3 w-3" />
+              </div>
             </div>
           </div>
         </div>
@@ -157,6 +162,7 @@ function InvestmentHeroCard({ investment }: { investment: any }) {
 }
 
 export default function InvestmentsPage() {
+  const nav = useNavigate();
   const articles = useQuery(api.articles.list, { category: "inwestycje", limit: 50 });
   const resolvedArticles = useResolvedArticles(articles);
   const allInvestments = useQuery(api.investments.list, {});
@@ -295,8 +301,8 @@ export default function InvestmentsPage() {
         </div>
       </div>
 
-      {/* ── STICKY FILTER BAR ─────────────────────────────────────────────── */}
-      <div className="sticky top-16 z-40 border-b border-border/40 bg-background/90 backdrop-blur-xl">
+      {/* ── FILTER BAR ─────────────────────────────────────────────────────── */}
+      <div className="border-b border-border/40 bg-background/90 backdrop-blur-xl">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3 overflow-x-auto py-4 scrollbar-hide">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 shadow-md">
@@ -325,10 +331,10 @@ export default function InvestmentsPage() {
       </div>
 
       {/* ── CONTENT ───────────────────────────────────────────────────────── */}
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         {featuredArticles.length > 0 && (
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-12">
-            <div className="mb-6 flex items-center gap-3">
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
+            <div className="mb-4 flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-600 to-red-600 shadow-lg">
                 <TrendingUp className="h-5 w-5 text-white" />
               </div>
@@ -348,7 +354,7 @@ export default function InvestmentsPage() {
                     transition={{ delay: index * 0.1 }}
                     whileHover={{ scale: 1.02, y: -4 }}
                     className="group relative cursor-pointer overflow-hidden rounded-3xl bg-gradient-to-br from-orange-500 via-amber-600 to-orange-600 dark:from-[#1a0800] dark:via-[#251200] dark:to-[#1a0800] p-7 shadow-2xl border border-orange-400/30 dark:border-orange-700/30"
-                    onClick={() => window.location.href = getArticleHref(article)}
+                    onClick={() => nav(getArticleHref(article))}
                   >
                     <div className="absolute top-0 right-0 h-40 w-40 rounded-full bg-white/10 dark:bg-orange-500/10 blur-3xl" />
                     <div className="absolute inset-0 bg-gradient-to-br from-white/3 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />

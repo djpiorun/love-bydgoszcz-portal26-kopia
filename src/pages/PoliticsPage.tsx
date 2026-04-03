@@ -86,20 +86,25 @@ function PoliticsArticleCard({ article, index }: { article: any; index: number }
         <div className="flex flex-col flex-1 p-5">
           <h3 className="mb-2 line-clamp-2 text-base font-black leading-tight text-foreground group-hover:text-slate-700 dark:group-hover:text-slate-300 transition-colors duration-200">{article.title}</h3>
           {article.excerpt && <p className="mb-3 line-clamp-2 text-sm text-muted-foreground leading-relaxed flex-1">{article.excerpt}</p>}
-          <div className="flex items-center justify-between mt-auto pt-3 border-t border-border/40">
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-muted-foreground truncate max-w-[100px]">{article.author || "Love Bydgoszcz"}</span>
-              {date && (
-                <>
-                  <span className="text-muted-foreground/40">·</span>
-                  <span className="flex items-center gap-1 text-xs text-muted-foreground/70 shrink-0">
-                    <Calendar className="h-3 w-3" />{date}
-                  </span>
-                </>
-              )}
-            </div>
-            <div className="flex items-center gap-1 text-xs font-bold text-slate-600 dark:text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity">
-              Czytaj <ChevronRight className="h-3 w-3" />
+          <div className="mt-auto pt-3 border-t border-border/40">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-200 dark:bg-slate-700 text-[9px] font-black text-slate-600 dark:text-slate-300">
+                  {(article.author || "L").charAt(0).toUpperCase()}
+                </div>
+                <span className="text-xs text-muted-foreground truncate max-w-[90px]">{article.author || "Love Bydgoszcz"}</span>
+                {date && (
+                  <>
+                    <span className="text-muted-foreground/40">·</span>
+                    <span className="flex items-center gap-1 text-xs text-muted-foreground/70 shrink-0">
+                      <Calendar className="h-3 w-3" />{date}
+                    </span>
+                  </>
+                )}
+              </div>
+              <div className="flex items-center gap-1 rounded-full border border-slate-200 dark:border-slate-700 px-2.5 py-1 text-xs font-bold text-slate-600 dark:text-slate-400 opacity-0 group-hover:opacity-100 transition-all duration-200 group-hover:border-slate-400 dark:group-hover:border-slate-500 group-hover:bg-slate-50 dark:group-hover:bg-slate-800/50">
+                Czytaj <ChevronRight className="h-3 w-3" />
+              </div>
             </div>
           </div>
         </div>
@@ -135,6 +140,7 @@ function PoliticianCover({ politician }: { politician: any }) {
 }
 
 export default function PoliticsPage() {
+  const nav = useNavigate();
   const articles = useQuery(api.articles.list, { category: "polityka", limit: 50 });
   const resolvedArticles = useResolvedArticles(articles);
   const allPoliticians = useQuery(api.politicians.list, {});
@@ -276,8 +282,8 @@ export default function PoliticsPage() {
         </div>
       </div>
 
-      {/* ── STICKY FILTER BAR ─────────────────────────────────────────────── */}
-      <div className="sticky top-16 z-40 border-b border-border/40 bg-background/90 backdrop-blur-xl">
+      {/* ── FILTER BAR ─────────────────────────────────────────────────────── */}
+      <div className="border-b border-border/40 bg-background/90 backdrop-blur-xl">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3 overflow-x-auto py-4 scrollbar-hide">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-700 dark:bg-slate-600 shadow-md">
@@ -317,10 +323,10 @@ export default function PoliticsPage() {
       </div>
 
       {/* ── CONTENT ───────────────────────────────────────────────────────── */}
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         {featuredArticles.length > 0 && (
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-12">
-            <div className="mb-6 flex items-center gap-3">
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
+            <div className="mb-4 flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-700 dark:bg-slate-600 shadow-lg">
                 <BookOpen className="h-5 w-5 text-white" />
               </div>
@@ -340,7 +346,7 @@ export default function PoliticsPage() {
                     transition={{ delay: index * 0.1 }}
                     whileHover={{ scale: 1.02, y: -4 }}
                     className="group relative cursor-pointer overflow-hidden rounded-2xl bg-gradient-to-br from-slate-700 via-slate-800 to-slate-900 dark:from-[#0f1520] dark:via-[#141c2e] dark:to-[#0f1520] p-7 shadow-xl border border-slate-500/30 dark:border-slate-700/30"
-                    onClick={() => window.location.href = getArticleHref(article)}
+                    onClick={() => nav(getArticleHref(article))}
                   >
                     <div className="absolute top-0 right-0 h-40 w-40 rounded-full bg-white/5 blur-3xl" />
                     <div className="absolute inset-0 bg-gradient-to-br from-white/3 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
