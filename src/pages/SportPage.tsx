@@ -113,27 +113,30 @@ function SportArticleCard({ article, index }: { article: any; index: number }) {
             </div>
           </div>
         )}
-        <div className="flex flex-col flex-1 p-5">
-          <h3 className="mb-2 line-clamp-2 text-base font-black leading-tight text-foreground group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-200">{article.title}</h3>
-          {article.excerpt && <p className="mb-3 line-clamp-2 text-sm text-muted-foreground leading-relaxed flex-1">{article.excerpt}</p>}
-          <div className="mt-auto pt-3 border-t border-border/40">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-100 dark:bg-blue-900/30 text-[9px] font-black text-blue-700 dark:text-blue-300">
+        <div className="flex flex-1 flex-col p-5 pb-4">
+          <h3 className="mb-2 line-clamp-2 text-base font-black leading-tight text-foreground transition-colors duration-200 group-hover:text-blue-600 dark:group-hover:text-blue-400">{article.title}</h3>
+          {article.excerpt && <p className="mb-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground">{article.excerpt}</p>}
+          <div className="mt-auto border-t border-border/40 pt-2">
+            <div className="flex items-end justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-2">
+                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-100 text-[9px] font-black text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
                   {(article.author || "L").charAt(0).toUpperCase()}
                 </div>
-                <span className="text-xs text-muted-foreground truncate max-w-[80px]">{article.author || "Love Bydgoszcz"}</span>
+                <span className="truncate text-xs text-muted-foreground">{article.author || "Love Bydgoszcz"}</span>
                 {date && (
                   <>
                     <span className="text-muted-foreground/40">·</span>
-                    <span className="flex items-center gap-1 text-xs text-muted-foreground/70 shrink-0">
+                    <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground/70">
                       <Calendar className="h-3 w-3" />{date}
                     </span>
                   </>
                 )}
               </div>
-              <div className="flex items-center gap-1 rounded-full border border-blue-200 dark:border-blue-800/50 px-2.5 py-1 text-xs font-bold text-blue-600 dark:text-blue-400 transition-all duration-200 group-hover:bg-blue-50 dark:group-hover:bg-blue-950/30">
-                Czytaj <ChevronRight className="h-3 w-3" />
+              <div className="relative overflow-hidden rounded-full px-1 py-1 text-xs font-bold text-blue-600 dark:text-blue-400">
+                <span className="absolute inset-0 origin-left scale-x-0 rounded-full bg-blue-100 transition-transform duration-300 group-hover:scale-x-100 dark:bg-blue-950/40" />
+                <span className="relative z-10 flex items-center gap-1">
+                  Czytaj <ChevronRight className="h-3 w-3 transition-transform duration-300 group-hover:translate-x-0.5" />
+                </span>
               </div>
             </div>
           </div>
@@ -159,7 +162,9 @@ function TeamCircle({ team }: { team: any }) {
             <span className="text-base font-black text-white">{(team.shortName || team.name).slice(0, 3)}</span>
           )}
         </div>
-        <span className="text-[10px] font-bold text-white/70 text-center leading-tight max-w-[72px] group-hover:text-white transition-colors">{team.shortName || team.name}</span>
+        <span className="max-w-[96px] text-center text-[9px] font-semibold leading-tight text-white/72 transition-colors group-hover:text-white sm:text-[10px]">
+          {team.name}
+        </span>
       </motion.div>
     </Link>
   );
@@ -236,7 +241,7 @@ export default function SportPage() {
       <Navbar />
 
       {/* ── HERO ─────────────────────────────────────────────────────────── */}
-      <div ref={heroRef} className="relative overflow-hidden bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 dark:from-[#0a0f1e] dark:via-[#0d1530] dark:to-[#0a0f1e] pt-20 pb-0">
+      <div ref={heroRef} className="relative overflow-hidden bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 dark:from-[#0a0f1e] dark:via-[#0d1530] dark:to-[#0a0f1e] pt-14 pb-0">
         <motion.div style={{ y: heroY, opacity: heroOpacity }} className="pointer-events-none absolute inset-0">
           <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff15_1px,transparent_1px),linear-gradient(to_bottom,#ffffff15_1px,transparent_1px)] dark:bg-[linear-gradient(to_right,#3b82f620_1px,transparent_1px),linear-gradient(to_bottom,#3b82f620_1px,transparent_1px)] bg-[size:3rem_3rem]" />
           <div className="absolute right-0 top-0 h-[700px] w-[700px] -translate-y-1/4 translate-x-1/4 rounded-full bg-white/10 dark:bg-blue-600/20 blur-[140px]" />
@@ -268,7 +273,7 @@ export default function SportPage() {
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-            className="text-center pb-4"
+            className="text-center pb-2"
           >
             <div className="flex justify-start mb-2">
               <motion.div
@@ -282,7 +287,7 @@ export default function SportPage() {
               </motion.div>
             </div>
 
-            <div className="relative mb-4">
+            <div className="relative mb-3">
               <h1 className="text-7xl font-black tracking-[-0.05em] text-white md:text-9xl leading-none">
                 <span className="block">Sportowe</span>
               </h1>
@@ -297,14 +302,14 @@ export default function SportPage() {
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.5 }}
-                className="mb-4"
+                className="mb-2"
               >
-                <div className="mb-3 flex items-center gap-3">
+                <div className="mb-2 flex items-center gap-3">
                   <div className="h-px flex-1 bg-white/15" />
                   <span className="text-[11px] font-black uppercase tracking-[0.2em] text-white/60">Nasze drużyny</span>
                   <div className="h-px flex-1 bg-white/15" />
                 </div>
-                <div className="flex flex-wrap justify-center gap-5">
+                <div className="flex flex-wrap justify-center gap-x-5 gap-y-3">
                   {heroTeams.map((team: any, i: number) => (
                     <motion.div
                       key={team._id}
@@ -322,28 +327,11 @@ export default function SportPage() {
         </div>
 
         <div className="relative z-10">
-          <svg viewBox="0 0 1440 80" preserveAspectRatio="none" className="h-16 w-full block">
+          <svg viewBox="0 0 1440 80" preserveAspectRatio="none" className="h-12 w-full block">
             <path d="M0,40 C360,80 720,0 1080,40 C1260,60 1380,20 1440,40 L1440,80 L0,80 Z" className="fill-background" />
           </svg>
         </div>
       </div>
-
-      {/* ── RECENT MATCH RESULTS ──────────────────────────────────────────── */}
-      {recentMatches && recentMatches.length > 0 && (
-        <div className="border-b border-border/40 bg-muted/30">
-          <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
-            <div className="flex items-center gap-2 mb-3">
-              <Trophy className="h-4 w-4 text-blue-600" />
-              <span className="text-sm font-black text-foreground">Ostatnie wyniki</span>
-            </div>
-            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-              {recentMatches.slice(0, 6).map((match) => (
-                <MatchResultCard key={match._id} match={match} />
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* ── FILTER BAR ─────────────────────────────────────────────────────── */}
       <div className="border-b border-border/40 bg-background/90 backdrop-blur-xl">
@@ -373,6 +361,23 @@ export default function SportPage() {
           </div>
         </div>
       </div>
+
+      {/* ── RECENT MATCH RESULTS ──────────────────────────────────────────── */}
+      {recentMatches && recentMatches.length > 0 && (
+        <div className="border-b border-border/40 bg-muted/30">
+          <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
+            <div className="mb-3 flex items-center gap-2">
+              <Trophy className="h-4 w-4 text-blue-600" />
+              <span className="text-sm font-black text-foreground">Ostatnie wyniki</span>
+            </div>
+            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {recentMatches.slice(0, 6).map((match) => (
+                <MatchResultCard key={match._id} match={match} />
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ── CONTENT ───────────────────────────────────────────────────────── */}
       <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
