@@ -1,5 +1,6 @@
 export type PageStatus = "draft" | "published";
 export type PageType = "standard" | "contact" | "legal" | "about" | "editorial";
+export type PageVersionSource = "manual" | "rollback" | "restore" | "hard_delete";
 
 export const PAGE_ORDER_MIN = 0;
 export const PAGE_ORDER_MAX = 1000;
@@ -116,17 +117,29 @@ function escapeHtmlAttribute(value: string) {
     .replace(/>/g, "&gt;");
 }
 
+export const PAGE_VERSION_SOURCE_LABELS: Record<PageVersionSource, string> = {
+  manual: "Zapis ręczny",
+  rollback: "Rollback",
+  restore: "Przywrócenie z kosza",
+  hard_delete: "Trwałe usunięcie",
+};
+
 export type PageRecordLike = {
   _id?: string;
   title: string;
   slug: string;
   excerpt?: string | null;
+  content?: string | null;
   status: PageStatus;
   pageType?: PageType;
   isVisibleInMenu?: boolean;
   isVisibleInFooter?: boolean;
   order?: number;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+  heroImage?: string | null;
   updatedAt?: number;
+  isDeleted?: boolean;
   deletedAt?: number | null;
 };
 
@@ -141,6 +154,19 @@ export type PageVisibilityLike = {
   order?: number;
   deletedAt?: number | null;
 };
+
+export function getPageVersionSummary(version: {
+  source: PageVersionSource;
+  title?: string;
+  slug?: string;
+  status?: PageStatus;
+  pageType?: PageType;
+}) {
+  const sourceLabel = PAGE_VERSION_SOURCE_LABELS[version.source];
+  const statusLabel = version.status === "published" ? "opublikowana" : "szkic";
+  const typeLabel = version.pageType ?? "standard";
+  return `${sourceLabel} · ${version.title ?? "Bez tytułu"} · /strona/${version.slug ?? ""} · ${statusLabel} · ${typeLabel}`;
+}
 
 export function isPageDeleted(page: Pick<PageVisibilityLike, "deletedAt">) {
   return typeof page.deletedAt === "number";

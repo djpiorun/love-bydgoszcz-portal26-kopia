@@ -1580,6 +1580,40 @@ const schema = defineSchema(
       .index("by_slug", ["slug"])
       .index("by_status", ["status"])
       .index("by_order", ["order"]),
+
+    page_versions: defineTable({
+      pageId: v.id("pages"),
+      title: v.string(),
+      slug: v.string(),
+      excerpt: v.optional(v.string()),
+      content: v.optional(v.string()),
+      status: v.union(v.literal("draft"), v.literal("published")),
+      pageType: v.union(
+        v.literal("standard"),
+        v.literal("contact"),
+        v.literal("legal"),
+        v.literal("about"),
+        v.literal("editorial"),
+      ),
+      isVisibleInMenu: v.boolean(),
+      isVisibleInFooter: v.boolean(),
+      order: v.number(),
+      seoTitle: v.optional(v.string()),
+      seoDescription: v.optional(v.string()),
+      heroImage: v.optional(v.string()),
+      source: v.union(
+        v.literal("manual"),
+        v.literal("rollback"),
+        v.literal("restore"),
+        v.literal("hard_delete"),
+      ),
+      createdAt: v.number(),
+      createdById: v.optional(v.id("users")),
+      restoredFromVersionId: v.optional(v.id("page_versions")),
+      isDeleted: v.optional(v.boolean()),
+      deletedAt: v.optional(v.number()),
+    })
+      .index("by_pageId_and_createdAt", ["pageId", "createdAt"]),
   },
   {
     schemaValidation: false,

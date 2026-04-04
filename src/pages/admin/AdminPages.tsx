@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
+import { useBlocker } from "react-router";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import {
@@ -26,12 +27,32 @@ import {
   ChevronDown,
   ChevronUp,
   AlertTriangle,
+  History,
+  RefreshCcw,
+  ShieldAlert,
 } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import {
   Select,
   SelectContent,
@@ -40,10 +61,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import PageRichTextEditor from "@/components/admin/PageRichTextEditor";
 import {
+  getPageVersionSummary,
   hasSlugConflict,
   isPageDeleted,
   matchesPageSearch,
+  PAGE_VERSION_SOURCE_LABELS,
   sanitizePageHtml,
   slugify,
   type PageStatus as Status,
@@ -117,6 +141,8 @@ type VisibilityFilter = "active" | "deleted" | "all";
 type SortOption = "order" | "updatedAt" | "title";
 type AutosaveStatus = "idle" | "dirty" | "saving" | "saved" | "error";
 
+type VersionRecord = NonNullable<ReturnType<typeof useQuery<typeof api.pages.listVersions>>>[number];
+
 function formatDate(value?: number) {
   if (!value) return "—";
   return new Date(value).toLocaleDateString("pl-PL", {
@@ -150,9 +176,16 @@ export default function AdminPages() {
   const upsert = useMutation(api.pages.upsert);
   const remove = useMutation(api.pages.remove);
   const restore = useMutation(api.pages.restore);
+  const rollbackToVersion = useMutation(api.pages.rollbackToVersion);
+  const hardRemove = useMutation(api.pages.hardRemove);
   const seedDemo = useMutation(api.pages.seedDemo);
 
   const [form, setForm] = useState<PageForm | null>(null);
+  const [versionPreview, setVersionPreview] = useState<VersionRecord | null>(null);
+  const [rollbackingVersionId, setRollbackingVersionId] = useState<Id<"page_versions"> | null>(null);
+  const [hardDeletingId, setHardDeletingId] = useState<Id<"pages"> | null>(null);
+  const [discardDialogOpen, setDiscardDialogOpen] = useState(false);
+  const pendingDiscardActionRef = useRef<(() => void) | null>(null);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -168,8 +201,77 @@ export default function AdminPages() {
   const [autosaveStatus, setAutosaveStatus] = useState<AutosaveStatus>("idle");
   const [lastSavedSnapshot, setLastSavedSnapshot] = useState<string | null>(null);
 
+  const versionHistory = useQuery(
+    api.pages.listVersions,
+    form?.id ? { pageId: form.id } : "skip",
+  );
+
   const previewHtml = useMemo(() => sanitizePageHtml(form?.content), [form?.content]);
   const formSnapshot = useMemo(() => getFormSnapshot(form), [form]);
+  const emptySnapshot = useMemo(() => getFormSnapshot(EMPTY_FORM), []);
+  const baselineSnapshot = form?.id ? lastSavedSnapshot : emptySnapshot;
+  const hasUnsavedChanges = Boolean(
+    form &&
+      (
+        autosaveStatus === "dirty" ||
+        autosaveStatus === "saving" ||
+        autosaveStatus === "error" ||
+        (formSnapshot && baselineSnapshot && formSnapshot !== baselineSnapshot)
+      ),
+  );
+  const blocker = useBlocker(hasUnsavedChanges);
+
+  useEffect(() => {
+    if (blocker.state !== "blocked") return;
+    pendingDiscardActionRef.current = () => blocker.proceed();
+    setDiscardDialogOpen(true);
+  }, [blocker]);
+
+  useEffect(() => {
+    if (!hasUnsavedChanges) return;
+
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [hasUnsavedChanges]);
+
+  const resetEditorState = () => {
+    setForm(null);
+    setVersionPreview(null);
+    setAutosaveStatus("idle");
+    setLastSavedSnapshot(null);
+    setFieldErrors({});
+    setSubmitError(null);
+  };
+
+  const requestDiscardConfirmation = (action: () => void) => {
+    if (!hasUnsavedChanges) {
+      action();
+      return;
+    }
+
+    pendingDiscardActionRef.current = action;
+    setDiscardDialogOpen(true);
+  };
+
+  const handleDiscardCancel = () => {
+    setDiscardDialogOpen(false);
+    pendingDiscardActionRef.current = null;
+    if (blocker.state === "blocked") {
+      blocker.reset();
+    }
+  };
+
+  const handleDiscardConfirm = () => {
+    setDiscardDialogOpen(false);
+    const action = pendingDiscardActionRef.current;
+    pendingDiscardActionRef.current = null;
+    action?.();
+  };
 
   const setField = (key: keyof PageForm, value: unknown) => {
     setForm((current) => (current ? { ...current, [key]: value } : current));
@@ -245,9 +347,11 @@ export default function AdminPages() {
           seoTitle: currentForm.seoTitle || undefined,
           seoDescription: currentForm.seoDescription || undefined,
           heroImage: currentForm.heroImage || undefined,
+          saveSource: source,
         });
 
-        const nextSnapshot = getFormSnapshot(currentForm);
+        const nextForm = currentForm.id ? currentForm : { ...currentForm, id: savedId };
+        const nextSnapshot = getFormSnapshot(nextForm);
         setLastSavedSnapshot(nextSnapshot);
         setFieldErrors({});
         setSubmitError(null);
@@ -258,9 +362,7 @@ export default function AdminPages() {
         }
 
         if (closeOnSuccess) {
-          setForm(null);
-          setAutosaveStatus("idle");
-          setLastSavedSnapshot(null);
+          resetEditorState();
         } else if (!currentForm.id) {
           setForm((existing) => (existing ? { ...existing, id: savedId } : existing));
         }
@@ -349,37 +451,43 @@ export default function AdminPages() {
   };
 
   const handleNew = () => {
-    setForm({ ...EMPTY_FORM });
-    setFieldErrors({});
-    setSubmitError(null);
-    setAutosaveStatus("idle");
-    setLastSavedSnapshot(null);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    requestDiscardConfirmation(() => {
+      setForm({ ...EMPTY_FORM });
+      setFieldErrors({});
+      setSubmitError(null);
+      setAutosaveStatus("idle");
+      setLastSavedSnapshot(null);
+      setVersionPreview(null);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
   };
 
   const handleEdit = (page: NonNullable<typeof pages>[number]) => {
-    const nextForm: PageForm = {
-      id: page._id,
-      title: page.title,
-      slug: page.slug,
-      excerpt: page.excerpt ?? "",
-      content: page.content ?? "",
-      status: page.status,
-      pageType: page.pageType,
-      isVisibleInMenu: page.isVisibleInMenu,
-      isVisibleInFooter: page.isVisibleInFooter,
-      order: page.order,
-      seoTitle: page.seoTitle ?? "",
-      seoDescription: page.seoDescription ?? "",
-      heroImage: page.heroImage ?? "",
-    };
+    requestDiscardConfirmation(() => {
+      const nextForm: PageForm = {
+        id: page._id,
+        title: page.title,
+        slug: page.slug,
+        excerpt: page.excerpt ?? "",
+        content: page.content ?? "",
+        status: page.status,
+        pageType: page.pageType,
+        isVisibleInMenu: page.isVisibleInMenu,
+        isVisibleInFooter: page.isVisibleInFooter,
+        order: page.order,
+        seoTitle: page.seoTitle ?? "",
+        seoDescription: page.seoDescription ?? "",
+        heroImage: page.heroImage ?? "",
+      };
 
-    setForm(nextForm);
-    setFieldErrors({});
-    setSubmitError(null);
-    setLastSavedSnapshot(getFormSnapshot(nextForm));
-    setAutosaveStatus("saved");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+      setForm(nextForm);
+      setFieldErrors({});
+      setSubmitError(null);
+      setVersionPreview(null);
+      setLastSavedSnapshot(getFormSnapshot(nextForm));
+      setAutosaveStatus("saved");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
   };
 
   const handleSave = async () => {
@@ -399,9 +507,7 @@ export default function AdminPages() {
       await remove({ id });
       toast.success("Strona przeniesiona do usuniętych");
       if (form?.id === id) {
-        setForm(null);
-        setAutosaveStatus("idle");
-        setLastSavedSnapshot(null);
+        resetEditorState();
       }
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Błąd usuwania");
@@ -435,6 +541,43 @@ export default function AdminPages() {
       toast.error(error instanceof Error ? error.message : "Błąd ładowania demo");
     } finally {
       setSeeding(false);
+    }
+  };
+
+  const handleRollback = async (versionId: Id<"page_versions">) => {
+    if (!form?.id) return;
+    if (!window.confirm("Przywrócić tę wersję strony? Bieżący stan zostanie zapisany do historii.")) return;
+
+    setRollbackingVersionId(versionId);
+    try {
+      await rollbackToVersion({
+        pageId: form.id,
+        versionId,
+      });
+      toast.success("Przywrócono wybraną wersję");
+      resetEditorState();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Błąd rollbacku");
+    } finally {
+      setRollbackingVersionId(null);
+    }
+  };
+
+  const handleHardDelete = async (pageId: Id<"pages">, slug: string) => {
+    const confirmation = window.prompt(`Aby usunąć stronę trwale, wpisz jej slug: ${slug}`);
+    if (!confirmation) return;
+
+    setHardDeletingId(pageId);
+    try {
+      await hardRemove({ id: pageId, confirmationSlug: confirmation });
+      toast.success("Strona została usunięta trwale");
+      if (form?.id === pageId) {
+        resetEditorState();
+      }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Błąd trwałego usunięcia");
+    } finally {
+      setHardDeletingId(null);
     }
   };
 
@@ -515,11 +658,7 @@ export default function AdminPages() {
                   </Button>
                 )}
                 <button
-                  onClick={() => {
-                    setForm(null);
-                    setAutosaveStatus("idle");
-                    setLastSavedSnapshot(null);
-                  }}
+                  onClick={() => requestDiscardConfirmation(() => resetEditorState())}
                   className="flex h-8 w-8 items-center justify-center rounded-lg transition-colors hover:bg-muted"
                 >
                   <X className="h-4 w-4 text-muted-foreground" />
@@ -623,18 +762,83 @@ export default function AdminPages() {
                   />
                 </div>
 
-                <div>
-                  <label className="mb-1 block text-xs font-bold text-muted-foreground">Treść (HTML)</label>
-                  <Textarea
+                <div className="space-y-2">
+                  <div>
+                    <label className="mb-1 block text-xs font-bold text-muted-foreground">Treść strony</label>
+                    <p className="text-[11px] text-muted-foreground">
+                      Użyj prostego edytora redakcyjnego. HTML pozostaje formatem docelowym, więc publiczny render i sanitizacja działają bez zmian.
+                    </p>
+                  </div>
+                  <PageRichTextEditor
                     value={form.content}
-                    onChange={(e) => setField("content", e.target.value)}
-                    placeholder="<h2>Nagłówek</h2><p>Treść strony...</p>"
-                    rows={10}
-                    className="resize-y font-mono text-xs"
+                    onChange={(value) => setField("content", value)}
+                    placeholder="Dodaj treść strony…"
                   />
-                  <p className="mt-1 text-[11px] text-muted-foreground">
-                    Niebezpieczne skrypty i atrybuty są usuwane automatycznie przy zapisie i w podglądzie.
-                  </p>
+                </div>
+
+                <div className="space-y-4 border-t border-border/40 pt-4">
+                  <div className="flex items-center gap-2">
+                    <History className="h-4 w-4 text-muted-foreground" />
+                    <h3 className="text-sm font-black text-foreground">Historia wersji</h3>
+                  </div>
+
+                  <div className="space-y-3">
+                    {versionHistory === undefined ? (
+                      <div className="rounded-xl border border-border/60 bg-muted/20 px-4 py-6 text-sm text-muted-foreground">
+                        Ładowanie historii wersji…
+                      </div>
+                    ) : versionHistory.length === 0 ? (
+                      <div className="rounded-xl border border-dashed border-border/60 px-4 py-6 text-sm text-muted-foreground">
+                        Brak zapisanych wersji historycznych dla tej strony.
+                      </div>
+                    ) : (
+                      versionHistory.map((version) => (
+                        <div
+                          key={version._id}
+                          className="flex flex-col gap-3 rounded-xl border border-border/60 bg-muted/20 p-4 sm:flex-row sm:items-center sm:justify-between"
+                        >
+                          <div className="min-w-0 space-y-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="rounded-full border border-border/60 bg-background px-2 py-0.5 text-[10px] font-semibold text-foreground">
+                                {PAGE_VERSION_SOURCE_LABELS[version.source]}
+                              </span>
+                              <span className="text-xs text-muted-foreground">
+                                {new Date(version.createdAt).toLocaleString("pl-PL")}
+                              </span>
+                            </div>
+                            <p className="text-sm font-semibold text-foreground">{version.title}</p>
+                            <p className="text-xs text-muted-foreground">
+                              /strona/{version.slug} · {version.status === "published" ? "Opublikowana" : "Szkic"} · {PAGE_TYPE_LABELS[version.pageType]}
+                            </p>
+                          </div>
+
+                          <div className="flex flex-wrap gap-2">
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setVersionPreview(version)}
+                              className="gap-1.5"
+                            >
+                              <Eye className="h-3.5 w-3.5" />
+                              Podgląd
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              disabled={rollbackingVersionId === version._id || autosaveStatus === "saving"}
+                              onClick={() => handleRollback(version._id)}
+                              className="gap-1.5"
+                            >
+                              <RefreshCcw className="h-3.5 w-3.5" />
+                              {rollbackingVersionId === version._id ? "Przywracanie..." : "Rollback"}
+                            </Button>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
                 </div>
 
                 <div>
@@ -758,12 +962,8 @@ export default function AdminPages() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => {
-                  setForm(null);
-                  setAutosaveStatus("idle");
-                  setLastSavedSnapshot(null);
-                }}
-                disabled={saving}
+                onClick={() => requestDiscardConfirmation(() => resetEditorState())}
+                disabled={saving || autosaveStatus === "saving"}
               >
                 Anuluj
               </Button>
@@ -775,6 +975,52 @@ export default function AdminPages() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      <AlertDialog open={discardDialogOpen} onOpenChange={setDiscardDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Niezapisane zmiany</AlertDialogTitle>
+            <AlertDialogDescription>
+              Masz niezapisane zmiany lub trwa autosave. Jeśli opuścisz edycję, bieżące lokalne zmiany mogą zostać utracone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={handleDiscardCancel}>Zostań</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDiscardConfirm}>Opuść bez zapisu</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <Dialog open={Boolean(versionPreview)} onOpenChange={(open) => !open && setVersionPreview(null)}>
+        <DialogContent className="max-w-3xl">
+          <DialogHeader>
+            <DialogTitle>Podgląd wersji</DialogTitle>
+            <DialogDescription>
+              {versionPreview ? getPageVersionSummary(versionPreview) : "Historia strony"}
+            </DialogDescription>
+          </DialogHeader>
+
+          {versionPreview ? (
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                <span>{new Date(versionPreview.createdAt).toLocaleString("pl-PL")}</span>
+                <span>·</span>
+                <span>{PAGE_VERSION_SOURCE_LABELS[versionPreview.source]}</span>
+              </div>
+              <div className="rounded-xl border border-border/60 bg-muted/20 p-4">
+                <h2 className="text-xl font-black text-foreground">{versionPreview.title}</h2>
+                {versionPreview.excerpt ? (
+                  <p className="mt-2 text-sm text-muted-foreground">{versionPreview.excerpt}</p>
+                ) : null}
+              </div>
+              <div
+                className="prose prose-sm max-w-none rounded-xl border border-border/60 bg-background p-4 dark:prose-invert"
+                dangerouslySetInnerHTML={{ __html: sanitizePageHtml(versionPreview.content) }}
+              />
+            </div>
+          ) : null}
+        </DialogContent>
+      </Dialog>
 
       <div className="space-y-4 rounded-2xl border border-border bg-card p-4 shadow-sm">
         <div className="flex flex-wrap items-center gap-3">
@@ -947,12 +1193,12 @@ export default function AdminPages() {
 
                     {isDeleted ? (
                       <button
-                        onClick={() => handleRestore(page._id)}
-                        disabled={restoringId === page._id}
-                        className="flex h-8 w-8 items-center justify-center rounded-lg transition-colors hover:bg-emerald-50 dark:hover:bg-emerald-900/20"
-                        title="Przywróć"
+                        onClick={() => handleHardDelete(page._id, page.slug)}
+                        disabled={hardDeletingId === page._id}
+                        className="flex h-8 w-8 items-center justify-center rounded-lg transition-colors hover:bg-destructive/10"
+                        title="Usuń trwale"
                       >
-                        <RotateCcw className="h-3.5 w-3.5 text-muted-foreground hover:text-emerald-500" />
+                        <ShieldAlert className="h-3.5 w-3.5 text-muted-foreground hover:text-destructive" />
                       </button>
                     ) : (
                       <button

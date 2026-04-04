@@ -1,7 +1,7 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
-import type { Id } from "./_generated/dataModel";
+import type { Doc, Id } from "./_generated/dataModel";
 import {
   canViewAdminPreview,
   canViewPublicPage,
@@ -17,6 +17,53 @@ import {
   SEO_TITLE_MAX_LENGTH,
   slugify,
 } from "../lib/page-content";
+
+const VERSION_HISTORY_LIMIT = 25;
+
+type PageDoc = Doc<"pages">;
+
+async function createVersionSnapshot(
+  ctx: any,
+  page: PageDoc,
+  options: {
+    source: "manual" | "rollback" | "restore" | "hard_delete";
+    createdById?: Id<"users">;
+    restoredFromVersionId?: Id<"page_versions">;
+  },
+) {
+  await ctx.db.insert("page_versions", {
+    pageId: page._id,
+    title: page.title,
+    slug: page.slug,
+    excerpt: page.excerpt,
+    content: page.content,
+    status: page.status,
+    pageType: page.pageType,
+    isVisibleInMenu: page.isVisibleInMenu,
+    isVisibleInFooter: page.isVisibleInFooter,
+    order: page.order,
+    seoTitle: page.seoTitle,
+    seoDescription: page.seoDescription,
+    heroImage: page.heroImage,
+    source: options.source,
+    createdAt: Date.now(),
+    createdById: options.createdById,
+    restoredFromVersionId: options.restoredFromVersionId,
+    isDeleted: page.isDeleted,
+    deletedAt: page.deletedAt,
+  });
+}
+
+async function trimVersionHistory(ctx: any, pageId: Id<"pages">) {
+  const versions = await ctx.db
+    .query("page_versions")
+    .withIndex("by_pageId_and_createdAt", (q: any) => q.eq("pageId", pageId))
+    .order("desc")
+    .take(VERSION_HISTORY_LIMIT + 10);
+
+  const overflow = versions.slice(VERSION_HISTORY_LIMIT);
+  await Promise.all(overflow.map((version) => ctx.db.delete(version._id)));
+}
 
 async function requireAdmin(ctx: Parameters<typeof mutation>[0] extends never ? never : any) {
   const userId = await getAuthUserId(ctx);
@@ -177,6 +224,19 @@ export const getAdminPreviewBySlug = query({
   },
 });
 
+export const listVersions = query({
+  args: { pageId: v.id("pages") },
+  handler: async (ctx, args) => {
+    await requireAdmin(ctx);
+
+    return await ctx.db
+      .query("page_versions")
+      .withIndex("by_pageId_and_createdAt", (q) => q.eq("pageId", args.pageId))
+      .order("desc")
+      .take(VERSION_HISTORY_LIMIT);
+  },
+});
+
 export const upsert = mutation({
   args: {
     id: v.optional(v.id("pages")),
@@ -198,9 +258,10 @@ export const upsert = mutation({
     seoTitle: v.optional(v.string()),
     seoDescription: v.optional(v.string()),
     heroImage: v.optional(v.string()),
+    saveSource: v.optional(v.union(v.literal("manual"), v.literal("autosave"))),
   },
   handler: async (ctx, args) => {
-    await requireAdmin(ctx);
+    const admin = await requireAdmin(ctx);
 
     const payload = buildPagePayload(args);
     await ensureUniqueSlug(ctx, payload.slug, args.id);
@@ -210,7 +271,24 @@ export const upsert = mutation({
       if (!existing) {
         throw new Error("Nie znaleziono strony do edycji");
       }
-      await ctx.db.patch(args.id, payload);
+
+      if (args.saveSource !== "autosave") {
+        await createVersionSnapshot(ctx, existing, {
+          source: "manual",
+          createdById: admin._id,
+        });
+      }
+
+      await ctx.db.patch(args.id, {
+        ...payload,
+        isDeleted: existing.isDeleted,
+        deletedAt: existing.deletedAt,
+      });
+
+      if (args.saveSource !== "autosave") {
+        await trimVersionHistory(ctx, args.id);
+      }
+
       return args.id;
     }
 
@@ -218,10 +296,62 @@ export const upsert = mutation({
   },
 });
 
+export const rollbackToVersion = mutation({
+  args: {
+    pageId: v.id("pages"),
+    versionId: v.id("page_versions"),
+  },
+  handler: async (ctx, args) => {
+    const admin = await requireAdmin(ctx);
+
+    const [page, version] = await Promise.all([
+      ctx.db.get(args.pageId),
+      ctx.db.get(args.versionId),
+    ]);
+
+    if (!page) {
+      throw new Error("Nie znaleziono strony");
+    }
+
+    if (!version || version.pageId !== args.pageId) {
+      throw new Error("Nie znaleziono wybranej wersji");
+    }
+
+    await ensureUniqueSlug(ctx, version.slug, args.pageId);
+
+    await createVersionSnapshot(ctx, page, {
+      source: "rollback",
+      createdById: admin._id,
+      restoredFromVersionId: args.versionId,
+    });
+
+    await ctx.db.patch(args.pageId, {
+      title: version.title,
+      slug: version.slug,
+      excerpt: version.excerpt,
+      content: version.content,
+      status: version.status,
+      pageType: version.pageType,
+      isVisibleInMenu: version.isVisibleInMenu,
+      isVisibleInFooter: version.isVisibleInFooter,
+      order: version.order,
+      seoTitle: version.seoTitle,
+      seoDescription: version.seoDescription,
+      heroImage: version.heroImage,
+      isDeleted: false,
+      deletedAt: undefined,
+      updatedAt: Date.now(),
+    });
+
+    await trimVersionHistory(ctx, args.pageId);
+    return args.pageId;
+  },
+});
+
 export const remove = mutation({
   args: { id: v.id("pages") },
   handler: async (ctx, args) => {
-    await requireAdmin(ctx);
+    const admin = await requireAdmin(ctx);
 
     const existing = await ctx.db.get(args.id);
     if (!existing) {
@@ -232,27 +362,76 @@ export const remove = mutation({
       return;
     }
 
+    await createVersionSnapshot(ctx, existing, {
+      source: "manual",
+      createdById: admin._id,
+    });
+
     await ctx.db.patch(args.id, {
+      isDeleted: true,
       deletedAt: Date.now(),
       updatedAt: Date.now(),
     });
+
+    await trimVersionHistory(ctx, args.id);
   },
 });
 
 export const restore = mutation({
   args: { id: v.id("pages") },
   handler: async (ctx, args) => {
-    await requireAdmin(ctx);
+    const admin = await requireAdmin(ctx);
 
     const existing = await ctx.db.get(args.id);
     if (!existing) {
       throw new Error("Nie znaleziono strony do przywrócenia");
     }
 
+    await createVersionSnapshot(ctx, existing, {
+      source: "restore",
+      createdById: admin._id,
+    });
+
     await ctx.db.patch(args.id, {
+      isDeleted: false,
       deletedAt: undefined,
       updatedAt: Date.now(),
     });
+
+    await trimVersionHistory(ctx, args.id);
+  },
+});
+
+export const hardRemove = mutation({
+  args: { id: v.id("pages"), confirmationSlug: v.string() },
+  handler: async (ctx, args) => {
+    const admin = await requireAdmin(ctx);
+    const existing = await ctx.db.get(args.id);
+
+    if (!existing) {
+      throw new Error("Nie znaleziono strony do trwałego usunięcia");
+    }
+
+    if (!existing.deletedAt) {
+      throw new Error("Trwałe usunięcie jest dostępne tylko dla stron z kosza");
+    }
+
+    if (slugify(args.confirmationSlug) !== existing.slug) {
+      throw new Error("Potwierdzenie usunięcia nie zgadza się ze slugiem strony");
+    }
+
+    await createVersionSnapshot(ctx, existing, {
+      source: "hard_delete",
+      createdById: admin._id,
+    });
+
+    const versions = await ctx.db
+      .query("page_versions")
+      .withIndex("by_pageId_and_createdAt", (q) => q.eq("pageId", args.id))
+      .take(VERSION_HISTORY_LIMIT + 100);
+
+    await Promise.all(versions.map((version) => ctx.db.delete(version._id)));
+    await ctx.db.delete(args.id);
   },
 });
 

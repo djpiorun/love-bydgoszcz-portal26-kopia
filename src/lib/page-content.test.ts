@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
   canViewAdminPreview,
   canViewPublicPage,
+  getPageVersionSummary,
   getVisiblePagesForPlacement,
   hasSlugConflict,
   isValidPageSlug,
@@ -66,5 +67,17 @@ describe("page-content helpers", () => {
     expect(matchesPageSearch(page, "portal")).toBe(true);
     expect(matchesPageSearch(page, "bydgoszczy")).toBe(true);
     expect(matchesPageSearch(page, "regulamin")).toBe(false);
+  });
+
+  test("builds readable version summary", () => {
+    expect(
+      getPageVersionSummary({
+        source: "manual",
+        title: "O nas",
+        slug: "o-nas",
+        status: "draft",
+        pageType: "about",
+      }),
+    ).toContain("Zapis ręczny");
   });
 });
