@@ -21,9 +21,6 @@ import {
   SEO_TITLE_MAX_LENGTH,
 } from "@/lib/page-content";
 
-type Status = "draft" | "published";
-type PageType = "standard" | "contact" | "legal" | "about" | "editorial";
-
 interface PageForm {
   id?: Id<"pages">;
   title: string;
@@ -65,16 +62,6 @@ const STATUS_LABELS: Record<Status, string> = {
   draft: "Szkic",
   published: "Opublikowana",
 };
-
-function slugify(text: string) {
-  return text
-    .toLowerCase()
-    .replace(/ą/g, "a").replace(/ć/g, "c").replace(/ę/g, "e")
-    .replace(/ł/g, "l").replace(/ń/g, "n").replace(/ó/g, "o")
-    .replace(/ś/g, "s").replace(/ź/g, "z").replace(/ż/g, "z")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
 
 const EMPTY_FORM: PageForm = {
   title: "",
