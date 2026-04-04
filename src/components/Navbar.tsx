@@ -247,7 +247,7 @@ export default function Navbar() {
 
   const pageMenuLinks: NavItem[] = pageMenuLinksData.map((page: (typeof pageMenuLinksData)[number]) => ({
     name: page.title,
-    path: `/strona/${page.slug}`,
+    path: `/${page.slug}`,
     icon: Newspaper,
     desc: page.excerpt ?? "Strona informacyjna portalu",
   }));

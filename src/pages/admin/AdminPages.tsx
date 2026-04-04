@@ -504,7 +504,7 @@ export default function AdminPages() {
 
   const handlePreview = (slug: string, status?: Status) => {
     if (!slug) return;
-    const href = status === "draft" ? `/strona/${slug}?preview=admin` : `/strona/${slug}`;
+    const href = status === "draft" ? `/strona/${slug}?preview=admin` : `/${slug}`;
     window.open(href, "_blank", "noopener,noreferrer");
   };
 
@@ -910,7 +910,7 @@ export default function AdminPages() {
                     <Input
                       value={form.canonicalUrl}
                       onChange={(e) => setField("canonicalUrl", e.target.value)}
-                      placeholder="https://lovebydgoszcz.pl/strona/..."
+                      placeholder="https://lovebydgoszcz.pl/o-nas"
                       className={fieldErrors.canonicalUrl ? "border-destructive" : ""}
                     />
                     {fieldErrors.canonicalUrl && <p className="text-xs text-destructive">{fieldErrors.canonicalUrl}</p>}
@@ -1248,7 +1248,7 @@ export default function AdminPages() {
                         </span>
                       )}
                     </div>
-                    <p className="mt-0.5 text-[11px] text-muted-foreground">/strona/{page.slug}</p>
+                    <p className="mt-0.5 text-[11px] text-muted-foreground">/{page.slug}</p>
                   </div>
 
                   <div className="flex items-center gap-1 shrink-0">

@@ -67,7 +67,7 @@ export default function Footer() {
               <ul className="space-y-3 text-sm text-slate-700 dark:text-foreground/80">
                 {footerPages.length > 0 ? footerPages.map((page: (typeof footerPages)[number]) => (
                   <li key={page._id}>
-                    <Link to={`/strona/${page.slug}`} className="flex items-start gap-2 hover:text-primary">
+                    <Link to={`/${page.slug}`} className="flex items-start gap-2 hover:text-primary">
                       <FileText className="mt-0.5 h-4 w-4 shrink-0" />
                       <span>{page.title}</span>
                     </Link>
