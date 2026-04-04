@@ -3,7 +3,7 @@ import { useParams, useNavigate } from "react-router";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { motion } from "framer-motion";
-import { ArrowLeft, Calendar, FileText } from "lucide-react";
+import { ArrowLeft, Calendar, Eye, FileText, ShieldAlert } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SEO from "@/components/SEO";
@@ -23,6 +23,7 @@ export default function StaticPage() {
   const page = useQuery(api.pages.getBySlug, { slug: slug ?? "" });
 
   const sanitizedContent = useMemo(() => sanitizePageHtml(page?.content), [page?.content]);
+  const isDraftPreview = page?.status === "draft";
 
   if (page === undefined) {
     return (
@@ -36,7 +37,7 @@ export default function StaticPage() {
     );
   }
 
-  if (page === null || page.status !== "published") {
+  if (page === null) {
     return (
       <div className="min-h-screen bg-background">
         <SEO
@@ -71,7 +72,7 @@ export default function StaticPage() {
   return (
     <div className="min-h-screen bg-background">
       <SEO
-        title={page.seoTitle || page.title}
+        title={isDraftPreview ? `${page.seoTitle || page.title} (podgląd szkicu)` : page.seoTitle || page.title}
         description={page.seoDescription || page.excerpt || undefined}
         image={page.heroImage || undefined}
         url={typeof window !== "undefined" ? window.location.href : undefined}
@@ -95,6 +96,14 @@ export default function StaticPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease: "easeOut" }}
           >
+            {isDraftPreview && (
+              <div className="mb-4 flex flex-wrap items-center gap-2 rounded-2xl border border-amber-300/60 bg-amber-100/80 px-4 py-3 text-amber-900 dark:border-amber-800/40 dark:bg-amber-900/20 dark:text-amber-200">
+                <ShieldAlert className="h-4 w-4" />
+                <span className="text-sm font-bold">Podgląd szkicu</span>
+                <span className="text-xs opacity-80">Ta wersja jest widoczna tylko dla administratora.</span>
+              </div>
+            )}
+
             <div className="flex items-center gap-2 mb-4">
               <button
                 onClick={() => navigate(-1)}
@@ -107,15 +116,27 @@ export default function StaticPage() {
               <span className="text-xs font-semibold text-muted-foreground">
                 {PAGE_TYPE_LABELS[page.pageType] ?? "Strona"}
               </span>
+              {isDraftPreview && (
+                <>
+                  <span className="text-muted-foreground/40">·</span>
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 dark:text-amber-300">
+                    <Eye className="h-3.5 w-3.5" />
+                    Szkic
+                  </span>
+                </>
+              )}
             </div>
+
             <h1 className="text-3xl sm:text-4xl font-black text-foreground leading-tight mb-3">
               {page.title}
             </h1>
+
             {page.excerpt && (
               <p className="text-base text-muted-foreground leading-relaxed max-w-2xl">
                 {page.excerpt}
               </p>
             )}
+
             <div className="flex items-center gap-2 mt-4 text-xs text-muted-foreground">
               <Calendar className="h-3.5 w-3.5" />
               <span>Aktualizacja: {updatedDate}</span>
