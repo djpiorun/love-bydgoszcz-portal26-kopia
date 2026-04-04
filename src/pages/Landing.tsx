@@ -11,7 +11,7 @@ import { HomepageDirectoryFeedSections } from "@/components/landing/HomepageDire
 import HomepageHeroAd from "@/components/ads/HomepageHeroAd";
 import PartnerLogosStrip from "@/components/ads/PartnerLogosStrip";
 import SEO from "@/components/SEO";
-import { Building2, Music, Palette, Briefcase, UtensilsCrossed, Users, Zap, MapPin, ChevronRight, ChevronLeft, Trophy, HardHat, Scale, BookOpen, Newspaper, Star } from "lucide-react";
+import { Building2, Music, Palette, Briefcase, UtensilsCrossed, Users, Zap, MapPin, ChevronRight, ChevronLeft, Trophy, HardHat, Scale, Newspaper, TrendingUp, Dumbbell } from "lucide-react";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Link, useNavigate } from "react-router";
@@ -44,13 +44,22 @@ const categorySections = [
     bgColor: "bg-muted/30",
   },
   {
+    id: "gastronomia",
+    title: "Gastronomia",
+    category: "gastronomia" as const,
+    description: "Restauracje, kawiarnie i lokalne smaki",
+    icon: <UtensilsCrossed className="w-5 h-5 text-orange-600" />,
+    accentColor: "bg-orange-100",
+    bgColor: "",
+  },
+  {
     id: "kultura",
     title: "Kultura",
     category: "kultura" as const,
     description: "Teatr, muzea i festiwale",
     icon: <Palette className="w-5 h-5 text-amber-600" />,
     accentColor: "bg-amber-100",
-    bgColor: "",
+    bgColor: "bg-muted/30",
   },
   {
     id: "biznes",
@@ -59,15 +68,6 @@ const categorySections = [
     description: "Gospodarka i przedsiębiorczość",
     icon: <Briefcase className="w-5 h-5 text-emerald-600" />,
     accentColor: "bg-emerald-100",
-    bgColor: "bg-muted/30",
-  },
-  {
-    id: "gastronomia",
-    title: "Gastronomia",
-    category: "gastronomia" as const,
-    description: "Restauracje, kawiarnie i lokalne smaki",
-    icon: <UtensilsCrossed className="w-5 h-5 text-orange-600" />,
-    accentColor: "bg-orange-100",
     bgColor: "",
   },
   {
@@ -78,33 +78,6 @@ const categorySections = [
     icon: <Users className="w-5 h-5 text-rose-600" />,
     accentColor: "bg-rose-100",
     bgColor: "bg-muted/30",
-  },
-  {
-    id: "sport",
-    title: "Sport",
-    category: "sport" as const,
-    description: "Mecze, wyniki i lokalne emocje sportowe",
-    icon: <Trophy className="w-5 h-5 text-blue-600" />,
-    accentColor: "bg-blue-100",
-    bgColor: "",
-  },
-  {
-    id: "polityka",
-    title: "Polityka",
-    category: "polityka" as const,
-    description: "Samorząd, decyzje i lokalna debata",
-    icon: <Building2 className="w-5 h-5 text-slate-700" />,
-    accentColor: "bg-slate-100",
-    bgColor: "bg-muted/30",
-  },
-  {
-    id: "inwestycje",
-    title: "Inwestycje",
-    category: "inwestycje" as const,
-    description: "Budowy, remonty i rozwój infrastruktury",
-    icon: <HardHat className="w-5 h-5 text-amber-600" />,
-    accentColor: "bg-amber-100",
-    bgColor: "",
   },
 ];
 
@@ -232,23 +205,30 @@ function HomepageFeedBand({
   );
 }
 
-// ─── Polecane Nasze Publikacje — horizontal reel ──────────────────────────────
+// ─── Polecane Nasze Publikacje — featured + thumbnails carousel ───────────────
 function PolecanePubSection() {
   const articles = useQuery(api.articles.list, { limit: 20 });
   const resolved = useResolvedArticles(articles);
   const [active, setActive] = useState(0);
   const nav = useNavigate();
-  const containerRef = useRef<HTMLDivElement>(null);
 
-  const items = resolved?.filter(a => a.imageUrl).slice(0, 12) ?? [];
-  if (!items.length) return null;
+  const items = resolved?.filter(a => a.imageUrl).slice(0, 10) ?? [];
+  const loading = resolved === undefined;
 
-  const VISIBLE = 5;
+  const THUMB_VISIBLE = 4;
   const canPrev = active > 0;
-  const canNext = active + VISIBLE < items.length;
+  const canNext = active + 1 < items.length;
 
   const slide = (dir: 1 | -1) => {
-    setActive(p => Math.max(0, Math.min(items.length - VISIBLE, p + dir)));
+    setActive(p => Math.max(0, Math.min(items.length - 1, p + dir)));
+  };
+
+  const featured = items[active];
+  const thumbStart = Math.max(0, Math.min(active - 1, items.length - THUMB_VISIBLE));
+  const thumbItems = items.slice(thumbStart, thumbStart + THUMB_VISIBLE);
+
+  const formatDate = (ts: number) => {
+    return new Date(ts).toLocaleDateString("pl-PL", { day: "numeric", month: "short", year: "numeric" });
   };
 
   return (
@@ -259,10 +239,10 @@ function PolecanePubSection() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ duration: 0.5 }}
-        className="flex items-center justify-between mb-6"
+        className="flex items-center justify-between mb-7"
       >
         <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-primary/12 flex items-center justify-center shadow-md border border-primary/25">
+          <div className="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center shadow-md border border-primary/20">
             <Newspaper className="w-5 h-5 text-primary" />
           </div>
           <div>
@@ -290,72 +270,145 @@ function PolecanePubSection() {
         </div>
       </motion.div>
 
-      {/* Reel */}
-      <div className="relative overflow-hidden" ref={containerRef}>
-        <motion.div
-          animate={{ x: `calc(-${active} * (100% / ${VISIBLE} + 0px))` }}
-          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-          className="flex gap-4"
-          style={{ width: `calc(${items.length} * (100% / ${VISIBLE}))` }}
-        >
-          {items.map((article, i) => {
-            const isCenter = i === active + Math.floor(VISIBLE / 2);
-            return (
-              <motion.div
-                key={article._id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: i * 0.04 }}
-                whileHover={{ y: -6, scale: 1.02 }}
-                onClick={() => nav(getArticleHref(article))}
-                className="group cursor-pointer shrink-0"
-                style={{ width: `calc(100% / ${VISIBLE} - ${(VISIBLE - 1) * 16 / VISIBLE}px)` }}
+      {loading ? (
+        <div className="flex gap-5">
+          <div className="flex-1 h-[420px] rounded-3xl bg-muted/50 animate-pulse" />
+          <div className="w-72 flex flex-col gap-3">
+            {[...Array(4)].map((_, i) => <div key={i} className="h-24 rounded-2xl bg-muted/50 animate-pulse" />)}
+          </div>
+        </div>
+      ) : items.length === 0 ? null : (
+        <div className="flex gap-5 items-stretch">
+          {/* Featured article */}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={featured?._id}
+              initial={{ opacity: 0, scale: 0.97 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.97 }}
+              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+              onClick={() => featured && nav(getArticleHref(featured))}
+              className="flex-1 relative overflow-hidden rounded-3xl cursor-pointer group shadow-xl"
+              style={{ minHeight: 420 }}
+            >
+              {featured?.imageUrl && (
+                <img
+                  src={featured.imageUrl}
+                  alt={featured.title}
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+              )}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
+              {/* Category badge */}
+              {featured?.category && (
+                <div className="absolute top-5 left-5">
+                  <span className="rounded-full bg-primary px-3 py-1 text-[10px] font-black uppercase tracking-widest text-white shadow-lg">
+                    {featured.category}
+                  </span>
+                </div>
+              )}
+              {/* Nav arrows overlay */}
+              <button
+                onClick={e => { e.stopPropagation(); slide(-1); }}
+                disabled={!canPrev}
+                className="absolute left-4 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-black/40 backdrop-blur-sm text-white transition-all hover:bg-black/60 disabled:opacity-0"
               >
-                <div className={`relative overflow-hidden rounded-2xl shadow-md transition-all duration-300 group-hover:shadow-xl ${isCenter ? "ring-2 ring-primary/40" : ""}`}
-                  style={{ aspectRatio: "9/16" }}>
-                  <img
-                    src={article.imageUrl!}
-                    alt={article.title}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
-                  />
-                  {/* Gradient overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
-                  {/* Category badge */}
-                  {article.category && (
-                    <div className="absolute top-3 left-3">
-                      <span className="rounded-full bg-primary/90 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-white backdrop-blur-sm">
-                        {article.category}
-                      </span>
+                <ChevronLeft className="h-5 w-5" />
+              </button>
+              <button
+                onClick={e => { e.stopPropagation(); slide(1); }}
+                disabled={!canNext}
+                className="absolute right-4 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-black/40 backdrop-blur-sm text-white transition-all hover:bg-black/60 disabled:opacity-0"
+              >
+                <ChevronRight className="h-5 w-5" />
+              </button>
+              {/* Content */}
+              <div className="absolute inset-x-0 bottom-0 p-7">
+                <h3 className="text-xl font-black leading-tight text-white drop-shadow-lg line-clamp-3 mb-3">
+                  {featured?.title}
+                </h3>
+                <div className="flex items-center gap-3 text-white/70 text-xs">
+                  {featured?.author && (
+                    <div className="flex items-center gap-1.5">
+                      <div className="h-5 w-5 rounded-full bg-white/20 flex items-center justify-center text-[9px] font-black">
+                        {featured.author.charAt(0)}
+                      </div>
+                      <span className="font-semibold">{featured.author}</span>
                     </div>
                   )}
-                  {/* Bottom content */}
-                  <div className="absolute inset-x-0 bottom-0 p-3">
-                    <h3 className="line-clamp-3 text-[12px] font-black leading-tight text-white drop-shadow">
+                  {featured?.publishedAt && (
+                    <span>{formatDate(featured.publishedAt)}</span>
+                  )}
+                </div>
+                <div className="mt-4 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                  <span className="text-xs font-black text-white">Czytaj artykuł</span>
+                  <ChevronRight className="h-4 w-4 text-white" />
+                </div>
+              </div>
+              {/* Progress dots */}
+              <div className="absolute bottom-5 right-5 flex gap-1">
+                {items.map((_, i) => (
+                  <button
+                    key={i}
+                    onClick={e => { e.stopPropagation(); setActive(i); }}
+                    className={`rounded-full transition-all duration-300 ${i === active ? "w-5 h-2 bg-white" : "w-2 h-2 bg-white/40"}`}
+                  />
+                ))}
+              </div>
+            </motion.div>
+          </AnimatePresence>
+
+          {/* Thumbnails sidebar */}
+          <div className="w-72 flex flex-col gap-3">
+            {thumbItems.map((article, i) => {
+              const globalIdx = thumbStart + i;
+              const isActive = globalIdx === active;
+              return (
+                <motion.div
+                  key={article._id}
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.3, delay: i * 0.06 }}
+                  onClick={() => setActive(globalIdx)}
+                  className={`group flex gap-3 cursor-pointer rounded-2xl p-2.5 transition-all duration-300 ${isActive ? "bg-primary/8 ring-1 ring-primary/30 shadow-sm" : "hover:bg-muted/60"}`}
+                >
+                  {/* Thumbnail */}
+                  <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl">
+                    {article.imageUrl ? (
+                      <img
+                        src={article.imageUrl}
+                        alt={article.title}
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                      />
+                    ) : (
+                      <div className="h-full w-full bg-muted flex items-center justify-center">
+                        <Newspaper className="h-6 w-6 text-muted-foreground/40" />
+                      </div>
+                    )}
+                    {isActive && (
+                      <div className="absolute inset-0 bg-primary/20 rounded-xl" />
+                    )}
+                  </div>
+                  {/* Text */}
+                  <div className="flex-1 min-w-0 flex flex-col justify-between py-0.5">
+                    <h4 className={`line-clamp-2 text-[12px] font-bold leading-snug transition-colors ${isActive ? "text-primary" : "text-foreground group-hover:text-primary"}`}>
                       {article.title}
-                    </h3>
-                    <div className="mt-2 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                      <span className="text-[10px] font-bold text-white/80">Czytaj</span>
-                      <ChevronRight className="h-3 w-3 text-white/80" />
+                    </h4>
+                    <div className="flex flex-col gap-0.5 mt-1">
+                      {article.author && (
+                        <span className="text-[10px] text-muted-foreground font-medium truncate">{article.author}</span>
+                      )}
+                      {article.publishedAt && (
+                        <span className="text-[10px] text-muted-foreground/70">{formatDate(article.publishedAt)}</span>
+                      )}
                     </div>
                   </div>
-                </div>
-              </motion.div>
-            );
-          })}
-        </motion.div>
-      </div>
-
-      {/* Dot indicators */}
-      <div className="mt-4 flex justify-center gap-1.5">
-        {Array.from({ length: Math.ceil(items.length / VISIBLE) }).map((_, i) => (
-          <button
-            key={i}
-            onClick={() => setActive(Math.min(i * VISIBLE, items.length - VISIBLE))}
-            className={`rounded-full transition-all duration-300 ${Math.floor(active / VISIBLE) === i ? "w-6 h-2 bg-primary" : "w-2 h-2 bg-border"}`}
-          />
-        ))}
-      </div>
+                </motion.div>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </section>
   );
 }
@@ -369,111 +422,403 @@ function PolitykaSectionHorizontal() {
 
   const items = resolved?.slice(0, 3) ?? [];
 
-  return (
-    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      {/* Header */}
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.5 }}
-        className="flex items-center justify-between mb-6"
-      >
-        <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center shadow-md border border-slate-200 dark:border-slate-700">
-            <Scale className="w-5 h-5 text-slate-700 dark:text-slate-300" />
-          </div>
-          <div>
-            <h2 className="text-[1.55rem] font-black tracking-tight text-foreground">Polityka</h2>
-            <p className="mt-0.5 text-[13px] font-medium text-muted-foreground">Samorząd, decyzje i lokalna debata</p>
-          </div>
-        </div>
-        <Link
-          to="/polityka"
-          className="flex items-center gap-1.5 rounded-[1.1rem] border border-slate-200 dark:border-slate-700 bg-card px-4 py-2 text-xs font-extrabold text-slate-700 dark:text-slate-300 transition-all hover:bg-slate-100 dark:hover:bg-slate-800 hover:shadow-sm"
-        >
-          Wszystkie
-          <ChevronRight className="w-3.5 h-3.5" />
-        </Link>
-      </motion.div>
+  const formatDate = (ts: number) => new Date(ts).toLocaleDateString("pl-PL", { day: "numeric", month: "short" });
 
-      {/* 3 articles horizontal */}
-      {!resolved ? (
-        <div className="grid grid-cols-3 gap-5">
-          {[...Array(3)].map((_, i) => (
-            <div key={i} className="h-72 rounded-2xl bg-muted/50 animate-pulse" />
-          ))}
-        </div>
-      ) : items.length === 0 ? null : (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-          {items.map((article, i) => (
-            <motion.div
-              key={article._id}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] }}
-              whileHover={{ y: -6, transition: { duration: 0.25 } }}
-              onHoverStart={() => setHovered(article._id)}
-              onHoverEnd={() => setHovered(null)}
-              onClick={() => nav(getArticleHref(article))}
-              className="group cursor-pointer"
-            >
-              <div className="relative overflow-hidden rounded-2xl border border-border/50 bg-card shadow-sm transition-all duration-300 group-hover:border-slate-400/60 group-hover:shadow-xl group-hover:shadow-slate-500/10">
-                {article.imageUrl ? (
-                  <div className="relative h-48 overflow-hidden">
-                    <img
-                      src={article.imageUrl}
-                      alt={article.title}
-                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-                    <AnimatePresence>
-                      {hovered === article._id && (
-                        <motion.div
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          exit={{ opacity: 0 }}
-                          className="absolute inset-0 bg-slate-800/15"
+  return (
+    <section className="relative py-10 overflow-hidden">
+      {/* Background */}
+      <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(71,85,105,0.06)_0%,rgba(15,23,42,0.04)_50%,rgba(71,85,105,0.08)_100%)] dark:bg-[linear-gradient(135deg,rgba(71,85,105,0.18)_0%,rgba(15,23,42,0.22)_50%,rgba(71,85,105,0.16)_100%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_50%,rgba(71,85,105,0.08),transparent_50%),radial-gradient(circle_at_80%_50%,rgba(15,23,42,0.06),transparent_50%)] dark:bg-[radial-gradient(circle_at_20%_50%,rgba(148,163,184,0.06),transparent_50%),radial-gradient(circle_at_80%_50%,rgba(71,85,105,0.08),transparent_50%)]" />
+      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-slate-300/40 to-transparent dark:via-slate-600/30" />
+      <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-slate-300/40 to-transparent dark:via-slate-600/30" />
+
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
+          className="flex items-center justify-between mb-7"
+        >
+          <div className="flex items-center gap-3.5">
+            <div className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center shadow-md border border-slate-200 dark:border-slate-700">
+              <Scale className="w-5 h-5 text-slate-700 dark:text-slate-300" />
+            </div>
+            <div>
+              <h2 className="text-[1.55rem] font-black tracking-tight text-foreground">Polityka</h2>
+              <p className="mt-0.5 text-[13px] font-medium text-muted-foreground">Samorząd, decyzje i lokalna debata</p>
+            </div>
+          </div>
+          <Link
+            to="/polityka"
+            className="flex items-center gap-1.5 rounded-[1.1rem] border border-slate-300 dark:border-slate-600 bg-card px-4 py-2 text-xs font-extrabold text-slate-700 dark:text-slate-300 transition-all hover:bg-slate-100 dark:hover:bg-slate-800 hover:shadow-sm"
+          >
+            Poznaj więcej publikacji
+            <ChevronRight className="w-3.5 h-3.5" />
+          </Link>
+        </motion.div>
+
+        {/* 3 articles — equal height grid */}
+        {!resolved ? (
+          <div className="grid grid-cols-3 gap-5">
+            {[...Array(3)].map((_, i) => (
+              <div key={i} className="h-80 rounded-2xl bg-muted/50 animate-pulse" />
+            ))}
+          </div>
+        ) : items.length === 0 ? null : (
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 items-stretch">
+            {items.map((article, i) => (
+              <motion.div
+                key={article._id}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] }}
+                whileHover={{ y: -5, transition: { duration: 0.25 } }}
+                onHoverStart={() => setHovered(article._id)}
+                onHoverEnd={() => setHovered(null)}
+                onClick={() => nav(getArticleHref(article))}
+                className="group cursor-pointer flex flex-col"
+              >
+                <div className="flex flex-col flex-1 overflow-hidden rounded-2xl border border-slate-200/70 dark:border-slate-700/50 bg-card shadow-sm transition-all duration-300 group-hover:border-slate-400/60 group-hover:shadow-xl group-hover:shadow-slate-500/10">
+                  {/* Image — fixed height */}
+                  <div className="relative h-44 overflow-hidden shrink-0">
+                    {article.imageUrl ? (
+                      <>
+                        <img
+                          src={article.imageUrl}
+                          alt={article.title}
+                          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
                         />
-                      )}
-                    </AnimatePresence>
-                  </div>
-                ) : (
-                  <div className="h-48 bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800/50 dark:to-slate-900/50 flex items-center justify-center">
-                    <Scale className="h-12 w-12 text-slate-300 dark:text-slate-600" />
-                  </div>
-                )}
-                <div className="p-4">
-                  <h3 className="line-clamp-2 text-sm font-black leading-tight text-foreground group-hover:text-slate-700 dark:group-hover:text-slate-300 transition-colors mb-2">
-                    {article.title}
-                  </h3>
-                  {article.excerpt && (
-                    <p className="line-clamp-2 text-xs text-muted-foreground leading-relaxed mb-3">
-                      {article.excerpt}
-                    </p>
-                  )}
-                  <div className="flex items-center justify-between pt-2 border-t border-border/40">
-                    <div className="flex items-center gap-1.5">
-                      <div className="h-5 w-5 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center text-[8px] font-black text-slate-600 dark:text-slate-300">
-                        {(article.author || "L").charAt(0)}
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+                        <AnimatePresence>
+                          {hovered === article._id && (
+                            <motion.div
+                              initial={{ opacity: 0 }}
+                              animate={{ opacity: 1 }}
+                              exit={{ opacity: 0 }}
+                              className="absolute inset-0 bg-slate-800/15"
+                            />
+                          )}
+                        </AnimatePresence>
+                      </>
+                    ) : (
+                      <div className="h-full bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800/50 dark:to-slate-900/50 flex items-center justify-center">
+                        <Scale className="h-10 w-10 text-slate-300 dark:text-slate-600" />
                       </div>
-                      <span className="text-[10px] text-muted-foreground truncate max-w-[80px]">{article.author || "Love Bydgoszcz"}</span>
-                    </div>
-                    <motion.div
-                      animate={{ x: hovered === article._id ? 2 : 0 }}
-                      className="flex items-center gap-1 text-[10px] font-bold text-slate-600 dark:text-slate-400"
-                    >
-                      Czytaj <ChevronRight className="h-3 w-3" />
-                    </motion.div>
+                    )}
                   </div>
+                  {/* Content — flex-1 so all cards stretch equally */}
+                  <div className="flex flex-col flex-1 p-4">
+                    <h3 className="line-clamp-2 text-sm font-black leading-tight text-foreground group-hover:text-slate-700 dark:group-hover:text-slate-300 transition-colors mb-2">
+                      {article.title}
+                    </h3>
+                    {article.excerpt && (
+                      <p className="line-clamp-2 text-xs text-muted-foreground leading-relaxed mb-3 flex-1">
+                        {article.excerpt}
+                      </p>
+                    )}
+                    {!article.excerpt && <div className="flex-1" />}
+                    <div className="flex items-center justify-between pt-2 border-t border-border/40 mt-auto">
+                      <div className="flex items-center gap-1.5">
+                        <div className="h-5 w-5 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center text-[8px] font-black text-slate-600 dark:text-slate-300">
+                          {(article.author || "L").charAt(0)}
+                        </div>
+                        <div className="flex flex-col">
+                          <span className="text-[10px] text-muted-foreground truncate max-w-[80px]">{article.author || "Love Bydgoszcz"}</span>
+                          {article.publishedAt && (
+                            <span className="text-[9px] text-muted-foreground/60">{new Date(article.publishedAt).toLocaleDateString("pl-PL", { day: "numeric", month: "short" })}</span>
+                          )}
+                        </div>
+                      </div>
+                      <motion.div
+                        animate={{ x: hovered === article._id ? 2 : 0 }}
+                        className="flex items-center gap-1 text-[10px] font-bold text-slate-600 dark:text-slate-400"
+                      >
+                        Czytaj <ChevronRight className="h-3 w-3" />
+                      </motion.div>
+                    </div>
+                  </div>
+                  <div className="h-0.5 bg-gradient-to-r from-slate-500 via-slate-400 to-slate-500 scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left" />
                 </div>
-                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-slate-500 via-slate-400 to-slate-500 scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left" />
-              </div>
-            </motion.div>
-          ))}
-        </div>
-      )}
+              </motion.div>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+// ─── Inwestycje Section — 3 articles horizontal ──────────────────────────────
+function InwestycjeSectionHorizontal() {
+  const articles = useQuery(api.articles.list, { category: "inwestycje" as any, limit: 10 });
+  const resolved = useResolvedArticles(articles);
+  const nav = useNavigate();
+  const [hovered, setHovered] = useState<string | null>(null);
+
+  const items = resolved?.slice(0, 3) ?? [];
+
+  return (
+    <section className="relative py-10 overflow-hidden">
+      {/* Background */}
+      <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(217,119,6,0.05)_0%,rgba(245,158,11,0.03)_50%,rgba(180,83,9,0.06)_100%)] dark:bg-[linear-gradient(135deg,rgba(217,119,6,0.12)_0%,rgba(245,158,11,0.08)_50%,rgba(180,83,9,0.14)_100%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_50%,rgba(245,158,11,0.07),transparent_45%),radial-gradient(circle_at_85%_50%,rgba(217,119,6,0.05),transparent_45%)] dark:bg-[radial-gradient(circle_at_15%_50%,rgba(251,191,36,0.07),transparent_45%),radial-gradient(circle_at_85%_50%,rgba(217,119,6,0.09),transparent_45%)]" />
+      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-amber-300/40 to-transparent dark:via-amber-600/30" />
+      <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-amber-300/40 to-transparent dark:via-amber-600/30" />
+
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
+          className="flex items-center justify-between mb-7"
+        >
+          <div className="flex items-center gap-3.5">
+            <div className="w-11 h-11 rounded-xl bg-amber-50 dark:bg-amber-900/30 flex items-center justify-center shadow-md border border-amber-200 dark:border-amber-700/50">
+              <HardHat className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+            </div>
+            <div>
+              <h2 className="text-[1.55rem] font-black tracking-tight text-foreground">Inwestycje</h2>
+              <p className="mt-0.5 text-[13px] font-medium text-muted-foreground">Budowy, remonty i rozwój infrastruktury</p>
+            </div>
+          </div>
+          <Link
+            to="/inwestycje"
+            className="flex items-center gap-1.5 rounded-[1.1rem] border border-amber-200 dark:border-amber-700/50 bg-card px-4 py-2 text-xs font-extrabold text-amber-700 dark:text-amber-400 transition-all hover:bg-amber-50 dark:hover:bg-amber-900/20 hover:shadow-sm"
+          >
+            Więcej Inwestycji
+            <ChevronRight className="w-3.5 h-3.5" />
+          </Link>
+        </motion.div>
+
+        {/* 3 articles — equal height */}
+        {!resolved ? (
+          <div className="grid grid-cols-3 gap-5">
+            {[...Array(3)].map((_, i) => (
+              <div key={i} className="h-80 rounded-2xl bg-muted/50 animate-pulse" />
+            ))}
+          </div>
+        ) : items.length === 0 ? null : (
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 items-stretch">
+            {items.map((article, i) => (
+              <motion.div
+                key={article._id}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] }}
+                whileHover={{ y: -5, transition: { duration: 0.25 } }}
+                onHoverStart={() => setHovered(article._id)}
+                onHoverEnd={() => setHovered(null)}
+                onClick={() => nav(getArticleHref(article))}
+                className="group cursor-pointer flex flex-col"
+              >
+                <div className="flex flex-col flex-1 overflow-hidden rounded-2xl border border-amber-100/80 dark:border-amber-800/30 bg-card shadow-sm transition-all duration-300 group-hover:border-amber-400/60 group-hover:shadow-xl group-hover:shadow-amber-500/10">
+                  {/* Image */}
+                  <div className="relative h-44 overflow-hidden shrink-0">
+                    {article.imageUrl ? (
+                      <>
+                        <img
+                          src={article.imageUrl}
+                          alt={article.title}
+                          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+                        <AnimatePresence>
+                          {hovered === article._id && (
+                            <motion.div
+                              initial={{ opacity: 0 }}
+                              animate={{ opacity: 1 }}
+                              exit={{ opacity: 0 }}
+                              className="absolute inset-0 bg-amber-800/10"
+                            />
+                          )}
+                        </AnimatePresence>
+                      </>
+                    ) : (
+                      <div className="h-full bg-gradient-to-br from-amber-50 to-amber-100 dark:from-amber-900/20 dark:to-amber-800/20 flex items-center justify-center">
+                        <HardHat className="h-10 w-10 text-amber-300 dark:text-amber-600" />
+                      </div>
+                    )}
+                  </div>
+                  {/* Content */}
+                  <div className="flex flex-col flex-1 p-4">
+                    <h3 className="line-clamp-2 text-sm font-black leading-tight text-foreground group-hover:text-amber-700 dark:group-hover:text-amber-400 transition-colors mb-2">
+                      {article.title}
+                    </h3>
+                    {article.excerpt && (
+                      <p className="line-clamp-2 text-xs text-muted-foreground leading-relaxed mb-3 flex-1">
+                        {article.excerpt}
+                      </p>
+                    )}
+                    {!article.excerpt && <div className="flex-1" />}
+                    <div className="flex items-center justify-between pt-2 border-t border-amber-100/60 dark:border-amber-800/30 mt-auto">
+                      <div className="flex items-center gap-1.5">
+                        <div className="h-5 w-5 rounded-full bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center text-[8px] font-black text-amber-700 dark:text-amber-400">
+                          {(article.author || "L").charAt(0)}
+                        </div>
+                        <div className="flex flex-col">
+                          <span className="text-[10px] text-muted-foreground truncate max-w-[80px]">{article.author || "Love Bydgoszcz"}</span>
+                          {article.publishedAt && (
+                            <span className="text-[9px] text-muted-foreground/60">{new Date(article.publishedAt).toLocaleDateString("pl-PL", { day: "numeric", month: "short" })}</span>
+                          )}
+                        </div>
+                      </div>
+                      <motion.div
+                        animate={{ x: hovered === article._id ? 2 : 0 }}
+                        className="flex items-center gap-1 text-[10px] font-bold text-amber-600 dark:text-amber-400"
+                      >
+                        Czytaj <ChevronRight className="h-3 w-3" />
+                      </motion.div>
+                    </div>
+                  </div>
+                  <div className="h-0.5 bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500 scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left" />
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+// ─── Sport Section — 3 articles horizontal ───────────────────────────────────
+function SportSectionHorizontal() {
+  const articles = useQuery(api.articles.list, { category: "sport" as any, limit: 10 });
+  const resolved = useResolvedArticles(articles);
+  const nav = useNavigate();
+  const [hovered, setHovered] = useState<string | null>(null);
+
+  const items = resolved?.slice(0, 3) ?? [];
+
+  return (
+    <section className="relative py-10 overflow-hidden">
+      {/* Background */}
+      <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(37,99,235,0.05)_0%,rgba(79,70,229,0.03)_50%,rgba(37,99,235,0.07)_100%)] dark:bg-[linear-gradient(135deg,rgba(37,99,235,0.14)_0%,rgba(79,70,229,0.10)_50%,rgba(37,99,235,0.16)_100%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_10%_50%,rgba(59,130,246,0.08),transparent_45%),radial-gradient(circle_at_90%_50%,rgba(79,70,229,0.06),transparent_45%)] dark:bg-[radial-gradient(circle_at_10%_50%,rgba(96,165,250,0.08),transparent_45%),radial-gradient(circle_at_90%_50%,rgba(129,140,248,0.08),transparent_45%)]" />
+      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-blue-300/40 to-transparent dark:via-blue-600/30" />
+      <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-blue-300/40 to-transparent dark:via-blue-600/30" />
+
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
+          className="flex items-center justify-between mb-7"
+        >
+          <div className="flex items-center gap-3.5">
+            <div className="w-11 h-11 rounded-xl bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center shadow-md border border-blue-200 dark:border-blue-700/50">
+              <Trophy className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+            </div>
+            <div>
+              <h2 className="text-[1.55rem] font-black tracking-tight text-foreground">Sport</h2>
+              <p className="mt-0.5 text-[13px] font-medium text-muted-foreground">Mecze, wyniki i lokalne emocje sportowe</p>
+            </div>
+          </div>
+          <Link
+            to="/sport"
+            className="flex items-center gap-1.5 rounded-[1.1rem] border border-blue-200 dark:border-blue-700/50 bg-card px-4 py-2 text-xs font-extrabold text-blue-700 dark:text-blue-400 transition-all hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:shadow-sm"
+          >
+            Więcej Sportu
+            <ChevronRight className="w-3.5 h-3.5" />
+          </Link>
+        </motion.div>
+
+        {/* 3 articles — equal height */}
+        {!resolved ? (
+          <div className="grid grid-cols-3 gap-5">
+            {[...Array(3)].map((_, i) => (
+              <div key={i} className="h-80 rounded-2xl bg-muted/50 animate-pulse" />
+            ))}
+          </div>
+        ) : items.length === 0 ? null : (
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 items-stretch">
+            {items.map((article, i) => (
+              <motion.div
+                key={article._id}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] }}
+                whileHover={{ y: -5, transition: { duration: 0.25 } }}
+                onHoverStart={() => setHovered(article._id)}
+                onHoverEnd={() => setHovered(null)}
+                onClick={() => nav(getArticleHref(article))}
+                className="group cursor-pointer flex flex-col"
+              >
+                <div className="flex flex-col flex-1 overflow-hidden rounded-2xl border border-blue-100/80 dark:border-blue-800/30 bg-card shadow-sm transition-all duration-300 group-hover:border-blue-400/60 group-hover:shadow-xl group-hover:shadow-blue-500/10">
+                  {/* Image */}
+                  <div className="relative h-44 overflow-hidden shrink-0">
+                    {article.imageUrl ? (
+                      <>
+                        <img
+                          src={article.imageUrl}
+                          alt={article.title}
+                          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+                        <AnimatePresence>
+                          {hovered === article._id && (
+                            <motion.div
+                              initial={{ opacity: 0 }}
+                              animate={{ opacity: 1 }}
+                              exit={{ opacity: 0 }}
+                              className="absolute inset-0 bg-blue-800/10"
+                            />
+                          )}
+                        </AnimatePresence>
+                      </>
+                    ) : (
+                      <div className="h-full bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/20 flex items-center justify-center">
+                        <Trophy className="h-10 w-10 text-blue-300 dark:text-blue-600" />
+                      </div>
+                    )}
+                  </div>
+                  {/* Content */}
+                  <div className="flex flex-col flex-1 p-4">
+                    <h3 className="line-clamp-2 text-sm font-black leading-tight text-foreground group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors mb-2">
+                      {article.title}
+                    </h3>
+                    {article.excerpt && (
+                      <p className="line-clamp-2 text-xs text-muted-foreground leading-relaxed mb-3 flex-1">
+                        {article.excerpt}
+                      </p>
+                    )}
+                    {!article.excerpt && <div className="flex-1" />}
+                    <div className="flex items-center justify-between pt-2 border-t border-blue-100/60 dark:border-blue-800/30 mt-auto">
+                      <div className="flex items-center gap-1.5">
+                        <div className="h-5 w-5 rounded-full bg-blue-100 dark:bg-blue-900/40 flex items-center justify-center text-[8px] font-black text-blue-700 dark:text-blue-400">
+                          {(article.author || "L").charAt(0)}
+                        </div>
+                        <div className="flex flex-col">
+                          <span className="text-[10px] text-muted-foreground truncate max-w-[80px]">{article.author || "Love Bydgoszcz"}</span>
+                          {article.publishedAt && (
+                            <span className="text-[9px] text-muted-foreground/60">{new Date(article.publishedAt).toLocaleDateString("pl-PL", { day: "numeric", month: "short" })}</span>
+                          )}
+                        </div>
+                      </div>
+                      <motion.div
+                        animate={{ x: hovered === article._id ? 2 : 0 }}
+                        className="flex items-center gap-1 text-[10px] font-bold text-blue-600 dark:text-blue-400"
+                      >
+                        Czytaj <ChevronRight className="h-3 w-3" />
+                      </motion.div>
+                    </div>
+                  </div>
+                  <div className="h-0.5 bg-gradient-to-r from-blue-500 via-blue-400 to-blue-500 scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left" />
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        )}
+      </div>
     </section>
   );
 }
@@ -568,7 +913,8 @@ export default function Landing() {
               <PartnerLogosStrip title="Partnerzy Love Bydgoszcz" className="pt-4" />
             </section>
 
-            {categorySections.filter(s => s.id !== "nasze-dzialania" && s.id !== "polityka").map((section, index) => (
+            {/* Generic category sections (miasto, rozrywka, gastronomia, kultura, biznes, bydgoszczanie) */}
+            {categorySections.map((section, index) => (
               <CategorySection
                 key={section.id}
                 {...section}
@@ -576,15 +922,17 @@ export default function Landing() {
               />
             ))}
 
-            {/* Polityka — 3 articles horizontal */}
-            <div className="relative z-10">
-              <PolitykaSectionHorizontal />
-            </div>
+            {/* Sport — 3 articles horizontal */}
+            <SportSectionHorizontal />
 
-            {/* Polecane Nasze Publikacje — horizontal reel */}
-            <div className="relative z-10">
-              <PolecanePubSection />
-            </div>
+            {/* Polityka — 3 articles horizontal */}
+            <PolitykaSectionHorizontal />
+
+            {/* Inwestycje — 3 articles horizontal */}
+            <InwestycjeSectionHorizontal />
+
+            {/* Polecane Nasze Publikacje — featured + thumbnails carousel */}
+            <PolecanePubSection />
 
             <HomepageFeedBand
               key="homepage-businesses-band"
