@@ -71,11 +71,13 @@ export default function StaticPage() {
     );
   }
 
-  const updatedDate = new Date(page.updatedAt).toLocaleDateString("pl-PL", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
+  const updatedDate = page.updatedAt
+    ? new Date(page.updatedAt).toLocaleDateString("pl-PL", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      })
+    : null;
 
   return (
     <div className="min-h-screen bg-background">
@@ -84,6 +86,11 @@ export default function StaticPage() {
         description={page.seoDescription || page.excerpt || undefined}
         image={page.heroImage || undefined}
         url={typeof window !== "undefined" ? window.location.href : undefined}
+        canonicalUrl={page.canonicalUrl || undefined}
+        robots={page.robots || undefined}
+        ogTitle={page.ogTitle || undefined}
+        ogDescription={page.ogDescription || undefined}
+        ogImage={page.ogImage || page.heroImage || undefined}
       />
       <Navbar />
 
@@ -145,10 +152,12 @@ export default function StaticPage() {
               </p>
             )}
 
-            <div className="flex items-center gap-2 mt-4 text-xs text-muted-foreground">
-              <Calendar className="h-3.5 w-3.5" />
-              <span>Aktualizacja: {updatedDate}</span>
-            </div>
+            {updatedDate && (
+              <div className="flex items-center gap-2 mt-4 text-xs text-muted-foreground">
+                <Calendar className="h-3.5 w-3.5" />
+                <span>Aktualizacja: {updatedDate}</span>
+              </div>
+            )}
           </motion.div>
         </div>
       </section>

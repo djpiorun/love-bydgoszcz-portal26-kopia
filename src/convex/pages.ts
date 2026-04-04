@@ -15,6 +15,8 @@ import {
   sanitizePageHtml,
   SEO_DESCRIPTION_MAX_LENGTH,
   SEO_TITLE_MAX_LENGTH,
+  OG_TITLE_MAX_LENGTH,
+  OG_DESCRIPTION_MAX_LENGTH,
   slugify,
 } from "../lib/page-content";
 
@@ -26,7 +28,7 @@ async function createVersionSnapshot(
   ctx: any,
   page: PageDoc,
   options: {
-    source: "manual" | "rollback" | "restore" | "hard_delete";
+    source: "manual" | "rollback" | "restore" | "hard_delete" | "archive" | "duplicate";
     createdById?: Id<"users">;
     restoredFromVersionId?: Id<"page_versions">;
   },
@@ -45,6 +47,13 @@ async function createVersionSnapshot(
     seoTitle: page.seoTitle,
     seoDescription: page.seoDescription,
     heroImage: page.heroImage,
+    canonicalUrl: page.canonicalUrl,
+    robots: page.robots,
+    ogTitle: page.ogTitle,
+    ogDescription: page.ogDescription,
+    ogImage: page.ogImage,
+    publishAt: page.publishAt,
+    archivedAt: page.archivedAt,
     source: options.source,
     createdAt: Date.now(),
     createdById: options.createdById,
@@ -62,10 +71,10 @@ async function trimVersionHistory(ctx: any, pageId: Id<"pages">) {
     .take(VERSION_HISTORY_LIMIT + 10);
 
   const overflow = versions.slice(VERSION_HISTORY_LIMIT);
-  await Promise.all(overflow.map((version: Doc<"page_versions">) => ctx.db.delete(version._id)));
+  await Promise.all(overflow.map((version: { _id: Id<"page_versions"> }) => ctx.db.delete(version._id)));
 }
 
-async function requireAdmin(ctx: Parameters<typeof mutation>[0] extends never ? never : any) {
+async function requireAdmin(ctx: any) {
   const userId = await getAuthUserId(ctx);
   if (!userId) {
     throw new Error("Brak dostępu");
@@ -84,6 +93,7 @@ function validatePayload(args: {
   slug: string;
   order: number;
   heroImage?: string;
+  canonicalUrl?: string;
 }) {
   const title = args.title.trim();
   const slug = slugify(args.slug);
@@ -109,10 +119,16 @@ function validatePayload(args: {
     throw new Error("Zdjęcie nagłówkowe musi być poprawnym adresem URL");
   }
 
+  const canonicalUrl = normalizeOptionalString(args.canonicalUrl);
+  if (canonicalUrl && !isLikelyHttpUrl(canonicalUrl)) {
+    throw new Error("Canonical URL musi być poprawnym adresem http:// lub https://");
+  }
+
   return {
     title,
     slug,
     heroImage,
+    canonicalUrl,
   };
 }
 
@@ -136,6 +152,12 @@ function buildPagePayload(args: {
   seoTitle?: string;
   seoDescription?: string;
   heroImage?: string;
+  canonicalUrl?: string;
+  robots?: string;
+  ogTitle?: string;
+  ogDescription?: string;
+  ogImage?: string;
+  publishAt?: number;
 }) {
   const validated = validatePayload(args);
 
@@ -152,6 +174,12 @@ function buildPagePayload(args: {
     seoTitle: normalizeOptionalString(args.seoTitle)?.slice(0, SEO_TITLE_MAX_LENGTH),
     seoDescription: normalizeOptionalString(args.seoDescription)?.slice(0, SEO_DESCRIPTION_MAX_LENGTH),
     heroImage: validated.heroImage,
+    canonicalUrl: validated.canonicalUrl,
+    robots: normalizeOptionalString(args.robots),
+    ogTitle: normalizeOptionalString(args.ogTitle)?.slice(0, OG_TITLE_MAX_LENGTH),
+    ogDescription: normalizeOptionalString(args.ogDescription)?.slice(0, OG_DESCRIPTION_MAX_LENGTH),
+    ogImage: normalizeOptionalString(args.ogImage),
+    publishAt: args.publishAt ?? undefined,
     updatedAt: Date.now(),
   };
 }
@@ -176,15 +204,17 @@ export const listVisibleInMenu = query({
   args: {},
   handler: async (ctx) => {
     const pages = await ctx.db.query("pages").withIndex("by_status", (q) => q.eq("status", "published")).take(200);
-    return getVisiblePagesForPlacement(pages, "menu");
+    // Also include draft pages with past publishAt
+    const allPages = await ctx.db.query("pages").withIndex("by_order").order("asc").take(200);
+    return getVisiblePagesForPlacement(allPages, "menu");
   },
 });
 
 export const listVisibleInFooter = query({
   args: {},
   handler: async (ctx) => {
-    const pages = await ctx.db.query("pages").withIndex("by_status", (q) => q.eq("status", "published")).take(200);
-    return getVisiblePagesForPlacement(pages, "footer");
+    const allPages = await ctx.db.query("pages").withIndex("by_order").order("asc").take(200);
+    return getVisiblePagesForPlacement(allPages, "footer");
   },
 });
 
@@ -258,6 +288,12 @@ export const upsert = mutation({
     seoTitle: v.optional(v.string()),
     seoDescription: v.optional(v.string()),
     heroImage: v.optional(v.string()),
+    canonicalUrl: v.optional(v.string()),
+    robots: v.optional(v.string()),
+    ogTitle: v.optional(v.string()),
+    ogDescription: v.optional(v.string()),
+    ogImage: v.optional(v.string()),
+    publishAt: v.optional(v.number()),
     saveSource: v.optional(v.union(v.literal("manual"), v.literal("autosave"))),
   },
   handler: async (ctx, args) => {
@@ -283,6 +319,7 @@ export const upsert = mutation({
         ...payload,
         isDeleted: existing.isDeleted,
         deletedAt: existing.deletedAt,
+        archivedAt: existing.archivedAt,
       });
 
       if (args.saveSource !== "autosave") {
@@ -293,6 +330,111 @@ export const upsert = mutation({
     }
 
     return await ctx.db.insert("pages", payload);
+  },
+});
+
+export const archive = mutation({
+  args: { id: v.id("pages") },
+  handler: async (ctx, args) => {
+    const admin = await requireAdmin(ctx);
+
+    const existing = await ctx.db.get(args.id);
+    if (!existing) {
+      throw new Error("Nie znaleziono strony do archiwizacji");
+    }
+
+    if (existing.archivedAt) {
+      return; // already archived
+    }
+
+    await createVersionSnapshot(ctx, existing, {
+      source: "archive",
+      createdById: admin._id,
+    });
+
+    await ctx.db.patch(args.id, {
+      archivedAt: Date.now(),
+      updatedAt: Date.now(),
+    });
+
+    await trimVersionHistory(ctx, args.id);
+  },
+});
+
+export const unarchive = mutation({
+  args: { id: v.id("pages") },
+  handler: async (ctx, args) => {
+    const admin = await requireAdmin(ctx);
+
+    const existing = await ctx.db.get(args.id);
+    if (!existing) {
+      throw new Error("Nie znaleziono strony do przywrócenia z archiwum");
+    }
+
+    await createVersionSnapshot(ctx, existing, {
+      source: "restore",
+      createdById: admin._id,
+    });
+
+    await ctx.db.patch(args.id, {
+      archivedAt: undefined,
+      updatedAt: Date.now(),
+    });
+
+    await trimVersionHistory(ctx, args.id);
+  },
+});
+
+export const duplicate = mutation({
+  args: { id: v.id("pages") },
+  handler: async (ctx, args) => {
+    await requireAdmin(ctx);
+
+    const source = await ctx.db.get(args.id);
+    if (!source) {
+      throw new Error("Nie znaleziono strony do duplikowania");
+    }
+
+    // Generate a unique slug for the copy
+    const baseSlug = `kopia-${source.slug}`;
+    let candidateSlug = baseSlug;
+    let attempt = 0;
+
+    while (true) {
+      const existing = await ctx.db
+        .query("pages")
+        .withIndex("by_slug", (q) => q.eq("slug", candidateSlug))
+        .unique();
+
+      if (!existing) break;
+
+      attempt++;
+      candidateSlug = `${baseSlug}-${attempt}`;
+    }
+
+    const newId = await ctx.db.insert("pages", {
+      title: `Kopia: ${source.title}`,
+      slug: candidateSlug,
+      excerpt: source.excerpt,
+      content: source.content,
+      status: "draft",
+      pageType: source.pageType,
+      isVisibleInMenu: false,
+      isVisibleInFooter: false,
+      order: source.order + 1,
+      seoTitle: source.seoTitle,
+      seoDescription: source.seoDescription,
+      heroImage: source.heroImage,
+      canonicalUrl: undefined,
+      robots: source.robots,
+      ogTitle: source.ogTitle,
+      ogDescription: source.ogDescription,
+      ogImage: source.ogImage,
+      publishAt: undefined,
+      updatedAt: Date.now(),
+    });
+
+    return newId;
   },
 });
 
@@ -338,8 +480,15 @@ export const rollbackToVersion = mutation({
       seoTitle: version.seoTitle,
       seoDescription: version.seoDescription,
       heroImage: version.heroImage,
+      canonicalUrl: version.canonicalUrl,
+      robots: version.robots,
+      ogTitle: version.ogTitle,
+      ogDescription: version.ogDescription,
+      ogImage: version.ogImage,
+      publishAt: version.publishAt,
       isDeleted: false,
       deletedAt: undefined,
+      archivedAt: undefined,
       updatedAt: Date.now(),
     });
 
@@ -430,7 +579,7 @@ export const hardRemove = mutation({
       .withIndex("by_pageId_and_createdAt", (q) => q.eq("pageId", args.id))
       .take(VERSION_HISTORY_LIMIT + 100);
 
-    await Promise.all(versions.map((version) => ctx.db.delete(version._id)));
+    await Promise.all(versions.map((version: { _id: Id<"page_versions"> }) => ctx.db.delete(version._id)));
     await ctx.db.delete(args.id);
   },
 });

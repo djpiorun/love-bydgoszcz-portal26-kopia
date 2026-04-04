@@ -3,9 +3,12 @@ import { useMutation, useQuery } from "convex/react";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import {
+  Archive,
   ArrowUpDown,
   BookOpen,
   Calendar,
+  Clock,
+  Copy,
   Eye,
   ExternalLink,
   FileText,
@@ -13,6 +16,7 @@ import {
   Image as ImageIcon,
   Info,
   Layers,
+  Link2,
   ListFilter,
   Mail,
   Pencil,
@@ -64,8 +68,12 @@ import PageRichTextEditor from "@/components/admin/PageRichTextEditor";
 import {
   getPageVersionSummary,
   hasSlugConflict,
+  isPageArchived,
   isPageDeleted,
+  isPageScheduled,
   matchesPageSearch,
+  OG_DESCRIPTION_MAX_LENGTH,
+  OG_TITLE_MAX_LENGTH,
   PAGE_VERSION_SOURCE_LABELS,
   sanitizePageHtml,
   slugify,
@@ -90,6 +98,12 @@ interface PageForm {
   seoTitle: string;
   seoDescription: string;
   heroImage: string;
+  canonicalUrl: string;
+  robots: string;
+  ogTitle: string;
+  ogDescription: string;
+  ogImage: string;
+  publishAt: string; // ISO datetime-local string for input
 }
 
 const PAGE_TYPE_LABELS: Record<PageType, string> = {
@@ -131,12 +145,18 @@ const EMPTY_FORM: PageForm = {
   seoTitle: "",
   seoDescription: "",
   heroImage: "",
+  canonicalUrl: "",
+  robots: "",
+  ogTitle: "",
+  ogDescription: "",
+  ogImage: "",
+  publishAt: "",
 };
 
 type FieldErrors = Partial<Record<keyof PageForm, string>>;
 type StatusFilter = Status | "all";
 type PageTypeFilter = PageType | "all";
-type VisibilityFilter = "active" | "deleted" | "all";
+type VisibilityFilter = "active" | "scheduled" | "archived" | "deleted" | "all";
 type SortOption = "order" | "updatedAt" | "title";
 type AutosaveStatus = "idle" | "dirty" | "saving" | "saved" | "error";
 
@@ -151,9 +171,32 @@ function formatDate(value?: number) {
   });
 }
 
+function formatDateTime(value?: number) {
+  if (!value) return "—";
+  return new Date(value).toLocaleString("pl-PL", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function toDatetimeLocal(ts?: number | null): string {
+  if (!ts) return "";
+  const d = new Date(ts);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function fromDatetimeLocal(value: string): number | undefined {
+  if (!value) return undefined;
+  const ts = new Date(value).getTime();
+  return isNaN(ts) ? undefined : ts;
+}
+
 function getFormSnapshot(form: PageForm | null) {
   if (!form) return null;
-
   return JSON.stringify({
     title: form.title.trim(),
     slug: slugify(form.slug),
@@ -167,7 +210,25 @@ function getFormSnapshot(form: PageForm | null) {
     seoTitle: form.seoTitle,
     seoDescription: form.seoDescription,
     heroImage: form.heroImage,
+    canonicalUrl: form.canonicalUrl,
+    robots: form.robots,
+    ogTitle: form.ogTitle,
+    ogDescription: form.ogDescription,
+    ogImage: form.ogImage,
+    publishAt: form.publishAt,
   });
+}
+
+// VersionDiff component
+function VersionDiffRow({ label, current, version }: { label: string; current: string; version: string }) {
+  const changed = current !== version;
+  return (
+    <div className={`grid grid-cols-[120px_1fr_1fr] gap-2 rounded-lg px-3 py-2 text-xs ${changed ? "bg-amber-50 dark:bg-amber-900/20" : ""}`}>
+      <span className="font-bold text-muted-foreground">{label}</span>
+      <span className={`truncate ${changed ? "text-foreground" : "text-muted-foreground"}`}>{current || "—"}</span>
+      <span className={`truncate ${changed ? "font-semibold text-amber-700 dark:text-amber-300" : "text-muted-foreground"}`}>{version || "—"}</span>
+    </div>
+  );
 }
 
 export default function AdminPages() {
@@ -175,6 +236,9 @@ export default function AdminPages() {
   const upsert = useMutation(api.pages.upsert);
   const remove = useMutation(api.pages.remove);
   const restore = useMutation(api.pages.restore);
+  const archivePage = useMutation(api.pages.archive);
+  const unarchivePage = useMutation(api.pages.unarchive);
+  const duplicatePage = useMutation(api.pages.duplicate);
   const rollbackToVersion = useMutation(api.pages.rollbackToVersion);
   const hardRemove = useMutation(api.pages.hardRemove);
   const seedDemo = useMutation(api.pages.seedDemo);
@@ -191,6 +255,8 @@ export default function AdminPages() {
   const [seeding, setSeeding] = useState(false);
   const [deletingId, setDeletingId] = useState<Id<"pages"> | null>(null);
   const [restoringId, setRestoringId] = useState<Id<"pages"> | null>(null);
+  const [archivingId, setArchivingId] = useState<Id<"pages"> | null>(null);
+  const [duplicatingId, setDuplicatingId] = useState<Id<"pages"> | null>(null);
   const [expandedId, setExpandedId] = useState<Id<"pages"> | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
@@ -233,41 +299,36 @@ export default function AdminPages() {
       action();
       return;
     }
-
     pendingDiscardActionRef.current = action;
     setDiscardDialogOpen(true);
   };
 
   useEffect(() => {
     if (!hasUnsavedChanges) return;
-
     const handleDocumentClick = (event: MouseEvent) => {
       const target = event.target as HTMLElement | null;
       const anchor = target?.closest("a[href]") as HTMLAnchorElement | null;
       if (!anchor) return;
-
       const href = anchor.getAttribute("href");
       const targetAttr = anchor.getAttribute("target");
       const isModifiedClick = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
-      const isExternal =
-        !href ||
-        href.startsWith("http://") ||
-        href.startsWith("https://") ||
-        href.startsWith("mailto:") ||
-        href.startsWith("tel:");
-
-      if (targetAttr === "_blank" || isModifiedClick || isExternal) {
-        return;
-      }
-
+      const isExternal = !href || href.startsWith("http://") || href.startsWith("https://") || href.startsWith("mailto:") || href.startsWith("tel:");
+      if (targetAttr === "_blank" || isModifiedClick || isExternal) return;
       event.preventDefault();
-      requestDiscardConfirmation(() => {
-        window.location.href = anchor.href;
-      });
+      requestDiscardConfirmation(() => { window.location.href = anchor.href; });
     };
-
     document.addEventListener("click", handleDocumentClick);
     return () => document.removeEventListener("click", handleDocumentClick);
+  }, [hasUnsavedChanges]);
+
+  useEffect(() => {
+    if (!hasUnsavedChanges) return;
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
   }, [hasUnsavedChanges]);
 
   const handleDiscardCancel = () => {
@@ -297,6 +358,9 @@ export default function AdminPages() {
         heroImage: currentForm.heroImage,
         seoTitle: currentForm.seoTitle,
         seoDescription: currentForm.seoDescription,
+        canonicalUrl: currentForm.canonicalUrl,
+        ogTitle: currentForm.ogTitle,
+        ogDescription: currentForm.ogDescription,
       });
 
       if (pages && hasSlugConflict(pages, currentForm.slug, currentForm.id)) {
@@ -328,7 +392,6 @@ export default function AdminPages() {
           setAutosaveStatus("dirty");
           return false;
         }
-
         setSubmitError("Popraw oznaczone pola przed zapisaniem.");
         toast.error("Formularz zawiera błędy");
         return false;
@@ -356,6 +419,12 @@ export default function AdminPages() {
           seoTitle: currentForm.seoTitle || undefined,
           seoDescription: currentForm.seoDescription || undefined,
           heroImage: currentForm.heroImage || undefined,
+          canonicalUrl: currentForm.canonicalUrl || undefined,
+          robots: currentForm.robots || undefined,
+          ogTitle: currentForm.ogTitle || undefined,
+          ogDescription: currentForm.ogDescription || undefined,
+          ogImage: currentForm.ogImage || undefined,
+          publishAt: fromDatetimeLocal(currentForm.publishAt),
           saveSource: source,
         });
 
@@ -384,71 +453,51 @@ export default function AdminPages() {
           setFieldErrors((current) => ({ ...current, slug: message }));
         }
         setAutosaveStatus("error");
-        if (!silent) {
-          toast.error(message);
-        }
+        if (!silent) toast.error(message);
         return false;
       } finally {
-        if (source === "manual") {
-          setSaving(false);
-        }
+        if (source === "manual") setSaving(false);
       }
     },
     [upsert, validateFormState],
   );
 
   useEffect(() => {
-    if (!form || !form.id || !formSnapshot || !lastSavedSnapshot) {
-      return;
-    }
-
+    if (!form || !form.id || !formSnapshot || !lastSavedSnapshot) return;
     if (formSnapshot === lastSavedSnapshot) {
-      if (autosaveStatus !== "saved") {
-        setAutosaveStatus("saved");
-      }
+      if (autosaveStatus !== "saved") setAutosaveStatus("saved");
       return;
     }
-
     setAutosaveStatus("dirty");
-
     const timeout = window.setTimeout(() => {
-      void persistForm({
-        currentForm: form,
-        silent: true,
-        closeOnSuccess: false,
-        source: "autosave",
-      });
+      void persistForm({ currentForm: form, silent: true, closeOnSuccess: false, source: "autosave" });
     }, 1200);
-
     return () => window.clearTimeout(timeout);
   }, [autosaveStatus, form, formSnapshot, lastSavedSnapshot, persistForm]);
 
   const filteredPages = useMemo(() => {
     if (!pages) return [];
-
     const filtered = pages.filter((page) => {
-      const matchesDeleted =
+      const deleted = isPageDeleted(page);
+      const archived = isPageArchived(page);
+      const scheduled = isPageScheduled(page);
+
+      const matchesVisibility =
         visibilityFilter === "all" ||
-        (visibilityFilter === "deleted" ? isPageDeleted(page) : !isPageDeleted(page));
+        (visibilityFilter === "deleted" && deleted) ||
+        (visibilityFilter === "archived" && !deleted && archived) ||
+        (visibilityFilter === "scheduled" && !deleted && !archived && scheduled) ||
+        (visibilityFilter === "active" && !deleted && !archived);
 
       const matchesStatus = statusFilter === "all" || page.status === statusFilter;
       const matchesPageType = pageTypeFilter === "all" || page.pageType === pageTypeFilter;
 
-      return (
-        matchesDeleted &&
-        matchesStatus &&
-        matchesPageType &&
-        matchesPageSearch(page, searchQuery)
-      );
+      return matchesVisibility && matchesStatus && matchesPageType && matchesPageSearch(page, searchQuery);
     });
 
     return filtered.sort((a, b) => {
-      if (sortBy === "updatedAt") {
-        return (b.updatedAt ?? 0) - (a.updatedAt ?? 0);
-      }
-      if (sortBy === "title") {
-        return a.title.localeCompare(b.title, "pl");
-      }
+      if (sortBy === "updatedAt") return (b.updatedAt ?? 0) - (a.updatedAt ?? 0);
+      if (sortBy === "title") return a.title.localeCompare(b.title, "pl");
       return a.order - b.order;
     });
   }, [visibilityFilter, pageTypeFilter, pages, searchQuery, sortBy, statusFilter]);
@@ -487,8 +536,13 @@ export default function AdminPages() {
         seoTitle: page.seoTitle ?? "",
         seoDescription: page.seoDescription ?? "",
         heroImage: page.heroImage ?? "",
+        canonicalUrl: page.canonicalUrl ?? "",
+        robots: page.robots ?? "",
+        ogTitle: page.ogTitle ?? "",
+        ogDescription: page.ogDescription ?? "",
+        ogImage: page.ogImage ?? "",
+        publishAt: toDatetimeLocal(page.publishAt),
       };
-
       setForm(nextForm);
       setFieldErrors({});
       setSubmitError(null);
@@ -501,12 +555,7 @@ export default function AdminPages() {
 
   const handleSave = async () => {
     if (!form) return;
-    await persistForm({
-      currentForm: form,
-      silent: false,
-      closeOnSuccess: true,
-      source: "manual",
-    });
+    await persistForm({ currentForm: form, silent: false, closeOnSuccess: true, source: "manual" });
   };
 
   const handleDelete = async (id: Id<"pages">) => {
@@ -515,9 +564,7 @@ export default function AdminPages() {
     try {
       await remove({ id });
       toast.success("Strona przeniesiona do usuniętych");
-      if (form?.id === id) {
-        resetEditorState();
-      }
+      if (form?.id === id) resetEditorState();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Błąd usuwania");
     } finally {
@@ -534,6 +581,44 @@ export default function AdminPages() {
       toast.error(error instanceof Error ? error.message : "Błąd przywracania");
     } finally {
       setRestoringId(null);
+    }
+  };
+
+  const handleArchive = async (id: Id<"pages">) => {
+    if (!confirm("Zarchiwizować tę stronę? Nie będzie widoczna publicznie.")) return;
+    setArchivingId(id);
+    try {
+      await archivePage({ id });
+      toast.success("Strona zarchiwizowana");
+      if (form?.id === id) resetEditorState();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Błąd archiwizacji");
+    } finally {
+      setArchivingId(null);
+    }
+  };
+
+  const handleUnarchive = async (id: Id<"pages">) => {
+    setArchivingId(id);
+    try {
+      await unarchivePage({ id });
+      toast.success("Strona przywrócona z archiwum");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Błąd przywracania z archiwum");
+    } finally {
+      setArchivingId(null);
+    }
+  };
+
+  const handleDuplicate = async (id: Id<"pages">) => {
+    setDuplicatingId(id);
+    try {
+      await duplicatePage({ id });
+      toast.success("Strona zduplikowana — znajdziesz ją na liście jako szkic");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Błąd duplikowania");
+    } finally {
+      setDuplicatingId(null);
     }
   };
 
@@ -556,13 +641,9 @@ export default function AdminPages() {
   const handleRollback = async (versionId: Id<"page_versions">) => {
     if (!form?.id) return;
     if (!window.confirm("Przywrócić tę wersję strony? Bieżący stan zostanie zapisany do historii.")) return;
-
     setRollbackingVersionId(versionId);
     try {
-      await rollbackToVersion({
-        pageId: form.id,
-        versionId,
-      });
+      await rollbackToVersion({ pageId: form.id, versionId });
       toast.success("Przywrócono wybraną wersję");
       resetEditorState();
     } catch (error) {
@@ -575,14 +656,11 @@ export default function AdminPages() {
   const handleHardDelete = async (pageId: Id<"pages">, slug: string) => {
     const confirmation = window.prompt(`Aby usunąć stronę trwale, wpisz jej slug: ${slug}`);
     if (!confirmation) return;
-
     setHardDeletingId(pageId);
     try {
       await hardRemove({ id: pageId, confirmationSlug: confirmation });
       toast.success("Strona została usunięta trwale");
-      if (form?.id === pageId) {
-        resetEditorState();
-      }
+      if (form?.id === pageId) resetEditorState();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Błąd trwałego usunięcia");
     } finally {
@@ -591,24 +669,19 @@ export default function AdminPages() {
   };
 
   const autosaveLabel =
-    autosaveStatus === "saving"
-      ? "Zapisywanie..."
-      : autosaveStatus === "saved"
-        ? "Zapisano"
-        : autosaveStatus === "error"
-          ? "Błąd zapisu"
-          : autosaveStatus === "dirty"
-            ? "Niezapisane zmiany"
-            : "Brak zmian";
+    autosaveStatus === "saving" ? "Zapisywanie..."
+    : autosaveStatus === "saved" ? "Zapisano"
+    : autosaveStatus === "error" ? "Błąd zapisu"
+    : autosaveStatus === "dirty" ? "Niezapisane zmiany"
+    : "Brak zmian";
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 p-6">
+      {/* Header */}
       <div className="flex items-center justify-between gap-4">
         <div>
           <h1 className="text-xl font-black text-foreground">Strony</h1>
-          <p className="mt-0.5 text-sm text-muted-foreground">
-            Statyczne podstrony portalu (O nas, Regulamin, itp.)
-          </p>
+          <p className="mt-0.5 text-sm text-muted-foreground">Statyczne podstrony portalu (O nas, Regulamin, itp.)</p>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={handleSeed} disabled={seeding} className="gap-1.5 text-xs">
@@ -622,6 +695,7 @@ export default function AdminPages() {
         </div>
       </div>
 
+      {/* Editor form */}
       <AnimatePresence>
         {form && (
           <motion.div
@@ -630,99 +704,96 @@ export default function AdminPages() {
             exit={{ opacity: 0, y: -12 }}
             className="space-y-5 rounded-2xl border border-border bg-card p-6 shadow-sm"
           >
+            {/* Form header */}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-sm font-black text-foreground">
                   {form.id ? "Edytuj stronę" : "Nowa strona"}
                 </h2>
-                <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
-                  <span
-                    className={`rounded-full border px-2 py-0.5 font-semibold ${
-                      autosaveStatus === "error"
-                        ? "border-destructive/30 bg-destructive/10 text-destructive"
-                        : autosaveStatus === "saved"
-                          ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-                          : autosaveStatus === "saving"
-                            ? "border-primary/20 bg-primary/10 text-primary"
-                            : "border-amber-500/20 bg-amber-500/10 text-amber-700 dark:text-amber-300"
-                    }`}
-                  >
-                    {autosaveLabel}
-                  </span>
-                  {form.id && <span>ID istniejącego rekordu — autosave aktywny</span>}
-                  {!form.id && <span>Autosave włączy się po pierwszym zapisaniu strony</span>}
-                </div>
+                <p className="mt-0.5 text-xs text-muted-foreground">{autosaveLabel}</p>
               </div>
-
               <div className="flex items-center gap-2">
-                {form.slug && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => handlePreview(form.slug)}
-                    className="gap-1.5"
-                  >
-                    <Eye className="h-3.5 w-3.5" />
-                    {form.status === "draft" ? "Podgląd draftu" : "Podgląd strony"}
-                  </Button>
-                )}
-                <button
-                  onClick={() => requestDiscardConfirmation(() => resetEditorState())}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg transition-colors hover:bg-muted"
-                >
-                  <X className="h-4 w-4 text-muted-foreground" />
-                </button>
+                <Button variant="ghost" size="sm" onClick={() => requestDiscardConfirmation(resetEditorState)} className="gap-1.5 text-xs">
+                  <X className="h-3.5 w-3.5" />
+                  Anuluj
+                </Button>
+                <Button size="sm" onClick={handleSave} disabled={saving} className="gap-1.5">
+                  <Save className="h-3.5 w-3.5" />
+                  {saving ? "Zapisywanie..." : "Zapisz"}
+                </Button>
               </div>
             </div>
 
             {submitError && (
-              <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+              <div className="flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                 {submitError}
               </div>
             )}
 
-            <Tabs defaultValue="edit" className="space-y-4">
-              <TabsList>
+            <Tabs defaultValue="edit">
+              <TabsList className="mb-4">
                 <TabsTrigger value="edit">Edycja</TabsTrigger>
+                <TabsTrigger value="seo">SEO &amp; OG</TabsTrigger>
                 <TabsTrigger value="preview">Podgląd</TabsTrigger>
+                {form.id && versionHistory && versionHistory.length > 0 && (
+                  <TabsTrigger value="history">Historia ({versionHistory.length})</TabsTrigger>
+                )}
               </TabsList>
 
-              <TabsContent value="edit" className="space-y-5">
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div>
-                    <label className="mb-1 block text-xs font-bold text-muted-foreground">Tytuł *</label>
+              {/* Edit tab */}
+              <TabsContent value="edit" className="space-y-4">
+                <div className="grid gap-4 md:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-muted-foreground">Tytuł *</label>
                     <Input
                       value={form.title}
                       onChange={(e) => {
                         setField("title", e.target.value);
                         if (!form.id) setField("slug", slugify(e.target.value));
                       }}
-                      placeholder="np. O nas"
-                      className={fieldErrors.title ? "border-destructive focus-visible:ring-destructive/30" : undefined}
+                      placeholder="Tytuł strony"
+                      className={fieldErrors.title ? "border-destructive" : ""}
                     />
-                    {fieldErrors.title && <p className="mt-1 text-[11px] text-destructive">{fieldErrors.title}</p>}
+                    {fieldErrors.title && <p className="text-xs text-destructive">{fieldErrors.title}</p>}
                   </div>
 
-                  <div>
-                    <label className="mb-1 block text-xs font-bold text-muted-foreground">Slug *</label>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-muted-foreground">Slug *</label>
                     <Input
                       value={form.slug}
                       onChange={(e) => setField("slug", e.target.value)}
-                      placeholder="np. o-nas"
-                      className={fieldErrors.slug ? "border-destructive focus-visible:ring-destructive/30" : undefined}
+                      placeholder="slug-strony"
+                      className={fieldErrors.slug ? "border-destructive" : ""}
                     />
-                    <p className="mt-1 text-[10px] text-muted-foreground">
-                      Publiczny URL: <span className="font-mono">/strona/{form.slug || "..."}</span>
-                    </p>
-                    {fieldErrors.slug && <p className="mt-1 text-[11px] text-destructive">{fieldErrors.slug}</p>}
+                    {fieldErrors.slug && <p className="text-xs text-destructive">{fieldErrors.slug}</p>}
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                  <div>
-                    <label className="mb-1 block text-xs font-bold text-muted-foreground">Status</label>
-                    <Select value={form.status} onValueChange={(value) => setField("status", value as Status)}>
-                      <SelectTrigger>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-muted-foreground">Excerpt</label>
+                  <Textarea
+                    value={form.excerpt}
+                    onChange={(e) => setField("excerpt", e.target.value)}
+                    placeholder="Krótki opis strony"
+                    rows={2}
+                    className="resize-none"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-muted-foreground">Treść</label>
+                  <PageRichTextEditor
+                    value={form.content}
+                    onChange={(val) => setField("content", val)}
+                  />
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-muted-foreground">Status</label>
+                    <Select value={form.status} onValueChange={(v) => setField("status", v as Status)}>
+                      <SelectTrigger className="h-8 text-xs">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -732,492 +803,528 @@ export default function AdminPages() {
                     </Select>
                   </div>
 
-                  <div>
-                    <label className="mb-1 block text-xs font-bold text-muted-foreground">Typ strony</label>
-                    <Select value={form.pageType} onValueChange={(value) => setField("pageType", value as PageType)}>
-                      <SelectTrigger>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-muted-foreground">Typ strony</label>
+                    <Select value={form.pageType} onValueChange={(v) => setField("pageType", v as PageType)}>
+                      <SelectTrigger className="h-8 text-xs">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="standard">Standardowa</SelectItem>
-                        <SelectItem value="about">O nas</SelectItem>
-                        <SelectItem value="contact">Kontakt</SelectItem>
-                        <SelectItem value="legal">Prawna</SelectItem>
-                        <SelectItem value="editorial">Redakcyjna</SelectItem>
+                        {(Object.keys(PAGE_TYPE_LABELS) as PageType[]).map((t) => (
+                          <SelectItem key={t} value={t}>{PAGE_TYPE_LABELS[t]}</SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
                   </div>
 
-                  <div>
-                    <label className="mb-1 block text-xs font-bold text-muted-foreground">Kolejność</label>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-muted-foreground">Kolejność</label>
                     <Input
                       type="number"
                       value={form.order}
                       onChange={(e) => setField("order", Number(e.target.value))}
-                      className={fieldErrors.order ? "border-destructive focus-visible:ring-destructive/30" : undefined}
+                      className={`h-8 text-xs ${fieldErrors.order ? "border-destructive" : ""}`}
                     />
-                    {fieldErrors.order && <p className="mt-1 text-[11px] text-destructive">{fieldErrors.order}</p>}
-                  </div>
-                </div>
-
-                <div>
-                  <label className="mb-1 block text-xs font-bold text-muted-foreground">Lead / zajawka</label>
-                  <Textarea
-                    value={form.excerpt}
-                    onChange={(e) => setField("excerpt", e.target.value)}
-                    placeholder="Krótki opis strony..."
-                    rows={2}
-                    className="resize-none"
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <div>
-                    <label className="mb-1 block text-xs font-bold text-muted-foreground">Treść strony</label>
-                    <p className="text-[11px] text-muted-foreground">
-                      Użyj prostego edytora redakcyjnego. HTML pozostaje formatem docelowym, więc publiczny render i sanitizacja działają bez zmian.
-                    </p>
-                  </div>
-                  <PageRichTextEditor
-                    value={form.content}
-                    onChange={(value) => setField("content", value)}
-                    placeholder="Dodaj treść strony…"
-                  />
-                </div>
-
-                <div className="space-y-4 border-t border-border/40 pt-4">
-                  <div className="flex items-center gap-2">
-                    <History className="h-4 w-4 text-muted-foreground" />
-                    <h3 className="text-sm font-black text-foreground">Historia wersji</h3>
+                    {fieldErrors.order && <p className="text-xs text-destructive">{fieldErrors.order}</p>}
                   </div>
 
-                  <div className="space-y-3">
-                    {versionHistory === undefined ? (
-                      <div className="rounded-xl border border-border/60 bg-muted/20 px-4 py-6 text-sm text-muted-foreground">
-                        Ładowanie historii wersji…
-                      </div>
-                    ) : versionHistory.length === 0 ? (
-                      <div className="rounded-xl border border-dashed border-border/60 px-4 py-6 text-sm text-muted-foreground">
-                        Brak zapisanych wersji historycznych dla tej strony.
-                      </div>
-                    ) : (
-                      versionHistory.map((version) => (
-                        <div
-                          key={version._id}
-                          className="flex flex-col gap-3 rounded-xl border border-border/60 bg-muted/20 p-4 sm:flex-row sm:items-center sm:justify-between"
-                        >
-                          <div className="min-w-0 space-y-1">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span className="rounded-full border border-border/60 bg-background px-2 py-0.5 text-[10px] font-semibold text-foreground">
-                                {PAGE_VERSION_SOURCE_LABELS[version.source]}
-                              </span>
-                              <span className="text-xs text-muted-foreground">
-                                {new Date(version.createdAt).toLocaleString("pl-PL")}
-                              </span>
-                            </div>
-                            <p className="text-sm font-semibold text-foreground">{version.title}</p>
-                            <p className="text-xs text-muted-foreground">
-                              /strona/{version.slug} · {version.status === "published" ? "Opublikowana" : "Szkic"} · {PAGE_TYPE_LABELS[version.pageType]}
-                            </p>
-                          </div>
-
-                          <div className="flex flex-wrap gap-2">
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="sm"
-                              onClick={() => setVersionPreview(version)}
-                              className="gap-1.5"
-                            >
-                              <Eye className="h-3.5 w-3.5" />
-                              Podgląd
-                            </Button>
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="sm"
-                              disabled={rollbackingVersionId === version._id || autosaveStatus === "saving"}
-                              onClick={() => handleRollback(version._id)}
-                              className="gap-1.5"
-                            >
-                              <RefreshCcw className="h-3.5 w-3.5" />
-                              {rollbackingVersionId === version._id ? "Przywracanie..." : "Rollback"}
-                            </Button>
-                          </div>
-                        </div>
-                      ))
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-muted-foreground flex items-center gap-1">
+                      <Clock className="h-3 w-3" />
+                      Zaplanuj publikację
+                    </label>
+                    <Input
+                      type="datetime-local"
+                      value={form.publishAt}
+                      onChange={(e) => setField("publishAt", e.target.value)}
+                      className="h-8 text-xs"
+                    />
+                    {form.publishAt && (
+                      <p className="text-[11px] text-muted-foreground">
+                        Strona pojawi się publicznie {new Date(form.publishAt).toLocaleString("pl-PL")}
+                      </p>
                     )}
                   </div>
                 </div>
 
-                <div>
-                  <label className="mb-1 block text-xs font-bold text-muted-foreground">Zdjęcie nagłówkowe (URL)</label>
-                  <Input
-                    value={form.heroImage}
-                    onChange={(e) => setField("heroImage", e.target.value)}
-                    placeholder="https://..."
-                    className={fieldErrors.heroImage ? "border-destructive focus-visible:ring-destructive/30" : undefined}
-                  />
-                  {fieldErrors.heroImage && <p className="mt-1 text-[11px] text-destructive">{fieldErrors.heroImage}</p>}
-                </div>
-
-                <div className="flex flex-wrap items-center gap-6">
-                  <label className="flex cursor-pointer items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={form.isVisibleInMenu}
-                      onChange={(e) => setField("isVisibleInMenu", e.target.checked)}
-                      className="rounded"
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-muted-foreground">Zdjęcie nagłówkowe (URL)</label>
+                    <Input
+                      value={form.heroImage}
+                      onChange={(e) => setField("heroImage", e.target.value)}
+                      placeholder="https://..."
+                      className={fieldErrors.heroImage ? "border-destructive" : ""}
                     />
-                    <span className="text-sm font-semibold">Widoczna w menu</span>
-                  </label>
-                  <label className="flex cursor-pointer items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={form.isVisibleInFooter}
-                      onChange={(e) => setField("isVisibleInFooter", e.target.checked)}
-                      className="rounded"
-                    />
-                    <span className="text-sm font-semibold">Widoczna w stopce</span>
-                  </label>
-                </div>
+                    {fieldErrors.heroImage && <p className="text-xs text-destructive">{fieldErrors.heroImage}</p>}
+                  </div>
 
-                <div className="grid grid-cols-1 gap-4 border-t border-border/40 pt-2 sm:grid-cols-2">
-                  <div>
-                    <label className="mb-1 block text-xs font-bold text-muted-foreground">SEO: Tytuł</label>
+                  <div className="space-y-2">
+                    <label className="text-xs font-bold text-muted-foreground">Widoczność</label>
+                    <div className="flex flex-wrap gap-3">
+                      <label className="flex cursor-pointer items-center gap-2 text-xs">
+                        <input
+                          type="checkbox"
+                          checked={form.isVisibleInMenu}
+                          onChange={(e) => setField("isVisibleInMenu", e.target.checked)}
+                          className="h-3.5 w-3.5 rounded"
+                        />
+                        Menu
+                      </label>
+                      <label className="flex cursor-pointer items-center gap-2 text-xs">
+                        <input
+                          type="checkbox"
+                          checked={form.isVisibleInFooter}
+                          onChange={(e) => setField("isVisibleInFooter", e.target.checked)}
+                          className="h-3.5 w-3.5 rounded"
+                        />
+                        Stopka
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </TabsContent>
+
+              {/* SEO & OG tab */}
+              <TabsContent value="seo" className="space-y-4">
+                <div className="grid gap-4 md:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-muted-foreground">
+                      SEO tytuł <span className="font-normal opacity-60">({form.seoTitle.length}/{SEO_TITLE_MAX_LENGTH})</span>
+                    </label>
                     <Input
                       value={form.seoTitle}
                       onChange={(e) => setField("seoTitle", e.target.value)}
-                      placeholder="Tytuł dla wyszukiwarek"
-                      className={fieldErrors.seoTitle ? "border-destructive focus-visible:ring-destructive/30" : undefined}
+                      placeholder={form.title || "Tytuł dla wyszukiwarek"}
+                      maxLength={SEO_TITLE_MAX_LENGTH}
+                      className={fieldErrors.seoTitle ? "border-destructive" : ""}
                     />
-                    <p className="mt-1 text-[10px] text-muted-foreground">
-                      {form.seoTitle.length}/{SEO_TITLE_MAX_LENGTH}
-                    </p>
-                    {fieldErrors.seoTitle && <p className="mt-1 text-[11px] text-destructive">{fieldErrors.seoTitle}</p>}
+                    {fieldErrors.seoTitle && <p className="text-xs text-destructive">{fieldErrors.seoTitle}</p>}
                   </div>
 
-                  <div>
-                    <label className="mb-1 block text-xs font-bold text-muted-foreground">SEO: Opis</label>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-muted-foreground flex items-center gap-1">
+                      <Link2 className="h-3 w-3" />
+                      Canonical URL
+                    </label>
                     <Input
-                      value={form.seoDescription}
-                      onChange={(e) => setField("seoDescription", e.target.value)}
-                      placeholder="Opis meta dla wyszukiwarek"
-                      className={fieldErrors.seoDescription ? "border-destructive focus-visible:ring-destructive/30" : undefined}
+                      value={form.canonicalUrl}
+                      onChange={(e) => setField("canonicalUrl", e.target.value)}
+                      placeholder="https://lovebydgoszcz.pl/strona/..."
+                      className={fieldErrors.canonicalUrl ? "border-destructive" : ""}
                     />
-                    <p className="mt-1 text-[10px] text-muted-foreground">
-                      {form.seoDescription.length}/{SEO_DESCRIPTION_MAX_LENGTH}
-                    </p>
-                    {fieldErrors.seoDescription && <p className="mt-1 text-[11px] text-destructive">{fieldErrors.seoDescription}</p>}
+                    {fieldErrors.canonicalUrl && <p className="text-xs text-destructive">{fieldErrors.canonicalUrl}</p>}
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-muted-foreground">
+                    SEO opis <span className="font-normal opacity-60">({form.seoDescription.length}/{SEO_DESCRIPTION_MAX_LENGTH})</span>
+                  </label>
+                  <Textarea
+                    value={form.seoDescription}
+                    onChange={(e) => setField("seoDescription", e.target.value)}
+                    placeholder={form.excerpt || "Opis dla wyszukiwarek"}
+                    rows={2}
+                    maxLength={SEO_DESCRIPTION_MAX_LENGTH}
+                    className={`resize-none ${fieldErrors.seoDescription ? "border-destructive" : ""}`}
+                  />
+                  {fieldErrors.seoDescription && <p className="text-xs text-destructive">{fieldErrors.seoDescription}</p>}
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-muted-foreground">Robots meta</label>
+                  <Select value={form.robots || "default"} onValueChange={(v) => setField("robots", v === "default" ? "" : v)}>
+                    <SelectTrigger className="h-8 text-xs">
+                      <SelectValue placeholder="Domyślne (index, follow)" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="default">Domyślne (index, follow)</SelectItem>
+                      <SelectItem value="noindex">noindex</SelectItem>
+                      <SelectItem value="noindex, nofollow">noindex, nofollow</SelectItem>
+                      <SelectItem value="nofollow">nofollow</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="rounded-xl border border-border/60 bg-muted/30 p-4 space-y-4">
+                  <p className="text-xs font-bold text-muted-foreground uppercase tracking-wide">Open Graph</p>
+
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-bold text-muted-foreground">
+                        OG tytuł <span className="font-normal opacity-60">({form.ogTitle.length}/{OG_TITLE_MAX_LENGTH})</span>
+                      </label>
+                      <Input
+                        value={form.ogTitle}
+                        onChange={(e) => setField("ogTitle", e.target.value)}
+                        placeholder={form.seoTitle || form.title || "Tytuł dla social media"}
+                        maxLength={OG_TITLE_MAX_LENGTH}
+                        className={fieldErrors.ogTitle ? "border-destructive" : ""}
+                      />
+                      {fieldErrors.ogTitle && <p className="text-xs text-destructive">{fieldErrors.ogTitle}</p>}
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-bold text-muted-foreground">OG image (URL)</label>
+                      <Input
+                        value={form.ogImage}
+                        onChange={(e) => setField("ogImage", e.target.value)}
+                        placeholder={form.heroImage || "https://..."}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-muted-foreground">
+                      OG opis <span className="font-normal opacity-60">({form.ogDescription.length}/{OG_DESCRIPTION_MAX_LENGTH})</span>
+                    </label>
+                    <Textarea
+                      value={form.ogDescription}
+                      onChange={(e) => setField("ogDescription", e.target.value)}
+                      placeholder={form.seoDescription || form.excerpt || "Opis dla social media"}
+                      rows={2}
+                      maxLength={OG_DESCRIPTION_MAX_LENGTH}
+                      className={`resize-none ${fieldErrors.ogDescription ? "border-destructive" : ""}`}
+                    />
+                    {fieldErrors.ogDescription && <p className="text-xs text-destructive">{fieldErrors.ogDescription}</p>}
                   </div>
                 </div>
               </TabsContent>
 
+              {/* Preview tab */}
               <TabsContent value="preview">
-                <div className="overflow-hidden rounded-2xl border border-border/60 bg-background">
-                  {form.heroImage ? (
-                    <div className="relative h-48 w-full overflow-hidden border-b border-border/60 bg-muted">
-                      <img src={form.heroImage} alt={form.title || "Podgląd"} className="h-full w-full object-cover" />
-                    </div>
-                  ) : null}
-
-                  <div className="space-y-4 p-6">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${STATUS_COLORS[form.status]}`}>
-                        {STATUS_LABELS[form.status]}
-                      </span>
-                      <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] text-muted-foreground">
-                        {PAGE_TYPE_LABELS[form.pageType]}
-                      </span>
-                      {form.isVisibleInMenu && (
-                        <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
-                          Menu
-                        </span>
-                      )}
-                      {form.isVisibleInFooter && (
-                        <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
-                          Stopka
-                        </span>
-                      )}
-                    </div>
-
-                    <div>
-                      <h3 className="text-3xl font-black leading-tight text-foreground">
-                        {form.title || "Podgląd tytułu strony"}
-                      </h3>
-                      {form.excerpt && (
-                        <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground">
-                          {form.excerpt}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="rounded-xl border border-border/60 bg-card p-5">
-                      {previewHtml ? (
-                        <div
-                          className="prose prose-sm max-w-none dark:prose-invert sm:prose prose-headings:font-black prose-headings:text-foreground prose-p:text-foreground/80 prose-p:leading-relaxed prose-a:text-primary prose-a:no-underline hover:prose-a:underline prose-strong:text-foreground prose-h2:mb-3 prose-h2:mt-8 prose-h2:text-xl prose-h3:mb-2 prose-h3:mt-6 prose-h3:text-base"
-                          dangerouslySetInnerHTML={{ __html: previewHtml }}
-                        />
-                      ) : (
-                        <p className="text-sm italic text-muted-foreground">Brak treści do podglądu.</p>
-                      )}
-                    </div>
-                  </div>
+                <div className="rounded-xl border border-border/60 bg-background p-6">
+                  {previewHtml ? (
+                    <div
+                      className="prose prose-sm max-w-none dark:prose-invert
+                        prose-headings:font-black prose-headings:text-foreground
+                        prose-p:text-foreground/80 prose-p:leading-relaxed
+                        prose-a:text-primary prose-a:no-underline hover:prose-a:underline
+                        prose-strong:text-foreground
+                        prose-h2:text-xl prose-h2:mt-8 prose-h2:mb-3
+                        prose-h3:text-base prose-h3:mt-6 prose-h3:mb-2"
+                      dangerouslySetInnerHTML={{ __html: previewHtml }}
+                    />
+                  ) : (
+                    <p className="text-sm italic text-muted-foreground">Brak treści do podglądu.</p>
+                  )}
                 </div>
               </TabsContent>
-            </Tabs>
 
-            <div className="flex justify-end gap-2 pt-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => requestDiscardConfirmation(() => resetEditorState())}
-                disabled={saving || autosaveStatus === "saving"}
-              >
-                Anuluj
-              </Button>
-              <Button size="sm" onClick={handleSave} disabled={saving} className="gap-1.5">
-                <Save className="h-3.5 w-3.5" />
-                {saving ? "Zapisywanie..." : "Zapisz"}
-              </Button>
-            </div>
+              {/* History tab */}
+              {form.id && versionHistory && versionHistory.length > 0 && (
+                <TabsContent value="history" className="space-y-3">
+                  {versionPreview && (
+                    <div className="rounded-xl border border-amber-300/60 bg-amber-50/60 dark:bg-amber-900/10 p-4 space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-xs font-bold text-amber-800 dark:text-amber-300">
+                          Porównanie: bieżąca vs wybrana wersja
+                        </p>
+                        <button onClick={() => setVersionPreview(null)} className="text-xs text-muted-foreground hover:text-foreground">
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+
+                      <div className="grid grid-cols-[120px_1fr_1fr] gap-2 rounded-lg bg-muted/60 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
+                        <span>Pole</span>
+                        <span>Bieżąca</span>
+                        <span>Wybrana wersja</span>
+                      </div>
+
+                      <div className="space-y-0.5">
+                        <VersionDiffRow label="Tytuł" current={form.title} version={versionPreview.title ?? ""} />
+                        <VersionDiffRow label="Slug" current={slugify(form.slug)} version={versionPreview.slug ?? ""} />
+                        <VersionDiffRow label="Status" current={STATUS_LABELS[form.status]} version={STATUS_LABELS[versionPreview.status as Status] ?? versionPreview.status ?? ""} />
+                        <VersionDiffRow label="Typ" current={PAGE_TYPE_LABELS[form.pageType]} version={PAGE_TYPE_LABELS[versionPreview.pageType as PageType] ?? versionPreview.pageType ?? ""} />
+                        <VersionDiffRow label="Excerpt" current={form.excerpt} version={versionPreview.excerpt ?? ""} />
+                        <VersionDiffRow label="SEO tytuł" current={form.seoTitle} version={versionPreview.seoTitle ?? ""} />
+                        <VersionDiffRow label="SEO opis" current={form.seoDescription} version={versionPreview.seoDescription ?? ""} />
+                        <VersionDiffRow label="OG tytuł" current={form.ogTitle} version={versionPreview.ogTitle ?? ""} />
+                        <VersionDiffRow label="Canonical" current={form.canonicalUrl} version={versionPreview.canonicalUrl ?? ""} />
+                        <VersionDiffRow label="Robots" current={form.robots} version={versionPreview.robots ?? ""} />
+                        <VersionDiffRow label="Menu" current={form.isVisibleInMenu ? "tak" : "nie"} version={versionPreview.isVisibleInMenu ? "tak" : "nie"} />
+                        <VersionDiffRow label="Stopka" current={form.isVisibleInFooter ? "tak" : "nie"} version={versionPreview.isVisibleInFooter ? "tak" : "nie"} />
+                        <VersionDiffRow
+                          label="Treść (długość)"
+                          current={`${form.content.length} znaków`}
+                          version={`${(versionPreview.content ?? "").length} znaków`}
+                        />
+                      </div>
+
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleRollback(versionPreview._id)}
+                        disabled={rollbackingVersionId === versionPreview._id}
+                        className="gap-1.5 border-amber-300 text-amber-800 hover:bg-amber-100 dark:border-amber-700 dark:text-amber-300 dark:hover:bg-amber-900/30"
+                      >
+                        <RefreshCcw className="h-3.5 w-3.5" />
+                        {rollbackingVersionId === versionPreview._id ? "Przywracanie..." : "Przywróć tę wersję"}
+                      </Button>
+                    </div>
+                  )}
+
+                  <div className="space-y-1.5">
+                    {versionHistory.map((version) => (
+                      <div
+                        key={version._id}
+                        className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs transition-colors ${
+                          versionPreview?._id === version._id
+                            ? "border-amber-300/60 bg-amber-50/60 dark:border-amber-700/40 dark:bg-amber-900/10"
+                            : "border-border/60 bg-card hover:bg-muted/40"
+                        }`}
+                      >
+                        <div className="min-w-0 flex-1">
+                          <p className="font-semibold text-foreground truncate">{version.title ?? "Bez tytułu"}</p>
+                          <p className="mt-0.5 text-muted-foreground">
+                            {PAGE_VERSION_SOURCE_LABELS[version.source as keyof typeof PAGE_VERSION_SOURCE_LABELS] ?? version.source}
+                            {" · "}
+                            {formatDateTime(version.createdAt)}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            onClick={() => setVersionPreview(versionPreview?._id === version._id ? null : version)}
+                            className="flex h-7 items-center gap-1 rounded-lg border border-border/60 px-2 text-[11px] font-semibold text-muted-foreground hover:bg-muted transition-colors"
+                          >
+                            <Eye className="h-3 w-3" />
+                            {versionPreview?._id === version._id ? "Ukryj" : "Porównaj"}
+                          </button>
+                          <button
+                            onClick={() => handleRollback(version._id)}
+                            disabled={rollbackingVersionId === version._id}
+                            className="flex h-7 items-center gap-1 rounded-lg border border-border/60 px-2 text-[11px] font-semibold text-muted-foreground hover:bg-muted transition-colors"
+                          >
+                            <RefreshCcw className="h-3 w-3" />
+                            Przywróć
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </TabsContent>
+              )}
+            </Tabs>
           </motion.div>
         )}
       </AnimatePresence>
 
+      {/* Discard dialog */}
       <AlertDialog open={discardDialogOpen} onOpenChange={setDiscardDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Niezapisane zmiany</AlertDialogTitle>
             <AlertDialogDescription>
-              Masz niezapisane zmiany lub trwa autosave. Jeśli opuścisz edycję, bieżące lokalne zmiany mogą zostać utracone.
+              Masz niezapisane zmiany. Czy na pewno chcesz je porzucić?
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel onClick={handleDiscardCancel}>Zostań</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDiscardConfirm}>Opuść bez zapisu</AlertDialogAction>
+            <AlertDialogAction onClick={handleDiscardConfirm}>Porzuć zmiany</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
 
-      <Dialog open={Boolean(versionPreview)} onOpenChange={(open) => !open && setVersionPreview(null)}>
-        <DialogContent className="max-w-3xl">
-          <DialogHeader>
-            <DialogTitle>Podgląd wersji</DialogTitle>
-            <DialogDescription>
-              {versionPreview ? getPageVersionSummary(versionPreview) : "Historia strony"}
-            </DialogDescription>
-          </DialogHeader>
-
-          {versionPreview ? (
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                <span>{new Date(versionPreview.createdAt).toLocaleString("pl-PL")}</span>
-                <span>·</span>
-                <span>{PAGE_VERSION_SOURCE_LABELS[versionPreview.source]}</span>
-              </div>
-              <div className="rounded-xl border border-border/60 bg-muted/20 p-4">
-                <h2 className="text-xl font-black text-foreground">{versionPreview.title}</h2>
-                {versionPreview.excerpt ? (
-                  <p className="mt-2 text-sm text-muted-foreground">{versionPreview.excerpt}</p>
-                ) : null}
-              </div>
-              <div
-                className="prose prose-sm max-w-none rounded-xl border border-border/60 bg-background p-4 dark:prose-invert"
-                dangerouslySetInnerHTML={{ __html: sanitizePageHtml(versionPreview.content) }}
-              />
-            </div>
-          ) : null}
-        </DialogContent>
-      </Dialog>
-
-      <div className="space-y-4 rounded-2xl border border-border bg-card p-4 shadow-sm">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="relative min-w-[240px] flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Szukaj po tytule, slugu lub excerpt..."
-              className="pl-9"
-            />
-          </div>
-
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <ListFilter className="h-3.5 w-3.5" />
-            Filtry
-          </div>
-
-          <Select value={visibilityFilter} onValueChange={(value) => setVisibilityFilter(value as VisibilityFilter)}>
-            <SelectTrigger className="w-[150px]">
-              <SelectValue placeholder="Widoczność" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="active">Aktywne</SelectItem>
-              <SelectItem value="deleted">Usunięte</SelectItem>
-              <SelectItem value="all">Wszystkie</SelectItem>
-            </SelectContent>
-          </Select>
-
-          <Select value={statusFilter} onValueChange={(value) => setStatusFilter(value as StatusFilter)}>
-            <SelectTrigger className="w-[150px]">
-              <SelectValue placeholder="Status" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Wszystkie statusy</SelectItem>
-              <SelectItem value="draft">Szkic</SelectItem>
-              <SelectItem value="published">Opublikowana</SelectItem>
-            </SelectContent>
-          </Select>
-
-          <Select value={pageTypeFilter} onValueChange={(value) => setPageTypeFilter(value as PageTypeFilter)}>
-            <SelectTrigger className="w-[150px]">
-              <SelectValue placeholder="Typ" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Wszystkie typy</SelectItem>
-              <SelectItem value="standard">Standardowa</SelectItem>
-              <SelectItem value="about">O nas</SelectItem>
-              <SelectItem value="contact">Kontakt</SelectItem>
-              <SelectItem value="legal">Prawna</SelectItem>
-              <SelectItem value="editorial">Redakcyjna</SelectItem>
-            </SelectContent>
-          </Select>
-
-          <Select value={sortBy} onValueChange={(value) => setSortBy(value as SortOption)}>
-            <SelectTrigger className="w-[170px]">
-              <SelectValue placeholder="Sortowanie" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="order">Po kolejności</SelectItem>
-              <SelectItem value="updatedAt">Po aktualizacji</SelectItem>
-              <SelectItem value="title">Alfabetycznie</SelectItem>
-            </SelectContent>
-          </Select>
+      {/* Filters */}
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="relative flex-1 min-w-[180px]">
+          <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Szukaj stron..."
+            className="h-8 pl-8 text-xs"
+          />
         </div>
 
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <ArrowUpDown className="h-3.5 w-3.5" />
-          Wyniki: {filteredPages.length}
-        </div>
+        <Select value={visibilityFilter} onValueChange={(v) => setVisibilityFilter(v as VisibilityFilter)}>
+          <SelectTrigger className="h-8 w-[140px] text-xs">
+            <ListFilter className="mr-1.5 h-3.5 w-3.5" />
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="active">Aktywne</SelectItem>
+            <SelectItem value="scheduled">Zaplanowane</SelectItem>
+            <SelectItem value="archived">Archiwum</SelectItem>
+            <SelectItem value="deleted">Usunięte</SelectItem>
+            <SelectItem value="all">Wszystkie</SelectItem>
+          </SelectContent>
+        </Select>
+
+        <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as StatusFilter)}>
+          <SelectTrigger className="h-8 w-[130px] text-xs">
+            <SelectValue placeholder="Status" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Wszystkie statusy</SelectItem>
+            <SelectItem value="draft">Szkic</SelectItem>
+            <SelectItem value="published">Opublikowane</SelectItem>
+          </SelectContent>
+        </Select>
+
+        <Select value={pageTypeFilter} onValueChange={(v) => setPageTypeFilter(v as PageTypeFilter)}>
+          <SelectTrigger className="h-8 w-[130px] text-xs">
+            <SelectValue placeholder="Typ" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Wszystkie typy</SelectItem>
+            {(Object.keys(PAGE_TYPE_LABELS) as PageType[]).map((t) => (
+              <SelectItem key={t} value={t}>{PAGE_TYPE_LABELS[t]}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
+        <Select value={sortBy} onValueChange={(v) => setSortBy(v as SortOption)}>
+          <SelectTrigger className="h-8 w-[130px] text-xs">
+            <ArrowUpDown className="mr-1.5 h-3.5 w-3.5" />
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="order">Kolejność</SelectItem>
+            <SelectItem value="updatedAt">Ostatnia zmiana</SelectItem>
+            <SelectItem value="title">Tytuł A–Z</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
+      {/* Pages list */}
       {pages === undefined ? (
-        <div className="space-y-2">
-          {[1, 2, 3].map((index) => (
-            <div key={index} className="h-16 animate-pulse rounded-xl bg-muted" />
-          ))}
+        <div className="flex items-center justify-center py-12">
+          <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
         </div>
       ) : filteredPages.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-border p-12 text-center">
-          <FileText className="mx-auto mb-3 h-8 w-8 text-muted-foreground/40" />
-          <p className="mb-3 text-sm text-muted-foreground">Brak stron dla aktualnych filtrów.</p>
-          <Button variant="outline" size="sm" onClick={handleSeed} disabled={seeding}>
-            {seeding ? "Ładowanie..." : "Załaduj strony demo"}
-          </Button>
+        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border/60 py-12 text-center">
+          <FileText className="h-8 w-8 text-muted-foreground/30" />
+          <p className="text-sm font-semibold text-muted-foreground">Brak stron</p>
+          <p className="text-xs text-muted-foreground">Utwórz pierwszą stronę lub załaduj demo.</p>
         </div>
       ) : (
         <div className="space-y-2">
           {filteredPages.map((page) => {
-            const TypeIcon = PAGE_TYPE_ICONS[page.pageType];
             const isExpanded = expandedId === page._id;
-            const isDeleted = page.isDeleted === true;
+            const isDeleted = isPageDeleted(page);
+            const isArchived = isPageArchived(page);
+            const isScheduled = isPageScheduled(page);
+            const TypeIcon = PAGE_TYPE_ICONS[page.pageType] ?? FileText;
 
             return (
               <motion.div
                 key={page._id}
                 layout
-                className={`overflow-hidden rounded-xl border bg-card ${
-                  isDeleted ? "border-destructive/20 opacity-85" : "border-border"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className={`rounded-2xl border bg-card shadow-sm transition-shadow hover:shadow-md ${
+                  isDeleted ? "border-destructive/20 opacity-60" : isArchived ? "border-muted-foreground/20 opacity-70" : "border-border/60"
                 }`}
               >
                 <div className="flex items-center gap-3 px-4 py-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted">
-                    <TypeIcon className="h-4 w-4 text-muted-foreground" />
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted">
+                    <TypeIcon className="h-3.5 w-3.5 text-muted-foreground" />
                   </div>
 
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="truncate text-sm font-semibold text-foreground">{page.title}</span>
-                      <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${STATUS_COLORS[page.status]}`}>
+                      <span className="text-sm font-bold text-foreground truncate">{page.title}</span>
+                      <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold ${STATUS_COLORS[page.status]}`}>
                         {STATUS_LABELS[page.status]}
                       </span>
-                      {page.deletedAt && (
-                        <span className="rounded-full border border-rose-200 bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700 dark:border-rose-800/40 dark:bg-rose-900/20 dark:text-rose-300">
-                          Usunięta
+                      {isScheduled && (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-blue-200 bg-blue-100 px-2 py-0.5 text-[11px] font-semibold text-blue-800 dark:border-blue-800/40 dark:bg-blue-900/30 dark:text-blue-300">
+                          <Clock className="h-2.5 w-2.5" />
+                          Zaplanowana
                         </span>
                       )}
-                      <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] text-muted-foreground">
-                        {PAGE_TYPE_LABELS[page.pageType]}
-                      </span>
+                      {isArchived && (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-muted-foreground/30 bg-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">
+                          <Archive className="h-2.5 w-2.5" />
+                          Archiwum
+                        </span>
+                      )}
                       {isDeleted && (
-                        <span className="rounded-full border border-destructive/20 bg-destructive/10 px-2 py-0.5 text-[10px] font-bold text-destructive">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-destructive/30 bg-destructive/10 px-2 py-0.5 text-[11px] font-semibold text-destructive">
+                          <Trash2 className="h-2.5 w-2.5" />
                           Usunięta
                         </span>
                       )}
                     </div>
-
-                    <div className="mt-0.5 flex flex-wrap items-center gap-3">
-                      <span className="text-[11px] font-mono text-muted-foreground">/strona/{page.slug}</span>
-                      <span className="text-[10px] text-muted-foreground">#{page.order}</span>
-                      {page.isVisibleInMenu && (
-                        <span className="text-[10px] font-semibold text-primary">Menu</span>
-                      )}
-                      {page.isVisibleInFooter && (
-                        <span className="text-[10px] font-semibold text-primary">Stopka</span>
-                      )}
-                    </div>
+                    <p className="mt-0.5 text-[11px] text-muted-foreground">/strona/{page.slug}</p>
                   </div>
 
-                  <div className="flex items-center gap-1">
-                    {!isDeleted && (
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      onClick={() => setExpandedId(isExpanded ? null : page._id)}
+                      className="flex h-8 w-8 items-center justify-center rounded-lg transition-colors hover:bg-muted"
+                    >
+                      {isExpanded ? <ChevronUp className="h-3.5 w-3.5 text-muted-foreground" /> : <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />}
+                    </button>
+
+                    {!isDeleted && !isArchived && (
                       <button
-                        onClick={() => handlePreview(page.slug, page.status)}
+                        onClick={() => handleEdit(page)}
                         className="flex h-8 w-8 items-center justify-center rounded-lg transition-colors hover:bg-muted"
-                        title={page.status === "draft" ? "Podgląd draftu" : "Podgląd strony"}
+                        title="Edytuj"
                       >
-                        <Eye className="h-3.5 w-3.5 text-muted-foreground" />
+                        <Pencil className="h-3.5 w-3.5 text-muted-foreground" />
                       </button>
                     )}
 
                     <button
-                      onClick={() => setExpandedId(isExpanded ? null : page._id)}
+                      onClick={() => handleDuplicate(page._id)}
+                      disabled={duplicatingId === page._id}
                       className="flex h-8 w-8 items-center justify-center rounded-lg transition-colors hover:bg-muted"
-                      title="Szczegóły"
+                      title="Duplikuj"
                     >
-                      {isExpanded ? (
-                        <ChevronUp className="h-3.5 w-3.5 text-muted-foreground" />
-                      ) : (
-                        <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
-                      )}
-                    </button>
-
-                    <button
-                      onClick={() => handleEdit(page)}
-                      className="flex h-8 w-8 items-center justify-center rounded-lg transition-colors hover:bg-muted"
-                      title="Edytuj"
-                    >
-                      <Pencil className="h-3.5 w-3.5 text-muted-foreground" />
+                      <Copy className="h-3.5 w-3.5 text-muted-foreground" />
                     </button>
 
                     {isDeleted ? (
+                      <>
+                        <button
+                          onClick={() => handleRestore(page._id)}
+                          disabled={restoringId === page._id}
+                          className="flex h-8 w-8 items-center justify-center rounded-lg transition-colors hover:bg-emerald-50 dark:hover:bg-emerald-900/20"
+                          title="Przywróć"
+                        >
+                          <RotateCcw className="h-3.5 w-3.5 text-muted-foreground hover:text-emerald-600" />
+                        </button>
+                        <button
+                          onClick={() => handleHardDelete(page._id, page.slug)}
+                          disabled={hardDeletingId === page._id}
+                          className="flex h-8 w-8 items-center justify-center rounded-lg transition-colors hover:bg-destructive/10"
+                          title="Usuń trwale"
+                        >
+                          <ShieldAlert className="h-3.5 w-3.5 text-muted-foreground hover:text-destructive" />
+                        </button>
+                      </>
+                    ) : isArchived ? (
                       <button
-                        onClick={() => handleHardDelete(page._id, page.slug)}
-                        disabled={hardDeletingId === page._id}
-                        className="flex h-8 w-8 items-center justify-center rounded-lg transition-colors hover:bg-destructive/10"
-                        title="Usuń trwale"
+                        onClick={() => handleUnarchive(page._id)}
+                        disabled={archivingId === page._id}
+                        className="flex h-8 w-8 items-center justify-center rounded-lg transition-colors hover:bg-muted"
+                        title="Przywróć z archiwum"
                       >
-                        <ShieldAlert className="h-3.5 w-3.5 text-muted-foreground hover:text-destructive" />
+                        <RotateCcw className="h-3.5 w-3.5 text-muted-foreground" />
                       </button>
                     ) : (
-                      <button
-                        onClick={() => handleDelete(page._id)}
-                        disabled={deletingId === page._id}
-                        className="flex h-8 w-8 items-center justify-center rounded-lg transition-colors hover:bg-red-50 dark:hover:bg-red-900/20"
-                        title="Przenieś do usuniętych"
-                      >
-                        <Trash2 className="h-3.5 w-3.5 text-muted-foreground hover:text-red-500" />
-                      </button>
+                      <>
+                        <button
+                          onClick={() => handleArchive(page._id)}
+                          disabled={archivingId === page._id}
+                          className="flex h-8 w-8 items-center justify-center rounded-lg transition-colors hover:bg-muted"
+                          title="Archiwizuj"
+                        >
+                          <Archive className="h-3.5 w-3.5 text-muted-foreground" />
+                        </button>
+                        <button
+                          onClick={() => handleDelete(page._id)}
+                          disabled={deletingId === page._id}
+                          className="flex h-8 w-8 items-center justify-center rounded-lg transition-colors hover:bg-red-50 dark:hover:bg-red-900/20"
+                          title="Przenieś do usuniętych"
+                        >
+                          <Trash2 className="h-3.5 w-3.5 text-muted-foreground hover:text-red-500" />
+                        </button>
+                      </>
                     )}
                   </div>
                 </div>
@@ -1232,64 +1339,91 @@ export default function AdminPages() {
                     >
                       <div className="grid gap-4 border-t border-border/40 px-4 pb-4 pt-4 md:grid-cols-[1.4fr_1fr]">
                         <div className="space-y-3">
-                          {page.excerpt ? (
+                          {page.excerpt && (
                             <div>
-                              <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
-                                Excerpt
-                              </p>
-                              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                                {page.excerpt}
-                              </p>
+                              <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Excerpt</p>
+                              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{page.excerpt}</p>
                             </div>
-                          ) : null}
+                          )}
 
                           <div className="grid gap-3 sm:grid-cols-2">
                             <div>
-                              <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
-                                SEO title
-                              </p>
+                              <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">SEO title</p>
                               <p className="mt-1 text-xs text-foreground">{page.seoTitle || "—"}</p>
                             </div>
                             <div>
-                              <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
-                                SEO description
-                              </p>
+                              <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">SEO description</p>
                               <p className="mt-1 text-xs text-foreground">{page.seoDescription || "—"}</p>
                             </div>
                           </div>
+
+                          {(page.canonicalUrl || page.robots || page.ogTitle) && (
+                            <div className="grid gap-3 sm:grid-cols-3">
+                              {page.canonicalUrl && (
+                                <div>
+                                  <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Canonical</p>
+                                  <p className="mt-1 text-xs text-foreground truncate">{page.canonicalUrl}</p>
+                                </div>
+                              )}
+                              {page.robots && (
+                                <div>
+                                  <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Robots</p>
+                                  <p className="mt-1 text-xs text-foreground">{page.robots}</p>
+                                </div>
+                              )}
+                              {page.ogTitle && (
+                                <div>
+                                  <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">OG title</p>
+                                  <p className="mt-1 text-xs text-foreground truncate">{page.ogTitle}</p>
+                                </div>
+                              )}
+                            </div>
+                          )}
 
                           <div className="grid gap-3 sm:grid-cols-2">
                             <div className="flex items-start gap-2 text-xs text-muted-foreground">
                               <Calendar className="mt-0.5 h-3.5 w-3.5" />
                               <span>Aktualizacja: {formatDate(page.updatedAt)}</span>
                             </div>
+                            {page.publishAt && (
+                              <div className="flex items-start gap-2 text-xs text-muted-foreground">
+                                <Clock className="mt-0.5 h-3.5 w-3.5" />
+                                <span>Publikacja: {formatDateTime(page.publishAt)}</span>
+                              </div>
+                            )}
                             <div className="flex items-start gap-2 text-xs text-muted-foreground">
                               <Globe className="mt-0.5 h-3.5 w-3.5" />
-                              <span>
-                                Menu: {page.isVisibleInMenu ? "tak" : "nie"} · Stopka: {page.isVisibleInFooter ? "tak" : "nie"}
-                              </span>
+                              <span>Menu: {page.isVisibleInMenu ? "tak" : "nie"} · Stopka: {page.isVisibleInFooter ? "tak" : "nie"}</span>
                             </div>
                           </div>
 
                           {isDeleted && (
                             <div className="flex items-start gap-2 rounded-xl border border-destructive/20 bg-destructive/5 px-3 py-2 text-xs text-destructive">
                               <AlertTriangle className="mt-0.5 h-3.5 w-3.5" />
-                              <span>Strona jest soft-deleted i nie pojawia się publicznie, w menu ani w stopce.</span>
+                              <span>Strona jest soft-deleted i nie pojawia się publicznie.</span>
+                            </div>
+                          )}
+                          {isArchived && (
+                            <div className="flex items-start gap-2 rounded-xl border border-muted-foreground/20 bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+                              <Archive className="mt-0.5 h-3.5 w-3.5" />
+                              <span>Strona jest zarchiwizowana. Zarchiwizowano: {formatDate(page.archivedAt)}.</span>
+                            </div>
+                          )}
+                          {isScheduled && (
+                            <div className="flex items-start gap-2 rounded-xl border border-blue-200/60 bg-blue-50/60 dark:border-blue-800/30 dark:bg-blue-900/10 px-3 py-2 text-xs text-blue-800 dark:text-blue-300">
+                              <Clock className="mt-0.5 h-3.5 w-3.5" />
+                              <span>Zaplanowana publikacja: {formatDateTime(page.publishAt)}.</span>
                             </div>
                           )}
                         </div>
 
                         <div className="space-y-3">
                           <div>
-                            <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
-                              Hero image
-                            </p>
+                            <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Hero image</p>
                             {page.heroImage ? (
                               <div className="mt-2 overflow-hidden rounded-xl border border-border/60 bg-muted">
                                 <img src={page.heroImage} alt={page.title} className="h-28 w-full object-cover" />
-                                <div className="border-t border-border/60 px-3 py-2 text-[11px] text-muted-foreground">
-                                  {page.heroImage}
-                                </div>
+                                <div className="border-t border-border/60 px-3 py-2 text-[11px] text-muted-foreground truncate">{page.heroImage}</div>
                               </div>
                             ) : (
                               <div className="mt-2 flex items-center gap-2 rounded-xl border border-dashed border-border/60 px-3 py-4 text-xs text-muted-foreground">
@@ -1299,7 +1433,7 @@ export default function AdminPages() {
                             )}
                           </div>
 
-                          {!isDeleted && (
+                          {!isDeleted && !isArchived && (
                             <Button
                               variant="outline"
                               size="sm"

@@ -1,11 +1,14 @@
 export type PageStatus = "draft" | "published";
 export type PageType = "standard" | "contact" | "legal" | "about" | "editorial";
-export type PageVersionSource = "manual" | "rollback" | "restore" | "hard_delete";
+export type PageVersionSource = "manual" | "rollback" | "restore" | "hard_delete" | "archive" | "duplicate";
 
 export const PAGE_ORDER_MIN = 0;
 export const PAGE_ORDER_MAX = 1000;
 export const SEO_TITLE_MAX_LENGTH = 70;
 export const SEO_DESCRIPTION_MAX_LENGTH = 180;
+export const OG_TITLE_MAX_LENGTH = 95;
+export const OG_DESCRIPTION_MAX_LENGTH = 200;
+export const CANONICAL_URL_MAX_LENGTH = 500;
 
 const ALLOWED_TAGS = new Set([
   "p",
@@ -122,6 +125,8 @@ export const PAGE_VERSION_SOURCE_LABELS: Record<PageVersionSource, string> = {
   rollback: "Rollback",
   restore: "Przywrócenie z kosza",
   hard_delete: "Trwałe usunięcie",
+  archive: "Archiwizacja",
+  duplicate: "Duplikowanie",
 };
 
 export type PageRecordLike = {
@@ -141,6 +146,13 @@ export type PageRecordLike = {
   updatedAt?: number;
   isDeleted?: boolean;
   deletedAt?: number | null;
+  publishAt?: number | null;
+  archivedAt?: number | null;
+  canonicalUrl?: string | null;
+  robots?: string | null;
+  ogTitle?: string | null;
+  ogDescription?: string | null;
+  ogImage?: string | null;
 };
 
 export type PageVisibilityLike = {
@@ -153,6 +165,8 @@ export type PageVisibilityLike = {
   isVisibleInFooter?: boolean;
   order?: number;
   deletedAt?: number | null;
+  publishAt?: number | null;
+  archivedAt?: number | null;
 };
 
 export function getPageVersionSummary(version: {
@@ -172,15 +186,40 @@ export function isPageDeleted(page: Pick<PageVisibilityLike, "deletedAt">) {
   return typeof page.deletedAt === "number";
 }
 
-export function canViewPublicPage(page: Pick<PageVisibilityLike, "status" | "deletedAt">) {
-  return page.status === "published" && !isPageDeleted(page);
+export function isPageArchived(page: Pick<PageVisibilityLike, "archivedAt">) {
+  return typeof page.archivedAt === "number";
+}
+
+export function isPageScheduled(page: Pick<PageVisibilityLike, "status" | "publishAt">) {
+  return page.status === "draft" && typeof page.publishAt === "number" && page.publishAt > Date.now();
+}
+
+/**
+ * Returns true if the page should be visible publicly right now.
+ * A page is visible if:
+ * - status is "published" OR (status is "draft" but publishAt is in the past)
+ * - not deleted
+ * - not archived
+ */
+export function canViewPublicPage(page: Pick<PageVisibilityLike, "status" | "deletedAt" | "publishAt" | "archivedAt">) {
+  if (isPageDeleted(page)) return false;
+  if (isPageArchived(page)) return false;
+
+  if (page.status === "published") return true;
+
+  // Draft with a past publishAt is treated as published
+  if (page.status === "draft" && typeof page.publishAt === "number" && page.publishAt <= Date.now()) {
+    return true;
+  }
+
+  return false;
 }
 
 export function canViewAdminPreview(page: Pick<PageVisibilityLike, "deletedAt">) {
   return !isPageDeleted(page);
 }
 
-export function getVisiblePagesForPlacement<T extends Pick<PageVisibilityLike, "status" | "deletedAt" | "order" | "isVisibleInMenu" | "isVisibleInFooter">>(
+export function getVisiblePagesForPlacement<T extends Pick<PageVisibilityLike, "status" | "deletedAt" | "order" | "isVisibleInMenu" | "isVisibleInFooter" | "publishAt" | "archivedAt">>(
   pages: T[],
   placement: "menu" | "footer",
 ) {
@@ -224,8 +263,11 @@ export function validatePageInput(input: {
   heroImage?: string;
   seoTitle?: string;
   seoDescription?: string;
+  canonicalUrl?: string;
+  ogTitle?: string;
+  ogDescription?: string;
 }) {
-  const errors: Partial<Record<"title" | "slug" | "order" | "heroImage" | "seoTitle" | "seoDescription", string>> = {};
+  const errors: Partial<Record<"title" | "slug" | "order" | "heroImage" | "seoTitle" | "seoDescription" | "canonicalUrl" | "ogTitle" | "ogDescription", string>> = {};
 
   if (!input.title.trim()) {
     errors.title = "Tytuł jest wymagany";
@@ -251,6 +293,18 @@ export function validatePageInput(input: {
 
   if (input.seoDescription && input.seoDescription.trim().length > SEO_DESCRIPTION_MAX_LENGTH) {
     errors.seoDescription = `SEO opis może mieć maksymalnie ${SEO_DESCRIPTION_MAX_LENGTH} znaków`;
+  }
+
+  if (input.canonicalUrl && !isLikelyHttpUrl(input.canonicalUrl.trim())) {
+    errors.canonicalUrl = "Canonical URL musi być poprawnym adresem http:// lub https://";
+  }
+
+  if (input.ogTitle && input.ogTitle.trim().length > OG_TITLE_MAX_LENGTH) {
+    errors.ogTitle = `OG tytuł może mieć maksymalnie ${OG_TITLE_MAX_LENGTH} znaków`;
+  }
+
+  if (input.ogDescription && input.ogDescription.trim().length > OG_DESCRIPTION_MAX_LENGTH) {
+    errors.ogDescription = `OG opis może mieć maksymalnie ${OG_DESCRIPTION_MAX_LENGTH} znaków`;
   }
 
   return errors;

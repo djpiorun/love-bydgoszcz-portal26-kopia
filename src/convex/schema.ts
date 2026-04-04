@@ -1573,9 +1573,19 @@ const schema = defineSchema(
       seoTitle: v.optional(v.string()),
       seoDescription: v.optional(v.string()),
       heroImage: v.optional(v.string()),
-      updatedAt: v.number(),
+      updatedAt: v.optional(v.number()),
       isDeleted: v.optional(v.boolean()),
       deletedAt: v.optional(v.number()),
+      // Scheduled publishing
+      publishAt: v.optional(v.number()),
+      // Archiving
+      archivedAt: v.optional(v.number()),
+      // Extended SEO
+      canonicalUrl: v.optional(v.string()),
+      robots: v.optional(v.string()),
+      ogTitle: v.optional(v.string()),
+      ogDescription: v.optional(v.string()),
+      ogImage: v.optional(v.string()),
     })
       .index("by_slug", ["slug"])
       .index("by_status", ["status"])
@@ -1606,14 +1616,25 @@ const schema = defineSchema(
         v.literal("rollback"),
         v.literal("restore"),
         v.literal("hard_delete"),
+        v.literal("archive"),
+        v.literal("duplicate"),
       ),
       createdAt: v.number(),
       createdById: v.optional(v.id("users")),
       restoredFromVersionId: v.optional(v.id("page_versions")),
       isDeleted: v.optional(v.boolean()),
       deletedAt: v.optional(v.number()),
-    })
-      .index("by_pageId_and_createdAt", ["pageId", "createdAt"]),
+      // Extended SEO in versions
+      canonicalUrl: v.optional(v.string()),
+      robots: v.optional(v.string()),
+      ogTitle: v.optional(v.string()),
+      ogDescription: v.optional(v.string()),
+      ogImage: v.optional(v.string()),
+      // Scheduled publishing in versions
+      publishAt: v.optional(v.number()),
+      // Archiving in versions
+      archivedAt: v.optional(v.number()),
+    }).index("by_pageId_and_createdAt", ["pageId", "createdAt"]),
   },
   {
     schemaValidation: false,
