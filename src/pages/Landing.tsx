@@ -454,14 +454,15 @@ interface ThemeCardProps {
   onHoverEnd: () => void;
   onClick: () => void;
   index: number;
-  accentColor: string; // tailwind text color for hover
-  borderColor: string; // tailwind border color
-  shadowColor: string; // tailwind shadow color
-  btnClass: string; // button classes on hover
+  accentColor: string;
+  borderColor: string;
+  shadowColor: string;
+  btnClass: string;
+  cardBg?: string;
   fallbackIcon: ReactNode;
 }
 
-function ThemeArticleCard({ article, hovered, onHoverStart, onHoverEnd, onClick, index, accentColor, borderColor, shadowColor, btnClass, fallbackIcon }: ThemeCardProps) {
+function ThemeArticleCard({ article, hovered, onHoverStart, onHoverEnd, onClick, index, accentColor, borderColor, shadowColor, btnClass, cardBg, fallbackIcon }: ThemeCardProps) {
   const isHovered = hovered === article._id;
   return (
     <motion.div
@@ -475,7 +476,7 @@ function ThemeArticleCard({ article, hovered, onHoverStart, onHoverEnd, onClick,
       onClick={onClick}
       className="group cursor-pointer flex flex-col"
     >
-      <div className={`flex flex-col flex-1 overflow-hidden rounded-2xl border bg-card shadow-sm transition-all duration-300 ${borderColor} ${isHovered ? `shadow-xl ${shadowColor}` : ""}`}>
+      <div className={`flex flex-col flex-1 overflow-hidden rounded-2xl border shadow-sm transition-all duration-300 ${cardBg ?? "bg-card"} ${borderColor} ${isHovered ? `shadow-xl ${shadowColor}` : ""}`}>
         {/* Image with title overlay */}
         <div className="relative h-52 overflow-hidden shrink-0">
           {article.imageUrl ? (
@@ -511,22 +512,22 @@ function ThemeArticleCard({ article, hovered, onHoverStart, onHoverEnd, onClick,
           </div>
         </div>
         {/* Bottom bar: author + date + Czytaj button */}
-        <div className="flex items-center justify-between px-4 py-3 border-t border-border/30 mt-auto">
+        <div className="flex items-center justify-between px-4 py-3 border-t border-white/10 mt-auto">
           <div className="flex items-center gap-2">
-            <div className={`h-6 w-6 rounded-full bg-muted flex items-center justify-center text-[9px] font-black text-muted-foreground`}>
+            <div className="h-6 w-6 rounded-full bg-white/15 flex items-center justify-center text-[9px] font-black text-white/80">
               {(article.author || "L").charAt(0)}
             </div>
             <div className="flex flex-col">
-              <span className="text-[10px] text-muted-foreground font-medium truncate max-w-[90px]">{article.author || "Love Bydgoszcz"}</span>
+              <span className="text-[10px] text-white/70 font-medium truncate max-w-[90px]">{article.author || "Love Bydgoszcz"}</span>
               {article.publishedAt && (
-                <span className="text-[9px] text-muted-foreground/60">{new Date(article.publishedAt).toLocaleDateString("pl-PL", { day: "numeric", month: "short" })}</span>
+                <span className="text-[9px] text-white/40">{new Date(article.publishedAt).toLocaleDateString("pl-PL", { day: "numeric", month: "short" })}</span>
               )}
             </div>
           </div>
           <motion.div
             animate={{ scale: isHovered ? 1 : 0.95 }}
             transition={{ duration: 0.2 }}
-            className={`flex items-center gap-1 rounded-full px-3 py-1.5 text-[10px] font-black transition-all duration-300 ${isHovered ? btnClass : "bg-muted/60 text-muted-foreground"}`}
+            className={`flex items-center gap-1 rounded-full px-3 py-1.5 text-[10px] font-black transition-all duration-300 ${isHovered ? btnClass : "bg-white/10 text-white/60"}`}
           >
             Czytaj <ChevronRight className="h-3 w-3" />
           </motion.div>
@@ -546,15 +547,19 @@ function PolitykaSectionHorizontal() {
   const items = resolved?.slice(0, 3) ?? [];
 
   return (
-    <section className="relative py-10 overflow-hidden">
-      {/* Rich background: dark slate with subtle texture */}
-      <div className="absolute inset-0 bg-[linear-gradient(160deg,rgba(15,23,42,0.07)_0%,rgba(30,41,59,0.05)_40%,rgba(51,65,85,0.08)_100%)] dark:bg-[linear-gradient(160deg,rgba(15,23,42,0.35)_0%,rgba(30,41,59,0.28)_40%,rgba(51,65,85,0.32)_100%)]" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_0%_100%,rgba(71,85,105,0.12),transparent_55%),radial-gradient(ellipse_at_100%_0%,rgba(15,23,42,0.10),transparent_55%)] dark:bg-[radial-gradient(ellipse_at_0%_100%,rgba(148,163,184,0.08),transparent_55%),radial-gradient(ellipse_at_100%_0%,rgba(71,85,105,0.12),transparent_55%)]" />
-      {/* Decorative lines */}
-      <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-slate-400/30 to-transparent" />
-      <div className="absolute bottom-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-slate-400/30 to-transparent" />
-      {/* Decorative accent */}
-      <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-transparent via-slate-500/40 to-transparent" />
+    <section className="relative py-12 overflow-hidden">
+      {/* Polityka: deep civic/governmental atmosphere */}
+      <div className="absolute inset-0 bg-slate-900 dark:bg-slate-950" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(71,85,105,0.6),transparent)] dark:bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(51,65,85,0.8),transparent)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_0%_100%,rgba(30,41,59,0.8),transparent_50%),radial-gradient(circle_at_100%_0%,rgba(15,23,42,0.9),transparent_50%)]" />
+      {/* Subtle newspaper column lines */}
+      <div className="absolute inset-0 opacity-[0.04]" style={{ backgroundImage: "repeating-linear-gradient(90deg, rgba(148,163,184,1) 0, rgba(148,163,184,1) 1px, transparent 0, transparent 33.33%)" }} />
+      {/* Top accent bar */}
+      <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-slate-600 via-slate-400 to-slate-600" />
+      <div className="absolute bottom-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-slate-500/50 to-transparent" />
+      {/* Glow orbs */}
+      <div className="absolute left-[10%] top-[30%] w-64 h-64 rounded-full bg-slate-600/20 blur-[80px]" />
+      <div className="absolute right-[5%] bottom-[10%] w-48 h-48 rounded-full bg-slate-500/15 blur-[60px]" />
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
@@ -565,17 +570,17 @@ function PolitykaSectionHorizontal() {
           className="flex items-center justify-between mb-7"
         >
           <div className="flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center shadow-md border border-slate-200 dark:border-slate-700">
-              <Scale className="w-5 h-5 text-slate-700 dark:text-slate-300" />
+            <div className="w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center shadow-md border border-white/20 backdrop-blur-sm">
+              <Scale className="w-5 h-5 text-slate-200" />
             </div>
             <div>
-              <h2 className="text-[1.55rem] font-black tracking-tight text-foreground">Polityka</h2>
-              <p className="mt-0.5 text-[13px] font-medium text-muted-foreground">Samorząd, decyzje i lokalna debata</p>
+              <h2 className="text-[1.55rem] font-black tracking-tight text-white">Polityka</h2>
+              <p className="mt-0.5 text-[13px] font-medium text-slate-400">Samorząd, decyzje i lokalna debata</p>
             </div>
           </div>
           <Link
             to="/polityka"
-            className="flex items-center gap-1.5 rounded-[1.1rem] border border-slate-300 dark:border-slate-600 bg-card px-4 py-2 text-xs font-extrabold text-slate-700 dark:text-slate-300 transition-all hover:bg-slate-800 hover:text-white hover:border-slate-800 dark:hover:bg-slate-700 hover:shadow-md"
+            className="flex items-center gap-1.5 rounded-[1.1rem] border border-white/20 bg-white/10 backdrop-blur-sm px-4 py-2 text-xs font-extrabold text-white transition-all hover:bg-white hover:text-slate-900 hover:shadow-lg"
           >
             Poznaj więcej publikacji
             <ChevronRight className="w-3.5 h-3.5" />
@@ -584,7 +589,7 @@ function PolitykaSectionHorizontal() {
 
         {!resolved ? (
           <div className="grid grid-cols-3 gap-5">
-            {[...Array(3)].map((_, i) => <div key={i} className="h-80 rounded-2xl bg-muted/50 animate-pulse" />)}
+            {[...Array(3)].map((_, i) => <div key={i} className="h-80 rounded-2xl bg-white/5 animate-pulse" />)}
           </div>
         ) : items.length === 0 ? null : (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 items-stretch">
@@ -598,10 +603,11 @@ function PolitykaSectionHorizontal() {
                 onClick={() => nav(getArticleHref(article))}
                 index={i}
                 accentColor="text-slate-300"
-                borderColor="border-slate-200/70 dark:border-slate-700/50 group-hover:border-slate-400/60"
-                shadowColor="shadow-slate-500/15"
-                btnClass="bg-slate-800 text-white dark:bg-slate-600 dark:text-white"
-                fallbackIcon={<Scale className="h-10 w-10 text-slate-300 dark:text-slate-600" />}
+                borderColor="border-white/10 group-hover:border-slate-400/50"
+                shadowColor="shadow-slate-900/50"
+                btnClass="bg-slate-200 text-slate-900"
+                cardBg="bg-white/[0.07] backdrop-blur-sm"
+                fallbackIcon={<Scale className="h-10 w-10 text-slate-400" />}
               />
             ))}
           </div>
@@ -621,13 +627,19 @@ function InwestycjeSectionHorizontal() {
   const items = resolved?.slice(0, 3) ?? [];
 
   return (
-    <section className="relative py-10 overflow-hidden">
-      {/* Rich amber/construction background */}
-      <div className="absolute inset-0 bg-[linear-gradient(160deg,rgba(217,119,6,0.07)_0%,rgba(245,158,11,0.04)_40%,rgba(180,83,9,0.08)_100%)] dark:bg-[linear-gradient(160deg,rgba(217,119,6,0.18)_0%,rgba(245,158,11,0.12)_40%,rgba(180,83,9,0.20)_100%)]" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_100%_100%,rgba(245,158,11,0.10),transparent_55%),radial-gradient(ellipse_at_0%_0%,rgba(217,119,6,0.08),transparent_55%)] dark:bg-[radial-gradient(ellipse_at_100%_100%,rgba(251,191,36,0.10),transparent_55%),radial-gradient(ellipse_at_0%_0%,rgba(217,119,6,0.12),transparent_55%)]" />
-      <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-amber-400/40 to-transparent" />
-      <div className="absolute bottom-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-amber-400/40 to-transparent" />
-      <div className="absolute right-0 top-0 bottom-0 w-1 bg-gradient-to-b from-transparent via-amber-500/40 to-transparent" />
+    <section className="relative py-12 overflow-hidden">
+      {/* Inwestycje: warm construction/urban development atmosphere */}
+      <div className="absolute inset-0 bg-amber-950 dark:bg-[#1a1000]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_90%_70%_at_50%_110%,rgba(217,119,6,0.55),transparent)] dark:bg-[radial-gradient(ellipse_90%_70%_at_50%_110%,rgba(180,83,9,0.6),transparent)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_100%_0%,rgba(245,158,11,0.3),transparent_45%),radial-gradient(circle_at_0%_100%,rgba(180,83,9,0.25),transparent_45%)]" />
+      {/* Blueprint grid */}
+      <div className="absolute inset-0 opacity-[0.06]" style={{ backgroundImage: "linear-gradient(rgba(251,191,36,1) 1px, transparent 1px), linear-gradient(90deg, rgba(251,191,36,1) 1px, transparent 1px)", backgroundSize: "40px 40px" }} />
+      {/* Top accent bar */}
+      <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-amber-700 via-amber-400 to-amber-700" />
+      <div className="absolute bottom-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-amber-500/50 to-transparent" />
+      {/* Glow orbs */}
+      <div className="absolute right-[8%] top-[20%] w-72 h-72 rounded-full bg-amber-500/15 blur-[90px]" />
+      <div className="absolute left-[5%] bottom-[5%] w-56 h-56 rounded-full bg-orange-600/12 blur-[70px]" />
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
@@ -638,17 +650,17 @@ function InwestycjeSectionHorizontal() {
           className="flex items-center justify-between mb-7"
         >
           <div className="flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-xl bg-amber-50 dark:bg-amber-900/30 flex items-center justify-center shadow-md border border-amber-200 dark:border-amber-700/50">
-              <HardHat className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+            <div className="w-11 h-11 rounded-xl bg-amber-400/20 flex items-center justify-center shadow-md border border-amber-400/30">
+              <HardHat className="w-5 h-5 text-amber-300" />
             </div>
             <div>
-              <h2 className="text-[1.55rem] font-black tracking-tight text-foreground">Inwestycje</h2>
-              <p className="mt-0.5 text-[13px] font-medium text-muted-foreground">Budowy, remonty i rozwój infrastruktury</p>
+              <h2 className="text-[1.55rem] font-black tracking-tight text-white">Inwestycje</h2>
+              <p className="mt-0.5 text-[13px] font-medium text-amber-200/70">Budowy, remonty i rozwój infrastruktury</p>
             </div>
           </div>
           <Link
             to="/inwestycje"
-            className="flex items-center gap-1.5 rounded-[1.1rem] border border-amber-300 dark:border-amber-700/50 bg-card px-4 py-2 text-xs font-extrabold text-amber-700 dark:text-amber-400 transition-all hover:bg-amber-500 hover:text-white hover:border-amber-500 hover:shadow-md"
+            className="flex items-center gap-1.5 rounded-[1.1rem] border border-amber-400/30 bg-amber-400/15 backdrop-blur-sm px-4 py-2 text-xs font-extrabold text-amber-200 transition-all hover:bg-amber-400/25 hover:border-amber-400/50 hover:shadow-md"
           >
             Więcej Inwestycji
             <ChevronRight className="w-3.5 h-3.5" />
@@ -670,11 +682,12 @@ function InwestycjeSectionHorizontal() {
                 onHoverEnd={() => setHovered(null)}
                 onClick={() => nav(getArticleHref(article))}
                 index={i}
-                accentColor="text-amber-400"
-                borderColor="border-amber-100/80 dark:border-amber-800/30 group-hover:border-amber-400/60"
-                shadowColor="shadow-amber-500/15"
-                btnClass="bg-amber-500 text-white"
-                fallbackIcon={<HardHat className="h-10 w-10 text-amber-300 dark:text-amber-600" />}
+                accentColor="text-amber-300"
+                borderColor="border-amber-400/20 group-hover:border-amber-400/50"
+                shadowColor="shadow-amber-900/50"
+                btnClass="bg-amber-400 text-amber-950"
+                cardBg="bg-amber-900/30 backdrop-blur-sm"
+                fallbackIcon={<HardHat className="h-10 w-10 text-amber-400" />}
               />
             ))}
           </div>
@@ -694,14 +707,21 @@ function SportSectionHorizontal() {
   const items = resolved?.slice(0, 3) ?? [];
 
   return (
-    <section className="relative py-10 overflow-hidden">
-      {/* Dynamic sport background */}
-      <div className="absolute inset-0 bg-[linear-gradient(160deg,rgba(37,99,235,0.07)_0%,rgba(79,70,229,0.04)_40%,rgba(37,99,235,0.09)_100%)] dark:bg-[linear-gradient(160deg,rgba(37,99,235,0.20)_0%,rgba(79,70,229,0.14)_40%,rgba(37,99,235,0.22)_100%)]" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(59,130,246,0.10),transparent_55%),radial-gradient(ellipse_at_50%_100%,rgba(79,70,229,0.08),transparent_55%)] dark:bg-[radial-gradient(ellipse_at_50%_0%,rgba(96,165,250,0.10),transparent_55%),radial-gradient(ellipse_at_50%_100%,rgba(129,140,248,0.10),transparent_55%)]" />
-      <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-blue-400/40 to-transparent" />
-      <div className="absolute bottom-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-blue-400/40 to-transparent" />
-      {/* Diagonal accent lines */}
-      <div className="absolute inset-0 opacity-[0.03] dark:opacity-[0.06]" style={{ backgroundImage: "repeating-linear-gradient(45deg, #3b82f6 0, #3b82f6 1px, transparent 0, transparent 50%)", backgroundSize: "24px 24px" }} />
+    <section className="relative py-12 overflow-hidden">
+      {/* Sport: bold stadium energy atmosphere */}
+      <div className="absolute inset-0 bg-blue-950 dark:bg-[#020b18]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_100%_80%_at_50%_120%,rgba(37,99,235,0.6),transparent)] dark:bg-[radial-gradient(ellipse_100%_80%_at_50%_120%,rgba(29,78,216,0.7),transparent)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_0%_50%,rgba(79,70,229,0.3),transparent_40%),radial-gradient(circle_at_100%_50%,rgba(37,99,235,0.25),transparent_40%)]" />
+      {/* Stadium arc lines */}
+      <div className="absolute inset-0 opacity-[0.05]" style={{ backgroundImage: "repeating-radial-gradient(circle at 50% 120%, transparent 0, transparent 60px, rgba(96,165,250,0.8) 61px, transparent 62px)" }} />
+      {/* Diagonal speed lines */}
+      <div className="absolute inset-0 opacity-[0.04]" style={{ backgroundImage: "repeating-linear-gradient(-45deg, rgba(96,165,250,1) 0, rgba(96,165,250,1) 1px, transparent 0, transparent 30px)" }} />
+      {/* Top accent bar */}
+      <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-blue-700 via-blue-400 to-blue-700" />
+      <div className="absolute bottom-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-blue-500/50 to-transparent" />
+      {/* Glow orbs */}
+      <div className="absolute left-[15%] top-[10%] w-80 h-80 rounded-full bg-blue-500/12 blur-[100px]" />
+      <div className="absolute right-[10%] bottom-[5%] w-60 h-60 rounded-full bg-indigo-500/10 blur-[80px]" />
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
@@ -712,17 +732,17 @@ function SportSectionHorizontal() {
           className="flex items-center justify-between mb-7"
         >
           <div className="flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-xl bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center shadow-md border border-blue-200 dark:border-blue-700/50">
-              <Trophy className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+            <div className="w-11 h-11 rounded-xl bg-blue-400/20 flex items-center justify-center shadow-md border border-blue-400/30">
+              <Trophy className="w-5 h-5 text-blue-300" />
             </div>
             <div>
-              <h2 className="text-[1.55rem] font-black tracking-tight text-foreground">Sport</h2>
-              <p className="mt-0.5 text-[13px] font-medium text-muted-foreground">Mecze, wyniki i lokalne emocje sportowe</p>
+              <h2 className="text-[1.55rem] font-black tracking-tight text-white">Sport</h2>
+              <p className="mt-0.5 text-[13px] font-medium text-blue-200/70">Mecze, wyniki i lokalne emocje sportowe</p>
             </div>
           </div>
           <Link
             to="/sport"
-            className="flex items-center gap-1.5 rounded-[1.1rem] border border-blue-200 dark:border-blue-700/50 bg-card px-4 py-2 text-xs font-extrabold text-blue-700 dark:text-blue-400 transition-all hover:bg-blue-600 hover:text-white hover:border-blue-600 hover:shadow-md"
+            className="flex items-center gap-1.5 rounded-[1.1rem] border border-blue-400/30 bg-blue-400/15 backdrop-blur-sm px-4 py-2 text-xs font-extrabold text-blue-200 transition-all hover:bg-blue-400/25 hover:border-blue-400/50 hover:shadow-md"
           >
             Więcej Sportu
             <ChevronRight className="w-3.5 h-3.5" />
@@ -744,11 +764,12 @@ function SportSectionHorizontal() {
                 onHoverEnd={() => setHovered(null)}
                 onClick={() => nav(getArticleHref(article))}
                 index={i}
-                accentColor="text-blue-400"
-                borderColor="border-blue-100/80 dark:border-blue-800/30 group-hover:border-blue-400/60"
-                shadowColor="shadow-blue-500/15"
-                btnClass="bg-blue-600 text-white"
-                fallbackIcon={<Trophy className="h-10 w-10 text-blue-300 dark:text-blue-600" />}
+                accentColor="text-blue-300"
+                borderColor="border-blue-400/20 group-hover:border-blue-400/50"
+                shadowColor="shadow-blue-900/50"
+                btnClass="bg-blue-400 text-blue-950"
+                cardBg="bg-blue-900/30 backdrop-blur-sm"
+                fallbackIcon={<Trophy className="h-10 w-10 text-blue-400" />}
               />
             ))}
           </div>
