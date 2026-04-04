@@ -245,7 +245,7 @@ export default function Navbar() {
         .map(i => ({ name: i.label, path: i.path, icon: resolveIcon(i.icon), tooltip: i.tooltip, desc: i.tooltip }))
     : MORE_ITEMS;
 
-  const pageMenuLinks: NavItem[] = pageMenuLinksData.map((page) => ({
+  const pageMenuLinks: NavItem[] = pageMenuLinksData.map((page: (typeof pageMenuLinksData)[number]) => ({
     name: page.title,
     path: `/strona/${page.slug}`,
     icon: Newspaper,

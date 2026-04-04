@@ -1574,6 +1574,8 @@ const schema = defineSchema(
       seoDescription: v.optional(v.string()),
       heroImage: v.optional(v.string()),
       updatedAt: v.number(),
+      isDeleted: v.optional(v.boolean()),
+      deletedAt: v.optional(v.number()),
     })
       .index("by_slug", ["slug"])
       .index("by_status", ["status"])

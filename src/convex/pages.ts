@@ -3,6 +3,10 @@ import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
 import {
+  canViewAdminPreview,
+  canViewPublicPage,
+  getVisiblePagesForPlacement,
+  hasSlugConflict,
   isLikelyHttpUrl,
   isValidPageSlug,
   normalizeOptionalString,
@@ -67,7 +71,7 @@ function validatePayload(args: {
 
 async function ensureUniqueSlug(ctx: any, slug: string, excludeId?: Id<"pages">) {
   const existing = await ctx.db.query("pages").withIndex("by_slug", (q: any) => q.eq("slug", slug)).unique();
-  if (existing && existing._id !== excludeId) {
+  if (hasSlugConflict(existing?._id, excludeId ?? null)) {
     throw new Error("Slug jest już zajęty przez inną stronę");
   }
 }
@@ -108,6 +112,15 @@ function buildPagePayload(args: {
 export const list = query({
   args: {},
   handler: async (ctx) => {
+    const pages = await ctx.db.query("pages").withIndex("by_order").order("asc").take(200);
+    return pages.filter((page) => !page.deletedAt);
+  },
+});
+
+export const listForAdmin = query({
+  args: {},
+  handler: async (ctx) => {
+    await requireAdmin(ctx);
     return await ctx.db.query("pages").withIndex("by_order").order("asc").take(200);
   },
 });
@@ -116,9 +129,7 @@ export const listVisibleInMenu = query({
   args: {},
   handler: async (ctx) => {
     const pages = await ctx.db.query("pages").withIndex("by_status", (q) => q.eq("status", "published")).take(200);
-    return pages
-      .filter((page) => page.isVisibleInMenu)
-      .sort((a, b) => a.order - b.order);
+    return getVisiblePagesForPlacement(pages, "menu");
   },
 });
 
@@ -126,9 +137,7 @@ export const listVisibleInFooter = query({
   args: {},
   handler: async (ctx) => {
     const pages = await ctx.db.query("pages").withIndex("by_status", (q) => q.eq("status", "published")).take(200);
-    return pages
-      .filter((page) => page.isVisibleInFooter)
-      .sort((a, b) => a.order - b.order);
+    return getVisiblePagesForPlacement(pages, "footer");
   },
 });
 
@@ -141,25 +150,30 @@ export const getBySlug = query({
     }
 
     const page = await ctx.db.query("pages").withIndex("by_slug", (q) => q.eq("slug", normalizedSlug)).unique();
-    if (!page) {
+    if (!page || !canViewPublicPage(page)) {
       return null;
     }
 
-    if (page.status === "published") {
-      return page;
-    }
+    return page;
+  },
+});
 
-    const userId = await getAuthUserId(ctx);
-    if (!userId) {
+export const getAdminPreviewBySlug = query({
+  args: { slug: v.string() },
+  handler: async (ctx, args) => {
+    await requireAdmin(ctx);
+
+    const normalizedSlug = slugify(args.slug);
+    if (!normalizedSlug || !isValidPageSlug(normalizedSlug)) {
       return null;
     }
 
-    const user = await ctx.db.get(userId);
-    if (user?.role === "admin") {
-      return page;
+    const page = await ctx.db.query("pages").withIndex("by_slug", (q) => q.eq("slug", normalizedSlug)).unique();
+    if (!page || !canViewAdminPreview(page)) {
+      return null;
     }
 
-    return null;
+    return page;
   },
 });
 
@@ -214,7 +228,31 @@ export const remove = mutation({
       throw new Error("Nie znaleziono strony do usunięcia");
     }
 
-    await ctx.db.delete(args.id);
+    if (existing.deletedAt) {
+      return;
+    }
+
+    await ctx.db.patch(args.id, {
+      deletedAt: Date.now(),
+      updatedAt: Date.now(),
+    });
+  },
+});
+
+export const restore = mutation({
+  args: { id: v.id("pages") },
+  handler: async (ctx, args) => {
+    await requireAdmin(ctx);
+
+    const existing = await ctx.db.get(args.id);
+    if (!existing) {
+      throw new Error("Nie znaleziono strony do przywrócenia");
+    }
+
+    await ctx.db.patch(args.id, {
+      deletedAt: undefined,
+      updatedAt: Date.now(),
+    });
   },
 });
 

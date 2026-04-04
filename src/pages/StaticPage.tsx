@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useParams, useNavigate } from "react-router";
+import { useNavigate, useParams, useSearchParams } from "react-router";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { motion } from "framer-motion";
@@ -20,8 +20,16 @@ const PAGE_TYPE_LABELS: Record<string, string> = {
 export default function StaticPage() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
-  const page = useQuery(api.pages.getBySlug, { slug: slug ?? "" });
+  const [searchParams] = useSearchParams();
+  const isAdminPreview = searchParams.get("preview") === "admin";
 
+  const publicPage = useQuery(api.pages.getBySlug, { slug: slug ?? "" });
+  const previewPage = useQuery(
+    api.pages.getAdminPreviewBySlug,
+    isAdminPreview && slug ? { slug } : "skip",
+  );
+
+  const page = isAdminPreview ? previewPage : publicPage;
   const sanitizedContent = useMemo(() => sanitizePageHtml(page?.content), [page?.content]);
   const isDraftPreview = page?.status === "draft";
 

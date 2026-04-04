@@ -116,6 +116,74 @@ function escapeHtmlAttribute(value: string) {
     .replace(/>/g, "&gt;");
 }
 
+export type PageRecordLike = {
+  _id?: string;
+  title: string;
+  slug: string;
+  excerpt?: string | null;
+  status: PageStatus;
+  pageType?: PageType;
+  isVisibleInMenu?: boolean;
+  isVisibleInFooter?: boolean;
+  order?: number;
+  updatedAt?: number;
+  deletedAt?: number | null;
+};
+
+export type PageVisibilityLike = {
+  _id?: string;
+  slug: string;
+  title?: string;
+  excerpt?: string | null;
+  status?: PageStatus;
+  isVisibleInMenu?: boolean;
+  isVisibleInFooter?: boolean;
+  order?: number;
+  deletedAt?: number | null;
+};
+
+export function isPageDeleted(page: Pick<PageVisibilityLike, "deletedAt">) {
+  return typeof page.deletedAt === "number";
+}
+
+export function canViewPublicPage(page: Pick<PageVisibilityLike, "status" | "deletedAt">) {
+  return page.status === "published" && !isPageDeleted(page);
+}
+
+export function canViewAdminPreview(page: Pick<PageVisibilityLike, "deletedAt">) {
+  return !isPageDeleted(page);
+}
+
+export function getVisiblePagesForPlacement<T extends Pick<PageVisibilityLike, "status" | "deletedAt" | "order" | "isVisibleInMenu" | "isVisibleInFooter">>(
+  pages: T[],
+  placement: "menu" | "footer",
+) {
+  return pages
+    .filter((page) =>
+      canViewPublicPage(page) &&
+      (placement === "menu" ? page.isVisibleInMenu : page.isVisibleInFooter),
+    )
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+}
+
+export function matchesPageSearch(
+  page: Pick<PageVisibilityLike, "title" | "slug" | "excerpt">,
+  query: string,
+) {
+  const normalized = query.trim().toLowerCase();
+  if (!normalized) return true;
+
+  return (
+    page.title.toLowerCase().includes(normalized) ||
+    page.slug.toLowerCase().includes(normalized) ||
+    (page.excerpt ?? "").toLowerCase().includes(normalized)
+  );
+}
+
+export function hasSlugConflict(existingId?: string | null, excludeId?: string | null) {
+  return Boolean(existingId && existingId !== excludeId);
+}
+
 export function validatePageInput(input: {
   title: string;
   slug: string;
