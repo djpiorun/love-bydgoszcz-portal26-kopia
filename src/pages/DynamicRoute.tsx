@@ -6,7 +6,7 @@ import ArticlePage from "./ArticlePage";
 import StaticPage from "./StaticPage";
 
 const categories = [
-  "miasto", "rozrywka", "kultura", "biznes", "gastronomia", "medyczna", "bydgoszczczanie",
+  "miasto", "rozrywka", "kultura", "biznes", "gastronomia", "medyczna", "bydgoszczanie",
   "sport", "polityka", "inwestycje", "nasze-dzialania", "nasze_dzialania"
 ];
 

@@ -5,7 +5,7 @@ import { ConvexAuthProvider } from "@convex-dev/auth/react";
 import { ConvexReactClient } from "convex/react";
 import { useEffect, Suspense } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter, Route, Routes, useLocation } from "react-router";
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams, useSearchParams } from "react-router";
 import { AnimatePresence, motion } from "framer-motion";
 import "./index.css";
 import "./types/global.d.ts";
@@ -56,6 +56,16 @@ import AdminPages from "./pages/admin/AdminPages.tsx";
 import StaticPage from "./pages/StaticPage.tsx";
 import MobileBottomNav from "./components/MobileBottomNav.tsx";
 import MobileGlobalTopBar from "./components/mobile/MobileGlobalTopBar.tsx";
+
+function RedirectToSlug() {
+  const { slug } = useParams<{ slug: string }>();
+  const [searchParams] = useSearchParams();
+  const preview = searchParams.get("preview");
+  if (!slug) return <Navigate to="/" replace />;
+  // Preserve ?preview=admin for draft preview
+  const target = preview ? `/${slug}?preview=${preview}` : `/${slug}`;
+  return <Navigate to={target} replace />;
+}
 
 function RouteLoading() {
   return (
@@ -180,7 +190,7 @@ function AnimatedRoutes() {
           <Route path="/nasze-dzialania" element={<OurActionsPage />} />
           <Route path="/nasze_dzialania" element={<OurActionsPage />} />
           <Route path="/kontakt" element={<ContactPage />} />
-          <Route path="/strona/:slug" element={<StaticPage />} />
+          <Route path="/strona/:slug" element={<RedirectToSlug />} />
           <Route path="/:slug" element={<DynamicRoute />} />
           <Route path="/panel" element={<AdminLayout />}>
             <Route index element={<AdminDashboard />} />
