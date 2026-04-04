@@ -140,12 +140,12 @@ function UpdateCard({ upd, index, isLast, mobile }: { upd: any; index: number; i
             <span className="text-[9px] font-medium text-muted-foreground shrink-0 mt-0.5">{date}</span>
           </div>
 
-          <p className={`font-black leading-[1.2] text-foreground ${mobile ? "text-[13px]" : "text-[14px]"}`}>
+          <p className={`font-black leading-[1.2] text-foreground ${mobile ? "text-[13px]" : "text-[15px]"}`}>
             {upd.title}
           </p>
 
           {upd.description && (
-            <p className={`mt-2 leading-relaxed text-muted-foreground ${mobile ? "text-[11px]" : "text-[12px]"}`}>
+            <p className={`mt-2 leading-relaxed text-muted-foreground ${mobile ? "text-[11px]" : "text-[13px]"}`}>
               {upd.description}
             </p>
           )}
@@ -385,7 +385,7 @@ function DesktopUpdatesPage() {
       </div>
 
       <Navbar />
-      <div className="relative z-10 pt-28 pb-16 max-w-2xl mx-auto px-4">
+      <div className="relative z-10 pt-28 pb-16 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
           <Link to="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-6 transition-colors">
             <ArrowLeft className="w-4 h-4" />
@@ -402,11 +402,11 @@ function DesktopUpdatesPage() {
                   <span className="h-2 w-2 rounded-full bg-amber-500" />
                   Live feed
                 </div>
-                <h1 className="text-3xl font-black text-foreground tracking-[-0.03em]">Aktualizacje</h1>
-                <p className="text-muted-foreground mt-1 text-sm">Bieżące informacje z Bydgoszczy</p>
+                <h1 className="text-4xl font-black text-foreground tracking-[-0.03em]">Aktualizacje</h1>
+                <p className="text-muted-foreground mt-1.5 text-base">Bieżące informacje z Bydgoszczy w czasie rzeczywistym</p>
               </div>
-              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[1.5rem] shadow-lg" style={{ background: "linear-gradient(135deg, #f59e0b, #ea580c)" }}>
-                <Zap className="h-7 w-7 text-white" />
+              <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-[1.8rem] shadow-lg" style={{ background: "linear-gradient(135deg, #f59e0b, #ea580c)" }}>
+                <Zap className="h-9 w-9 text-white" />
               </div>
             </div>
           </div>

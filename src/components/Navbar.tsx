@@ -742,7 +742,7 @@ export default function Navbar() {
 }
 
 function ContactInfoBlock({ onDarkHero = false }: { onDarkHero?: boolean }) {
-  const cls = `flex items-center gap-2 text-[11px] ${onDarkHero ? "text-white/78 hover:text-white" : "text-muted-foreground hover:text-foreground"} transition-colors`;
+  const cls = `flex items-center gap-2 text-[11px] ${onDarkHero ? "text-white/78 hover:text-white" : "text-muted-foreground hover:text-blue-600"} transition-colors`;
   return (
     <div className={`mt-1.5 border-t pt-1.5 ${onDarkHero ? "border-white/15" : "border-border/60"}`}>
       <div className="space-y-1 rounded-xl px-3 py-1.5">

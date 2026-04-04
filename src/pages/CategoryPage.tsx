@@ -1398,21 +1398,27 @@ function DesktopCategoryHero({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.4, delay: 0.34 }}
-              className={`mt-3 flex items-center justify-center flex-wrap gap-x-3 gap-y-1 text-[11px] font-semibold ${pal.lightSubtext} ${pal.darkSubtext}`}
+              className="mt-3 flex items-center justify-center flex-wrap gap-x-2 gap-y-1"
             >
-              {config.hashtags.map((tag) => (
-                <span key={tag}>{tag}</span>
+              {config.hashtags.slice(0, 5).map((tag) => (
+                <a
+                  key={tag}
+                  href={`/szukaj?q=${encodeURIComponent(tag)}`}
+                  className={`text-[10.5px] font-semibold transition-opacity hover:opacity-100 opacity-70 ${pal.lightSubtext} ${pal.darkSubtext}`}
+                >
+                  #{tag}
+                </a>
               ))}
             </motion.div>
           </div>
         </div>
 
         {/* Soft bottom fade */}
-        <div className="absolute bottom-0 inset-x-0 h-12 pointer-events-none bg-gradient-to-t from-background/80 to-transparent" />
+        <div className="absolute bottom-0 inset-x-0 h-8 pointer-events-none bg-gradient-to-t from-background/80 to-transparent" />
       </div>
 
       {/* Filter buttons — straddling the hero/content boundary */}
-      <div className="relative z-20 flex justify-center gap-3 -mt-[22px]">
+      <div className="relative z-20 flex justify-center gap-3 -mt-4">
         {(["newest", "popular", "recommended"] as const).map((s, i) => (
           <motion.button
             key={s}

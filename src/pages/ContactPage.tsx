@@ -74,13 +74,13 @@ export default function ContactPage() {
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_30%,rgba(244,63,94,0.07),transparent_40%),radial-gradient(circle_at_80%_70%,rgba(14,165,233,0.06),transparent_40%)]" />
         <div className="relative z-10 mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center">
           <motion.div {...fadeUp(0)}>
-            <div className="inline-flex items-center gap-2 rounded-full border border-rose-200 bg-rose-50 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-rose-600 dark:border-rose-900/40 dark:bg-rose-950/30 dark:text-rose-400 mb-5">
+            <h1 className="text-3xl sm:text-4xl font-black text-foreground mb-2 leading-tight">
+              Napisz do nas
+            </h1>
+            <div className="inline-flex items-center gap-2 rounded-full border border-rose-200 bg-rose-50 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-rose-600 dark:border-rose-900/40 dark:bg-rose-950/30 dark:text-rose-400 mb-3">
               <Mail className="h-3.5 w-3.5" />
               Kontakt z redakcją
             </div>
-            <h1 className="text-3xl sm:text-4xl font-black text-foreground mb-3 leading-tight">
-              Napisz do nas
-            </h1>
             <p className="text-base text-muted-foreground max-w-xl mx-auto leading-relaxed">
               Masz pytanie, propozycję artykułu lub chcesz nawiązać współpracę? Jesteśmy tu dla Ciebie.
             </p>
