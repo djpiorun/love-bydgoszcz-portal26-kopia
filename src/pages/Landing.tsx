@@ -11,15 +11,18 @@ import { HomepageDirectoryFeedSections } from "@/components/landing/HomepageDire
 import HomepageHeroAd from "@/components/ads/HomepageHeroAd";
 import PartnerLogosStrip from "@/components/ads/PartnerLogosStrip";
 import SEO from "@/components/SEO";
-import { Building2, Music, Palette, Briefcase, UtensilsCrossed, Users, Zap, MapPin, ChevronRight, Trophy, HardHat, Target } from "lucide-react";
+import { Building2, Music, Palette, Briefcase, UtensilsCrossed, Users, Zap, MapPin, ChevronRight, ChevronLeft, Trophy, HardHat, Scale, BookOpen, Newspaper, Star } from "lucide-react";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { Link } from "react-router";
-import { motion } from "framer-motion";
+import { Link, useNavigate } from "react-router";
+import { motion, AnimatePresence } from "framer-motion";
 import type { ReactNode } from "react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import MobileLanding from "@/components/mobile/MobileLanding";
 import MobileBottomNav from "@/components/MobileBottomNav";
+import { useState, useRef } from "react";
+import { getArticleHref } from "@/lib/articleRouting";
+import { useResolvedArticles } from "@/hooks/use-resolved-articles";
 
 const categorySections = [
   {
@@ -102,15 +105,6 @@ const categorySections = [
     icon: <HardHat className="w-5 h-5 text-amber-600" />,
     accentColor: "bg-amber-100",
     bgColor: "",
-  },
-  {
-    id: "nasze-dzialania",
-    title: "Nasze Działania",
-    category: "nasze_dzialania" as const,
-    description: "Akcje, kampanie i projekty redakcji",
-    icon: <Target className="w-5 h-5 text-purple-600" />,
-    accentColor: "bg-purple-100",
-    bgColor: "bg-muted/30",
   },
 ];
 
@@ -238,6 +232,252 @@ function HomepageFeedBand({
   );
 }
 
+// ─── Polecane Nasze Publikacje — horizontal reel ──────────────────────────────
+function PolecanePubSection() {
+  const articles = useQuery(api.articles.list, { limit: 20 });
+  const resolved = useResolvedArticles(articles);
+  const [active, setActive] = useState(0);
+  const nav = useNavigate();
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const items = resolved?.filter(a => a.imageUrl).slice(0, 12) ?? [];
+  if (!items.length) return null;
+
+  const VISIBLE = 5;
+  const canPrev = active > 0;
+  const canNext = active + VISIBLE < items.length;
+
+  const slide = (dir: 1 | -1) => {
+    setActive(p => Math.max(0, Math.min(items.length - VISIBLE, p + dir)));
+  };
+
+  return (
+    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      {/* Header */}
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.5 }}
+        className="flex items-center justify-between mb-6"
+      >
+        <div className="flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-xl bg-primary/12 flex items-center justify-center shadow-md border border-primary/25">
+            <Newspaper className="w-5 h-5 text-primary" />
+          </div>
+          <div>
+            <h2 className="text-[1.55rem] font-black tracking-tight text-foreground">Polecane Nasze Publikacje</h2>
+            <p className="mt-0.5 text-[13px] font-medium text-muted-foreground">Wybrane artykuły z całego portalu</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <motion.button
+            whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.92 }}
+            onClick={() => slide(-1)}
+            disabled={!canPrev}
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-border/60 bg-card shadow-sm transition-all hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </motion.button>
+          <motion.button
+            whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.92 }}
+            onClick={() => slide(1)}
+            disabled={!canNext}
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-border/60 bg-card shadow-sm transition-all hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </motion.button>
+        </div>
+      </motion.div>
+
+      {/* Reel */}
+      <div className="relative overflow-hidden" ref={containerRef}>
+        <motion.div
+          animate={{ x: `calc(-${active} * (100% / ${VISIBLE} + 0px))` }}
+          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+          className="flex gap-4"
+          style={{ width: `calc(${items.length} * (100% / ${VISIBLE}))` }}
+        >
+          {items.map((article, i) => {
+            const isCenter = i === active + Math.floor(VISIBLE / 2);
+            return (
+              <motion.div
+                key={article._id}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.4, delay: i * 0.04 }}
+                whileHover={{ y: -6, scale: 1.02 }}
+                onClick={() => nav(getArticleHref(article))}
+                className="group cursor-pointer shrink-0"
+                style={{ width: `calc(100% / ${VISIBLE} - ${(VISIBLE - 1) * 16 / VISIBLE}px)` }}
+              >
+                <div className={`relative overflow-hidden rounded-2xl shadow-md transition-all duration-300 group-hover:shadow-xl ${isCenter ? "ring-2 ring-primary/40" : ""}`}
+                  style={{ aspectRatio: "9/16" }}>
+                  <img
+                    src={article.imageUrl!}
+                    alt={article.title}
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                  />
+                  {/* Gradient overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+                  {/* Category badge */}
+                  {article.category && (
+                    <div className="absolute top-3 left-3">
+                      <span className="rounded-full bg-primary/90 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-white backdrop-blur-sm">
+                        {article.category}
+                      </span>
+                    </div>
+                  )}
+                  {/* Bottom content */}
+                  <div className="absolute inset-x-0 bottom-0 p-3">
+                    <h3 className="line-clamp-3 text-[12px] font-black leading-tight text-white drop-shadow">
+                      {article.title}
+                    </h3>
+                    <div className="mt-2 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                      <span className="text-[10px] font-bold text-white/80">Czytaj</span>
+                      <ChevronRight className="h-3 w-3 text-white/80" />
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            );
+          })}
+        </motion.div>
+      </div>
+
+      {/* Dot indicators */}
+      <div className="mt-4 flex justify-center gap-1.5">
+        {Array.from({ length: Math.ceil(items.length / VISIBLE) }).map((_, i) => (
+          <button
+            key={i}
+            onClick={() => setActive(Math.min(i * VISIBLE, items.length - VISIBLE))}
+            className={`rounded-full transition-all duration-300 ${Math.floor(active / VISIBLE) === i ? "w-6 h-2 bg-primary" : "w-2 h-2 bg-border"}`}
+          />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+// ─── Polityka Section — 3 articles horizontal ────────────────────────────────
+function PolitykaSectionHorizontal() {
+  const articles = useQuery(api.articles.list, { category: "polityka" as any, limit: 10 });
+  const resolved = useResolvedArticles(articles);
+  const nav = useNavigate();
+  const [hovered, setHovered] = useState<string | null>(null);
+
+  const items = resolved?.slice(0, 3) ?? [];
+
+  return (
+    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      {/* Header */}
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.5 }}
+        className="flex items-center justify-between mb-6"
+      >
+        <div className="flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center shadow-md border border-slate-200 dark:border-slate-700">
+            <Scale className="w-5 h-5 text-slate-700 dark:text-slate-300" />
+          </div>
+          <div>
+            <h2 className="text-[1.55rem] font-black tracking-tight text-foreground">Polityka</h2>
+            <p className="mt-0.5 text-[13px] font-medium text-muted-foreground">Samorząd, decyzje i lokalna debata</p>
+          </div>
+        </div>
+        <Link
+          to="/polityka"
+          className="flex items-center gap-1.5 rounded-[1.1rem] border border-slate-200 dark:border-slate-700 bg-card px-4 py-2 text-xs font-extrabold text-slate-700 dark:text-slate-300 transition-all hover:bg-slate-100 dark:hover:bg-slate-800 hover:shadow-sm"
+        >
+          Wszystkie
+          <ChevronRight className="w-3.5 h-3.5" />
+        </Link>
+      </motion.div>
+
+      {/* 3 articles horizontal */}
+      {!resolved ? (
+        <div className="grid grid-cols-3 gap-5">
+          {[...Array(3)].map((_, i) => (
+            <div key={i} className="h-72 rounded-2xl bg-muted/50 animate-pulse" />
+          ))}
+        </div>
+      ) : items.length === 0 ? null : (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+          {items.map((article, i) => (
+            <motion.div
+              key={article._id}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] }}
+              whileHover={{ y: -6, transition: { duration: 0.25 } }}
+              onHoverStart={() => setHovered(article._id)}
+              onHoverEnd={() => setHovered(null)}
+              onClick={() => nav(getArticleHref(article))}
+              className="group cursor-pointer"
+            >
+              <div className="relative overflow-hidden rounded-2xl border border-border/50 bg-card shadow-sm transition-all duration-300 group-hover:border-slate-400/60 group-hover:shadow-xl group-hover:shadow-slate-500/10">
+                {article.imageUrl ? (
+                  <div className="relative h-48 overflow-hidden">
+                    <img
+                      src={article.imageUrl}
+                      alt={article.title}
+                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+                    <AnimatePresence>
+                      {hovered === article._id && (
+                        <motion.div
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          className="absolute inset-0 bg-slate-800/15"
+                        />
+                      )}
+                    </AnimatePresence>
+                  </div>
+                ) : (
+                  <div className="h-48 bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800/50 dark:to-slate-900/50 flex items-center justify-center">
+                    <Scale className="h-12 w-12 text-slate-300 dark:text-slate-600" />
+                  </div>
+                )}
+                <div className="p-4">
+                  <h3 className="line-clamp-2 text-sm font-black leading-tight text-foreground group-hover:text-slate-700 dark:group-hover:text-slate-300 transition-colors mb-2">
+                    {article.title}
+                  </h3>
+                  {article.excerpt && (
+                    <p className="line-clamp-2 text-xs text-muted-foreground leading-relaxed mb-3">
+                      {article.excerpt}
+                    </p>
+                  )}
+                  <div className="flex items-center justify-between pt-2 border-t border-border/40">
+                    <div className="flex items-center gap-1.5">
+                      <div className="h-5 w-5 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center text-[8px] font-black text-slate-600 dark:text-slate-300">
+                        {(article.author || "L").charAt(0)}
+                      </div>
+                      <span className="text-[10px] text-muted-foreground truncate max-w-[80px]">{article.author || "Love Bydgoszcz"}</span>
+                    </div>
+                    <motion.div
+                      animate={{ x: hovered === article._id ? 2 : 0 }}
+                      className="flex items-center gap-1 text-[10px] font-bold text-slate-600 dark:text-slate-400"
+                    >
+                      Czytaj <ChevronRight className="h-3 w-3" />
+                    </motion.div>
+                  </div>
+                </div>
+                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-slate-500 via-slate-400 to-slate-500 scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left" />
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
 export default function Landing() {
   const isMobile = useIsMobile();
 
@@ -328,13 +568,23 @@ export default function Landing() {
               <PartnerLogosStrip title="Partnerzy Love Bydgoszcz" className="pt-4" />
             </section>
 
-            {categorySections.map((section, index) => (
+            {categorySections.filter(s => s.id !== "nasze-dzialania" && s.id !== "polityka").map((section, index) => (
               <CategorySection
                 key={section.id}
                 {...section}
                 className={index === 0 ? "pt-4" : ""}
               />
             ))}
+
+            {/* Polityka — 3 articles horizontal */}
+            <div className="relative z-10">
+              <PolitykaSectionHorizontal />
+            </div>
+
+            {/* Polecane Nasze Publikacje — horizontal reel */}
+            <div className="relative z-10">
+              <PolecanePubSection />
+            </div>
 
             <HomepageFeedBand
               key="homepage-businesses-band"

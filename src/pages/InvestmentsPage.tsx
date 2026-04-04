@@ -131,7 +131,7 @@ function InvestmentCard({ article, index }: { article: any; index: number }) {
 function InvestmentHeroCard({ investment }: { investment: any }) {
   const statusCfg = STATUS_CONFIG[investment.projectStatus as keyof typeof STATUS_CONFIG] || STATUS_CONFIG.planowana;
   return (
-    <Link to={`/inwestycje/inwestycja/${investment.slug}`}>
+    <Link to={`/inwestycje/${investment.slug}`}>
       <motion.div
         whileHover={{ scale: 1.04, y: -4 }}
         className="flex flex-col gap-2 rounded-2xl border border-white/20 bg-white/10 backdrop-blur-sm p-3 cursor-pointer group hover:border-white/40 transition-all duration-300 min-w-[140px] max-w-[160px]"
@@ -236,7 +236,17 @@ export default function InvestmentsPage() {
             transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
             className="text-center pb-4"
           >
-            <div className="flex justify-start mb-2">
+            <div className="flex justify-start items-center gap-3 mb-2">
+              <motion.button
+                initial={{ opacity: 0, x: -14 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.3 }}
+                onClick={() => nav(-1)}
+                className="inline-flex items-center gap-2 rounded-full bg-white/15 border border-white/25 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-white/25 transition-colors backdrop-blur-sm"
+              >
+                <ChevronRight className="w-3.5 h-3.5 rotate-180" />
+                Powrót
+              </motion.button>
               <motion.div
                 initial={{ scale: 0.8, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}

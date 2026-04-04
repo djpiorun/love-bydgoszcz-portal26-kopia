@@ -217,7 +217,17 @@ export default function PoliticsPage() {
             transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
             className="text-center pb-4"
           >
-            <div className="flex justify-start mb-2">
+            <div className="flex justify-start items-center gap-3 mb-2">
+              <motion.button
+                initial={{ opacity: 0, x: -14 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.3 }}
+                onClick={() => nav(-1)}
+                className="inline-flex items-center gap-2 rounded-full bg-white/15 border border-white/25 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-white/25 transition-colors backdrop-blur-sm"
+              >
+                <ChevronRight className="w-3.5 h-3.5 rotate-180" />
+                Powrót
+              </motion.button>
               <motion.div
                 initial={{ scale: 0.8, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
