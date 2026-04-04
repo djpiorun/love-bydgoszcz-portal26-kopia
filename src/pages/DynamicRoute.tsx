@@ -10,6 +10,14 @@ const categories = [
   "sport", "polityka", "inwestycje", "nasze-dzialania", "nasze_dzialania"
 ];
 
+// Reserved system slugs that must never be handled by CMS
+const RESERVED_SLUGS = new Set([
+  "panel", "admin", "auth", "logowanie", "login", "dashboard", "api",
+  "wydarzenie", "szukaj", "rolka", "pogoda", "rozklad", "rozklad-jazdy",
+  "nekrolog", "autor", "aktualizacje", "profil", "kontakt", "strona",
+  "nasze-dzialania", "nasze_dzialania",
+]);
+
 export default function DynamicRoute() {
   const { slug } = useParams<{ slug: string }>();
 
@@ -19,6 +27,10 @@ export default function DynamicRoute() {
   if (!slug) return null;
 
   const lowerSlug = slug.toLowerCase();
+
+  if (RESERVED_SLUGS.has(lowerSlug) && !categories.includes(lowerSlug)) {
+    return <ArticlePage />;
+  }
 
   if (categories.includes(lowerSlug)) {
     return <CategoryPage />;
