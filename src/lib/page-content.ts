@@ -1,0 +1,156 @@
+export type PageStatus = "draft" | "published";
+export type PageType = "standard" | "contact" | "legal" | "about" | "editorial";
+
+export const PAGE_ORDER_MIN = 0;
+export const PAGE_ORDER_MAX = 1000;
+export const SEO_TITLE_MAX_LENGTH = 70;
+export const SEO_DESCRIPTION_MAX_LENGTH = 180;
+
+const ALLOWED_TAGS = new Set([
+  "p",
+  "br",
+  "strong",
+  "b",
+  "em",
+  "i",
+  "u",
+  "s",
+  "ul",
+  "ol",
+  "li",
+  "blockquote",
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "a",
+  "img",
+]);
+
+export function normalizeOptionalString(value?: string | null) {
+  const trimmed = value?.trim();
+  return trimmed ? trimmed : undefined;
+}
+
+export function slugify(value: string) {
+  return value
+    .toLowerCase()
+    .trim()
+    .replace(/[ąćęłńóśźż]/g, (char) => ({ ą: "a", ć: "c", ę: "e", ł: "l", ń: "n", ó: "o", ś: "s", ź: "z", ż: "z" }[char] ?? char))
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+export function isValidPageSlug(value: string) {
+  return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
+}
+
+export function isLikelyHttpUrl(value?: string) {
+  if (!value) return true;
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+export function sanitizePageHtml(input?: string) {
+  if (!input) return "";
+
+  let html = input;
+
+  html = html.replace(/<!--[\s\S]*?-->/g, "");
+  html = html.replace(/<(script|style|iframe|object|embed|form|input|button|textarea|select|option|video|audio|canvas|svg|math)[^>]*>[\s\S]*?<\/\1>/gi, "");
+  html = html.replace(/<(script|style|iframe|object|embed|form|input|button|textarea|select|option|video|audio|canvas|svg|math)[^>]*\/?>/gi, "");
+  html = html.replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "");
+
+  return html.replace(/<\/?([a-z0-9-]+)([^>]*)>/gi, (full, rawTagName: string, rawAttrs: string) => {
+    const tagName = rawTagName.toLowerCase();
+    const isClosing = full.startsWith("</");
+
+    if (!ALLOWED_TAGS.has(tagName)) {
+      return "";
+    }
+
+    if (isClosing) {
+      return `</${tagName}>`;
+    }
+
+    if (tagName === "a") {
+      const hrefMatch = rawAttrs.match(/\shref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+      const titleMatch = rawAttrs.match(/\stitle\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+      const href = hrefMatch?.[1] ?? hrefMatch?.[2] ?? hrefMatch?.[3] ?? "";
+      const safeHref = /^(https?:|mailto:|tel:|\/)/i.test(href) && !/^javascript:/i.test(href) ? href : "#";
+      const title = titleMatch?.[1] ?? titleMatch?.[2];
+      const titleAttr = title ? ` title="${escapeHtmlAttribute(title)}"` : "";
+      const rel = /^https?:/i.test(safeHref) ? ` target="_blank" rel="noopener noreferrer"` : "";
+      return `<a href="${escapeHtmlAttribute(safeHref)}"${titleAttr}${rel}>`;
+    }
+
+    if (tagName === "img") {
+      const srcMatch = rawAttrs.match(/\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+      const altMatch = rawAttrs.match(/\salt\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+      const titleMatch = rawAttrs.match(/\stitle\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+      const src = srcMatch?.[1] ?? srcMatch?.[2] ?? srcMatch?.[3] ?? "";
+      const safeSrc = /^(https?:|\/)/i.test(src) && !/^javascript:/i.test(src) ? src : "";
+      if (!safeSrc) return "";
+      const alt = altMatch?.[1] ?? altMatch?.[2] ?? "";
+      const title = titleMatch?.[1] ?? titleMatch?.[2] ?? "";
+      const altAttr = ` alt="${escapeHtmlAttribute(alt)}"`;
+      const titleAttr = title ? ` title="${escapeHtmlAttribute(title)}"` : "";
+      return `<img src="${escapeHtmlAttribute(safeSrc)}"${altAttr}${titleAttr} />`;
+    }
+
+    return `<${tagName}>`;
+  });
+}
+
+function escapeHtmlAttribute(value: string) {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+export function validatePageInput(input: {
+  title: string;
+  slug: string;
+  order: number;
+  heroImage?: string;
+  seoTitle?: string;
+  seoDescription?: string;
+}) {
+  const errors: Partial<Record<"title" | "slug" | "order" | "heroImage" | "seoTitle" | "seoDescription", string>> = {};
+
+  if (!input.title.trim()) {
+    errors.title = "Tytuł jest wymagany";
+  }
+
+  if (!input.slug.trim()) {
+    errors.slug = "Slug jest wymagany";
+  } else if (!isValidPageSlug(input.slug.trim())) {
+    errors.slug = "Slug może zawierać tylko małe litery, cyfry i myślniki";
+  }
+
+  if (!Number.isFinite(input.order) || input.order < PAGE_ORDER_MIN || input.order > PAGE_ORDER_MAX) {
+    errors.order = `Kolejność musi być liczbą od ${PAGE_ORDER_MIN} do ${PAGE_ORDER_MAX}`;
+  }
+
+  if (input.heroImage && !isLikelyHttpUrl(input.heroImage.trim())) {
+    errors.heroImage = "Podaj poprawny adres URL rozpoczynający się od http:// lub https://";
+  }
+
+  if (input.seoTitle && input.seoTitle.trim().length > SEO_TITLE_MAX_LENGTH) {
+    errors.seoTitle = `SEO tytuł może mieć maksymalnie ${SEO_TITLE_MAX_LENGTH} znaków`;
+  }
+
+  if (input.seoDescription && input.seoDescription.trim().length > SEO_DESCRIPTION_MAX_LENGTH) {
+    errors.seoDescription = `SEO opis może mieć maksymalnie ${SEO_DESCRIPTION_MAX_LENGTH} znaków`;
+  }
+
+  return errors;
+}

@@ -1,5 +1,109 @@
+import { getAuthUserId } from "@convex-dev/auth/server";
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
+import type { Id } from "./_generated/dataModel";
+import {
+  isLikelyHttpUrl,
+  isValidPageSlug,
+  normalizeOptionalString,
+  PAGE_ORDER_MAX,
+  PAGE_ORDER_MIN,
+  sanitizePageHtml,
+  SEO_DESCRIPTION_MAX_LENGTH,
+  SEO_TITLE_MAX_LENGTH,
+  slugify,
+} from "../lib/page-content";
+
+async function requireAdmin(ctx: Parameters<typeof mutation>[0] extends never ? never : any) {
+  const userId = await getAuthUserId(ctx);
+  if (!userId) {
+    throw new Error("Brak dostępu");
+  }
+
+  const user = await ctx.db.get(userId);
+  if (!user || user.role !== "admin") {
+    throw new Error("Brak dostępu");
+  }
+
+  return user;
+}
+
+function validatePayload(args: {
+  title: string;
+  slug: string;
+  order: number;
+  heroImage?: string;
+}) {
+  const title = args.title.trim();
+  const slug = slugify(args.slug);
+
+  if (!title) {
+    throw new Error("Tytuł jest wymagany");
+  }
+
+  if (!slug) {
+    throw new Error("Slug jest wymagany");
+  }
+
+  if (!isValidPageSlug(slug)) {
+    throw new Error("Slug może zawierać tylko małe litery, cyfry i myślniki");
+  }
+
+  if (!Number.isFinite(args.order) || args.order < PAGE_ORDER_MIN || args.order > PAGE_ORDER_MAX) {
+    throw new Error(`Kolejność musi być liczbą od ${PAGE_ORDER_MIN} do ${PAGE_ORDER_MAX}`);
+  }
+
+  const heroImage = normalizeOptionalString(args.heroImage);
+  if (heroImage && !isLikelyHttpUrl(heroImage)) {
+    throw new Error("Zdjęcie nagłówkowe musi być poprawnym adresem URL");
+  }
+
+  return {
+    title,
+    slug,
+    heroImage,
+  };
+}
+
+async function ensureUniqueSlug(ctx: any, slug: string, excludeId?: Id<"pages">) {
+  const existing = await ctx.db.query("pages").withIndex("by_slug", (q: any) => q.eq("slug", slug)).unique();
+  if (existing && existing._id !== excludeId) {
+    throw new Error("Slug jest już zajęty przez inną stronę");
+  }
+}
+
+function buildPagePayload(args: {
+  title: string;
+  slug: string;
+  excerpt?: string;
+  content?: string;
+  status: "draft" | "published";
+  pageType: "standard" | "contact" | "legal" | "about" | "editorial";
+  isVisibleInMenu: boolean;
+  isVisibleInFooter: boolean;
+  order: number;
+  seoTitle?: string;
+  seoDescription?: string;
+  heroImage?: string;
+}) {
+  const validated = validatePayload(args);
+
+  return {
+    title: validated.title,
+    slug: validated.slug,
+    excerpt: normalizeOptionalString(args.excerpt),
+    content: normalizeOptionalString(sanitizePageHtml(args.content)),
+    status: args.status,
+    pageType: args.pageType,
+    isVisibleInMenu: args.isVisibleInMenu,
+    isVisibleInFooter: args.isVisibleInFooter,
+    order: Math.round(args.order),
+    seoTitle: normalizeOptionalString(args.seoTitle)?.slice(0, SEO_TITLE_MAX_LENGTH),
+    seoDescription: normalizeOptionalString(args.seoDescription)?.slice(0, SEO_DESCRIPTION_MAX_LENGTH),
+    heroImage: validated.heroImage,
+    updatedAt: Date.now(),
+  };
+}
 
 export const list = query({
   args: {},
@@ -8,10 +112,54 @@ export const list = query({
   },
 });
 
+export const listVisibleInMenu = query({
+  args: {},
+  handler: async (ctx) => {
+    const pages = await ctx.db.query("pages").withIndex("by_status", (q) => q.eq("status", "published")).take(200);
+    return pages
+      .filter((page) => page.isVisibleInMenu)
+      .sort((a, b) => a.order - b.order);
+  },
+});
+
+export const listVisibleInFooter = query({
+  args: {},
+  handler: async (ctx) => {
+    const pages = await ctx.db.query("pages").withIndex("by_status", (q) => q.eq("status", "published")).take(200);
+    return pages
+      .filter((page) => page.isVisibleInFooter)
+      .sort((a, b) => a.order - b.order);
+  },
+});
+
 export const getBySlug = query({
   args: { slug: v.string() },
   handler: async (ctx, args) => {
-    return await ctx.db.query("pages").withIndex("by_slug", q => q.eq("slug", args.slug)).unique();
+    const normalizedSlug = slugify(args.slug);
+    if (!normalizedSlug || !isValidPageSlug(normalizedSlug)) {
+      return null;
+    }
+
+    const page = await ctx.db.query("pages").withIndex("by_slug", (q) => q.eq("slug", normalizedSlug)).unique();
+    if (!page) {
+      return null;
+    }
+
+    if (page.status === "published") {
+      return page;
+    }
+
+    const userId = await getAuthUserId(ctx);
+    if (!userId) {
+      return null;
+    }
+
+    const user = await ctx.db.get(userId);
+    if (user?.role === "admin") {
+      return page;
+    }
+
+    return null;
   },
 });
 
@@ -38,12 +186,20 @@ export const upsert = mutation({
     heroImage: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    const { id, ...data } = args;
-    const payload = { ...data, updatedAt: Date.now() };
-    if (id) {
-      await ctx.db.patch(id, payload);
-      return id;
+    await requireAdmin(ctx);
+
+    const payload = buildPagePayload(args);
+    await ensureUniqueSlug(ctx, payload.slug, args.id);
+
+    if (args.id) {
+      const existing = await ctx.db.get(args.id);
+      if (!existing) {
+        throw new Error("Nie znaleziono strony do edycji");
+      }
+      await ctx.db.patch(args.id, payload);
+      return args.id;
     }
+
     return await ctx.db.insert("pages", payload);
   },
 });
@@ -51,6 +207,13 @@ export const upsert = mutation({
 export const remove = mutation({
   args: { id: v.id("pages") },
   handler: async (ctx, args) => {
+    await requireAdmin(ctx);
+
+    const existing = await ctx.db.get(args.id);
+    if (!existing) {
+      throw new Error("Nie znaleziono strony do usunięcia");
+    }
+
     await ctx.db.delete(args.id);
   },
 });
@@ -58,6 +221,8 @@ export const remove = mutation({
 export const seedDemo = mutation({
   args: {},
   handler: async (ctx) => {
+    await requireAdmin(ctx);
+
     const existing = await ctx.db.query("pages").take(1);
     if (existing.length > 0) return { skipped: true };
 
@@ -75,7 +240,7 @@ export const seedDemo = mutation({
         order: 1,
         seoTitle: "O nas — Love Bydgoszcz",
         seoDescription: "Poznaj redakcję Love Bydgoszcz — lokalny portal informacyjny z pasją do miasta.",
-        updatedAt: now,
+        heroImage: undefined,
       },
       {
         title: "Regulamin",
@@ -89,7 +254,7 @@ export const seedDemo = mutation({
         order: 2,
         seoTitle: "Regulamin — Love Bydgoszcz",
         seoDescription: "Regulamin korzystania z portalu Love Bydgoszcz.",
-        updatedAt: now,
+        heroImage: undefined,
       },
       {
         title: "Polityka prywatności",
@@ -103,13 +268,16 @@ export const seedDemo = mutation({
         order: 3,
         seoTitle: "Polityka prywatności — Love Bydgoszcz",
         seoDescription: "Informacje o przetwarzaniu danych osobowych w portalu Love Bydgoszcz.",
-        updatedAt: now,
+        heroImage: undefined,
       },
     ];
 
     for (const page of demos) {
-      await ctx.db.insert("pages", page);
+      const payload = buildPagePayload(page);
+      await ensureUniqueSlug(ctx, payload.slug);
+      await ctx.db.insert("pages", { ...payload, updatedAt: now });
     }
+
     return { created: demos.length };
   },
 });

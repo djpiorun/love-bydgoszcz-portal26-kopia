@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useParams, useNavigate } from "react-router";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
@@ -5,6 +6,8 @@ import { motion } from "framer-motion";
 import { ArrowLeft, Calendar, FileText } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import SEO from "@/components/SEO";
+import { sanitizePageHtml } from "@/lib/page-content";
 
 const PAGE_TYPE_LABELS: Record<string, string> = {
   standard: "Strona",
@@ -18,6 +21,8 @@ export default function StaticPage() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const page = useQuery(api.pages.getBySlug, { slug: slug ?? "" });
+
+  const sanitizedContent = useMemo(() => sanitizePageHtml(page?.content), [page?.content]);
 
   if (page === undefined) {
     return (
@@ -34,6 +39,11 @@ export default function StaticPage() {
   if (page === null || page.status !== "published") {
     return (
       <div className="min-h-screen bg-background">
+        <SEO
+          title="Strona nie istnieje"
+          description="Nie znaleziono strony o podanym adresie."
+          url={typeof window !== "undefined" ? window.location.href : undefined}
+        />
         <Navbar />
         <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
           <FileText className="h-12 w-12 text-muted-foreground/30" />
@@ -60,9 +70,14 @@ export default function StaticPage() {
 
   return (
     <div className="min-h-screen bg-background">
+      <SEO
+        title={page.seoTitle || page.title}
+        description={page.seoDescription || page.excerpt || undefined}
+        image={page.heroImage || undefined}
+        url={typeof window !== "undefined" ? window.location.href : undefined}
+      />
       <Navbar />
 
-      {/* Hero */}
       <section className="relative pt-24 pb-10 overflow-hidden">
         {page.heroImage && (
           <div className="absolute inset-0 z-0">
@@ -109,7 +124,6 @@ export default function StaticPage() {
         </div>
       </section>
 
-      {/* Content */}
       <section className="pb-20">
         <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
           <motion.div
@@ -118,7 +132,7 @@ export default function StaticPage() {
             transition={{ duration: 0.5, delay: 0.1, ease: "easeOut" }}
             className="rounded-2xl border border-border/60 bg-card p-6 sm:p-8 shadow-sm"
           >
-            {page.content ? (
+            {sanitizedContent ? (
               <div
                 className="prose prose-sm sm:prose max-w-none dark:prose-invert
                   prose-headings:font-black prose-headings:text-foreground
@@ -127,7 +141,7 @@ export default function StaticPage() {
                   prose-strong:text-foreground
                   prose-h2:text-xl prose-h2:mt-8 prose-h2:mb-3
                   prose-h3:text-base prose-h3:mt-6 prose-h3:mb-2"
-                dangerouslySetInnerHTML={{ __html: page.content }}
+                dangerouslySetInnerHTML={{ __html: sanitizedContent }}
               />
             ) : (
               <p className="text-muted-foreground text-sm italic">Brak treści.</p>

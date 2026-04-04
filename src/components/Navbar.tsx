@@ -237,6 +237,7 @@ export default function Navbar() {
   const isMobile   = useIsMobile();
 
   const menuData = useQuery(api.menuItems.list);
+  const pageMenuLinksData = useQuery(api.pages.listVisibleInMenu) ?? [];
   const hasConvexData = menuData !== undefined && menuData.length > 0;
 
   const moreLinks: NavItem[] = hasConvexData
@@ -244,12 +245,20 @@ export default function Navbar() {
         .map(i => ({ name: i.label, path: i.path, icon: resolveIcon(i.icon), tooltip: i.tooltip, desc: i.tooltip }))
     : MORE_ITEMS;
 
-  const kontaktLinks: NavItem[] = hasConvexData
+  const pageMenuLinks: NavItem[] = pageMenuLinksData.map((page) => ({
+    name: page.title,
+    path: `/strona/${page.slug}`,
+    icon: Newspaper,
+    desc: page.excerpt ?? "Strona informacyjna portalu",
+  }));
+
+  const kontaktLinksBase: NavItem[] = hasConvexData
     ? menuData.filter(i => i.placement === "kontakt" && i.isActive).sort((a, b) => a.order - b.order)
         .map(i => ({ name: i.label, path: i.path, icon: resolveIcon(i.icon), tooltip: i.tooltip, desc: i.tooltip }))
     : KONTAKT_ITEMS;
 
-  const allLinks: NavItem[] = [...ROW1_ITEMS, ...ROW2_ITEMS, ...moreLinks, { name: "Kontakt", path: "/kontakt", icon: Mail }];
+  const kontaktLinks: NavItem[] = [...kontaktLinksBase, ...pageMenuLinks];
+  const allLinks: NavItem[] = [...ROW1_ITEMS, ...ROW2_ITEMS, ...moreLinks, ...pageMenuLinks, { name: "Kontakt", path: "/kontakt", icon: Mail }];
 
   useEffect(() => {
     const saved = window.localStorage.getItem("lovebydgoszcz-theme");

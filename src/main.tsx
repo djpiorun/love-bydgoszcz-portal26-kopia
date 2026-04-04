@@ -196,6 +196,7 @@ function AnimatedRoutes() {
             <Route path="kategorie" element={<AdminCategories />} />
             <Route path="chat" element={<AdminChat />} />
             <Route path="menu" element={<AdminMenu />} />
+            <Route path="strony" element={<AdminPages />} />
             <Route path="ustawienia" element={<AdminSettings />} />
           </Route>
           <Route path="/logowanie" element={<AuthPage redirectAfterAuth="/panel" />} />

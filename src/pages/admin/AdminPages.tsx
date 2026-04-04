@@ -5,13 +5,21 @@ import { Id } from "@/convex/_generated/dataModel";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import {
-  Plus, Pencil, Trash2, Eye, EyeOff, Save, X, FileText,
-  Globe, BookOpen, Info, Mail, Scale, ChevronDown, ChevronUp,
+  Plus, Pencil, Trash2, Save, X, FileText,
+  BookOpen, Info, Mail, Scale, ChevronDown, ChevronUp,
   ExternalLink, Layers,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  slugify,
+  type PageStatus as Status,
+  type PageType,
+  validatePageInput,
+  SEO_DESCRIPTION_MAX_LENGTH,
+  SEO_TITLE_MAX_LENGTH,
+} from "@/lib/page-content";
 
 type Status = "draft" | "published";
 type PageType = "standard" | "contact" | "legal" | "about" | "editorial";
@@ -83,6 +91,8 @@ const EMPTY_FORM: PageForm = {
   heroImage: "",
 };
 
+type FieldErrors = Partial<Record<keyof PageForm, string>>;
+
 export default function AdminPages() {
   const pages = useQuery(api.pages.list);
   const upsert = useMutation(api.pages.upsert);
@@ -90,15 +100,26 @@ export default function AdminPages() {
   const seedDemo = useMutation(api.pages.seedDemo);
 
   const [form, setForm] = useState<PageForm | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [seeding, setSeeding] = useState(false);
   const [deletingId, setDeletingId] = useState<Id<"pages"> | null>(null);
   const [expandedId, setExpandedId] = useState<Id<"pages"> | null>(null);
 
   const set = (key: keyof PageForm, value: unknown) =>
     setForm(f => f ? { ...f, [key]: value } : f);
 
+  const setField = (key: keyof PageForm, value: unknown) => {
+    set(key, value);
+    setFieldErrors((current) => ({ ...current, [key]: undefined }));
+    setSubmitError(null);
+  };
+
   const handleNew = () => {
     setForm({ ...EMPTY_FORM });
+    setFieldErrors({});
+    setSubmitError(null);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -118,34 +139,60 @@ export default function AdminPages() {
       seoDescription: page.seoDescription ?? "",
       heroImage: page.heroImage ?? "",
     });
+    setFieldErrors({});
+    setSubmitError(null);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handleSave = async () => {
     if (!form) return;
-    if (!form.title.trim()) { toast.error("Tytuł jest wymagany"); return; }
-    if (!form.slug.trim()) { toast.error("Slug jest wymagany"); return; }
+
+    const nextErrors = validatePageInput({
+      title: form.title,
+      slug: form.slug,
+      order: form.order,
+      heroImage: form.heroImage,
+      seoTitle: form.seoTitle,
+      seoDescription: form.seoDescription,
+    });
+
+    if (Object.keys(nextErrors).length > 0) {
+      setFieldErrors(nextErrors);
+      setSubmitError("Popraw oznaczone pola przed zapisaniem.");
+      toast.error("Formularz zawiera błędy");
+      return;
+    }
+
     setSaving(true);
+    setSubmitError(null);
+
     try {
       await upsert({
         id: form.id,
-        title: form.title,
-        slug: form.slug,
+        title: form.title.trim(),
+        slug: slugify(form.slug),
         excerpt: form.excerpt || undefined,
         content: form.content || undefined,
         status: form.status,
         pageType: form.pageType,
         isVisibleInMenu: form.isVisibleInMenu,
         isVisibleInFooter: form.isVisibleInFooter,
-        order: form.order,
+        order: Number(form.order),
         seoTitle: form.seoTitle || undefined,
         seoDescription: form.seoDescription || undefined,
         heroImage: form.heroImage || undefined,
       });
       toast.success(form.id ? "Strona zaktualizowana" : "Strona utworzona");
       setForm(null);
+      setFieldErrors({});
+      setSubmitError(null);
     } catch (e) {
-      toast.error("Błąd zapisu");
+      const message = e instanceof Error ? e.message : "Błąd zapisu";
+      setSubmitError(message);
+      if (message.toLowerCase().includes("slug")) {
+        setFieldErrors((current) => ({ ...current, slug: message }));
+      }
+      toast.error(message);
     } finally {
       setSaving(false);
     }
@@ -165,6 +212,7 @@ export default function AdminPages() {
   };
 
   const handleSeed = async () => {
+    setSeeding(true);
     try {
       const result = await seedDemo({});
       if ((result as { skipped?: boolean }).skipped) {
@@ -172,8 +220,10 @@ export default function AdminPages() {
       } else {
         toast.success("Strony demo załadowane");
       }
-    } catch {
-      toast.error("Błąd ładowania demo");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Błąd ładowania demo");
+    } finally {
+      setSeeding(false);
     }
   };
 
@@ -186,9 +236,9 @@ export default function AdminPages() {
           <p className="text-sm text-muted-foreground mt-0.5">Statyczne podstrony portalu (O nas, Regulamin, itp.)</p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={handleSeed} className="gap-1.5 text-xs">
+          <Button variant="outline" size="sm" onClick={handleSeed} disabled={seeding} className="gap-1.5 text-xs">
             <Layers className="h-3.5 w-3.5" />
-            Załaduj demo
+            {seeding ? "Ładowanie..." : "Załaduj demo"}
           </Button>
           <Button size="sm" onClick={handleNew} className="gap-1.5">
             <Plus className="h-3.5 w-3.5" />
@@ -215,6 +265,12 @@ export default function AdminPages() {
               </button>
             </div>
 
+            {submitError && (
+              <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+                {submitError}
+              </div>
+            )}
+
             {/* Row 1: title + slug */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
@@ -222,22 +278,26 @@ export default function AdminPages() {
                 <Input
                   value={form.title}
                   onChange={e => {
-                    set("title", e.target.value);
-                    if (!form.id) set("slug", slugify(e.target.value));
+                    setField("title", e.target.value);
+                    if (!form.id) setField("slug", slugify(e.target.value));
                   }}
                   placeholder="np. O nas"
+                  className={fieldErrors.title ? "border-destructive focus-visible:ring-destructive/30" : undefined}
                 />
+                {fieldErrors.title && <p className="mt-1 text-[11px] text-destructive">{fieldErrors.title}</p>}
               </div>
               <div>
                 <label className="block text-xs font-bold text-muted-foreground mb-1">Slug *</label>
                 <Input
                   value={form.slug}
-                  onChange={e => set("slug", e.target.value)}
+                  onChange={e => setField("slug", e.target.value)}
                   placeholder="np. o-nas"
+                  className={fieldErrors.slug ? "border-destructive focus-visible:ring-destructive/30" : undefined}
                 />
                 <p className="text-[10px] text-muted-foreground mt-1">
                   Publiczny URL: <span className="font-mono">/strona/{form.slug || "..."}</span>
                 </p>
+                {fieldErrors.slug && <p className="mt-1 text-[11px] text-destructive">{fieldErrors.slug}</p>}
               </div>
             </div>
 
@@ -247,7 +307,7 @@ export default function AdminPages() {
                 <label className="block text-xs font-bold text-muted-foreground mb-1">Status</label>
                 <select
                   value={form.status}
-                  onChange={e => set("status", e.target.value as Status)}
+                  onChange={e => setField("status", e.target.value as Status)}
                   className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary"
                 >
                   <option value="draft">Szkic</option>
@@ -258,7 +318,7 @@ export default function AdminPages() {
                 <label className="block text-xs font-bold text-muted-foreground mb-1">Typ strony</label>
                 <select
                   value={form.pageType}
-                  onChange={e => set("pageType", e.target.value as PageType)}
+                  onChange={e => setField("pageType", e.target.value as PageType)}
                   className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary"
                 >
                   <option value="standard">Standardowa</option>
@@ -273,8 +333,10 @@ export default function AdminPages() {
                 <Input
                   type="number"
                   value={form.order}
-                  onChange={e => set("order", Number(e.target.value))}
+                  onChange={e => setField("order", Number(e.target.value))}
+                  className={fieldErrors.order ? "border-destructive focus-visible:ring-destructive/30" : undefined}
                 />
+                {fieldErrors.order && <p className="mt-1 text-[11px] text-destructive">{fieldErrors.order}</p>}
               </div>
             </div>
 
@@ -283,7 +345,7 @@ export default function AdminPages() {
               <label className="block text-xs font-bold text-muted-foreground mb-1">Lead / zajawka</label>
               <Textarea
                 value={form.excerpt}
-                onChange={e => set("excerpt", e.target.value)}
+                onChange={e => setField("excerpt", e.target.value)}
                 placeholder="Krótki opis strony..."
                 rows={2}
                 className="resize-none"
@@ -295,11 +357,12 @@ export default function AdminPages() {
               <label className="block text-xs font-bold text-muted-foreground mb-1">Treść (HTML)</label>
               <Textarea
                 value={form.content}
-                onChange={e => set("content", e.target.value)}
+                onChange={e => setField("content", e.target.value)}
                 placeholder="<h2>Nagłówek</h2><p>Treść strony...</p>"
                 rows={10}
                 className="resize-y font-mono text-xs"
               />
+              <p className="mt-1 text-[11px] text-muted-foreground">Niebezpieczne skrypty i atrybuty są usuwane automatycznie przy zapisie.</p>
             </div>
 
             {/* Hero image */}
@@ -307,9 +370,11 @@ export default function AdminPages() {
               <label className="block text-xs font-bold text-muted-foreground mb-1">Zdjęcie nagłówkowe (URL)</label>
               <Input
                 value={form.heroImage}
-                onChange={e => set("heroImage", e.target.value)}
+                onChange={e => setField("heroImage", e.target.value)}
                 placeholder="https://..."
+                className={fieldErrors.heroImage ? "border-destructive focus-visible:ring-destructive/30" : undefined}
               />
+              {fieldErrors.heroImage && <p className="mt-1 text-[11px] text-destructive">{fieldErrors.heroImage}</p>}
             </div>
 
             {/* Visibility checkboxes */}
@@ -318,7 +383,7 @@ export default function AdminPages() {
                 <input
                   type="checkbox"
                   checked={form.isVisibleInMenu}
-                  onChange={e => set("isVisibleInMenu", e.target.checked)}
+                  onChange={e => setField("isVisibleInMenu", e.target.checked)}
                   className="rounded"
                 />
                 <span className="text-sm font-semibold">Widoczna w menu</span>
@@ -327,7 +392,7 @@ export default function AdminPages() {
                 <input
                   type="checkbox"
                   checked={form.isVisibleInFooter}
-                  onChange={e => set("isVisibleInFooter", e.target.checked)}
+                  onChange={e => setField("isVisibleInFooter", e.target.checked)}
                   className="rounded"
                 />
                 <span className="text-sm font-semibold">Widoczna w stopce</span>
@@ -340,22 +405,28 @@ export default function AdminPages() {
                 <label className="block text-xs font-bold text-muted-foreground mb-1">SEO: Tytuł</label>
                 <Input
                   value={form.seoTitle}
-                  onChange={e => set("seoTitle", e.target.value)}
+                  onChange={e => setField("seoTitle", e.target.value)}
                   placeholder="Tytuł dla wyszukiwarek"
+                  className={fieldErrors.seoTitle ? "border-destructive focus-visible:ring-destructive/30" : undefined}
                 />
+                <p className="mt-1 text-[10px] text-muted-foreground">{form.seoTitle.length}/{SEO_TITLE_MAX_LENGTH}</p>
+                {fieldErrors.seoTitle && <p className="mt-1 text-[11px] text-destructive">{fieldErrors.seoTitle}</p>}
               </div>
               <div>
                 <label className="block text-xs font-bold text-muted-foreground mb-1">SEO: Opis</label>
                 <Input
                   value={form.seoDescription}
-                  onChange={e => set("seoDescription", e.target.value)}
+                  onChange={e => setField("seoDescription", e.target.value)}
                   placeholder="Opis meta dla wyszukiwarek"
+                  className={fieldErrors.seoDescription ? "border-destructive focus-visible:ring-destructive/30" : undefined}
                 />
+                <p className="mt-1 text-[10px] text-muted-foreground">{form.seoDescription.length}/{SEO_DESCRIPTION_MAX_LENGTH}</p>
+                {fieldErrors.seoDescription && <p className="mt-1 text-[11px] text-destructive">{fieldErrors.seoDescription}</p>}
               </div>
             </div>
 
             <div className="flex justify-end gap-2 pt-2">
-              <Button variant="outline" size="sm" onClick={() => setForm(null)}>Anuluj</Button>
+              <Button variant="outline" size="sm" onClick={() => setForm(null)} disabled={saving}>Anuluj</Button>
               <Button size="sm" onClick={handleSave} disabled={saving} className="gap-1.5">
                 <Save className="h-3.5 w-3.5" />
                 {saving ? "Zapisywanie..." : "Zapisz stronę"}
@@ -376,7 +447,9 @@ export default function AdminPages() {
         <div className="rounded-2xl border border-dashed border-border p-12 text-center">
           <FileText className="h-8 w-8 text-muted-foreground/40 mx-auto mb-3" />
           <p className="text-sm text-muted-foreground mb-3">Brak stron. Załaduj demo lub dodaj ręcznie.</p>
-          <Button variant="outline" size="sm" onClick={handleSeed}>Załaduj strony demo</Button>
+          <Button variant="outline" size="sm" onClick={handleSeed} disabled={seeding}>
+            {seeding ? "Ładowanie..." : "Załaduj strony demo"}
+          </Button>
         </div>
       ) : (
         <div className="space-y-2">
