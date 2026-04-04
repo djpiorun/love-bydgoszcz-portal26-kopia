@@ -406,6 +406,33 @@ body {
 }
 .article-content strong { font-weight: 700; }
 .article-content em { font-style: italic; }
+.article-content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5em 0;
+  font-size: 0.9em;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  border: 1px solid hsl(var(--border));
+}
+.article-content table th,
+.article-content table td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid hsl(var(--border));
+  text-align: left;
+}
+.article-content table th {
+  background: hsl(var(--muted));
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: hsl(var(--muted-foreground));
+}
+.article-content table tr:last-child td { border-bottom: none; }
+.article-content table tr:nth-child(even) td {
+  background: color-mix(in oklab, hsl(var(--muted)) 30%, transparent);
+}
 .article-content figure.article-media {
   margin: 1.75em 0;
 }
