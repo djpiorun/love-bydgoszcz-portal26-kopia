@@ -179,7 +179,7 @@ export function getPageVersionSummary(version: {
   const sourceLabel = PAGE_VERSION_SOURCE_LABELS[version.source];
   const statusLabel = version.status === "published" ? "opublikowana" : "szkic";
   const typeLabel = version.pageType ?? "standard";
-  return `${sourceLabel} · ${version.title ?? "Bez tytułu"} · /strona/${version.slug ?? ""} · ${statusLabel} · ${typeLabel}`;
+  return `${sourceLabel} · ${version.title ?? "Bez tytułu"} · /${version.slug ?? ""} · ${statusLabel} · ${typeLabel}`;
 }
 
 export function isPageDeleted(page: Pick<PageVisibilityLike, "deletedAt">) {

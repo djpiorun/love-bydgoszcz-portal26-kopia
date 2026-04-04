@@ -504,7 +504,7 @@ export default function AdminPages() {
 
   const handlePreview = (slug: string, status?: Status) => {
     if (!slug) return;
-    const href = status === "draft" ? `/strona/${slug}?preview=admin` : `/${slug}`;
+    const href = status === "draft" ? `/${slug}?preview=admin` : `/${slug}`;
     window.open(href, "_blank", "noopener,noreferrer");
   };
 
