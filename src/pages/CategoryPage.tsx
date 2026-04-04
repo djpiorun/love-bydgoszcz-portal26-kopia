@@ -1321,120 +1321,84 @@ function DesktopCategoryHero({
             Powrót
           </motion.button>
 
-          {/* Split layout: left text + right icon */}
-          <div className="flex flex-col lg:flex-row items-center lg:items-center gap-8 lg:gap-20">
-
-            {/* Left: text */}
-            <div className="flex-1 min-w-0">
-              {/* Mood badge */}
-              <motion.div
-                initial={{ opacity: 0, y: -6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 0.08 }}
-                className={`mb-5 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] ${pal.lightBadgeBg} ${pal.lightBadgeText} ${pal.darkBadgeBg} ${pal.darkBadgeText}`}
-              >
-                <motion.span
-                  animate={{ scale: [1, 1.5, 1], opacity: [0.7, 1, 0.7] }}
-                  transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
-                  className={`inline-block h-1.5 w-1.5 rounded-full ${pal.iconBg}`}
-                />
-                {config.moodLabel}
-              </motion.div>
-
-              {/* Title */}
-              <motion.h1
-                initial={{ opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
-                className={`text-5xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[0.95] ${pal.lightText} ${pal.darkText}`}
-              >
-                {config.title}
-              </motion.h1>
-
-              {/* Description */}
-              <motion.p
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, delay: 0.2 }}
-                className={`mt-5 text-base sm:text-lg leading-relaxed max-w-md ${pal.lightSubtext} ${pal.darkSubtext}`}
-              >
-                {config.description}
-              </motion.p>
-
-              {/* Meta row */}
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.4, delay: 0.3 }}
-                className={`mt-6 flex items-center gap-3 text-xs font-semibold ${pal.lightSubtext} ${pal.darkSubtext}`}
-              >
-                <span className="flex items-center gap-1.5">
-                  <Flame className="w-3.5 h-3.5" />
-                  Bydgoszcz
-                </span>
-                <span className="h-3 w-px bg-current opacity-25" />
-                <span className="flex items-center gap-1.5">
-                  <Star className="w-3.5 h-3.5" />
-                  Redakcja LoveBydgoszcz
-                </span>
-              </motion.div>
-            </div>
-
-            {/* Right: large icon display */}
+          {/* Centered layout */}
+          <div className="flex flex-col items-center text-center">
+            {/* Icon */}
             <motion.div
               initial={{ opacity: 0, scale: 0.8, rotate: -6 }}
               animate={{ opacity: 1, scale: 1, rotate: 0 }}
-              transition={{ duration: 0.65, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
-              className="shrink-0"
+              transition={{ duration: 0.6, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+              className="mb-6"
             >
               <div className="relative">
-                {/* Outer glow ring */}
                 <motion.div
-                  animate={{ scale: [1, 1.1, 1], opacity: [0.25, 0.45, 0.25] }}
+                  animate={{ scale: [1, 1.08, 1], opacity: [0.25, 0.45, 0.25] }}
                   transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                  className="absolute inset-0 rounded-[2.8rem] pointer-events-none"
-                  style={{ boxShadow: `0 0 0 14px ${pal.glowColor}18, 0 0 80px 24px ${pal.glowColor}20` }}
+                  className="absolute inset-0 rounded-[2rem] pointer-events-none"
+                  style={{ boxShadow: `0 0 0 12px ${pal.glowColor}18, 0 0 60px 18px ${pal.glowColor}20` }}
                 />
-                {/* Main icon box */}
                 <motion.div
-                  animate={{ rotate: [-2, 2, -2], y: [0, -6, 0] }}
+                  animate={{ rotate: [-2, 2, -2], y: [0, -5, 0] }}
                   transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-                  className={`w-36 h-36 sm:w-44 sm:h-44 rounded-[2.8rem] ${pal.iconBg} ${pal.iconColor} flex items-center justify-center shadow-2xl`}
-                  style={{ boxShadow: `0 28px 80px -16px ${pal.glowColor}55` }}
+                  className={`w-20 h-20 rounded-[2rem] ${pal.iconBg} ${pal.iconColor} flex items-center justify-center shadow-2xl`}
+                  style={{ boxShadow: `0 20px 60px -12px ${pal.glowColor}55` }}
                 >
-                  <Icon className="w-18 h-18 sm:w-22 sm:h-22" style={{ width: "4.5rem", height: "4.5rem" }} />
-                </motion.div>
-                {/* Orbiting badge 1 */}
-                <motion.div
-                  animate={{ rotate: [0, 360] }}
-                  transition={{ duration: 14, repeat: Infinity, ease: "linear" }}
-                  className="absolute -top-5 -right-5"
-                  style={{ transformOrigin: "calc(50% + 5px) calc(50% + 5px)" }}
-                >
-                  <motion.div
-                    animate={{ rotate: [0, -360] }}
-                    transition={{ duration: 14, repeat: Infinity, ease: "linear" }}
-                    className={`w-11 h-11 rounded-2xl ${pal.lightBadgeBg} ${pal.darkBadgeBg} ${pal.lightBadgeText} ${pal.darkBadgeText} flex items-center justify-center shadow-lg border border-white/60 dark:border-white/10`}
-                  >
-                    {bgIcons[1] && (() => { const B = bgIcons[1] as React.ElementType; return <B className="w-5 h-5" />; })()}
-                  </motion.div>
-                </motion.div>
-                {/* Orbiting badge 2 */}
-                <motion.div
-                  animate={{ rotate: [180, 540] }}
-                  transition={{ duration: 18, repeat: Infinity, ease: "linear" }}
-                  className="absolute -bottom-4 -left-6"
-                  style={{ transformOrigin: "calc(50% + 6px) calc(50% + 4px)" }}
-                >
-                  <motion.div
-                    animate={{ rotate: [-180, -540] }}
-                    transition={{ duration: 18, repeat: Infinity, ease: "linear" }}
-                    className={`w-9 h-9 rounded-xl ${pal.lightBadgeBg} ${pal.darkBadgeBg} ${pal.lightBadgeText} ${pal.darkBadgeText} flex items-center justify-center shadow-md border border-white/60 dark:border-white/10`}
-                  >
-                    {bgIcons[2] && (() => { const C = bgIcons[2] as React.ElementType; return <C className="w-4 h-4" />; })()}
-                  </motion.div>
+                  <Icon style={{ width: "2.5rem", height: "2.5rem" }} />
                 </motion.div>
               </div>
+            </motion.div>
+
+            {/* Mood badge */}
+            <motion.div
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.14 }}
+              className={`mb-4 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] ${pal.lightBadgeBg} ${pal.lightBadgeText} ${pal.darkBadgeBg} ${pal.darkBadgeText}`}
+            >
+              <motion.span
+                animate={{ scale: [1, 1.5, 1], opacity: [0.7, 1, 0.7] }}
+                transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
+                className={`inline-block h-1.5 w-1.5 rounded-full ${pal.iconBg}`}
+              />
+              {config.moodLabel}
+            </motion.div>
+
+            {/* Title */}
+            <motion.h1
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
+              className={`text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[0.95] ${pal.lightText} ${pal.darkText}`}
+            >
+              {config.title}
+            </motion.h1>
+
+            {/* Description */}
+            <motion.p
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: 0.26 }}
+              className={`mt-4 text-sm sm:text-base leading-relaxed max-w-lg mx-auto ${pal.lightSubtext} ${pal.darkSubtext}`}
+            >
+              {config.description}
+            </motion.p>
+
+            {/* Meta row */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.4, delay: 0.34 }}
+              className={`mt-5 flex items-center justify-center gap-3 text-xs font-semibold ${pal.lightSubtext} ${pal.darkSubtext}`}
+            >
+              <span className="flex items-center gap-1.5">
+                <Flame className="w-3.5 h-3.5" />
+                Bydgoszcz
+              </span>
+              <span className="h-3 w-px bg-current opacity-25" />
+              <span className="flex items-center gap-1.5">
+                <Star className="w-3.5 h-3.5" />
+                Redakcja LoveBydgoszcz
+              </span>
             </motion.div>
           </div>
         </div>

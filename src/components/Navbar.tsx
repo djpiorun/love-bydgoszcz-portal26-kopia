@@ -320,10 +320,10 @@ export default function Navbar() {
             isMoreActive || moreOpen
               ? onDarkHeroAtTop
                 ? "bg-white/20 text-white border-white/30"
-                : "bg-foreground text-background border-foreground"
+                : "bg-violet-600 text-white border-violet-600"
               : onDarkHeroAtTop
                 ? "text-white/90 border-white/25 hover:bg-white/15 hover:text-white hover:border-white/40"
-                : "text-foreground/75 dark:text-white/75 border-border/60 dark:border-white/15 hover:bg-foreground hover:text-background dark:hover:bg-white dark:hover:text-black hover:border-foreground"
+                : "text-foreground/75 dark:text-white/75 border-border/60 dark:border-white/15 hover:bg-violet-600 hover:text-white dark:hover:bg-violet-600 dark:hover:text-white hover:border-violet-600"
           }`}
         >
           <span className="whitespace-nowrap">Więcej</span>
@@ -374,14 +374,14 @@ export default function Navbar() {
           onClick={() => goTo("/kontakt")}
           whileHover={{ scale: 1.04 }}
           whileTap={{ scale: 0.95 }}
-          className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-bold transition-all duration-200 border ${
+          className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-bold transition-all duration-200 ${
             isKontaktActive || kontaktOpen
               ? onDarkHeroAtTop
-                ? "bg-white/20 text-white border-white/30"
-                : "bg-foreground text-background border-foreground"
+                ? "bg-white/20 text-white"
+                : "bg-blue-600 text-white"
               : onDarkHeroAtTop
-                ? "text-white/90 border-white/25 hover:bg-white/15 hover:text-white hover:border-white/40"
-                : "text-foreground/75 border-border/70 hover:bg-muted/70 hover:text-foreground"
+                ? "text-white/90 hover:bg-white/15 hover:text-white"
+                : "text-foreground/75 hover:bg-blue-600 hover:text-white"
           }`}
         >
           <Mail className="h-3.5 w-3.5 shrink-0" />

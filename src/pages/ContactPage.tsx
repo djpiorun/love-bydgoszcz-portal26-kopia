@@ -30,7 +30,7 @@ const contactInfo = [
     label: "Adres",
     value: "Bydgoszcz, Polska",
     sub: "Kujawsko-Pomorskie",
-    href: null,
+    href: "https://maps.google.com/?q=Bydgoszcz,+Polska",
   },
   {
     icon: Clock,
