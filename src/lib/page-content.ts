@@ -174,14 +174,21 @@ export function matchesPageSearch(
   if (!normalized) return true;
 
   return (
-    page.title.toLowerCase().includes(normalized) ||
-    page.slug.toLowerCase().includes(normalized) ||
+    (page.title ?? "").toLowerCase().includes(normalized) ||
+    (page.slug ?? "").toLowerCase().includes(normalized) ||
     (page.excerpt ?? "").toLowerCase().includes(normalized)
   );
 }
 
-export function hasSlugConflict(existingId?: string | null, excludeId?: string | null) {
-  return Boolean(existingId && existingId !== excludeId);
+export function hasSlugConflict(
+  existingPages: Array<Pick<PageVisibilityLike, "_id" | "slug">>,
+  slug: string,
+  excludeId?: string | null,
+) {
+  const normalizedSlug = slugify(slug);
+  if (!normalizedSlug) return false;
+
+  return existingPages.some((page) => (page.slug ?? "") === normalizedSlug && page._id !== excludeId);
 }
 
 export function validatePageInput(input: {

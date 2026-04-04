@@ -18,9 +18,9 @@ describe("page-content helpers", () => {
   });
 
   test("detects slug conflict", () => {
-    expect(hasSlugConflict("page-1", undefined)).toBe(true);
-    expect(hasSlugConflict("page-1", "page-2")).toBe(true);
-    expect(hasSlugConflict("page-1", "page-1")).toBe(false);
+    expect(hasSlugConflict([{ _id: "page-1", slug: "o-nas" }], "o-nas", undefined)).toBe(true);
+    expect(hasSlugConflict([{ _id: "page-1", slug: "o-nas" }], "o-nas", "page-2")).toBe(true);
+    expect(hasSlugConflict([{ _id: "page-1", slug: "o-nas" }], "o-nas", "page-1")).toBe(false);
   });
 
   test("sanitizes html", () => {

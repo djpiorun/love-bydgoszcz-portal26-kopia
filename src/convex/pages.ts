@@ -70,8 +70,8 @@ function validatePayload(args: {
 }
 
 async function ensureUniqueSlug(ctx: any, slug: string, excludeId?: Id<"pages">) {
-  const existing = await ctx.db.query("pages").withIndex("by_slug", (q: any) => q.eq("slug", slug)).unique();
-  if (hasSlugConflict(existing?._id, excludeId ?? null)) {
+  const existing = await ctx.db.query("pages").withIndex("by_slug", (q: any) => q.eq("slug", slug)).take(10);
+  if (hasSlugConflict(existing, slug, excludeId ?? null)) {
     throw new Error("Slug jest już zajęty przez inną stronę");
   }
 }

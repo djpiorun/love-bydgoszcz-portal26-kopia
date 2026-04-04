@@ -146,7 +146,7 @@ function getFormSnapshot(form: PageForm | null) {
 }
 
 export default function AdminPages() {
-  const pages = useQuery(api.pages.list, { includeDeleted: true });
+  const pages = useQuery(api.pages.listForAdmin);
   const upsert = useMutation(api.pages.upsert);
   const remove = useMutation(api.pages.remove);
   const restore = useMutation(api.pages.restore);
