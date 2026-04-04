@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
-import { useBlocker } from "react-router";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import {
@@ -219,25 +218,6 @@ export default function AdminPages() {
         (formSnapshot && baselineSnapshot && formSnapshot !== baselineSnapshot)
       ),
   );
-  const blocker = useBlocker(hasUnsavedChanges);
-
-  useEffect(() => {
-    if (blocker.state !== "blocked") return;
-    pendingDiscardActionRef.current = () => blocker.proceed();
-    setDiscardDialogOpen(true);
-  }, [blocker]);
-
-  useEffect(() => {
-    if (!hasUnsavedChanges) return;
-
-    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-      event.returnValue = "";
-    };
-
-    window.addEventListener("beforeunload", handleBeforeUnload);
-    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
-  }, [hasUnsavedChanges]);
 
   const resetEditorState = () => {
     setForm(null);
@@ -258,12 +238,41 @@ export default function AdminPages() {
     setDiscardDialogOpen(true);
   };
 
+  useEffect(() => {
+    if (!hasUnsavedChanges) return;
+
+    const handleDocumentClick = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      const anchor = target?.closest("a[href]") as HTMLAnchorElement | null;
+      if (!anchor) return;
+
+      const href = anchor.getAttribute("href");
+      const targetAttr = anchor.getAttribute("target");
+      const isModifiedClick = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+      const isExternal =
+        !href ||
+        href.startsWith("http://") ||
+        href.startsWith("https://") ||
+        href.startsWith("mailto:") ||
+        href.startsWith("tel:");
+
+      if (targetAttr === "_blank" || isModifiedClick || isExternal) {
+        return;
+      }
+
+      event.preventDefault();
+      requestDiscardConfirmation(() => {
+        window.location.href = anchor.href;
+      });
+    };
+
+    document.addEventListener("click", handleDocumentClick);
+    return () => document.removeEventListener("click", handleDocumentClick);
+  }, [hasUnsavedChanges]);
+
   const handleDiscardCancel = () => {
     setDiscardDialogOpen(false);
     pendingDiscardActionRef.current = null;
-    if (blocker.state === "blocked") {
-      blocker.reset();
-    }
   };
 
   const handleDiscardConfirm = () => {

@@ -62,7 +62,7 @@ async function trimVersionHistory(ctx: any, pageId: Id<"pages">) {
     .take(VERSION_HISTORY_LIMIT + 10);
 
   const overflow = versions.slice(VERSION_HISTORY_LIMIT);
-  await Promise.all(overflow.map((version) => ctx.db.delete(version._id)));
+  await Promise.all(overflow.map((version: Doc<"page_versions">) => ctx.db.delete(version._id)));
 }
 
 async function requireAdmin(ctx: Parameters<typeof mutation>[0] extends never ? never : any) {
