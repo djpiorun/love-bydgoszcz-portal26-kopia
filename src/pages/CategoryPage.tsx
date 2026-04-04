@@ -48,6 +48,7 @@ interface CategoryConfig {
   headerGradient: string;
   headerFrom: string;
   headerTo: string;
+  hashtags: string[];
 }
 
 // ─── Medical animated background ─────────────────────────────────────────────
@@ -156,7 +157,8 @@ const categoryConfig: Record<string, CategoryConfig> = {
       border: "border-blue-100",
       badge: "bg-blue-100 text-blue-700 border-blue-200",
       pattern: "radial-gradient(#3b82f6 1px, transparent 1px)"
-    }
+    },
+    hashtags: ["Bydgoszcz", "Miasto", "Inwestycje", "Infrastruktura", "Samorząd", "Rewitalizacja", "Urbanistyka", "Transport"]
   },
   rozrywka: {
     title: "Rozrywka",
@@ -179,7 +181,8 @@ const categoryConfig: Record<string, CategoryConfig> = {
       border: "border-rose-100",
       badge: "bg-rose-100 text-rose-700 border-rose-200",
       pattern: "radial-gradient(#f43f5e 1px, transparent 1px)"
-    }
+    },
+    hashtags: ["Koncerty", "Imprezy", "Nocne Życie", "Festiwale", "Muzyka", "Rozrywka", "Kultura", "Weekend"]
   },
   kultura: {
     title: "Kultura",
@@ -202,7 +205,8 @@ const categoryConfig: Record<string, CategoryConfig> = {
       border: "border-amber-100",
       badge: "bg-amber-100 text-amber-700 border-amber-200",
       pattern: "radial-gradient(#f59e0b 1px, transparent 1px)"
-    }
+    },
+    hashtags: ["Teatr", "Muzeum", "Sztuka", "Festiwal", "Kultura", "Wystawy", "Film", "Literatura"]
   },
   biznes: {
     title: "Biznes",
@@ -225,7 +229,8 @@ const categoryConfig: Record<string, CategoryConfig> = {
       border: "border-emerald-100",
       badge: "bg-emerald-100 text-emerald-700 border-emerald-200",
       pattern: "radial-gradient(#10b981 1px, transparent 1px)"
-    }
+    },
+    hashtags: ["Biznes", "Startup", "Gospodarka", "Praca", "Inwestycje", "Przedsiębiorczość", "Finanse", "Rynek"]
   },
   gastronomia: {
     title: "Gastronomia",
@@ -248,7 +253,8 @@ const categoryConfig: Record<string, CategoryConfig> = {
       border: "border-orange-100",
       badge: "bg-orange-100 text-orange-700 border-orange-200",
       pattern: "radial-gradient(#f97316 1px, transparent 1px)"
-    }
+    },
+    hashtags: ["Restauracje", "Kawiarnie", "Jedzenie", "Smaki", "Gastronomia", "Bydgoszcz", "Kuchnia", "Brunch"]
   },
   bydgoszczanie: {
     title: "Bydgoszczanie",
@@ -271,7 +277,8 @@ const categoryConfig: Record<string, CategoryConfig> = {
       border: "border-violet-100",
       badge: "bg-violet-100 text-violet-700 border-violet-200",
       pattern: "radial-gradient(#8b5cf6 1px, transparent 1px)"
-    }
+    },
+    hashtags: ["Ludzie", "Wywiady", "Historie", "Bydgoszczanie", "Sylwetki", "Społeczność", "Pasje", "Inspiracje"]
   },
   medyczna: {
     title: "Medyczna Bydgoszcz",
@@ -294,7 +301,8 @@ const categoryConfig: Record<string, CategoryConfig> = {
       border: "border-teal-100",
       badge: "bg-teal-100 text-teal-700 border-teal-200",
       pattern: "none",
-    }
+    },
+    hashtags: ["Zdrowie", "Medycyna", "Szpital", "Profilaktyka", "Leczenie", "Bydgoszcz", "Lekarze", "Wellness"]
   }
 };
 
@@ -1309,17 +1317,34 @@ function DesktopCategoryHero({
 
         {/* Main content */}
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Back button */}
-          <motion.button
-            initial={{ opacity: 0, x: -14 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.3 }}
-            onClick={() => nav(-1)}
-            className={`mb-10 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold uppercase tracking-wider transition-all duration-200 ${pal.lightBadgeBg} ${pal.lightBadgeText} ${pal.darkBadgeBg} ${pal.darkBadgeText} hover:opacity-75`}
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            Powrót
-          </motion.button>
+          {/* Back button + mood badge row */}
+          <div className="flex items-center gap-3 mb-8">
+            <motion.button
+              initial={{ opacity: 0, x: -14 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.3 }}
+              onClick={() => nav(-1)}
+              className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold uppercase tracking-wider transition-all duration-200 ${pal.lightBadgeBg} ${pal.lightBadgeText} ${pal.darkBadgeBg} ${pal.darkBadgeText} hover:opacity-75`}
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              Powrót
+            </motion.button>
+
+            {/* Mood badge — left, next to back button */}
+            <motion.div
+              initial={{ opacity: 0, x: -8 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.4, delay: 0.1 }}
+              className={`inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.12em] ${pal.lightBadgeBg} ${pal.lightBadgeText} ${pal.darkBadgeBg} ${pal.darkBadgeText}`}
+            >
+              <motion.span
+                animate={{ scale: [1, 1.5, 1], opacity: [0.7, 1, 0.7] }}
+                transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
+                className={`inline-block h-1.5 w-1.5 rounded-full ${pal.iconBg}`}
+              />
+              {config.moodLabel}
+            </motion.div>
+          </div>
 
           {/* Centered layout */}
           <div className="flex flex-col items-center text-center">
@@ -1328,7 +1353,7 @@ function DesktopCategoryHero({
               initial={{ opacity: 0, scale: 0.8, rotate: -6 }}
               animate={{ opacity: 1, scale: 1, rotate: 0 }}
               transition={{ duration: 0.6, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-              className="mb-6"
+              className="mb-5"
             >
               <div className="relative">
                 <motion.div
@@ -1348,21 +1373,6 @@ function DesktopCategoryHero({
               </div>
             </motion.div>
 
-            {/* Mood badge */}
-            <motion.div
-              initial={{ opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.14 }}
-              className={`mb-4 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] ${pal.lightBadgeBg} ${pal.lightBadgeText} ${pal.darkBadgeBg} ${pal.darkBadgeText}`}
-            >
-              <motion.span
-                animate={{ scale: [1, 1.5, 1], opacity: [0.7, 1, 0.7] }}
-                transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
-                className={`inline-block h-1.5 w-1.5 rounded-full ${pal.iconBg}`}
-              />
-              {config.moodLabel}
-            </motion.div>
-
             {/* Title */}
             <motion.h1
               initial={{ opacity: 0, y: 16 }}
@@ -1378,33 +1388,27 @@ function DesktopCategoryHero({
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.26 }}
-              className={`mt-4 text-sm sm:text-base leading-relaxed max-w-lg mx-auto ${pal.lightSubtext} ${pal.darkSubtext}`}
+              className={`mt-2 text-sm sm:text-base leading-relaxed max-w-lg mx-auto ${pal.lightSubtext} ${pal.darkSubtext}`}
             >
               {config.description}
             </motion.p>
 
-            {/* Meta row */}
+            {/* Hashtags row */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.4, delay: 0.34 }}
-              className={`mt-5 flex items-center justify-center gap-3 text-xs font-semibold ${pal.lightSubtext} ${pal.darkSubtext}`}
+              className={`mt-3 flex items-center justify-center flex-wrap gap-x-3 gap-y-1 text-[11px] font-semibold ${pal.lightSubtext} ${pal.darkSubtext}`}
             >
-              <span className="flex items-center gap-1.5">
-                <Flame className="w-3.5 h-3.5" />
-                Bydgoszcz
-              </span>
-              <span className="h-3 w-px bg-current opacity-25" />
-              <span className="flex items-center gap-1.5">
-                <Star className="w-3.5 h-3.5" />
-                Redakcja LoveBydgoszcz
-              </span>
+              {config.hashtags.map((tag) => (
+                <span key={tag}>{tag}</span>
+              ))}
             </motion.div>
           </div>
         </div>
 
         {/* Soft bottom fade */}
-        <div className="absolute bottom-0 inset-x-0 h-20 pointer-events-none bg-gradient-to-t from-background/80 to-transparent" />
+        <div className="absolute bottom-0 inset-x-0 h-12 pointer-events-none bg-gradient-to-t from-background/80 to-transparent" />
       </div>
 
       {/* Filter buttons — straddling the hero/content boundary */}

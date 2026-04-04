@@ -742,21 +742,22 @@ export default function Navbar() {
 }
 
 function ContactInfoBlock({ onDarkHero = false }: { onDarkHero?: boolean }) {
+  const cls = `flex items-center gap-2 text-[11px] ${onDarkHero ? "text-white/78 hover:text-white" : "text-muted-foreground hover:text-foreground"} transition-colors`;
   return (
-    <div className={`mt-2 border-t pt-2 ${onDarkHero ? "border-white/15" : "border-border/60"}`}>
-      <div className="space-y-1.5 rounded-xl px-3 py-2">
-        <div className={`flex items-center gap-2 text-[11px] ${onDarkHero ? "text-white/78" : "text-muted-foreground"}`}>
-          <Phone className="h-3.5 w-3.5 shrink-0" />
-          <span>+48 52 345 67 89</span>
-        </div>
-        <div className={`flex items-center gap-2 text-[11px] ${onDarkHero ? "text-white/78" : "text-muted-foreground"}`}>
-          <Mail className="h-3.5 w-3.5 shrink-0" />
-          <span>kontakt@lovebydgoszcz.pl</span>
-        </div>
-        <div className={`flex items-start gap-2 text-[11px] ${onDarkHero ? "text-white/78" : "text-muted-foreground"}`}>
-          <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-          <span>Bydgoszcz, woj. kujawsko-pomorskie</span>
-        </div>
+    <div className={`mt-1.5 border-t pt-1.5 ${onDarkHero ? "border-white/15" : "border-border/60"}`}>
+      <div className="space-y-1 rounded-xl px-3 py-1.5">
+        <a href="tel:+48523353000" className={cls}>
+          <Phone className="h-3 w-3 shrink-0" />
+          <span>+48 52 335 30 00</span>
+        </a>
+        <a href="mailto:redakcja@lovebydgoszcz.pl" className={cls}>
+          <Mail className="h-3 w-3 shrink-0" />
+          <span>redakcja@lovebydgoszcz.pl</span>
+        </a>
+        <a href="https://maps.google.com/?q=Bydgoszcz" target="_blank" rel="noopener noreferrer" className={cls}>
+          <MapPin className="h-3 w-3 shrink-0" />
+          <span>Bydgoszcz, kujawsko-pomorskie</span>
+        </a>
       </div>
     </div>
   );
