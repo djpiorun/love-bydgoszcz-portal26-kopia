@@ -102,3 +102,56 @@ describe("page-content helpers", () => {
     ).toContain("Zapis ręczny");
   });
 });
+
+describe("CMS routing — reserved slugs", () => {
+  // Mirror of RESERVED_SLUGS from DynamicRoute.tsx
+  const RESERVED_SLUGS = new Set([
+    "panel", "admin", "auth", "logowanie", "login", "dashboard", "api",
+    "wydarzenie", "szukaj", "rolka", "pogoda", "rozklad", "rozklad-jazdy",
+    "nekrolog", "autor", "aktualizacje", "profil", "kontakt", "strona",
+    "nasze-dzialania", "nasze_dzialania",
+  ]);
+
+  const categories = new Set([
+    "miasto", "rozrywka", "kultura", "biznes", "gastronomia", "medyczna", "bydgoszczanie",
+    "sport", "polityka", "inwestycje", "nasze-dzialania", "nasze_dzialania",
+  ]);
+
+  function resolveRoute(slug: string, cmsPageExists: boolean): "category" | "cms" | "article" | "reserved" {
+    const lower = slug.toLowerCase();
+    if (RESERVED_SLUGS.has(lower) && !categories.has(lower)) return "reserved";
+    if (categories.has(lower)) return "category";
+    if (cmsPageExists) return "cms";
+    return "article";
+  }
+
+  test("system slugs are reserved and never handled by CMS", () => {
+    expect(resolveRoute("panel", true)).toBe("reserved");
+    expect(resolveRoute("admin", true)).toBe("reserved");
+    expect(resolveRoute("auth", true)).toBe("reserved");
+    expect(resolveRoute("logowanie", true)).toBe("reserved");
+    expect(resolveRoute("api", true)).toBe("reserved");
+    expect(resolveRoute("strona", true)).toBe("reserved");
+  });
+
+  test("category slugs are handled as categories, not CMS", () => {
+    expect(resolveRoute("miasto", true)).toBe("category");
+    expect(resolveRoute("sport", true)).toBe("category");
+    expect(resolveRoute("medyczna", true)).toBe("category");
+  });
+
+  test("CMS page slug is handled by CMS when page exists", () => {
+    expect(resolveRoute("polityka-prywatnosci", true)).toBe("cms");
+    expect(resolveRoute("o-nas", true)).toBe("cms");
+    expect(resolveRoute("regulamin", true)).toBe("cms");
+  });
+
+  test("unknown slug falls through to article when no CMS page exists", () => {
+    expect(resolveRoute("jakis-artykul-123", false)).toBe("article");
+  });
+
+  test("redirect compatibility: /strona/:slug path is reserved", () => {
+    // 'strona' itself is in RESERVED_SLUGS so it cannot be a CMS page slug
+    expect(RESERVED_SLUGS.has("strona")).toBe(true);
+  });
+});
