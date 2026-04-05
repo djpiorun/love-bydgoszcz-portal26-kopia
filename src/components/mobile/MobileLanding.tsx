@@ -1150,6 +1150,24 @@ export default function MobileLanding() {
           })}
         </div>
 
+        <section
+          className="rounded-[1.25rem] border border-amber-200/80 bg-gradient-to-r from-amber-50 via-white to-orange-50 px-4 py-3 shadow-sm"
+          aria-label="Pytania użytkowników"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-[11px] font-black uppercase tracking-[0.12em] text-amber-700">Masz pytanie?</p>
+              <p className="mt-1 text-sm font-bold leading-snug text-slate-900">Na start dodaliśmy widoczny punkt kontaktu na stronie głównej.</p>
+            </div>
+            <Link
+              to="/kontakt"
+              className="shrink-0 rounded-full bg-amber-500 px-3 py-1.5 text-[11px] font-black text-white shadow-sm"
+            >
+              Kontakt
+            </Link>
+          </div>
+        </section>
+
         {/* Hero carousel */}
         {isLoading ? (
           <HeroSkeleton />
