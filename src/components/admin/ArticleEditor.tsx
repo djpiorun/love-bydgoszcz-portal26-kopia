@@ -1764,6 +1764,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
         saving={saving}
         wordCount={wordCount}
         readTime={readTime}
+        publishedAt={form.publishedAt}
         onCancel={onCancel}
         onSave={handleSave}
         onStatusChange={v => set("status", v)}

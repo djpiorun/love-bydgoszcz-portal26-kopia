@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronLeft, ChevronRight, Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { ChevronLeft, ChevronRight, Plus, Trash2, User, PenLine } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -62,6 +63,9 @@ export default function EditorRightPanel({
   showUpdateDateField,
   setShowUpdateDateField,
 }: EditorRightPanelProps) {
+  // Author mode: "system" = autocomplete from DB, "custom" = free text
+  const [authorMode, setAuthorMode] = useState<"system" | "custom">("system");
+
   return (
     <>
       {/* Right Sidebar */}
@@ -157,10 +161,49 @@ export default function EditorRightPanel({
                     </div>
 
                     <div className="rounded-2xl border border-border bg-background p-4 shadow-sm">
-                      <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground mb-3">Autorzy</p>
+                      <div className="flex items-center justify-between mb-3">
+                        <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Autorzy</p>
+                        {/* Author mode toggle */}
+                        <div className="flex items-center gap-1 rounded-lg border border-border bg-muted/30 p-0.5">
+                          <button
+                            type="button"
+                            onClick={() => setAuthorMode("system")}
+                            className={`flex items-center gap-1 rounded-md px-2 py-1 text-[10px] font-semibold transition-colors ${
+                              authorMode === "system" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                            }`}
+                          >
+                            <User className="w-3 h-3" /> Z systemu
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setAuthorMode("custom")}
+                            className={`flex items-center gap-1 rounded-md px-2 py-1 text-[10px] font-semibold transition-colors ${
+                              authorMode === "custom" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                            }`}
+                          >
+                            <PenLine className="w-3 h-3" /> Własny
+                          </button>
+                        </div>
+                      </div>
+
                       <div>
                         <Label className="text-xs mb-1.5 block">Autor</Label>
-                        <AuthorAutocomplete value={form.author} onChange={v => set("author", v)} />
+                        {authorMode === "system" ? (
+                          <AuthorAutocomplete value={form.author} onChange={v => set("author", v)} />
+                        ) : (
+                          <div className="relative">
+                            <PenLine className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
+                            <Input
+                              value={form.author}
+                              onChange={e => set("author", e.target.value)}
+                              placeholder="Wpisz nazwę autora..."
+                              className="h-9 text-sm pl-8"
+                            />
+                          </div>
+                        )}
+                        {authorMode === "custom" && (
+                          <p className="mt-1 text-[10px] text-muted-foreground">Własny autor — nie musi być w systemie</p>
+                        )}
                       </div>
 
                       <div className="mt-4">
