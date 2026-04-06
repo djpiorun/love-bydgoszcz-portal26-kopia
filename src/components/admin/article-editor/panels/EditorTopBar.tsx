@@ -1,6 +1,5 @@
-import { ArrowLeft, Eye, Save, Send, Clock, RotateCcw, CheckCircle, FileText } from "lucide-react";
+import { ArrowLeft, Eye, Save, Send, Clock, RotateCcw, CheckCircle, FileText, Archive } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { STATUS_OPTIONS } from "@/components/admin/article-editor/config/articleTypes";
 import { Id } from "@/convex/_generated/dataModel";
 
@@ -15,7 +14,6 @@ interface EditorTopBarProps {
   publishedAt?: number;
   onCancel?: () => void;
   onSave: (statusOverride?: string) => void;
-  onStatusChange: (status: string) => void;
 }
 
 export default function EditorTopBar({
@@ -29,13 +27,12 @@ export default function EditorTopBar({
   publishedAt,
   onCancel,
   onSave,
-  onStatusChange,
 }: EditorTopBarProps) {
   const currentStatus = STATUS_OPTIONS.find(s => s.value === status) ?? STATUS_OPTIONS[0];
   const StatusIcon = currentStatus.icon;
   const isFuture = publishedAt ? publishedAt > Date.now() : false;
 
-  // Context-aware action buttons
+  // Context-aware action buttons based on current status
   const renderActions = () => {
     if (status === "published") {
       return (
@@ -64,11 +61,26 @@ export default function EditorTopBar({
         </>
       );
     }
+    if (status === "archived") {
+      return (
+        <>
+          <Button type="button" variant="outline" size="sm" onClick={() => onSave("draft")} disabled={saving} className="text-muted-foreground">
+            <FileText className="w-3.5 h-3.5 mr-1.5" />Przywróć jako szkic
+          </Button>
+          <Button type="button" size="sm" onClick={() => onSave("published")} disabled={saving}>
+            <Send className="w-3.5 h-3.5 mr-1.5" />Opublikuj teraz
+          </Button>
+        </>
+      );
+    }
     // draft (default)
     return (
       <>
         <Button type="button" variant="outline" size="sm" onClick={() => onSave("draft")} disabled={saving}>
           <Save className="w-3.5 h-3.5 mr-1.5" />Zapisz szkic
+        </Button>
+        <Button type="button" variant="outline" size="sm" onClick={() => onSave("archived")} disabled={saving} className="text-muted-foreground">
+          <Archive className="w-3.5 h-3.5 mr-1.5" />Archiwizuj
         </Button>
         <Button type="button" size="sm" onClick={() => onSave("published")} disabled={saving}>
           <CheckCircle className="w-3.5 h-3.5 mr-1.5" />Opublikuj teraz
@@ -89,7 +101,7 @@ export default function EditorTopBar({
       <div className="flex-1 min-w-0">
         <p className="text-sm font-semibold truncate">{title || "Nowy artykuł"}</p>
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <span className={`flex items-center gap-1 ${currentStatus.color}`}>
+          <span className={`flex items-center gap-1 font-medium ${currentStatus.color}`}>
             <StatusIcon className="w-3 h-3" />
             <span>{currentStatus.label}</span>
           </span>
@@ -112,16 +124,6 @@ export default function EditorTopBar({
             <Eye className="w-4 h-4" /> Podgląd
           </a>
         )}
-        <Select value={status ?? "draft"} onValueChange={onStatusChange}>
-          <SelectTrigger className="w-36 h-9 text-sm"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            {STATUS_OPTIONS.map(s => (
-              <SelectItem key={s.value} value={s.value}>
-                <span className="flex items-center gap-2"><s.icon className="w-3.5 h-3.5" />{s.label}</span>
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
         {renderActions()}
       </div>
     </div>

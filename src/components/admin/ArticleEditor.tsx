@@ -1767,7 +1767,6 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
         publishedAt={form.publishedAt}
         onCancel={onCancel}
         onSave={handleSave}
-        onStatusChange={v => set("status", v)}
       />
 
       {/* Main Layout */}
