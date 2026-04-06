@@ -48,6 +48,7 @@ import type { ArticleElement } from "@/components/admin/article-editor/types/art
 import ArticleElementsManager from "@/components/admin/article-editor/blocks/ArticleElementsManager";
 import LayoutTab from "@/components/admin/article-editor/panels/LayoutTab";
 import TiptapEditor, { WysiwygToolbar } from "@/components/admin/article-editor/blocks/TiptapEditor";
+import EditorTopBar from "@/components/admin/article-editor/panels/EditorTopBar";
 
 // ArticleElementsManager moved to blocks/ArticleElementsManager.tsx
 function _ArticleElementsManager_REMOVED({ elements, onChange }: { elements: ArticleElement[]; onChange: (els: ArticleElement[]) => void }) {
@@ -4400,44 +4401,18 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   return (
     <div className="flex flex-col h-full min-h-screen bg-background">
       {/* Top Bar */}
-      <div className="sticky top-0 z-20 bg-background/95 backdrop-blur border-b border-border px-4 py-3 flex items-center gap-3">
-        <button type="button" onClick={onCancel} className="p-2 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors">
-          <ArrowLeft className="w-5 h-5" />
-        </button>
-        <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold truncate">{form.title || "Nowy artykuł"}</p>
-          <div className={`flex items-center gap-1 text-xs ${currentStatus.color}`}>
-            <StatusIcon className="w-3 h-3" />
-            <span>{currentStatus.label}</span>
-            <span className="text-muted-foreground ml-2">{wordCount} słów · {readTime} min czytania</span>
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          {article?._id && (
-            <a href={`/${form.slug || article._id}`} target="_blank" rel="noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-            >
-              <Eye className="w-4 h-4" /> Podgląd
-            </a>
-          )}
-          <Select value={form.status ?? "draft"} onValueChange={v => set("status", v)}>
-            <SelectTrigger className="w-36 h-9 text-sm"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              {STATUS_OPTIONS.map(s => (
-                <SelectItem key={s.value} value={s.value}>
-                  <span className="flex items-center gap-2"><s.icon className="w-3.5 h-3.5" />{s.label}</span>
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Button type="button" variant="outline" size="sm" onClick={() => handleSave()} disabled={saving}>
-            <Save className="w-4 h-4 mr-1.5" />Zapisz
-          </Button>
-          <Button type="button" size="sm" onClick={() => handleSave("published")} disabled={saving}>
-            <Send className="w-4 h-4 mr-1.5" />Opublikuj
-          </Button>
-        </div>
-      </div>
+      <EditorTopBar
+        title={form.title}
+        slug={form.slug}
+        articleId={article?._id}
+        status={form.status ?? "draft"}
+        saving={saving}
+        wordCount={wordCount}
+        readTime={readTime}
+        onCancel={onCancel}
+        onSave={handleSave}
+        onStatusChange={v => set("status", v)}
+      />
 
       {/* Main Layout */}
       <div className="flex-1 overflow-y-auto">
