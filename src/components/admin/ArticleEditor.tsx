@@ -43,7 +43,7 @@ import UnderlineExtension from "@tiptap/extension-underline";
 import Placeholder from "@tiptap/extension-placeholder";
 import { CATEGORIES, LAYOUTS, GRAPHICS_LAYOUTS, CATEGORY_LAYOUTS } from "@/components/admin/article-editor/config/categories";
 import { ARTICLE_TYPES, STATUS_OPTIONS, RIGHT_TABS, BOTTOM_TABS } from "@/components/admin/article-editor/config/articleTypes";
-import { CONTENT_BLOCKS, DEFAULT_ARTICLE_ELEMENTS } from "@/components/admin/article-editor/config/contentBlocks";
+import { CONTENT_BLOCKS, CONTENT_BLOCK_GROUPS, DEFAULT_ARTICLE_ELEMENTS } from "@/components/admin/article-editor/config/contentBlocks";
 import type { ArticleElement } from "@/components/admin/article-editor/types/articleEditorTypes";
 import ArticleElementsManager from "@/components/admin/article-editor/blocks/ArticleElementsManager";
 import LayoutTab from "@/components/admin/article-editor/panels/LayoutTab";
@@ -2140,28 +2140,43 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                       <AnimatePresence>
                         {blocksDropdownOpen && (
                           <motion.div
-                            initial={{ opacity: 0, y: -4, scale: 0.97 }}
+                            initial={{ opacity: 0, y: -6, scale: 0.97 }}
                             animate={{ opacity: 1, y: 0, scale: 1 }}
-                            exit={{ opacity: 0, y: -4, scale: 0.97 }}
+                            exit={{ opacity: 0, y: -6, scale: 0.97 }}
                             transition={{ duration: 0.15 }}
-                            className="absolute right-0 top-full mt-1 z-50 bg-popover border border-border rounded-xl shadow-xl overflow-hidden w-64"
+                            className="absolute right-0 top-full mt-1 z-50 bg-popover border border-border rounded-2xl shadow-2xl overflow-hidden w-80 max-h-[70vh] overflow-y-auto"
                           >
-                            <div className="p-1.5 grid grid-cols-2 gap-0.5">
-                              {CONTENT_BLOCKS.map(block => {
-                                const Icon = block.icon;
+                            <div className="px-3 py-2.5 border-b border-border bg-muted/30">
+                              <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Wstaw blok do artykułu</p>
+                            </div>
+                            <div className="p-2 space-y-3">
+                              {CONTENT_BLOCK_GROUPS.map(group => {
+                                const groupBlocks = CONTENT_BLOCKS.filter(b => b.group === group.key);
                                 return (
-                                  <button
-                                    key={block.type}
-                                    type="button"
-                                    onClick={() => insertBlock(block.type)}
-                                    className="flex items-center gap-2 px-2.5 py-2 rounded-lg hover:bg-muted transition-colors text-left"
-                                  >
-                                    <Icon className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-                                    <div className="min-w-0">
-                                      <div className="text-xs font-medium truncate">{block.label}</div>
-                                      <div className="text-xs text-muted-foreground/70 truncate">{block.desc}</div>
+                                  <div key={group.key}>
+                                    <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/60 px-1.5 mb-1">{group.label}</p>
+                                    <div className="grid grid-cols-2 gap-0.5">
+                                      {groupBlocks.map(block => {
+                                        const Icon = block.icon;
+                                        return (
+                                          <button
+                                            key={block.type}
+                                            type="button"
+                                            onClick={() => insertBlock(block.type)}
+                                            className="flex items-center gap-2 px-2.5 py-2 rounded-xl hover:bg-muted transition-colors text-left group"
+                                          >
+                                            <span className="w-7 h-7 rounded-lg bg-muted group-hover:bg-background flex items-center justify-center flex-shrink-0 transition-colors">
+                                              <Icon className="w-3.5 h-3.5 text-muted-foreground" />
+                                            </span>
+                                            <div className="min-w-0">
+                                              <div className="text-xs font-medium text-foreground truncate">{block.label}</div>
+                                              <div className="text-[10px] text-muted-foreground/70 truncate leading-tight">{block.desc}</div>
+                                            </div>
+                                          </button>
+                                        );
+                                      })}
                                     </div>
-                                  </button>
+                                  </div>
                                 );
                               })}
                             </div>
