@@ -180,11 +180,6 @@ export default function HeroSection() {
             Od 10 lat z Wami
           </motion.div>
 
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-amber-100 px-4 py-2 text-xs font-black text-amber-900 shadow-sm ring-1 ring-amber-200/80">
-            <span className="flex h-2.5 w-2.5 rounded-full bg-amber-500" />
-            Masz pytanie? Zacznij od strony głównej.
-          </div>
-
           <h1 className="mb-5 text-4xl font-black leading-[1.05] tracking-[-0.03em] text-foreground sm:text-5xl lg:text-6xl">
             Odkryj <br />
             <span className="gradient-text">Bydgoszcz</span> <br />
@@ -205,16 +200,6 @@ export default function HeroSection() {
               Czytaj magazyn
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </motion.button>
-
-            <motion.a
-              whileHover={{ scale: 1.02, y: -1 }}
-              whileTap={{ scale: 0.97 }}
-              href="/kontakt"
-              className="flex items-center gap-2 rounded-full border border-amber-300 bg-amber-50 px-6 py-3 text-sm font-bold text-amber-900 shadow-[0_6px_20px_-8px_rgba(245,158,11,0.35)] transition-all hover:bg-amber-100"
-            >
-              Zadaj pytanie
-              <ArrowRight className="h-4 w-4" />
-            </motion.a>
           </div>
         </motion.div>
 
