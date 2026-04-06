@@ -49,6 +49,7 @@ import ArticleElementsManager from "@/components/admin/article-editor/blocks/Art
 import LayoutTab from "@/components/admin/article-editor/panels/LayoutTab";
 import TiptapEditor, { WysiwygToolbar } from "@/components/admin/article-editor/blocks/TiptapEditor";
 import EditorTopBar from "@/components/admin/article-editor/panels/EditorTopBar";
+import EditorRightPanel from "@/components/admin/article-editor/panels/EditorRightPanel";
 
 // ArticleElementsManager moved to blocks/ArticleElementsManager.tsx
 function _ArticleElementsManager_REMOVED({ elements, onChange }: { elements: ArticleElement[]; onChange: (els: ArticleElement[]) => void }) {
@@ -1247,9 +1248,9 @@ function generateSlug(title: string): string {
   return normalized.slice(0, 72).replace(/-+$/g, "") || "artykul";
 }
 
-function AuthorAutocomplete({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder?: string }) {
-  const authors = useQuery(api.users.getAuthors);
-  const [open, setOpen] = useState(false);
+function PollEditor({
+  poll,
+  articleContent,
   const [inputVal, setInputVal] = useState(value);
 
   useEffect(() => { if (!open) setInputVal(value); }, [value, open]);
