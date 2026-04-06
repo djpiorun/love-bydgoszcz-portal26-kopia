@@ -57,6 +57,7 @@ export default function AdminArticles() {
     return (
       <div className="fixed inset-0 z-[55] bg-white flex flex-col overflow-hidden">
         <ArticleEditor
+          key={editingArticle?._id ?? "new"}
           article={editingArticle ?? undefined}
           onSave={handleSaved}
           onCancel={handleCancel}
