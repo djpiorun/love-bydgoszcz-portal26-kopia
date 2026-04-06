@@ -4631,239 +4631,30 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
           </div>
 
           {/* Right Sidebar */}
-          <AnimatePresence initial={false}>
-            {!rightCollapsed && (
-              <motion.div
-                initial={{ width: 0, opacity: 0 }}
-                animate={{ width: 320, opacity: 1 }}
-                exit={{ width: 0, opacity: 0 }}
-                transition={{ duration: 0.2 }}
-                className="border-l border-border bg-slate-50/80 flex-shrink-0 overflow-hidden self-start"
-              >
-                <div className="flex h-full flex-col">
-                  <div className="border-b border-border bg-background/95 p-4 backdrop-blur">
-                  <div className="rounded-2xl border border-border bg-muted/30 p-1">
-                    <div className="flex gap-1">
-                      {RIGHT_TABS.map(tab => (
-                        <button key={tab.id} type="button" onClick={() => setRightTab(tab.id)}
-                          className={`flex-1 rounded-xl py-2.5 flex items-center justify-center gap-1.5 text-xs font-semibold transition-colors relative ${
-                            rightTab === tab.id ? "text-foreground bg-background shadow-sm" : "text-muted-foreground hover:text-foreground"
-                          }`}
-                        >
-                          <tab.icon className="w-3.5 h-3.5" />
-                          <span>{tab.label}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                  <div className="flex-1 overflow-y-auto">
-                  {/* Podstawowe Tab */}
-                  {rightTab === "basic" && (
-                    <div className="p-4 space-y-4">
-                      <div className="rounded-2xl border border-border bg-background p-4 shadow-sm">
-                        <div>
-                          <Label className="text-xs mb-1.5 block">Kategoria</Label>
-                          <CategoryPicker value={form.category} onChange={v => set("category", v)} options={categoryOptions} />
-                        </div>
-
-                        <div className="mt-4">
-                          <Label className="text-xs mb-1.5 block">Typ Artykułu (szablon)</Label>
-                          <ArticleTypePicker value={form.articleType ?? "news"} onChange={v => set("articleType", v)} />
-                        </div>
-                        <div className="mt-4">
-                          <Label className="text-xs mb-1.5 block">Data i Godzina Publikacji</Label>
-                          <p className="mb-2 text-[11px] text-muted-foreground">
-                            Teraz: {new Date(now).toLocaleString("pl-PL", { dateStyle: "short", timeStyle: "short" })}
-                          </p>
-                          <input
-                            type="datetime-local"
-                            value={new Date(form.publishedAt).toISOString().slice(0, 16)}
-                            onChange={e => set("publishedAt", new Date(e.target.value).getTime())}
-                            className="h-9 text-sm w-full rounded-md border border-input bg-background px-3 py-1 shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                          />
-                          {isFuturePublication && (
-                            <div className="mt-2 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-2 text-[11px] font-semibold text-blue-700">
-                              Zaplanowana publikacja
-                            </div>
-                          )}
-
-                          {article?._id && !showUpdateDateField && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                set("updatedAt", Date.now());
-                                setShowUpdateDateField(true);
-                              }}
-                              className="mt-2 text-[11px] text-muted-foreground transition-colors hover:text-foreground"
-                            >
-                              Aktualizacja daty publikacji
-                            </button>
-                          )}
-
-                          {showUpdateDateField && (
-                            <div className="mt-3 rounded-xl border border-border bg-muted/20 p-3">
-                              <Label className="text-[11px] mb-1.5 block text-muted-foreground">Data i godzina aktualizacji artykułu</Label>
-                              <input
-                                type="datetime-local"
-                                value={new Date(form.updatedAt ?? Date.now()).toISOString().slice(0, 16)}
-                                onChange={e => set("updatedAt", new Date(e.target.value).getTime())}
-                                className="h-9 text-sm w-full rounded-md border border-input bg-background px-3 py-1 shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                              />
-                            </div>
-                          )}
-
-                          {form.updatedAt && (
-                            <p className="mt-2 text-[11px] text-muted-foreground">
-                              Aktualizowano: {new Date(form.updatedAt).toLocaleString("pl-PL", { dateStyle: "short", timeStyle: "short" })}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="rounded-2xl border border-border bg-background p-4 shadow-sm">
-                        <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground mb-3">Autorzy</p>
-                        <div>
-                          <Label className="text-xs mb-1.5 block">Autor</Label>
-                          <AuthorAutocomplete value={form.author} onChange={v => set("author", v)} />
-                        </div>
-
-                        <div className="mt-4">
-                          <div className="flex items-center justify-between mb-1.5">
-                            <Label className="text-xs">Współautor</Label>
-                          </div>
-                          {showCoauthor ? (
-                            <div className="space-y-2">
-                              <div className="flex gap-1">
-                                <AuthorAutocomplete value={form.coauthor ?? ""} onChange={v => set("coauthor", v)} placeholder="Współautor (opcjonalnie)" />
-                                <button type="button" onClick={() => { setShowCoauthor(false); setShowCoauthor2(false); setShowCoauthor3(false); set("coauthor", ""); set("coauthor2", ""); set("coauthor3", ""); }}
-                                  className="h-9 w-9 flex items-center justify-center rounded-md hover:bg-red-100 hover:text-red-600 text-muted-foreground transition-colors flex-shrink-0"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                </button>
-                              </div>
-
-                              {showCoauthor2 ? (
-                                <div className="flex gap-1">
-                                  <AuthorAutocomplete value={form.coauthor2 ?? ""} onChange={v => set("coauthor2", v)} placeholder="Współautor 2 (opcjonalnie)" />
-                                  <button type="button" onClick={() => { setShowCoauthor2(false); setShowCoauthor3(false); set("coauthor2", ""); set("coauthor3", ""); }}
-                                    className="h-9 w-9 flex items-center justify-center rounded-md hover:bg-red-100 hover:text-red-600 text-muted-foreground transition-colors flex-shrink-0"
-                                  >
-                                    <Trash2 className="w-3.5 h-3.5" />
-                                  </button>
-                                </div>
-                              ) : (
-                                <button type="button" onClick={() => setShowCoauthor2(true)}
-                                  className="w-full h-9 border border-dashed border-border rounded-md text-xs text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors flex items-center justify-center gap-1.5"
-                                >
-                                  <Plus className="w-3.5 h-3.5" /> Dodaj współautora 2
-                                </button>
-                              )}
-
-                              {showCoauthor2 && (showCoauthor3 ? (
-                                <div className="flex gap-1">
-                                  <AuthorAutocomplete value={form.coauthor3 ?? ""} onChange={v => set("coauthor3", v)} placeholder="Współautor 3 (opcjonalnie)" />
-                                  <button type="button" onClick={() => { setShowCoauthor3(false); set("coauthor3", ""); }}
-                                    className="h-9 w-9 flex items-center justify-center rounded-md hover:bg-red-100 hover:text-red-600 text-muted-foreground transition-colors flex-shrink-0"
-                                  >
-                                    <Trash2 className="w-3.5 h-3.5" />
-                                  </button>
-                                </div>
-                              ) : (
-                                <button type="button" onClick={() => setShowCoauthor3(true)}
-                                  className="w-full h-9 border border-dashed border-border rounded-md text-xs text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors flex items-center justify-center gap-1.5"
-                                >
-                                  <Plus className="w-3.5 h-3.5" /> Dodaj współautora 3
-                                </button>
-                              ))}
-                            </div>
-                          ) : (
-                            <button type="button" onClick={() => setShowCoauthor(true)}
-                              className="w-full h-9 border border-dashed border-border rounded-md text-xs text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors flex items-center justify-center gap-1.5"
-                            >
-                              <Plus className="w-3.5 h-3.5" /> Dodaj współautora
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {rightTab === "labels" && (
-                    <div className="p-4 space-y-4">
-                      <div className="rounded-2xl border border-border bg-background p-4 shadow-sm">
-                        <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground mb-3">Etykiety artykułu</p>
-                        <div className="flex flex-wrap gap-2">
-                          {[
-                            { key: "labelUrgent", label: "PILNE", active: "bg-red-100 text-red-700 border-red-200" },
-                            { key: "labelImportant", label: "WAŻNE", active: "bg-orange-100 text-orange-700 border-orange-200" },
-                            { key: "labelOurNews", label: "NASZA", active: "bg-blue-100 text-blue-700 border-blue-200" },
-                            { key: "labelMustKnow", label: "MUSISZ WIEDZIEĆ", active: "bg-purple-100 text-purple-700 border-purple-200" },
-                            { key: "labelAuthorArticle", label: "ARTYKUŁ AUTORA", active: "bg-teal-100 text-teal-700 border-teal-200" },
-                            { key: "label18Plus", label: "18+", active: "bg-rose-100 text-rose-700 border-rose-200" },
-                          ].map(({ key, label, active }) => (
-                            <button
-                              key={key}
-                              type="button"
-                              onClick={() => set(key as keyof ArticleType, !(form as any)[key])}
-                              className={`rounded-xl border px-3 py-2 text-xs font-bold transition-colors ${
-                                (form as any)[key] ? active : "border-border bg-muted/30 text-muted-foreground hover:text-foreground hover:bg-muted"
-                              }`}
-                            >
-                              {label}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="rounded-2xl border border-border bg-background p-4 shadow-sm">
-                        <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground mb-3">Wyróżnienia</p>
-                        <div className="space-y-2">
-                          {[
-                            { key: "featured", label: "Wyróżniony artykuł", desc: "Pokaż w sekcji wyróżnionych" },
-                            { key: "isPatronage", label: "Patronat medialny", desc: "Dodaj oznaczenie patronatu" },
-                          ].map(({ key, label, desc }) => (
-                            <div key={key} className="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/20 px-3 py-2.5">
-                              <div>
-                                <p className="text-xs font-semibold text-foreground">{label}</p>
-                                <p className="text-xs text-muted-foreground">{desc}</p>
-                              </div>
-                              <Switch checked={(form as any)[key] ?? false} onCheckedChange={v => set(key as keyof ArticleType, v)} />
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="rounded-2xl border border-border bg-background p-4 shadow-sm">
-                        <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground mb-3">Tagi</p>
-                        <div className="flex gap-2 mb-2">
-                          <Input value={tagInput} onChange={e => setTagInput(e.target.value)} onKeyDown={e => e.key === "Enter" && (e.preventDefault(), addTag())} placeholder="Dodaj tag..." className="h-8 text-sm flex-1" />
-                          <Button size="sm" variant="outline" onClick={addTag} className="h-8 px-2"><Plus className="w-3.5 h-3.5" /></Button>
-                        </div>
-                        <div className="flex flex-wrap gap-1.5">
-                          {form.tags?.map(tag => (
-                            <Badge key={tag} variant="secondary" className="text-xs gap-1 cursor-pointer" onClick={() => removeTag(tag)}>#{tag}<span className="text-muted-foreground hover:text-foreground">×</span></Badge>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                  </div>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          {/* Sidebar collapse toggle button */}
-          <button
-            type="button"
-            onClick={() => setRightCollapsed(c => !c)}
-            className="flex-shrink-0 w-5 self-start bg-muted/30 border-l border-border hover:bg-muted/60 transition-colors flex items-center justify-center text-muted-foreground hover:text-foreground"
-            title={rightCollapsed ? "Rozwiń panel" : "Zwiń panel"}
-          >
-            {rightCollapsed ? <ChevronLeft className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
-          </button>
+          <EditorRightPanel
+            form={form}
+            set={set}
+            article={article}
+            now={now}
+            categoryOptions={categoryOptions}
+            rightTab={rightTab}
+            setRightTab={setRightTab}
+            rightCollapsed={rightCollapsed}
+            setRightCollapsed={setRightCollapsed}
+            showCoauthor={showCoauthor}
+            setShowCoauthor={setShowCoauthor}
+            showCoauthor2={showCoauthor2}
+            setShowCoauthor2={setShowCoauthor2}
+            showCoauthor3={showCoauthor3}
+            setShowCoauthor3={setShowCoauthor3}
+            tagInput={tagInput}
+            setTagInput={setTagInput}
+            addTag={addTag}
+            removeTag={removeTag}
+            isFuturePublication={isFuturePublication}
+            showUpdateDateField={showUpdateDateField}
+            setShowUpdateDateField={setShowUpdateDateField}
+          />
         </div>
 
         <section ref={bottomPanelRef} className="border-t border-border bg-[linear-gradient(180deg,rgba(248,250,252,0.96),rgba(255,255,255,1))]">
