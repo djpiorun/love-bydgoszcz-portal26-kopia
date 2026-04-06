@@ -1457,6 +1457,11 @@ export default function ArticlePage() {
           title={article.seoTitle || article.title}
           description={article.seoDescription || article.excerpt}
           image={article.imageUrl}
+          canonicalUrl={canonicalHref ?? undefined}
+          url={canonicalHref ?? undefined}
+          ogTitle={article.seoTitle || article.title}
+          ogDescription={article.seoDescription || article.excerpt}
+          ogImage={article.imageUrl}
         />
 
         <main className="pt-[calc(4.8rem+env(safe-area-inset-top,0px))] pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))]">
@@ -1674,6 +1679,11 @@ export default function ArticlePage() {
         title={article.seoTitle || article.title}
         description={article.seoDescription || article.excerpt}
         image={article.imageUrl}
+        canonicalUrl={canonicalHref ?? undefined}
+        url={canonicalHref ?? undefined}
+        ogTitle={article.seoTitle || article.title}
+        ogDescription={article.seoDescription || article.excerpt}
+        ogImage={article.imageUrl}
       />
       {isMobile ? null : <Navbar />}
 

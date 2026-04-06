@@ -901,20 +901,31 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     }
   }, [updates]);
 
+  // Track whether SEO fields have been manually edited
+  const seoManuallyEdited = useRef({ title: false, description: false });
+
   useEffect(() => {
     const plainContent = form.content.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
     const autoDescription = (form.excerpt.trim() || plainContent).slice(0, 160);
     setForm((current) => {
-      const nextSeoTitle = current.title;
-      const nextSeoDescription = autoDescription;
-      if (current.seoTitle === nextSeoTitle && current.seoDescription === nextSeoDescription) {
+      const updates: Partial<typeof current> = {};
+      // Only auto-fill seoTitle if not manually edited and currently matches old title or is empty
+      if (!seoManuallyEdited.current.title) {
+        updates.seoTitle = current.title;
+      }
+      // Only auto-fill seoDescription if not manually edited
+      if (!seoManuallyEdited.current.description) {
+        updates.seoDescription = autoDescription;
+      }
+      if (Object.keys(updates).length === 0) return current;
+      // Skip update if values are already the same
+      if (
+        (!('seoTitle' in updates) || current.seoTitle === updates.seoTitle) &&
+        (!('seoDescription' in updates) || current.seoDescription === updates.seoDescription)
+      ) {
         return current;
       }
-      return {
-        ...current,
-        seoTitle: nextSeoTitle,
-        seoDescription: nextSeoDescription,
-      };
+      return { ...current, ...updates };
     });
   }, [form.title, form.excerpt, form.content]);
 
@@ -3100,16 +3111,62 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                       </CollapsibleSection>
 
                       <CollapsibleSection title="SEO i Meta Dane" defaultOpen={false}>
-                        <div className="space-y-2">
+                        <div className="space-y-3">
+                          {/* SEO Preview Snippet */}
+                          <div className="rounded-xl border border-border bg-muted/20 p-3">
+                            <p className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground mb-2">Podgląd w wyszukiwarce</p>
+                            <div className="space-y-0.5">
+                              <p className="text-[13px] font-semibold text-blue-600 truncate leading-snug">
+                                {form.seoTitle || form.title || "Tytuł artykułu"}
+                              </p>
+                              <p className="text-[11px] text-green-700 truncate">
+                                lovebydgoszcz.pl/{form.slug || "artykul"}
+                              </p>
+                              <p className="text-[11px] text-muted-foreground line-clamp-2 leading-relaxed">
+                                {form.seoDescription || form.excerpt || "Opis artykułu pojawi się tutaj..."}
+                              </p>
+                            </div>
+                          </div>
+
                           <div>
-                            <Label className="text-xs mb-1.5 block">Tytuł SEO</Label>
-                            <Input value={form.seoTitle ?? ""} onChange={e => set("seoTitle", e.target.value)} placeholder="Tytuł dla wyszukiwarek..." className="h-9 text-sm" />
-                            <p className="text-xs text-muted-foreground mt-1">{(form.seoTitle ?? form.title).length}/60 znaków</p>
+                            <div className="flex items-center justify-between mb-1.5">
+                              <Label className="text-xs">Tytuł SEO</Label>
+                              {seoManuallyEdited.current.title && (
+                                <button type="button" onClick={() => { seoManuallyEdited.current.title = false; set("seoTitle", form.title); }} className="text-[10px] text-muted-foreground hover:text-foreground transition-colors">
+                                  ↺ Przywróć auto
+                                </button>
+                              )}
+                            </div>
+                            <Input
+                              value={form.seoTitle ?? ""}
+                              onChange={e => { seoManuallyEdited.current.title = true; set("seoTitle", e.target.value); }}
+                              placeholder="Tytuł dla wyszukiwarek..."
+                              className="h-9 text-sm"
+                            />
+                            <p className={`text-xs mt-1 ${(form.seoTitle ?? "").length > 60 ? "text-orange-500" : "text-muted-foreground"}`}>
+                              {(form.seoTitle ?? "").length}/60 znaków
+                              {seoManuallyEdited.current.title && <span className="ml-2 text-blue-500">· ręczny</span>}
+                            </p>
                           </div>
                           <div>
-                            <Label className="text-xs mb-1.5 block">Opis SEO</Label>
-                            <Textarea value={form.seoDescription ?? ""} onChange={e => set("seoDescription", e.target.value)} placeholder="Opis dla wyszukiwarek..." className="min-h-[70px] resize-none text-sm" />
-                            <p className="text-xs text-muted-foreground mt-1">{(form.seoDescription ?? form.excerpt).length}/160 znaków</p>
+                            <div className="flex items-center justify-between mb-1.5">
+                              <Label className="text-xs">Opis SEO</Label>
+                              {seoManuallyEdited.current.description && (
+                                <button type="button" onClick={() => { seoManuallyEdited.current.description = false; const plain = form.content.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim(); set("seoDescription", (form.excerpt.trim() || plain).slice(0, 160)); }} className="text-[10px] text-muted-foreground hover:text-foreground transition-colors">
+                                  ↺ Przywróć auto
+                                </button>
+                              )}
+                            </div>
+                            <Textarea
+                              value={form.seoDescription ?? ""}
+                              onChange={e => { seoManuallyEdited.current.description = true; set("seoDescription", e.target.value); }}
+                              placeholder="Opis dla wyszukiwarek..."
+                              className="min-h-[70px] resize-none text-sm"
+                            />
+                            <p className={`text-xs mt-1 ${(form.seoDescription ?? "").length > 160 ? "text-orange-500" : "text-muted-foreground"}`}>
+                              {(form.seoDescription ?? "").length}/160 znaków
+                              {seoManuallyEdited.current.description && <span className="ml-2 text-blue-500">· ręczny</span>}
+                            </p>
                           </div>
                         </div>
                       </CollapsibleSection>
