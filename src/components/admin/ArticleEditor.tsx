@@ -66,13 +66,14 @@ import {
   createDefaultDialog, createDefaultAnnouncement, createDefaultSponsored,
   createDefaultBydgoszczanie, createDefaultSport, createDefaultPolitics,
   createDefaultInvestment, createDefaultOurActions,
-  generateSlug,
+  generateSlug, normalizeInterviewDraft,
 } from "@/components/admin/article-editor/helpers/articleDefaults";
 import SourcesTab from "@/components/admin/article-editor/panels/SourcesTab";
 import AppearanceTab from "@/components/admin/article-editor/panels/AppearanceTab";
 import AdditionalTab from "@/components/admin/article-editor/panels/AdditionalTab";
 // ArticleElementsManager moved to blocks/ArticleElementsManager.tsx
-function _ArticleElementsManager_REMOVED({ elements, onChange }: { elements: ArticleElement[]; onChange: (els: ArticleElement[]) => void }) {
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+function _ArticleElementsManager_REMOVED({ elements, onChange }: { elements: ArticleElement[]; onChange: (els: ArticleElement[]) => void }) { return null; }
 type ArticleType = {
   _id?: Id<"articles">;
   title: string;
@@ -624,6 +625,11 @@ type ArticleSponsoredDraft = {
   styleVariant: "classic" | "premium" | "lifestyle" | "business" | "magazine";
 };
 
+interface ArticleEditorProps {
+  article?: ArticleType;
+  onSave?: (id: Id<"articles">) => void;
+  onCancel?: () => void;
+}
 
 export default function ArticleEditor({ article, onSave, onCancel }: ArticleEditorProps) {
   const createArticle = useMutation(api.articles.create);
@@ -1634,7 +1640,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
 
       if (targetArticleId && isInterviewArticle && normalizedInterviewDraft) {
         await clearInterviewBlocks({ articleId: targetArticleId });
-        const blocks = normalizedInterviewDraft.blocks.map(({ type, content, title, speakerId, hidden }) => ({
+        const blocks = normalizedInterviewDraft.blocks.map(({ type, content, title, speakerId, hidden }: { type: string; content: string; title?: string; speakerId?: string; hidden?: boolean }) => ({
           type,
           content,
           title,
@@ -2173,56 +2179,56 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                     quiz={form.quiz ?? createDefaultQuiz()}
                     articleTitle={form.title}
                     articleLead={form.excerpt}
-                    onChange={(next) => set("quiz", next)}
+                    onChange={(next: any) => set("quiz", next)}
                   />
                 </div>
               ) : isInterviewArticle ? (
                 <div className="mt-4">
                   <InterviewEditor
                     interview={form.interview ?? createDefaultInterview()}
-                    onChange={(next) => set("interview", next)}
+                    onChange={(next: any) => set("interview", next)}
                   />
                 </div>
               ) : isAnalysisArticle ? (
                 <div className="mt-4">
                   <AnalysisEditor
                     analysis={form.analysis ?? createDefaultAnalysis()}
-                    onChange={(next) => set("analysis", next)}
+                    onChange={(next: any) => set("analysis", next)}
                   />
                 </div>
               ) : isReportArticle ? (
                 <div className="mt-4">
                   <ReportEditor
                     report={form.report ?? createDefaultReport()}
-                    onChange={(next) => set("report", next)}
+                    onChange={(next: any) => set("report", next)}
                   />
                 </div>
               ) : isOpinionArticle ? (
                 <div className="mt-4">
                   <OpinionEditor
                     opinion={form.opinion ?? createDefaultOpinion()}
-                    onChange={(next) => set("opinion", next)}
+                    onChange={(next: any) => set("opinion", next)}
                   />
                 </div>
               ) : isDialogArticle ? (
                 <div className="mt-4">
                   <DialogEditor
                     dialog={form.dialog ?? createDefaultDialog()}
-                    onChange={(next) => set("dialog", next)}
+                    onChange={(next: any) => set("dialog", next)}
                   />
                 </div>
               ) : isAnnouncementArticle ? (
                 <div className="mt-4">
                   <AnnouncementEditor
                     announcement={form.announcement ?? createDefaultAnnouncement()}
-                    onChange={(next) => set("announcement", next)}
+                    onChange={(next: any) => set("announcement", next)}
                   />
                 </div>
               ) : isSponsoredArticle ? (
                 <div className="mt-4">
                   <SponsoredEditor
                     sponsored={form.sponsored ?? createDefaultSponsored()}
-                    onChange={(next) => set("sponsored", next)}
+                    onChange={(next: any) => set("sponsored", next)}
                   />
                 </div>
               ) : (
@@ -3331,7 +3337,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
                           <PollEditor
                             poll={form.poll}
                             articleContent={form.content}
-                            onChange={(next) => set("poll", next)}
+                            onChange={(next: any) => set("poll", next)}
                           />
                         )}
                       </div>

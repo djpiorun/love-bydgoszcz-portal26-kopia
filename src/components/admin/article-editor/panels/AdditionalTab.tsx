@@ -32,7 +32,7 @@ export default function AdditionalTab({ form, set, isBydgoszczanieCategory, togg
                           <PollEditor
                             poll={form.poll}
                             articleContent={form.content}
-                            onChange={(next) => set("poll", next)}
+                            onChange={(next: any) => set("poll", next)}
                           />
                         )}
                       </div>

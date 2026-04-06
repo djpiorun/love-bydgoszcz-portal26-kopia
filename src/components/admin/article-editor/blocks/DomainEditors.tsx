@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Plus, Link } from "lucide-react";
+import CollapsibleSection from "@/components/admin/article-editor/helpers/CollapsibleSection";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -27,7 +28,7 @@ import {
   normalizeInterviewDraft,
 } from "@/components/admin/article-editor/helpers/articleDefaults";
 
-function PollEditor({
+export function PollEditor({
   poll,
   articleContent,
   onChange,
@@ -257,7 +258,7 @@ function PollEditor({
   );
 }
 
-function QuizEditor({
+export function QuizEditor({
   quiz,
   articleTitle,
   articleLead,
@@ -660,7 +661,7 @@ function QuizEditor({
   );
 }
 
-function InterviewEditor({
+export function InterviewEditor({
   interview,
   onChange,
 }: {
@@ -907,7 +908,7 @@ function InterviewEditor({
   );
 }
 
-function AnalysisEditor({
+export function AnalysisEditor({
   analysis,
   onChange,
 }: {
@@ -1145,7 +1146,7 @@ function AnalysisEditor({
   );
 }
 
-function ReportEditor({
+export function ReportEditor({
   report,
   onChange,
 }: {
@@ -1349,7 +1350,7 @@ function ReportEditor({
   );
 }
 
-function OpinionEditor({
+export function OpinionEditor({
   opinion,
   onChange,
 }: {
@@ -1483,7 +1484,7 @@ function OpinionEditor({
   );
 }
 
-function DialogEditor({
+export function DialogEditor({
   dialog,
   onChange,
 }: {
@@ -1625,7 +1626,7 @@ function DialogEditor({
   );
 }
 
-function AnnouncementEditor({
+export function AnnouncementEditor({
   announcement,
   onChange,
 }: {
@@ -1691,7 +1692,7 @@ function AnnouncementEditor({
   );
 }
 
-function SponsoredEditor({
+export function SponsoredEditor({
   sponsored,
   onChange,
 }: {

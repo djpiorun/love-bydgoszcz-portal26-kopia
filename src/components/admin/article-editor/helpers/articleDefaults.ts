@@ -11,7 +11,7 @@ import type {
   ArticleInvestmentDraft, ArticleOurActionsDraft,
 } from "@/components/admin/article-editor/types/articleEditorTypes";
 
-function createDefaultPollOption(label = ""): PollOptionDraft {
+export function createDefaultPollOption(label = ""): PollOptionDraft {
   return {
     id: crypto.randomUUID(),
     label,
@@ -22,7 +22,7 @@ function createDefaultPollOption(label = ""): PollOptionDraft {
   };
 }
 
-function createDefaultPoll(): ArticlePollDraft {
+export function createDefaultPoll(): ArticlePollDraft {
   return {
     enabled: false,
     pollId: `ankieta-${Date.now()}`,
@@ -73,7 +73,7 @@ function createDefaultPoll(): ArticlePollDraft {
   };
 }
 
-function createDefaultQuizAnswer(label = "", patch?: Partial<QuizAnswerDraft>): QuizAnswerDraft {
+export function createDefaultQuizAnswer(label = "", patch?: Partial<QuizAnswerDraft>): QuizAnswerDraft {
   return {
     id: crypto.randomUUID(),
     label,
@@ -88,7 +88,7 @@ function createDefaultQuizAnswer(label = "", patch?: Partial<QuizAnswerDraft>): 
   };
 }
 
-function createDefaultQuizQuestion(index = 1): QuizQuestionDraft {
+export function createDefaultQuizQuestion(index = 1): QuizQuestionDraft {
   return {
     id: crypto.randomUUID(),
     question: `Pytanie ${index}`,
@@ -104,7 +104,7 @@ function createDefaultQuizQuestion(index = 1): QuizQuestionDraft {
   };
 }
 
-function createDefaultQuizResult(key: string, title: string, patch?: Partial<QuizResultDraft>): QuizResultDraft {
+export function createDefaultQuizResult(key: string, title: string, patch?: Partial<QuizResultDraft>): QuizResultDraft {
   return {
     id: crypto.randomUUID(),
     key,
@@ -121,7 +121,7 @@ function createDefaultQuizResult(key: string, title: string, patch?: Partial<Qui
   };
 }
 
-function createDefaultQuiz(): ArticleQuizDraft {
+export function createDefaultQuiz(): ArticleQuizDraft {
   return {
     enabled: false,
     quizId: `quiz-${Date.now()}`,
@@ -172,7 +172,7 @@ function createDefaultQuiz(): ArticleQuizDraft {
   };
 }
 
-function createDefaultInterviewParticipant(name: string, patch?: Partial<InterviewParticipantDraft>): InterviewParticipantDraft {
+export function createDefaultInterviewParticipant(name: string, patch?: Partial<InterviewParticipantDraft>): InterviewParticipantDraft {
   return {
     id: crypto.randomUUID(),
     name,
@@ -186,7 +186,7 @@ function createDefaultInterviewParticipant(name: string, patch?: Partial<Intervi
   };
 }
 
-function createDefaultInterviewBlock(type: InterviewBlockDraft["type"], content: string, patch?: Partial<InterviewBlockDraft>): InterviewBlockDraft {
+export function createDefaultInterviewBlock(type: InterviewBlockDraft["type"], content: string, patch?: Partial<InterviewBlockDraft>): InterviewBlockDraft {
   return {
     id: crypto.randomUUID(),
     type,
@@ -198,7 +198,7 @@ function createDefaultInterviewBlock(type: InterviewBlockDraft["type"], content:
   };
 }
 
-function createDefaultInterview(): ArticleInterviewDraft {
+export function createDefaultInterview(): ArticleInterviewDraft {
   const host = createDefaultInterviewParticipant("Prowadzący", { role: "Dziennikarz", isHost: true, shortLabel: "P" });
   const guest = createDefaultInterviewParticipant("Rozmówca", { role: "Gość rozmowy", shortLabel: "R", color: "#c2410c" });
   return {
@@ -223,7 +223,7 @@ function createDefaultInterview(): ArticleInterviewDraft {
   };
 }
 
-function createDefaultAnalysisMetric(label: string, value: string): AnalysisMetricDraft {
+export function createDefaultAnalysisMetric(label: string, value: string): AnalysisMetricDraft {
   return {
     id: crypto.randomUUID(),
     label,
@@ -232,7 +232,7 @@ function createDefaultAnalysisMetric(label: string, value: string): AnalysisMetr
   };
 }
 
-function createDefaultAnalysisBlock(type: AnalysisBlockDraft["type"], content: string): AnalysisBlockDraft {
+export function createDefaultAnalysisBlock(type: AnalysisBlockDraft["type"], content: string): AnalysisBlockDraft {
   return {
     id: crypto.randomUUID(),
     type,
@@ -244,7 +244,7 @@ function createDefaultAnalysisBlock(type: AnalysisBlockDraft["type"], content: s
   };
 }
 
-function createDefaultAnalysis(): ArticleAnalysisDraft {
+export function createDefaultAnalysis(): ArticleAnalysisDraft {
   return {
     enabled: false,
     thesis: "",
@@ -272,7 +272,7 @@ function createDefaultAnalysis(): ArticleAnalysisDraft {
   };
 }
 
-function createDefaultReportCharacter(name: string, patch?: Partial<ReportCharacterDraft>): ReportCharacterDraft {
+export function createDefaultReportCharacter(name: string, patch?: Partial<ReportCharacterDraft>): ReportCharacterDraft {
   return {
     id: crypto.randomUUID(),
     name,
@@ -284,7 +284,7 @@ function createDefaultReportCharacter(name: string, patch?: Partial<ReportCharac
   };
 }
 
-function createDefaultReportPlace(name: string, patch?: Partial<ReportPlaceDraft>): ReportPlaceDraft {
+export function createDefaultReportPlace(name: string, patch?: Partial<ReportPlaceDraft>): ReportPlaceDraft {
   return {
     id: crypto.randomUUID(),
     name,
@@ -294,7 +294,7 @@ function createDefaultReportPlace(name: string, patch?: Partial<ReportPlaceDraft
   };
 }
 
-function createDefaultReportBlock(type: ReportBlockDraft["type"], content: string, patch?: Partial<ReportBlockDraft>): ReportBlockDraft {
+export function createDefaultReportBlock(type: ReportBlockDraft["type"], content: string, patch?: Partial<ReportBlockDraft>): ReportBlockDraft {
   return {
     id: crypto.randomUUID(),
     type,
@@ -307,7 +307,7 @@ function createDefaultReportBlock(type: ReportBlockDraft["type"], content: strin
   };
 }
 
-function createDefaultReport(): ArticleReportDraft {
+export function createDefaultReport(): ArticleReportDraft {
   return {
     enabled: false,
     intro: "To jest wejście reportażowe. Tu budujesz pierwszą scenę, atmosferę i wprowadzenie do historii.",
@@ -335,7 +335,7 @@ function createDefaultReport(): ArticleReportDraft {
   };
 }
 
-function createDefaultOpinionBlock(type: OpinionBlockDraft["type"], content: string): OpinionBlockDraft {
+export function createDefaultOpinionBlock(type: OpinionBlockDraft["type"], content: string): OpinionBlockDraft {
   return {
     id: crypto.randomUUID(),
     type,
@@ -345,7 +345,7 @@ function createDefaultOpinionBlock(type: OpinionBlockDraft["type"], content: str
   };
 }
 
-function createDefaultOpinion(): ArticleOpinionDraft {
+export function createDefaultOpinion(): ArticleOpinionDraft {
   return {
     enabled: false,
     thesis: "",
@@ -366,7 +366,7 @@ function createDefaultOpinion(): ArticleOpinionDraft {
   };
 }
 
-function createDefaultDialogParticipant(name: string, patch?: Partial<DialogParticipantDraft>): DialogParticipantDraft {
+export function createDefaultDialogParticipant(name: string, patch?: Partial<DialogParticipantDraft>): DialogParticipantDraft {
   return {
     id: crypto.randomUUID(),
     name,
@@ -376,7 +376,7 @@ function createDefaultDialogParticipant(name: string, patch?: Partial<DialogPart
   };
 }
 
-function createDefaultDialogBlock(type: DialogBlockDraft["type"], content: string, patch?: Partial<DialogBlockDraft>): DialogBlockDraft {
+export function createDefaultDialogBlock(type: DialogBlockDraft["type"], content: string, patch?: Partial<DialogBlockDraft>): DialogBlockDraft {
   return {
     id: crypto.randomUUID(),
     type,
@@ -388,7 +388,7 @@ function createDefaultDialogBlock(type: DialogBlockDraft["type"], content: strin
   };
 }
 
-function createDefaultDialog(): ArticleDialogDraft {
+export function createDefaultDialog(): ArticleDialogDraft {
   const speakerA = createDefaultDialogParticipant("Uczestnik A", { color: "#1d4ed8" });
   const speakerB = createDefaultDialogParticipant("Uczestnik B", { color: "#b45309" });
   return {
@@ -408,7 +408,7 @@ function createDefaultDialog(): ArticleDialogDraft {
   };
 }
 
-function createDefaultAnnouncement(): ArticleAnnouncementDraft {
+export function createDefaultAnnouncement(): ArticleAnnouncementDraft {
   return {
     enabled: false,
     noticeType: "",
@@ -423,7 +423,7 @@ function createDefaultAnnouncement(): ArticleAnnouncementDraft {
   };
 }
 
-function createDefaultSponsored(): ArticleSponsoredDraft {
+export function createDefaultSponsored(): ArticleSponsoredDraft {
   return {
     enabled: false,
     sponsorLabel: "Sponsorowany",
@@ -441,7 +441,7 @@ function createDefaultSponsored(): ArticleSponsoredDraft {
   };
 }
 
-function createDefaultBydgoszczanie(): ArticleBydgoszczanieDraft {
+export function createDefaultBydgoszczanie(): ArticleBydgoszczanieDraft {
   return {
     displayName: "",
     aboutHero: "",
@@ -452,7 +452,7 @@ function createDefaultBydgoszczanie(): ArticleBydgoszczanieDraft {
   };
 }
 
-function createDefaultSport(): ArticleSportDraft {
+export function createDefaultSport(): ArticleSportDraft {
   return {
     enabled: true,
     sportType: "pilka_nozna",
@@ -482,7 +482,7 @@ function createDefaultSport(): ArticleSportDraft {
   };
 }
 
-function createDefaultPolitics(): ArticlePoliticsDraft {
+export function createDefaultPolitics(): ArticlePoliticsDraft {
   return {
     enabled: true,
     politicianIds: [],
@@ -502,7 +502,7 @@ function createDefaultPolitics(): ArticlePoliticsDraft {
   };
 }
 
-function createDefaultInvestment(): ArticleInvestmentDraft {
+export function createDefaultInvestment(): ArticleInvestmentDraft {
   return {
     enabled: true,
     investmentIds: [],
@@ -532,7 +532,7 @@ function createDefaultInvestment(): ArticleInvestmentDraft {
   };
 }
 
-function createDefaultOurActions(): ArticleOurActionsDraft {
+export function createDefaultOurActions(): ArticleOurActionsDraft {
   return {
     enabled: true,
     partnerIds: [],
@@ -557,7 +557,7 @@ function createDefaultOurActions(): ArticleOurActionsDraft {
   };
 }
 
-function normalizeInterviewDraft(interview?: ArticleInterviewDraft) {
+export function normalizeInterviewDraft(interview?: ArticleInterviewDraft) {
   if (!interview) return undefined;
 
   return {
@@ -588,13 +588,7 @@ function normalizeInterviewDraft(interview?: ArticleInterviewDraft) {
   };
 }
 
-interface ArticleEditorProps {
-  article?: ArticleType;
-  onSave?: (id: Id<"articles">) => void;
-  onCancel?: () => void;
-}
-
-function generateSlug(title: string): string {
+export function generateSlug(title: string): string {
   const normalized = title
     .toLowerCase()
     .replace(/[ąćęłńóśźż]/g, (c) => ({ ą: "a", ć: "c", ę: "e", ł: "l", ń: "n", ó: "o", ś: "s", ź: "z", ż: "z" }[c] ?? c))
@@ -603,4 +597,3 @@ function generateSlug(title: string): string {
 
   return normalized.slice(0, 72).replace(/-+$/g, "") || "artykul";
 }
-
