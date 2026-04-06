@@ -1042,12 +1042,14 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
 
   useEffect(() => {
     if (form.publishedAt > Date.now()) {
-      if (form.status !== "published" && form.status !== "scheduled") {
+      // Future date: always treat as scheduled (even if currently published)
+      if (form.status !== "scheduled") {
         set("status", "scheduled");
       }
       return;
     }
 
+    // Past/now date: if was scheduled, revert to appropriate status
     if (form.status === "scheduled") {
       set("status", article?.status === "published" ? "published" : "draft");
     }
@@ -1372,7 +1374,9 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     setSaving(true);
     try {
       const queuedUpdates = publicationUpdates.filter((item) => item.content.trim());
-      const finalStatus = (statusOverride ?? form.status ?? "draft") as any;
+      // Guard: if saving as "published" but date is in the future, treat as "scheduled"
+      const rawStatus = statusOverride ?? form.status ?? "draft";
+      const finalStatus = (rawStatus === "published" && form.publishedAt > Date.now() ? "scheduled" : rawStatus) as any;
       const normalizedQuiz = isQuizArticle && form.quiz && (form.quiz.enabled || form.quiz.title.trim())
         ? {
             ...form.quiz,
