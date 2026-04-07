@@ -1783,14 +1783,23 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
       case "separator":
         editor.chain().focus().insertContent(`<hr class="article-divider" />`).run();
         break;
+      case "separator_label":
+        editor.chain().focus().insertContent(`<div class="article-divider-label"><span>Kontynuacja</span></div>`).run();
+        break;
       case "quote":
         editor.chain().focus().insertContent(`<blockquote class="article-pullquote"><p>To miejsce na mocny cytat, który buduje narrację tekstu.</p></blockquote>`).run();
+        break;
+      case "pullquote_large":
+        editor.chain().focus().insertContent(`<blockquote class="article-pullquote article-pullquote--large"><p>Duży cytat wyróżniony — idealny do otwierania sekcji lub podkreślenia kluczowej myśli.</p></blockquote>`).run();
         break;
       case "list":
         editor.chain().focus().insertContent(`<ul><li>Pierwszy ważny punkt dla czytelnika</li><li>Drugi punkt z konkretem lub liczbą</li><li>Trzeci punkt podsumowujący</li></ul>`).run();
         break;
       case "orderedlist":
         editor.chain().focus().insertContent(`<ol><li>Pierwszy etap wydarzeń</li><li>Drugi etap z rozwinięciem</li><li>Trzeci etap i finał</li></ol>`).run();
+        break;
+      case "checklist":
+        editor.chain().focus().insertContent(`<ul class="article-checklist"><li>Sprawdź pierwszy warunek lub krok</li><li>Zweryfikuj drugi element listy</li><li>Potwierdź trzeci punkt</li></ul>`).run();
         break;
       case "h2":
         editor.chain().focus().insertContent(`<h2>Nowa sekcja artykułu</h2><p>Krótki akapit wprowadzający do sekcji.</p>`).run();
@@ -1799,13 +1808,14 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
         editor.chain().focus().insertContent(`<h3>Śródtytuł rozwijający temat</h3><p>Treść rozwijająca konkretny wątek.</p>`).run();
         break;
       case "bold":
-        editor.chain().focus().insertContent(`<p><strong>Najważniejsza informacja:</strong> wpisz tutaj zdanie, które ma być mocno wyróżnione.</p>`).run();
+        editor.chain().focus().insertContent(`<p class="article-highlight"><strong>Najważniejsza informacja:</strong> wpisz tutaj zdanie, które ma być mocno wyróżnione i zwrócić uwagę czytelnika.</p>`).run();
         break;
       case "code":
-        editor.chain().focus().insertContent(`<pre class="article-code"><code>// fragment kodu lub osadzona instrukcja\nconst wynik = "przyklad";</code></pre>`).run();
+        editor.chain().focus().insertContent(`<pre class="article-code"><code>// fragment kodu lub osadzona instrukcja
+const wynik = "przyklad";</code></pre>`).run();
         break;
       case "expertquote":
-        editor.chain().focus().insertContent(`<blockquote class="article-expert-quote"><p>„Wpisz tutaj ekspercki komentarz lub cytat, który wnosi kontekst do materiału.”</p><cite>Imię i nazwisko, funkcja / instytucja</cite></blockquote>`).run();
+        editor.chain().focus().insertContent(`<blockquote class="article-expert-quote"><p>„Wpisz tutaj ekspercki komentarz lub cytat, który wnosi kontekst do materiału."</p><cite>Imię i nazwisko, funkcja / instytucja</cite></blockquote>`).run();
         break;
       case "info_box":
         editor.chain().focus().insertContent(`<aside class="article-info-box"><h3>Co warto wiedzieć?</h3><p>Krótki kontekst, definicja pojęcia albo doprecyzowanie dla czytelnika.</p></aside>`).run();
@@ -1822,10 +1832,38 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
       case "stats_grid":
         editor.chain().focus().insertContent(`<section class="article-stats-grid"><div><strong>12</strong><span>dni prac</span></div><div><strong>3,2 mln</strong><span>wartość inwestycji</span></div><div><strong>7</strong><span>nowych miejsc</span></div></section>`).run();
         break;
+      case "faq":
+        editor.chain().focus().insertContent(`<section class="article-faq"><div class="faq-item"><h4>Pytanie pierwsze — co się stało?</h4><p>Odpowiedź na pierwsze pytanie z kontekstem i wyjaśnieniem dla czytelnika.</p></div><div class="faq-item"><h4>Pytanie drugie — co to oznacza?</h4><p>Odpowiedź na drugie pytanie z konkretnymi informacjami.</p></div></section>`).run();
+        break;
+      case "pros_cons":
+        editor.chain().focus().insertContent(`<section class="article-pros-cons"><div class="pros"><h4>Plusy</h4><ul><li>Pierwszy pozytywny aspekt</li><li>Drugi pozytywny aspekt</li></ul></div><div class="cons"><h4>Minusy</h4><ul><li>Pierwszy negatywny aspekt</li><li>Drugi negatywny aspekt</li></ul></div></section>`).run();
+        break;
+      case "alert":
+        editor.chain().focus().insertContent(`<aside class="article-alert"><strong>Ważne</strong><p>Wpisz tutaj ostrzeżenie, ważną informację lub komunikat wymagający szczególnej uwagi czytelnika.</p></aside>`).run();
+        break;
+      case "context_box":
+        editor.chain().focus().insertContent(`<aside class="article-context-box"><h3>Kontekst</h3><p>Tło wydarzeń, historia sprawy lub wyjaśnienie dla czytelnika, który nie śledził tematu wcześniej.</p></aside>`).run();
+        break;
+      case "numbers":
+        editor.chain().focus().insertContent(`<section class="article-numbers"><div><strong>1 200</strong><span>mieszkańców dotkniętych</span></div><div><strong>48 h</strong><span>czas reakcji służb</span></div><div><strong>3</strong><span>podjęte decyzje</span></div><div><strong>2026</strong><span>rok realizacji</span></div></section>`).run();
+        break;
+      case "cta":
+        editor.chain().focus().insertContent(`<div class="article-cta"><p>Chcesz wiedzieć więcej? Śledź nasze relacje na bieżąco.</p><a href="#" class="article-cta-btn">Czytaj więcej</a></div>`).run();
+        break;
+      case "readmore":
+        editor.chain().focus().insertContent(`<div class="article-readmore"><span class="readmore-label">Czytaj też</span><a href="#">Tytuł powiązanego artykułu lub materiału</a></div>`).run();
+        break;
       case "image": {
         const url = window.prompt("URL zdjęcia:");
         if (url) {
           editor.chain().focus().insertContent(`<figure class="article-media"><img src="${url}" alt="Zdjęcie do artykułu" /><figcaption>Podpis zdjęcia lub źródło fotografii.</figcaption></figure>`).run();
+        }
+        break;
+      }
+      case "image_wide": {
+        const url = window.prompt("URL zdjęcia (pełna szerokość):");
+        if (url) {
+          editor.chain().focus().insertContent(`<figure class="article-media article-media--wide"><img src="${url}" alt="Zdjęcie do artykułu" /><figcaption>Podpis zdjęcia lub źródło fotografii.</figcaption></figure>`).run();
         }
         break;
       }
@@ -1837,6 +1875,18 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
       case "table_info":
         editor.chain().focus().insertContent(`<table class="article-data-table"><thead><tr><th>Zakres</th><th>Dane</th></tr></thead><tbody><tr><td><strong>Lokalizacja</strong></td><td>Bydgoszcz</td></tr><tr><td><strong>Termin</strong></td><td>16 marca 2026</td></tr><tr><td><strong>Status</strong></td><td>W toku</td></tr></tbody></table>`).run();
         break;
+      case "embed_video": {
+        const url = window.prompt("URL wideo (YouTube, Vimeo):");
+        if (url) {
+          let embedUrl = url;
+          const ytMatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]+)/);
+          if (ytMatch) embedUrl = `https://www.youtube.com/embed/${ytMatch[1]}`;
+          const vimeoMatch = url.match(/vimeo\.com\/(\d+)/);
+          if (vimeoMatch) embedUrl = `https://player.vimeo.com/video/${vimeoMatch[1]}`;
+          editor.chain().focus().insertContent(`<div class="article-embed-video"><iframe src="${embedUrl}" frameborder="0" allowfullscreen loading="lazy" title="Wideo"></iframe></div>`).run();
+        }
+        break;
+      }
     }
   };
 

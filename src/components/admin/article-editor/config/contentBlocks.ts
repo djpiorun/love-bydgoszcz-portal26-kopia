@@ -2,6 +2,8 @@ import {
   Heading2, Heading3, Quote, MessageSquare, Info, ShieldCheck,
   List, ListOrdered, BookmarkPlus, Clock, BarChart2, Minus,
   Image, Link2, Code, Bold, Table,
+  HelpCircle, ThumbsUp, AlertTriangle, Layers, MousePointerClick,
+  BookOpen, CheckSquare, Images, Video, Newspaper,
 } from "lucide-react";
 
 export type ContentBlock = {
@@ -9,37 +11,48 @@ export type ContentBlock = {
   label: string;
   icon: React.ComponentType<{ className?: string }>;
   desc: string;
-  group: "struktura" | "formatowanie" | "specjalne" | "media";
+  group: "struktura" | "formatowanie" | "specjalne" | "media" | "nowe";
 };
 
 export const CONTENT_BLOCKS: ContentBlock[] = [
   // Struktura
-  { type: "h2", label: "Nagłówek H2", icon: Heading2, desc: "Duży nagłówek sekcji", group: "struktura" },
-  { type: "h3", label: "Nagłówek H3", icon: Heading3, desc: "Mniejszy śródtytuł", group: "struktura" },
-  { type: "separator", label: "Separator", icon: Minus, desc: "Linia podziału sekcji", group: "struktura" },
+  { type: "h2", label: "Nagłówek H2", icon: Heading2, desc: "Duży nagłówek sekcji artykułu", group: "struktura" },
+  { type: "h3", label: "Nagłówek H3", icon: Heading3, desc: "Mniejszy śródtytuł rozwijający temat", group: "struktura" },
+  { type: "separator", label: "Separator", icon: Minus, desc: "Linia podziału między sekcjami", group: "struktura" },
   // Formatowanie
-  { type: "list", label: "Lista punktowana", icon: List, desc: "Lista z punktami", group: "formatowanie" },
-  { type: "orderedlist", label: "Lista numerowana", icon: ListOrdered, desc: "Lista z numerami", group: "formatowanie" },
-  { type: "quote", label: "Cytat", icon: Quote, desc: "Blok cytatu", group: "formatowanie" },
-  { type: "bold", label: "Wyróżnienie", icon: Bold, desc: "Pogrubiony akapit", group: "formatowanie" },
-  { type: "code", label: "Kod", icon: Code, desc: "Blok kodu lub instrukcji", group: "formatowanie" },
-  // Specjalne bloki redakcyjne
-  { type: "expertquote", label: "Cytat eksperta", icon: MessageSquare, desc: "Wyróżniony cytat z podpisem", group: "specjalne" },
-  { type: "info_box", label: "Ramka info", icon: Info, desc: "Kontekst lub wyjaśnienie", group: "specjalne" },
-  { type: "official_note", label: "Stanowisko", icon: ShieldCheck, desc: "Komunikat urzędu lub instytucji", group: "specjalne" },
-  { type: "key_points", label: "Kluczowe punkty", icon: BookmarkPlus, desc: "Najważniejsze wnioski w ramce", group: "specjalne" },
-  { type: "timeline", label: "Oś czasu", icon: Clock, desc: "Chronologia wydarzeń", group: "specjalne" },
-  { type: "stats_grid", label: "Statystyki", icon: BarChart2, desc: "Siatka z liczbami i wskaźnikami", group: "specjalne" },
-  { type: "table_info", label: "Tabela danych", icon: Table, desc: "Tabela z danymi", group: "specjalne" },
+  { type: "list", label: "Lista punktowana", icon: List, desc: "Lista z punktami — fakty, cechy, kroki", group: "formatowanie" },
+  { type: "orderedlist", label: "Lista numerowana", icon: ListOrdered, desc: "Lista z numerami — kolejność, etapy", group: "formatowanie" },
+  { type: "quote", label: "Pull quote", icon: Quote, desc: "Mocny cytat wyróżniony w tekście", group: "formatowanie" },
+  { type: "bold", label: "Wyróżnienie", icon: Bold, desc: "Pogrubiony akapit z kluczową informacją", group: "formatowanie" },
+  { type: "code", label: "Kod / instrukcja", icon: Code, desc: "Blok kodu, snippet lub instrukcja techniczna", group: "formatowanie" },
+  // Bloki redakcyjne
+  { type: "expertquote", label: "Cytat eksperta", icon: MessageSquare, desc: "Wyróżniony cytat z podpisem i funkcją", group: "specjalne" },
+  { type: "info_box", label: "Ramka info", icon: Info, desc: "Kontekst, definicja lub wyjaśnienie dla czytelnika", group: "specjalne" },
+  { type: "official_note", label: "Stanowisko", icon: ShieldCheck, desc: "Komunikat urzędu, instytucji lub rzecznika", group: "specjalne" },
+  { type: "key_points", label: "Kluczowe punkty", icon: BookmarkPlus, desc: "Najważniejsze wnioski w czytelnej ramce", group: "specjalne" },
+  { type: "timeline", label: "Oś czasu", icon: Clock, desc: "Chronologia wydarzeń z datami i opisami", group: "specjalne" },
+  { type: "stats_grid", label: "Statystyki", icon: BarChart2, desc: "Siatka z liczbami, wskaźnikami i danymi", group: "specjalne" },
+  { type: "table_info", label: "Tabela danych", icon: Table, desc: "Tabela z danymi — porównania, zestawienia", group: "specjalne" },
+  // Nowe bloki redakcyjne
+  { type: "faq", label: "FAQ", icon: HelpCircle, desc: "Pytania i odpowiedzi — najczęstsze wątpliwości", group: "nowe" },
+  { type: "pros_cons", label: "Plusy i minusy", icon: ThumbsUp, desc: "Zestawienie zalet i wad w dwóch kolumnach", group: "nowe" },
+  { type: "alert", label: "Alert / Ostrzeżenie", icon: AlertTriangle, desc: "Ważna informacja lub ostrzeżenie dla czytelnika", group: "nowe" },
+  { type: "context_box", label: "Kontekst", icon: Layers, desc: "Tło historyczne lub szerszy kontekst tematu", group: "nowe" },
+  { type: "cta_button", label: "Przycisk CTA", icon: MousePointerClick, desc: "Wezwanie do działania z linkiem i opisem", group: "nowe" },
+  { type: "read_more", label: "Czytaj też", icon: BookOpen, desc: "Polecany artykuł lub materiał powiązany", group: "nowe" },
+  { type: "checklist", label: "Checklista", icon: CheckSquare, desc: "Lista zadań lub kroków do wykonania", group: "nowe" },
   // Media
-  { type: "image", label: "Zdjęcie", icon: Image, desc: "Wstaw zdjęcie z URL", group: "media" },
-  { type: "link", label: "Link", icon: Link2, desc: "Wstaw hiperłącze", group: "media" },
+  { type: "image", label: "Zdjęcie", icon: Image, desc: "Zdjęcie z podpisem i źródłem fotografii", group: "media" },
+  { type: "gallery_2", label: "Galeria 2 zdjęcia", icon: Images, desc: "Dwa zdjęcia obok siebie z podpisami", group: "media" },
+  { type: "video_embed", label: "Embed video", icon: Video, desc: "Osadź film z YouTube lub Vimeo", group: "media" },
+  { type: "link", label: "Link / karta", icon: Link2, desc: "Hiperłącze lub karta z linkiem do źródła", group: "media" },
 ];
 
 export const CONTENT_BLOCK_GROUPS: { key: ContentBlock["group"]; label: string }[] = [
   { key: "struktura", label: "Struktura" },
   { key: "formatowanie", label: "Formatowanie" },
   { key: "specjalne", label: "Bloki redakcyjne" },
+  { key: "nowe", label: "Nowe bloki" },
   { key: "media", label: "Media i linki" },
 ];
 
