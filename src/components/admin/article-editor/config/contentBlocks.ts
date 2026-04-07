@@ -3,7 +3,7 @@ import {
   List, ListOrdered, BookmarkPlus, Clock, BarChart2, Minus,
   Image, Link2, Code, Bold, Table,
   HelpCircle, ThumbsUp, AlertTriangle, Layers, MousePointerClick,
-  BookOpen, CheckSquare, Images, Video, Newspaper,
+  BookOpen, CheckSquare, Images, Video, Hash, TrendingUp,
 } from "lucide-react";
 
 export type ContentBlock = {
@@ -19,10 +19,13 @@ export const CONTENT_BLOCKS: ContentBlock[] = [
   { type: "h2", label: "Nagłówek H2", icon: Heading2, desc: "Duży nagłówek sekcji artykułu", group: "struktura" },
   { type: "h3", label: "Nagłówek H3", icon: Heading3, desc: "Mniejszy śródtytuł rozwijający temat", group: "struktura" },
   { type: "separator", label: "Separator", icon: Minus, desc: "Linia podziału między sekcjami", group: "struktura" },
+  { type: "separator_label", label: "Separator z podpisem", icon: Minus, desc: "Linia z etykietą 'Kontynuacja'", group: "struktura" },
   // Formatowanie
   { type: "list", label: "Lista punktowana", icon: List, desc: "Lista z punktami — fakty, cechy, kroki", group: "formatowanie" },
   { type: "orderedlist", label: "Lista numerowana", icon: ListOrdered, desc: "Lista z numerami — kolejność, etapy", group: "formatowanie" },
+  { type: "checklist", label: "Checklista", icon: CheckSquare, desc: "Lista zadań lub kroków do wykonania", group: "formatowanie" },
   { type: "quote", label: "Pull quote", icon: Quote, desc: "Mocny cytat wyróżniony w tekście", group: "formatowanie" },
+  { type: "pullquote_large", label: "Pull quote duży", icon: Quote, desc: "Duży cytat otwierający sekcję", group: "formatowanie" },
   { type: "bold", label: "Wyróżnienie", icon: Bold, desc: "Pogrubiony akapit z kluczową informacją", group: "formatowanie" },
   { type: "code", label: "Kod / instrukcja", icon: Code, desc: "Blok kodu, snippet lub instrukcja techniczna", group: "formatowanie" },
   // Bloki redakcyjne
@@ -32,19 +35,19 @@ export const CONTENT_BLOCKS: ContentBlock[] = [
   { type: "key_points", label: "Kluczowe punkty", icon: BookmarkPlus, desc: "Najważniejsze wnioski w czytelnej ramce", group: "specjalne" },
   { type: "timeline", label: "Oś czasu", icon: Clock, desc: "Chronologia wydarzeń z datami i opisami", group: "specjalne" },
   { type: "stats_grid", label: "Statystyki", icon: BarChart2, desc: "Siatka z liczbami, wskaźnikami i danymi", group: "specjalne" },
+  { type: "numbers", label: "Najważniejsze liczby", icon: TrendingUp, desc: "Duże liczby z opisami — kluczowe dane", group: "specjalne" },
   { type: "table_info", label: "Tabela danych", icon: Table, desc: "Tabela z danymi — porównania, zestawienia", group: "specjalne" },
   // Nowe bloki redakcyjne
   { type: "faq", label: "FAQ", icon: HelpCircle, desc: "Pytania i odpowiedzi — najczęstsze wątpliwości", group: "nowe" },
   { type: "pros_cons", label: "Plusy i minusy", icon: ThumbsUp, desc: "Zestawienie zalet i wad w dwóch kolumnach", group: "nowe" },
   { type: "alert", label: "Alert / Ostrzeżenie", icon: AlertTriangle, desc: "Ważna informacja lub ostrzeżenie dla czytelnika", group: "nowe" },
   { type: "context_box", label: "Kontekst", icon: Layers, desc: "Tło historyczne lub szerszy kontekst tematu", group: "nowe" },
-  { type: "cta_button", label: "Przycisk CTA", icon: MousePointerClick, desc: "Wezwanie do działania z linkiem i opisem", group: "nowe" },
-  { type: "read_more", label: "Czytaj też", icon: BookOpen, desc: "Polecany artykuł lub materiał powiązany", group: "nowe" },
-  { type: "checklist", label: "Checklista", icon: CheckSquare, desc: "Lista zadań lub kroków do wykonania", group: "nowe" },
+  { type: "cta", label: "Przycisk CTA", icon: MousePointerClick, desc: "Wezwanie do działania z linkiem i opisem", group: "nowe" },
+  { type: "readmore", label: "Czytaj też", icon: BookOpen, desc: "Polecany artykuł lub materiał powiązany", group: "nowe" },
   // Media
   { type: "image", label: "Zdjęcie", icon: Image, desc: "Zdjęcie z podpisem i źródłem fotografii", group: "media" },
-  { type: "gallery_2", label: "Galeria 2 zdjęcia", icon: Images, desc: "Dwa zdjęcia obok siebie z podpisami", group: "media" },
-  { type: "video_embed", label: "Embed video", icon: Video, desc: "Osadź film z YouTube lub Vimeo", group: "media" },
+  { type: "image_wide", label: "Zdjęcie pełna szerokość", icon: Images, desc: "Zdjęcie rozciągnięte na pełną szerokość", group: "media" },
+  { type: "embed_video", label: "Embed video", icon: Video, desc: "Osadź film z YouTube lub Vimeo", group: "media" },
   { type: "link", label: "Link / karta", icon: Link2, desc: "Hiperłącze lub karta z linkiem do źródła", group: "media" },
 ];
 
