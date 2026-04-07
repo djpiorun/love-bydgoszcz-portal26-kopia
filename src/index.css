@@ -1122,6 +1122,20 @@ body {
   margin-bottom: 1rem;
   font-weight: 500;
 }
+.article-content .article-cta .article-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.75rem;
+  border-radius: 0.75rem;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-decoration: none;
+  transition: opacity 0.2s;
+}
+.article-content .article-cta .article-cta-btn:hover { opacity: 0.88; }
 
 /* Read more (alias for article-read-more) */
 .article-content .article-readmore {

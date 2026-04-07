@@ -748,6 +748,9 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const [slugCopied, setSlugCopied] = useState(false);
   const [slugManuallyEdited, setSlugManuallyEdited] = useState(!!article?.slug);
   const [blocksDropdownOpen, setBlocksDropdownOpen] = useState(false);
+  const [blockSearch, setBlockSearch] = useState("");
+  const [urlInputModal, setUrlInputModal] = useState<{ type: string; label: string; resolve: (url: string | null) => void } | null>(null);
+  const [urlInputValue, setUrlInputValue] = useState("");
   const bottomPanelRef = useRef<HTMLElement | null>(null);
   const publicationUpdatesRef = useRef<HTMLDivElement | null>(null);
   const [showUpdateDateField, setShowUpdateDateField] = useState(!!article?.updatedAt);
@@ -1776,7 +1779,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     set("sourceFromContact", JSON.stringify(updated));
   };
 
-  const insertBlock = (type: string) => {
+  const insertBlock = async (type: string) => {
     if (!editor) return;
     setBlocksDropdownOpen(false);
     switch (type) {
@@ -1799,7 +1802,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
         editor.chain().focus().insertContent(`<ol><li>Pierwszy etap wydarzeń</li><li>Drugi etap z rozwinięciem</li><li>Trzeci etap i finał</li></ol>`).run();
         break;
       case "checklist":
-        editor.chain().focus().insertContent(`<ul class="article-checklist"><li>Sprawdź pierwszy warunek lub krok</li><li>Zweryfikuj drugi element listy</li><li>Potwierdź trzeci punkt</li></ul>`).run();
+        editor.chain().focus().insertContent(`<div class="article-checklist"><ul><li>Sprawdź pierwszy warunek lub krok</li><li>Zweryfikuj drugi element listy</li><li>Potwierdź trzeci punkt</li></ul></div>`).run();
         break;
       case "h2":
         editor.chain().focus().insertContent(`<h2>Nowa sekcja artykułu</h2><p>Krótki akapit wprowadzający do sekcji.</p>`).run();
@@ -1833,10 +1836,10 @@ const wynik = "przyklad";</code></pre>`).run();
         editor.chain().focus().insertContent(`<section class="article-stats-grid"><div><strong>12</strong><span>dni prac</span></div><div><strong>3,2 mln</strong><span>wartość inwestycji</span></div><div><strong>7</strong><span>nowych miejsc</span></div></section>`).run();
         break;
       case "faq":
-        editor.chain().focus().insertContent(`<section class="article-faq"><div class="faq-item"><h4>Pytanie pierwsze — co się stało?</h4><p>Odpowiedź na pierwsze pytanie z kontekstem i wyjaśnieniem dla czytelnika.</p></div><div class="faq-item"><h4>Pytanie drugie — co to oznacza?</h4><p>Odpowiedź na drugie pytanie z konkretnymi informacjami.</p></div></section>`).run();
+        editor.chain().focus().insertContent(`<section class="article-faq"><div class="faq-item"><strong>Pytanie pierwsze — co się stało?</strong><p>Odpowiedź na pierwsze pytanie z kontekstem i wyjaśnieniem dla czytelnika.</p></div><div class="faq-item"><strong>Pytanie drugie — co to oznacza?</strong><p>Odpowiedź na drugie pytanie z konkretnymi informacjami.</p></div></section>`).run();
         break;
       case "pros_cons":
-        editor.chain().focus().insertContent(`<section class="article-pros-cons"><div class="pros"><h4>Plusy</h4><ul><li>Pierwszy pozytywny aspekt</li><li>Drugi pozytywny aspekt</li></ul></div><div class="cons"><h4>Minusy</h4><ul><li>Pierwszy negatywny aspekt</li><li>Drugi negatywny aspekt</li></ul></div></section>`).run();
+        editor.chain().focus().insertContent(`<section class="article-pros-cons"><div class="pros-col"><strong>Plusy</strong><ul><li>Pierwszy pozytywny aspekt</li><li>Drugi pozytywny aspekt</li></ul></div><div class="cons-col"><strong>Minusy</strong><ul><li>Pierwszy negatywny aspekt</li><li>Drugi negatywny aspekt</li></ul></div></section>`).run();
         break;
       case "alert":
         editor.chain().focus().insertContent(`<aside class="article-alert"><strong>Ważne</strong><p>Wpisz tutaj ostrzeżenie, ważną informację lub komunikat wymagający szczególnej uwagi czytelnika.</p></aside>`).run();
@@ -1854,21 +1857,21 @@ const wynik = "przyklad";</code></pre>`).run();
         editor.chain().focus().insertContent(`<div class="article-readmore"><span class="readmore-label">Czytaj też</span><a href="#">Tytuł powiązanego artykułu lub materiału</a></div>`).run();
         break;
       case "image": {
-        const url = window.prompt("URL zdjęcia:");
+        const url = await new Promise<string | null>(resolve => setUrlInputModal({ type: "image", label: "URL zdjęcia", resolve }));
         if (url) {
           editor.chain().focus().insertContent(`<figure class="article-media"><img src="${url}" alt="Zdjęcie do artykułu" /><figcaption>Podpis zdjęcia lub źródło fotografii.</figcaption></figure>`).run();
         }
         break;
       }
       case "image_wide": {
-        const url = window.prompt("URL zdjęcia (pełna szerokość):");
+        const url = await new Promise<string | null>(resolve => setUrlInputModal({ type: "image_wide", label: "URL zdjęcia (pełna szerokość)", resolve }));
         if (url) {
           editor.chain().focus().insertContent(`<figure class="article-media article-media--wide"><img src="${url}" alt="Zdjęcie do artykułu" /><figcaption>Podpis zdjęcia lub źródło fotografii.</figcaption></figure>`).run();
         }
         break;
       }
       case "link": {
-        const url = window.prompt("URL linku:");
+        const url = await new Promise<string | null>(resolve => setUrlInputModal({ type: "link", label: "URL linku", resolve }));
         if (url) editor.chain().focus().insertContent(`<p><a class="article-inline-link" href="${url}" target="_blank" rel="noreferrer">Przejdź do źródła lub materiału powiązanego</a></p>`).run();
         break;
       }
@@ -1876,7 +1879,7 @@ const wynik = "przyklad";</code></pre>`).run();
         editor.chain().focus().insertContent(`<table class="article-data-table"><thead><tr><th>Zakres</th><th>Dane</th></tr></thead><tbody><tr><td><strong>Lokalizacja</strong></td><td>Bydgoszcz</td></tr><tr><td><strong>Termin</strong></td><td>16 marca 2026</td></tr><tr><td><strong>Status</strong></td><td>W toku</td></tr></tbody></table>`).run();
         break;
       case "embed_video": {
-        const url = window.prompt("URL wideo (YouTube, Vimeo):");
+        const url = await new Promise<string | null>(resolve => setUrlInputModal({ type: "embed_video", label: "URL wideo (YouTube lub Vimeo)", resolve }));
         if (url) {
           let embedUrl = url;
           const ytMatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]+)/);
@@ -1891,6 +1894,7 @@ const wynik = "przyklad";</code></pre>`).run();
   };
 
   return (
+    <>
     <div className="flex flex-col h-full min-h-screen bg-background">
       {/* Top Bar */}
       <EditorTopBar
@@ -2320,29 +2324,40 @@ const wynik = "przyklad";</code></pre>`).run();
                             animate={{ opacity: 1, y: 0, scale: 1 }}
                             exit={{ opacity: 0, y: -6, scale: 0.97 }}
                             transition={{ duration: 0.15 }}
-                            className="absolute right-0 top-full mt-1 z-50 bg-popover border border-border rounded-2xl shadow-2xl overflow-hidden w-80 max-h-[70vh] overflow-y-auto"
+                            className="absolute right-0 top-full mt-1 z-50 bg-popover border border-border rounded-2xl shadow-xl overflow-hidden w-96 max-h-[75vh] flex flex-col"
                           >
-                            <div className="px-3 py-2.5 border-b border-border bg-muted/30">
-                              <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Wstaw blok do artykułu</p>
+                            <div className="px-3 py-2.5 border-b border-border bg-muted/20 flex-shrink-0">
+                              <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-2">Wstaw blok</p>
+                              <div className="relative">
+                                <input
+                                  type="text"
+                                  placeholder="Szukaj bloku..."
+                                  value={blockSearch}
+                                  onChange={e => setBlockSearch(e.target.value)}
+                                  className="w-full h-7 text-xs rounded-lg border border-input bg-background px-2.5 pl-7 focus:outline-none focus:ring-1 focus:ring-ring"
+                                  autoFocus
+                                />
+                                <svg className="absolute left-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                              </div>
                             </div>
-                            <div className="p-2 space-y-3">
-                              {CONTENT_BLOCK_GROUPS.map(group => {
-                                const groupBlocks = CONTENT_BLOCKS.filter(b => b.group === group.key);
-                                return (
-                                  <div key={group.key}>
-                                    <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/60 px-1.5 mb-1">{group.label}</p>
+                            <div className="overflow-y-auto flex-1 p-2 space-y-2">
+                              {(() => {
+                                const filtered = blockSearch.trim()
+                                  ? CONTENT_BLOCKS.filter(b => b.label.toLowerCase().includes(blockSearch.toLowerCase()) || b.desc.toLowerCase().includes(blockSearch.toLowerCase()))
+                                  : null;
+                                if (filtered) {
+                                  return filtered.length === 0 ? (
+                                    <p className="text-xs text-muted-foreground text-center py-4">Brak wyników dla &ldquo;{blockSearch}&rdquo;</p>
+                                  ) : (
                                     <div className="grid grid-cols-2 gap-0.5">
-                                      {groupBlocks.map(block => {
+                                      {filtered.map(block => {
                                         const Icon = block.icon;
                                         return (
-                                          <button
-                                            key={block.type}
-                                            type="button"
-                                            onClick={() => insertBlock(block.type)}
+                                          <button key={block.type} type="button" onClick={() => { setBlockSearch(""); insertBlock(block.type); }}
                                             className="flex items-center gap-2 px-2.5 py-2 rounded-xl hover:bg-muted transition-colors text-left group"
                                           >
-                                            <span className="w-7 h-7 rounded-lg bg-muted group-hover:bg-background flex items-center justify-center flex-shrink-0 transition-colors">
-                                              <Icon className="w-3.5 h-3.5 text-muted-foreground" />
+                                            <span className={`w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 ${block.color ?? "bg-muted"}`}>
+                                              <Icon className="w-3.5 h-3.5 text-foreground/70" />
                                             </span>
                                             <div className="min-w-0">
                                               <div className="text-xs font-medium text-foreground truncate">{block.label}</div>
@@ -2352,9 +2367,38 @@ const wynik = "przyklad";</code></pre>`).run();
                                         );
                                       })}
                                     </div>
-                                  </div>
-                                );
-                              })}
+                                  );
+                                }
+                                return CONTENT_BLOCK_GROUPS.map(group => {
+                                  const groupBlocks = CONTENT_BLOCKS.filter(b => b.group === group.key);
+                                  return (
+                                    <div key={group.key}>
+                                      <p className={`text-[10px] font-bold uppercase tracking-wider px-1.5 mb-1 ${group.color}`}>{group.label}</p>
+                                      <div className="grid grid-cols-2 gap-0.5">
+                                        {groupBlocks.map(block => {
+                                          const Icon = block.icon;
+                                          return (
+                                            <button
+                                              key={block.type}
+                                              type="button"
+                                              onClick={() => insertBlock(block.type)}
+                                              className="flex items-center gap-2 px-2.5 py-2 rounded-xl hover:bg-muted transition-colors text-left group"
+                                            >
+                                              <span className={`w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 transition-colors ${block.color ?? "bg-muted"}`}>
+                                                <Icon className="w-3.5 h-3.5 text-foreground/70" />
+                                              </span>
+                                              <div className="min-w-0">
+                                                <div className="text-xs font-medium text-foreground truncate">{block.label}</div>
+                                                <div className="text-[10px] text-muted-foreground/70 truncate leading-tight">{block.desc}</div>
+                                              </div>
+                                            </button>
+                                          );
+                                        })}
+                                      </div>
+                                    </div>
+                                  );
+                                });
+                              })()}
                             </div>
                           </motion.div>
                         )}
@@ -3644,5 +3688,70 @@ const wynik = "przyklad";</code></pre>`).run();
         </section>
       </div>
     </div>
+
+    {/* URL Input Modal */}
+    <AnimatePresence>
+      {urlInputModal && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 z-[200] flex items-center justify-center bg-black/40 backdrop-blur-sm"
+          onClick={() => { urlInputModal.resolve(null); setUrlInputModal(null); setUrlInputValue(""); }}
+        >
+          <motion.div
+            initial={{ scale: 0.95, opacity: 0, y: 8 }}
+            animate={{ scale: 1, opacity: 1, y: 0 }}
+            exit={{ scale: 0.95, opacity: 0, y: 8 }}
+            transition={{ duration: 0.15 }}
+            className="bg-popover border border-border rounded-2xl shadow-2xl p-5 w-full max-w-sm mx-4"
+            onClick={e => e.stopPropagation()}
+          >
+            <p className="text-sm font-semibold mb-1">{urlInputModal.label}</p>
+            <p className="text-xs text-muted-foreground mb-3">Wklej lub wpisz adres URL</p>
+            <input
+              type="url"
+              value={urlInputValue}
+              onChange={e => setUrlInputValue(e.target.value)}
+              onKeyDown={e => {
+                if (e.key === "Enter" && urlInputValue.trim()) {
+                  urlInputModal.resolve(urlInputValue.trim());
+                  setUrlInputModal(null);
+                  setUrlInputValue("");
+                }
+                if (e.key === "Escape") {
+                  urlInputModal.resolve(null);
+                  setUrlInputModal(null);
+                  setUrlInputValue("");
+                }
+              }}
+              placeholder="https://..."
+              className="w-full h-9 text-sm rounded-lg border border-input bg-background px-3 focus:outline-none focus:ring-1 focus:ring-ring mb-3"
+              autoFocus
+            />
+            <div className="flex gap-2 justify-end">
+              <button
+                type="button"
+                onClick={() => { urlInputModal.resolve(null); setUrlInputModal(null); setUrlInputValue(""); }}
+                className="h-8 px-3 text-xs rounded-lg border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+              >Anuluj</button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (urlInputValue.trim()) {
+                    urlInputModal.resolve(urlInputValue.trim());
+                    setUrlInputModal(null);
+                    setUrlInputValue("");
+                  }
+                }}
+                disabled={!urlInputValue.trim()}
+                className="h-8 px-4 text-xs rounded-lg bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50"
+              >Wstaw</button>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+    </>
   );
 }
