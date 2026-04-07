@@ -1,4 +1,4 @@
-import { ArrowLeft, Eye, Save, Send, Clock, RotateCcw, CheckCircle, FileText, Archive } from "lucide-react";
+import { ArrowLeft, Eye, Save, Send, Clock, RotateCcw, CheckCircle, FileText, Archive, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { STATUS_OPTIONS } from "@/components/admin/article-editor/config/articleTypes";
 import { Id } from "@/convex/_generated/dataModel";
@@ -12,6 +12,7 @@ interface EditorTopBarProps {
   wordCount: number;
   readTime: number;
   publishedAt?: number;
+  isDirty?: boolean;
   onCancel?: () => void;
   onSave: (statusOverride?: string) => void;
 }
@@ -25,6 +26,7 @@ export default function EditorTopBar({
   wordCount,
   readTime,
   publishedAt,
+  isDirty,
   onCancel,
   onSave,
 }: EditorTopBarProps) {
@@ -32,7 +34,6 @@ export default function EditorTopBar({
   const StatusIcon = currentStatus.icon;
   const isFuture = publishedAt ? publishedAt > Date.now() : false;
 
-  // Context-aware action buttons based on current status
   const renderActions = () => {
     if (status === "published") {
       return (
@@ -73,7 +74,6 @@ export default function EditorTopBar({
         </>
       );
     }
-    // draft (default)
     return (
       <>
         <Button type="button" variant="outline" size="sm" onClick={() => onSave("draft")} disabled={saving}>
@@ -111,6 +111,12 @@ export default function EditorTopBar({
             </span>
           )}
           <span>· {wordCount} słów · {readTime} min</span>
+          {isDirty && (
+            <span className="flex items-center gap-1 text-amber-600 font-semibold">
+              <AlertCircle className="w-3 h-3" />
+              niezapisane zmiany
+            </span>
+          )}
         </div>
       </div>
       <div className="flex items-center gap-2">

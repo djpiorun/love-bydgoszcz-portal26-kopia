@@ -752,6 +752,62 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const publicationUpdatesRef = useRef<HTMLDivElement | null>(null);
   const [showUpdateDateField, setShowUpdateDateField] = useState(!!article?.updatedAt);
 
+  // Dirty state tracking
+  const initialFormRef = useRef<string>("");
+  const [isDirty, setIsDirty] = useState(false);
+  const [showDraftRecovery, setShowDraftRecovery] = useState(false);
+  const DRAFT_KEY = `article_draft_${article?._id ?? "new"}`;
+
+  // Initialize initialFormRef after form is set
+  useEffect(() => {
+    if (initialFormRef.current === "") {
+      initialFormRef.current = JSON.stringify(form);
+    }
+  }, []);
+
+  // Track dirty state
+  useEffect(() => {
+    if (initialFormRef.current === "") return;
+    setIsDirty(JSON.stringify(form) !== initialFormRef.current);
+  }, [form]);
+
+  // localStorage draft recovery — check on mount
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(DRAFT_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        // Only show recovery if it's different from current form
+        if (JSON.stringify(parsed) !== JSON.stringify(form)) {
+          setShowDraftRecovery(true);
+        }
+      }
+    } catch {}
+  }, []);
+
+  // localStorage draft save every 30s when dirty
+  useEffect(() => {
+    if (!isDirty) return;
+    const interval = setInterval(() => {
+      try {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(form));
+      } catch {}
+    }, 30000);
+    return () => clearInterval(interval);
+  }, [isDirty, form, DRAFT_KEY]);
+
+  // beforeunload guard
+  useEffect(() => {
+    const handler = (e: BeforeUnloadEvent) => {
+      if (isDirty) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    };
+    window.addEventListener("beforeunload", handler);
+    return () => window.removeEventListener("beforeunload", handler);
+  }, [isDirty]);
+
   const set = (key: keyof ArticleType, value: any) => setForm(f => ({ ...f, [key]: value }));
   const updateBydgoszczanie = (patch: Partial<ArticleBydgoszczanieDraft>) =>
     setForm((current) => ({
@@ -1672,6 +1728,10 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
         }
       }
 
+      // Clear localStorage draft and reset dirty state after successful save
+      try { localStorage.removeItem(DRAFT_KEY); } catch {}
+      initialFormRef.current = JSON.stringify(form);
+      setIsDirty(false);
       onSave?.(targetArticleId!);
     } catch (err: any) { toast.error(err.message ?? "Błąd zapisu"); }
     finally { setSaving(false); }
@@ -1780,9 +1840,48 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
         wordCount={wordCount}
         readTime={readTime}
         publishedAt={form.publishedAt}
-        onCancel={onCancel}
+        isDirty={isDirty}
+        onCancel={() => {
+          if (isDirty && !window.confirm("Masz niezapisane zmiany. Czy na pewno chcesz wyjść?")) return;
+          try { localStorage.removeItem(DRAFT_KEY); } catch {}
+          onCancel?.();
+        }}
         onSave={handleSave}
       />
+
+      {/* Draft recovery banner */}
+      {showDraftRecovery && (
+        <div className="bg-amber-50 border-b border-amber-200 px-4 py-2 flex items-center gap-3 text-sm">
+          <span className="text-amber-700 font-medium">Znaleziono lokalny szkic z poprzedniej sesji.</span>
+          <button
+            type="button"
+            onClick={() => {
+              try {
+                const saved = localStorage.getItem(DRAFT_KEY);
+                if (saved) {
+                  const parsed = JSON.parse(saved);
+                  setForm(parsed);
+                  toast.success("Szkic przywrócony");
+                }
+              } catch {}
+              setShowDraftRecovery(false);
+            }}
+            className="text-amber-800 font-semibold underline hover:no-underline"
+          >
+            Przywróć
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              try { localStorage.removeItem(DRAFT_KEY); } catch {}
+              setShowDraftRecovery(false);
+            }}
+            className="text-amber-600 hover:text-amber-800"
+          >
+            Odrzuć
+          </button>
+        </div>
+      )}
 
       {/* Main Layout */}
       <div className="flex-1 overflow-y-auto">
