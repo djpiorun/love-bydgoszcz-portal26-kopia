@@ -756,34 +756,46 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const initialFormRef = useRef<string>("");
   const [isDirty, setIsDirty] = useState(false);
   const [showDraftRecovery, setShowDraftRecovery] = useState(false);
-  const DRAFT_KEY = `article_draft_${article?._id ?? "new"}`;
+  const articleId = article?._id;
+  const DRAFT_KEY = `article_draft_${articleId ?? "new"}`;
 
-  // Initialize initialFormRef after form is set
+  // Fields excluded from dirty comparison (auto-filled by useEffect, not user-edited)
+  const getDirtySnapshot = (f: ArticleType) => {
+    const { seoTitle: _st, seoDescription: _sd, ...rest } = f as any;
+    return JSON.stringify(rest);
+  };
+
+  // Reset baseline when article changes (navigating between articles)
   useEffect(() => {
-    if (initialFormRef.current === "") {
-      initialFormRef.current = JSON.stringify(form);
-    }
-  }, []);
+    // Delay by one tick to let auto-fill effects (seoTitle/seoDescription) settle
+    const timer = setTimeout(() => {
+      initialFormRef.current = getDirtySnapshot(form);
+      setIsDirty(false);
+      setShowDraftRecovery(false);
+    }, 50);
+    return () => clearTimeout(timer);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [articleId]);
 
-  // Track dirty state
+  // Track dirty state (exclude auto-filled fields)
   useEffect(() => {
     if (initialFormRef.current === "") return;
-    setIsDirty(JSON.stringify(form) !== initialFormRef.current);
+    setIsDirty(getDirtySnapshot(form) !== initialFormRef.current);
   }, [form]);
 
-  // localStorage draft recovery — check on mount
+  // localStorage draft recovery — check on mount / article change
   useEffect(() => {
     try {
       const saved = localStorage.getItem(DRAFT_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        // Only show recovery if it's different from current form
-        if (JSON.stringify(parsed) !== JSON.stringify(form)) {
-          setShowDraftRecovery(true);
-        }
+      if (!saved) return;
+      const parsed = JSON.parse(saved);
+      // Only show recovery if it's meaningfully different from current form
+      if (getDirtySnapshot(parsed) !== getDirtySnapshot(form)) {
+        setShowDraftRecovery(true);
       }
     } catch {}
-  }, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [articleId]);
 
   // localStorage draft save every 30s when dirty
   useEffect(() => {
