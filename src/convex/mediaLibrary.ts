@@ -1,5 +1,6 @@
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
+import { getAuthUserId } from "@convex-dev/auth/server";
 
 const sourceKindValidator = v.union(
   v.literal("article"),
@@ -51,6 +52,10 @@ export const saveAsset = mutation({
     height: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Unauthorized");
+    const user = await ctx.db.get(userId);
+    if (!user || (user.role !== "admin" && user.role !== "member")) throw new Error("Unauthorized");
     const now = Date.now();
     const existing = await ctx.db
       .query("media_assets")
@@ -116,6 +121,10 @@ export const updateAsset = mutation({
     sourceEntityId: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Unauthorized");
+    const user = await ctx.db.get(userId);
+    if (!user || (user.role !== "admin" && user.role !== "member")) throw new Error("Unauthorized");
     await ctx.db.patch(args.id, {
       folder: normalizeFolder(args.folder),
       tags: normalizeTags(args.tags),

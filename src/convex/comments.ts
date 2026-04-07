@@ -1,5 +1,6 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
+import { getAuthUserId } from "@convex-dev/auth/server";
 
 export const list = query({
   args: {
@@ -45,6 +46,10 @@ export const updateStatus = mutation({
     status: v.union(v.literal("pending"), v.literal("approved"), v.literal("rejected")),
   },
   handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Unauthorized");
+    const user = await ctx.db.get(userId);
+    if (!user || (user.role !== "admin" && user.role !== "member")) throw new Error("Unauthorized");
     await ctx.db.patch(args.id, { status: args.status });
   },
 });
@@ -71,6 +76,10 @@ export const getAll = query({
 export const remove = mutation({
   args: { id: v.id("comments") },
   handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Unauthorized");
+    const user = await ctx.db.get(userId);
+    if (!user || (user.role !== "admin" && user.role !== "member")) throw new Error("Unauthorized");
     await ctx.db.delete(args.id);
   },
 });

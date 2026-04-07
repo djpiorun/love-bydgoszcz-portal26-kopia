@@ -1,5 +1,6 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
+import { getAuthUserId } from "@convex-dev/auth/server";
 
 const categorySubitemValidator = v.object({
   key: v.string(),
@@ -114,6 +115,10 @@ export const save = mutation({
     mediaConvertToWebp: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Unauthorized");
+    const user = await ctx.db.get(userId);
+    if (!user || user.role !== "admin") throw new Error("Unauthorized");
     const existing = await ctx.db.query("settings").first();
     if (existing) {
       await ctx.db.patch(existing._id, args);
@@ -189,6 +194,10 @@ export const saveCategory = mutation({
     isDefault: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Unauthorized");
+    const user = await ctx.db.get(userId);
+    if (!user || user.role !== "admin") throw new Error("Unauthorized");
     const { id, ...data } = args;
     if (id) {
       await ctx.db.patch(id, data);
@@ -201,6 +210,10 @@ export const saveCategory = mutation({
 export const deleteCategory = mutation({
   args: { id: v.id("category_settings") },
   handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Unauthorized");
+    const user = await ctx.db.get(userId);
+    if (!user || user.role !== "admin") throw new Error("Unauthorized");
     await ctx.db.delete(args.id);
   },
 });
@@ -208,6 +221,10 @@ export const deleteCategory = mutation({
 export const seedDefaultCategories = mutation({
   args: {},
   handler: async (ctx) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Unauthorized");
+    const user = await ctx.db.get(userId);
+    if (!user || user.role !== "admin") throw new Error("Unauthorized");
     const existing = await ctx.db.query("category_settings").collect();
     const existingKeys = new Set(existing.map((c) => c.key));
     const defaults = CATEGORY_DEFINITIONS.map((category, index) => ({
