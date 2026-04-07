@@ -1,4 +1,5 @@
 import { useEditor, EditorContent } from "@tiptap/react";
+import { createPortal } from "react-dom";
 import StarterKit from "@tiptap/starter-kit";
 import ImageExtension from "@tiptap/extension-image";
 import LinkExtension from "@tiptap/extension-link";
@@ -38,7 +39,6 @@ function Divider() {
   return <div className="w-px h-4 bg-border mx-0.5 flex-shrink-0 self-center" />;
 }
 
-// Text style presets dropdown
 const TEXT_STYLES = [
   { label: "Akapit", value: "paragraph", action: (editor: ReturnType<typeof useEditor>) => editor?.chain().focus().setParagraph().run() },
   { label: "Śródtytuł H2", value: "h2", action: (editor: ReturnType<typeof useEditor>) => editor?.chain().focus().toggleHeading({ level: 2 }).run() },
@@ -122,13 +122,13 @@ export function WysiwygToolbar({ editor }: { editor: ReturnType<typeof useEditor
   );
 }
 
-// Custom floating bubble menu using selection position
-function FloatingBubbleMenu({ editor, containerRef }: { editor: ReturnType<typeof useEditor>; containerRef: React.RefObject<HTMLDivElement | null> }) {
+// Floating bubble menu — uses portal + fixed positioning to avoid overflow-hidden clipping
+function FloatingBubbleMenu({ editor }: { editor: ReturnType<typeof useEditor> }) {
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
   const [visible, setVisible] = useState(false);
 
   const updatePosition = useCallback(() => {
-    if (!editor || !containerRef.current) return;
+    if (!editor) return;
     const { from, to } = editor.state.selection;
     if (from === to) { setVisible(false); return; }
 
@@ -137,23 +137,23 @@ function FloatingBubbleMenu({ editor, containerRef }: { editor: ReturnType<typeo
 
     const range = selection.getRangeAt(0);
     const rect = range.getBoundingClientRect();
-    const containerRect = containerRef.current.getBoundingClientRect();
-
     if (rect.width === 0) { setVisible(false); return; }
 
     setPos({
-      top: rect.top - containerRect.top - 48,
-      left: Math.max(0, rect.left - containerRect.left + rect.width / 2 - 160),
+      top: rect.top + window.scrollY - 52,
+      left: Math.max(8, rect.left + window.scrollX + rect.width / 2 - 160),
     });
     setVisible(true);
-  }, [editor, containerRef]);
+  }, [editor]);
 
   useEffect(() => {
     if (!editor) return;
     editor.on("selectionUpdate", updatePosition);
-    editor.on("blur", () => setTimeout(() => setVisible(false), 150));
+    const hideOnBlur = () => setTimeout(() => setVisible(false), 200);
+    editor.on("blur", hideOnBlur);
     return () => {
       editor.off("selectionUpdate", updatePosition);
+      editor.off("blur", hideOnBlur);
     };
   }, [editor, updatePosition]);
 
@@ -161,9 +161,9 @@ function FloatingBubbleMenu({ editor, containerRef }: { editor: ReturnType<typeo
 
   const setLink = () => { const url = window.prompt("URL linku:"); if (url) editor.chain().focus().setLink({ href: url }).run(); else editor.chain().focus().unsetLink().run(); };
 
-  return (
+  return createPortal(
     <div
-      className="absolute z-50 flex items-center gap-0.5 px-1.5 py-1 bg-popover border border-border rounded-xl shadow-xl pointer-events-auto"
+      className="fixed z-[9999] flex items-center gap-0.5 px-1.5 py-1 bg-popover border border-border rounded-xl shadow-xl pointer-events-auto"
       style={{ top: pos.top, left: pos.left }}
       onMouseDown={e => e.preventDefault()}
     >
@@ -201,16 +201,16 @@ function FloatingBubbleMenu({ editor, containerRef }: { editor: ReturnType<typeo
         className={`p-1.5 rounded-md transition-all ${editor.isActive("blockquote") ? "bg-primary/15 text-primary" : "text-muted-foreground hover:text-foreground hover:bg-muted"}`} title="Cytat">
         <Quote className="w-3.5 h-3.5" />
       </button>
-    </div>
+    </div>,
+    document.body
   );
 }
 
-// Slash command menu — appears when user types /
+// Slash command menu — uses portal + fixed positioning
 function SlashCommandMenu({ editor, onInsertBlock }: { editor: ReturnType<typeof useEditor>; onInsertBlock: (type: string) => void }) {
   const [visible, setVisible] = useState(false);
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
   const [query, setQuery] = useState("");
-  const menuRef = useRef<HTMLDivElement>(null);
 
   const SLASH_ITEMS = [
     { type: "h2", label: "Śródtytuł H2", icon: "H2" },
@@ -234,24 +234,20 @@ function SlashCommandMenu({ editor, onInsertBlock }: { editor: ReturnType<typeof
     if (!editor) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (visible && e.key === "Escape") { setVisible(false); return; }
+      if (visible && e.key === "Escape") { setVisible(false); }
     };
 
     const handleUpdate = () => {
       if (!editor) return;
       const { $from } = editor.state.selection;
-      const textBefore = $from.nodeBefore?.text ?? "";
       const lineText = $from.parent.textContent;
 
       if (lineText.startsWith("/")) {
         setQuery(lineText.slice(1));
-        // Get cursor position
-        const coords = editor.view.coordsAtPos(editor.state.selection.from);
-        const editorEl = editor.view.dom.closest(".tiptap-editor-container") as HTMLElement;
-        if (editorEl) {
-          const rect = editorEl.getBoundingClientRect();
-          setPos({ top: coords.bottom - rect.top + 4, left: coords.left - rect.left });
-        }
+        try {
+          const coords = editor.view.coordsAtPos(editor.state.selection.from);
+          setPos({ top: coords.bottom + window.scrollY + 4, left: coords.left + window.scrollX });
+        } catch {}
         setVisible(true);
       } else {
         setVisible(false);
@@ -270,7 +266,6 @@ function SlashCommandMenu({ editor, onInsertBlock }: { editor: ReturnType<typeof
 
   const handleSelect = (type: string) => {
     setVisible(false);
-    // Delete the slash command text
     if (editor) {
       const { $from } = editor.state.selection;
       const start = $from.start();
@@ -279,10 +274,9 @@ function SlashCommandMenu({ editor, onInsertBlock }: { editor: ReturnType<typeof
     onInsertBlock(type);
   };
 
-  return (
+  return createPortal(
     <div
-      ref={menuRef}
-      className="absolute z-50 bg-popover border border-border rounded-xl shadow-xl overflow-hidden w-56 max-h-64 overflow-y-auto"
+      className="fixed z-[9999] bg-popover border border-border rounded-xl shadow-xl overflow-hidden w-56 max-h-64 overflow-y-auto"
       style={{ top: pos.top, left: pos.left }}
     >
       <div className="px-2.5 py-1.5 border-b border-border">
@@ -299,7 +293,8 @@ function SlashCommandMenu({ editor, onInsertBlock }: { editor: ReturnType<typeof
           <span className="font-medium text-foreground">{item.label}</span>
         </button>
       ))}
-    </div>
+    </div>,
+    document.body
   );
 }
 
@@ -313,8 +308,6 @@ interface TiptapEditorProps {
 }
 
 export default function TiptapEditor({ value, onChange, placeholder = "Zacznij pisać treść artykułu...", className = "", previewMode = false, onInsertBlock }: TiptapEditorProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
-
   const editor = useEditor({
     extensions: [
       StarterKit,
@@ -346,9 +339,9 @@ export default function TiptapEditor({ value, onChange, placeholder = "Zacznij p
   }, [previewMode, editor]);
 
   return (
-    <div ref={containerRef} className={`tiptap-editor-container relative rounded-xl border border-border overflow-hidden bg-background ${className}`}>
+    <div className={`tiptap-editor-container rounded-xl border border-border overflow-hidden bg-background ${className}`}>
       {!previewMode && <WysiwygToolbar editor={editor} />}
-      {editor && !previewMode && <FloatingBubbleMenu editor={editor} containerRef={containerRef} />}
+      {editor && !previewMode && <FloatingBubbleMenu editor={editor} />}
       {editor && !previewMode && onInsertBlock && <SlashCommandMenu editor={editor} onInsertBlock={onInsertBlock} />}
       <EditorContent
         editor={editor}
