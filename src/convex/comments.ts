@@ -27,11 +27,31 @@ export const create = mutation({
     parentId: v.optional(v.id("comments")),
   },
   handler: async (ctx, args) => {
+    // Basic rate limit: max 1 comment per 15s per targetId (anti-spam)
+    const THROTTLE_MS = 15_000;
+    const recent = await ctx.db
+      .query("comments")
+      .withIndex("by_target", (q) =>
+        q.eq("targetId", args.targetId).eq("targetType", args.targetType)
+      )
+      .order("desc")
+      .take(1);
+    if (recent.length > 0 && Date.now() - recent[0].createdAt < THROTTLE_MS) {
+      throw new Error("Zbyt wiele komentarzy. Poczekaj chwilę przed dodaniem kolejnego.");
+    }
+
+    // Basic content validation
+    const content = args.content.trim();
+    if (!content || content.length < 2) throw new Error("Komentarz jest za krótki.");
+    if (content.length > 2000) throw new Error("Komentarz jest za długi (max 2000 znaków).");
+    const authorName = args.authorName.trim();
+    if (!authorName || authorName.length < 2) throw new Error("Podaj imię lub pseudonim.");
+
     return await ctx.db.insert("comments", {
       targetId: args.targetId,
       targetType: args.targetType,
-      authorName: args.authorName,
-      content: args.content,
+      authorName,
+      content,
       createdAt: Date.now(),
       likes: 0,
       status: "approved",

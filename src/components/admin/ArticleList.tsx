@@ -4,6 +4,14 @@ import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { ADMIN_FALLBACK_CATEGORIES } from "@/lib/adminCategories";
 
+const STATUS_OPTIONS = [
+  { value: "all", label: "Wszystkie statusy" },
+  { value: "published", label: "Opublikowane" },
+  { value: "draft", label: "Szkice" },
+  { value: "scheduled", label: "Zaplanowane" },
+  { value: "archived", label: "Archiwum" },
+];
+
 const LABEL_OPTIONS = [
   { value: "all", label: "Wszystkie etykiety" },
   { value: "labelUrgent", label: "🔴 PILNE" },
@@ -20,6 +28,8 @@ export default function ArticleList({
   setSearchQuery,
   categoryFilter,
   setCategoryFilter,
+  statusFilter,
+  setStatusFilter,
   handleEdit,
   handleDelete
 }: any) {
@@ -78,6 +88,15 @@ export default function ArticleList({
             <option value="all">Wszystkie kategorie</option>
             {categories.map(cat => (
               <option key={cat.value} value={cat.value}>{cat.label}</option>
+            ))}
+          </select>
+          <select
+            value={statusFilter}
+            onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }}
+            className="px-4 py-2 rounded-xl border border-border bg-background focus:ring-2 focus:ring-primary/20 outline-none"
+          >
+            {STATUS_OPTIONS.map(opt => (
+              <option key={opt.value} value={opt.value}>{opt.label}</option>
             ))}
           </select>
           <select

@@ -252,7 +252,7 @@ export const getByAuthor = query({
 export const getAll = query({
   args: {},
   handler: async (ctx) => {
-    const articles = await ctx.db.query("articles").order("desc").collect();
+    const articles = await ctx.db.query("articles").order("desc").take(500);
     return await Promise.all(articles.map((article) => hydrateInterviewBlocks(ctx, article)));
   },
 });
@@ -530,6 +530,17 @@ export const update = mutation({
     const user = await ctx.db.get(userId);
     if (!user || (user.role !== "admin" && user.role !== "member")) throw new Error("Unauthorized");
     const { id, ...updates } = args;
+
+    // Validate slug uniqueness if slug is being changed
+    if (typeof updates.slug === "string" && updates.slug.trim()) {
+      const existing = await ctx.db
+        .query("articles")
+        .withIndex("by_slug", (q) => q.eq("slug", updates.slug!))
+        .first();
+      if (existing && existing._id !== id) {
+        throw new Error(`Slug "${updates.slug}" jest już zajęty przez inny artykuł.`);
+      }
+    }
 
     const nextUpdates = {
       ...updates,

@@ -15,6 +15,7 @@ export default function AdminArticles() {
   const [isCreating, setIsCreating] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
 
   const filteredArticles = useMemo(() => {
     if (!articles) return [];
@@ -22,9 +23,10 @@ export default function AdminArticles() {
       const matchesSearch = article.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
                             article.author.toLowerCase().includes(searchQuery.toLowerCase());
       const matchesCategory = categoryFilter === "all" || article.category === categoryFilter;
-      return matchesSearch && matchesCategory;
+      const matchesStatus = statusFilter === "all" || article.status === statusFilter;
+      return matchesSearch && matchesCategory && matchesStatus;
     });
-  }, [articles, searchQuery, categoryFilter]);
+  }, [articles, searchQuery, categoryFilter, statusFilter]);
 
   const handleEdit = (article: any) => {
     setEditingArticle(article);
@@ -89,6 +91,8 @@ export default function AdminArticles() {
         setSearchQuery={setSearchQuery}
         categoryFilter={categoryFilter}
         setCategoryFilter={setCategoryFilter}
+        statusFilter={statusFilter}
+        setStatusFilter={setStatusFilter}
         handleEdit={handleEdit}
         handleDelete={handleDelete}
       />

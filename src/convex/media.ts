@@ -33,6 +33,14 @@ export const createUploadUrl = action({
     folder: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
+    // Auth guard: only admin or member can upload
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) throw new Error("Unauthorized");
+    const user = await ctx.runQuery(api.users.currentUser, {}) as any;
+    if (!user || (user.role !== "admin" && user.role !== "member")) {
+      throw new Error("Unauthorized");
+    }
+
     const settings = await ctx.runQuery(api.settings.get, {}) as any;
 
     if (
