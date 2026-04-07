@@ -41,6 +41,8 @@ import LinkExtension from "@tiptap/extension-link";
 import TextAlign from "@tiptap/extension-text-align";
 import UnderlineExtension from "@tiptap/extension-underline";
 import Placeholder from "@tiptap/extension-placeholder";
+import Highlight from "@tiptap/extension-highlight";
+import { TextStyle } from "@tiptap/extension-text-style";
 import { CATEGORIES, LAYOUTS, GRAPHICS_LAYOUTS, CATEGORY_LAYOUTS } from "@/components/admin/article-editor/config/categories";
 import { ARTICLE_TYPES, STATUS_OPTIONS, RIGHT_TABS, BOTTOM_TABS } from "@/components/admin/article-editor/config/articleTypes";
 import { CONTENT_BLOCKS, CONTENT_BLOCK_GROUPS, DEFAULT_ARTICLE_ELEMENTS } from "@/components/admin/article-editor/config/contentBlocks";
@@ -744,7 +746,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const [bottomTab, setBottomTab] = useState("settings");
   const [rightCollapsed, setRightCollapsed] = useState(false);
   const [publicationUpdates, setPublicationUpdates] = useState<PublicationUpdateDraft[]>([]);
-  const [editorMode, setEditorMode] = useState<"visual" | "html">("visual");
+  const [editorMode, setEditorMode] = useState<"visual" | "html" | "preview">("visual");
   const [htmlContent, setHtmlContent] = useState(article?.content ?? "");
   const [slugCopied, setSlugCopied] = useState(false);
   const [slugManuallyEdited, setSlugManuallyEdited] = useState(!!article?.slug);
@@ -1146,6 +1148,8 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
       ImageExtension,
       LinkExtension.configure({ openOnClick: false }),
       TextAlign.configure({ types: ["heading", "paragraph"] }),
+      Highlight.configure({ multicolor: false }),
+      TextStyle,
       Placeholder.configure({ placeholder: "Zacznij pisać treść artykułu..." }),
     ],
     content: article?.content ?? "",
@@ -2309,6 +2313,9 @@ const wynik = "przyklad";</code></pre>`).run();
                   <button type="button" onClick={() => setEditorMode("visual")}
                     className={`px-3 py-1.5 font-semibold transition-colors border-r border-border ${editorMode === "visual" ? "bg-background text-primary" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"}`}
                   >Wizualny</button>
+                  <button type="button" onClick={() => setEditorMode("preview")}
+                    className={`px-3 py-1.5 font-semibold transition-colors border-r border-border ${editorMode === "preview" ? "bg-background text-primary" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"}`}
+                  >Podgląd</button>
                   <button type="button" onClick={() => setEditorMode("html")}
                     className={`px-3 py-1.5 font-semibold transition-colors ${editorMode === "html" ? "bg-background text-primary" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"}`}
                   >HTML</button>
@@ -2481,15 +2488,31 @@ const wynik = "przyklad";</code></pre>`).run();
                 </div>
               ) : (
                 <>
-                  {editorMode === "visual" ? (
-                    <div className="rounded-b-xl border border-border overflow-hidden">
-                      <WysiwygToolbar editor={editor} />
-                      <div className="bg-background">
-                        <EditorContent
-                          editor={editor}
-                          className="article-content prose prose-sm max-w-none min-h-[400px] p-4 focus:outline-none [&_.ProseMirror]:outline-none [&_.ProseMirror]:min-h-[380px] [&_.ProseMirror_p.is-editor-empty:first-child::before]:content-[attr(data-placeholder)] [&_.ProseMirror_p.is-editor-empty:first-child::before]:text-muted-foreground/50 [&_.ProseMirror_p.is-editor-empty:first-child::before]:pointer-events-none [&_.ProseMirror_p.is-editor-empty:first-child::before]:float-left [&_.ProseMirror_p.is-editor-empty:first-child::before]:h-0"
+                  {editorMode === "visual" || editorMode === "preview" ? (
+                    <div className={`rounded-b-xl border border-border overflow-hidden ${editorMode === "preview" ? "bg-card" : ""}`}>
+                      {editorMode === "preview" && (
+                        <div className="px-4 py-2 bg-muted/30 border-b border-border flex items-center gap-2">
+                          <Eye className="w-3.5 h-3.5 text-muted-foreground" />
+                          <span className="text-xs text-muted-foreground font-medium">Podgląd artykułu — wygląd jak po publikacji</span>
+                        </div>
+                      )}
+                      {editorMode === "visual" && editor && (
+                        <>
+                          <WysiwygToolbar editor={editor} />
+                          <div className="bg-background relative">
+                            <EditorContent
+                              editor={editor}
+                              className="article-content prose prose-sm max-w-none min-h-[400px] p-6 focus:outline-none [&_.ProseMirror]:outline-none [&_.ProseMirror]:min-h-[380px] [&_.ProseMirror_p.is-editor-empty:first-child::before]:content-[attr(data-placeholder)] [&_.ProseMirror_p.is-editor-empty:first-child::before]:text-muted-foreground/50 [&_.ProseMirror_p.is-editor-empty:first-child::before]:pointer-events-none [&_.ProseMirror_p.is-editor-empty:first-child::before]:float-left [&_.ProseMirror_p.is-editor-empty:first-child::before]:h-0"
+                            />
+                          </div>
+                        </>
+                      )}
+                      {editorMode === "preview" && (
+                        <div
+                          className="article-content prose prose-sm max-w-none min-h-[400px] p-8 pointer-events-none select-text"
+                          dangerouslySetInnerHTML={{ __html: form.content || "<p class='text-muted-foreground italic'>Brak treści artykułu.</p>" }}
                         />
-                      </div>
+                      )}
                     </div>
                   ) : (
                     <div className="rounded-b-xl border border-border overflow-hidden">

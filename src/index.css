@@ -1344,6 +1344,88 @@ body {
   box-shadow: 0 24px 60px -32px rgba(0, 0, 0, 0.42);
 }
 
+
+/* TipTap editor — highlight mark */
+.article-content mark,
+.ProseMirror mark {
+  background: color-mix(in oklab, oklch(0.88 0.18 85) 55%, transparent);
+  color: inherit;
+  border-radius: 0.2em;
+  padding: 0.05em 0.15em;
+}
+.dark .article-content mark,
+.dark .ProseMirror mark {
+  background: color-mix(in oklab, oklch(0.72 0.18 85) 35%, transparent);
+}
+
+/* TipTap editor container — editorial typography */
+.tiptap-editor-container .ProseMirror {
+  font-size: 1rem;
+  line-height: 1.75;
+  color: hsl(var(--foreground));
+  max-width: 72ch;
+  margin: 0 auto;
+}
+.tiptap-editor-container .ProseMirror p {
+  margin-bottom: 1em;
+}
+.tiptap-editor-container .ProseMirror h2 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  margin-top: 1.5em;
+  margin-bottom: 0.5em;
+  letter-spacing: -0.03em;
+}
+.tiptap-editor-container .ProseMirror h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-top: 1.25em;
+  margin-bottom: 0.4em;
+  letter-spacing: -0.02em;
+}
+.tiptap-editor-container .ProseMirror blockquote {
+  border-left: 4px solid hsl(var(--primary));
+  padding-left: 1em;
+  margin: 1.5em 0;
+  font-style: italic;
+  color: hsl(var(--muted-foreground));
+  font-size: 1.05rem;
+}
+.tiptap-editor-container .ProseMirror ul,
+.tiptap-editor-container .ProseMirror ol {
+  padding-left: 1.5em;
+  margin-bottom: 1em;
+}
+.tiptap-editor-container .ProseMirror li {
+  margin-bottom: 0.35em;
+  line-height: 1.7;
+}
+.tiptap-editor-container .ProseMirror code {
+  background: hsl(var(--muted));
+  padding: 0.15em 0.4em;
+  border-radius: 0.3em;
+  font-size: 0.875em;
+  font-family: monospace;
+}
+.tiptap-editor-container .ProseMirror hr {
+  border: none;
+  border-top: 2px solid hsl(var(--border));
+  margin: 2em 0;
+}
+.tiptap-editor-container .ProseMirror img {
+  max-width: 100%;
+  border-radius: 0.75rem;
+  margin: 1.5em 0;
+}
+/* Placeholder */
+.tiptap-editor-container .ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: hsl(var(--muted-foreground) / 0.5);
+  pointer-events: none;
+  float: left;
+  height: 0;
+}
+
 @layer utilities {
   /* ... existing utility styles ... */
 
