@@ -50,6 +50,7 @@ import LayoutTab from "@/components/admin/article-editor/panels/LayoutTab";
 import TiptapEditor, { WysiwygToolbar } from "@/components/admin/article-editor/blocks/TiptapEditor";
 import EditorTopBar from "@/components/admin/article-editor/panels/EditorTopBar";
 import EditorRightPanel from "@/components/admin/article-editor/panels/EditorRightPanel";
+import BlockInsertModal, { BLOCK_MODAL_TYPES } from "@/components/admin/article-editor/blocks/BlockInsertModal";
 import AuthorAutocomplete from "@/components/admin/article-editor/helpers/AuthorAutocomplete";
 import CollapsibleSection from "@/components/admin/article-editor/helpers/CollapsibleSection";
 import NativeSelect from "@/components/admin/article-editor/helpers/NativeSelect";
@@ -751,6 +752,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const [blockSearch, setBlockSearch] = useState("");
   const [urlInputModal, setUrlInputModal] = useState<{ type: string; label: string; resolve: (url: string | null) => void } | null>(null);
   const [urlInputValue, setUrlInputValue] = useState("");
+  const [blockInsertModal, setBlockInsertModal] = useState<{ type: string } | null>(null);
   const bottomPanelRef = useRef<HTMLElement | null>(null);
   const publicationUpdatesRef = useRef<HTMLDivElement | null>(null);
   const [showUpdateDateField, setShowUpdateDateField] = useState(!!article?.updatedAt);
@@ -1818,17 +1820,20 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
 const wynik = "przyklad";</code></pre>`).run();
         break;
       case "expertquote":
-        editor.chain().focus().insertContent(`<blockquote class="article-expert-quote"><p>„Wpisz tutaj ekspercki komentarz lub cytat, który wnosi kontekst do materiału."</p><cite>Imię i nazwisko, funkcja / instytucja</cite></blockquote>`).run();
-        break;
+        setBlocksDropdownOpen(false);
+        setBlockInsertModal({ type: "expertquote" });
+        return;
       case "info_box":
-        editor.chain().focus().insertContent(`<aside class="article-info-box"><h3>Co warto wiedzieć?</h3><p>Krótki kontekst, definicja pojęcia albo doprecyzowanie dla czytelnika.</p></aside>`).run();
-        break;
+        setBlocksDropdownOpen(false);
+        setBlockInsertModal({ type: "info_box" });
+        return;
       case "official_note":
         editor.chain().focus().insertContent(`<aside class="article-official-note"><strong>Stanowisko instytucji</strong><p>W tym miejscu wstaw komunikat urzędu, rzecznika lub partnera wydarzenia.</p></aside>`).run();
         break;
       case "key_points":
-        editor.chain().focus().insertContent(`<section class="article-key-points"><h3>Najważniejsze punkty</h3><ul><li>Najważniejsza informacja dla mieszkańców</li><li>Druga najważniejsza rzecz w skrócie</li><li>Trzeci punkt do zapamiętania</li></ul></section>`).run();
-        break;
+        setBlocksDropdownOpen(false);
+        setBlockInsertModal({ type: "key_points" });
+        return;
       case "timeline":
         editor.chain().focus().insertContent(`<section class="article-timeline"><div class="timeline-item"><strong>08:00</strong><p>Początek wydarzeń lub pierwszy komunikat.</p></div><div class="timeline-item"><strong>11:30</strong><p>Najważniejszy zwrot akcji lub decyzja.</p></div><div class="timeline-item"><strong>15:00</strong><p>Stan obecny i co dalej.</p></div></section>`).run();
         break;
@@ -1836,14 +1841,16 @@ const wynik = "przyklad";</code></pre>`).run();
         editor.chain().focus().insertContent(`<section class="article-stats-grid"><div><strong>12</strong><span>dni prac</span></div><div><strong>3,2 mln</strong><span>wartość inwestycji</span></div><div><strong>7</strong><span>nowych miejsc</span></div></section>`).run();
         break;
       case "faq":
-        editor.chain().focus().insertContent(`<section class="article-faq"><div class="faq-item"><strong>Pytanie pierwsze — co się stało?</strong><p>Odpowiedź na pierwsze pytanie z kontekstem i wyjaśnieniem dla czytelnika.</p></div><div class="faq-item"><strong>Pytanie drugie — co to oznacza?</strong><p>Odpowiedź na drugie pytanie z konkretnymi informacjami.</p></div></section>`).run();
-        break;
+        setBlocksDropdownOpen(false);
+        setBlockInsertModal({ type: "faq" });
+        return;
       case "pros_cons":
         editor.chain().focus().insertContent(`<section class="article-pros-cons"><div class="pros-col"><strong>Plusy</strong><ul><li>Pierwszy pozytywny aspekt</li><li>Drugi pozytywny aspekt</li></ul></div><div class="cons-col"><strong>Minusy</strong><ul><li>Pierwszy negatywny aspekt</li><li>Drugi negatywny aspekt</li></ul></div></section>`).run();
         break;
       case "alert":
-        editor.chain().focus().insertContent(`<aside class="article-alert"><strong>Ważne</strong><p>Wpisz tutaj ostrzeżenie, ważną informację lub komunikat wymagający szczególnej uwagi czytelnika.</p></aside>`).run();
-        break;
+        setBlocksDropdownOpen(false);
+        setBlockInsertModal({ type: "alert" });
+        return;
       case "context_box":
         editor.chain().focus().insertContent(`<aside class="article-context-box"><h3>Kontekst</h3><p>Tło wydarzeń, historia sprawy lub wyjaśnienie dla czytelnika, który nie śledził tematu wcześniej.</p></aside>`).run();
         break;
@@ -1851,11 +1858,13 @@ const wynik = "przyklad";</code></pre>`).run();
         editor.chain().focus().insertContent(`<section class="article-numbers"><div><strong>1 200</strong><span>mieszkańców dotkniętych</span></div><div><strong>48 h</strong><span>czas reakcji służb</span></div><div><strong>3</strong><span>podjęte decyzje</span></div><div><strong>2026</strong><span>rok realizacji</span></div></section>`).run();
         break;
       case "cta":
-        editor.chain().focus().insertContent(`<div class="article-cta"><p>Chcesz wiedzieć więcej? Śledź nasze relacje na bieżąco.</p><a href="#" class="article-cta-btn">Czytaj więcej</a></div>`).run();
-        break;
+        setBlocksDropdownOpen(false);
+        setBlockInsertModal({ type: "cta" });
+        return;
       case "readmore":
-        editor.chain().focus().insertContent(`<div class="article-readmore"><span class="readmore-label">Czytaj też</span><a href="#">Tytuł powiązanego artykułu lub materiału</a></div>`).run();
-        break;
+        setBlocksDropdownOpen(false);
+        setBlockInsertModal({ type: "readmore" });
+        return;
       case "image": {
         const url = await new Promise<string | null>(resolve => setUrlInputModal({ type: "image", label: "URL zdjęcia", resolve }));
         if (url) {
@@ -3688,6 +3697,18 @@ const wynik = "przyklad";</code></pre>`).run();
         </section>
       </div>
     </div>
+
+    {/* Block Insert Modal (2.0) */}
+    {blockInsertModal && (
+      <BlockInsertModal
+        blockType={blockInsertModal.type}
+        onInsert={(html) => {
+          if (editor) editor.chain().focus().insertContent(html).run();
+          setBlockInsertModal(null);
+        }}
+        onClose={() => setBlockInsertModal(null)}
+      />
+    )}
 
     {/* URL Input Modal */}
     <AnimatePresence>
