@@ -2240,7 +2240,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
               <div className="flex items-center gap-2 mb-0">
                 <div className="flex rounded-t-lg border border-b-0 border-border overflow-hidden text-xs bg-muted/30">
                   <button type="button" onClick={() => setEditorMode("visual")}
-                    className={`px-3 py-1.5 font-semibold transition-colors ${editorMode === "visual" ? "bg-background text-primary border-r border-border" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"}`}
+                    className={`px-3 py-1.5 font-semibold transition-colors border-r border-border ${editorMode === "visual" ? "bg-background text-primary" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"}`}
                   >Wizualny</button>
                   <button type="button" onClick={() => setEditorMode("html")}
                     className={`px-3 py-1.5 font-semibold transition-colors ${editorMode === "html" ? "bg-background text-primary" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"}`}
