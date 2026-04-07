@@ -20,9 +20,9 @@ function TipBtn({ onClick, active, title, children }: { onClick: () => void; act
       type="button"
       title={title}
       onMouseDown={e => { e.preventDefault(); onClick(); }}
-      className={`p-1.5 rounded transition-all ${
+      className={`p-1.5 rounded-md transition-all ${
         active
-          ? "bg-primary text-primary-foreground shadow-sm"
+          ? "bg-primary/15 text-primary shadow-sm ring-1 ring-primary/20"
           : "hover:bg-background hover:shadow-sm text-muted-foreground hover:text-foreground"
       }`}
     >
@@ -32,7 +32,7 @@ function TipBtn({ onClick, active, title, children }: { onClick: () => void; act
 }
 
 function Divider() {
-  return <div className="w-px h-5 bg-border/70 mx-0.5 flex-shrink-0" />;
+  return <div className="w-px h-4 bg-border mx-0.5 flex-shrink-0 self-center" />;
 }
 
 export function WysiwygToolbar({ editor }: { editor: ReturnType<typeof useEditor> }) {
@@ -41,15 +41,15 @@ export function WysiwygToolbar({ editor }: { editor: ReturnType<typeof useEditor
   const setLink = () => { const url = window.prompt("URL linku:"); if (url) editor.chain().focus().setLink({ href: url }).run(); else editor.chain().focus().unsetLink().run(); };
 
   return (
-    <div className="flex items-center gap-0.5 px-2 py-1.5 bg-muted/40 border-b border-border flex-wrap sticky top-0 z-10">
+    <div className="flex items-center gap-0.5 px-2.5 py-2 bg-muted/30 border-b border-border flex-wrap sticky top-0 z-10">
       {/* Historia */}
       <TipBtn onClick={() => editor.chain().focus().undo().run()} title="Cofnij (Ctrl+Z)"><Undo className="w-3.5 h-3.5" /></TipBtn>
       <TipBtn onClick={() => editor.chain().focus().redo().run()} title="Ponów (Ctrl+Y)"><Redo className="w-3.5 h-3.5" /></TipBtn>
       <Divider />
       {/* Nagłówki */}
-      <TipBtn onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()} active={editor.isActive("heading", { level: 2 })} title="Nagłówek H2 — duży śródtytuł sekcji"><Heading2 className="w-3.5 h-3.5" /></TipBtn>
-      <TipBtn onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()} active={editor.isActive("heading", { level: 3 })} title="Nagłówek H3 — mniejszy śródtytuł"><Heading3 className="w-3.5 h-3.5" /></TipBtn>
-      <TipBtn onClick={() => editor.chain().focus().setParagraph().run()} active={editor.isActive("paragraph")} title="Akapit — normalny tekst"><Type className="w-3.5 h-3.5" /></TipBtn>
+      <TipBtn onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()} active={editor.isActive("heading", { level: 2 })} title="Nagłówek H2"><Heading2 className="w-3.5 h-3.5" /></TipBtn>
+      <TipBtn onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()} active={editor.isActive("heading", { level: 3 })} title="Nagłówek H3"><Heading3 className="w-3.5 h-3.5" /></TipBtn>
+      <TipBtn onClick={() => editor.chain().focus().setParagraph().run()} active={editor.isActive("paragraph")} title="Akapit"><Type className="w-3.5 h-3.5" /></TipBtn>
       <Divider />
       {/* Formatowanie inline */}
       <TipBtn onClick={() => editor.chain().focus().toggleBold().run()} active={editor.isActive("bold")} title="Pogrubienie (Ctrl+B)"><Bold className="w-3.5 h-3.5" /></TipBtn>
@@ -58,9 +58,9 @@ export function WysiwygToolbar({ editor }: { editor: ReturnType<typeof useEditor
       <TipBtn onClick={() => editor.chain().focus().toggleStrike().run()} active={editor.isActive("strike")} title="Przekreślenie"><Strikethrough className="w-3.5 h-3.5" /></TipBtn>
       <Divider />
       {/* Wyrównanie */}
-      <TipBtn onClick={() => editor.chain().focus().setTextAlign("left").run()} active={editor.isActive({ textAlign: "left" })} title="Wyrównaj do lewej"><AlignLeft className="w-3.5 h-3.5" /></TipBtn>
+      <TipBtn onClick={() => editor.chain().focus().setTextAlign("left").run()} active={editor.isActive({ textAlign: "left" })} title="Do lewej"><AlignLeft className="w-3.5 h-3.5" /></TipBtn>
       <TipBtn onClick={() => editor.chain().focus().setTextAlign("center").run()} active={editor.isActive({ textAlign: "center" })} title="Wyśrodkuj"><AlignCenter className="w-3.5 h-3.5" /></TipBtn>
-      <TipBtn onClick={() => editor.chain().focus().setTextAlign("right").run()} active={editor.isActive({ textAlign: "right" })} title="Wyrównaj do prawej"><AlignRight className="w-3.5 h-3.5" /></TipBtn>
+      <TipBtn onClick={() => editor.chain().focus().setTextAlign("right").run()} active={editor.isActive({ textAlign: "right" })} title="Do prawej"><AlignRight className="w-3.5 h-3.5" /></TipBtn>
       <Divider />
       {/* Listy i bloki */}
       <TipBtn onClick={() => editor.chain().focus().toggleBulletList().run()} active={editor.isActive("bulletList")} title="Lista punktowana"><List className="w-3.5 h-3.5" /></TipBtn>

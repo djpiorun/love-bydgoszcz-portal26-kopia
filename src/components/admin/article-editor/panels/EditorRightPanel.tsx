@@ -76,20 +76,22 @@ export default function EditorRightPanel({
             animate={{ width: 320, opacity: 1 }}
             exit={{ width: 0, opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="border-l border-border bg-slate-50/80 flex-shrink-0 overflow-hidden self-start"
+            className="border-l border-border bg-muted/20 flex-shrink-0 overflow-hidden self-start"
           >
             <div className="flex h-full flex-col">
-              <div className="border-b border-border bg-background/95 p-4 backdrop-blur">
-                <div className="rounded-2xl border border-border bg-muted/30 p-1">
-                  <div className="flex gap-1">
+              <div className="border-b border-border bg-background/80 p-3 backdrop-blur-sm">
+                <div className="rounded-xl border border-border bg-muted/40 p-0.5">
+                  <div className="flex gap-0.5">
                     {RIGHT_TABS.map(tab => (
                       <button key={tab.id} type="button" onClick={() => setRightTab(tab.id)}
-                        className={`flex-1 rounded-xl py-2.5 flex items-center justify-center gap-1.5 text-xs font-semibold transition-colors relative ${
-                          rightTab === tab.id ? "text-foreground bg-background shadow-sm" : "text-muted-foreground hover:text-foreground"
+                        className={`flex-1 rounded-lg py-2 flex items-center justify-center gap-1 text-[11px] font-semibold transition-all relative ${
+                          rightTab === tab.id
+                            ? "text-foreground bg-background shadow-sm"
+                            : "text-muted-foreground hover:text-foreground hover:bg-background/50"
                         }`}
                       >
-                        <tab.icon className="w-3.5 h-3.5" />
-                        <span>{tab.label}</span>
+                        <tab.icon className="w-3.5 h-3.5 flex-shrink-0" />
+                        <span className="truncate">{tab.label}</span>
                       </button>
                     ))}
                   </div>
@@ -99,30 +101,32 @@ export default function EditorRightPanel({
               <div className="flex-1 overflow-y-auto">
                 {/* Podstawowe Tab */}
                 {rightTab === "basic" && (
-                  <div className="p-4 space-y-4">
-                    <div className="rounded-2xl border border-border bg-background p-4 shadow-sm">
+                  <div className="p-3 space-y-3">
+                    <div className="rounded-xl border border-border bg-card p-3.5 shadow-sm">
                       <div>
-                        <Label className="text-xs mb-1.5 block">Kategoria</Label>
+                        <Label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide mb-1.5 block">Kategoria</Label>
                         <CategoryPicker value={form.category} onChange={v => set("category", v)} options={categoryOptions} />
                       </div>
 
-                      <div className="mt-4">
-                        <Label className="text-xs mb-1.5 block">Typ Artykułu (szablon)</Label>
+                      <div className="mt-3.5">
+                        <Label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide mb-1.5 block">Typ artykułu</Label>
                         <ArticleTypePicker value={form.articleType ?? "news"} onChange={v => set("articleType", v)} />
                       </div>
-                      <div className="mt-4">
-                        <Label className="text-xs mb-1.5 block">Data i Godzina Publikacji</Label>
-                        <p className="mb-2 text-[11px] text-muted-foreground">
+
+                      <div className="mt-3.5">
+                        <Label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide mb-1.5 block">Data publikacji</Label>
+                        <p className="mb-1.5 text-[10px] text-muted-foreground">
                           Teraz: {new Date(now).toLocaleString("pl-PL", { dateStyle: "short", timeStyle: "short" })}
                         </p>
                         <input
                           type="datetime-local"
                           value={new Date(form.publishedAt).toISOString().slice(0, 16)}
                           onChange={e => set("publishedAt", new Date(e.target.value).getTime())}
-                          className="h-9 text-sm w-full rounded-md border border-input bg-background px-3 py-1 shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                          className="h-8 text-xs w-full rounded-lg border border-input bg-background px-3 py-1 shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                         />
                         {isFuturePublication && (
-                          <div className="mt-2 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-2 text-[11px] font-semibold text-blue-700">
+                          <div className="mt-2 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1.5 text-[11px] font-semibold text-blue-700 flex items-center gap-1.5">
+                            <span className="w-1.5 h-1.5 rounded-full bg-blue-500 flex-shrink-0" />
                             Zaplanowana publikacja
                           </div>
                         )}
@@ -134,37 +138,37 @@ export default function EditorRightPanel({
                               set("updatedAt", Date.now());
                               setShowUpdateDateField(true);
                             }}
-                            className="mt-2 text-[11px] text-muted-foreground transition-colors hover:text-foreground"
+                            className="mt-2 text-[11px] text-muted-foreground transition-colors hover:text-foreground underline underline-offset-2"
                           >
-                            Aktualizacja daty publikacji
+                            Ustaw datę aktualizacji
                           </button>
                         )}
 
                         {showUpdateDateField && (
-                          <div className="mt-3 rounded-xl border border-border bg-muted/20 p-3">
-                            <Label className="text-[11px] mb-1.5 block text-muted-foreground">Data i godzina aktualizacji artykułu</Label>
+                          <div className="mt-2.5 rounded-lg border border-border bg-muted/20 p-2.5">
+                            <Label className="text-[10px] mb-1.5 block text-muted-foreground">Data aktualizacji</Label>
                             <input
                               type="datetime-local"
                               value={new Date(form.updatedAt ?? Date.now()).toISOString().slice(0, 16)}
                               onChange={e => set("updatedAt", new Date(e.target.value).getTime())}
-                              className="h-9 text-sm w-full rounded-md border border-input bg-background px-3 py-1 shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                              className="h-8 text-xs w-full rounded-lg border border-input bg-background px-3 py-1 shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                             />
                           </div>
                         )}
 
                         {form.updatedAt && (
-                          <p className="mt-2 text-[11px] text-muted-foreground">
+                          <p className="mt-1.5 text-[10px] text-muted-foreground">
                             Aktualizowano: {new Date(form.updatedAt).toLocaleString("pl-PL", { dateStyle: "short", timeStyle: "short" })}
                           </p>
                         )}
                       </div>
                     </div>
 
-                    <div className="rounded-2xl border border-border bg-background p-4 shadow-sm">
+                    <div className="rounded-xl border border-border bg-card p-3.5 shadow-sm">
                       <div className="flex items-center justify-between mb-3">
-                        <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Autorzy</p>
+                        <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">Autorzy</p>
                         {/* Author mode toggle */}
-                        <div className="flex items-center gap-1 rounded-lg border border-border bg-muted/30 p-0.5">
+                        <div className="flex items-center gap-0.5 rounded-lg border border-border bg-muted/40 p-0.5">
                           <button
                             type="button"
                             onClick={() => setAuthorMode("system")}
@@ -187,7 +191,7 @@ export default function EditorRightPanel({
                       </div>
 
                       <div>
-                        <Label className="text-xs mb-1.5 block">Autor</Label>
+                        <Label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide mb-1.5 block">Autor</Label>
                         {authorMode === "system" ? (
                           <AuthorAutocomplete value={form.author} onChange={v => set("author", v)} />
                         ) : (
@@ -197,7 +201,7 @@ export default function EditorRightPanel({
                               value={form.author}
                               onChange={e => set("author", e.target.value)}
                               placeholder="Wpisz nazwę autora..."
-                              className="h-9 text-sm pl-8"
+                              className="h-8 text-xs pl-8"
                             />
                           </div>
                         )}
@@ -206,16 +210,16 @@ export default function EditorRightPanel({
                         )}
                       </div>
 
-                      <div className="mt-4">
+                      <div className="mt-3">
                         <div className="flex items-center justify-between mb-1.5">
-                          <Label className="text-xs">Współautor</Label>
+                          <Label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">Współautor</Label>
                         </div>
                         {showCoauthor ? (
                           <div className="space-y-2">
                             <div className="flex gap-1">
                               <AuthorAutocomplete value={form.coauthor ?? ""} onChange={v => set("coauthor", v)} placeholder="Współautor (opcjonalnie)" />
                               <button type="button" onClick={() => { setShowCoauthor(false); setShowCoauthor2(false); setShowCoauthor3(false); set("coauthor", ""); set("coauthor2", ""); set("coauthor3", ""); }}
-                                className="h-9 w-9 flex items-center justify-center rounded-md hover:bg-red-100 hover:text-red-600 text-muted-foreground transition-colors flex-shrink-0"
+                                className="h-8 w-8 flex items-center justify-center rounded-md hover:bg-destructive/10 hover:text-destructive text-muted-foreground transition-colors flex-shrink-0"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
@@ -225,14 +229,14 @@ export default function EditorRightPanel({
                               <div className="flex gap-1">
                                 <AuthorAutocomplete value={form.coauthor2 ?? ""} onChange={v => set("coauthor2", v)} placeholder="Współautor 2 (opcjonalnie)" />
                                 <button type="button" onClick={() => { setShowCoauthor2(false); setShowCoauthor3(false); set("coauthor2", ""); set("coauthor3", ""); }}
-                                  className="h-9 w-9 flex items-center justify-center rounded-md hover:bg-red-100 hover:text-red-600 text-muted-foreground transition-colors flex-shrink-0"
+                                  className="h-8 w-8 flex items-center justify-center rounded-md hover:bg-destructive/10 hover:text-destructive text-muted-foreground transition-colors flex-shrink-0"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
                                 </button>
                               </div>
                             ) : (
                               <button type="button" onClick={() => setShowCoauthor2(true)}
-                                className="w-full h-9 border border-dashed border-border rounded-md text-xs text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors flex items-center justify-center gap-1.5"
+                                className="w-full h-8 border border-dashed border-border rounded-lg text-[11px] text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors flex items-center justify-center gap-1.5"
                               >
                                 <Plus className="w-3.5 h-3.5" /> Dodaj współautora 2
                               </button>
@@ -242,14 +246,14 @@ export default function EditorRightPanel({
                               <div className="flex gap-1">
                                 <AuthorAutocomplete value={form.coauthor3 ?? ""} onChange={v => set("coauthor3", v)} placeholder="Współautor 3 (opcjonalnie)" />
                                 <button type="button" onClick={() => { setShowCoauthor3(false); set("coauthor3", ""); }}
-                                  className="h-9 w-9 flex items-center justify-center rounded-md hover:bg-red-100 hover:text-red-600 text-muted-foreground transition-colors flex-shrink-0"
+                                  className="h-8 w-8 flex items-center justify-center rounded-md hover:bg-destructive/10 hover:text-destructive text-muted-foreground transition-colors flex-shrink-0"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
                                 </button>
                               </div>
                             ) : (
                               <button type="button" onClick={() => setShowCoauthor3(true)}
-                                className="w-full h-9 border border-dashed border-border rounded-md text-xs text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors flex items-center justify-center gap-1.5"
+                                className="w-full h-8 border border-dashed border-border rounded-lg text-[11px] text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors flex items-center justify-center gap-1.5"
                               >
                                 <Plus className="w-3.5 h-3.5" /> Dodaj współautora 3
                               </button>
@@ -257,7 +261,7 @@ export default function EditorRightPanel({
                           </div>
                         ) : (
                           <button type="button" onClick={() => setShowCoauthor(true)}
-                            className="w-full h-9 border border-dashed border-border rounded-md text-xs text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors flex items-center justify-center gap-1.5"
+                            className="w-full h-8 border border-dashed border-border rounded-lg text-[11px] text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors flex items-center justify-center gap-1.5"
                           >
                             <Plus className="w-3.5 h-3.5" /> Dodaj współautora
                           </button>
@@ -268,10 +272,10 @@ export default function EditorRightPanel({
                 )}
 
                 {rightTab === "labels" && (
-                  <div className="p-4 space-y-4">
-                    <div className="rounded-2xl border border-border bg-background p-4 shadow-sm">
-                      <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground mb-3">Etykiety artykułu</p>
-                      <div className="flex flex-wrap gap-2">
+                  <div className="p-3 space-y-3">
+                    <div className="rounded-xl border border-border bg-card p-3.5 shadow-sm">
+                      <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground mb-3">Etykiety artykułu</p>
+                      <div className="flex flex-wrap gap-1.5">
                         {[
                           { key: "labelUrgent", label: "PILNE", active: "bg-red-100 text-red-700 border-red-200" },
                           { key: "labelImportant", label: "WAŻNE", active: "bg-orange-100 text-orange-700 border-orange-200" },
@@ -284,7 +288,7 @@ export default function EditorRightPanel({
                             key={key}
                             type="button"
                             onClick={() => set(key as keyof ArticleType, !(form as any)[key])}
-                            className={`rounded-xl border px-3 py-2 text-xs font-bold transition-colors ${
+                            className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-bold transition-all ${
                               (form as any)[key] ? active : "border-border bg-muted/30 text-muted-foreground hover:text-foreground hover:bg-muted"
                             }`}
                           >
@@ -294,17 +298,17 @@ export default function EditorRightPanel({
                       </div>
                     </div>
 
-                    <div className="rounded-2xl border border-border bg-background p-4 shadow-sm">
-                      <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground mb-3">Wyróżnienia</p>
+                    <div className="rounded-xl border border-border bg-card p-3.5 shadow-sm">
+                      <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground mb-3">Wyróżnienia</p>
                       <div className="space-y-2">
                         {[
                           { key: "featured", label: "Wyróżniony artykuł", desc: "Pokaż w sekcji wyróżnionych" },
                           { key: "isPatronage", label: "Patronat medialny", desc: "Dodaj oznaczenie patronatu" },
                         ].map(({ key, label, desc }) => (
-                          <div key={key} className="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/20 px-3 py-2.5">
+                          <div key={key} className="flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/20 px-3 py-2.5">
                             <div>
                               <p className="text-xs font-semibold text-foreground">{label}</p>
-                              <p className="text-xs text-muted-foreground">{desc}</p>
+                              <p className="text-[10px] text-muted-foreground">{desc}</p>
                             </div>
                             <Switch checked={(form as any)[key] ?? false} onCheckedChange={v => set(key as keyof ArticleType, v)} />
                           </div>
@@ -312,10 +316,10 @@ export default function EditorRightPanel({
                       </div>
                     </div>
 
-                    <div className="rounded-2xl border border-border bg-background p-4 shadow-sm">
-                      <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground mb-3">Tagi</p>
+                    <div className="rounded-xl border border-border bg-card p-3.5 shadow-sm">
+                      <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground mb-3">Tagi</p>
                       <div className="flex gap-2 mb-2">
-                        <Input value={tagInput} onChange={e => setTagInput(e.target.value)} onKeyDown={e => e.key === "Enter" && (e.preventDefault(), addTag())} placeholder="Dodaj tag..." className="h-8 text-sm flex-1" />
+                        <Input value={tagInput} onChange={e => setTagInput(e.target.value)} onKeyDown={e => e.key === "Enter" && (e.preventDefault(), addTag())} placeholder="Dodaj tag..." className="h-8 text-xs flex-1" />
                         <Button size="sm" variant="outline" onClick={addTag} className="h-8 px-2"><Plus className="w-3.5 h-3.5" /></Button>
                       </div>
                       <div className="flex flex-wrap gap-1.5">
@@ -336,10 +340,11 @@ export default function EditorRightPanel({
       <button
         type="button"
         onClick={() => setRightCollapsed(c => !c)}
-        className="flex-shrink-0 w-5 self-start bg-muted/30 border-l border-border hover:bg-muted/60 transition-colors flex items-center justify-center text-muted-foreground hover:text-foreground"
+        className="flex-shrink-0 w-6 self-start bg-muted/20 border-l border-border hover:bg-muted/50 transition-colors flex items-center justify-center text-muted-foreground hover:text-foreground py-4"
         title={rightCollapsed ? "Rozwiń panel" : "Zwiń panel"}
+        style={{ minHeight: "80px" }}
       >
-        {rightCollapsed ? <ChevronLeft className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
+        {rightCollapsed ? <ChevronLeft className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
       </button>
     </>
   );
