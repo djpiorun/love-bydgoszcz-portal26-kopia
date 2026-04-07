@@ -1792,11 +1792,13 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
         editor.chain().focus().insertContent(`<div class="article-divider-label"><span>Kontynuacja</span></div>`).run();
         break;
       case "quote":
-        editor.chain().focus().insertContent(`<blockquote class="article-pullquote"><p>To miejsce na mocny cytat, który buduje narrację tekstu.</p></blockquote>`).run();
-        break;
+        setBlocksDropdownOpen(false);
+        setBlockInsertModal({ type: "quote" });
+        return;
       case "pullquote_large":
-        editor.chain().focus().insertContent(`<blockquote class="article-pullquote article-pullquote--large"><p>Duży cytat wyróżniony — idealny do otwierania sekcji lub podkreślenia kluczowej myśli.</p></blockquote>`).run();
-        break;
+        setBlocksDropdownOpen(false);
+        setBlockInsertModal({ type: "pullquote_large" });
+        return;
       case "list":
         editor.chain().focus().insertContent(`<ul><li>Pierwszy ważny punkt dla czytelnika</li><li>Drugi punkt z konkretem lub liczbą</li><li>Trzeci punkt podsumowujący</li></ul>`).run();
         break;
@@ -1845,15 +1847,17 @@ const wynik = "przyklad";</code></pre>`).run();
         setBlockInsertModal({ type: "faq" });
         return;
       case "pros_cons":
-        editor.chain().focus().insertContent(`<section class="article-pros-cons"><div class="pros-col"><strong>Plusy</strong><ul><li>Pierwszy pozytywny aspekt</li><li>Drugi pozytywny aspekt</li></ul></div><div class="cons-col"><strong>Minusy</strong><ul><li>Pierwszy negatywny aspekt</li><li>Drugi negatywny aspekt</li></ul></div></section>`).run();
-        break;
+        setBlocksDropdownOpen(false);
+        setBlockInsertModal({ type: "pros_cons" });
+        return;
       case "alert":
         setBlocksDropdownOpen(false);
         setBlockInsertModal({ type: "alert" });
         return;
       case "context_box":
-        editor.chain().focus().insertContent(`<aside class="article-context-box"><h3>Kontekst</h3><p>Tło wydarzeń, historia sprawy lub wyjaśnienie dla czytelnika, który nie śledził tematu wcześniej.</p></aside>`).run();
-        break;
+        setBlocksDropdownOpen(false);
+        setBlockInsertModal({ type: "context_box" });
+        return;
       case "numbers":
         editor.chain().focus().insertContent(`<section class="article-numbers"><div><strong>1 200</strong><span>mieszkańców dotkniętych</span></div><div><strong>48 h</strong><span>czas reakcji służb</span></div><div><strong>3</strong><span>podjęte decyzje</span></div><div><strong>2026</strong><span>rok realizacji</span></div></section>`).run();
         break;
