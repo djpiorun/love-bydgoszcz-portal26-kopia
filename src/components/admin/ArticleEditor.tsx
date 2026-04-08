@@ -746,6 +746,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const [isGalleryMediaPickerOpen, setIsGalleryMediaPickerOpen] = useState(false);
   const [rightTab, setRightTab] = useState("basic");
   const [bottomTab, setBottomTab] = useState("settings");
+  const [bottomCollapsed, setBottomCollapsed] = useState(false);
   const [rightCollapsed, setRightCollapsed] = useState(false);
   const [publicationUpdates, setPublicationUpdates] = useState<PublicationUpdateDraft[]>([]);
   const [editorMode, setEditorMode] = useState<"visual" | "html" | "preview" | "blocks">("blocks");
@@ -2049,30 +2050,38 @@ const wynik = "przyklad";</code></pre>`).run();
           />
         </div>
 
-        <section ref={bottomPanelRef} className="border-t border-border bg-muted/10">
-          <div className="flex items-center border-b border-border bg-background/80 backdrop-blur-sm w-full px-4 py-2.5">
-          <div className="flex-1 overflow-x-auto scrollbar-hide">
-            <div className="flex min-w-max gap-1">
-              {BOTTOM_TABS.map(tab => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setBottomTab(tab.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-all ${
-                    bottomTab === tab.id
-                      ? "bg-primary/10 text-primary"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
-                  }`}
-                >
-                  <tab.icon className="w-3.5 h-3.5" />
-                  <span>{tab.label}</span>
-                </button>
-              ))}
+        <section ref={bottomPanelRef} className="flex-shrink-0 border-t border-border bg-muted/10">
+          <div className="flex items-center border-b border-border bg-background/80 backdrop-blur-sm w-full px-4 py-2.5 gap-2">
+            <div className="flex-1 overflow-x-auto scrollbar-hide">
+              <div className="flex min-w-max gap-1">
+                {BOTTOM_TABS.map(tab => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => { setBottomTab(tab.id); setBottomCollapsed(false); }}
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-all ${
+                      bottomTab === tab.id && !bottomCollapsed
+                        ? "bg-primary/10 text-primary"
+                        : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+                    }`}
+                  >
+                    <tab.icon className="w-3.5 h-3.5" />
+                    <span>{tab.label}</span>
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
+            <button
+              type="button"
+              onClick={() => setBottomCollapsed(c => !c)}
+              className="flex-shrink-0 p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+              title={bottomCollapsed ? "Rozwiń panel" : "Zwiń panel"}
+            >
+              {bottomCollapsed ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+            </button>
           </div>
 
-          <div className="p-4">
+          {!bottomCollapsed && <div className="p-4 max-h-[40vh] overflow-y-auto">
                 {bottomTab === "settings" && (
                   <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.15fr_1fr]">
                     <div className="space-y-4">
@@ -3198,7 +3207,7 @@ const wynik = "przyklad";</code></pre>`).run();
                     </div>
                   </div>
                 )}
-          </div>
+          </div>}
         </section>
       </div>
     </div>
