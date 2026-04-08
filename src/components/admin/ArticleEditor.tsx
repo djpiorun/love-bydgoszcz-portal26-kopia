@@ -1970,10 +1970,10 @@ const wynik = "przyklad";</code></pre>`).run();
       )}
 
       {/* Main Layout — WordPress-style: BlockCanvas is the primary surface */}
-      <div className="flex flex-1 overflow-hidden">
-        <div className="flex flex-1 flex-col min-w-0 overflow-hidden">
-          <div className="flex flex-1 overflow-hidden">
-            <div className="flex-1 min-w-0 overflow-hidden">
+      <div className="flex flex-1 flex-col overflow-hidden">
+        <div className="flex flex-1 overflow-hidden min-h-0">
+          <div className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden">
+            <div className="max-w-4xl mx-auto px-6 py-6">
               {/* Title */}
               <div className="mb-5">
                 <input
