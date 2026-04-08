@@ -1973,55 +1973,50 @@ const wynik = "przyklad";</code></pre>`).run();
       {/* Main Layout — WordPress-style: BlockCanvas is the primary surface */}
       <div className="flex flex-1 flex-col overflow-hidden">
         <div className="flex flex-1 overflow-hidden min-h-0">
-          <div className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden">
-            <div className="max-w-4xl mx-auto px-6 py-6">
-
-
-              {/* Block Canvas — primary editor surface */}
-              {isQuizArticle || isInterviewArticle || isAnalysisArticle || isReportArticle || isOpinionArticle || isDialogArticle || isAnnouncementArticle || isSponsoredArticle ? (
-                <div className="mt-4 px-6 pb-8">
-                  {isQuizArticle ? (
-                    <QuizEditor quiz={form.quiz ?? createDefaultQuiz()} articleTitle={form.title} articleLead={form.excerpt} onChange={(next: any) => set("quiz", next)} />
-                  ) : isInterviewArticle ? (
-                    <InterviewEditor interview={form.interview ?? createDefaultInterview()} onChange={(next: any) => set("interview", next)} />
-                  ) : isAnalysisArticle ? (
-                    <AnalysisEditor analysis={form.analysis ?? createDefaultAnalysis()} onChange={(next: any) => set("analysis", next)} />
-                  ) : isReportArticle ? (
-                    <ReportEditor report={form.report ?? createDefaultReport()} onChange={(next: any) => set("report", next)} />
-                  ) : isOpinionArticle ? (
-                    <OpinionEditor opinion={form.opinion ?? createDefaultOpinion()} onChange={(next: any) => set("opinion", next)} />
-                  ) : isDialogArticle ? (
-                    <DialogEditor dialog={form.dialog ?? createDefaultDialog()} onChange={(next: any) => set("dialog", next)} />
-                  ) : isAnnouncementArticle ? (
-                    <AnnouncementEditor announcement={form.announcement ?? createDefaultAnnouncement()} onChange={(next: any) => set("announcement", next)} />
-                  ) : (
-                    <SponsoredEditor sponsored={form.sponsored ?? createDefaultSponsored()} onChange={(next: any) => set("sponsored", next)} />
-                  )}
-                </div>
-              ) : (
-                <BlockCanvas
-                  blocks={contentBlocks}
-                  onChange={setContentBlocks}
-                  articleHeader={{
-                    title: form.title,
-                    slug: form.slug ?? "",
-                    imageUrl: form.imageUrl ?? "",
-                    imageAuthor: form.imageAuthor ?? "",
-                    excerpt: form.excerpt,
-                    onTitleChange: (v) => set("title", v),
-                    onSlugChange: (v) => { setSlugManuallyEdited(true); set("slug", v.toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/--+/g, "-")); },
-                    onImageUrlChange: (v) => set("imageUrl", v),
-                    onImageAuthorChange: (v) => set("imageAuthor", v),
-                    onExcerptChange: (v) => set("excerpt", v),
-                    onOpenMediaLibrary: () => setIsMediaPickerOpen(true),
-                    onImageUpload: handleImageUpload,
-                    isUploading,
-                  }}
-                />
-              )}
-
+          {/* Center: BlockCanvas fills full height, or domain editors in scrollable wrapper */}
+          {isQuizArticle || isInterviewArticle || isAnalysisArticle || isReportArticle || isOpinionArticle || isDialogArticle || isAnnouncementArticle || isSponsoredArticle ? (
+            <div className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden">
+              <div className="max-w-4xl mx-auto px-6 py-6">
+                {isQuizArticle ? (
+                  <QuizEditor quiz={form.quiz ?? createDefaultQuiz()} articleTitle={form.title} articleLead={form.excerpt} onChange={(next: any) => set("quiz", next)} />
+                ) : isInterviewArticle ? (
+                  <InterviewEditor interview={form.interview ?? createDefaultInterview()} onChange={(next: any) => set("interview", next)} />
+                ) : isAnalysisArticle ? (
+                  <AnalysisEditor analysis={form.analysis ?? createDefaultAnalysis()} onChange={(next: any) => set("analysis", next)} />
+                ) : isReportArticle ? (
+                  <ReportEditor report={form.report ?? createDefaultReport()} onChange={(next: any) => set("report", next)} />
+                ) : isOpinionArticle ? (
+                  <OpinionEditor opinion={form.opinion ?? createDefaultOpinion()} onChange={(next: any) => set("opinion", next)} />
+                ) : isDialogArticle ? (
+                  <DialogEditor dialog={form.dialog ?? createDefaultDialog()} onChange={(next: any) => set("dialog", next)} />
+                ) : isAnnouncementArticle ? (
+                  <AnnouncementEditor announcement={form.announcement ?? createDefaultAnnouncement()} onChange={(next: any) => set("announcement", next)} />
+                ) : (
+                  <SponsoredEditor sponsored={form.sponsored ?? createDefaultSponsored()} onChange={(next: any) => set("sponsored", next)} />
+                )}
+              </div>
             </div>
-          </div>
+          ) : (
+            <BlockCanvas
+              blocks={contentBlocks}
+              onChange={setContentBlocks}
+              articleHeader={{
+                title: form.title,
+                slug: form.slug ?? "",
+                imageUrl: form.imageUrl ?? "",
+                imageAuthor: form.imageAuthor ?? "",
+                excerpt: form.excerpt,
+                onTitleChange: (v) => set("title", v),
+                onSlugChange: (v) => { setSlugManuallyEdited(true); set("slug", v.toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/--+/g, "-")); },
+                onImageUrlChange: (v) => set("imageUrl", v),
+                onImageAuthorChange: (v) => set("imageAuthor", v),
+                onExcerptChange: (v) => set("excerpt", v),
+                onOpenMediaLibrary: () => setIsMediaPickerOpen(true),
+                onImageUpload: handleImageUpload,
+                isUploading,
+              }}
+            />
+          )}
 
           {/* Right Sidebar */}
           <EditorRightPanel
