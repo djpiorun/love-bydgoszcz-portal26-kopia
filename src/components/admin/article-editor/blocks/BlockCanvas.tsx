@@ -11,7 +11,7 @@ import {
   Image as ImageIcon, Video, Music, MapPin, Share2, BookOpen,
   ArrowRight, CheckCircle, XSquare, AlertTriangle, Info, Quote,
   Star, Code2, Radio, Clock, User, Mail, BarChart3, CheckSquare,
-  LayoutTemplate, Pencil,
+  LayoutTemplate, Pencil, List as ListIcon, ChevronLeft, ChevronRight,
 } from "lucide-react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
@@ -72,7 +72,7 @@ function InlineTiptap({ value, onChange, placeholder = "Zacznij pisać..." }: {
     onBlur: () => setTimeout(() => setToolbarVisible(false), 200),
     editorProps: {
       attributes: {
-        class: "outline-none min-h-[1.5em] text-foreground leading-relaxed text-[15px]",
+        class: "outline-none min-h-[2em] text-foreground leading-relaxed text-[15px]",
         "data-placeholder": placeholder,
       },
     },
@@ -87,30 +87,54 @@ function InlineTiptap({ value, onChange, placeholder = "Zacznij pisać..." }: {
   if (!editor) return null;
 
   return (
-    <div ref={containerRef} className="relative">
+    <div ref={containerRef} className="relative pt-1">
+      {/* Sticky toolbar above content */}
       <AnimatePresence>
         {toolbarVisible && (
           <motion.div
-            initial={{ opacity: 0, y: -6 }}
+            initial={{ opacity: 0, y: -4 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
+            exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.1 }}
-            className="absolute -top-11 left-0 z-30 flex items-center gap-0.5 rounded-xl border border-border bg-background/95 px-1.5 py-1 shadow-lg backdrop-blur-sm"
+            className="sticky top-12 z-30 mb-2 flex flex-wrap items-center gap-0.5 rounded-xl border border-border bg-background/98 px-1.5 py-1 shadow-md backdrop-blur-sm"
             onMouseDown={(e) => e.preventDefault()}
           >
-            <ToolBtn onClick={() => editor.chain().focus().toggleBold().run()} active={editor.isActive("bold")} title="Pogrubienie"><Bold className="h-3.5 w-3.5" /></ToolBtn>
-            <ToolBtn onClick={() => editor.chain().focus().toggleItalic().run()} active={editor.isActive("italic")} title="Kursywa"><Italic className="h-3.5 w-3.5" /></ToolBtn>
-            <ToolBtn onClick={() => editor.chain().focus().toggleUnderline().run()} active={editor.isActive("underline")} title="Podkreślenie"><Underline className="h-3.5 w-3.5" /></ToolBtn>
+            {/* Text style */}
+            <select
+              className="h-7 rounded-md border border-border bg-muted/30 px-1.5 text-xs font-medium text-foreground focus:outline-none"
+              onMouseDown={(e) => e.preventDefault()}
+              onChange={(e) => {
+                const v = e.target.value;
+                if (v === "p") editor.chain().focus().setParagraph().run();
+                else if (v === "h2") editor.chain().focus().toggleHeading({ level: 2 }).run();
+                else if (v === "h3") editor.chain().focus().toggleHeading({ level: 3 }).run();
+                else if (v === "h4") editor.chain().focus().toggleHeading({ level: 4 }).run();
+              }}
+              value={
+                editor.isActive("heading", { level: 2 }) ? "h2" :
+                editor.isActive("heading", { level: 3 }) ? "h3" :
+                editor.isActive("heading", { level: 4 }) ? "h4" : "p"
+              }
+            >
+              <option value="p">Paragraf</option>
+              <option value="h2">H2</option>
+              <option value="h3">H3</option>
+              <option value="h4">H4</option>
+            </select>
+            <div className="mx-1 h-4 w-px bg-border" />
+            <ToolBtn onClick={() => editor.chain().focus().toggleBold().run()} active={editor.isActive("bold")} title="Pogrubienie (Ctrl+B)"><Bold className="h-3.5 w-3.5" /></ToolBtn>
+            <ToolBtn onClick={() => editor.chain().focus().toggleItalic().run()} active={editor.isActive("italic")} title="Kursywa (Ctrl+I)"><Italic className="h-3.5 w-3.5" /></ToolBtn>
+            <ToolBtn onClick={() => editor.chain().focus().toggleUnderline().run()} active={editor.isActive("underline")} title="Podkreślenie (Ctrl+U)"><Underline className="h-3.5 w-3.5" /></ToolBtn>
             <ToolBtn onClick={() => editor.chain().focus().toggleStrike().run()} active={editor.isActive("strike")} title="Przekreślenie"><Strikethrough className="h-3.5 w-3.5" /></ToolBtn>
             <ToolBtn onClick={() => editor.chain().focus().toggleHighlight().run()} active={editor.isActive("highlight")} title="Wyróżnienie"><Highlighter className="h-3.5 w-3.5" /></ToolBtn>
-            <div className="mx-0.5 h-4 w-px bg-border" />
+            <div className="mx-1 h-4 w-px bg-border" />
             <ToolBtn onClick={() => editor.chain().focus().setTextAlign("left").run()} active={editor.isActive({ textAlign: "left" })} title="Do lewej"><AlignLeft className="h-3.5 w-3.5" /></ToolBtn>
             <ToolBtn onClick={() => editor.chain().focus().setTextAlign("center").run()} active={editor.isActive({ textAlign: "center" })} title="Wyśrodkuj"><AlignCenter className="h-3.5 w-3.5" /></ToolBtn>
             <ToolBtn onClick={() => editor.chain().focus().setTextAlign("right").run()} active={editor.isActive({ textAlign: "right" })} title="Do prawej"><AlignRight className="h-3.5 w-3.5" /></ToolBtn>
-            <div className="mx-0.5 h-4 w-px bg-border" />
-            <ToolBtn onClick={() => editor.chain().focus().toggleBulletList().run()} active={editor.isActive("bulletList")} title="Lista"><List className="h-3.5 w-3.5" /></ToolBtn>
+            <div className="mx-1 h-4 w-px bg-border" />
+            <ToolBtn onClick={() => editor.chain().focus().toggleBulletList().run()} active={editor.isActive("bulletList")} title="Lista punktowana"><List className="h-3.5 w-3.5" /></ToolBtn>
             <ToolBtn onClick={() => editor.chain().focus().toggleOrderedList().run()} active={editor.isActive("orderedList")} title="Lista numerowana"><ListOrdered className="h-3.5 w-3.5" /></ToolBtn>
-            <div className="mx-0.5 h-4 w-px bg-border" />
+            <div className="mx-1 h-4 w-px bg-border" />
             <ToolBtn onClick={() => {
               const url = window.prompt("URL linku:");
               if (url) editor.chain().focus().setLink({ href: url }).run();
@@ -319,7 +343,10 @@ function BlockPreview({ block }: { block: ArticleContentBlock }) {
           <Mail className="mx-auto h-8 w-8 text-primary" />
           <p className="mt-3 text-base font-bold text-foreground">{block.data.title || "Zapisz się do newslettera"}</p>
           {block.data.description && <p className="mt-1 text-sm text-muted-foreground">{block.data.description}</p>}
-          <div className="mt-4 flex gap-2"><div className="flex-1 rounded-xl border border-border bg-background px-3 py-2 text-sm text-muted-foreground">Twój e-mail...</div><div className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">{block.data.buttonLabel || "Zapisz się"}</div></div>
+          <div className="mt-4 flex gap-2">
+            <div className="flex-1 rounded-xl border border-border bg-background px-3 py-2 text-sm text-muted-foreground">Twój e-mail...</div>
+            <div className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">{block.data.buttonLabel || "Zapisz się"}</div>
+          </div>
         </div>
       );
     case "person_card":
@@ -328,20 +355,34 @@ function BlockPreview({ block }: { block: ArticleContentBlock }) {
           <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-muted overflow-hidden">
             {block.data.imageUrl ? <img src={block.data.imageUrl} alt={block.data.name} className="h-16 w-16 object-cover" /> : <User className="h-7 w-7 text-muted-foreground" />}
           </div>
-          <div><p className="font-semibold text-foreground">{block.data.name || "Imię i nazwisko"}</p>{block.data.role && <p className="text-sm text-muted-foreground">{block.data.role}</p>}{block.data.bio && <p className="mt-2 text-sm text-foreground/80 leading-relaxed">{block.data.bio}</p>}</div>
+          <div>
+            <p className="font-semibold text-foreground">{block.data.name || "Imię i nazwisko"}</p>
+            {block.data.role && <p className="text-sm text-muted-foreground">{block.data.role}</p>}
+            {block.data.bio && <p className="mt-2 text-sm text-foreground/80 leading-relaxed">{block.data.bio}</p>}
+          </div>
         </div>
       );
     case "code":
       return (
         <div className="overflow-hidden rounded-xl border border-border">
-          <div className="flex items-center gap-2 border-b border-border bg-muted/50 px-4 py-2"><Code2 className="h-4 w-4 text-muted-foreground" /><span className="text-xs font-medium text-muted-foreground">{block.data.language || "kod"}</span></div>
+          <div className="flex items-center gap-2 border-b border-border bg-muted/50 px-4 py-2">
+            <Code2 className="h-4 w-4 text-muted-foreground" />
+            <span className="text-xs font-medium text-muted-foreground">{block.data.language || "kod"}</span>
+          </div>
           <pre className="overflow-x-auto bg-muted/20 p-4 text-xs leading-relaxed text-foreground"><code>{block.data.code || "// Wklej kod..."}</code></pre>
+          {block.data.caption && <p className="border-t border-border px-4 py-2 text-xs text-muted-foreground">{block.data.caption}</p>}
         </div>
       );
     case "list":
-      return block.data.ordered
-        ? <ol className="list-decimal space-y-1 pl-5 text-sm text-foreground">{block.data.items.filter(Boolean).map((item, i) => <li key={i}>{item}</li>)}</ol>
-        : <ul className="list-disc space-y-1 pl-5 text-sm text-foreground">{block.data.items.filter(Boolean).map((item, i) => <li key={i}>{item}</li>)}</ul>;
+      return (
+        <div>
+          {block.data.ordered ? (
+            <ol className="list-decimal space-y-1 pl-5 text-sm text-foreground">{block.data.items.filter(Boolean).map((item, i) => <li key={i}>{item}</li>)}</ol>
+          ) : (
+            <ul className="list-disc space-y-1 pl-5 text-sm text-foreground">{block.data.items.filter(Boolean).map((item, i) => <li key={i}>{item}</li>)}</ul>
+          )}
+        </div>
+      );
     case "sources_list":
       return (
         <div className="rounded-xl border border-border bg-muted/20 p-4">
@@ -378,26 +419,6 @@ function BlockPreview({ block }: { block: ArticleContentBlock }) {
         </div>
       );
     }
-    case "embed_video":
-      return (
-        <div className="overflow-hidden rounded-xl border border-border bg-muted/20">
-          {block.data.url ? (
-            <div className="aspect-video"><iframe src={block.data.url.replace("watch?v=", "embed/").replace("youtu.be/", "youtube.com/embed/")} className="h-full w-full" allowFullScreen /></div>
-          ) : (
-            <div className="flex h-40 items-center justify-center"><div className="text-center"><Video className="mx-auto h-8 w-8 text-muted-foreground/50" /><p className="mt-2 text-sm text-muted-foreground">Wklej URL wideo</p></div></div>
-          )}
-        </div>
-      );
-    case "gallery":
-      return (
-        <div>
-          {block.data.images.length > 0 ? (
-            <div className="grid grid-cols-2 gap-2 md:grid-cols-3">{block.data.images.slice(0, 6).map((img, i) => <img key={i} src={img.src} alt={img.alt || ""} className="aspect-square w-full rounded-lg object-cover" />)}</div>
-          ) : (
-            <div className="flex h-32 items-center justify-center rounded-xl border-2 border-dashed border-border bg-muted/30"><div className="text-center"><ImageIcon className="mx-auto h-6 w-6 text-muted-foreground/50" /><p className="mt-1 text-xs text-muted-foreground">Galeria zdjęć</p></div></div>
-          )}
-        </div>
-      );
     default:
       return <div className="rounded-xl border border-dashed border-border bg-muted/20 p-4 text-center text-sm text-muted-foreground">Blok: {block.type}</div>;
   }
@@ -680,9 +701,11 @@ function InlineBlockEditor({ block, onChange }: { block: ArticleContentBlock; on
       const cfg = verdictConfig[block.data.verdict];
       return (
         <div className={`rounded-xl border p-4 space-y-2 ${cfg.bg}`}>
-          <select value={block.data.verdict} onChange={(e) => patch({ verdict: e.target.value as "true" | "false" | "misleading" | "unverified" })} className="rounded-lg border border-border bg-background/80 px-2 py-0.5 text-xs font-bold focus:outline-none">
-            <option value="true">PRAWDA</option><option value="false">FAŁSZ</option><option value="misleading">MYLĄCE</option><option value="unverified">NIEZWERYFIKOWANE</option>
-          </select>
+          <div className="flex items-center gap-2">
+            <select value={block.data.verdict} onChange={(e) => patch({ verdict: e.target.value as "true" | "false" | "misleading" | "unverified" })} className="rounded-lg border border-border bg-background/80 px-2 py-0.5 text-xs font-bold focus:outline-none">
+              <option value="true">PRAWDA</option><option value="false">FAŁSZ</option><option value="misleading">MYLĄCE</option><option value="unverified">NIEZWERYFIKOWANE</option>
+            </select>
+          </div>
           <input value={block.data.claim} onChange={(e) => patch({ claim: e.target.value })} placeholder="Twierdzenie do weryfikacji..." className="w-full bg-transparent text-sm font-medium text-foreground outline-none placeholder:text-muted-foreground/50" />
           <textarea value={block.data.explanation ?? ""} onChange={(e) => patch({ explanation: e.target.value })} placeholder="Wyjaśnienie (opcjonalnie)..." rows={2} className="w-full resize-none bg-transparent text-xs text-muted-foreground leading-relaxed outline-none placeholder:text-muted-foreground/40" />
         </div>
@@ -705,11 +728,11 @@ function InlineBlockEditor({ block, onChange }: { block: ArticleContentBlock; on
           <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-muted overflow-hidden">
             {block.data.imageUrl ? <img src={block.data.imageUrl} alt={block.data.name} className="h-16 w-16 object-cover" /> : <User className="h-7 w-7 text-muted-foreground" />}
           </div>
-          <div className="flex-1 space-y-1">
+          <div className="flex-1 space-y-1.5">
             <input value={block.data.name} onChange={(e) => patch({ name: e.target.value })} placeholder="Imię i nazwisko..." className="w-full bg-transparent font-semibold text-foreground outline-none placeholder:text-muted-foreground/50" />
             <input value={block.data.role ?? ""} onChange={(e) => patch({ role: e.target.value })} placeholder="Stanowisko / rola..." className="w-full bg-transparent text-sm text-muted-foreground outline-none placeholder:text-muted-foreground/40" />
             <textarea value={block.data.bio ?? ""} onChange={(e) => patch({ bio: e.target.value })} placeholder="Bio (opcjonalnie)..." rows={2} className="w-full resize-none bg-transparent text-sm text-foreground/80 leading-relaxed outline-none placeholder:text-muted-foreground/40" />
-            <input value={block.data.imageUrl ?? ""} onChange={(e) => patch({ imageUrl: e.target.value })} placeholder="URL zdjęcia (opcjonalnie)..." className="w-full bg-transparent text-xs text-muted-foreground outline-none placeholder:text-muted-foreground/40" />
+            <input value={block.data.imageUrl ?? ""} onChange={(e) => patch({ imageUrl: e.target.value })} placeholder="URL zdjęcia..." className="w-full bg-transparent text-xs text-muted-foreground outline-none placeholder:text-muted-foreground/40" />
           </div>
         </div>
       );
@@ -717,7 +740,7 @@ function InlineBlockEditor({ block, onChange }: { block: ArticleContentBlock; on
     case "expertquote":
       return (
         <div className="flex gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary/10">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary/10 overflow-hidden">
             {block.data.imageUrl ? <img src={block.data.imageUrl} alt={block.data.name} className="h-14 w-14 rounded-full object-cover" /> : <User className="h-6 w-6 text-primary" />}
           </div>
           <div className="flex-1 space-y-1.5">
@@ -726,6 +749,18 @@ function InlineBlockEditor({ block, onChange }: { block: ArticleContentBlock; on
             <input value={block.data.role ?? ""} onChange={(e) => patch({ role: e.target.value })} placeholder="Stanowisko / rola..." className="w-full bg-transparent text-xs text-muted-foreground outline-none placeholder:text-muted-foreground/40" />
             <input value={block.data.imageUrl ?? ""} onChange={(e) => patch({ imageUrl: e.target.value })} placeholder="URL zdjęcia (opcjonalnie)..." className="w-full bg-transparent text-xs text-muted-foreground outline-none placeholder:text-muted-foreground/40" />
           </div>
+        </div>
+      );
+
+    case "code":
+      return (
+        <div className="overflow-hidden rounded-xl border border-border">
+          <div className="flex items-center gap-2 border-b border-border bg-muted/50 px-4 py-2">
+            <Code2 className="h-4 w-4 text-muted-foreground" />
+            <input value={block.data.language ?? ""} onChange={(e) => patch({ language: e.target.value })} placeholder="Język (js, python, html...)" className="flex-1 bg-transparent text-xs font-medium text-muted-foreground outline-none placeholder:text-muted-foreground/40" />
+          </div>
+          <textarea value={block.data.code} onChange={(e) => patch({ code: e.target.value })} placeholder="// Wklej kod..." rows={6} className="w-full resize-none bg-muted/20 p-4 font-mono text-xs leading-relaxed text-foreground outline-none placeholder:text-muted-foreground/50" />
+          <input value={block.data.caption ?? ""} onChange={(e) => patch({ caption: e.target.value })} placeholder="Podpis kodu (opcjonalnie)..." className="w-full border-t border-border bg-transparent px-4 py-2 text-xs text-muted-foreground outline-none placeholder:text-muted-foreground/40" />
         </div>
       );
 
@@ -747,43 +782,55 @@ function InlineBlockEditor({ block, onChange }: { block: ArticleContentBlock; on
         </div>
       );
 
-    case "code":
-      return (
-        <div className="overflow-hidden rounded-xl border border-border">
-          <div className="flex items-center gap-2 border-b border-border bg-muted/50 px-4 py-2">
-            <Code2 className="h-4 w-4 text-muted-foreground" />
-            <input value={block.data.language ?? ""} onChange={(e) => patch({ language: e.target.value })} placeholder="javascript, python, html..." className="flex-1 bg-transparent text-xs font-medium text-muted-foreground outline-none placeholder:text-muted-foreground/40" />
-          </div>
-          <textarea value={block.data.code} onChange={(e) => patch({ code: e.target.value })} placeholder="// Wklej kod..." rows={6} className="w-full resize-none bg-muted/20 p-4 font-mono text-xs leading-relaxed text-foreground outline-none placeholder:text-muted-foreground/50" />
-        </div>
-      );
-
     case "list":
       return (
-        <div className="space-y-1.5">
-          <div className="flex items-center gap-2 mb-2">
+        <div className="space-y-2">
+          <div className="flex items-center gap-2">
             <button type="button" onClick={() => patch({ ordered: false })} className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${!block.data.ordered ? "bg-primary text-primary-foreground" : "border border-border text-muted-foreground hover:bg-muted"}`}>Punktowana</button>
             <button type="button" onClick={() => patch({ ordered: true })} className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${block.data.ordered ? "bg-primary text-primary-foreground" : "border border-border text-muted-foreground hover:bg-muted"}`}>Numerowana</button>
           </div>
-          {block.data.items.map((item, i) => (
-            <div key={i} className="flex items-center gap-2">
-              <span className="text-xs text-muted-foreground w-5 text-right shrink-0">{block.data.ordered ? `${i + 1}.` : "•"}</span>
-              <input value={item} onChange={(e) => { const items = [...block.data.items]; items[i] = e.target.value; patch({ items }); }} placeholder={`Element ${i + 1}...`} className="flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground/50" />
-              <button type="button" onClick={() => patch({ items: block.data.items.filter((_, j) => j !== i) })} className="text-muted-foreground hover:text-destructive"><X className="h-3.5 w-3.5" /></button>
-            </div>
-          ))}
+          <div className="space-y-1">
+            {block.data.items.map((item, i) => (
+              <div key={i} className="flex items-center gap-2">
+                <span className="text-xs text-muted-foreground w-4 text-right shrink-0">{block.data.ordered ? `${i + 1}.` : "•"}</span>
+                <input value={item} onChange={(e) => { const items = [...block.data.items]; items[i] = e.target.value; patch({ items }); }} placeholder={`Element ${i + 1}...`} className="flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground/40" />
+                <button type="button" onClick={() => patch({ items: block.data.items.filter((_, j) => j !== i) })} className="text-muted-foreground hover:text-destructive"><X className="h-3.5 w-3.5" /></button>
+              </div>
+            ))}
+          </div>
           <button type="button" onClick={() => patch({ items: [...block.data.items, ""] })} className="flex items-center gap-1.5 text-xs text-primary hover:underline"><Plus className="h-3.5 w-3.5" /> Dodaj element</button>
         </div>
       );
 
-    case "cta":
+    case "gallery":
       return (
-        <div className="rounded-2xl border border-primary/20 bg-primary/5 p-6 text-center space-y-2">
-          <input value={block.data.title} onChange={(e) => patch({ title: e.target.value })} placeholder="Tytuł CTA..." className="w-full bg-transparent text-center text-lg font-bold text-foreground outline-none placeholder:text-muted-foreground/50" />
-          <textarea value={block.data.description ?? ""} onChange={(e) => patch({ description: e.target.value })} placeholder="Opis (opcjonalnie)..." rows={1} className="w-full resize-none bg-transparent text-center text-sm text-muted-foreground outline-none placeholder:text-muted-foreground/40" />
-          <div className="flex items-center justify-center gap-2 mt-2">
-            <input value={block.data.buttonLabel} onChange={(e) => patch({ buttonLabel: e.target.value })} placeholder="Tekst przycisku..." className="rounded-xl bg-primary px-4 py-2 text-center text-sm font-semibold text-primary-foreground outline-none placeholder:text-primary-foreground/60 w-40" />
-            <input value={block.data.buttonUrl} onChange={(e) => patch({ buttonUrl: e.target.value })} placeholder="URL przycisku..." className="flex-1 rounded-lg border border-border bg-muted/20 px-3 py-2 text-xs text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary/50" />
+        <div className="space-y-2">
+          {block.data.images.length > 0 ? (
+            <div className="grid grid-cols-3 gap-2">
+              {block.data.images.map((img, i) => (
+                <div key={i} className="relative group/img">
+                  <img src={img.src} alt={img.alt || ""} className="aspect-square w-full rounded-lg object-cover" />
+                  <button type="button" onClick={() => patch({ images: block.data.images.filter((_, j) => j !== i) })} className="absolute top-1 right-1 rounded-full bg-background/80 p-0.5 text-muted-foreground opacity-0 group-hover/img:opacity-100 hover:text-destructive transition-opacity"><X className="h-3 w-3" /></button>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="flex h-32 items-center justify-center rounded-xl border-2 border-dashed border-border bg-muted/30">
+              <div className="text-center"><ImageIcon className="mx-auto h-6 w-6 text-muted-foreground/50" /><p className="mt-1 text-xs text-muted-foreground">Galeria zdjęć</p></div>
+            </div>
+          )}
+          <div className="flex items-center gap-2">
+            <input
+              placeholder="Wklej URL zdjęcia i naciśnij Enter..."
+              className="flex-1 rounded-lg border border-border bg-muted/20 px-3 py-1.5 text-xs text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary/50"
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  const val = (e.target as HTMLInputElement).value.trim();
+                  if (val) { patch({ images: [...block.data.images, { src: val, alt: "" }] }); (e.target as HTMLInputElement).value = ""; }
+                }
+              }}
+            />
+            <span className="flex items-center text-xs text-muted-foreground">Enter ↵</span>
           </div>
         </div>
       );
@@ -958,7 +1005,7 @@ function BlockRow({
 
   if (previewMode) {
     return (
-      <div className={isHidden ? "opacity-30" : ""}>
+      <div className={`py-1 ${isHidden ? "opacity-30" : ""}`}>
         <BlockPreview block={block} />
       </div>
     );
@@ -979,17 +1026,13 @@ function BlockRow({
               : "border-transparent hover:border-border/60 bg-transparent"
           } ${isHidden ? "opacity-40" : ""}`}
         >
-          {/* Left gutter: drag handle + block type icon */}
-          <div
-            className={`flex w-9 shrink-0 flex-col items-center gap-1.5 pt-3 pb-2 transition-opacity ${
-              isSelected ? "opacity-100" : "opacity-0 group-hover:opacity-100"
-            }`}
-          >
+          {/* Left gutter: drag handle + block type icon — always visible */}
+          <div className="flex w-10 shrink-0 flex-col items-center gap-1.5 pt-3 pb-2">
             <button
               type="button"
               title="Przeciągnij aby zmienić kolejność"
               onPointerDown={(e) => dragControls.start(e)}
-              className="cursor-grab rounded-md p-1 text-muted-foreground/50 hover:bg-muted hover:text-muted-foreground active:cursor-grabbing touch-none"
+              className="cursor-grab rounded-md p-1 text-muted-foreground/40 hover:bg-muted hover:text-muted-foreground active:cursor-grabbing touch-none transition-colors"
             >
               <GripVertical className="h-4 w-4" />
             </button>
@@ -1005,7 +1048,7 @@ function BlockRow({
             <InlineBlockEditor block={block} onChange={onUpdate} />
           </div>
 
-          {/* Right action bar */}
+          {/* Right action bar — visible on hover/select */}
           <div
             className={`flex shrink-0 flex-col items-center gap-0.5 pt-2 pb-2 pr-1.5 transition-opacity ${
               isSelected ? "opacity-100" : "opacity-0 group-hover:opacity-100"
@@ -1040,15 +1083,161 @@ function BlockRow({
   );
 }
 
+// ─── Left Outline Panel ───────────────────────────────────────────────────────
+function OutlinePanel({
+  blocks,
+  selectedId,
+  onSelect,
+  onAddBlock,
+  collapsed,
+  onToggleCollapse,
+}: {
+  blocks: ArticleContentBlock[];
+  selectedId: string | null;
+  onSelect: (id: string) => void;
+  onAddBlock: () => void;
+  collapsed: boolean;
+  onToggleCollapse: () => void;
+}) {
+  const getBlockLabel = (block: ArticleContentBlock): string => {
+    const meta = CONTENT_BLOCKS.find((b) => b.type === block.type);
+    if (block.type === "heading" && block.data.text) return block.data.text.slice(0, 30);
+    if (block.type === "paragraph" && block.data.html) {
+      const text = block.data.html.replace(/<[^>]+>/g, "").slice(0, 30);
+      return text || meta?.label || block.type;
+    }
+    if (block.type === "lead" && block.data.text) return block.data.text.slice(0, 30);
+    if (block.type === "quote" && block.data.text) return `"${block.data.text.slice(0, 25)}"`;
+    return meta?.label || block.type;
+  };
+
+  if (collapsed) {
+    return (
+      <div className="flex w-10 shrink-0 flex-col items-center border-r border-border bg-muted/20 py-3 gap-2">
+        <button
+          type="button"
+          onClick={onToggleCollapse}
+          title="Rozwiń panel"
+          className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+        >
+          <ChevronRight className="h-4 w-4" />
+        </button>
+        <div className="h-px w-6 bg-border" />
+        {blocks.slice(0, 8).map((block) => {
+          const meta = CONTENT_BLOCKS.find((b) => b.type === block.type);
+          return meta ? (
+            <button
+              key={block.id}
+              type="button"
+              onClick={() => onSelect(block.id)}
+              title={getBlockLabel(block)}
+              className={`flex h-6 w-6 items-center justify-center rounded-lg transition-colors ${selectedId === block.id ? "bg-primary/20 text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
+            >
+              <meta.icon className="h-3 w-3" />
+            </button>
+          ) : null;
+        })}
+        {blocks.length > 8 && (
+          <span className="text-[10px] text-muted-foreground">+{blocks.length - 8}</span>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex w-52 shrink-0 flex-col border-r border-border bg-muted/10">
+      {/* Header */}
+      <div className="flex items-center justify-between border-b border-border px-3 py-2.5">
+        <div className="flex items-center gap-1.5">
+          <ListIcon className="h-3.5 w-3.5 text-muted-foreground" />
+          <span className="text-xs font-semibold text-foreground">Struktura</span>
+          {blocks.length > 0 && (
+            <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">{blocks.length}</span>
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={onToggleCollapse}
+          className="rounded-lg p-1 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+        >
+          <ChevronLeft className="h-3.5 w-3.5" />
+        </button>
+      </div>
+
+      {/* Block list */}
+      <div className="flex-1 overflow-y-auto py-2">
+        {blocks.length === 0 ? (
+          <div className="px-3 py-4 text-center">
+            <p className="text-xs text-muted-foreground">Brak bloków</p>
+            <button
+              type="button"
+              onClick={onAddBlock}
+              className="mt-2 flex items-center gap-1 text-xs text-primary hover:underline mx-auto"
+            >
+              <Plus className="h-3 w-3" /> Dodaj blok
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-0.5 px-2">
+            {blocks.map((block, index) => {
+              const meta = CONTENT_BLOCKS.find((b) => b.type === block.type);
+              const isHidden = block.settings?.hidden;
+              const label = getBlockLabel(block);
+              const isHeading = block.type === "heading";
+              const indent = isHeading && block.data.level === 3 ? "pl-3" : isHeading && block.data.level === 4 ? "pl-5" : "";
+
+              return (
+                <button
+                  key={block.id}
+                  type="button"
+                  onClick={() => onSelect(block.id)}
+                  className={`w-full flex items-center gap-2 rounded-lg px-2 py-1.5 text-left transition-colors ${indent} ${
+                    selectedId === block.id
+                      ? "bg-primary/10 text-primary"
+                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                  } ${isHidden ? "opacity-40" : ""}`}
+                >
+                  {meta && (
+                    <div className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md ${meta.color ?? "bg-muted"}`}>
+                      <meta.icon className="h-2.5 w-2.5 text-primary" />
+                    </div>
+                  )}
+                  <span className="truncate text-xs font-medium">{label || meta?.label || `Blok ${index + 1}`}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Add block footer */}
+      <div className="border-t border-border p-2">
+        <button
+          type="button"
+          onClick={onAddBlock}
+          className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        >
+          <Plus className="h-3.5 w-3.5" />
+          Dodaj blok
+        </button>
+      </div>
+    </div>
+  );
+}
+
 // ─── Main BlockCanvas ─────────────────────────────────────────────────────────
 export default function BlockCanvas({ blocks, onChange }: BlockCanvasProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [insertAfterIndex, setInsertAfterIndex] = useState<number | null>(null);
   const [previewMode, setPreviewMode] = useState(false);
+  const [outlineCollapsed, setOutlineCollapsed] = useState(false);
   const [recentTypes, setRecentTypes] = useState<string[]>(() => {
     try { return JSON.parse(localStorage.getItem("block_canvas_recent") ?? "[]"); } catch { return []; }
   });
+
+  // Scroll to selected block
+  const blockRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   const registerRecent = (type: string) => {
     const next = [type, ...recentTypes.filter((t) => t !== type)].slice(0, 6);
@@ -1108,110 +1297,138 @@ export default function BlockCanvas({ blocks, onChange }: BlockCanvasProps) {
     handleUpdateBlock({ ...block, settings: { ...block.settings, hidden: !block.settings?.hidden } } as ArticleContentBlock);
   };
 
+  const handleSelectFromOutline = (id: string) => {
+    setSelectedId(id);
+    // Scroll to block
+    const el = blockRefs.current[id];
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+
   return (
-    <div className="flex flex-col h-full bg-background">
-      {/* Canvas toolbar */}
-      <div className="flex items-center gap-2 border-b border-border bg-background/95 px-4 py-2.5 backdrop-blur-sm sticky top-0 z-10">
-        <div className="flex items-center gap-1.5">
-          <LayoutTemplate className="h-4 w-4 text-muted-foreground" />
-          <span className="text-xs font-semibold text-foreground">Edytor bloków</span>
-          {blocks.length > 0 && (
-            <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">{blocks.length}</span>
-          )}
-        </div>
+    <div className="flex h-full bg-background overflow-hidden">
+      {/* Left outline panel */}
+      {!previewMode && (
+        <OutlinePanel
+          blocks={blocks}
+          selectedId={selectedId}
+          onSelect={handleSelectFromOutline}
+          onAddBlock={() => handleOpenLibrary(null)}
+          collapsed={outlineCollapsed}
+          onToggleCollapse={() => setOutlineCollapsed(!outlineCollapsed)}
+        />
+      )}
 
-        <div className="ml-auto flex items-center gap-2">
-          {/* Preview toggle */}
-          <button
-            type="button"
-            onClick={() => setPreviewMode(!previewMode)}
-            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
-              previewMode
-                ? "bg-primary text-primary-foreground shadow-sm"
-                : "border border-border text-muted-foreground hover:bg-muted hover:text-foreground"
-            }`}
-          >
-            {previewMode ? <Pencil className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-            {previewMode ? "Edytuj" : "Podgląd"}
-          </button>
+      {/* Main canvas area */}
+      <div className="flex flex-1 flex-col min-w-0 overflow-hidden">
+        {/* Canvas toolbar */}
+        <div className="flex items-center gap-2 border-b border-border bg-background/95 px-4 py-2 backdrop-blur-sm sticky top-0 z-10">
+          <div className="flex items-center gap-1.5">
+            <LayoutTemplate className="h-3.5 w-3.5 text-muted-foreground" />
+            <span className="text-xs font-semibold text-foreground">
+              {previewMode ? "Podgląd artykułu" : "Edytor bloków"}
+            </span>
+            {blocks.length > 0 && (
+              <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">{blocks.length} bloków</span>
+            )}
+          </div>
 
-          {/* Add block */}
-          {!previewMode && (
+          <div className="ml-auto flex items-center gap-2">
+            {/* Preview toggle */}
             <button
               type="button"
-              onClick={() => handleOpenLibrary(null)}
-              className="flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+              onClick={() => setPreviewMode(!previewMode)}
+              className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+                previewMode
+                  ? "bg-primary text-primary-foreground shadow-sm"
+                  : "border border-border text-muted-foreground hover:bg-muted hover:text-foreground"
+              }`}
             >
-              <Plus className="h-3.5 w-3.5" />
-              Dodaj blok
+              {previewMode ? <Pencil className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+              {previewMode ? "Edytuj" : "Podgląd"}
             </button>
-          )}
-        </div>
-      </div>
 
-      {/* Canvas body */}
-      <div className="flex-1 overflow-y-auto">
-        <div className="mx-auto max-w-[760px] px-4 py-6">
-
-          {blocks.length === 0 && !previewMode && (
-            <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="py-20 text-center"
-            >
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-3xl border-2 border-dashed border-border bg-muted/20">
-                <Sparkles className="h-7 w-7 text-muted-foreground/40" />
-              </div>
-              <p className="text-base font-semibold text-foreground">Zacznij budować artykuł</p>
-              <p className="mt-1 text-sm text-muted-foreground">Kliknij + aby dodać pierwszy blok treści</p>
+            {/* Add block */}
+            {!previewMode && (
               <button
                 type="button"
                 onClick={() => handleOpenLibrary(null)}
-                className="mt-5 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+                className="flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
               >
-                <Plus className="h-4 w-4" />
-                Dodaj pierwszy blok
+                <Plus className="h-3.5 w-3.5" />
+                Dodaj blok
               </button>
-            </motion.div>
-          )}
+            )}
+          </div>
+        </div>
 
-          {blocks.length === 0 && previewMode && (
-            <div className="py-20 text-center text-sm text-muted-foreground">Brak bloków do podglądu.</div>
-          )}
+        {/* Canvas body */}
+        <div className="flex-1 overflow-y-auto">
+          <div className="mx-auto max-w-[720px] px-4 py-6">
 
-          {previewMode ? (
-            <div className="space-y-6 article-content">
-              {blocks.filter(b => !b.settings?.hidden).map((block) => (
-                <div key={block.id}>
-                  <BlockPreview block={block} />
+            {blocks.length === 0 && !previewMode && (
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="py-20 text-center"
+              >
+                <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-3xl border-2 border-dashed border-border bg-muted/20">
+                  <Sparkles className="h-7 w-7 text-muted-foreground/40" />
                 </div>
-              ))}
-            </div>
-          ) : (
-            <>
-              {blocks.length > 0 && <AddBlockButton onAdd={() => handleOpenLibrary(null)} />}
+                <p className="text-base font-semibold text-foreground">Zacznij budować artykuł</p>
+                <p className="mt-1 text-sm text-muted-foreground">Kliknij + aby dodać pierwszy blok treści</p>
+                <button
+                  type="button"
+                  onClick={() => handleOpenLibrary(null)}
+                  className="mt-5 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+                >
+                  <Plus className="h-4 w-4" />
+                  Dodaj pierwszy blok
+                </button>
+              </motion.div>
+            )}
 
-              <Reorder.Group axis="y" values={blocks} onReorder={onChange} className="space-y-0">
-                {blocks.map((block, index) => (
-                  <BlockRow
-                    key={block.id}
-                    block={block}
-                    index={index}
-                    total={blocks.length}
-                    isSelected={selectedId === block.id}
-                    previewMode={false}
-                    onSelect={() => setSelectedId(selectedId === block.id ? null : block.id)}
-                    onUpdate={handleUpdateBlock}
-                    onDelete={() => handleDeleteBlock(block.id)}
-                    onDuplicate={() => handleDuplicateBlock(block.id)}
-                    onMove={(dir) => handleMoveBlock(block.id, dir)}
-                    onToggleHidden={() => handleToggleHidden(block.id)}
-                    onAddAfter={() => handleOpenLibrary(index)}
-                  />
+            {blocks.length === 0 && previewMode && (
+              <div className="py-20 text-center text-sm text-muted-foreground">Brak bloków do podglądu.</div>
+            )}
+
+            {previewMode ? (
+              <div className="space-y-6 article-content">
+                {blocks.filter(b => !b.settings?.hidden).map((block) => (
+                  <div key={block.id}>
+                    <BlockPreview block={block} />
+                  </div>
                 ))}
-              </Reorder.Group>
-            </>
-          )}
+              </div>
+            ) : (
+              <>
+                {blocks.length > 0 && <AddBlockButton onAdd={() => handleOpenLibrary(null)} />}
+
+                <Reorder.Group axis="y" values={blocks} onReorder={onChange} className="space-y-0">
+                  {blocks.map((block, index) => (
+                    <div
+                      key={block.id}
+                      ref={(el) => { blockRefs.current[block.id] = el; }}
+                    >
+                      <BlockRow
+                        block={block}
+                        index={index}
+                        total={blocks.length}
+                        isSelected={selectedId === block.id}
+                        previewMode={false}
+                        onSelect={() => setSelectedId(selectedId === block.id ? null : block.id)}
+                        onUpdate={handleUpdateBlock}
+                        onDelete={() => handleDeleteBlock(block.id)}
+                        onDuplicate={() => handleDuplicateBlock(block.id)}
+                        onMove={(dir) => handleMoveBlock(block.id, dir)}
+                        onToggleHidden={() => handleToggleHidden(block.id)}
+                        onAddAfter={() => handleOpenLibrary(index)}
+                      />
+                    </div>
+                  ))}
+                </Reorder.Group>
+              </>
+            )}
+          </div>
         </div>
       </div>
 
