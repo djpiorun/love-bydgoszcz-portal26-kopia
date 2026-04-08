@@ -748,7 +748,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const [bottomTab, setBottomTab] = useState("settings");
   const [rightCollapsed, setRightCollapsed] = useState(false);
   const [publicationUpdates, setPublicationUpdates] = useState<PublicationUpdateDraft[]>([]);
-  const [editorMode, setEditorMode] = useState<"visual" | "html" | "preview" | "blocks">("visual");
+  const [editorMode, setEditorMode] = useState<"visual" | "html" | "preview" | "blocks">("blocks");
   const [contentBlocks, setContentBlocks] = useState<ArticleContentBlock[]>([]);
   const [htmlContent, setHtmlContent] = useState(article?.content ?? "");
   const [slugCopied, setSlugCopied] = useState(false);
@@ -2310,18 +2310,15 @@ const wynik = "przyklad";</code></pre>`).run();
                 </>
               )}
 
-              {/* Editor Mode Toggle + Blocks Dropdown */}
+              {/* Editor Mode Toggle */}
               <div className="flex items-center gap-2 mb-0">
                 <div className="flex rounded-t-lg border border-b-0 border-border overflow-hidden text-xs bg-muted/30">
-                  <button type="button" onClick={() => setEditorMode("visual")}
-                    className={`px-3 py-1.5 font-semibold transition-colors border-r border-border ${editorMode === "visual" ? "bg-background text-primary" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"}`}
-                  >Wizualny</button>
                   <button type="button" onClick={() => setEditorMode("blocks")}
                     className={`px-3 py-1.5 font-semibold transition-colors border-r border-border ${editorMode === "blocks" ? "bg-background text-primary" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"}`}
                   >⊞ Bloki</button>
-                  <button type="button" onClick={() => setEditorMode("preview")}
-                    className={`px-3 py-1.5 font-semibold transition-colors border-r border-border ${editorMode === "preview" ? "bg-background text-primary" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"}`}
-                  >Podgląd</button>
+                  <button type="button" onClick={() => setEditorMode("visual")}
+                    className={`px-3 py-1.5 font-semibold transition-colors border-r border-border ${editorMode === "visual" ? "bg-background text-primary" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"}`}
+                  >Wizualny (legacy)</button>
                   <button type="button" onClick={() => setEditorMode("html")}
                     className={`px-3 py-1.5 font-semibold transition-colors ${editorMode === "html" ? "bg-background text-primary" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"}`}
                   >HTML</button>
@@ -2495,22 +2492,16 @@ const wynik = "przyklad";</code></pre>`).run();
               ) : (
                 <>
                   {editorMode === "blocks" && (
-                    <div className="rounded-b-xl border border-border overflow-hidden bg-muted/10 min-h-[500px]">
+                    <div className="rounded-b-xl border border-border overflow-hidden bg-background min-h-[600px]">
                       <BlockCanvas
                         blocks={contentBlocks}
                         onChange={setContentBlocks}
                       />
                     </div>
                   )}
-                  {(editorMode === "visual" || editorMode === "preview") && (
-                    <div className={`rounded-b-xl border border-border overflow-hidden ${editorMode === "preview" ? "bg-card" : ""}`}>
-                      {editorMode === "preview" && (
-                        <div className="px-4 py-2 bg-muted/30 border-b border-border flex items-center gap-2">
-                          <Eye className="w-3.5 h-3.5 text-muted-foreground" />
-                          <span className="text-xs text-muted-foreground font-medium">Podgląd artykułu — wygląd jak po publikacji</span>
-                        </div>
-                      )}
-                      {editorMode === "visual" && editor && (
+                  {editorMode === "visual" && (
+                    <div className="rounded-b-xl border border-border overflow-hidden">
+                      {editor && (
                         <>
                           <WysiwygToolbar editor={editor} />
                           <div className="bg-background relative">
@@ -2520,12 +2511,6 @@ const wynik = "przyklad";</code></pre>`).run();
                             />
                           </div>
                         </>
-                      )}
-                      {editorMode === "preview" && (
-                        <div
-                          className="article-content prose prose-sm max-w-none min-h-[400px] p-8 pointer-events-none select-text"
-                          dangerouslySetInnerHTML={{ __html: form.content || "<p class='text-muted-foreground italic'>Brak treści artykułu.</p>" }}
-                        />
                       )}
                     </div>
                   )}

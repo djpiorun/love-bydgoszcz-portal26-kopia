@@ -2,19 +2,17 @@ import React, { useState, useRef, useCallback, useEffect } from "react";
 import { motion, AnimatePresence, Reorder, useDragControls } from "framer-motion";
 import type { ArticleContentBlock, ArticleContentBlockType } from "@/components/admin/article-editor/types/articleEditorTypes";
 import { createBlock } from "@/components/admin/article-editor/types/articleEditorTypes";
-import BlockSettingsPanel from "@/components/admin/article-editor/blocks/BlockSettingsPanel";
 import { CONTENT_BLOCKS, CONTENT_BLOCK_GROUPS } from "@/components/admin/article-editor/config/contentBlocks";
+import type { ContentBlock } from "@/components/admin/article-editor/config/contentBlocks";
 import { createPortal } from "react-dom";
 import {
-  Plus, Trash2, Copy, GripVertical, Settings, Eye, EyeOff,
+  Plus, Trash2, Copy, GripVertical, Eye, EyeOff,
   ChevronUp, ChevronDown, Search, Clock3, Sparkles, X,
   Image as ImageIcon, Video, Music, MapPin, Share2, BookOpen,
   ArrowRight, CheckCircle, XSquare, AlertTriangle, Info, Quote,
   Star, Code2, Radio, Clock, User, Mail, BarChart3, CheckSquare,
+  LayoutTemplate, Pencil,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import LinkExtension from "@tiptap/extension-link";
@@ -27,7 +25,7 @@ import Color from "@tiptap/extension-color";
 import { Extension } from "@tiptap/core";
 import {
   Bold, Italic, Underline, Strikethrough, AlignLeft, AlignCenter,
-  AlignRight, List, ListOrdered, Link2, Highlighter, Palette,
+  AlignRight, List, ListOrdered, Link2, Highlighter,
 } from "lucide-react";
 
 // ─── FontSize extension ───────────────────────────────────────────────────────
@@ -54,6 +52,7 @@ function InlineTiptap({ value, onChange, placeholder = "Zacznij pisać..." }: {
   placeholder?: string;
 }) {
   const [toolbarVisible, setToolbarVisible] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   const editor = useEditor({
     extensions: [
@@ -74,6 +73,7 @@ function InlineTiptap({ value, onChange, placeholder = "Zacznij pisać..." }: {
     editorProps: {
       attributes: {
         class: "outline-none min-h-[1.5em] text-foreground leading-relaxed text-[15px]",
+        "data-placeholder": placeholder,
       },
     },
   });
@@ -87,15 +87,15 @@ function InlineTiptap({ value, onChange, placeholder = "Zacznij pisać..." }: {
   if (!editor) return null;
 
   return (
-    <div className="relative">
+    <div ref={containerRef} className="relative">
       <AnimatePresence>
         {toolbarVisible && (
           <motion.div
-            initial={{ opacity: 0, y: -4 }}
+            initial={{ opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.12 }}
-            className="absolute -top-10 left-0 z-20 flex items-center gap-0.5 rounded-xl border border-border bg-background px-1.5 py-1 shadow-lg"
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.1 }}
+            className="absolute -top-11 left-0 z-30 flex items-center gap-0.5 rounded-xl border border-border bg-background/95 px-1.5 py-1 shadow-lg backdrop-blur-sm"
             onMouseDown={(e) => e.preventDefault()}
           >
             <ToolBtn onClick={() => editor.chain().focus().toggleBold().run()} active={editor.isActive("bold")} title="Pogrubienie"><Bold className="h-3.5 w-3.5" /></ToolBtn>
@@ -119,7 +119,10 @@ function InlineTiptap({ value, onChange, placeholder = "Zacznij pisać..." }: {
           </motion.div>
         )}
       </AnimatePresence>
-      <EditorContent editor={editor} />
+      <EditorContent
+        editor={editor}
+        className="article-content prose prose-sm max-w-none [&_.ProseMirror]:outline-none [&_.ProseMirror_p.is-editor-empty:first-child::before]:content-[attr(data-placeholder)] [&_.ProseMirror_p.is-editor-empty:first-child::before]:text-muted-foreground/40 [&_.ProseMirror_p.is-editor-empty:first-child::before]:pointer-events-none [&_.ProseMirror_p.is-editor-empty:first-child::before]:float-left [&_.ProseMirror_p.is-editor-empty:first-child::before]:h-0"
+      />
     </div>
   );
 }
@@ -137,6 +140,269 @@ function ToolBtn({ onClick, active, title, children }: { onClick: () => void; ac
   );
 }
 
+// ─── Block Preview Renderer (read-only) ──────────────────────────────────────
+function BlockPreview({ block }: { block: ArticleContentBlock }) {
+  switch (block.type) {
+    case "paragraph":
+      return (
+        <div
+          className="article-content prose prose-sm max-w-none text-foreground leading-relaxed"
+          dangerouslySetInnerHTML={{ __html: block.data.html || '<p class="text-muted-foreground/40 italic text-sm">Pusty paragraf...</p>' }}
+        />
+      );
+    case "heading": {
+      const Tag = `h${block.data.level}` as "h2" | "h3" | "h4";
+      const sizeClass = block.data.level === 2 ? "text-2xl font-bold" : block.data.level === 3 ? "text-xl font-semibold" : "text-lg font-semibold";
+      return <Tag className={`${sizeClass} text-foreground leading-tight`}>{block.data.text || <span className="text-muted-foreground/40 italic font-normal text-base">Nagłówek H{block.data.level}...</span>}</Tag>;
+    }
+    case "lead":
+      return <p className="text-xl font-medium leading-relaxed text-foreground/90 border-l-4 border-primary pl-4">{block.data.text || <span className="text-muted-foreground/40 italic font-normal text-base">Lead artykułu...</span>}</p>;
+    case "quote":
+      return (
+        <blockquote className="border-l-4 border-primary/60 pl-5 py-1">
+          <p className="text-lg italic text-foreground/90 leading-relaxed">{block.data.text || <span className="text-muted-foreground/40">Treść cytatu...</span>}</p>
+          {block.data.author && <footer className="mt-1 text-sm text-muted-foreground font-medium">— {block.data.author}</footer>}
+        </blockquote>
+      );
+    case "pullquote":
+      return (
+        <div className="rounded-2xl bg-primary/5 border border-primary/20 p-6 text-center">
+          <Quote className="h-8 w-8 text-primary/40 mx-auto mb-3" />
+          <p className="text-2xl font-semibold leading-snug text-foreground">{block.data.text || <span className="text-muted-foreground/40 italic font-normal text-base">Pull quote...</span>}</p>
+          {block.data.author && <p className="mt-3 text-sm text-muted-foreground">— {block.data.author}</p>}
+        </div>
+      );
+    case "image":
+      return (
+        <figure>
+          {block.data.src ? (
+            <img src={block.data.src} alt={block.data.alt || ""} className="w-full rounded-xl object-cover" style={{ aspectRatio: "16/9" }} />
+          ) : (
+            <div className="flex h-48 w-full items-center justify-center rounded-xl border-2 border-dashed border-border bg-muted/30">
+              <div className="text-center"><ImageIcon className="mx-auto h-8 w-8 text-muted-foreground/40" /><p className="mt-2 text-sm text-muted-foreground">Brak zdjęcia</p></div>
+            </div>
+          )}
+          {(block.data.caption || block.data.credit) && (
+            <figcaption className="mt-2 text-xs text-muted-foreground text-center">{block.data.caption}{block.data.credit && <span className="ml-2 opacity-70">fot. {block.data.credit}</span>}</figcaption>
+          )}
+        </figure>
+      );
+    case "info_box": {
+      const vs: Record<string, string> = { info: "border-blue-200 bg-blue-50 dark:border-blue-800 dark:bg-blue-950/30", tip: "border-green-200 bg-green-50 dark:border-green-800 dark:bg-green-950/30", warning: "border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/30", success: "border-emerald-200 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950/30" };
+      return (
+        <div className={`rounded-xl border p-4 ${vs[block.data.variant ?? "info"]}`}>
+          <div className="flex gap-3"><Info className="mt-0.5 h-5 w-5 shrink-0 text-blue-600" /><div>{block.data.title && <p className="mb-1 text-sm font-semibold text-foreground">{block.data.title}</p>}<p className="text-sm leading-relaxed text-foreground/80">{block.data.content || "Treść ramki..."}</p></div></div>
+        </div>
+      );
+    }
+    case "alert": {
+      const as: Record<string, string> = { warning: "border-amber-300 bg-amber-50 dark:border-amber-700 dark:bg-amber-950/30", danger: "border-red-300 bg-red-50 dark:border-red-700 dark:bg-red-950/30", info: "border-blue-300 bg-blue-50 dark:border-blue-700 dark:bg-blue-950/30" };
+      return (
+        <div className={`rounded-xl border-2 p-4 ${as[block.data.variant ?? "warning"]}`}>
+          <div className="flex gap-3"><AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" /><div>{block.data.title && <p className="mb-1 text-sm font-bold text-foreground">{block.data.title}</p>}<p className="text-sm leading-relaxed text-foreground/80">{block.data.content || "Treść alertu..."}</p></div></div>
+        </div>
+      );
+    }
+    case "key_points":
+      return (
+        <div className="rounded-xl border border-primary/20 bg-primary/5 p-4">
+          {block.data.title && <p className="mb-3 text-xs font-bold uppercase tracking-wide text-primary">{block.data.title}</p>}
+          <ul className="space-y-2">{block.data.points.filter(Boolean).map((p, i) => <li key={i} className="flex items-start gap-2.5 text-sm text-foreground"><CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><span>{p}</span></li>)}</ul>
+        </div>
+      );
+    case "separator":
+      return (
+        <div className="flex items-center justify-center py-4">
+          {block.data.style === "dots" ? <div className="flex gap-2">{[0,1,2].map(i => <div key={i} className="h-1.5 w-1.5 rounded-full bg-border" />)}</div>
+          : block.data.style === "stars" ? <div className="flex gap-3 text-muted-foreground/40">{[0,1,2].map(i => <Star key={i} className="h-4 w-4 fill-current" />)}</div>
+          : <div className="h-px w-full bg-border" />}
+        </div>
+      );
+    case "faq":
+      return (
+        <div className="space-y-2">
+          {block.data.title && <p className="text-sm font-bold uppercase tracking-wide text-muted-foreground">{block.data.title}</p>}
+          {block.data.items.map((item, i) => (
+            <div key={i} className="rounded-xl border border-border bg-card p-4">
+              <p className="text-sm font-semibold text-foreground">{item.question || "Pytanie..."}</p>
+              {item.answer && <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{item.answer}</p>}
+            </div>
+          ))}
+        </div>
+      );
+    case "pros_cons":
+      return (
+        <div className="grid grid-cols-2 gap-3">
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-800 dark:bg-emerald-950/30">
+            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">Plusy</p>
+            <ul className="space-y-1.5">{block.data.pros.filter(Boolean).map((p, i) => <li key={i} className="flex items-start gap-2 text-sm text-foreground"><CheckCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" />{p}</li>)}</ul>
+          </div>
+          <div className="rounded-xl border border-red-200 bg-red-50 p-4 dark:border-red-800 dark:bg-red-950/30">
+            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-red-700 dark:text-red-400">Minusy</p>
+            <ul className="space-y-1.5">{block.data.cons.filter(Boolean).map((c, i) => <li key={i} className="flex items-start gap-2 text-sm text-foreground"><XSquare className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-600" />{c}</li>)}</ul>
+          </div>
+        </div>
+      );
+    case "timeline":
+      return (
+        <div>
+          {block.data.title && <p className="mb-3 text-sm font-bold text-foreground">{block.data.title}</p>}
+          <div className="relative space-y-4 pl-6">
+            <div className="absolute left-2 top-0 h-full w-px bg-border" />
+            {block.data.items.map((item, i) => (
+              <div key={i} className="relative">
+                <div className="absolute -left-4 top-1.5 h-3 w-3 rounded-full border-2 border-primary bg-background" />
+                <p className="text-xs font-semibold text-primary">{item.date || "Data"}</p>
+                <p className="text-sm font-medium text-foreground">{item.title || "Wydarzenie..."}</p>
+                {item.description && <p className="mt-0.5 text-xs text-muted-foreground">{item.description}</p>}
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    case "cta":
+      return (
+        <div className="rounded-2xl border border-primary/20 bg-primary/5 p-6 text-center">
+          <p className="text-lg font-bold text-foreground">{block.data.title || "Tytuł CTA"}</p>
+          {block.data.description && <p className="mt-1 text-sm text-muted-foreground">{block.data.description}</p>}
+          <div className="mt-4"><span className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground">{block.data.buttonLabel || "Kliknij"}<ArrowRight className="h-4 w-4" /></span></div>
+        </div>
+      );
+    case "stats_grid":
+      return (
+        <div>
+          {block.data.title && <p className="mb-3 text-sm font-bold text-foreground">{block.data.title}</p>}
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+            {block.data.stats.map((stat, i) => (
+              <div key={i} className="rounded-xl border border-border bg-card p-4 text-center">
+                <p className="text-2xl font-bold text-primary">{stat.value || "—"}</p>
+                <p className="mt-1 text-xs font-medium text-muted-foreground">{stat.label || "Etykieta"}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    case "live_update":
+      return (
+        <div className="rounded-xl border border-border bg-card">
+          <div className="flex items-center gap-2 border-b border-border px-4 py-3">
+            <Radio className="h-4 w-4 text-red-500" />
+            <span className="text-sm font-bold text-foreground">{block.data.title || "Na żywo"}</span>
+            <span className="ml-auto rounded-full bg-red-500 px-2 py-0.5 text-[10px] font-bold text-white">LIVE</span>
+          </div>
+          <div className="divide-y divide-border">
+            {block.data.updates.map((update, i) => (
+              <div key={i} className="flex gap-3 px-4 py-3">
+                <div className="flex items-center gap-1 text-xs font-semibold text-primary shrink-0"><Clock className="h-3 w-3" />{update.time || "00:00"}</div>
+                <p className="text-sm text-foreground">{update.content || "Aktualizacja..."}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    case "expertquote":
+      return (
+        <div className="flex gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary/10">
+            {block.data.imageUrl ? <img src={block.data.imageUrl} alt={block.data.name} className="h-14 w-14 rounded-full object-cover" /> : <User className="h-6 w-6 text-primary" />}
+          </div>
+          <div>
+            <p className="text-base italic leading-relaxed text-foreground">"{block.data.text || "Treść cytatu eksperta..."}"</p>
+            <p className="mt-2 text-sm font-semibold text-foreground">{block.data.name || "Imię i nazwisko"}</p>
+            {block.data.role && <p className="text-xs text-muted-foreground">{block.data.role}</p>}
+          </div>
+        </div>
+      );
+    case "newsletter_signup":
+      return (
+        <div className="rounded-2xl border border-border bg-card p-6 text-center">
+          <Mail className="mx-auto h-8 w-8 text-primary" />
+          <p className="mt-3 text-base font-bold text-foreground">{block.data.title || "Zapisz się do newslettera"}</p>
+          {block.data.description && <p className="mt-1 text-sm text-muted-foreground">{block.data.description}</p>}
+          <div className="mt-4 flex gap-2"><div className="flex-1 rounded-xl border border-border bg-background px-3 py-2 text-sm text-muted-foreground">Twój e-mail...</div><div className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">{block.data.buttonLabel || "Zapisz się"}</div></div>
+        </div>
+      );
+    case "person_card":
+      return (
+        <div className="flex gap-4 rounded-2xl border border-border bg-card p-5">
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-muted overflow-hidden">
+            {block.data.imageUrl ? <img src={block.data.imageUrl} alt={block.data.name} className="h-16 w-16 object-cover" /> : <User className="h-7 w-7 text-muted-foreground" />}
+          </div>
+          <div><p className="font-semibold text-foreground">{block.data.name || "Imię i nazwisko"}</p>{block.data.role && <p className="text-sm text-muted-foreground">{block.data.role}</p>}{block.data.bio && <p className="mt-2 text-sm text-foreground/80 leading-relaxed">{block.data.bio}</p>}</div>
+        </div>
+      );
+    case "code":
+      return (
+        <div className="overflow-hidden rounded-xl border border-border">
+          <div className="flex items-center gap-2 border-b border-border bg-muted/50 px-4 py-2"><Code2 className="h-4 w-4 text-muted-foreground" /><span className="text-xs font-medium text-muted-foreground">{block.data.language || "kod"}</span></div>
+          <pre className="overflow-x-auto bg-muted/20 p-4 text-xs leading-relaxed text-foreground"><code>{block.data.code || "// Wklej kod..."}</code></pre>
+        </div>
+      );
+    case "list":
+      return block.data.ordered
+        ? <ol className="list-decimal space-y-1 pl-5 text-sm text-foreground">{block.data.items.filter(Boolean).map((item, i) => <li key={i}>{item}</li>)}</ol>
+        : <ul className="list-disc space-y-1 pl-5 text-sm text-foreground">{block.data.items.filter(Boolean).map((item, i) => <li key={i}>{item}</li>)}</ul>;
+    case "sources_list":
+      return (
+        <div className="rounded-xl border border-border bg-muted/20 p-4">
+          {block.data.title && <p className="mb-2 text-xs font-bold uppercase tracking-wide text-muted-foreground">{block.data.title}</p>}
+          <ul className="space-y-1">{block.data.sources.map((src, i) => <li key={i} className="flex items-center gap-2 text-xs text-muted-foreground"><span className="text-primary">•</span>{src.url ? <a href={src.url} className="hover:text-primary hover:underline">{src.label || src.url}</a> : <span>{src.label || "Źródło..."}</span>}</li>)}</ul>
+        </div>
+      );
+    case "read_more":
+      return (
+        <div className="flex items-center gap-3 rounded-xl border border-primary/20 bg-primary/5 p-4">
+          <ArrowRight className="h-5 w-5 shrink-0 text-primary" />
+          <div><p className="text-xs font-semibold uppercase tracking-wide text-primary">Czytaj więcej</p><p className="text-sm text-foreground">{block.data.label || "Powiązany artykuł..."}</p></div>
+        </div>
+      );
+    case "context_box":
+      return (
+        <div className="rounded-xl border border-border bg-muted/30 p-4">
+          <div className="flex gap-3"><BookOpen className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" /><div>{block.data.title && <p className="mb-1 text-sm font-semibold text-foreground">{block.data.title}</p>}<p className="text-sm leading-relaxed text-foreground/80">{block.data.content || "Kontekst artykułu..."}</p></div></div>
+        </div>
+      );
+    case "fact_check": {
+      const vc: Record<string, { label: string; color: string; bg: string }> = {
+        true: { label: "PRAWDA", color: "text-emerald-700", bg: "bg-emerald-50 border-emerald-200 dark:bg-emerald-950/30 dark:border-emerald-800" },
+        false: { label: "FAŁSZ", color: "text-red-700", bg: "bg-red-50 border-red-200 dark:bg-red-950/30 dark:border-red-800" },
+        misleading: { label: "MYLĄCE", color: "text-amber-700", bg: "bg-amber-50 border-amber-200 dark:bg-amber-950/30 dark:border-amber-800" },
+        unverified: { label: "NIEZWERYFIKOWANE", color: "text-muted-foreground", bg: "bg-muted/30 border-border" },
+      };
+      const cfg = vc[block.data.verdict];
+      return (
+        <div className={`rounded-xl border p-4 ${cfg.bg}`}>
+          <span className={`text-xs font-bold uppercase tracking-wider ${cfg.color}`}>{cfg.label}</span>
+          <p className="mt-1 text-sm font-medium text-foreground">{block.data.claim || "Twierdzenie..."}</p>
+          {block.data.explanation && <p className="mt-2 text-xs text-muted-foreground">{block.data.explanation}</p>}
+        </div>
+      );
+    }
+    case "embed_video":
+      return (
+        <div className="overflow-hidden rounded-xl border border-border bg-muted/20">
+          {block.data.url ? (
+            <div className="aspect-video"><iframe src={block.data.url.replace("watch?v=", "embed/").replace("youtu.be/", "youtube.com/embed/")} className="h-full w-full" allowFullScreen /></div>
+          ) : (
+            <div className="flex h-40 items-center justify-center"><div className="text-center"><Video className="mx-auto h-8 w-8 text-muted-foreground/50" /><p className="mt-2 text-sm text-muted-foreground">Wklej URL wideo</p></div></div>
+          )}
+        </div>
+      );
+    case "gallery":
+      return (
+        <div>
+          {block.data.images.length > 0 ? (
+            <div className="grid grid-cols-2 gap-2 md:grid-cols-3">{block.data.images.slice(0, 6).map((img, i) => <img key={i} src={img.src} alt={img.alt || ""} className="aspect-square w-full rounded-lg object-cover" />)}</div>
+          ) : (
+            <div className="flex h-32 items-center justify-center rounded-xl border-2 border-dashed border-border bg-muted/30"><div className="text-center"><ImageIcon className="mx-auto h-6 w-6 text-muted-foreground/50" /><p className="mt-1 text-xs text-muted-foreground">Galeria zdjęć</p></div></div>
+          )}
+        </div>
+      );
+    default:
+      return <div className="rounded-xl border border-dashed border-border bg-muted/20 p-4 text-center text-sm text-muted-foreground">Blok: {block.type}</div>;
+  }
+}
+
 // ─── Inline block editors ─────────────────────────────────────────────────────
 function InlineBlockEditor({ block, onChange }: { block: ArticleContentBlock; onChange: (b: ArticleContentBlock) => void }) {
   const patch = (data: Partial<typeof block.data>) => onChange({ ...block, data: { ...block.data, ...data } } as ArticleContentBlock);
@@ -145,11 +411,7 @@ function InlineBlockEditor({ block, onChange }: { block: ArticleContentBlock; on
     case "paragraph":
       return (
         <div className="article-content prose prose-sm max-w-none">
-          <InlineTiptap
-            value={block.data.html}
-            onChange={(html) => patch({ html })}
-            placeholder="Zacznij pisać..."
-          />
+          <InlineTiptap value={block.data.html} onChange={(html) => patch({ html })} placeholder="Zacznij pisać..." />
         </div>
       );
 
@@ -157,21 +419,10 @@ function InlineBlockEditor({ block, onChange }: { block: ArticleContentBlock; on
       const sizeClass = block.data.level === 2 ? "text-2xl font-bold" : block.data.level === 3 ? "text-xl font-semibold" : "text-lg font-semibold";
       return (
         <div className="flex items-center gap-2">
-          <select
-            value={block.data.level}
-            onChange={(e) => patch({ level: Number(e.target.value) as 2 | 3 | 4 })}
-            className="shrink-0 rounded-lg border border-border bg-muted/30 px-2 py-1 text-xs font-semibold text-muted-foreground focus:outline-none"
-          >
-            <option value={2}>H2</option>
-            <option value={3}>H3</option>
-            <option value={4}>H4</option>
+          <select value={block.data.level} onChange={(e) => patch({ level: Number(e.target.value) as 2 | 3 | 4 })} className="shrink-0 rounded-lg border border-border bg-muted/30 px-2 py-1 text-xs font-semibold text-muted-foreground focus:outline-none">
+            <option value={2}>H2</option><option value={3}>H3</option><option value={4}>H4</option>
           </select>
-          <input
-            value={block.data.text}
-            onChange={(e) => patch({ text: e.target.value })}
-            placeholder={`Nagłówek H${block.data.level}...`}
-            className={`w-full bg-transparent outline-none placeholder:text-muted-foreground/50 ${sizeClass} text-foreground`}
-          />
+          <input value={block.data.text} onChange={(e) => patch({ text: e.target.value })} placeholder={`Nagłówek H${block.data.level}...`} className={`w-full bg-transparent outline-none placeholder:text-muted-foreground/40 ${sizeClass} text-foreground`} />
         </div>
       );
     }
@@ -179,32 +430,15 @@ function InlineBlockEditor({ block, onChange }: { block: ArticleContentBlock; on
     case "lead":
       return (
         <div className="border-l-4 border-primary pl-4">
-          <textarea
-            value={block.data.text}
-            onChange={(e) => patch({ text: e.target.value })}
-            placeholder="Lead artykułu — pierwsze zdanie, które przyciąga uwagę..."
-            rows={2}
-            className="w-full resize-none bg-transparent text-xl font-medium leading-relaxed text-foreground/90 outline-none placeholder:text-muted-foreground/50"
-          />
+          <textarea value={block.data.text} onChange={(e) => patch({ text: e.target.value })} placeholder="Lead artykułu — pierwsze zdanie, które przyciąga uwagę..." rows={2} className="w-full resize-none bg-transparent text-xl font-medium leading-relaxed text-foreground/90 outline-none placeholder:text-muted-foreground/40" />
         </div>
       );
 
     case "quote":
       return (
         <blockquote className="border-l-4 border-primary/60 pl-5 py-1 space-y-2">
-          <textarea
-            value={block.data.text}
-            onChange={(e) => patch({ text: e.target.value })}
-            placeholder="Treść cytatu..."
-            rows={2}
-            className="w-full resize-none bg-transparent text-lg italic text-foreground/90 leading-relaxed outline-none placeholder:text-muted-foreground/50"
-          />
-          <input
-            value={block.data.author ?? ""}
-            onChange={(e) => patch({ author: e.target.value })}
-            placeholder="Autor cytatu..."
-            className="w-full bg-transparent text-sm text-muted-foreground outline-none placeholder:text-muted-foreground/40"
-          />
+          <textarea value={block.data.text} onChange={(e) => patch({ text: e.target.value })} placeholder="Treść cytatu..." rows={2} className="w-full resize-none bg-transparent text-lg italic text-foreground/90 leading-relaxed outline-none placeholder:text-muted-foreground/40" />
+          <input value={block.data.author ?? ""} onChange={(e) => patch({ author: e.target.value })} placeholder="Autor cytatu..." className="w-full bg-transparent text-sm text-muted-foreground outline-none placeholder:text-muted-foreground/40" />
         </blockquote>
       );
 
@@ -212,19 +446,8 @@ function InlineBlockEditor({ block, onChange }: { block: ArticleContentBlock; on
       return (
         <div className="rounded-2xl bg-primary/5 border border-primary/20 p-6 text-center space-y-2">
           <Quote className="h-8 w-8 text-primary/40 mx-auto" />
-          <textarea
-            value={block.data.text}
-            onChange={(e) => patch({ text: e.target.value })}
-            placeholder="Pull quote — wyróżniony cytat..."
-            rows={2}
-            className="w-full resize-none bg-transparent text-2xl font-semibold leading-snug text-foreground text-center outline-none placeholder:text-muted-foreground/50"
-          />
-          <input
-            value={block.data.author ?? ""}
-            onChange={(e) => patch({ author: e.target.value })}
-            placeholder="Autor..."
-            className="w-full bg-transparent text-sm text-muted-foreground text-center outline-none placeholder:text-muted-foreground/40"
-          />
+          <textarea value={block.data.text} onChange={(e) => patch({ text: e.target.value })} placeholder="Pull quote — wyróżniony cytat..." rows={2} className="w-full resize-none bg-transparent text-2xl font-semibold leading-snug text-foreground text-center outline-none placeholder:text-muted-foreground/40" />
+          <input value={block.data.author ?? ""} onChange={(e) => patch({ author: e.target.value })} placeholder="Autor..." className="w-full bg-transparent text-sm text-muted-foreground text-center outline-none placeholder:text-muted-foreground/40" />
         </div>
       );
 
@@ -235,115 +458,48 @@ function InlineBlockEditor({ block, onChange }: { block: ArticleContentBlock; on
             <img src={block.data.src} alt={block.data.alt || ""} className="w-full rounded-xl object-cover" style={{ aspectRatio: "16/9" }} />
           ) : (
             <div className="flex h-48 w-full items-center justify-center rounded-xl border-2 border-dashed border-border bg-muted/30">
-              <div className="text-center">
-                <ImageIcon className="mx-auto h-8 w-8 text-muted-foreground/50" />
-                <p className="mt-2 text-sm text-muted-foreground">Wklej URL zdjęcia poniżej</p>
-              </div>
+              <div className="text-center"><ImageIcon className="mx-auto h-8 w-8 text-muted-foreground/50" /><p className="mt-2 text-sm text-muted-foreground">Wklej URL zdjęcia poniżej</p></div>
             </div>
           )}
-          <input
-            value={block.data.src}
-            onChange={(e) => patch({ src: e.target.value })}
-            placeholder="URL zdjęcia (https://...)..."
-            className="w-full rounded-lg border border-border bg-muted/20 px-3 py-1.5 text-xs text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary/50"
-          />
+          <input value={block.data.src} onChange={(e) => patch({ src: e.target.value })} placeholder="URL zdjęcia (https://...)..." className="w-full rounded-lg border border-border bg-muted/20 px-3 py-1.5 text-xs text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary/50" />
           <div className="flex gap-2">
-            <input
-              value={block.data.alt ?? ""}
-              onChange={(e) => patch({ alt: e.target.value })}
-              placeholder="Tekst alternatywny (SEO)..."
-              className="flex-1 rounded-lg border border-border bg-muted/20 px-3 py-1.5 text-xs text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary/50"
-            />
-            <input
-              value={block.data.credit ?? ""}
-              onChange={(e) => patch({ credit: e.target.value })}
-              placeholder="Autor zdjęcia..."
-              className="flex-1 rounded-lg border border-border bg-muted/20 px-3 py-1.5 text-xs text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary/50"
-            />
+            <input value={block.data.alt ?? ""} onChange={(e) => patch({ alt: e.target.value })} placeholder="Tekst alternatywny (SEO)..." className="flex-1 rounded-lg border border-border bg-muted/20 px-3 py-1.5 text-xs text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary/50" />
+            <input value={block.data.credit ?? ""} onChange={(e) => patch({ credit: e.target.value })} placeholder="Autor zdjęcia..." className="flex-1 rounded-lg border border-border bg-muted/20 px-3 py-1.5 text-xs text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary/50" />
           </div>
-          <input
-            value={block.data.caption ?? ""}
-            onChange={(e) => patch({ caption: e.target.value })}
-            placeholder="Podpis zdjęcia..."
-            className="w-full rounded-lg border border-border bg-muted/20 px-3 py-1.5 text-xs text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary/50"
-          />
+          <input value={block.data.caption ?? ""} onChange={(e) => patch({ caption: e.target.value })} placeholder="Podpis zdjęcia..." className="w-full rounded-lg border border-border bg-muted/20 px-3 py-1.5 text-xs text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary/50" />
         </figure>
       );
 
     case "info_box": {
-      const variantStyles: Record<string, string> = {
-        info: "border-blue-200 bg-blue-50 dark:border-blue-800 dark:bg-blue-950/30",
-        tip: "border-green-200 bg-green-50 dark:border-green-800 dark:bg-green-950/30",
-        warning: "border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/30",
-        success: "border-emerald-200 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950/30",
-      };
+      const variantStyles: Record<string, string> = { info: "border-blue-200 bg-blue-50 dark:border-blue-800 dark:bg-blue-950/30", tip: "border-green-200 bg-green-50 dark:border-green-800 dark:bg-green-950/30", warning: "border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/30", success: "border-emerald-200 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950/30" };
       const variant = block.data.variant ?? "info";
       return (
         <div className={`rounded-xl border p-4 space-y-2 ${variantStyles[variant]}`}>
           <div className="flex items-center gap-2">
             <Info className="h-4 w-4 text-muted-foreground shrink-0" />
-            <select
-              value={variant}
-              onChange={(e) => patch({ variant: e.target.value as "info" | "tip" | "warning" | "success" })}
-              className="rounded-lg border border-border bg-background/80 px-2 py-0.5 text-xs font-semibold focus:outline-none"
-            >
-              <option value="info">Info</option>
-              <option value="tip">Wskazówka</option>
-              <option value="warning">Ostrzeżenie</option>
-              <option value="success">Sukces</option>
+            <select value={variant} onChange={(e) => patch({ variant: e.target.value as "info" | "tip" | "warning" | "success" })} className="rounded-lg border border-border bg-background/80 px-2 py-0.5 text-xs font-semibold focus:outline-none">
+              <option value="info">Info</option><option value="tip">Wskazówka</option><option value="warning">Ostrzeżenie</option><option value="success">Sukces</option>
             </select>
           </div>
-          <input
-            value={block.data.title ?? ""}
-            onChange={(e) => patch({ title: e.target.value })}
-            placeholder="Tytuł (opcjonalnie)..."
-            className="w-full bg-transparent text-sm font-semibold text-foreground outline-none placeholder:text-muted-foreground/50"
-          />
-          <textarea
-            value={block.data.content}
-            onChange={(e) => patch({ content: e.target.value })}
-            placeholder="Treść ramki informacyjnej..."
-            rows={2}
-            className="w-full resize-none bg-transparent text-sm leading-relaxed text-foreground/80 outline-none placeholder:text-muted-foreground/50"
-          />
+          <input value={block.data.title ?? ""} onChange={(e) => patch({ title: e.target.value })} placeholder="Tytuł (opcjonalnie)..." className="w-full bg-transparent text-sm font-semibold text-foreground outline-none placeholder:text-muted-foreground/50" />
+          <textarea value={block.data.content} onChange={(e) => patch({ content: e.target.value })} placeholder="Treść ramki informacyjnej..." rows={2} className="w-full resize-none bg-transparent text-sm leading-relaxed text-foreground/80 outline-none placeholder:text-muted-foreground/50" />
         </div>
       );
     }
 
     case "alert": {
-      const alertStyles: Record<string, string> = {
-        warning: "border-amber-300 bg-amber-50 dark:border-amber-700 dark:bg-amber-950/30",
-        danger: "border-red-300 bg-red-50 dark:border-red-700 dark:bg-red-950/30",
-        info: "border-blue-300 bg-blue-50 dark:border-blue-700 dark:bg-blue-950/30",
-      };
+      const alertStyles: Record<string, string> = { warning: "border-amber-300 bg-amber-50 dark:border-amber-700 dark:bg-amber-950/30", danger: "border-red-300 bg-red-50 dark:border-red-700 dark:bg-red-950/30", info: "border-blue-300 bg-blue-50 dark:border-blue-700 dark:bg-blue-950/30" };
       const variant = block.data.variant ?? "warning";
       return (
         <div className={`rounded-xl border-2 p-4 space-y-2 ${alertStyles[variant]}`}>
           <div className="flex items-center gap-2">
             <AlertTriangle className="h-4 w-4 text-muted-foreground shrink-0" />
-            <select
-              value={variant}
-              onChange={(e) => patch({ variant: e.target.value as "warning" | "danger" | "info" })}
-              className="rounded-lg border border-border bg-background/80 px-2 py-0.5 text-xs font-semibold focus:outline-none"
-            >
-              <option value="warning">Ostrzeżenie</option>
-              <option value="danger">Niebezpieczeństwo</option>
-              <option value="info">Info</option>
+            <select value={variant} onChange={(e) => patch({ variant: e.target.value as "warning" | "danger" | "info" })} className="rounded-lg border border-border bg-background/80 px-2 py-0.5 text-xs font-semibold focus:outline-none">
+              <option value="warning">Ostrzeżenie</option><option value="danger">Niebezpieczeństwo</option><option value="info">Info</option>
             </select>
           </div>
-          <input
-            value={block.data.title ?? ""}
-            onChange={(e) => patch({ title: e.target.value })}
-            placeholder="Tytuł alertu..."
-            className="w-full bg-transparent text-sm font-bold text-foreground outline-none placeholder:text-muted-foreground/50"
-          />
-          <textarea
-            value={block.data.content}
-            onChange={(e) => patch({ content: e.target.value })}
-            placeholder="Treść alertu..."
-            rows={2}
-            className="w-full resize-none bg-transparent text-sm leading-relaxed text-foreground/80 outline-none placeholder:text-muted-foreground/50"
-          />
+          <input value={block.data.title ?? ""} onChange={(e) => patch({ title: e.target.value })} placeholder="Tytuł alertu..." className="w-full bg-transparent text-sm font-bold text-foreground outline-none placeholder:text-muted-foreground/50" />
+          <textarea value={block.data.content} onChange={(e) => patch({ content: e.target.value })} placeholder="Treść alertu..." rows={2} className="w-full resize-none bg-transparent text-sm leading-relaxed text-foreground/80 outline-none placeholder:text-muted-foreground/50" />
         </div>
       );
     }
@@ -351,129 +507,62 @@ function InlineBlockEditor({ block, onChange }: { block: ArticleContentBlock; on
     case "key_points":
       return (
         <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 space-y-2">
-          <input
-            value={block.data.title ?? ""}
-            onChange={(e) => patch({ title: e.target.value })}
-            placeholder="Tytuł sekcji (opcjonalnie)..."
-            className="w-full bg-transparent text-xs font-bold uppercase tracking-wide text-primary outline-none placeholder:text-primary/40"
-          />
+          <input value={block.data.title ?? ""} onChange={(e) => patch({ title: e.target.value })} placeholder="Tytuł sekcji (opcjonalnie)..." className="w-full bg-transparent text-xs font-bold uppercase tracking-wide text-primary outline-none placeholder:text-primary/40" />
           <div className="space-y-1.5">
             {block.data.points.map((point, i) => (
               <div key={i} className="flex items-center gap-2">
                 <CheckCircle className="h-4 w-4 shrink-0 text-primary" />
-                <input
-                  value={point}
-                  onChange={(e) => {
-                    const pts = [...block.data.points];
-                    pts[i] = e.target.value;
-                    patch({ points: pts });
-                  }}
-                  placeholder={`Punkt ${i + 1}...`}
-                  className="flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground/50"
-                />
-                <button type="button" onClick={() => patch({ points: block.data.points.filter((_, j) => j !== i) })} className="text-muted-foreground hover:text-destructive">
-                  <X className="h-3.5 w-3.5" />
-                </button>
+                <input value={point} onChange={(e) => { const pts = [...block.data.points]; pts[i] = e.target.value; patch({ points: pts }); }} placeholder={`Punkt ${i + 1}...`} className="flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground/50" />
+                <button type="button" onClick={() => patch({ points: block.data.points.filter((_, j) => j !== i) })} className="text-muted-foreground hover:text-destructive"><X className="h-3.5 w-3.5" /></button>
               </div>
             ))}
           </div>
-          <button
-            type="button"
-            onClick={() => patch({ points: [...block.data.points, ""] })}
-            className="flex items-center gap-1.5 text-xs text-primary hover:underline"
-          >
-            <Plus className="h-3.5 w-3.5" /> Dodaj punkt
-          </button>
+          <button type="button" onClick={() => patch({ points: [...block.data.points, ""] })} className="flex items-center gap-1.5 text-xs text-primary hover:underline"><Plus className="h-3.5 w-3.5" /> Dodaj punkt</button>
         </div>
       );
 
     case "faq":
       return (
         <div className="space-y-2">
-          <input
-            value={block.data.title ?? ""}
-            onChange={(e) => patch({ title: e.target.value })}
-            placeholder="Tytuł FAQ (opcjonalnie)..."
-            className="w-full bg-transparent text-xs font-bold uppercase tracking-wide text-muted-foreground outline-none placeholder:text-muted-foreground/40"
-          />
+          <input value={block.data.title ?? ""} onChange={(e) => patch({ title: e.target.value })} placeholder="Tytuł FAQ (opcjonalnie)..." className="w-full bg-transparent text-xs font-bold uppercase tracking-wide text-muted-foreground outline-none placeholder:text-muted-foreground/40" />
           {block.data.items.map((item, i) => (
             <div key={i} className="rounded-xl border border-border bg-card p-3 space-y-1.5">
-              <div className="flex items-start gap-2">
-                <span className="mt-1 text-xs font-bold text-primary shrink-0">Q</span>
-                <input
-                  value={item.question}
-                  onChange={(e) => {
-                    const items = [...block.data.items];
-                    items[i] = { ...items[i], question: e.target.value };
-                    patch({ items });
-                  }}
-                  placeholder="Pytanie..."
-                  className="flex-1 bg-transparent text-sm font-semibold text-foreground outline-none placeholder:text-muted-foreground/50"
-                />
-                <button type="button" onClick={() => patch({ items: block.data.items.filter((_, j) => j !== i) })} className="text-muted-foreground hover:text-destructive">
-                  <X className="h-3.5 w-3.5" />
-                </button>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold text-primary">Q{i + 1}</span>
+                <input value={item.question} onChange={(e) => { const items = [...block.data.items]; items[i] = { ...items[i], question: e.target.value }; patch({ items }); }} placeholder="Pytanie..." className="flex-1 bg-transparent text-sm font-semibold text-foreground outline-none placeholder:text-muted-foreground/50" />
+                <button type="button" onClick={() => patch({ items: block.data.items.filter((_, j) => j !== i) })} className="text-muted-foreground hover:text-destructive"><X className="h-3.5 w-3.5" /></button>
               </div>
-              <div className="flex items-start gap-2 pl-4">
-                <span className="mt-1 text-xs font-bold text-muted-foreground shrink-0">A</span>
-                <textarea
-                  value={item.answer}
-                  onChange={(e) => {
-                    const items = [...block.data.items];
-                    items[i] = { ...items[i], answer: e.target.value };
-                    patch({ items });
-                  }}
-                  placeholder="Odpowiedź..."
-                  rows={2}
-                  className="flex-1 resize-none bg-transparent text-sm text-muted-foreground leading-relaxed outline-none placeholder:text-muted-foreground/40"
-                />
-              </div>
+              <textarea value={item.answer} onChange={(e) => { const items = [...block.data.items]; items[i] = { ...items[i], answer: e.target.value }; patch({ items }); }} placeholder="Odpowiedź..." rows={2} className="w-full resize-none bg-transparent text-sm text-muted-foreground leading-relaxed outline-none placeholder:text-muted-foreground/40" />
             </div>
           ))}
-          <button
-            type="button"
-            onClick={() => patch({ items: [...block.data.items, { question: "", answer: "" }] })}
-            className="flex items-center gap-1.5 text-xs text-primary hover:underline"
-          >
-            <Plus className="h-3.5 w-3.5" /> Dodaj pytanie
-          </button>
+          <button type="button" onClick={() => patch({ items: [...block.data.items, { question: "", answer: "" }] })} className="flex items-center gap-1.5 text-xs text-primary hover:underline"><Plus className="h-3.5 w-3.5" /> Dodaj pytanie</button>
         </div>
       );
 
     case "pros_cons":
       return (
         <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 dark:border-emerald-800 dark:bg-emerald-950/30 space-y-1.5">
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 space-y-1.5 dark:border-emerald-800 dark:bg-emerald-950/30">
             <p className="text-xs font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">Plusy</p>
             {block.data.pros.map((pro, i) => (
               <div key={i} className="flex items-center gap-1.5">
                 <CheckCircle className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
-                <input
-                  value={pro}
-                  onChange={(e) => { const p = [...block.data.pros]; p[i] = e.target.value; patch({ pros: p }); }}
-                  placeholder={`Plus ${i + 1}...`}
-                  className="flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground/50"
-                />
+                <input value={pro} onChange={(e) => { const p = [...block.data.pros]; p[i] = e.target.value; patch({ pros: p }); }} placeholder={`Plus ${i + 1}...`} className="flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground/40" />
                 <button type="button" onClick={() => patch({ pros: block.data.pros.filter((_, j) => j !== i) })} className="text-muted-foreground hover:text-destructive"><X className="h-3 w-3" /></button>
               </div>
             ))}
-            <button type="button" onClick={() => patch({ pros: [...block.data.pros, ""] })} className="flex items-center gap-1 text-xs text-emerald-700 hover:underline"><Plus className="h-3 w-3" /> Dodaj</button>
+            <button type="button" onClick={() => patch({ pros: [...block.data.pros, ""] })} className="flex items-center gap-1 text-xs text-emerald-700 hover:underline dark:text-emerald-400"><Plus className="h-3 w-3" /> Dodaj</button>
           </div>
-          <div className="rounded-xl border border-red-200 bg-red-50 p-3 dark:border-red-800 dark:bg-red-950/30 space-y-1.5">
+          <div className="rounded-xl border border-red-200 bg-red-50 p-3 space-y-1.5 dark:border-red-800 dark:bg-red-950/30">
             <p className="text-xs font-bold uppercase tracking-wide text-red-700 dark:text-red-400">Minusy</p>
             {block.data.cons.map((con, i) => (
               <div key={i} className="flex items-center gap-1.5">
                 <XSquare className="h-3.5 w-3.5 shrink-0 text-red-600" />
-                <input
-                  value={con}
-                  onChange={(e) => { const c = [...block.data.cons]; c[i] = e.target.value; patch({ cons: c }); }}
-                  placeholder={`Minus ${i + 1}...`}
-                  className="flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground/50"
-                />
+                <input value={con} onChange={(e) => { const c = [...block.data.cons]; c[i] = e.target.value; patch({ cons: c }); }} placeholder={`Minus ${i + 1}...`} className="flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground/40" />
                 <button type="button" onClick={() => patch({ cons: block.data.cons.filter((_, j) => j !== i) })} className="text-muted-foreground hover:text-destructive"><X className="h-3 w-3" /></button>
               </div>
             ))}
-            <button type="button" onClick={() => patch({ cons: [...block.data.cons, ""] })} className="flex items-center gap-1 text-xs text-red-700 hover:underline"><Plus className="h-3 w-3" /> Dodaj</button>
+            <button type="button" onClick={() => patch({ cons: [...block.data.cons, ""] })} className="flex items-center gap-1 text-xs text-red-700 hover:underline dark:text-red-400"><Plus className="h-3 w-3" /> Dodaj</button>
           </div>
         </div>
       );
@@ -481,229 +570,41 @@ function InlineBlockEditor({ block, onChange }: { block: ArticleContentBlock; on
     case "timeline":
       return (
         <div className="space-y-2">
-          <input
-            value={block.data.title ?? ""}
-            onChange={(e) => patch({ title: e.target.value })}
-            placeholder="Tytuł osi czasu..."
-            className="w-full bg-transparent text-sm font-bold text-foreground outline-none placeholder:text-muted-foreground/50"
-          />
+          <input value={block.data.title ?? ""} onChange={(e) => patch({ title: e.target.value })} placeholder="Tytuł osi czasu..." className="w-full bg-transparent text-sm font-bold text-foreground outline-none placeholder:text-muted-foreground/50" />
           <div className="relative space-y-3 pl-6">
             <div className="absolute left-2 top-0 h-full w-px bg-border" />
             {block.data.items.map((item, i) => (
               <div key={i} className="relative">
-                <div className="absolute -left-4 top-2 h-3 w-3 rounded-full border-2 border-primary bg-background" />
+                <div className="absolute -left-4 top-1.5 h-3 w-3 rounded-full border-2 border-primary bg-background" />
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <input
-                      value={item.date}
-                      onChange={(e) => { const items = [...block.data.items]; items[i] = { ...items[i], date: e.target.value }; patch({ items }); }}
-                      placeholder="Data..."
-                      className="w-24 bg-transparent text-xs font-semibold text-primary outline-none placeholder:text-primary/40"
-                    />
+                    <input value={item.date} onChange={(e) => { const items = [...block.data.items]; items[i] = { ...items[i], date: e.target.value }; patch({ items }); }} placeholder="Data..." className="w-28 bg-transparent text-xs font-semibold text-primary outline-none placeholder:text-primary/40" />
                     <button type="button" onClick={() => patch({ items: block.data.items.filter((_, j) => j !== i) })} className="ml-auto text-muted-foreground hover:text-destructive"><X className="h-3.5 w-3.5" /></button>
                   </div>
-                  <input
-                    value={item.title}
-                    onChange={(e) => { const items = [...block.data.items]; items[i] = { ...items[i], title: e.target.value }; patch({ items }); }}
-                    placeholder="Tytuł zdarzenia..."
-                    className="w-full bg-transparent text-sm font-medium text-foreground outline-none placeholder:text-muted-foreground/50"
-                  />
-                  <input
-                    value={item.description ?? ""}
-                    onChange={(e) => { const items = [...block.data.items]; items[i] = { ...items[i], description: e.target.value }; patch({ items }); }}
-                    placeholder="Opis (opcjonalnie)..."
-                    className="w-full bg-transparent text-xs text-muted-foreground outline-none placeholder:text-muted-foreground/40"
-                  />
+                  <input value={item.title} onChange={(e) => { const items = [...block.data.items]; items[i] = { ...items[i], title: e.target.value }; patch({ items }); }} placeholder="Tytuł zdarzenia..." className="w-full bg-transparent text-sm font-medium text-foreground outline-none placeholder:text-muted-foreground/50" />
+                  <input value={item.description ?? ""} onChange={(e) => { const items = [...block.data.items]; items[i] = { ...items[i], description: e.target.value }; patch({ items }); }} placeholder="Opis (opcjonalnie)..." className="w-full bg-transparent text-xs text-muted-foreground outline-none placeholder:text-muted-foreground/40" />
                 </div>
               </div>
             ))}
           </div>
-          <button type="button" onClick={() => patch({ items: [...block.data.items, { date: "", title: "" }] })} className="flex items-center gap-1.5 text-xs text-primary hover:underline pl-6">
-            <Plus className="h-3.5 w-3.5" /> Dodaj zdarzenie
-          </button>
-        </div>
-      );
-
-    case "cta":
-      return (
-        <div className="rounded-2xl border border-primary/20 bg-primary/5 p-6 text-center space-y-2">
-          <input
-            value={block.data.title}
-            onChange={(e) => patch({ title: e.target.value })}
-            placeholder="Tytuł CTA..."
-            className="w-full bg-transparent text-center text-lg font-bold text-foreground outline-none placeholder:text-muted-foreground/50"
-          />
-          <input
-            value={block.data.description ?? ""}
-            onChange={(e) => patch({ description: e.target.value })}
-            placeholder="Opis (opcjonalnie)..."
-            className="w-full bg-transparent text-center text-sm text-muted-foreground outline-none placeholder:text-muted-foreground/40"
-          />
-          <div className="flex items-center justify-center gap-2 pt-2">
-            <input
-              value={block.data.buttonLabel}
-              onChange={(e) => patch({ buttonLabel: e.target.value })}
-              placeholder="Tekst przycisku..."
-              className="rounded-xl bg-primary px-4 py-2 text-center text-sm font-semibold text-primary-foreground outline-none placeholder:text-primary-foreground/60 w-40"
-            />
-          </div>
-          <input
-            value={block.data.buttonUrl}
-            onChange={(e) => patch({ buttonUrl: e.target.value })}
-            placeholder="URL przycisku (https://...)..."
-            className="w-full bg-transparent text-center text-xs text-muted-foreground outline-none placeholder:text-muted-foreground/40"
-          />
-        </div>
-      );
-
-    case "embed_video":
-      return (
-        <div className="space-y-2">
-          {block.data.url ? (
-            <div className="aspect-video overflow-hidden rounded-xl border border-border">
-              <iframe
-                src={block.data.url.replace("watch?v=", "embed/").replace("youtu.be/", "youtube.com/embed/")}
-                className="h-full w-full"
-                allowFullScreen
-              />
-            </div>
-          ) : (
-            <div className="flex h-40 items-center justify-center rounded-xl border-2 border-dashed border-border bg-muted/20">
-              <div className="text-center">
-                <Video className="mx-auto h-8 w-8 text-muted-foreground/50" />
-                <p className="mt-2 text-sm text-muted-foreground">Wklej URL wideo poniżej</p>
-              </div>
-            </div>
-          )}
-          <input
-            value={block.data.url}
-            onChange={(e) => patch({ url: e.target.value })}
-            placeholder="URL wideo (YouTube, Vimeo...)..."
-            className="w-full rounded-lg border border-border bg-muted/20 px-3 py-1.5 text-xs text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary/50"
-          />
-        </div>
-      );
-
-    case "code":
-      return (
-        <div className="overflow-hidden rounded-xl border border-border">
-          <div className="flex items-center gap-2 border-b border-border bg-muted/50 px-4 py-2">
-            <Code2 className="h-4 w-4 text-muted-foreground" />
-            <input
-              value={block.data.language ?? ""}
-              onChange={(e) => patch({ language: e.target.value })}
-              placeholder="język (js, python, html...)"
-              className="bg-transparent text-xs font-medium text-muted-foreground outline-none placeholder:text-muted-foreground/40 w-32"
-            />
-          </div>
-          <textarea
-            value={block.data.code}
-            onChange={(e) => patch({ code: e.target.value })}
-            placeholder="// Wklej kod..."
-            rows={6}
-            className="w-full resize-none bg-muted/20 p-4 font-mono text-xs leading-relaxed text-foreground outline-none placeholder:text-muted-foreground/50"
-          />
-        </div>
-      );
-
-    case "separator":
-      return (
-        <div className="space-y-2">
-          <div className="flex items-center justify-center gap-3 py-2">
-            {["line", "dots", "stars"].map((style) => (
-              <button
-                key={style}
-                type="button"
-                onClick={() => patch({ style: style as "line" | "dots" | "stars" })}
-                className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${block.data.style === style ? "bg-primary text-primary-foreground" : "border border-border text-muted-foreground hover:bg-muted"}`}
-              >
-                {style === "line" ? "Linia" : style === "dots" ? "Kropki" : "Gwiazdki"}
-              </button>
-            ))}
-          </div>
-          <div className="flex items-center justify-center py-2">
-            {block.data.style === "dots" ? (
-              <div className="flex gap-2">{[0,1,2].map(i => <div key={i} className="h-1.5 w-1.5 rounded-full bg-border" />)}</div>
-            ) : block.data.style === "stars" ? (
-              <div className="flex gap-3 text-muted-foreground/40">{[0,1,2].map(i => <Star key={i} className="h-4 w-4 fill-current" />)}</div>
-            ) : (
-              <div className="h-px w-full bg-border" />
-            )}
-          </div>
-        </div>
-      );
-
-    case "expertquote":
-      return (
-        <div className="flex gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary/10">
-            {block.data.imageUrl ? (
-              <img src={block.data.imageUrl} alt={block.data.name} className="h-14 w-14 rounded-full object-cover" />
-            ) : (
-              <User className="h-6 w-6 text-primary" />
-            )}
-          </div>
-          <div className="flex-1 space-y-1.5">
-            <textarea
-              value={block.data.text}
-              onChange={(e) => patch({ text: e.target.value })}
-              placeholder="Treść cytatu eksperta..."
-              rows={2}
-              className="w-full resize-none bg-transparent text-base italic leading-relaxed text-foreground outline-none placeholder:text-muted-foreground/50"
-            />
-            <input
-              value={block.data.name}
-              onChange={(e) => patch({ name: e.target.value })}
-              placeholder="Imię i nazwisko..."
-              className="w-full bg-transparent text-sm font-semibold text-foreground outline-none placeholder:text-muted-foreground/50"
-            />
-            <input
-              value={block.data.role ?? ""}
-              onChange={(e) => patch({ role: e.target.value })}
-              placeholder="Stanowisko / rola..."
-              className="w-full bg-transparent text-xs text-muted-foreground outline-none placeholder:text-muted-foreground/40"
-            />
-            <input
-              value={block.data.imageUrl ?? ""}
-              onChange={(e) => patch({ imageUrl: e.target.value })}
-              placeholder="URL zdjęcia (opcjonalnie)..."
-              className="w-full bg-transparent text-xs text-muted-foreground outline-none placeholder:text-muted-foreground/40"
-            />
-          </div>
+          <button type="button" onClick={() => patch({ items: [...block.data.items, { date: "", title: "" }] })} className="flex items-center gap-1.5 text-xs text-primary hover:underline"><Plus className="h-3.5 w-3.5" /> Dodaj zdarzenie</button>
         </div>
       );
 
     case "stats_grid":
       return (
         <div className="space-y-2">
-          <input
-            value={block.data.title ?? ""}
-            onChange={(e) => patch({ title: e.target.value })}
-            placeholder="Tytuł sekcji statystyk..."
-            className="w-full bg-transparent text-sm font-bold text-foreground outline-none placeholder:text-muted-foreground/50"
-          />
+          <input value={block.data.title ?? ""} onChange={(e) => patch({ title: e.target.value })} placeholder="Tytuł sekcji statystyk..." className="w-full bg-transparent text-sm font-bold text-foreground outline-none placeholder:text-muted-foreground/50" />
           <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
             {block.data.stats.map((stat, i) => (
               <div key={i} className="rounded-xl border border-border bg-card p-3 text-center space-y-1">
-                <input
-                  value={stat.value}
-                  onChange={(e) => { const s = [...block.data.stats]; s[i] = { ...s[i], value: e.target.value }; patch({ stats: s }); }}
-                  placeholder="Wartość..."
-                  className="w-full bg-transparent text-center text-2xl font-bold text-primary outline-none placeholder:text-primary/30"
-                />
-                <input
-                  value={stat.label}
-                  onChange={(e) => { const s = [...block.data.stats]; s[i] = { ...s[i], label: e.target.value }; patch({ stats: s }); }}
-                  placeholder="Etykieta..."
-                  className="w-full bg-transparent text-center text-xs font-medium text-muted-foreground outline-none placeholder:text-muted-foreground/40"
-                />
+                <input value={stat.value} onChange={(e) => { const s = [...block.data.stats]; s[i] = { ...s[i], value: e.target.value }; patch({ stats: s }); }} placeholder="Wartość..." className="w-full bg-transparent text-center text-2xl font-bold text-primary outline-none placeholder:text-primary/30" />
+                <input value={stat.label} onChange={(e) => { const s = [...block.data.stats]; s[i] = { ...s[i], label: e.target.value }; patch({ stats: s }); }} placeholder="Etykieta..." className="w-full bg-transparent text-center text-xs font-medium text-muted-foreground outline-none placeholder:text-muted-foreground/40" />
                 <button type="button" onClick={() => patch({ stats: block.data.stats.filter((_, j) => j !== i) })} className="text-muted-foreground/40 hover:text-destructive text-xs">usuń</button>
               </div>
             ))}
           </div>
-          <button type="button" onClick={() => patch({ stats: [...block.data.stats, { label: "", value: "" }] })} className="flex items-center gap-1.5 text-xs text-primary hover:underline">
-            <Plus className="h-3.5 w-3.5" /> Dodaj statystykę
-          </button>
+          <button type="button" onClick={() => patch({ stats: [...block.data.stats, { label: "", value: "" }] })} className="flex items-center gap-1.5 text-xs text-primary hover:underline"><Plus className="h-3.5 w-3.5" /> Dodaj statystykę</button>
         </div>
       );
 
@@ -712,37 +613,20 @@ function InlineBlockEditor({ block, onChange }: { block: ArticleContentBlock; on
         <div className="rounded-xl border border-border bg-card">
           <div className="flex items-center gap-2 border-b border-border px-4 py-3">
             <Radio className="h-4 w-4 text-red-500" />
-            <input
-              value={block.data.title ?? ""}
-              onChange={(e) => patch({ title: e.target.value })}
-              placeholder="Tytuł relacji na żywo..."
-              className="flex-1 bg-transparent text-sm font-bold text-foreground outline-none placeholder:text-muted-foreground/50"
-            />
+            <input value={block.data.title ?? ""} onChange={(e) => patch({ title: e.target.value })} placeholder="Tytuł relacji na żywo..." className="flex-1 bg-transparent text-sm font-bold text-foreground outline-none placeholder:text-muted-foreground/50" />
             <span className="rounded-full bg-red-500 px-2 py-0.5 text-[10px] font-bold text-white">LIVE</span>
           </div>
           <div className="divide-y divide-border">
             {block.data.updates.map((update, i) => (
               <div key={i} className="flex gap-3 px-4 py-3">
-                <input
-                  value={update.time}
-                  onChange={(e) => { const u = [...block.data.updates]; u[i] = { ...u[i], time: e.target.value }; patch({ updates: u }); }}
-                  placeholder="00:00"
-                  className="w-14 bg-transparent text-xs font-semibold text-primary outline-none placeholder:text-primary/40"
-                />
-                <input
-                  value={update.content}
-                  onChange={(e) => { const u = [...block.data.updates]; u[i] = { ...u[i], content: e.target.value }; patch({ updates: u }); }}
-                  placeholder="Treść aktualizacji..."
-                  className="flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground/50"
-                />
+                <input value={update.time} onChange={(e) => { const u = [...block.data.updates]; u[i] = { ...u[i], time: e.target.value }; patch({ updates: u }); }} placeholder="00:00" className="w-14 bg-transparent text-xs font-semibold text-primary outline-none placeholder:text-primary/40" />
+                <input value={update.content} onChange={(e) => { const u = [...block.data.updates]; u[i] = { ...u[i], content: e.target.value }; patch({ updates: u }); }} placeholder="Treść aktualizacji..." className="flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground/50" />
                 <button type="button" onClick={() => patch({ updates: block.data.updates.filter((_, j) => j !== i) })} className="text-muted-foreground hover:text-destructive"><X className="h-3.5 w-3.5" /></button>
               </div>
             ))}
           </div>
           <div className="px-4 py-2">
-            <button type="button" onClick={() => patch({ updates: [...block.data.updates, { time: "", content: "" }] })} className="flex items-center gap-1.5 text-xs text-primary hover:underline">
-              <Plus className="h-3.5 w-3.5" /> Dodaj aktualizację
-            </button>
+            <button type="button" onClick={() => patch({ updates: [...block.data.updates, { time: "", content: "" }] })} className="flex items-center gap-1.5 text-xs text-primary hover:underline"><Plus className="h-3.5 w-3.5" /> Dodaj aktualizację</button>
           </div>
         </div>
       );
@@ -750,33 +634,16 @@ function InlineBlockEditor({ block, onChange }: { block: ArticleContentBlock; on
     case "sources_list":
       return (
         <div className="rounded-xl border border-border bg-muted/20 p-4 space-y-2">
-          <input
-            value={block.data.title ?? ""}
-            onChange={(e) => patch({ title: e.target.value })}
-            placeholder="Tytuł (np. Źródła)..."
-            className="w-full bg-transparent text-xs font-bold uppercase tracking-wide text-muted-foreground outline-none placeholder:text-muted-foreground/40"
-          />
+          <input value={block.data.title ?? ""} onChange={(e) => patch({ title: e.target.value })} placeholder="Tytuł (np. Źródła)..." className="w-full bg-transparent text-xs font-bold uppercase tracking-wide text-muted-foreground outline-none placeholder:text-muted-foreground/40" />
           {block.data.sources.map((src, i) => (
             <div key={i} className="flex items-center gap-2">
               <span className="text-primary text-sm">•</span>
-              <input
-                value={src.label}
-                onChange={(e) => { const s = [...block.data.sources]; s[i] = { ...s[i], label: e.target.value }; patch({ sources: s }); }}
-                placeholder="Nazwa źródła..."
-                className="flex-1 bg-transparent text-xs text-muted-foreground outline-none placeholder:text-muted-foreground/40"
-              />
-              <input
-                value={src.url ?? ""}
-                onChange={(e) => { const s = [...block.data.sources]; s[i] = { ...s[i], url: e.target.value }; patch({ sources: s }); }}
-                placeholder="URL (opcjonalnie)..."
-                className="flex-1 bg-transparent text-xs text-muted-foreground outline-none placeholder:text-muted-foreground/40"
-              />
+              <input value={src.label} onChange={(e) => { const s = [...block.data.sources]; s[i] = { ...s[i], label: e.target.value }; patch({ sources: s }); }} placeholder="Nazwa źródła..." className="flex-1 bg-transparent text-xs text-muted-foreground outline-none placeholder:text-muted-foreground/40" />
+              <input value={src.url ?? ""} onChange={(e) => { const s = [...block.data.sources]; s[i] = { ...s[i], url: e.target.value }; patch({ sources: s }); }} placeholder="URL (opcjonalnie)..." className="flex-1 bg-transparent text-xs text-muted-foreground outline-none placeholder:text-muted-foreground/40" />
               <button type="button" onClick={() => patch({ sources: block.data.sources.filter((_, j) => j !== i) })} className="text-muted-foreground hover:text-destructive"><X className="h-3.5 w-3.5" /></button>
             </div>
           ))}
-          <button type="button" onClick={() => patch({ sources: [...block.data.sources, { label: "" }] })} className="flex items-center gap-1.5 text-xs text-primary hover:underline">
-            <Plus className="h-3.5 w-3.5" /> Dodaj źródło
-          </button>
+          <button type="button" onClick={() => patch({ sources: [...block.data.sources, { label: "" }] })} className="flex items-center gap-1.5 text-xs text-primary hover:underline"><Plus className="h-3.5 w-3.5" /> Dodaj źródło</button>
         </div>
       );
 
@@ -786,18 +653,8 @@ function InlineBlockEditor({ block, onChange }: { block: ArticleContentBlock; on
           <ArrowRight className="h-5 w-5 shrink-0 text-primary" />
           <div className="flex-1 space-y-1">
             <p className="text-xs font-semibold uppercase tracking-wide text-primary">Czytaj więcej</p>
-            <input
-              value={block.data.label ?? ""}
-              onChange={(e) => patch({ label: e.target.value })}
-              placeholder="Tytuł powiązanego artykułu..."
-              className="w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground/50"
-            />
-            <input
-              value={block.data.url ?? ""}
-              onChange={(e) => patch({ url: e.target.value })}
-              placeholder="URL artykułu..."
-              className="w-full bg-transparent text-xs text-muted-foreground outline-none placeholder:text-muted-foreground/40"
-            />
+            <input value={block.data.label ?? ""} onChange={(e) => patch({ label: e.target.value })} placeholder="Tytuł powiązanego artykułu..." className="w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground/50" />
+            <input value={block.data.url ?? ""} onChange={(e) => patch({ url: e.target.value })} placeholder="URL artykułu..." className="w-full bg-transparent text-xs text-muted-foreground outline-none placeholder:text-muted-foreground/40" />
           </div>
         </div>
       );
@@ -807,20 +664,9 @@ function InlineBlockEditor({ block, onChange }: { block: ArticleContentBlock; on
         <div className="rounded-xl border border-border bg-muted/30 p-4 space-y-2">
           <div className="flex items-center gap-2">
             <BookOpen className="h-4 w-4 text-muted-foreground shrink-0" />
-            <input
-              value={block.data.title ?? ""}
-              onChange={(e) => patch({ title: e.target.value })}
-              placeholder="Tytuł kontekstu..."
-              className="flex-1 bg-transparent text-sm font-semibold text-foreground outline-none placeholder:text-muted-foreground/50"
-            />
+            <input value={block.data.title ?? ""} onChange={(e) => patch({ title: e.target.value })} placeholder="Tytuł kontekstu..." className="flex-1 bg-transparent text-sm font-semibold text-foreground outline-none placeholder:text-muted-foreground/50" />
           </div>
-          <textarea
-            value={block.data.content}
-            onChange={(e) => patch({ content: e.target.value })}
-            placeholder="Kontekst artykułu..."
-            rows={3}
-            className="w-full resize-none bg-transparent text-sm leading-relaxed text-foreground/80 outline-none placeholder:text-muted-foreground/50"
-          />
+          <textarea value={block.data.content} onChange={(e) => patch({ content: e.target.value })} placeholder="Kontekst artykułu..." rows={3} className="w-full resize-none bg-transparent text-sm leading-relaxed text-foreground/80 outline-none placeholder:text-muted-foreground/50" />
         </div>
       );
 
@@ -834,31 +680,11 @@ function InlineBlockEditor({ block, onChange }: { block: ArticleContentBlock; on
       const cfg = verdictConfig[block.data.verdict];
       return (
         <div className={`rounded-xl border p-4 space-y-2 ${cfg.bg}`}>
-          <div className="flex items-center gap-2">
-            <select
-              value={block.data.verdict}
-              onChange={(e) => patch({ verdict: e.target.value as "true" | "false" | "misleading" | "unverified" })}
-              className="rounded-lg border border-border bg-background/80 px-2 py-0.5 text-xs font-bold focus:outline-none"
-            >
-              <option value="true">PRAWDA</option>
-              <option value="false">FAŁSZ</option>
-              <option value="misleading">MYLĄCE</option>
-              <option value="unverified">NIEZWERYFIKOWANE</option>
-            </select>
-          </div>
-          <input
-            value={block.data.claim}
-            onChange={(e) => patch({ claim: e.target.value })}
-            placeholder="Twierdzenie do weryfikacji..."
-            className="w-full bg-transparent text-sm font-medium text-foreground outline-none placeholder:text-muted-foreground/50"
-          />
-          <textarea
-            value={block.data.explanation ?? ""}
-            onChange={(e) => patch({ explanation: e.target.value })}
-            placeholder="Wyjaśnienie (opcjonalnie)..."
-            rows={2}
-            className="w-full resize-none bg-transparent text-xs text-muted-foreground leading-relaxed outline-none placeholder:text-muted-foreground/40"
-          />
+          <select value={block.data.verdict} onChange={(e) => patch({ verdict: e.target.value as "true" | "false" | "misleading" | "unverified" })} className="rounded-lg border border-border bg-background/80 px-2 py-0.5 text-xs font-bold focus:outline-none">
+            <option value="true">PRAWDA</option><option value="false">FAŁSZ</option><option value="misleading">MYLĄCE</option><option value="unverified">NIEZWERYFIKOWANE</option>
+          </select>
+          <input value={block.data.claim} onChange={(e) => patch({ claim: e.target.value })} placeholder="Twierdzenie do weryfikacji..." className="w-full bg-transparent text-sm font-medium text-foreground outline-none placeholder:text-muted-foreground/50" />
+          <textarea value={block.data.explanation ?? ""} onChange={(e) => patch({ explanation: e.target.value })} placeholder="Wyjaśnienie (opcjonalnie)..." rows={2} className="w-full resize-none bg-transparent text-xs text-muted-foreground leading-relaxed outline-none placeholder:text-muted-foreground/40" />
         </div>
       );
     }
@@ -867,24 +693,9 @@ function InlineBlockEditor({ block, onChange }: { block: ArticleContentBlock; on
       return (
         <div className="rounded-2xl border border-border bg-card p-6 text-center space-y-2">
           <Mail className="mx-auto h-8 w-8 text-primary" />
-          <input
-            value={block.data.title ?? ""}
-            onChange={(e) => patch({ title: e.target.value })}
-            placeholder="Tytuł newslettera..."
-            className="w-full bg-transparent text-center text-base font-bold text-foreground outline-none placeholder:text-muted-foreground/50"
-          />
-          <input
-            value={block.data.description ?? ""}
-            onChange={(e) => patch({ description: e.target.value })}
-            placeholder="Opis (opcjonalnie)..."
-            className="w-full bg-transparent text-center text-sm text-muted-foreground outline-none placeholder:text-muted-foreground/40"
-          />
-          <input
-            value={block.data.buttonLabel ?? ""}
-            onChange={(e) => patch({ buttonLabel: e.target.value })}
-            placeholder="Tekst przycisku..."
-            className="mx-auto block rounded-xl bg-primary px-4 py-2 text-center text-sm font-semibold text-primary-foreground outline-none placeholder:text-primary-foreground/60 w-40"
-          />
+          <input value={block.data.title ?? ""} onChange={(e) => patch({ title: e.target.value })} placeholder="Tytuł newslettera..." className="w-full bg-transparent text-center text-base font-bold text-foreground outline-none placeholder:text-muted-foreground/50" />
+          <input value={block.data.description ?? ""} onChange={(e) => patch({ description: e.target.value })} placeholder="Opis (opcjonalnie)..." className="w-full bg-transparent text-center text-sm text-muted-foreground outline-none placeholder:text-muted-foreground/40" />
+          <input value={block.data.buttonLabel ?? ""} onChange={(e) => patch({ buttonLabel: e.target.value })} placeholder="Tekst przycisku..." className="mx-auto block rounded-xl bg-primary px-4 py-2 text-center text-sm font-semibold text-primary-foreground outline-none placeholder:text-primary-foreground/60 w-40" />
         </div>
       );
 
@@ -892,39 +703,58 @@ function InlineBlockEditor({ block, onChange }: { block: ArticleContentBlock; on
       return (
         <div className="flex gap-4 rounded-2xl border border-border bg-card p-5">
           <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-muted overflow-hidden">
-            {block.data.imageUrl ? (
-              <img src={block.data.imageUrl} alt={block.data.name} className="h-16 w-16 object-cover" />
-            ) : (
-              <User className="h-7 w-7 text-muted-foreground" />
-            )}
+            {block.data.imageUrl ? <img src={block.data.imageUrl} alt={block.data.name} className="h-16 w-16 object-cover" /> : <User className="h-7 w-7 text-muted-foreground" />}
+          </div>
+          <div className="flex-1 space-y-1">
+            <input value={block.data.name} onChange={(e) => patch({ name: e.target.value })} placeholder="Imię i nazwisko..." className="w-full bg-transparent font-semibold text-foreground outline-none placeholder:text-muted-foreground/50" />
+            <input value={block.data.role ?? ""} onChange={(e) => patch({ role: e.target.value })} placeholder="Stanowisko / rola..." className="w-full bg-transparent text-sm text-muted-foreground outline-none placeholder:text-muted-foreground/40" />
+            <textarea value={block.data.bio ?? ""} onChange={(e) => patch({ bio: e.target.value })} placeholder="Bio (opcjonalnie)..." rows={2} className="w-full resize-none bg-transparent text-sm text-foreground/80 leading-relaxed outline-none placeholder:text-muted-foreground/40" />
+            <input value={block.data.imageUrl ?? ""} onChange={(e) => patch({ imageUrl: e.target.value })} placeholder="URL zdjęcia (opcjonalnie)..." className="w-full bg-transparent text-xs text-muted-foreground outline-none placeholder:text-muted-foreground/40" />
+          </div>
+        </div>
+      );
+
+    case "expertquote":
+      return (
+        <div className="flex gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary/10">
+            {block.data.imageUrl ? <img src={block.data.imageUrl} alt={block.data.name} className="h-14 w-14 rounded-full object-cover" /> : <User className="h-6 w-6 text-primary" />}
           </div>
           <div className="flex-1 space-y-1.5">
-            <input
-              value={block.data.name}
-              onChange={(e) => patch({ name: e.target.value })}
-              placeholder="Imię i nazwisko..."
-              className="w-full bg-transparent font-semibold text-foreground outline-none placeholder:text-muted-foreground/50"
-            />
-            <input
-              value={block.data.role ?? ""}
-              onChange={(e) => patch({ role: e.target.value })}
-              placeholder="Stanowisko / rola..."
-              className="w-full bg-transparent text-sm text-muted-foreground outline-none placeholder:text-muted-foreground/40"
-            />
-            <textarea
-              value={block.data.bio ?? ""}
-              onChange={(e) => patch({ bio: e.target.value })}
-              placeholder="Krótki opis..."
-              rows={2}
-              className="w-full resize-none bg-transparent text-sm text-foreground/80 leading-relaxed outline-none placeholder:text-muted-foreground/40"
-            />
-            <input
-              value={block.data.imageUrl ?? ""}
-              onChange={(e) => patch({ imageUrl: e.target.value })}
-              placeholder="URL zdjęcia..."
-              className="w-full bg-transparent text-xs text-muted-foreground outline-none placeholder:text-muted-foreground/40"
-            />
+            <textarea value={block.data.text} onChange={(e) => patch({ text: e.target.value })} placeholder="Treść cytatu eksperta..." rows={2} className="w-full resize-none bg-transparent text-base italic leading-relaxed text-foreground outline-none placeholder:text-muted-foreground/50" />
+            <input value={block.data.name} onChange={(e) => patch({ name: e.target.value })} placeholder="Imię i nazwisko..." className="w-full bg-transparent text-sm font-semibold text-foreground outline-none placeholder:text-muted-foreground/50" />
+            <input value={block.data.role ?? ""} onChange={(e) => patch({ role: e.target.value })} placeholder="Stanowisko / rola..." className="w-full bg-transparent text-xs text-muted-foreground outline-none placeholder:text-muted-foreground/40" />
+            <input value={block.data.imageUrl ?? ""} onChange={(e) => patch({ imageUrl: e.target.value })} placeholder="URL zdjęcia (opcjonalnie)..." className="w-full bg-transparent text-xs text-muted-foreground outline-none placeholder:text-muted-foreground/40" />
           </div>
+        </div>
+      );
+
+    case "separator":
+      return (
+        <div className="space-y-2">
+          <div className="flex items-center justify-center gap-3 py-2">
+            {["line", "dots", "stars"].map((style) => (
+              <button key={style} type="button" onClick={() => patch({ style: style as "line" | "dots" | "stars" })} className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${block.data.style === style ? "bg-primary text-primary-foreground" : "border border-border text-muted-foreground hover:bg-muted"}`}>
+                {style === "line" ? "Linia" : style === "dots" ? "Kropki" : "Gwiazdki"}
+              </button>
+            ))}
+          </div>
+          <div className="flex items-center justify-center py-2">
+            {block.data.style === "dots" ? <div className="flex gap-2">{[0,1,2].map(i => <div key={i} className="h-1.5 w-1.5 rounded-full bg-border" />)}</div>
+            : block.data.style === "stars" ? <div className="flex gap-3 text-muted-foreground/40">{[0,1,2].map(i => <Star key={i} className="h-4 w-4 fill-current" />)}</div>
+            : <div className="h-px w-full bg-border" />}
+          </div>
+        </div>
+      );
+
+    case "code":
+      return (
+        <div className="overflow-hidden rounded-xl border border-border">
+          <div className="flex items-center gap-2 border-b border-border bg-muted/50 px-4 py-2">
+            <Code2 className="h-4 w-4 text-muted-foreground" />
+            <input value={block.data.language ?? ""} onChange={(e) => patch({ language: e.target.value })} placeholder="javascript, python, html..." className="flex-1 bg-transparent text-xs font-medium text-muted-foreground outline-none placeholder:text-muted-foreground/40" />
+          </div>
+          <textarea value={block.data.code} onChange={(e) => patch({ code: e.target.value })} placeholder="// Wklej kod..." rows={6} className="w-full resize-none bg-muted/20 p-4 font-mono text-xs leading-relaxed text-foreground outline-none placeholder:text-muted-foreground/50" />
         </div>
       );
 
@@ -932,141 +762,28 @@ function InlineBlockEditor({ block, onChange }: { block: ArticleContentBlock; on
       return (
         <div className="space-y-1.5">
           <div className="flex items-center gap-2 mb-2">
-            <button
-              type="button"
-              onClick={() => patch({ ordered: false })}
-              className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${!block.data.ordered ? "bg-primary text-primary-foreground" : "border border-border text-muted-foreground hover:bg-muted"}`}
-            >
-              • Lista
-            </button>
-            <button
-              type="button"
-              onClick={() => patch({ ordered: true })}
-              className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${block.data.ordered ? "bg-primary text-primary-foreground" : "border border-border text-muted-foreground hover:bg-muted"}`}
-            >
-              1. Numerowana
-            </button>
+            <button type="button" onClick={() => patch({ ordered: false })} className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${!block.data.ordered ? "bg-primary text-primary-foreground" : "border border-border text-muted-foreground hover:bg-muted"}`}>Punktowana</button>
+            <button type="button" onClick={() => patch({ ordered: true })} className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${block.data.ordered ? "bg-primary text-primary-foreground" : "border border-border text-muted-foreground hover:bg-muted"}`}>Numerowana</button>
           </div>
           {block.data.items.map((item, i) => (
             <div key={i} className="flex items-center gap-2">
-              <span className="text-muted-foreground text-sm shrink-0 w-5 text-right">{block.data.ordered ? `${i + 1}.` : "•"}</span>
-              <input
-                value={item}
-                onChange={(e) => { const items = [...block.data.items]; items[i] = e.target.value; patch({ items }); }}
-                placeholder={`Element ${i + 1}...`}
-                className="flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground/50"
-              />
+              <span className="text-xs text-muted-foreground w-5 text-right shrink-0">{block.data.ordered ? `${i + 1}.` : "•"}</span>
+              <input value={item} onChange={(e) => { const items = [...block.data.items]; items[i] = e.target.value; patch({ items }); }} placeholder={`Element ${i + 1}...`} className="flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground/50" />
               <button type="button" onClick={() => patch({ items: block.data.items.filter((_, j) => j !== i) })} className="text-muted-foreground hover:text-destructive"><X className="h-3.5 w-3.5" /></button>
             </div>
           ))}
-          <button type="button" onClick={() => patch({ items: [...block.data.items, ""] })} className="flex items-center gap-1.5 text-xs text-primary hover:underline pl-7">
-            <Plus className="h-3.5 w-3.5" /> Dodaj element
-          </button>
+          <button type="button" onClick={() => patch({ items: [...block.data.items, ""] })} className="flex items-center gap-1.5 text-xs text-primary hover:underline"><Plus className="h-3.5 w-3.5" /> Dodaj element</button>
         </div>
       );
 
-    case "audio":
+    case "cta":
       return (
-        <div className="flex items-center gap-3 rounded-xl border border-border bg-muted/20 p-4">
-          <Music className="h-6 w-6 shrink-0 text-primary" />
-          <div className="flex-1 space-y-1">
-            <input
-              value={block.data.title ?? ""}
-              onChange={(e) => patch({ title: e.target.value })}
-              placeholder="Tytuł audio..."
-              className="w-full bg-transparent text-sm font-medium text-foreground outline-none placeholder:text-muted-foreground/50"
-            />
-            <input
-              value={block.data.url}
-              onChange={(e) => patch({ url: e.target.value })}
-              placeholder="URL pliku audio..."
-              className="w-full bg-transparent text-xs text-muted-foreground outline-none placeholder:text-muted-foreground/40"
-            />
-          </div>
-        </div>
-      );
-
-    case "social_embed":
-      return (
-        <div className="flex items-center gap-3 rounded-xl border border-border bg-muted/20 p-4">
-          <Share2 className="h-6 w-6 shrink-0 text-muted-foreground" />
-          <div className="flex-1 space-y-1">
-            <p className="text-sm font-medium text-foreground">Social embed</p>
-            <input
-              value={block.data.url}
-              onChange={(e) => patch({ url: e.target.value })}
-              placeholder="URL posta (Twitter, Facebook, Instagram...)..."
-              className="w-full bg-transparent text-xs text-muted-foreground outline-none placeholder:text-muted-foreground/40"
-            />
-          </div>
-        </div>
-      );
-
-    case "map_embed":
-      return (
-        <div className="space-y-2">
-          {block.data.url ? (
-            <div className="overflow-hidden rounded-xl border border-border">
-              <iframe src={block.data.url} className="h-64 w-full" />
-            </div>
-          ) : (
-            <div className="flex h-40 items-center justify-center rounded-xl border-2 border-dashed border-border bg-muted/20">
-              <div className="text-center">
-                <MapPin className="mx-auto h-8 w-8 text-muted-foreground/50" />
-                <p className="mt-2 text-sm text-muted-foreground">Wklej URL mapy poniżej</p>
-              </div>
-            </div>
-          )}
-          <input
-            value={block.data.url}
-            onChange={(e) => patch({ url: e.target.value })}
-            placeholder="URL mapy (Google Maps embed URL)..."
-            className="w-full rounded-lg border border-border bg-muted/20 px-3 py-1.5 text-xs text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary/50"
-          />
-        </div>
-      );
-
-    case "gallery":
-      return (
-        <div className="space-y-2">
-          {block.data.images.length > 0 ? (
-            <div className="grid grid-cols-3 gap-2">
-              {block.data.images.map((img, i) => (
-                <div key={i} className="relative group">
-                  <img src={img.src} alt={img.alt || ""} className="aspect-square w-full rounded-lg object-cover" />
-                  <button
-                    type="button"
-                    onClick={() => patch({ images: block.data.images.filter((_, j) => j !== i) })}
-                    className="absolute top-1 right-1 rounded-full bg-background/80 p-1 opacity-0 group-hover:opacity-100 transition-opacity"
-                  >
-                    <X className="h-3 w-3 text-destructive" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="flex h-32 items-center justify-center rounded-xl border-2 border-dashed border-border bg-muted/30">
-              <div className="text-center">
-                <ImageIcon className="mx-auto h-6 w-6 text-muted-foreground/50" />
-                <p className="mt-1 text-xs text-muted-foreground">Galeria zdjęć</p>
-              </div>
-            </div>
-          )}
-          <div className="flex gap-2">
-            <input
-              placeholder="URL zdjęcia do galerii..."
-              className="flex-1 rounded-lg border border-border bg-muted/20 px-3 py-1.5 text-xs text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary/50"
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  const val = (e.target as HTMLInputElement).value.trim();
-                  if (val) {
-                    patch({ images: [...block.data.images, { src: val, alt: "" }] });
-                    (e.target as HTMLInputElement).value = "";
-                  }
-                }
-              }}
-            />
-            <span className="flex items-center text-xs text-muted-foreground">Enter ↵</span>
+        <div className="rounded-2xl border border-primary/20 bg-primary/5 p-6 text-center space-y-2">
+          <input value={block.data.title} onChange={(e) => patch({ title: e.target.value })} placeholder="Tytuł CTA..." className="w-full bg-transparent text-center text-lg font-bold text-foreground outline-none placeholder:text-muted-foreground/50" />
+          <textarea value={block.data.description ?? ""} onChange={(e) => patch({ description: e.target.value })} placeholder="Opis (opcjonalnie)..." rows={1} className="w-full resize-none bg-transparent text-center text-sm text-muted-foreground outline-none placeholder:text-muted-foreground/40" />
+          <div className="flex items-center justify-center gap-2 mt-2">
+            <input value={block.data.buttonLabel} onChange={(e) => patch({ buttonLabel: e.target.value })} placeholder="Tekst przycisku..." className="rounded-xl bg-primary px-4 py-2 text-center text-sm font-semibold text-primary-foreground outline-none placeholder:text-primary-foreground/60 w-40" />
+            <input value={block.data.buttonUrl} onChange={(e) => patch({ buttonUrl: e.target.value })} placeholder="URL przycisku..." className="flex-1 rounded-lg border border-border bg-muted/20 px-3 py-2 text-xs text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary/50" />
           </div>
         </div>
       );
@@ -1137,20 +854,18 @@ function BlockLibraryModal({
             <div className="mt-3 flex flex-wrap gap-2">
               {recentTypes
                 .map((t) => CONTENT_BLOCKS.find((b) => b.type === t))
-                .filter((b): b is NonNullable<typeof b> => Boolean(b))
-                .map((block) => {
-                  return (
-                    <button
-                      key={`recent-${block.type}`}
-                      type="button"
-                      onClick={() => onSelect(block.type as ArticleContentBlockType)}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
-                    >
-                      <Clock3 className="h-3 w-3 text-muted-foreground" />
-                      {block.label}
-                    </button>
-                  );
-                })}
+                .filter((b): b is ContentBlock => Boolean(b))
+                .map((b) => (
+                  <button
+                    key={`recent-${b.type}`}
+                    type="button"
+                    onClick={() => onSelect(b.type as ArticleContentBlockType)}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+                  >
+                    <Clock3 className="h-3 w-3 text-muted-foreground" />
+                    {b.label}
+                  </button>
+                ))}
             </div>
           )}
         </div>
@@ -1162,21 +877,21 @@ function BlockLibraryModal({
               <div key={group.key}>
                 <div className={`mb-2 text-[11px] font-semibold uppercase tracking-[0.2em] ${group.color}`}>{group.label}</div>
                 <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                  {groupBlocks.map((blk) => {
-                    const Icon = blk.icon;
+                  {groupBlocks.map((b) => {
+                    const Icon = b.icon;
                     return (
                       <button
-                        key={blk.type}
+                        key={b.type}
                         type="button"
-                        onClick={() => onSelect(blk.type as ArticleContentBlockType)}
+                        onClick={() => onSelect(b.type as ArticleContentBlockType)}
                         className="flex items-start gap-3 rounded-2xl border border-border bg-card p-3 text-left transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-sm"
                       >
-                        <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${blk.color ?? "bg-muted"} text-primary`}>
+                        <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${b.color ?? "bg-muted"} text-primary`}>
                           <Icon className="h-4 w-4" />
                         </div>
                         <div className="min-w-0">
-                          <div className="text-sm font-semibold text-foreground">{blk.label}</div>
-                          <div className="mt-0.5 text-xs text-muted-foreground leading-relaxed">{blk.desc}</div>
+                          <div className="text-sm font-semibold text-foreground">{b.label}</div>
+                          <div className="mt-0.5 text-xs text-muted-foreground leading-relaxed">{b.desc}</div>
                         </div>
                       </button>
                     );
@@ -1195,16 +910,16 @@ function BlockLibraryModal({
 // ─── Add block button ─────────────────────────────────────────────────────────
 function AddBlockButton({ onAdd }: { onAdd: () => void }) {
   return (
-    <div className="group flex items-center gap-3 py-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
-      <div className="h-px flex-1 bg-border/40 transition-colors group-hover:bg-primary/20" />
+    <div className="group flex items-center gap-3 py-1">
+      <div className="h-px flex-1 bg-border/30 transition-colors group-hover:bg-primary/20" />
       <button
         type="button"
         onClick={onAdd}
-        className="flex h-6 w-6 items-center justify-center rounded-full border border-dashed border-border bg-background text-muted-foreground transition-all hover:border-primary hover:bg-primary/5 hover:text-primary"
+        className="flex h-6 w-6 items-center justify-center rounded-full border border-dashed border-border/60 bg-background text-muted-foreground/60 transition-all hover:border-primary hover:bg-primary/5 hover:text-primary"
       >
         <Plus className="h-3 w-3" />
       </button>
-      <div className="h-px flex-1 bg-border/40 transition-colors group-hover:bg-primary/20" />
+      <div className="h-px flex-1 bg-border/30 transition-colors group-hover:bg-primary/20" />
     </div>
   );
 }
@@ -1215,6 +930,7 @@ function BlockRow({
   index,
   total,
   isSelected,
+  previewMode,
   onSelect,
   onUpdate,
   onDelete,
@@ -1227,6 +943,7 @@ function BlockRow({
   index: number;
   total: number;
   isSelected: boolean;
+  previewMode: boolean;
   onSelect: () => void;
   onUpdate: (b: ArticleContentBlock) => void;
   onDelete: () => void;
@@ -1238,6 +955,14 @@ function BlockRow({
   const dragControls = useDragControls();
   const isHidden = block.settings?.hidden;
   const blockMeta = CONTENT_BLOCKS.find((b) => b.type === block.type);
+
+  if (previewMode) {
+    return (
+      <div className={isHidden ? "opacity-30" : ""}>
+        <BlockPreview block={block} />
+      </div>
+    );
+  }
 
   return (
     <Reorder.Item
@@ -1254,9 +979,9 @@ function BlockRow({
               : "border-transparent hover:border-border/60 bg-transparent"
           } ${isHidden ? "opacity-40" : ""}`}
         >
-          {/* Left gutter: drag handle + block type */}
+          {/* Left gutter: drag handle + block type icon */}
           <div
-            className={`flex w-10 shrink-0 flex-col items-center gap-1 pt-3 pb-2 transition-opacity ${
+            className={`flex w-9 shrink-0 flex-col items-center gap-1.5 pt-3 pb-2 transition-opacity ${
               isSelected ? "opacity-100" : "opacity-0 group-hover:opacity-100"
             }`}
           >
@@ -1264,19 +989,19 @@ function BlockRow({
               type="button"
               title="Przeciągnij aby zmienić kolejność"
               onPointerDown={(e) => dragControls.start(e)}
-              className="cursor-grab rounded-md p-1 text-muted-foreground/60 hover:bg-muted hover:text-muted-foreground active:cursor-grabbing touch-none"
+              className="cursor-grab rounded-md p-1 text-muted-foreground/50 hover:bg-muted hover:text-muted-foreground active:cursor-grabbing touch-none"
             >
               <GripVertical className="h-4 w-4" />
             </button>
             {blockMeta && (
-              <div className={`flex h-6 w-6 items-center justify-center rounded-lg ${blockMeta.color ?? "bg-muted"}`}>
+              <div className={`flex h-6 w-6 items-center justify-center rounded-lg ${blockMeta.color ?? "bg-muted"}`} title={blockMeta.label}>
                 <blockMeta.icon className="h-3 w-3 text-primary" />
               </div>
             )}
           </div>
 
           {/* Block content */}
-          <div className="flex-1 min-w-0 py-3 pr-3" onClick={onSelect}>
+          <div className="flex-1 min-w-0 py-3 pr-2" onClick={onSelect}>
             <InlineBlockEditor block={block} onChange={onUpdate} />
           </div>
 
@@ -1286,48 +1011,21 @@ function BlockRow({
               isSelected ? "opacity-100" : "opacity-0 group-hover:opacity-100"
             }`}
           >
-            <button
-              type="button"
-              title="Przesuń w górę"
-              onClick={(e) => { e.stopPropagation(); onMove("up"); }}
-              disabled={index === 0}
-              className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-20"
-            >
+            <button type="button" title="Przesuń w górę" onClick={(e) => { e.stopPropagation(); onMove("up"); }} disabled={index === 0} className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-20">
               <ChevronUp className="h-3.5 w-3.5" />
             </button>
-            <button
-              type="button"
-              title="Przesuń w dół"
-              onClick={(e) => { e.stopPropagation(); onMove("down"); }}
-              disabled={index === total - 1}
-              className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-20"
-            >
+            <button type="button" title="Przesuń w dół" onClick={(e) => { e.stopPropagation(); onMove("down"); }} disabled={index === total - 1} className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-20">
               <ChevronDown className="h-3.5 w-3.5" />
             </button>
             <div className="my-0.5 h-px w-4 bg-border" />
-            <button
-              type="button"
-              title={isHidden ? "Pokaż" : "Ukryj"}
-              onClick={(e) => { e.stopPropagation(); onToggleHidden(); }}
-              className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-            >
+            <button type="button" title={isHidden ? "Pokaż" : "Ukryj"} onClick={(e) => { e.stopPropagation(); onToggleHidden(); }} className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
               {isHidden ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
             </button>
-            <button
-              type="button"
-              title="Duplikuj"
-              onClick={(e) => { e.stopPropagation(); onDuplicate(); }}
-              className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-            >
+            <button type="button" title="Duplikuj" onClick={(e) => { e.stopPropagation(); onDuplicate(); }} className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
               <Copy className="h-3.5 w-3.5" />
             </button>
             <div className="my-0.5 h-px w-4 bg-border" />
-            <button
-              type="button"
-              title="Usuń blok"
-              onClick={(e) => { e.stopPropagation(); onDelete(); }}
-              className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30"
-            >
+            <button type="button" title="Usuń blok" onClick={(e) => { e.stopPropagation(); onDelete(); }} className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30">
               <Trash2 className="h-3.5 w-3.5" />
             </button>
           </div>
@@ -1347,6 +1045,7 @@ export default function BlockCanvas({ blocks, onChange }: BlockCanvasProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [insertAfterIndex, setInsertAfterIndex] = useState<number | null>(null);
+  const [previewMode, setPreviewMode] = useState(false);
   const [recentTypes, setRecentTypes] = useState<string[]>(() => {
     try { return JSON.parse(localStorage.getItem("block_canvas_recent") ?? "[]"); } catch { return []; }
   });
@@ -1410,62 +1109,110 @@ export default function BlockCanvas({ blocks, onChange }: BlockCanvasProps) {
   };
 
   return (
-    <div className="h-full overflow-y-auto bg-background">
-      <div className="mx-auto max-w-[760px] px-2 py-6">
-        {/* Top add button */}
-        <div className="mb-2 flex items-center gap-3">
-          <div className="h-px flex-1 bg-border/30" />
-          <button
-            type="button"
-            onClick={() => handleOpenLibrary(null)}
-            className="flex items-center gap-2 rounded-xl border border-dashed border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground transition-all hover:border-primary hover:bg-primary/5 hover:text-primary"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            Dodaj blok
-          </button>
-          <div className="h-px flex-1 bg-border/30" />
+    <div className="flex flex-col h-full bg-background">
+      {/* Canvas toolbar */}
+      <div className="flex items-center gap-2 border-b border-border bg-background/95 px-4 py-2.5 backdrop-blur-sm sticky top-0 z-10">
+        <div className="flex items-center gap-1.5">
+          <LayoutTemplate className="h-4 w-4 text-muted-foreground" />
+          <span className="text-xs font-semibold text-foreground">Edytor bloków</span>
+          {blocks.length > 0 && (
+            <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">{blocks.length}</span>
+          )}
         </div>
 
-        {blocks.length === 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="py-20 text-center"
+        <div className="ml-auto flex items-center gap-2">
+          {/* Preview toggle */}
+          <button
+            type="button"
+            onClick={() => setPreviewMode(!previewMode)}
+            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+              previewMode
+                ? "bg-primary text-primary-foreground shadow-sm"
+                : "border border-border text-muted-foreground hover:bg-muted hover:text-foreground"
+            }`}
           >
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-3xl border-2 border-dashed border-border bg-muted/20">
-              <Sparkles className="h-7 w-7 text-muted-foreground/40" />
-            </div>
-            <p className="text-base font-semibold text-foreground">Zacznij budować artykuł</p>
-            <p className="mt-1 text-sm text-muted-foreground">Kliknij + aby dodać pierwszy blok treści</p>
+            {previewMode ? <Pencil className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+            {previewMode ? "Edytuj" : "Podgląd"}
+          </button>
+
+          {/* Add block */}
+          {!previewMode && (
             <button
               type="button"
               onClick={() => handleOpenLibrary(null)}
-              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+              className="flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
             >
-              <Plus className="h-4 w-4" />
-              Dodaj pierwszy blok
+              <Plus className="h-3.5 w-3.5" />
+              Dodaj blok
             </button>
-          </motion.div>
-        )}
+          )}
+        </div>
+      </div>
 
-        <Reorder.Group axis="y" values={blocks} onReorder={onChange} className="space-y-0">
-          {blocks.map((block, index) => (
-            <BlockRow
-              key={block.id}
-              block={block}
-              index={index}
-              total={blocks.length}
-              isSelected={selectedId === block.id}
-              onSelect={() => setSelectedId(selectedId === block.id ? null : block.id)}
-              onUpdate={handleUpdateBlock}
-              onDelete={() => handleDeleteBlock(block.id)}
-              onDuplicate={() => handleDuplicateBlock(block.id)}
-              onMove={(dir) => handleMoveBlock(block.id, dir)}
-              onToggleHidden={() => handleToggleHidden(block.id)}
-              onAddAfter={() => handleOpenLibrary(index)}
-            />
-          ))}
-        </Reorder.Group>
+      {/* Canvas body */}
+      <div className="flex-1 overflow-y-auto">
+        <div className="mx-auto max-w-[760px] px-4 py-6">
+
+          {blocks.length === 0 && !previewMode && (
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="py-20 text-center"
+            >
+              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-3xl border-2 border-dashed border-border bg-muted/20">
+                <Sparkles className="h-7 w-7 text-muted-foreground/40" />
+              </div>
+              <p className="text-base font-semibold text-foreground">Zacznij budować artykuł</p>
+              <p className="mt-1 text-sm text-muted-foreground">Kliknij + aby dodać pierwszy blok treści</p>
+              <button
+                type="button"
+                onClick={() => handleOpenLibrary(null)}
+                className="mt-5 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+              >
+                <Plus className="h-4 w-4" />
+                Dodaj pierwszy blok
+              </button>
+            </motion.div>
+          )}
+
+          {blocks.length === 0 && previewMode && (
+            <div className="py-20 text-center text-sm text-muted-foreground">Brak bloków do podglądu.</div>
+          )}
+
+          {previewMode ? (
+            <div className="space-y-6 article-content">
+              {blocks.filter(b => !b.settings?.hidden).map((block) => (
+                <div key={block.id}>
+                  <BlockPreview block={block} />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <>
+              {blocks.length > 0 && <AddBlockButton onAdd={() => handleOpenLibrary(null)} />}
+
+              <Reorder.Group axis="y" values={blocks} onReorder={onChange} className="space-y-0">
+                {blocks.map((block, index) => (
+                  <BlockRow
+                    key={block.id}
+                    block={block}
+                    index={index}
+                    total={blocks.length}
+                    isSelected={selectedId === block.id}
+                    previewMode={false}
+                    onSelect={() => setSelectedId(selectedId === block.id ? null : block.id)}
+                    onUpdate={handleUpdateBlock}
+                    onDelete={() => handleDeleteBlock(block.id)}
+                    onDuplicate={() => handleDuplicateBlock(block.id)}
+                    onMove={(dir) => handleMoveBlock(block.id, dir)}
+                    onToggleHidden={() => handleToggleHidden(block.id)}
+                    onAddAfter={() => handleOpenLibrary(index)}
+                  />
+                ))}
+              </Reorder.Group>
+            </>
+          )}
+        </div>
       </div>
 
       <BlockLibraryModal
