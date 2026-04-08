@@ -2494,7 +2494,15 @@ const wynik = "przyklad";</code></pre>`).run();
                 </div>
               ) : (
                 <>
-                  {editorMode === "visual" || editorMode === "preview" ? (
+                  {editorMode === "blocks" && (
+                    <div className="rounded-b-xl border border-border overflow-hidden bg-muted/10 min-h-[500px]">
+                      <BlockCanvas
+                        blocks={contentBlocks}
+                        onChange={setContentBlocks}
+                      />
+                    </div>
+                  )}
+                  {(editorMode === "visual" || editorMode === "preview") && (
                     <div className={`rounded-b-xl border border-border overflow-hidden ${editorMode === "preview" ? "bg-card" : ""}`}>
                       {editorMode === "preview" && (
                         <div className="px-4 py-2 bg-muted/30 border-b border-border flex items-center gap-2">
@@ -2520,7 +2528,8 @@ const wynik = "przyklad";</code></pre>`).run();
                         />
                       )}
                     </div>
-                  ) : (
+                  )}
+                  {editorMode === "html" && (
                     <div className="rounded-b-xl border border-border overflow-hidden">
                       <div className="bg-muted/30 px-3 py-2 border-b border-border flex items-center justify-between">
                         <span className="text-xs font-mono text-muted-foreground">HTML</span>
