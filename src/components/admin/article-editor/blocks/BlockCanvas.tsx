@@ -4,7 +4,6 @@ import type { ArticleContentBlock, ArticleContentBlockType } from "@/components/
 import { createBlock } from "@/components/admin/article-editor/types/articleEditorTypes";
 import { CONTENT_BLOCKS, CONTENT_BLOCK_GROUPS } from "@/components/admin/article-editor/config/contentBlocks";
 import type { ContentBlock } from "@/components/admin/article-editor/config/contentBlocks";
-import { createPortal } from "react-dom";
 import {
   Plus, Trash2, Copy, GripVertical, Eye, EyeOff,
   ChevronUp, ChevronDown, Search, Clock3, Sparkles, X,
@@ -482,12 +481,12 @@ function InlineBlockEditor({ block, onChange }: { block: ArticleContentBlock; on
               <div className="text-center"><ImageIcon className="mx-auto h-8 w-8 text-muted-foreground/50" /><p className="mt-2 text-sm text-muted-foreground">Wklej URL zdjęcia poniżej</p></div>
             </div>
           )}
-          <input value={block.data.src} onChange={(e) => patch({ src: e.target.value })} placeholder="URL zdjęcia (https://...)..." className="w-full rounded-lg border border-border bg-muted/20 px-3 py-1.5 text-xs text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary/50" />
+          <input value={block.data.src} onChange={(e) => patch({ src: e.target.value })} placeholder="URL zdjęcia (https://...)..." className="w-full rounded-lg border border-border bg-muted/20 px-3 py-1.5 text-xs text-foreground outline-none placeholder:text-muted-foreground/50" />
           <div className="flex gap-2">
-            <input value={block.data.alt ?? ""} onChange={(e) => patch({ alt: e.target.value })} placeholder="Tekst alternatywny (SEO)..." className="flex-1 rounded-lg border border-border bg-muted/20 px-3 py-1.5 text-xs text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary/50" />
-            <input value={block.data.credit ?? ""} onChange={(e) => patch({ credit: e.target.value })} placeholder="Autor zdjęcia..." className="flex-1 rounded-lg border border-border bg-muted/20 px-3 py-1.5 text-xs text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary/50" />
+            <input value={block.data.alt ?? ""} onChange={(e) => patch({ alt: e.target.value })} placeholder="Tekst alternatywny (SEO)..." className="flex-1 rounded-lg border border-border bg-muted/20 px-3 py-1.5 text-xs text-foreground outline-none placeholder:text-muted-foreground/50" />
+            <input value={block.data.credit ?? ""} onChange={(e) => patch({ credit: e.target.value })} placeholder="Autor zdjęcia..." className="flex-1 rounded-lg border border-border bg-muted/20 px-3 py-1.5 text-xs text-foreground outline-none placeholder:text-muted-foreground/50" />
           </div>
-          <input value={block.data.caption ?? ""} onChange={(e) => patch({ caption: e.target.value })} placeholder="Podpis zdjęcia..." className="w-full rounded-lg border border-border bg-muted/20 px-3 py-1.5 text-xs text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary/50" />
+          <input value={block.data.caption ?? ""} onChange={(e) => patch({ caption: e.target.value })} placeholder="Podpis zdjęcia..." className="w-full rounded-lg border border-border bg-muted/20 px-3 py-1.5 text-xs text-foreground outline-none placeholder:text-muted-foreground/50" />
         </figure>
       );
 
@@ -871,7 +870,7 @@ function BlockLibraryModal({
 
   if (!open) return null;
 
-  return createPortal(
+  return (
     <div className="fixed inset-0 z-[9999] flex items-start justify-center bg-background/70 backdrop-blur-sm pt-16 px-4" onClick={onClose}>
       <motion.div
         initial={{ opacity: 0, scale: 0.97, y: -8 }}
@@ -949,8 +948,7 @@ function BlockLibraryModal({
           })}
         </div>
       </motion.div>
-    </div>,
-    document.body,
+    </div>
   );
 }
 
