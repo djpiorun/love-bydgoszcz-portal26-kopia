@@ -8,13 +8,15 @@ import UnderlineExtension from "@tiptap/extension-underline";
 import Placeholder from "@tiptap/extension-placeholder";
 import Highlight from "@tiptap/extension-highlight";
 import { TextStyle } from "@tiptap/extension-text-style";
+import { Color } from "@tiptap/extension-color";
+import FontFamily from "@tiptap/extension-font-family";
 import {
   Bold, Italic, Underline, Strikethrough,
   AlignLeft, AlignCenter, AlignRight, AlignJustify,
   List, ListOrdered, Quote, Minus,
   Link2, Image, Code,
   Undo, Redo, Heading2, Heading3,
-  Highlighter, ChevronDown,
+  Highlighter, ChevronDown, Palette, Type,
 } from "lucide-react";
 import { useEffect, useState, useRef, useCallback } from "react";
 
@@ -41,9 +43,92 @@ function Divider() {
 
 const TEXT_STYLES = [
   { label: "Akapit", value: "paragraph", action: (editor: ReturnType<typeof useEditor>) => editor?.chain().focus().setParagraph().run() },
+  { label: "Nagłówek H1", value: "h1", action: (editor: ReturnType<typeof useEditor>) => editor?.chain().focus().toggleHeading({ level: 1 }).run() },
   { label: "Śródtytuł H2", value: "h2", action: (editor: ReturnType<typeof useEditor>) => editor?.chain().focus().toggleHeading({ level: 2 }).run() },
   { label: "Śródtytuł H3", value: "h3", action: (editor: ReturnType<typeof useEditor>) => editor?.chain().focus().toggleHeading({ level: 3 }).run() },
+  { label: "Śródtytuł H4", value: "h4", action: (editor: ReturnType<typeof useEditor>) => editor?.chain().focus().toggleHeading({ level: 4 }).run() },
 ];
+
+const FONT_FAMILIES = [
+  { label: "Domyślna", value: "" },
+  { label: "Georgia (Szeryfowa)", value: "Georgia, serif" },
+  { label: "Times New Roman", value: "'Times New Roman', Times, serif" },
+  { label: "Arial", value: "Arial, sans-serif" },
+  { label: "Helvetica", value: "Helvetica, Arial, sans-serif" },
+  { label: "Verdana", value: "Verdana, Geneva, sans-serif" },
+  { label: "Trebuchet MS", value: "'Trebuchet MS', sans-serif" },
+  { label: "Courier New (Mono)", value: "'Courier New', Courier, monospace" },
+];
+
+const FONT_SIZES = [
+  { label: "Mały (12px)", value: "12px" },
+  { label: "Normalny (14px)", value: "14px" },
+  { label: "Standardowy (16px)", value: "16px" },
+  { label: "Duży (18px)", value: "18px" },
+  { label: "Większy (20px)", value: "20px" },
+  { label: "Nagłówek (24px)", value: "24px" },
+  { label: "Duży nagłówek (32px)", value: "32px" },
+];
+
+const TEXT_COLORS = [
+  { label: "Domyślny", value: "" },
+  { label: "Czarny", value: "#000000" },
+  { label: "Ciemnoszary", value: "#374151" },
+  { label: "Szary", value: "#6B7280" },
+  { label: "Czerwony", value: "#DC2626" },
+  { label: "Pomarańczowy", value: "#EA580C" },
+  { label: "Żółty", value: "#CA8A04" },
+  { label: "Zielony", value: "#16A34A" },
+  { label: "Niebieski", value: "#2563EB" },
+  { label: "Fioletowy", value: "#7C3AED" },
+  { label: "Różowy", value: "#DB2777" },
+  { label: "Biały", value: "#FFFFFF" },
+];
+
+function GenericDropdown({ label, items, onSelect, minWidth = "140px" }: {
+  label: string;
+  items: { label: string; value: string; style?: React.CSSProperties }[];
+  onSelect: (value: string) => void;
+  minWidth?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handler = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, []);
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        onMouseDown={e => { e.preventDefault(); setOpen(o => !o); }}
+        className="flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium text-muted-foreground hover:bg-background hover:text-foreground transition-all"
+        style={{ minWidth }}
+      >
+        <span className="truncate">{label}</span>
+        <ChevronDown className="w-3 h-3 flex-shrink-0" />
+      </button>
+      {open && (
+        <div className="absolute left-0 top-full mt-1 z-50 bg-popover border border-border rounded-xl shadow-xl overflow-hidden overflow-y-auto max-h-64" style={{ minWidth }}>
+          {items.map(item => (
+            <button
+              key={item.value}
+              type="button"
+              onMouseDown={e => { e.preventDefault(); onSelect(item.value); setOpen(false); }}
+              className="w-full text-left px-3 py-2 text-xs hover:bg-muted transition-colors font-medium"
+              style={item.style}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 function TextStyleDropdown({ editor }: { editor: ReturnType<typeof useEditor> }) {
   const [open, setOpen] = useState(false);
@@ -55,8 +140,10 @@ function TextStyleDropdown({ editor }: { editor: ReturnType<typeof useEditor> })
     return () => document.removeEventListener("mousedown", handler);
   }, []);
 
-  const current = editor?.isActive("heading", { level: 2 }) ? "Śródtytuł H2"
+  const current = editor?.isActive("heading", { level: 1 }) ? "Nagłówek H1"
+    : editor?.isActive("heading", { level: 2 }) ? "Śródtytuł H2"
     : editor?.isActive("heading", { level: 3 }) ? "Śródtytuł H3"
+    : editor?.isActive("heading", { level: 4 }) ? "Śródtytuł H4"
     : "Akapit";
 
   return (
@@ -64,13 +151,13 @@ function TextStyleDropdown({ editor }: { editor: ReturnType<typeof useEditor> })
       <button
         type="button"
         onMouseDown={e => { e.preventDefault(); setOpen(o => !o); }}
-        className="flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium text-muted-foreground hover:bg-background hover:text-foreground transition-all min-w-[90px]"
+        className="flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium text-muted-foreground hover:bg-background hover:text-foreground transition-all min-w-[100px]"
       >
         <span className="truncate">{current}</span>
         <ChevronDown className="w-3 h-3 flex-shrink-0" />
       </button>
       {open && (
-        <div className="absolute left-0 top-full mt-1 z-50 bg-popover border border-border rounded-xl shadow-xl overflow-hidden min-w-[140px]">
+        <div className="absolute left-0 top-full mt-1 z-50 bg-popover border border-border rounded-xl shadow-xl overflow-hidden min-w-[160px]">
           {TEXT_STYLES.map(s => (
             <button
               key={s.value}
@@ -87,34 +174,148 @@ function TextStyleDropdown({ editor }: { editor: ReturnType<typeof useEditor> })
   );
 }
 
+function ColorPickerDropdown({ editor }: { editor: ReturnType<typeof useEditor> }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handler = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, []);
+
+  const currentColor = editor?.getAttributes("textStyle")?.color || "";
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        onMouseDown={e => { e.preventDefault(); setOpen(o => !o); }}
+        className="flex items-center gap-1 p-1.5 rounded-md text-xs font-medium text-muted-foreground hover:bg-background hover:text-foreground transition-all"
+        title="Kolor tekstu"
+      >
+        <div className="relative">
+          <Palette className="w-3.5 h-3.5" />
+          {currentColor && (
+            <div
+              className="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full border border-background"
+              style={{ backgroundColor: currentColor }}
+            />
+          )}
+        </div>
+      </button>
+      {open && (
+        <div className="absolute left-0 top-full mt-1 z-50 bg-popover border border-border rounded-xl shadow-xl overflow-hidden min-w-[160px]">
+          <div className="px-2.5 py-1.5 border-b border-border">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Kolor tekstu</p>
+          </div>
+          <div className="p-2 grid grid-cols-6 gap-1">
+            {TEXT_COLORS.map(c => (
+              <button
+                key={c.value}
+                type="button"
+                title={c.label}
+                onMouseDown={e => {
+                  e.preventDefault();
+                  if (c.value) {
+                    editor?.chain().focus().setColor(c.value).run();
+                  } else {
+                    editor?.chain().focus().unsetColor().run();
+                  }
+                  setOpen(false);
+                }}
+                className="w-6 h-6 rounded-md border border-border hover:scale-110 transition-transform flex items-center justify-center"
+                style={{ backgroundColor: c.value || "transparent" }}
+              >
+                {!c.value && <span className="text-[8px] text-muted-foreground font-bold">A</span>}
+              </button>
+            ))}
+          </div>
+          <div className="px-2 pb-2">
+            <input
+              type="color"
+              className="w-full h-7 rounded cursor-pointer border border-border"
+              onInput={e => {
+                editor?.chain().focus().setColor((e.target as HTMLInputElement).value).run();
+              }}
+              title="Własny kolor"
+            />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function WysiwygToolbar({ editor }: { editor: ReturnType<typeof useEditor> }) {
   if (!editor) return null;
   const addImage = () => { const url = window.prompt("URL zdjęcia:"); if (url) editor.chain().focus().setImage({ src: url }).run(); };
   const setLink = () => { const url = window.prompt("URL linku:"); if (url) editor.chain().focus().setLink({ href: url }).run(); else editor.chain().focus().unsetLink().run(); };
 
+  const currentFont = editor.getAttributes("textStyle")?.fontFamily || "";
+  const currentFontLabel = FONT_FAMILIES.find(f => f.value === currentFont)?.label ?? "Czcionka";
+
   return (
     <div className="flex items-center gap-0.5 px-2.5 py-2 bg-muted/30 border-b border-border flex-wrap sticky top-0 z-10">
+      {/* Row 1: History + Style + Font */}
       <TipBtn onClick={() => editor.chain().focus().undo().run()} title="Cofnij (Ctrl+Z)"><Undo className="w-3.5 h-3.5" /></TipBtn>
       <TipBtn onClick={() => editor.chain().focus().redo().run()} title="Ponów (Ctrl+Y)"><Redo className="w-3.5 h-3.5" /></TipBtn>
       <Divider />
       <TextStyleDropdown editor={editor} />
       <Divider />
+      {/* Font family */}
+      <GenericDropdown
+        label={currentFontLabel}
+        minWidth="130px"
+        items={FONT_FAMILIES.map(f => ({
+          label: f.label,
+          value: f.value,
+          style: f.value ? { fontFamily: f.value } : undefined,
+        }))}
+        onSelect={val => {
+          if (val) {
+            editor.chain().focus().setFontFamily(val).run();
+          } else {
+            editor.chain().focus().unsetFontFamily().run();
+          }
+        }}
+      />
+      <Divider />
+      {/* Font size */}
+      <GenericDropdown
+        label="Rozmiar"
+        minWidth="120px"
+        items={FONT_SIZES.map(s => ({
+          label: s.label,
+          value: s.value,
+          style: { fontSize: s.value },
+        }))}
+        onSelect={val => {
+          editor.chain().focus().setMark("textStyle", { fontSize: val }).run();
+        }}
+      />
+      <Divider />
+      {/* Formatting */}
       <TipBtn onClick={() => editor.chain().focus().toggleBold().run()} active={editor.isActive("bold")} title="Pogrubienie (Ctrl+B)"><Bold className="w-3.5 h-3.5" /></TipBtn>
       <TipBtn onClick={() => editor.chain().focus().toggleItalic().run()} active={editor.isActive("italic")} title="Kursywa (Ctrl+I)"><Italic className="w-3.5 h-3.5" /></TipBtn>
       <TipBtn onClick={() => editor.chain().focus().toggleUnderline().run()} active={editor.isActive("underline")} title="Podkreślenie (Ctrl+U)"><Underline className="w-3.5 h-3.5" /></TipBtn>
       <TipBtn onClick={() => editor.chain().focus().toggleStrike().run()} active={editor.isActive("strike")} title="Przekreślenie"><Strikethrough className="w-3.5 h-3.5" /></TipBtn>
       <TipBtn onClick={() => editor.chain().focus().toggleHighlight().run()} active={editor.isActive("highlight")} title="Wyróżnienie tekstu"><Highlighter className="w-3.5 h-3.5" /></TipBtn>
+      <ColorPickerDropdown editor={editor} />
       <Divider />
+      {/* Alignment */}
       <TipBtn onClick={() => editor.chain().focus().setTextAlign("left").run()} active={editor.isActive({ textAlign: "left" })} title="Do lewej"><AlignLeft className="w-3.5 h-3.5" /></TipBtn>
       <TipBtn onClick={() => editor.chain().focus().setTextAlign("center").run()} active={editor.isActive({ textAlign: "center" })} title="Wyśrodkuj"><AlignCenter className="w-3.5 h-3.5" /></TipBtn>
       <TipBtn onClick={() => editor.chain().focus().setTextAlign("right").run()} active={editor.isActive({ textAlign: "right" })} title="Do prawej"><AlignRight className="w-3.5 h-3.5" /></TipBtn>
       <TipBtn onClick={() => editor.chain().focus().setTextAlign("justify").run()} active={editor.isActive({ textAlign: "justify" })} title="Justuj"><AlignJustify className="w-3.5 h-3.5" /></TipBtn>
       <Divider />
+      {/* Lists */}
       <TipBtn onClick={() => editor.chain().focus().toggleBulletList().run()} active={editor.isActive("bulletList")} title="Lista punktowana"><List className="w-3.5 h-3.5" /></TipBtn>
       <TipBtn onClick={() => editor.chain().focus().toggleOrderedList().run()} active={editor.isActive("orderedList")} title="Lista numerowana"><ListOrdered className="w-3.5 h-3.5" /></TipBtn>
       <TipBtn onClick={() => editor.chain().focus().toggleBlockquote().run()} active={editor.isActive("blockquote")} title="Cytat blokowy"><Quote className="w-3.5 h-3.5" /></TipBtn>
       <TipBtn onClick={() => editor.chain().focus().setHorizontalRule().run()} title="Linia podziału"><Minus className="w-3.5 h-3.5" /></TipBtn>
       <Divider />
+      {/* Media */}
       <TipBtn onClick={setLink} active={editor.isActive("link")} title="Wstaw / edytuj link"><Link2 className="w-3.5 h-3.5" /></TipBtn>
       <TipBtn onClick={addImage} title="Wstaw zdjęcie z URL"><Image className="w-3.5 h-3.5" /></TipBtn>
       <TipBtn onClick={() => editor.chain().focus().toggleCode().run()} active={editor.isActive("code")} title="Kod inline"><Code className="w-3.5 h-3.5" /></TipBtn>
@@ -317,6 +518,8 @@ export default function TiptapEditor({ value, onChange, placeholder = "Zacznij p
       UnderlineExtension,
       Highlight.configure({ multicolor: false }),
       TextStyle,
+      Color,
+      FontFamily,
       Placeholder.configure({ placeholder }),
     ],
     content: value,
