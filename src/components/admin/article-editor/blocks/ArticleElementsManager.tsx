@@ -1,149 +1,141 @@
 import { useState } from "react";
-import { GripVertical, Eye, EyeOff, Lock, ChevronUp, ChevronDown } from "lucide-react";
+import {
+  GripVertical,
+  Eye,
+  EyeOff,
+  Lock,
+  Copy,
+  ArrowUp,
+  ArrowDown,
+  Type,
+  ImageIcon,
+  Quote,
+  Tags,
+  MessageSquare,
+  Newspaper,
+} from "lucide-react";
 import type { ArticleElement } from "@/components/admin/article-editor/types/articleEditorTypes";
 
-// Visual mini-preview for each element type
-function ElementPreview({ id }: { id: string }) {
-  switch (id) {
+function ElementPreview({ element }: { element: ArticleElement }) {
+  switch (element.id) {
     case "image":
       return (
-        <div className="w-full h-10 rounded-md bg-muted/60 border border-border flex items-center justify-center overflow-hidden">
-          <div className="w-full h-full bg-gradient-to-br from-muted to-muted/40 flex items-center justify-center">
-            <div className="w-6 h-4 rounded bg-muted-foreground/20 flex items-center justify-center">
-              <div className="w-3 h-2 rounded-sm bg-muted-foreground/30" />
-            </div>
-          </div>
+        <div className="rounded-xl border border-border bg-muted/20 p-2.5">
+          <div className="h-20 rounded-lg bg-muted/70" />
+          <div className="mt-2 h-2.5 w-2/3 rounded bg-muted" />
+          <div className="mt-1 h-2 w-1/3 rounded bg-muted/70" />
         </div>
       );
     case "author":
       return (
-        <div className="w-full rounded-md border border-border bg-card px-2 py-1.5 flex items-center gap-2">
-          <div className="w-5 h-5 rounded-full bg-primary/20 flex-shrink-0" />
-          <div className="flex-1 space-y-0.5">
-            <div className="h-1.5 bg-foreground/20 rounded w-16" />
-            <div className="h-1 bg-muted-foreground/20 rounded w-10" />
+        <div className="rounded-xl border border-border bg-card p-2.5">
+          <div className="flex items-center gap-2">
+            <div className="h-9 w-9 rounded-full bg-muted" />
+            <div className="flex-1">
+              <div className="h-2.5 w-28 rounded bg-muted" />
+              <div className="mt-1 h-2 w-20 rounded bg-muted/70" />
+            </div>
           </div>
         </div>
       );
     case "excerpt":
       return (
-        <div className="w-full rounded-md border-l-2 border-primary/40 bg-muted/30 px-2 py-1.5">
-          <div className="space-y-1">
-            <div className="h-1.5 bg-foreground/20 rounded w-full" />
-            <div className="h-1.5 bg-foreground/15 rounded w-4/5" />
-            <div className="h-1.5 bg-foreground/10 rounded w-3/5" />
+        <div className="rounded-xl border border-border bg-primary/5 p-2.5">
+          <div className="space-y-2">
+            <div className="h-2.5 w-full rounded bg-primary/20" />
+            <div className="h-2.5 w-5/6 rounded bg-primary/15" />
           </div>
-        </div>
-      );
-    case "content":
-      return (
-        <div className="w-full rounded-md border border-border bg-background px-2 py-1.5">
-          <div className="space-y-1">
-            <div className="h-1.5 bg-foreground/20 rounded w-full" />
-            <div className="h-1.5 bg-foreground/15 rounded w-full" />
-            <div className="h-1.5 bg-foreground/15 rounded w-4/5" />
-            <div className="h-1.5 bg-foreground/10 rounded w-full" />
-            <div className="h-1.5 bg-foreground/10 rounded w-3/4" />
-          </div>
-        </div>
-      );
-    case "source":
-      return (
-        <div className="w-full rounded-md border border-border/50 bg-muted/20 px-2 py-1 flex items-center gap-1.5">
-          <div className="w-2 h-2 rounded-full bg-muted-foreground/30 flex-shrink-0" />
-          <div className="h-1.5 bg-muted-foreground/20 rounded w-20" />
         </div>
       );
     case "expert_quote":
       return (
-        <div className="w-full rounded-md border border-teal-200 dark:border-teal-800 bg-teal-50/50 dark:bg-teal-950/20 px-2 py-1.5">
-          <div className="flex gap-1.5">
-            <div className="text-teal-400 text-xs font-bold leading-none mt-0.5">❝</div>
-            <div className="flex-1 space-y-1">
-              <div className="h-1.5 bg-teal-400/30 rounded w-full" />
-              <div className="h-1.5 bg-teal-400/20 rounded w-3/4" />
-              <div className="h-1 bg-teal-400/20 rounded w-1/2 mt-0.5" />
-            </div>
-          </div>
-        </div>
-      );
-    case "updates":
-      return (
-        <div className="w-full rounded-md border border-blue-200 dark:border-blue-800 bg-blue-50/50 dark:bg-blue-950/20 px-2 py-1.5">
-          <div className="flex items-center gap-1.5 mb-1">
-            <div className="w-1.5 h-1.5 rounded-full bg-blue-400" />
-            <div className="h-1.5 bg-blue-400/40 rounded w-12" />
-          </div>
-          <div className="space-y-0.5 pl-3">
-            <div className="h-1 bg-blue-400/20 rounded w-full" />
-            <div className="h-1 bg-blue-400/15 rounded w-4/5" />
-          </div>
-        </div>
-      );
-    case "patronage":
-      return (
-        <div className="w-full rounded-md border border-amber-200 dark:border-amber-800 bg-amber-50/50 dark:bg-amber-950/20 px-2 py-1.5 flex items-center gap-2">
-          <div className="w-4 h-4 rounded bg-amber-200/60 dark:bg-amber-800/40 flex-shrink-0" />
-          <div className="flex-1 space-y-0.5">
-            <div className="h-1 bg-amber-400/30 rounded w-10" />
-            <div className="h-1.5 bg-amber-400/20 rounded w-16" />
-          </div>
-        </div>
-      );
-    case "partner":
-      return (
-        <div className="w-full rounded-md border border-border bg-card px-2 py-1.5 flex items-center gap-2">
-          <div className="w-8 h-5 rounded bg-muted/60 flex-shrink-0" />
-          <div className="flex-1 space-y-0.5">
-            <div className="h-1 bg-muted-foreground/20 rounded w-8" />
-            <div className="h-1.5 bg-foreground/15 rounded w-14" />
+        <div className="rounded-xl border border-border bg-card p-2.5">
+          <div className="border-l-4 border-primary pl-3">
+            <div className="h-2.5 w-5/6 rounded bg-muted" />
+            <div className="mt-1.5 h-2.5 w-2/3 rounded bg-muted/70" />
+            <div className="mt-2 h-2 w-24 rounded bg-primary/20" />
           </div>
         </div>
       );
     case "tags":
       return (
-        <div className="w-full flex gap-1 flex-wrap">
-          {["#tag1", "#tag2", "#tag3"].map(t => (
-            <div key={t} className="px-1.5 py-0.5 rounded-full bg-muted border border-border text-[8px] text-muted-foreground font-medium">{t}</div>
-          ))}
-        </div>
-      );
-    case "bibliography":
-      return (
-        <div className="w-full rounded-md border border-border/50 bg-muted/10 px-2 py-1.5">
-          <div className="h-1 bg-muted-foreground/30 rounded w-16 mb-1" />
-          <div className="space-y-0.5">
-            <div className="h-1 bg-muted-foreground/15 rounded w-full" />
-            <div className="h-1 bg-muted-foreground/10 rounded w-4/5" />
+        <div className="rounded-xl border border-border bg-card p-2.5">
+          <div className="flex flex-wrap gap-1.5">
+            <span className="rounded-full border border-border bg-muted px-2 py-1 text-[10px] text-muted-foreground">miasto</span>
+            <span className="rounded-full border border-border bg-muted px-2 py-1 text-[10px] text-muted-foreground">analiza</span>
+            <span className="rounded-full border border-border bg-muted px-2 py-1 text-[10px] text-muted-foreground">newsroom</span>
           </div>
         </div>
       );
     case "comments":
       return (
-        <div className="w-full rounded-md border border-border bg-card px-2 py-1.5">
-          <div className="flex items-center gap-1.5 mb-1">
-            <div className="w-3 h-3 rounded-full bg-muted/60" />
-            <div className="h-1.5 bg-foreground/15 rounded w-12" />
+        <div className="rounded-xl border border-border bg-card p-2.5">
+          <div className="flex items-start gap-2">
+            <div className="mt-0.5 h-7 w-7 rounded-full bg-muted" />
+            <div className="flex-1">
+              <div className="h-2.5 w-24 rounded bg-muted" />
+              <div className="mt-1.5 h-2.5 w-full rounded bg-muted/70" />
+              <div className="mt-1 h-2.5 w-2/3 rounded bg-muted/60" />
+            </div>
           </div>
-          <div className="h-6 rounded bg-muted/30 border border-border/50" />
+        </div>
+      );
+    case "content":
+      return (
+        <div className="rounded-xl border border-border bg-card p-3">
+          <div className="mb-2 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+            <Newspaper className="h-3 w-3" />
+            Podgląd bloków treści
+          </div>
+          <div className="space-y-2">
+            <div className="h-3 w-3/4 rounded bg-foreground/15" />
+            <div className="h-2.5 w-full rounded bg-muted" />
+            <div className="h-2.5 w-full rounded bg-muted" />
+            <div className="h-2.5 w-5/6 rounded bg-muted/70" />
+          </div>
         </div>
       );
     default:
       return (
-        <div className="w-full h-6 rounded-md bg-muted/30 border border-border/50" />
+        <div className="rounded-xl border border-border bg-card p-2.5">
+          <div className="space-y-2">
+            <div className="h-2.5 w-2/3 rounded bg-muted" />
+            <div className="h-2.5 w-full rounded bg-muted/70" />
+          </div>
+        </div>
       );
   }
 }
 
-export default function ArticleElementsManager({ elements, onChange }: { elements: ArticleElement[]; onChange: (els: ArticleElement[]) => void }) {
+function ElementBadgeIcon({ id }: { id: string }) {
+  if (id === "image") return <ImageIcon className="h-3.5 w-3.5" />;
+  if (id === "expert_quote") return <Quote className="h-3.5 w-3.5" />;
+  if (id === "tags") return <Tags className="h-3.5 w-3.5" />;
+  if (id === "comments") return <MessageSquare className="h-3.5 w-3.5" />;
+  return <Type className="h-3.5 w-3.5" />;
+}
+
+export default function ArticleElementsManager({
+  elements,
+  onChange,
+}: {
+  elements: ArticleElement[];
+  onChange: (els: ArticleElement[]) => void;
+}) {
   const [dragIdx, setDragIdx] = useState<number | null>(null);
   const [overIdx, setOverIdx] = useState<number | null>(null);
-  const [expandedId, setExpandedId] = useState<string | null>(null);
 
   const handleDragStart = (idx: number) => setDragIdx(idx);
-  const handleDragOver = (e: React.DragEvent, idx: number) => { e.preventDefault(); setOverIdx(idx); };
+  const handleDragOver = (e: React.DragEvent, idx: number) => {
+    e.preventDefault();
+    setOverIdx(idx);
+  };
   const handleDrop = (idx: number) => {
-    if (dragIdx === null || dragIdx === idx) { setDragIdx(null); setOverIdx(null); return; }
+    if (dragIdx === null || dragIdx === idx) {
+      setDragIdx(null);
+      setOverIdx(null);
+      return;
+    }
     const next = [...elements];
     const [moved] = next.splice(dragIdx, 1);
     next.splice(idx, 0, moved);
@@ -151,111 +143,129 @@ export default function ArticleElementsManager({ elements, onChange }: { element
     setDragIdx(null);
     setOverIdx(null);
   };
+
   const toggleEnabled = (id: string) => {
-    onChange(elements.map(el => el.id === id && !el.locked ? { ...el, enabled: !el.enabled } : el));
+    onChange(elements.map((el) => (el.id === id && !el.locked ? { ...el, enabled: !el.enabled } : el)));
   };
-  const moveUp = (idx: number) => {
-    if (idx === 0) return;
+
+  const duplicateElement = (idx: number) => {
+    const item = elements[idx];
+    if (!item || item.locked) return;
+    const clone = { ...item, id: `${item.id}_${Date.now()}`, label: `${item.label} (kopia)` };
     const next = [...elements];
-    [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
+    next.splice(idx + 1, 0, clone);
     onChange(next);
   };
-  const moveDown = (idx: number) => {
-    if (idx === elements.length - 1) return;
+
+  const moveElement = (idx: number, direction: -1 | 1) => {
+    const newIndex = idx + direction;
+    if (newIndex < 0 || newIndex >= elements.length) return;
     const next = [...elements];
-    [next[idx], next[idx + 1]] = [next[idx + 1], next[idx]];
+    const [moved] = next.splice(idx, 1);
+    next.splice(newIndex, 0, moved);
     onChange(next);
   };
 
   return (
-    <div className="space-y-1.5">
-      <p className="text-[11px] text-muted-foreground mb-3 leading-relaxed">
-        Przeciągnij elementy lub użyj strzałek, aby zmienić kolejność. Kliknij oko, aby włączyć lub wyłączyć element. Kliknij element, aby zobaczyć podgląd.
-      </p>
-      {elements.map((el, idx) => (
-        <div
-          key={el.id}
-          draggable={!el.locked}
-          onDragStart={() => handleDragStart(idx)}
-          onDragOver={e => handleDragOver(e, idx)}
-          onDrop={() => handleDrop(idx)}
-          onDragEnd={() => { setDragIdx(null); setOverIdx(null); }}
-          className={`rounded-xl border transition-all overflow-hidden ${
-            overIdx === idx && dragIdx !== idx
-              ? "border-primary/50 bg-primary/5 shadow-sm"
-              : el.enabled
-                ? "border-border bg-background hover:border-border/80 hover:shadow-sm"
-                : "border-border/40 bg-muted/10"
-          } ${dragIdx === idx ? "opacity-30 scale-95" : ""}`}
-        >
-          {/* Header row */}
-          <div className={`flex items-center gap-2 px-2.5 py-2 ${!el.locked ? "cursor-grab active:cursor-grabbing" : "cursor-default"}`}>
-            <GripVertical className={`w-3.5 h-3.5 flex-shrink-0 ${el.locked ? "text-muted-foreground/20" : "text-muted-foreground/50"}`} />
-            <span className={`w-6 h-6 rounded-md flex items-center justify-center text-[9px] font-bold flex-shrink-0 font-mono tracking-tight ${
-              el.enabled ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground/50"
-            }`}>{el.icon}</span>
-            <button
-              type="button"
-              onClick={() => setExpandedId(expandedId === el.id ? null : el.id)}
-              className={`flex-1 text-xs font-medium text-left transition-colors ${!el.enabled ? "text-muted-foreground/50" : "text-foreground hover:text-primary"}`}
-            >
-              {el.label}
-            </button>
-            {/* Move up/down buttons */}
-            {!el.locked && (
-              <div className="flex flex-col gap-0.5">
-                <button
-                  type="button"
-                  onClick={() => moveUp(idx)}
-                  disabled={idx === 0}
-                  className="p-0.5 rounded hover:bg-muted text-muted-foreground/50 hover:text-muted-foreground disabled:opacity-20 transition-colors"
-                  title="Przesuń wyżej"
-                >
-                  <ChevronUp className="w-3 h-3" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => moveDown(idx)}
-                  disabled={idx === elements.length - 1}
-                  className="p-0.5 rounded hover:bg-muted text-muted-foreground/50 hover:text-muted-foreground disabled:opacity-20 transition-colors"
-                  title="Przesuń niżej"
-                >
-                  <ChevronDown className="w-3 h-3" />
-                </button>
-              </div>
-            )}
-            {el.locked ? (
-              <span className="flex items-center gap-1 text-[10px] text-muted-foreground/50">
-                <Lock className="w-3 h-3" />
-              </span>
-            ) : (
+    <div className="space-y-3">
+      <div className="rounded-2xl border border-border bg-muted/20 p-3">
+        <p className="text-xs font-semibold text-foreground">Outline komponentów artykułu</p>
+        <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+          To jest newsroomowy szkielet publikacji. Każdy moduł możesz przesuwać, ukrywać, duplikować i traktować jak realny blok układu.
+        </p>
+      </div>
+
+      <div className="space-y-3">
+        {elements.map((el, idx) => (
+          <div
+            key={el.id}
+            draggable={!el.locked}
+            onDragStart={() => handleDragStart(idx)}
+            onDragOver={(e) => handleDragOver(e, idx)}
+            onDrop={() => handleDrop(idx)}
+            onDragEnd={() => {
+              setDragIdx(null);
+              setOverIdx(null);
+            }}
+            className={`rounded-2xl border transition-all ${
+              overIdx === idx && dragIdx !== idx
+                ? "border-primary bg-primary/5 shadow-sm"
+                : el.enabled
+                  ? "border-border bg-card shadow-sm"
+                  : "border-border/60 bg-muted/10"
+            } ${dragIdx === idx ? "scale-[0.99] opacity-60" : ""}`}
+          >
+            <div className="flex items-center gap-2 border-b border-border px-3 py-2.5">
               <button
                 type="button"
-                onClick={() => toggleEnabled(el.id)}
-                title={el.enabled ? "Ukryj element" : "Pokaż element"}
-                className={`p-1 rounded-md transition-colors ${
-                  el.enabled
-                    ? "text-primary hover:bg-primary/10"
-                    : "text-muted-foreground/40 hover:bg-muted hover:text-muted-foreground"
-                }`}
+                className={`rounded-lg p-1.5 transition-colors ${el.locked ? "cursor-default text-muted-foreground/30" : "text-muted-foreground hover:bg-muted"}`}
+                title={el.locked ? "Element zablokowany" : "Przeciągnij"}
               >
-                {el.enabled ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                <GripVertical className="h-4 w-4" />
               </button>
-            )}
-          </div>
-          {/* Expanded preview */}
-          {expandedId === el.id && (
-            <div className="px-3 pb-3 pt-0 border-t border-border/50 bg-muted/10">
-              <p className="text-[10px] text-muted-foreground mb-1.5 mt-2 font-medium uppercase tracking-wide">Podgląd elementu</p>
-              <ElementPreview id={el.id} />
-              <p className="text-[10px] text-muted-foreground mt-1.5">
-                {el.enabled ? "Element jest widoczny w artykule" : "Element jest ukryty"}
-                {el.locked ? " · Zablokowany (wymagany)" : ""}
-              </p>
+
+              <div className={`flex h-8 w-8 items-center justify-center rounded-xl ${el.enabled ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"}`}>
+                <ElementBadgeIcon id={el.id} />
+              </div>
+
+              <div className="min-w-0 flex-1">
+                <p className={`truncate text-sm font-semibold ${el.enabled ? "text-foreground" : "text-muted-foreground"}`}>{el.label}</p>
+                <p className="text-[11px] text-muted-foreground">
+                  {idx + 1}. moduł w strukturze artykułu
+                </p>
+              </div>
+
+              {el.locked ? (
+                <div className="flex items-center gap-1 rounded-full border border-border bg-muted px-2 py-1 text-[10px] text-muted-foreground">
+                  <Lock className="h-3 w-3" />
+                  Stały
+                </div>
+              ) : (
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => moveElement(idx, -1)}
+                    className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                    title="Przenieś wyżej"
+                  >
+                    <ArrowUp className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => moveElement(idx, 1)}
+                    className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                    title="Przenieś niżej"
+                  >
+                    <ArrowDown className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => duplicateElement(idx)}
+                    className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                    title="Duplikuj moduł"
+                  >
+                    <Copy className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => toggleEnabled(el.id)}
+                    className={`rounded-lg p-1.5 transition-colors ${
+                      el.enabled ? "text-primary hover:bg-primary/10" : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    }`}
+                    title={el.enabled ? "Ukryj moduł" : "Pokaż moduł"}
+                  >
+                    {el.enabled ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+                  </button>
+                </div>
+              )}
             </div>
-          )}
-        </div>
-      ))}
+
+            <div className={`p-3 ${!el.enabled ? "opacity-60" : ""}`}>
+              <ElementPreview element={el} />
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
