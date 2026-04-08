@@ -458,7 +458,7 @@ export function WysiwygToolbar({ editor }: { editor: ReturnType<typeof useEditor
           style: { fontSize: size.value },
         }))}
         minWidth="84px"
-        onSelect={(value) => editor.chain().focus().setFontSize(value).run()}
+        onSelect={(value) => editor.chain().focus().setMark("textStyle", { fontSize: value }).run()}
       />
 
       <Divider />
