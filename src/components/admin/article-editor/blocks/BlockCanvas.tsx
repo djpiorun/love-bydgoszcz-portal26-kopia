@@ -11,6 +11,7 @@ import {
   ArrowRight, CheckCircle, XSquare, AlertTriangle, Info, Quote,
   Star, Code2, Radio, Clock, User, Mail, BarChart3, CheckSquare,
   LayoutTemplate, Pencil, List as ListIcon, ChevronLeft, ChevronRight,
+  Hash,
 } from "lucide-react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
@@ -44,13 +45,112 @@ const FontSize = Extension.create({
   },
 });
 
+// ─── Slash command palette ────────────────────────────────────────────────────
+const SLASH_COMMANDS = [
+  { type: "paragraph", label: "Paragraf", desc: "Zwykły tekst", icon: ListIcon, shortcut: "/p" },
+  { type: "heading", label: "Nagłówek H2", desc: "Duży nagłówek sekcji", icon: Hash, shortcut: "/h2" },
+  { type: "heading3", label: "Nagłówek H3", desc: "Średni nagłówek", icon: Hash, shortcut: "/h3" },
+  { type: "lead", label: "Lead", desc: "Wyróżniony wstęp artykułu", icon: Quote, shortcut: "/lead" },
+  { type: "quote", label: "Cytat", desc: "Cytat z autorem", icon: Quote, shortcut: "/cytat" },
+  { type: "image", label: "Zdjęcie", desc: "Obraz z podpisem", icon: ImageIcon, shortcut: "/zdjecie" },
+  { type: "info_box", label: "Ramka info", desc: "Wyróżniona informacja", icon: Info, shortcut: "/ramka" },
+  { type: "key_points", label: "Kluczowe punkty", desc: "Lista najważniejszych punktów", icon: CheckSquare, shortcut: "/punkty" },
+  { type: "separator", label: "Separator", desc: "Linia podziału", icon: Pencil, shortcut: "/---" },
+  { type: "faq", label: "FAQ", desc: "Pytania i odpowiedzi", icon: BookOpen, shortcut: "/faq" },
+  { type: "cta", label: "CTA", desc: "Przycisk wezwania do działania", icon: ArrowRight, shortcut: "/cta" },
+  { type: "gallery", label: "Galeria", desc: "Zestaw zdjęć", icon: ImageIcon, shortcut: "/galeria" },
+  { type: "video", label: "Wideo", desc: "Osadzony film", icon: Video, shortcut: "/video" },
+  { type: "timeline", label: "Oś czasu", desc: "Chronologiczne zdarzenia", icon: Clock, shortcut: "/timeline" },
+  { type: "pros_cons", label: "Plusy i minusy", desc: "Porównanie zalet i wad", icon: CheckCircle, shortcut: "/plusy" },
+  { type: "stats_grid", label: "Statystyki", desc: "Siatka liczb i danych", icon: BarChart3, shortcut: "/stats" },
+  { type: "live_update", label: "Na żywo", desc: "Aktualizacje na żywo", icon: Radio, shortcut: "/live" },
+  { type: "expertquote", label: "Cytat eksperta", desc: "Cytat ze zdjęciem", icon: User, shortcut: "/ekspert" },
+  { type: "code", label: "Kod", desc: "Blok kodu programistycznego", icon: Code2, shortcut: "/kod" },
+  { type: "list", label: "Lista", desc: "Lista punktowana lub numerowana", icon: List, shortcut: "/lista" },
+];
+
+function SlashCommandPalette({
+  query,
+  onSelect,
+  onClose,
+}: {
+  query: string;
+  onSelect: (type: string) => void;
+  onClose: () => void;
+}) {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const listRef = useRef<HTMLDivElement>(null);
+
+  const filtered = SLASH_COMMANDS.filter(cmd =>
+    !query || cmd.label.toLowerCase().includes(query.toLowerCase()) ||
+    cmd.desc.toLowerCase().includes(query.toLowerCase()) ||
+    cmd.shortcut.includes(query.toLowerCase())
+  ).slice(0, 8);
+
+  useEffect(() => { setActiveIndex(0); }, [query]);
+
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === "ArrowDown") { e.preventDefault(); setActiveIndex(i => Math.min(i + 1, filtered.length - 1)); }
+      if (e.key === "ArrowUp") { e.preventDefault(); setActiveIndex(i => Math.max(i - 1, 0)); }
+      if (e.key === "Enter") { e.preventDefault(); if (filtered[activeIndex]) onSelect(filtered[activeIndex].type); }
+      if (e.key === "Escape") { e.preventDefault(); onClose(); }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [filtered, activeIndex, onSelect, onClose]);
+
+  if (!filtered.length) return null;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 4, scale: 0.97 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: 4, scale: 0.97 }}
+      transition={{ duration: 0.1 }}
+      className="absolute left-0 top-full z-50 mt-1 w-72 rounded-2xl border border-border bg-popover shadow-2xl overflow-hidden"
+      ref={listRef}
+    >
+      <div className="px-3 py-2 border-b border-border">
+        <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Wstaw blok</p>
+      </div>
+      <div className="py-1 max-h-64 overflow-y-auto">
+        {filtered.map((cmd, i) => {
+          const Icon = cmd.icon;
+          return (
+            <button
+              key={cmd.type + i}
+              type="button"
+              onMouseDown={(e) => { e.preventDefault(); onSelect(cmd.type); }}
+              className={`w-full flex items-center gap-3 px-3 py-2 text-left transition-colors ${
+                i === activeIndex ? "bg-primary/10 text-primary" : "text-foreground hover:bg-muted"
+              }`}
+            >
+              <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-muted ${i === activeIndex ? "bg-primary/20" : ""}`}>
+                <Icon className="h-3.5 w-3.5" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="text-sm font-medium leading-none">{cmd.label}</div>
+                <div className="mt-0.5 text-xs text-muted-foreground truncate">{cmd.desc}</div>
+              </div>
+              <span className="text-[10px] text-muted-foreground/60 font-mono shrink-0">{cmd.shortcut}</span>
+            </button>
+          );
+        })}
+      </div>
+    </motion.div>
+  );
+}
+
 // ─── Inline Tiptap for paragraph blocks ──────────────────────────────────────
-function InlineTiptap({ value, onChange, placeholder = "Zacznij pisać..." }: {
+function InlineTiptap({ value, onChange, placeholder = "Zacznij pisać... (/ aby wstawić blok)", onInsertBlock }: {
   value: string;
   onChange: (html: string) => void;
   placeholder?: string;
+  onInsertBlock?: (type: string) => void;
 }) {
   const [toolbarVisible, setToolbarVisible] = useState(false);
+  const [slashQuery, setSlashQuery] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const editor = useEditor({
@@ -66,9 +166,21 @@ function InlineTiptap({ value, onChange, placeholder = "Zacznij pisać..." }: {
       Color.configure({ types: ["textStyle"] }),
     ],
     content: value,
-    onUpdate: ({ editor }) => onChange(editor.getHTML()),
+    onUpdate: ({ editor }) => {
+      onChange(editor.getHTML());
+      // Detect slash command
+      if (onInsertBlock) {
+        const text = editor.state.doc.textContent;
+        const lastLine = text.split("\n").pop() ?? text;
+        if (lastLine.startsWith("/")) {
+          setSlashQuery(lastLine.slice(1));
+        } else {
+          setSlashQuery(null);
+        }
+      }
+    },
     onFocus: () => setToolbarVisible(true),
-    onBlur: () => setTimeout(() => setToolbarVisible(false), 200),
+    onBlur: () => setTimeout(() => { setToolbarVisible(false); }, 200),
     editorProps: {
       attributes: {
         class: "outline-none min-h-[2em] text-foreground leading-relaxed text-[15px]",
@@ -82,6 +194,20 @@ function InlineTiptap({ value, onChange, placeholder = "Zacznij pisać..." }: {
       editor.commands.setContent(value, { emitUpdate: false });
     }
   }, [value, editor]);
+
+  const handleSlashSelect = (type: string) => {
+    if (!editor || !onInsertBlock) return;
+    // Clear the slash command text
+    const text = editor.state.doc.textContent;
+    const lastLine = text.split("\n").pop() ?? text;
+    if (lastLine.startsWith("/")) {
+      // Delete the slash command text
+      const from = editor.state.selection.from - lastLine.length;
+      editor.chain().focus().deleteRange({ from: Math.max(0, from), to: editor.state.selection.from }).run();
+    }
+    setSlashQuery(null);
+    onInsertBlock(type);
+  };
 
   if (!editor) return null;
 
@@ -142,6 +268,18 @@ function InlineTiptap({ value, onChange, placeholder = "Zacznij pisać..." }: {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Slash command palette */}
+      <AnimatePresence>
+        {slashQuery !== null && onInsertBlock && (
+          <SlashCommandPalette
+            query={slashQuery}
+            onSelect={handleSlashSelect}
+            onClose={() => setSlashQuery(null)}
+          />
+        )}
+      </AnimatePresence>
+
       <EditorContent
         editor={editor}
         className="article-content prose prose-sm max-w-none [&_.ProseMirror]:outline-none [&_.ProseMirror_p.is-editor-empty:first-child::before]:content-[attr(data-placeholder)] [&_.ProseMirror_p.is-editor-empty:first-child::before]:text-muted-foreground/40 [&_.ProseMirror_p.is-editor-empty:first-child::before]:pointer-events-none [&_.ProseMirror_p.is-editor-empty:first-child::before]:float-left [&_.ProseMirror_p.is-editor-empty:first-child::before]:h-0"
@@ -424,14 +562,14 @@ function BlockPreview({ block }: { block: ArticleContentBlock }) {
 }
 
 // ─── Inline block editors ─────────────────────────────────────────────────────
-function InlineBlockEditor({ block, onChange }: { block: ArticleContentBlock; onChange: (b: ArticleContentBlock) => void }) {
+function InlineBlockEditor({ block, onChange, onInsertBlock }: { block: ArticleContentBlock; onChange: (b: ArticleContentBlock) => void; onInsertBlock?: (type: string) => void }) {
   const patch = (data: Partial<typeof block.data>) => onChange({ ...block, data: { ...block.data, ...data } } as ArticleContentBlock);
 
   switch (block.type) {
     case "paragraph":
       return (
         <div className="article-content prose prose-sm max-w-none">
-          <InlineTiptap value={block.data.html} onChange={(html) => patch({ html })} placeholder="Zacznij pisać..." />
+          <InlineTiptap value={block.data.html} onChange={(html) => patch({ html })} placeholder="Zacznij pisać... (/ aby wstawić blok)" onInsertBlock={onInsertBlock} />
         </div>
       );
 
@@ -1000,6 +1138,7 @@ function BlockRow({
   onMove,
   onToggleHidden,
   onAddAfter,
+  onInsertBlock,
 }: {
   block: ArticleContentBlock;
   index: number;
@@ -1013,6 +1152,7 @@ function BlockRow({
   onMove: (dir: "up" | "down") => void;
   onToggleHidden: () => void;
   onAddAfter: () => void;
+  onInsertBlock?: (type: string) => void;
 }) {
   const dragControls = useDragControls();
   const isHidden = block.settings?.hidden;
@@ -1060,7 +1200,7 @@ function BlockRow({
 
           {/* Block content */}
           <div className="flex-1 min-w-0 py-3 pr-2" onClick={onSelect}>
-            <InlineBlockEditor block={block} onChange={onUpdate} />
+            <InlineBlockEditor block={block} onChange={onUpdate} onInsertBlock={onInsertBlock} />
           </div>
 
           {/* Right action bar — visible on hover/select */}
@@ -1354,8 +1494,18 @@ export default function BlockCanvas({ blocks, onChange, articleHeader }: BlockCa
   };
 
   const handleAddBlock = (type: ArticleContentBlockType) => {
-    const newBlock = createBlock(type);
-    registerRecent(type);
+    // Handle heading3 as heading with level 3
+    let actualType = type as string;
+    let extraData: Record<string, unknown> = {};
+    if (type === ("heading3" as ArticleContentBlockType)) {
+      actualType = "heading";
+      extraData = { level: 3 };
+    }
+    const newBlock = createBlock(actualType as ArticleContentBlockType);
+    if (Object.keys(extraData).length > 0) {
+      (newBlock as ArticleContentBlock).data = { ...(newBlock as ArticleContentBlock).data, ...extraData };
+    }
+    registerRecent(actualType);
     const insertAt = insertAfterIndex !== null ? insertAfterIndex + 1 : blocks.length;
     const next = [...blocks];
     next.splice(insertAt, 0, newBlock);
@@ -1407,9 +1557,15 @@ export default function BlockCanvas({ blocks, onChange, articleHeader }: BlockCa
 
   const handleSelectFromOutline = (id: string) => {
     setSelectedId(id);
-    // Scroll to block
     const el = blockRefs.current[id];
     if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+
+  // Handle slash command block insertion after a specific block
+  const handleInsertBlockAfter = (blockId: string, type: string) => {
+    const idx = blocks.findIndex((b) => b.id === blockId);
+    setInsertAfterIndex(idx);
+    handleAddBlock(type as ArticleContentBlockType);
   };
 
   return (
@@ -1441,6 +1597,13 @@ export default function BlockCanvas({ blocks, onChange, articleHeader }: BlockCa
           </div>
 
           <div className="ml-auto flex items-center gap-2">
+            {/* Slash command hint */}
+            {!previewMode && (
+              <span className="hidden sm:flex items-center gap-1 text-[10px] text-muted-foreground/60 font-mono border border-border/50 rounded-md px-1.5 py-0.5">
+                / wstaw blok
+              </span>
+            )}
+
             {/* Preview toggle */}
             <button
               type="button"
@@ -1463,7 +1626,7 @@ export default function BlockCanvas({ blocks, onChange, articleHeader }: BlockCa
                 className="flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
               >
                 <Plus className="h-3.5 w-3.5" />
-                Dodaj blok
+                Wstaw blok
               </button>
             )}
           </div>
@@ -1498,7 +1661,7 @@ export default function BlockCanvas({ blocks, onChange, articleHeader }: BlockCa
                   <Sparkles className="h-7 w-7 text-muted-foreground/40" />
                 </div>
                 <p className="text-base font-semibold text-foreground">Zacznij budować artykuł</p>
-                <p className="mt-1 text-sm text-muted-foreground">Kliknij + aby dodać pierwszy blok treści</p>
+                <p className="mt-1 text-sm text-muted-foreground">Kliknij <kbd className="rounded border border-border bg-muted px-1 py-0.5 text-xs font-mono">+</kbd> lub wpisz <kbd className="rounded border border-border bg-muted px-1 py-0.5 text-xs font-mono">/</kbd> w paragrafie</p>
                 <button
                   type="button"
                   onClick={() => handleOpenLibrary(null)}
@@ -1545,6 +1708,7 @@ export default function BlockCanvas({ blocks, onChange, articleHeader }: BlockCa
                         onMove={(dir) => handleMoveBlock(block.id, dir)}
                         onToggleHidden={() => handleToggleHidden(block.id)}
                         onAddAfter={() => handleOpenLibrary(index)}
+                        onInsertBlock={(type) => handleInsertBlockAfter(block.id, type)}
                       />
                     </div>
                   ))}
