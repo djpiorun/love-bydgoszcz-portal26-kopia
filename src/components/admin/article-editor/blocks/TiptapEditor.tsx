@@ -7,7 +7,10 @@ import TextAlign from "@tiptap/extension-text-align";
 import UnderlineExtension from "@tiptap/extension-underline";
 import Placeholder from "@tiptap/extension-placeholder";
 import Highlight from "@tiptap/extension-highlight";
-import { TextStyle, FontFamily, FontSize, Color } from "@tiptap/extension-text-style";
+import { TextStyle } from "@tiptap/extension-text-style";
+import FontFamily from "@tiptap/extension-font-family";
+import Color from "@tiptap/extension-color";
+import { Extension } from "@tiptap/core";
 import {
   Bold,
   Italic,
@@ -42,6 +45,44 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useState, useRef, useCallback } from "react";
 import { CONTENT_BLOCKS, CONTENT_BLOCK_GROUPS } from "@/components/admin/article-editor/config/contentBlocks";
+
+const FontSize = Extension.create({
+  name: "fontSize",
+  addGlobalAttributes() {
+    return [
+      {
+        types: ["textStyle"],
+        attributes: {
+          fontSize: {
+            default: null,
+            parseHTML: (element) => element.style.fontSize || null,
+            renderHTML: (attributes) => {
+              if (!attributes.fontSize) {
+                return {};
+              }
+
+              return {
+                style: `font-size: ${attributes.fontSize}`,
+              };
+            },
+          },
+        },
+      },
+    ];
+  },
+  addCommands() {
+    return {
+      setFontSize:
+        (fontSize: string) =>
+        ({ chain }) =>
+          chain().setMark("textStyle", { fontSize }).run(),
+      unsetFontSize:
+        () =>
+        ({ chain }) =>
+          chain().setMark("textStyle", { fontSize: null }).removeEmptyTextStyle().run(),
+    };
+  },
+});
 
 function TipBtn({
   onClick,
@@ -699,9 +740,9 @@ export default function TiptapEditor({
       UnderlineExtension,
       Highlight.configure({ multicolor: false }),
       TextStyle,
-      FontFamily,
+      FontFamily.configure({ types: ["textStyle"] }),
       FontSize,
-      Color,
+      Color.configure({ types: ["textStyle"] }),
       Placeholder.configure({ placeholder }),
     ],
     content: value,
