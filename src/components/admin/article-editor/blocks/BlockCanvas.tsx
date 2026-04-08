@@ -844,9 +844,26 @@ function InlineBlockEditor({ block, onChange }: { block: ArticleContentBlock; on
 }
 
 // ─── Types ────────────────────────────────────────────────────────────────────
+interface ArticleHeaderProps {
+  title: string;
+  slug: string;
+  imageUrl: string;
+  imageAuthor: string;
+  excerpt: string;
+  onTitleChange: (v: string) => void;
+  onSlugChange: (v: string) => void;
+  onImageUrlChange: (v: string) => void;
+  onImageAuthorChange: (v: string) => void;
+  onExcerptChange: (v: string) => void;
+  onOpenMediaLibrary?: () => void;
+  onImageUpload?: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  isUploading?: boolean;
+}
+
 interface BlockCanvasProps {
   blocks: ArticleContentBlock[];
   onChange: (blocks: ArticleContentBlock[]) => void;
+  articleHeader?: ArticleHeaderProps;
 }
 
 // ─── Block Library Modal ──────────────────────────────────────────────────────
@@ -1224,7 +1241,100 @@ function OutlinePanel({
 }
 
 // ─── Main BlockCanvas ─────────────────────────────────────────────────────────
-export default function BlockCanvas({ blocks, onChange }: BlockCanvasProps) {
+// ─── Article Header (title, slug, image, lead) ────────────────────────────────
+function ArticleHeader({ title, slug, imageUrl, imageAuthor, excerpt, onTitleChange, onSlugChange, onImageUrlChange, onImageAuthorChange, onExcerptChange, onOpenMediaLibrary, onImageUpload, isUploading }: ArticleHeaderProps) {
+  return (
+    <div className="mb-6 space-y-4">
+      {/* Title */}
+      <input
+        type="text"
+        placeholder="Tytuł artykułu..."
+        value={title}
+        onChange={e => onTitleChange(e.target.value)}
+        className="w-full text-[2rem] font-black bg-transparent border-none outline-none placeholder:text-muted-foreground/25 leading-tight tracking-tight text-foreground"
+      />
+
+      {/* Slug */}
+      <div className="flex items-center gap-2 px-3 py-2 bg-muted/20 rounded-xl border border-border/50 hover:border-border transition-colors">
+        <span className="text-xs text-muted-foreground font-mono flex-shrink-0">/</span>
+        <input
+          type="text"
+          value={slug}
+          onChange={e => onSlugChange(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/--+/g, "-"))}
+          placeholder="slug-artykulu"
+          className="flex-1 text-xs font-mono bg-transparent border-none outline-none text-foreground placeholder:text-muted-foreground/50 min-w-0"
+        />
+      </div>
+
+      {/* Hero Image */}
+      <div>
+        {imageUrl ? (
+          <div className="relative rounded-2xl overflow-hidden group">
+            <img src={imageUrl} alt="" className="w-full h-52 object-cover" />
+            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
+              <label className="cursor-pointer bg-white/90 text-foreground px-4 py-2 rounded-lg text-sm font-medium hover:bg-white transition-colors">
+                Zmień
+                <input type="file" accept="image/*" className="hidden" onChange={onImageUpload} />
+              </label>
+              <button type="button" onClick={() => onImageUrlChange("")} className="bg-red-500/90 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-red-500 transition-colors">Usuń</button>
+            </div>
+          </div>
+        ) : (
+          <label className="flex flex-col items-center justify-center w-full h-36 border-2 border-dashed border-border rounded-2xl cursor-pointer hover:border-primary/50 hover:bg-muted/30 transition-all group">
+            {isUploading ? (
+              <span className="text-sm text-muted-foreground">Przesyłanie...</span>
+            ) : (
+              <>
+                <ImageIcon className="w-7 h-7 text-muted-foreground/40 group-hover:text-primary/50 transition-colors mb-2" />
+                <span className="text-sm text-muted-foreground">Kliknij aby dodać zdjęcie główne</span>
+              </>
+            )}
+            <input type="file" accept="image/*" className="hidden" onChange={onImageUpload} />
+          </label>
+        )}
+        <div className="mt-2 flex gap-2">
+          <input
+            type="text"
+            placeholder="lub wklej URL zdjęcia..."
+            value={imageUrl}
+            onChange={e => onImageUrlChange(e.target.value)}
+            className="flex-1 h-8 text-xs rounded-lg border border-border bg-muted/20 px-3 outline-none placeholder:text-muted-foreground/50 focus:border-primary/50 text-foreground"
+          />
+          {onOpenMediaLibrary && (
+            <button type="button" onClick={onOpenMediaLibrary} className="h-8 px-3 text-xs rounded-lg border border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors flex-shrink-0">
+              Biblioteka
+            </button>
+          )}
+        </div>
+        <input
+          type="text"
+          placeholder="Autor zdjęcia..."
+          value={imageAuthor}
+          onChange={e => onImageAuthorChange(e.target.value)}
+          className="mt-1.5 w-full h-8 text-xs rounded-lg border border-border bg-muted/20 px-3 outline-none placeholder:text-muted-foreground/50 focus:border-primary/50 text-foreground"
+        />
+      </div>
+
+      {/* Lead / Excerpt */}
+      <textarea
+        placeholder="Lead / zajawka artykułu..."
+        value={excerpt}
+        onChange={e => onExcerptChange(e.target.value)}
+        rows={2}
+        className="w-full text-base bg-muted/10 border border-border/50 rounded-xl px-4 py-3 resize-none outline-none placeholder:text-muted-foreground/40 focus:border-primary/40 text-foreground leading-relaxed"
+      />
+
+      {/* Divider */}
+      <div className="flex items-center gap-3 pt-1">
+        <div className="h-px flex-1 bg-border/40" />
+        <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/50">Treść artykułu</span>
+        <div className="h-px flex-1 bg-border/40" />
+      </div>
+    </div>
+  );
+}
+
+export default function BlockCanvas({ blocks, onChange, articleHeader }: BlockCanvasProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [insertAfterIndex, setInsertAfterIndex] = useState<number | null>(null);
@@ -1361,7 +1471,22 @@ export default function BlockCanvas({ blocks, onChange }: BlockCanvasProps) {
 
         {/* Canvas body */}
         <div className="flex-1 overflow-y-auto">
-          <div className="mx-auto max-w-[720px] px-4 py-6">
+          <div className="mx-auto max-w-[720px] px-6 py-6">
+
+            {/* Article header (title, slug, image, lead) */}
+            {articleHeader && !previewMode && (
+              <ArticleHeader {...articleHeader} />
+            )}
+            {articleHeader && previewMode && (
+              <div className="mb-8">
+                {articleHeader.imageUrl && (
+                  <img src={articleHeader.imageUrl} alt="" className="w-full h-56 object-cover rounded-2xl mb-4" />
+                )}
+                <h1 className="text-3xl font-black text-foreground leading-tight mb-3">{articleHeader.title || "Bez tytułu"}</h1>
+                {articleHeader.excerpt && <p className="text-lg text-muted-foreground leading-relaxed">{articleHeader.excerpt}</p>}
+                <div className="mt-4 h-px bg-border" />
+              </div>
+            )}
 
             {blocks.length === 0 && !previewMode && (
               <motion.div
