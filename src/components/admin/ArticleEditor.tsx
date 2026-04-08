@@ -46,6 +46,8 @@ import { TextStyle } from "@tiptap/extension-text-style";
 import { CATEGORIES, LAYOUTS, GRAPHICS_LAYOUTS, CATEGORY_LAYOUTS } from "@/components/admin/article-editor/config/categories";
 import { ARTICLE_TYPES, STATUS_OPTIONS, RIGHT_TABS, BOTTOM_TABS } from "@/components/admin/article-editor/config/articleTypes";
 import { CONTENT_BLOCKS, CONTENT_BLOCK_GROUPS, DEFAULT_ARTICLE_ELEMENTS } from "@/components/admin/article-editor/config/contentBlocks";
+import BlockCanvas from "@/components/admin/article-editor/blocks/BlockCanvas";
+import type { ArticleContentBlock } from "@/components/admin/article-editor/types/articleEditorTypes";
 import type { ArticleElement } from "@/components/admin/article-editor/types/articleEditorTypes";
 import ArticleElementsManager from "@/components/admin/article-editor/blocks/ArticleElementsManager";
 import LayoutTab from "@/components/admin/article-editor/panels/LayoutTab";
@@ -746,7 +748,8 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const [bottomTab, setBottomTab] = useState("settings");
   const [rightCollapsed, setRightCollapsed] = useState(false);
   const [publicationUpdates, setPublicationUpdates] = useState<PublicationUpdateDraft[]>([]);
-  const [editorMode, setEditorMode] = useState<"visual" | "html" | "preview">("visual");
+  const [editorMode, setEditorMode] = useState<"visual" | "html" | "preview" | "blocks">("visual");
+  const [contentBlocks, setContentBlocks] = useState<ArticleContentBlock[]>([]);
   const [htmlContent, setHtmlContent] = useState(article?.content ?? "");
   const [slugCopied, setSlugCopied] = useState(false);
   const [slugManuallyEdited, setSlugManuallyEdited] = useState(!!article?.slug);
@@ -2313,6 +2316,9 @@ const wynik = "przyklad";</code></pre>`).run();
                   <button type="button" onClick={() => setEditorMode("visual")}
                     className={`px-3 py-1.5 font-semibold transition-colors border-r border-border ${editorMode === "visual" ? "bg-background text-primary" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"}`}
                   >Wizualny</button>
+                  <button type="button" onClick={() => setEditorMode("blocks")}
+                    className={`px-3 py-1.5 font-semibold transition-colors border-r border-border ${editorMode === "blocks" ? "bg-background text-primary" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"}`}
+                  >⊞ Bloki</button>
                   <button type="button" onClick={() => setEditorMode("preview")}
                     className={`px-3 py-1.5 font-semibold transition-colors border-r border-border ${editorMode === "preview" ? "bg-background text-primary" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"}`}
                   >Podgląd</button>

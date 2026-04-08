@@ -558,3 +558,300 @@ export type ArticleType = {
   announcement?: ArticleAnnouncementDraft;
   sponsored?: ArticleSponsoredDraft;
 };
+
+export type BlockSettings = {
+  hidden?: boolean;
+  align?: "left" | "center" | "right";
+  width?: "narrow" | "normal" | "wide" | "full";
+};
+
+export type ParagraphBlock = {
+  id: string;
+  type: "paragraph";
+  data: { html: string };
+  settings?: BlockSettings;
+};
+
+export type HeadingBlock = {
+  id: string;
+  type: "heading";
+  data: { level: 2 | 3 | 4; text: string };
+  settings?: BlockSettings;
+};
+
+export type LeadBlock = {
+  id: string;
+  type: "lead";
+  data: { text: string };
+  settings?: BlockSettings;
+};
+
+export type QuoteBlock = {
+  id: string;
+  type: "quote";
+  data: { text: string; author?: string; source?: string };
+  settings?: BlockSettings;
+};
+
+export type PullQuoteBlock = {
+  id: string;
+  type: "pullquote";
+  data: { text: string; author?: string };
+  settings?: BlockSettings;
+};
+
+export type ImageBlock = {
+  id: string;
+  type: "image";
+  data: {
+    src: string;
+    alt?: string;
+    caption?: string;
+    credit?: string;
+    source?: string;
+    focalPoint?: { x: number; y: number };
+  };
+  settings?: BlockSettings & { aspectRatio?: "16/9" | "4/3" | "1/1" | "3/2" };
+};
+
+export type GalleryBlock = {
+  id: string;
+  type: "gallery";
+  data: {
+    images: Array<{ src: string; alt?: string; caption?: string }>;
+    layout?: "grid" | "masonry" | "carousel";
+  };
+  settings?: BlockSettings;
+};
+
+export type VideoEmbedBlock = {
+  id: string;
+  type: "embed_video";
+  data: { url: string; caption?: string };
+  settings?: BlockSettings;
+};
+
+export type SocialEmbedBlock = {
+  id: string;
+  type: "social_embed";
+  data: { url: string; platform?: "facebook" | "instagram" | "twitter" | "youtube" | "other" };
+  settings?: BlockSettings;
+};
+
+export type AudioBlock = {
+  id: string;
+  type: "audio";
+  data: { url: string; title?: string; artist?: string };
+  settings?: BlockSettings;
+};
+
+export type MapEmbedBlock = {
+  id: string;
+  type: "map_embed";
+  data: { url: string; caption?: string };
+  settings?: BlockSettings;
+};
+
+export type InfoBoxBlock = {
+  id: string;
+  type: "info_box";
+  data: { title?: string; content: string; variant?: "info" | "tip" | "warning" | "success" };
+  settings?: BlockSettings;
+};
+
+export type AlertBlock = {
+  id: string;
+  type: "alert";
+  data: { title?: string; content: string; variant?: "warning" | "danger" | "info" };
+  settings?: BlockSettings;
+};
+
+export type KeyPointsBlock = {
+  id: string;
+  type: "key_points";
+  data: { title?: string; points: string[] };
+  settings?: BlockSettings;
+};
+
+export type ExpertQuoteBlock = {
+  id: string;
+  type: "expertquote";
+  data: { text: string; name: string; role?: string; imageUrl?: string };
+  settings?: BlockSettings;
+};
+
+export type ContextBoxBlock = {
+  id: string;
+  type: "context_box";
+  data: { title?: string; content: string };
+  settings?: BlockSettings;
+};
+
+export type FactCheckBlock = {
+  id: string;
+  type: "fact_check";
+  data: { claim: string; verdict: "true" | "false" | "misleading" | "unverified"; explanation?: string };
+  settings?: BlockSettings;
+};
+
+export type FaqBlock = {
+  id: string;
+  type: "faq";
+  data: { title?: string; items: Array<{ question: string; answer: string }> };
+  settings?: BlockSettings;
+};
+
+export type ProsConsBlock = {
+  id: string;
+  type: "pros_cons";
+  data: { title?: string; pros: string[]; cons: string[] };
+  settings?: BlockSettings;
+};
+
+export type TimelineBlock = {
+  id: string;
+  type: "timeline";
+  data: { title?: string; items: Array<{ date: string; title: string; description?: string }> };
+  settings?: BlockSettings;
+};
+
+export type SourcesListBlock = {
+  id: string;
+  type: "sources_list";
+  data: { title?: string; sources: Array<{ label: string; url?: string }> };
+  settings?: BlockSettings;
+};
+
+export type ReadMoreBlock = {
+  id: string;
+  type: "read_more";
+  data: { title?: string; articleId?: string; url?: string; label?: string };
+  settings?: BlockSettings;
+};
+
+export type CtaBlock = {
+  id: string;
+  type: "cta";
+  data: { title: string; description?: string; buttonLabel: string; buttonUrl: string; variant?: "primary" | "secondary" };
+  settings?: BlockSettings;
+};
+
+export type SeparatorBlock = {
+  id: string;
+  type: "separator";
+  data: { style?: "line" | "dots" | "stars" };
+  settings?: BlockSettings;
+};
+
+export type CodeBlock = {
+  id: string;
+  type: "code";
+  data: { code: string; language?: string; caption?: string };
+  settings?: BlockSettings;
+};
+
+export type ListBlock = {
+  id: string;
+  type: "list";
+  data: { items: string[]; ordered?: boolean };
+  settings?: BlockSettings;
+};
+
+export type StatsGridBlock = {
+  id: string;
+  type: "stats_grid";
+  data: { title?: string; stats: Array<{ label: string; value: string; note?: string }> };
+  settings?: BlockSettings;
+};
+
+export type PersonCardBlock = {
+  id: string;
+  type: "person_card";
+  data: { name: string; role?: string; bio?: string; imageUrl?: string; links?: Array<{ label: string; url: string }> };
+  settings?: BlockSettings;
+};
+
+export type NewsletterSignupBlock = {
+  id: string;
+  type: "newsletter_signup";
+  data: { title?: string; description?: string; buttonLabel?: string };
+  settings?: BlockSettings;
+};
+
+export type LiveUpdateBlock = {
+  id: string;
+  type: "live_update";
+  data: { title?: string; updates: Array<{ time: string; content: string }> };
+  settings?: BlockSettings;
+};
+
+export type ArticleContentBlock =
+  | ParagraphBlock
+  | HeadingBlock
+  | LeadBlock
+  | QuoteBlock
+  | PullQuoteBlock
+  | ImageBlock
+  | GalleryBlock
+  | VideoEmbedBlock
+  | SocialEmbedBlock
+  | AudioBlock
+  | MapEmbedBlock
+  | InfoBoxBlock
+  | AlertBlock
+  | KeyPointsBlock
+  | ExpertQuoteBlock
+  | ContextBoxBlock
+  | FactCheckBlock
+  | FaqBlock
+  | ProsConsBlock
+  | TimelineBlock
+  | SourcesListBlock
+  | ReadMoreBlock
+  | CtaBlock
+  | SeparatorBlock
+  | CodeBlock
+  | ListBlock
+  | StatsGridBlock
+  | PersonCardBlock
+  | NewsletterSignupBlock
+  | LiveUpdateBlock;
+
+export type ArticleContentBlockType = ArticleContentBlock["type"];
+
+export function createBlock(type: ArticleContentBlockType): ArticleContentBlock {
+  const id = `block_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  switch (type) {
+    case "paragraph": return { id, type, data: { html: "" } };
+    case "heading": return { id, type, data: { level: 2, text: "" } };
+    case "lead": return { id, type, data: { text: "" } };
+    case "quote": return { id, type, data: { text: "", author: "" } };
+    case "pullquote": return { id, type, data: { text: "", author: "" } };
+    case "image": return { id, type, data: { src: "", alt: "", caption: "" } };
+    case "gallery": return { id, type, data: { images: [], layout: "grid" } };
+    case "embed_video": return { id, type, data: { url: "" } };
+    case "social_embed": return { id, type, data: { url: "" } };
+    case "audio": return { id, type, data: { url: "" } };
+    case "map_embed": return { id, type, data: { url: "" } };
+    case "info_box": return { id, type, data: { content: "", variant: "info" } };
+    case "alert": return { id, type, data: { content: "", variant: "warning" } };
+    case "key_points": return { id, type, data: { points: [""] } };
+    case "expertquote": return { id, type, data: { text: "", name: "" } };
+    case "context_box": return { id, type, data: { content: "" } };
+    case "fact_check": return { id, type, data: { claim: "", verdict: "unverified" } };
+    case "faq": return { id, type, data: { items: [{ question: "", answer: "" }] } };
+    case "pros_cons": return { id, type, data: { pros: [""], cons: [""] } };
+    case "timeline": return { id, type, data: { items: [{ date: "", title: "" }] } };
+    case "sources_list": return { id, type, data: { sources: [{ label: "" }] } };
+    case "read_more": return { id, type, data: { label: "Czytaj więcej" } };
+    case "cta": return { id, type, data: { title: "", buttonLabel: "Kliknij", buttonUrl: "" } };
+    case "separator": return { id, type, data: { style: "line" } };
+    case "code": return { id, type, data: { code: "" } };
+    case "list": return { id, type, data: { items: [""], ordered: false } };
+    case "stats_grid": return { id, type, data: { stats: [{ label: "", value: "" }] } };
+    case "person_card": return { id, type, data: { name: "" } };
+    case "newsletter_signup": return { id, type, data: {} };
+    case "live_update": return { id, type, data: { updates: [{ time: "", content: "" }] } };
+    default: return { id, type: "paragraph", data: { html: "" } };
+  }
+}
