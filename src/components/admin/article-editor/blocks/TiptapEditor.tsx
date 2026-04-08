@@ -7,9 +7,7 @@ import TextAlign from "@tiptap/extension-text-align";
 import UnderlineExtension from "@tiptap/extension-underline";
 import Placeholder from "@tiptap/extension-placeholder";
 import Highlight from "@tiptap/extension-highlight";
-import { TextStyle } from "@tiptap/extension-text-style";
-import { Color } from "@tiptap/extension-color";
-import FontFamily from "@tiptap/extension-font-family";
+import { TextStyle, FontFamily, Color } from "@tiptap/extension-text-style";
 import {
   Bold, Italic, Underline, Strikethrough,
   AlignLeft, AlignCenter, AlignRight, AlignJustify,
@@ -518,8 +516,8 @@ export default function TiptapEditor({ value, onChange, placeholder = "Zacznij p
       UnderlineExtension,
       Highlight.configure({ multicolor: false }),
       TextStyle,
-      Color,
       FontFamily,
+      Color,
       Placeholder.configure({ placeholder }),
     ],
     content: value,
