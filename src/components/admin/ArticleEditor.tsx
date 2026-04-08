@@ -2364,7 +2364,7 @@ const wynik = "przyklad";</code></pre>`).run();
                   <button type="button" onClick={() => setEditorMode("html")}
                     className={`px-3 py-1.5 font-semibold transition-colors ${editorMode === "html" ? "bg-background text-primary" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"}`}
                   >HTML</button>
-                </div>
+                </div>}
                 {isQuizArticle || isInterviewArticle || isAnalysisArticle || isReportArticle || isOpinionArticle || isDialogArticle || isAnnouncementArticle || isSponsoredArticle ? (
                   <span className="text-xs text-muted-foreground">
                     {isQuizArticle ? "Tryb quizowy aktywny" : isInterviewArticle ? "Tryb wywiadu aktywny" : isAnalysisArticle ? "Tryb analizy aktywny" : isReportArticle ? "Tryb reportazu aktywny" : isOpinionArticle ? "Tryb opinii aktywny" : isDialogArticle ? "Tryb dialogu aktywny" : isAnnouncementArticle ? "Tryb komunikatu aktywny" : "Tryb sponsorowany aktywny"}
@@ -3704,7 +3704,7 @@ const wynik = "przyklad";</code></pre>`).run();
                       </div>
                     </CollapsibleSection>
 
-                  <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                     <CollapsibleSection title="Aktualizacja publikacji" defaultOpen={true}>
                       <div>
                         <Button
@@ -3758,8 +3758,7 @@ const wynik = "przyklad";</code></pre>`).run();
                         <p className="text-xs text-muted-foreground mt-1">Wyświetlane w artykułach kategorii Bydgoszczanie</p>
                       </CollapsibleSection>
                     )}
-
-                  </div>
+                    </div>
                   </div>
                 )}
           </div>
