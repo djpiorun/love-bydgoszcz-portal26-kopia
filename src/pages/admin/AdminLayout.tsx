@@ -111,7 +111,7 @@ export default function AdminLayout() {
     exact ? location.pathname === path : location.pathname.startsWith(path);
 
   return (
-    <div className="min-h-screen bg-slate-50 flex">
+    <div className="h-screen bg-slate-50 flex overflow-hidden">
       {/* Mobile Menu Button */}
       <button 
         className="lg:hidden fixed top-3 left-3 z-[60] p-2 bg-slate-900 text-white rounded-lg shadow-lg"
@@ -236,8 +236,8 @@ export default function AdminLayout() {
       </aside>
 
       {/* Main Content */}
-      <main className={`flex-1 ${mainMargin} w-full bg-slate-50/50 transition-all duration-300`}>
-        <div className="mt-14 lg:mt-0">
+      <main className={`flex-1 ${mainMargin} w-full bg-slate-50/50 transition-all duration-300 h-screen overflow-hidden flex flex-col`}>
+        <div className="mt-14 lg:mt-0 flex-1 overflow-hidden flex flex-col">
           <Outlet />
         </div>
       </main>

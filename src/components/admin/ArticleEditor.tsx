@@ -1916,7 +1916,7 @@ const wynik = "przyklad";</code></pre>`).run();
 
   return (
     <>
-    <div className="flex flex-col h-full min-h-screen bg-background">
+    <div className="flex flex-col h-full bg-background">
       {/* Top Bar */}
       <EditorTopBar
         title={form.title}

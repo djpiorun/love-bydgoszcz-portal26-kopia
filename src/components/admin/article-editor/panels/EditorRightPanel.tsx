@@ -76,7 +76,7 @@ export default function EditorRightPanel({
             animate={{ width: 320, opacity: 1 }}
             exit={{ width: 0, opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="border-l border-border bg-muted/20 flex-shrink-0 overflow-hidden self-start"
+            className="border-l border-border bg-muted/20 flex-shrink-0 overflow-hidden"
           >
             <div className="flex h-full flex-col">
               <div className="border-b border-border bg-background/80 p-3 backdrop-blur-sm">
@@ -340,9 +340,8 @@ export default function EditorRightPanel({
       <button
         type="button"
         onClick={() => setRightCollapsed(c => !c)}
-        className="flex-shrink-0 w-6 self-start bg-muted/20 border-l border-border hover:bg-muted/50 transition-colors flex items-center justify-center text-muted-foreground hover:text-foreground py-4"
+        className="flex-shrink-0 w-6 bg-muted/20 border-l border-border hover:bg-muted/50 transition-colors flex items-center justify-center text-muted-foreground hover:text-foreground"
         title={rightCollapsed ? "Rozwiń panel" : "Zwiń panel"}
-        style={{ minHeight: "80px" }}
       >
         {rightCollapsed ? <ChevronLeft className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
       </button>
