@@ -1730,7 +1730,7 @@ export default function BlockCanvas({ blocks, onChange, articleHeader, content, 
   }, []);
 
   return (
-    <div className="flex h-full bg-background overflow-hidden">
+      <div className="flex h-full w-full bg-background overflow-hidden">
       {/* Left outline panel */}
       {!previewMode && (
         <OutlinePanel
@@ -1799,7 +1799,7 @@ export default function BlockCanvas({ blocks, onChange, articleHeader, content, 
 
         {/* Canvas body — full width, generous padding */}
         <div className="flex-1 overflow-y-auto">
-          <div className="w-full max-w-5xl mx-auto px-6 py-8 lg:px-12">
+          <div className="w-full max-w-none px-4 py-8 sm:px-6 lg:px-10">
 
             {/* Article header (title, slug, image, lead) */}
             {articleHeader && !previewMode && (

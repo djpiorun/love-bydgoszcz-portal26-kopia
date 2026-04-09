@@ -1972,7 +1972,7 @@ const wynik = "przyklad";</code></pre>`).run();
 
       {/* Main Layout — WordPress-style: BlockCanvas is the primary surface */}
       <div className="flex flex-1 flex-col overflow-hidden">
-        <div className="flex flex-1 overflow-hidden min-h-0">
+        <div className="flex flex-1 min-h-0 w-full overflow-hidden">
           {/* Center: BlockCanvas fills full height, or domain editors in scrollable wrapper */}
           {isQuizArticle || isInterviewArticle || isAnalysisArticle || isReportArticle || isOpinionArticle || isDialogArticle || isAnnouncementArticle || isSponsoredArticle ? (
             <div className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden">
