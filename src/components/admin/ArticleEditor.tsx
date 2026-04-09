@@ -2000,6 +2000,8 @@ const wynik = "przyklad";</code></pre>`).run();
             <BlockCanvas
               blocks={contentBlocks}
               onChange={setContentBlocks}
+              content={form.content}
+              onContentChange={(html) => set("content", html)}
               articleHeader={{
                 title: form.title,
                 slug: form.slug ?? "",

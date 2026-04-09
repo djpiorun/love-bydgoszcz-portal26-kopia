@@ -1136,6 +1136,8 @@ interface BlockCanvasProps {
   blocks: ArticleContentBlock[];
   onChange: (blocks: ArticleContentBlock[]) => void;
   articleHeader?: ArticleHeaderProps;
+  content?: string;
+  onContentChange?: (html: string) => void;
 }
 
 // ─── Block Library Modal ──────────────────────────────────────────────────────
@@ -1630,99 +1632,102 @@ function ArticleHeader({ title, slug, imageUrl, imageAuthor, excerpt, onTitleCha
   );
 }
 
-export default function BlockCanvas({ blocks, onChange, articleHeader }: BlockCanvasProps) {
+export default function BlockCanvas({ blocks, onChange, articleHeader, content, onContentChange }: BlockCanvasProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [insertAfterIndex, setInsertAfterIndex] = useState<number | null>(null);
   const [previewMode, setPreviewMode] = useState(false);
-  const [outlineCollapsed, setOutlineCollapsed] = useState(true);
+  const [outlineCollapsed, setOutlineCollapsed] = useState(false);
+  const blockRefs = useRef<Record<string, HTMLElement | null>>({});
   const [recentTypes, setRecentTypes] = useState<string[]>(() => {
     try { return JSON.parse(localStorage.getItem("block_canvas_recent") ?? "[]"); } catch { return []; }
   });
 
-  // Scroll to selected block
-  const blockRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const addToRecent = useCallback((type: string) => {
+    setRecentTypes(prev => {
+      const next = [type, ...prev.filter(t => t !== type)].slice(0, 5);
+      try { localStorage.setItem("block_canvas_recent", JSON.stringify(next)); } catch {}
+      return next;
+    });
+  }, []);
 
-  const registerRecent = (type: string) => {
-    const next = [type, ...recentTypes.filter((t) => t !== type)].slice(0, 6);
-    setRecentTypes(next);
-    try { localStorage.setItem("block_canvas_recent", JSON.stringify(next)); } catch {}
-  };
-
-  const handleAddBlock = (type: ArticleContentBlockType) => {
-    // Handle heading3 as heading with level 3
-    let actualType = type as string;
-    let extraData: Record<string, unknown> = {};
-    if (type === ("heading3" as ArticleContentBlockType)) {
-      actualType = "heading";
-      extraData = { level: 3 };
+  const handleAddBlock = useCallback((type: string) => {
+    addToRecent(type);
+    const newBlock = createBlock(type as ArticleContentBlockType);
+    if (insertAfterIndex !== null) {
+      const next = [...blocks];
+      next.splice(insertAfterIndex + 1, 0, newBlock);
+      onChange(next);
+    } else {
+      onChange([...blocks, newBlock]);
     }
-    const newBlock = createBlock(actualType as ArticleContentBlockType);
-    if (Object.keys(extraData).length > 0) {
-      (newBlock as ArticleContentBlock).data = { ...(newBlock as ArticleContentBlock).data, ...extraData };
-    }
-    registerRecent(actualType);
-    const insertAt = insertAfterIndex !== null ? insertAfterIndex + 1 : blocks.length;
-    const next = [...blocks];
-    next.splice(insertAt, 0, newBlock);
-    onChange(next);
-    setSelectedId(newBlock.id);
     setLibraryOpen(false);
     setInsertAfterIndex(null);
-  };
+    setSelectedId(newBlock.id);
+    setTimeout(() => {
+      const el = blockRefs.current[newBlock.id];
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 100);
+  }, [blocks, onChange, insertAfterIndex, addToRecent]);
 
-  const handleOpenLibrary = (afterIndex: number | null) => {
+  const handleUpdateBlock = useCallback((updated: ArticleContentBlock) => {
+    onChange(blocks.map(b => b.id === updated.id ? updated : b));
+  }, [blocks, onChange]);
+
+  const handleDeleteBlock = useCallback((id: string) => {
+    onChange(blocks.filter(b => b.id !== id));
+    if (selectedId === id) setSelectedId(null);
+  }, [blocks, onChange, selectedId]);
+
+  const handleDuplicateBlock = useCallback((id: string) => {
+    const idx = blocks.findIndex(b => b.id === id);
+    if (idx === -1) return;
+    const dup = { ...blocks[idx], id: Math.random().toString(36).slice(2) };
+    const next = [...blocks];
+    next.splice(idx + 1, 0, dup);
+    onChange(next);
+  }, [blocks, onChange]);
+
+  const handleMoveBlock = useCallback((id: string, dir: "up" | "down") => {
+    const idx = blocks.findIndex(b => b.id === id);
+    if (idx === -1) return;
+    const next = [...blocks];
+    const swapIdx = dir === "up" ? idx - 1 : idx + 1;
+    if (swapIdx < 0 || swapIdx >= next.length) return;
+    [next[idx], next[swapIdx]] = [next[swapIdx], next[idx]];
+    onChange(next);
+  }, [blocks, onChange]);
+
+  const handleToggleHidden = useCallback((id: string) => {
+    const block = blocks.find(b => b.id === id);
+    if (!block) return;
+    handleUpdateBlock({ ...block, settings: { ...block.settings, hidden: !block.settings?.hidden } });
+  }, [blocks, handleUpdateBlock]);
+
+  const handleOpenLibrary = useCallback((afterIndex: number | null) => {
     setInsertAfterIndex(afterIndex);
     setLibraryOpen(true);
-  };
+  }, []);
 
-  const handleUpdateBlock = (updated: ArticleContentBlock) => {
-    onChange(blocks.map((b) => (b.id === updated.id ? updated : b)));
-  };
-
-  const handleDeleteBlock = (id: string) => {
-    onChange(blocks.filter((b) => b.id !== id));
-    if (selectedId === id) setSelectedId(null);
-  };
-
-  const handleDuplicateBlock = (id: string) => {
-    const idx = blocks.findIndex((b) => b.id === id);
-    if (idx === -1) return;
-    const original = blocks[idx];
-    const duplicate = { ...original, id: `block_${Date.now()}_${Math.random().toString(36).slice(2, 7)}` };
+  const handleInsertBlockAfter = useCallback((blockId: string, type: string) => {
+    addToRecent(type);
+    const idx = blocks.findIndex(b => b.id === blockId);
+    const newBlock = createBlock(type as ArticleContentBlockType);
     const next = [...blocks];
-    next.splice(idx + 1, 0, duplicate);
+    next.splice(idx + 1, 0, newBlock);
     onChange(next);
-    setSelectedId(duplicate.id);
-  };
+    setSelectedId(newBlock.id);
+    setTimeout(() => {
+      const el = blockRefs.current[newBlock.id];
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 100);
+  }, [blocks, onChange, addToRecent]);
 
-  const handleMoveBlock = (id: string, direction: "up" | "down") => {
-    const idx = blocks.findIndex((b) => b.id === id);
-    if (idx === -1) return;
-    const next = [...blocks];
-    if (direction === "up" && idx > 0) [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
-    else if (direction === "down" && idx < next.length - 1) [next[idx], next[idx + 1]] = [next[idx + 1], next[idx]];
-    onChange(next);
-  };
-
-  const handleToggleHidden = (id: string) => {
-    const block = blocks.find((b) => b.id === id);
-    if (!block) return;
-    handleUpdateBlock({ ...block, settings: { ...block.settings, hidden: !block.settings?.hidden } } as ArticleContentBlock);
-  };
-
-  const handleSelectFromOutline = (id: string) => {
+  const handleSelectFromOutline = useCallback((id: string) => {
     setSelectedId(id);
     const el = blockRefs.current[id];
     if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
-  };
-
-  // Handle slash command block insertion after a specific block
-  const handleInsertBlockAfter = (blockId: string, type: string) => {
-    const idx = blocks.findIndex((b) => b.id === blockId);
-    setInsertAfterIndex(idx);
-    handleAddBlock(type as ArticleContentBlockType);
-  };
+  }, []);
 
   return (
     <div className="flex h-full bg-background overflow-hidden">
@@ -1738,11 +1743,10 @@ export default function BlockCanvas({ blocks, onChange, articleHeader }: BlockCa
         />
       )}
 
-      {/* Main canvas area */}
+      {/* Main canvas area — full width */}
       <div className="flex flex-1 flex-col min-w-0 overflow-hidden">
         {/* Canvas toolbar */}
         <div className="flex items-center gap-2 border-b border-border bg-background/95 px-3 py-1.5 backdrop-blur-sm sticky top-0 z-10">
-          {/* Structure toggle button with / animation */}
           {!previewMode && (
             <motion.button
               type="button"
@@ -1767,7 +1771,6 @@ export default function BlockCanvas({ blocks, onChange, articleHeader }: BlockCa
           )}
 
           <div className="ml-auto flex items-center gap-1.5">
-            {/* Preview toggle */}
             <button
               type="button"
               onClick={() => setPreviewMode(!previewMode)}
@@ -1781,7 +1784,6 @@ export default function BlockCanvas({ blocks, onChange, articleHeader }: BlockCa
               {previewMode ? "Edytuj" : "Podgląd"}
             </button>
 
-            {/* Add block */}
             {!previewMode && (
               <button
                 type="button"
@@ -1795,9 +1797,9 @@ export default function BlockCanvas({ blocks, onChange, articleHeader }: BlockCa
           </div>
         </div>
 
-        {/* Canvas body */}
+        {/* Canvas body — full width, generous padding */}
         <div className="flex-1 overflow-y-auto">
-          <div className="mx-auto max-w-[760px] px-8 py-8">
+          <div className="w-full max-w-5xl mx-auto px-6 py-8 lg:px-12">
 
             {/* Article header (title, slug, image, lead) */}
             {articleHeader && !previewMode && (
@@ -1806,12 +1808,37 @@ export default function BlockCanvas({ blocks, onChange, articleHeader }: BlockCa
             {articleHeader && previewMode && (
               <div className="mb-8">
                 {articleHeader.imageUrl && (
-                  <img src={articleHeader.imageUrl} alt="" className="w-full h-56 object-cover rounded-2xl mb-4" />
+                  <img src={articleHeader.imageUrl} alt="" className="w-full h-64 object-cover rounded-2xl mb-5" />
                 )}
-                <h1 className="text-3xl font-black text-foreground leading-tight mb-3">{articleHeader.title || "Bez tytułu"}</h1>
-                {articleHeader.excerpt && <p className="text-lg text-muted-foreground leading-relaxed">{articleHeader.excerpt}</p>}
-                <div className="mt-4 h-px bg-border" />
+                <h1 className="text-4xl font-black text-foreground leading-tight mb-3">{articleHeader.title || "Bez tytułu"}</h1>
+                {articleHeader.excerpt && <p className="text-xl text-muted-foreground leading-relaxed">{articleHeader.excerpt}</p>}
+                <div className="mt-5 h-px bg-border" />
               </div>
+            )}
+
+            {/* WYSIWYG content editor — shown when content prop is provided */}
+            {onContentChange && !previewMode && (
+              <div className="mb-6">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="h-px flex-1 bg-border/40" />
+                  <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/50">Treść artykułu (edytor)</span>
+                  <div className="h-px flex-1 bg-border/40" />
+                </div>
+                <div className="rounded-2xl border border-border bg-card shadow-sm overflow-hidden">
+                  <InlineTiptap
+                    value={content ?? ""}
+                    onChange={onContentChange}
+                    placeholder="Zacznij pisać treść artykułu... (/ aby wstawić blok)"
+                  />
+                </div>
+              </div>
+            )}
+
+            {onContentChange && previewMode && content && (
+              <div
+                className="mb-6 article-content prose prose-sm max-w-none text-foreground leading-relaxed"
+                dangerouslySetInnerHTML={{ __html: content }}
+              />
             )}
 
             {blocks.length === 0 && !previewMode && (
