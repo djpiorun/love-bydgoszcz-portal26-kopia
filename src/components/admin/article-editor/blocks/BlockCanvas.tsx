@@ -1,6 +1,6 @@
 import React, { useState, useRef, useCallback, useEffect } from "react";
 import { motion, AnimatePresence, Reorder, useDragControls } from "framer-motion";
-import type { ArticleContentBlock, ArticleContentBlockType } from "@/components/admin/article-editor/types/articleEditorTypes";
+import type { ArticleContentBlock, ArticleContentBlockType, ParagraphBlock } from "@/components/admin/article-editor/types/articleEditorTypes";
 import { createBlock } from "@/components/admin/article-editor/types/articleEditorTypes";
 import { CONTENT_BLOCKS, CONTENT_BLOCK_GROUPS } from "@/components/admin/article-editor/config/contentBlocks";
 import type { ContentBlock } from "@/components/admin/article-editor/config/contentBlocks";
@@ -561,16 +561,150 @@ function BlockPreview({ block }: { block: ArticleContentBlock }) {
   }
 }
 
+// ─── Paragraph block with its own tiptap editor ───────────────────────────────
+function ParagraphBlockEditor({ block, onChange, isSelected, onInsertBlock }: {
+  block: ParagraphBlock;
+  onChange: (b: ArticleContentBlock) => void;
+  isSelected: boolean;
+  onInsertBlock?: (type: string) => void;
+}) {
+  const patch = (data: Partial<typeof block.data>) => onChange({ ...block, data: { ...block.data, ...data } } as ArticleContentBlock);
+  const [slashQuery, setSlashQuery] = useState<string | null>(null);
+
+  const editor = useEditor({
+    extensions: [
+      StarterKit,
+      LinkExtension.configure({ openOnClick: false }),
+      TextAlign.configure({ types: ["heading", "paragraph"] }),
+      UnderlineExtension,
+      Highlight.configure({ multicolor: false }),
+      TextStyle,
+      FontFamily.configure({ types: ["textStyle"] }),
+      FontSize,
+      Color.configure({ types: ["textStyle"] }),
+    ],
+    content: block.data.html,
+    onUpdate: ({ editor }) => {
+      patch({ html: editor.getHTML() });
+      if (onInsertBlock) {
+        const text = editor.state.doc.textContent;
+        const lastLine = text.split("\n").pop() ?? text;
+        if (lastLine.startsWith("/")) {
+          setSlashQuery(lastLine.slice(1));
+        } else {
+          setSlashQuery(null);
+        }
+      }
+    },
+    editorProps: {
+      attributes: {
+        class: "outline-none min-h-[2em] text-foreground leading-relaxed text-[15px]",
+        "data-placeholder": "Zacznij pisać... (/ aby wstawić blok)",
+      },
+    },
+  });
+
+  useEffect(() => {
+    if (editor && block.data.html !== editor.getHTML()) {
+      editor.commands.setContent(block.data.html, { emitUpdate: false });
+    }
+  }, [block.data.html, editor]);
+
+  const handleSlashSelect = (type: string) => {
+    if (!editor || !onInsertBlock) return;
+    const text = editor.state.doc.textContent;
+    const lastLine = text.split("\n").pop() ?? text;
+    if (lastLine.startsWith("/")) {
+      const from = editor.state.selection.from - lastLine.length;
+      editor.chain().focus().deleteRange({ from: Math.max(0, from), to: editor.state.selection.from }).run();
+    }
+    setSlashQuery(null);
+    onInsertBlock(type);
+  };
+
+  return (
+    <div className="relative">
+      {/* Floating toolbar above block when selected */}
+      <AnimatePresence>
+        {isSelected && editor && (
+          <motion.div
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.12 }}
+            className="absolute -top-12 left-0 z-40 flex flex-wrap items-center gap-0.5 rounded-xl border border-border bg-background/98 px-1.5 py-1 shadow-lg backdrop-blur-sm"
+            onMouseDown={(e) => e.preventDefault()}
+          >
+            <select
+              className="h-7 rounded-md border border-border bg-muted/30 px-1.5 text-xs font-medium text-foreground focus:outline-none"
+              onMouseDown={(e) => e.preventDefault()}
+              onChange={(e) => {
+                const v = e.target.value;
+                if (v === "p") editor.chain().focus().setParagraph().run();
+                else if (v === "h2") editor.chain().focus().toggleHeading({ level: 2 }).run();
+                else if (v === "h3") editor.chain().focus().toggleHeading({ level: 3 }).run();
+                else if (v === "h4") editor.chain().focus().toggleHeading({ level: 4 }).run();
+              }}
+              value={editor.isActive("heading", { level: 2 }) ? "h2" : editor.isActive("heading", { level: 3 }) ? "h3" : editor.isActive("heading", { level: 4 }) ? "h4" : "p"}
+            >
+              <option value="p">Paragraf</option>
+              <option value="h2">H2</option>
+              <option value="h3">H3</option>
+              <option value="h4">H4</option>
+            </select>
+            <div className="mx-1 h-4 w-px bg-border" />
+            <ToolBtn onClick={() => editor.chain().focus().toggleBold().run()} active={editor.isActive("bold")} title="Pogrubienie"><Bold className="h-3.5 w-3.5" /></ToolBtn>
+            <ToolBtn onClick={() => editor.chain().focus().toggleItalic().run()} active={editor.isActive("italic")} title="Kursywa"><Italic className="h-3.5 w-3.5" /></ToolBtn>
+            <ToolBtn onClick={() => editor.chain().focus().toggleUnderline().run()} active={editor.isActive("underline")} title="Podkreślenie"><Underline className="h-3.5 w-3.5" /></ToolBtn>
+            <ToolBtn onClick={() => editor.chain().focus().toggleStrike().run()} active={editor.isActive("strike")} title="Przekreślenie"><Strikethrough className="h-3.5 w-3.5" /></ToolBtn>
+            <ToolBtn onClick={() => editor.chain().focus().toggleHighlight().run()} active={editor.isActive("highlight")} title="Wyróżnienie"><Highlighter className="h-3.5 w-3.5" /></ToolBtn>
+            <div className="mx-1 h-4 w-px bg-border" />
+            <ToolBtn onClick={() => editor.chain().focus().setTextAlign("left").run()} active={editor.isActive({ textAlign: "left" })} title="Do lewej"><AlignLeft className="h-3.5 w-3.5" /></ToolBtn>
+            <ToolBtn onClick={() => editor.chain().focus().setTextAlign("center").run()} active={editor.isActive({ textAlign: "center" })} title="Wyśrodkuj"><AlignCenter className="h-3.5 w-3.5" /></ToolBtn>
+            <ToolBtn onClick={() => editor.chain().focus().setTextAlign("right").run()} active={editor.isActive({ textAlign: "right" })} title="Do prawej"><AlignRight className="h-3.5 w-3.5" /></ToolBtn>
+            <div className="mx-1 h-4 w-px bg-border" />
+            <ToolBtn onClick={() => editor.chain().focus().toggleBulletList().run()} active={editor.isActive("bulletList")} title="Lista punktowana"><List className="h-3.5 w-3.5" /></ToolBtn>
+            <ToolBtn onClick={() => editor.chain().focus().toggleOrderedList().run()} active={editor.isActive("orderedList")} title="Lista numerowana"><ListOrdered className="h-3.5 w-3.5" /></ToolBtn>
+            <div className="mx-1 h-4 w-px bg-border" />
+            <ToolBtn onClick={() => { const url = window.prompt("URL linku:"); if (url) editor.chain().focus().setLink({ href: url }).run(); else editor.chain().focus().unsetLink().run(); }} active={editor.isActive("link")} title="Link"><Link2 className="h-3.5 w-3.5" /></ToolBtn>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Slash command palette */}
+      <AnimatePresence>
+        {slashQuery !== null && onInsertBlock && (
+          <SlashCommandPalette
+            query={slashQuery}
+            onSelect={handleSlashSelect}
+            onClose={() => setSlashQuery(null)}
+          />
+        )}
+      </AnimatePresence>
+
+      <div className="article-content prose prose-sm max-w-none">
+        <EditorContent
+          editor={editor}
+          className="[&_.ProseMirror]:outline-none [&_.ProseMirror_p.is-editor-empty:first-child::before]:content-[attr(data-placeholder)] [&_.ProseMirror_p.is-editor-empty:first-child::before]:text-muted-foreground/40 [&_.ProseMirror_p.is-editor-empty:first-child::before]:pointer-events-none [&_.ProseMirror_p.is-editor-empty:first-child::before]:float-left [&_.ProseMirror_p.is-editor-empty:first-child::before]:h-0"
+        />
+      </div>
+    </div>
+  );
+}
+
 // ─── Inline block editors ─────────────────────────────────────────────────────
-function InlineBlockEditor({ block, onChange, onInsertBlock }: { block: ArticleContentBlock; onChange: (b: ArticleContentBlock) => void; onInsertBlock?: (type: string) => void }) {
+function InlineBlockEditor({ block, onChange, isSelected, onInsertBlock }: { block: ArticleContentBlock; onChange: (b: ArticleContentBlock) => void; isSelected?: boolean; onInsertBlock?: (type: string) => void }) {
   const patch = (data: Partial<typeof block.data>) => onChange({ ...block, data: { ...block.data, ...data } } as ArticleContentBlock);
 
   switch (block.type) {
     case "paragraph":
       return (
-        <div className="article-content prose prose-sm max-w-none">
-          <InlineTiptap value={block.data.html} onChange={(html) => patch({ html })} placeholder="Zacznij pisać... (/ aby wstawić blok)" onInsertBlock={onInsertBlock} />
-        </div>
+        <ParagraphBlockEditor
+          block={block as ParagraphBlock}
+          onChange={onChange}
+          isSelected={isSelected ?? false}
+          onInsertBlock={onInsertBlock}
+        />
       );
 
     case "heading": {
@@ -1173,59 +1307,81 @@ function BlockRow({
       dragListener={false}
       dragControls={dragControls}
     >
-      <div className="group relative">
+      <div className="group relative" style={{ paddingTop: isSelected ? "2.5rem" : undefined }}>
+        {/* Floating block toolbar — appears above selected block */}
+        <AnimatePresence>
+          {isSelected && (
+            <motion.div
+              initial={{ opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.12 }}
+              className="absolute top-0 left-0 right-0 z-40 flex items-center gap-1"
+            >
+              <div className="flex items-center gap-0.5 rounded-xl border border-border bg-background/98 px-1.5 py-1 shadow-lg backdrop-blur-sm">
+                {/* Drag handle */}
+                <button
+                  type="button"
+                  title="Przeciągnij"
+                  onPointerDown={(e) => { e.stopPropagation(); dragControls.start(e); }}
+                  className="cursor-grab rounded p-1 text-muted-foreground/50 hover:bg-muted hover:text-muted-foreground active:cursor-grabbing touch-none transition-colors"
+                >
+                  <GripVertical className="h-3 w-3" />
+                </button>
+                {blockMeta && (
+                  <>
+                    <div className={`flex h-5 w-5 items-center justify-center rounded-md ${blockMeta.color ?? "bg-muted"}`}>
+                      <blockMeta.icon className="h-2.5 w-2.5 text-primary" />
+                    </div>
+                    <span className="text-[10px] font-medium text-muted-foreground px-0.5">{blockMeta.label}</span>
+                  </>
+                )}
+                <div className="mx-1 h-3 w-px bg-border" />
+                <button type="button" title="Przesuń w górę" onClick={(e) => { e.stopPropagation(); onMove("up"); }} disabled={index === 0} className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-30 transition-colors">
+                  <ChevronUp className="h-3 w-3" />
+                </button>
+                <button type="button" title="Przesuń w dół" onClick={(e) => { e.stopPropagation(); onMove("down"); }} disabled={index === total - 1} className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-30 transition-colors">
+                  <ChevronDown className="h-3 w-3" />
+                </button>
+                <div className="mx-1 h-3 w-px bg-border" />
+                <button type="button" title={isHidden ? "Pokaż" : "Ukryj"} onClick={(e) => { e.stopPropagation(); onToggleHidden(); }} className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors">
+                  {isHidden ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
+                </button>
+                <button type="button" title="Duplikuj" onClick={(e) => { e.stopPropagation(); onDuplicate(); }} className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors">
+                  <Copy className="h-3 w-3" />
+                </button>
+                <button type="button" title="Usuń blok" onClick={(e) => { e.stopPropagation(); onDelete(); }} className="rounded p-1 text-muted-foreground hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30 transition-colors">
+                  <Trash2 className="h-3 w-3" />
+                </button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Block content — document-like, no visible border unless selected */}
         <div
-          className={`relative flex gap-0 rounded-2xl border transition-all duration-150 ${
+          className={`relative rounded-xl transition-all duration-150 cursor-text ${
             isSelected
-              ? "border-primary/40 shadow-sm shadow-primary/10 ring-1 ring-primary/20 bg-background"
-              : "border-transparent hover:border-border/60 bg-transparent"
+              ? "ring-1 ring-primary/20 bg-background/60"
+              : "hover:bg-muted/20"
           } ${isHidden ? "opacity-40" : ""}`}
+          onClick={onSelect}
         >
-          {/* Left gutter: drag handle + block type icon — always visible */}
-          <div className="flex w-10 shrink-0 flex-col items-center gap-1.5 pt-3 pb-2">
+          {/* Drag handle — appears on left margin on hover (not selected) */}
+          {!isSelected && (
             <button
               type="button"
               title="Przeciągnij aby zmienić kolejność"
-              onPointerDown={(e) => dragControls.start(e)}
-              className="cursor-grab rounded-md p-1 text-muted-foreground/40 hover:bg-muted hover:text-muted-foreground active:cursor-grabbing touch-none transition-colors"
+              onPointerDown={(e) => { e.stopPropagation(); dragControls.start(e); }}
+              className="absolute -left-6 top-1/2 -translate-y-1/2 cursor-grab rounded p-0.5 text-muted-foreground/0 group-hover:text-muted-foreground/40 hover:!text-muted-foreground hover:bg-muted active:cursor-grabbing touch-none transition-all"
             >
-              <GripVertical className="h-4 w-4" />
+              <GripVertical className="h-3.5 w-3.5" />
             </button>
-            {blockMeta && (
-              <div className={`flex h-6 w-6 items-center justify-center rounded-lg ${blockMeta.color ?? "bg-muted"}`} title={blockMeta.label}>
-                <blockMeta.icon className="h-3 w-3 text-primary" />
-              </div>
-            )}
-          </div>
+          )}
 
           {/* Block content */}
-          <div className="flex-1 min-w-0 py-3 pr-2" onClick={onSelect}>
-            <InlineBlockEditor block={block} onChange={onUpdate} onInsertBlock={onInsertBlock} />
-          </div>
-
-          {/* Right action bar — visible on hover/select */}
-          <div
-            className={`flex shrink-0 flex-col items-center gap-0.5 pt-2 pb-2 pr-1.5 transition-opacity ${
-              isSelected ? "opacity-100" : "opacity-0 group-hover:opacity-100"
-            }`}
-          >
-            <button type="button" title="Przesuń w górę" onClick={(e) => { e.stopPropagation(); onMove("up"); }} disabled={index === 0} className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-20">
-              <ChevronUp className="h-3.5 w-3.5" />
-            </button>
-            <button type="button" title="Przesuń w dół" onClick={(e) => { e.stopPropagation(); onMove("down"); }} disabled={index === total - 1} className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-20">
-              <ChevronDown className="h-3.5 w-3.5" />
-            </button>
-            <div className="my-0.5 h-px w-4 bg-border" />
-            <button type="button" title={isHidden ? "Pokaż" : "Ukryj"} onClick={(e) => { e.stopPropagation(); onToggleHidden(); }} className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
-              {isHidden ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
-            </button>
-            <button type="button" title="Duplikuj" onClick={(e) => { e.stopPropagation(); onDuplicate(); }} className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
-              <Copy className="h-3.5 w-3.5" />
-            </button>
-            <div className="my-0.5 h-px w-4 bg-border" />
-            <button type="button" title="Usuń blok" onClick={(e) => { e.stopPropagation(); onDelete(); }} className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30">
-              <Trash2 className="h-3.5 w-3.5" />
-            </button>
+          <div className="px-3 py-2">
+            <InlineBlockEditor block={block} onChange={onUpdate} isSelected={isSelected} onInsertBlock={onInsertBlock} />
           </div>
         </div>
 
@@ -1479,7 +1635,7 @@ export default function BlockCanvas({ blocks, onChange, articleHeader }: BlockCa
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [insertAfterIndex, setInsertAfterIndex] = useState<number | null>(null);
   const [previewMode, setPreviewMode] = useState(false);
-  const [outlineCollapsed, setOutlineCollapsed] = useState(false);
+  const [outlineCollapsed, setOutlineCollapsed] = useState(true);
   const [recentTypes, setRecentTypes] = useState<string[]>(() => {
     try { return JSON.parse(localStorage.getItem("block_canvas_recent") ?? "[]"); } catch { return []; }
   });
@@ -1585,36 +1741,43 @@ export default function BlockCanvas({ blocks, onChange, articleHeader }: BlockCa
       {/* Main canvas area */}
       <div className="flex flex-1 flex-col min-w-0 overflow-hidden">
         {/* Canvas toolbar */}
-        <div className="flex items-center gap-2 border-b border-border bg-background/95 px-4 py-2 backdrop-blur-sm sticky top-0 z-10">
-          <div className="flex items-center gap-1.5">
-            <LayoutTemplate className="h-3.5 w-3.5 text-muted-foreground" />
-            <span className="text-xs font-semibold text-foreground">
-              {previewMode ? "Podgląd artykułu" : "Edytor bloków"}
-            </span>
-            {blocks.length > 0 && (
-              <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">{blocks.length} bloków</span>
-            )}
-          </div>
+        <div className="flex items-center gap-2 border-b border-border bg-background/95 px-3 py-1.5 backdrop-blur-sm sticky top-0 z-10">
+          {/* Structure toggle button with / animation */}
+          {!previewMode && (
+            <motion.button
+              type="button"
+              onClick={() => setOutlineCollapsed(!outlineCollapsed)}
+              whileTap={{ scale: 0.92 }}
+              title={outlineCollapsed ? "Pokaż strukturę" : "Ukryj strukturę"}
+              className={`flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-mono font-bold transition-all ${
+                !outlineCollapsed
+                  ? "bg-primary/10 text-primary"
+                  : "text-muted-foreground/60 hover:text-foreground hover:bg-muted/60"
+              }`}
+            >
+              <motion.span
+                animate={{ rotate: outlineCollapsed ? 0 : 90 }}
+                transition={{ duration: 0.2 }}
+                className="inline-block"
+              >
+                /
+              </motion.span>
+              <span className="hidden sm:inline text-[10px] font-semibold not-italic">Struktura</span>
+            </motion.button>
+          )}
 
-          <div className="ml-auto flex items-center gap-2">
-            {/* Slash command hint */}
-            {!previewMode && (
-              <span className="hidden sm:flex items-center gap-1 text-[10px] text-muted-foreground/60 font-mono border border-border/50 rounded-md px-1.5 py-0.5">
-                / wstaw blok
-              </span>
-            )}
-
+          <div className="ml-auto flex items-center gap-1.5">
             {/* Preview toggle */}
             <button
               type="button"
               onClick={() => setPreviewMode(!previewMode)}
-              className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+              className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all ${
                 previewMode
                   ? "bg-primary text-primary-foreground shadow-sm"
-                  : "border border-border text-muted-foreground hover:bg-muted hover:text-foreground"
+                  : "border border-border/60 text-muted-foreground hover:bg-muted hover:text-foreground"
               }`}
             >
-              {previewMode ? <Pencil className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+              {previewMode ? <Pencil className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
               {previewMode ? "Edytuj" : "Podgląd"}
             </button>
 
@@ -1623,9 +1786,9 @@ export default function BlockCanvas({ blocks, onChange, articleHeader }: BlockCa
               <button
                 type="button"
                 onClick={() => handleOpenLibrary(null)}
-                className="flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+                className="flex items-center gap-1.5 rounded-lg bg-primary px-2.5 py-1.5 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
               >
-                <Plus className="h-3.5 w-3.5" />
+                <Plus className="h-3 w-3" />
                 Wstaw blok
               </button>
             )}
@@ -1634,7 +1797,7 @@ export default function BlockCanvas({ blocks, onChange, articleHeader }: BlockCa
 
         {/* Canvas body */}
         <div className="flex-1 overflow-y-auto">
-          <div className="mx-auto max-w-[720px] px-6 py-6">
+          <div className="mx-auto max-w-[760px] px-8 py-8">
 
             {/* Article header (title, slug, image, lead) */}
             {articleHeader && !previewMode && (

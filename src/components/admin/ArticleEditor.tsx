@@ -746,7 +746,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const [isGalleryMediaPickerOpen, setIsGalleryMediaPickerOpen] = useState(false);
   const [rightTab, setRightTab] = useState("basic");
   const [bottomTab, setBottomTab] = useState("settings");
-  const [bottomCollapsed, setBottomCollapsed] = useState(false);
+  const [bottomCollapsed, setBottomCollapsed] = useState(true);
   const [rightCollapsed, setRightCollapsed] = useState(false);
   const [publicationUpdates, setPublicationUpdates] = useState<PublicationUpdateDraft[]>([]);
   const [editorMode, setEditorMode] = useState<"visual" | "html" | "preview" | "blocks">("blocks");
@@ -2049,21 +2049,31 @@ const wynik = "przyklad";</code></pre>`).run();
           <div className="flex items-center border-b border-border bg-background/80 backdrop-blur-sm w-full px-4 py-2.5 gap-2">
             <div className="flex-1 overflow-x-auto scrollbar-hide">
               <div className="flex min-w-max gap-1">
-                {BOTTOM_TABS.map(tab => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => { setBottomTab(tab.id); setBottomCollapsed(false); }}
-                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-all ${
-                      bottomTab === tab.id && !bottomCollapsed
-                        ? "bg-primary/10 text-primary"
-                        : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
-                    }`}
-                  >
-                    <tab.icon className="w-3.5 h-3.5" />
-                    <span>{tab.label}</span>
-                  </button>
-                ))}
+                {BOTTOM_TABS.map((tab, i) => {
+                  const tabColors = [
+                    { active: "bg-blue-100 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400", dot: "bg-blue-500" },
+                    { active: "bg-purple-100 text-purple-700 dark:bg-purple-950/40 dark:text-purple-400", dot: "bg-purple-500" },
+                    { active: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400", dot: "bg-emerald-500" },
+                    { active: "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400", dot: "bg-amber-500" },
+                    { active: "bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400", dot: "bg-rose-500" },
+                  ];
+                  const color = tabColors[i % tabColors.length];
+                  const isActive = bottomTab === tab.id && !bottomCollapsed;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => { setBottomTab(tab.id); setBottomCollapsed(false); }}
+                      className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+                        isActive ? color.active : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+                      }`}
+                    >
+                      <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${isActive ? color.dot : "bg-muted-foreground/40"}`} />
+                      <tab.icon className="w-3.5 h-3.5" />
+                      <span>{tab.label}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
             <button
