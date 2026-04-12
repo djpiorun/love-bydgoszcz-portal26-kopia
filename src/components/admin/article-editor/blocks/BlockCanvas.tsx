@@ -1221,7 +1221,7 @@ function BlockLibraryModal({
                         key={b.type}
                         type="button"
                         onClick={() => onSelect(b.type as ArticleContentBlockType)}
-                        className="flex items-start gap-3 rounded-2xl border border-border bg-card p-3 text-left transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-sm"
+                        className="flex items-start gap-3 rounded-2xl border border-border bg-card p-3 text-left transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md hover:bg-primary/[0.02]"
                       >
                         <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${b.color ?? "bg-muted"} text-primary`}>
                           <Icon className="h-4 w-4" />
@@ -1245,17 +1245,45 @@ function BlockLibraryModal({
 
 // ─── Add block button ─────────────────────────────────────────────────────────
 function AddBlockButton({ onAdd }: { onAdd: () => void }) {
+  const [hovered, setHovered] = useState(false);
+
   return (
-    <div className="group flex items-center gap-3 py-1">
-      <div className="h-px flex-1 bg-border/30 transition-colors group-hover:bg-primary/20" />
-      <button
+    <div
+      className="group flex items-center gap-2 py-1.5 cursor-pointer"
+      onClick={onAdd}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+    >
+      <motion.div
+        className="h-px flex-1 bg-border/20"
+        animate={{ backgroundColor: hovered ? "hsl(var(--primary) / 0.3)" : "hsl(var(--border) / 0.2)" }}
+        transition={{ duration: 0.2 }}
+      />
+      <motion.button
         type="button"
-        onClick={onAdd}
-        className="flex h-6 w-6 items-center justify-center rounded-full border border-dashed border-border/60 bg-background text-muted-foreground/60 transition-all hover:border-primary hover:bg-primary/5 hover:text-primary"
+        whileHover={{ scale: 1.15 }}
+        whileTap={{ scale: 0.9 }}
+        className="flex h-7 w-7 items-center justify-center rounded-full border border-dashed border-border/50 bg-background text-muted-foreground/50 transition-all hover:border-primary hover:bg-primary/10 hover:text-primary hover:shadow-sm"
       >
-        <Plus className="h-3 w-3" />
-      </button>
-      <div className="h-px flex-1 bg-border/30 transition-colors group-hover:bg-primary/20" />
+        <Plus className="h-3.5 w-3.5" />
+      </motion.button>
+      <AnimatePresence>
+        {hovered && (
+          <motion.span
+            initial={{ opacity: 0, x: -4 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -4 }}
+            className="text-[10px] font-medium text-primary whitespace-nowrap"
+          >
+            Dodaj blok
+          </motion.span>
+        )}
+      </AnimatePresence>
+      <motion.div
+        className="h-px flex-1 bg-border/20"
+        animate={{ backgroundColor: hovered ? "hsl(var(--primary) / 0.3)" : "hsl(var(--border) / 0.2)" }}
+        transition={{ duration: 0.2 }}
+      />
     </div>
   );
 }
@@ -1360,35 +1388,52 @@ function BlockRow({
           )}
         </AnimatePresence>
 
-        {/* Block content — document-like, no visible border unless selected */}
-        <div
-          className={`relative rounded-xl transition-all duration-150 cursor-text ${
+        {/* Block content — document-like, clean WordPress-style */}
+        <motion.div
+          className={`relative rounded-xl transition-all duration-200 cursor-text ${
             isSelected
-              ? "ring-1 ring-primary/20 bg-background/60"
-              : "hover:bg-muted/20"
+              ? "ring-1 ring-primary/25 bg-primary/[0.02] shadow-sm"
+              : "hover:bg-muted/15 hover:ring-1 hover:ring-border/30"
           } ${isHidden ? "opacity-40" : ""}`}
           onClick={onSelect}
+          layout
+          transition={{ duration: 0.15 }}
         >
+          {/* Left accent bar when selected */}
+          <AnimatePresence>
+            {isSelected && (
+              <motion.div
+                initial={{ scaleY: 0 }}
+                animate={{ scaleY: 1 }}
+                exit={{ scaleY: 0 }}
+                transition={{ duration: 0.15 }}
+                className="absolute left-0 top-2 bottom-2 w-0.5 rounded-full bg-primary origin-top"
+              />
+            )}
+          </AnimatePresence>
+
           {/* Drag handle — appears on left margin on hover (not selected) */}
           {!isSelected && (
-            <button
+            <motion.button
               type="button"
               title="Przeciągnij aby zmienić kolejność"
               onPointerDown={(e) => { e.stopPropagation(); dragControls.start(e); }}
-              className="absolute -left-6 top-1/2 -translate-y-1/2 cursor-grab rounded p-0.5 text-muted-foreground/0 group-hover:text-muted-foreground/40 hover:!text-muted-foreground hover:bg-muted active:cursor-grabbing touch-none transition-all"
+              initial={{ opacity: 0 }}
+              whileHover={{ opacity: 1, scale: 1.1 }}
+              className="absolute -left-7 top-1/2 -translate-y-1/2 cursor-grab rounded-md p-0.5 text-muted-foreground/0 group-hover:text-muted-foreground/30 hover:!text-muted-foreground hover:bg-muted active:cursor-grabbing touch-none transition-colors"
             >
               <GripVertical className="h-3.5 w-3.5" />
-            </button>
+            </motion.button>
           )}
 
           {/* Block content */}
-          <div className="px-3 py-2">
+          <div className={`px-3 py-2.5 ${isSelected ? "pl-4" : ""}`}>
             <InlineBlockEditor block={block} onChange={onUpdate} isSelected={isSelected} onInsertBlock={onInsertBlock} />
           </div>
-        </div>
+        </motion.div>
 
         {/* Add block between — shown on hover */}
-        <div className="opacity-0 group-hover:opacity-100 transition-opacity">
+        <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-200">
           <AddBlockButton onAdd={onAddAfter} />
         </div>
       </div>
@@ -1458,14 +1503,27 @@ function OutlinePanel({
   }
 
   return (
-    <div className="flex w-52 shrink-0 flex-col border-r border-border bg-muted/10">
+    <motion.div
+      initial={{ width: 0, opacity: 0 }}
+      animate={{ width: 208, opacity: 1 }}
+      exit={{ width: 0, opacity: 0 }}
+      transition={{ duration: 0.2, ease: "easeInOut" }}
+      className="flex shrink-0 flex-col border-r border-border bg-muted/5 overflow-hidden"
+    >
       {/* Header */}
       <div className="flex items-center justify-between border-b border-border px-3 py-2.5">
         <div className="flex items-center gap-1.5">
           <ListIcon className="h-3.5 w-3.5 text-muted-foreground" />
           <span className="text-xs font-semibold text-foreground">Struktura</span>
           {blocks.length > 0 && (
-            <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">{blocks.length}</span>
+            <motion.span
+              key={blocks.length}
+              initial={{ scale: 1.3 }}
+              animate={{ scale: 1 }}
+              className="rounded-full bg-primary/10 text-primary px-1.5 py-0.5 text-[10px] font-bold"
+            >
+              {blocks.length}
+            </motion.span>
           )}
         </div>
         <button
@@ -1480,12 +1538,15 @@ function OutlinePanel({
       {/* Block list */}
       <div className="flex-1 overflow-y-auto py-2">
         {blocks.length === 0 ? (
-          <div className="px-3 py-4 text-center">
-            <p className="text-xs text-muted-foreground">Brak bloków</p>
+          <div className="px-3 py-6 text-center">
+            <div className="mx-auto mb-2 flex h-8 w-8 items-center justify-center rounded-xl border border-dashed border-border/60 bg-muted/20">
+              <Layers className="h-3.5 w-3.5 text-muted-foreground/40" />
+            </div>
+            <p className="text-[11px] text-muted-foreground mb-2">Brak bloków</p>
             <button
               type="button"
               onClick={onAddBlock}
-              className="mt-2 flex items-center gap-1 text-xs text-primary hover:underline mx-auto"
+              className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline"
             >
               <Plus className="h-3 w-3" /> Dodaj blok
             </button>
@@ -1498,25 +1559,29 @@ function OutlinePanel({
               const label = getBlockLabel(block);
               const isHeading = block.type === "heading";
               const indent = isHeading && block.data.level === 3 ? "pl-3" : isHeading && block.data.level === 4 ? "pl-5" : "";
+              const isActive = selectedId === block.id;
 
               return (
-                <button
+                <motion.button
                   key={block.id}
                   type="button"
                   onClick={() => onSelect(block.id)}
-                  className={`w-full flex items-center gap-2 rounded-lg px-2 py-1.5 text-left transition-colors ${indent} ${
-                    selectedId === block.id
-                      ? "bg-primary/10 text-primary"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                  whileHover={{ x: 2 }}
+                  transition={{ duration: 0.1 }}
+                  className={`w-full flex items-center gap-2 rounded-lg px-2 py-1.5 text-left transition-all ${indent} ${
+                    isActive
+                      ? "bg-primary/10 text-primary shadow-sm"
+                      : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                   } ${isHidden ? "opacity-40" : ""}`}
                 >
                   {meta && (
-                    <div className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md ${meta.color ?? "bg-muted"}`}>
-                      <meta.icon className="h-2.5 w-2.5 text-primary" />
+                    <div className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md transition-colors ${isActive ? "bg-primary/20" : meta.color ?? "bg-muted"}`}>
+                      <meta.icon className="h-2.5 w-2.5" />
                     </div>
                   )}
-                  <span className="truncate text-xs font-medium">{label || meta?.label || `Blok ${index + 1}`}</span>
-                </button>
+                  <span className="truncate text-[11px] font-medium">{label || meta?.label || `Blok ${index + 1}`}</span>
+                  {isHidden && <EyeOff className="h-2.5 w-2.5 shrink-0 ml-auto" />}
+                </motion.button>
               );
             })}
           </div>
@@ -1525,16 +1590,18 @@ function OutlinePanel({
 
       {/* Add block footer */}
       <div className="border-t border-border p-2">
-        <button
+        <motion.button
           type="button"
           onClick={onAddBlock}
-          className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          whileHover={{ scale: 1.01 }}
+          whileTap={{ scale: 0.98 }}
+          className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-primary/5 hover:text-primary"
         >
           <Plus className="h-3.5 w-3.5" />
           Dodaj blok
-        </button>
+        </motion.button>
       </div>
-    </div>
+    </motion.div>
   );
 }
 
@@ -1642,16 +1709,25 @@ function ArticleHeader({ title, slug, imageUrl, imageAuthor, excerpt, onTitleCha
         </AnimatePresence>
       </div>
 
-      {/* Lead / Excerpt — styled as a distinct block */}
-      <div className="relative">
-        <div className="absolute left-0 top-0 bottom-0 w-1 rounded-full bg-primary/30" />
+      {/* Lead / Excerpt — styled as a distinct block with animation */}
+      <motion.div
+        className="relative group"
+        whileHover={{ x: 2 }}
+        transition={{ duration: 0.15 }}
+      >
+        <div className="absolute left-0 top-1 bottom-1 w-1 rounded-full bg-primary/25 group-focus-within:bg-primary/50 transition-colors" />
         <textarea
           placeholder="Napisz zajawkę artykułu..."
           value={excerpt}
           onChange={e => onExcerptChange(e.target.value)}
           rows={2}
-          className="w-full text-lg pl-4 bg-transparent border-none resize-none outline-none placeholder:text-muted-foreground/30 text-foreground/80 leading-relaxed font-medium"
+          className="w-full text-lg pl-5 bg-transparent border-none resize-none outline-none placeholder:text-muted-foreground/25 text-foreground/80 leading-relaxed font-medium focus:text-foreground transition-colors"
         />
+      </motion.div>
+
+      {/* Subtle divider before content */}
+      <div className="pt-2">
+        <div className="h-px bg-gradient-to-r from-transparent via-border/40 to-transparent" />
       </div>
     </div>
   );
@@ -1770,7 +1846,7 @@ export default function BlockCanvas({ blocks, onChange, articleHeader, content, 
 
       {/* Main canvas area — full width */}
       <div className="flex flex-1 flex-col min-w-0 overflow-hidden">
-        {/* Canvas toolbar */}
+        {/* Canvas toolbar — WordPress-style top bar */}
         <div className="flex items-center gap-2 border-b border-border bg-background/95 px-3 py-1.5 backdrop-blur-sm sticky top-0 z-10">
           {!previewMode && (
             <motion.button
@@ -1795,6 +1871,23 @@ export default function BlockCanvas({ blocks, onChange, articleHeader, content, 
             </motion.button>
           )}
 
+          {/* Center stats */}
+          {!previewMode && (
+            <div className="hidden md:flex items-center gap-3 text-[10px] text-muted-foreground/60 font-medium">
+              {blocks.length > 0 && (
+                <span className="flex items-center gap-1">
+                  <Layers className="h-3 w-3" />
+                  {blocks.length} {blocks.length === 1 ? "blok" : blocks.length < 5 ? "bloki" : "bloków"}
+                </span>
+              )}
+              {content && (
+                <span>
+                  {content.replace(/<[^>]*>/g, " ").trim().split(/\s+/).filter(Boolean).length} słów
+                </span>
+              )}
+            </div>
+          )}
+
           <div className="ml-auto flex items-center gap-1.5">
             <button
               type="button"
@@ -1810,14 +1903,16 @@ export default function BlockCanvas({ blocks, onChange, articleHeader, content, 
             </button>
 
             {!previewMode && (
-              <button
+              <motion.button
                 type="button"
                 onClick={() => handleOpenLibrary(null)}
-                className="flex items-center gap-1.5 rounded-lg bg-primary px-2.5 py-1.5 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.97 }}
+                className="flex items-center gap-1.5 rounded-lg bg-primary px-2.5 py-1.5 text-xs font-semibold text-primary-foreground shadow-sm transition-all hover:shadow-md"
               >
                 <Plus className="h-3 w-3" />
                 Wstaw blok
-              </button>
+              </motion.button>
             )}
           </div>
         </div>
@@ -1918,7 +2013,15 @@ export default function BlockCanvas({ blocks, onChange, articleHeader, content, 
               </div>
             ) : (
               <>
-                {blocks.length > 0 && <AddBlockButton onAdd={() => handleOpenLibrary(null)} />}
+                {blocks.length > 0 && (
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.1 }}
+                  >
+                    <AddBlockButton onAdd={() => handleOpenLibrary(null)} />
+                  </motion.div>
+                )}
 
                 <Reorder.Group axis="y" values={blocks} onReorder={onChange} className="space-y-0">
                   {blocks.map((block, index) => (
