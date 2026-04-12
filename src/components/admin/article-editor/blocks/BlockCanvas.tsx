@@ -11,7 +11,7 @@ import {
   ArrowRight, CheckCircle, XSquare, AlertTriangle, Info, Quote,
   Star, Code2, Radio, Clock, User, Mail, BarChart3, CheckSquare,
   LayoutTemplate, Pencil, List as ListIcon, ChevronLeft, ChevronRight,
-  Hash,
+  Hash, Layers,
 } from "lucide-react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
@@ -1539,94 +1539,119 @@ function OutlinePanel({
 }
 
 // ─── Main BlockCanvas ─────────────────────────────────────────────────────────
-// ─── Article Header (title, slug, image, lead) ────────────────────────────────
+// ─── Article Header (title, slug, image, lead) — WordPress-style document surface
 function ArticleHeader({ title, slug, imageUrl, imageAuthor, excerpt, onTitleChange, onSlugChange, onImageUrlChange, onImageAuthorChange, onExcerptChange, onOpenMediaLibrary, onImageUpload, isUploading }: ArticleHeaderProps) {
-  return (
-    <div className="mb-6 space-y-4">
-      {/* Title */}
-      <input
-        type="text"
-        placeholder="Tytuł artykułu..."
-        value={title}
-        onChange={e => onTitleChange(e.target.value)}
-        className="w-full text-[2rem] font-black bg-transparent border-none outline-none placeholder:text-muted-foreground/25 leading-tight tracking-tight text-foreground"
-      />
+  const [imageExpanded, setImageExpanded] = useState(false);
 
-      {/* Slug */}
-      <div className="flex items-center gap-2 px-3 py-2 bg-muted/20 rounded-xl border border-border/50 hover:border-border transition-colors">
-        <span className="text-xs text-muted-foreground font-mono flex-shrink-0">/</span>
+  return (
+    <div className="mb-8 space-y-5">
+      {/* Title — large, prominent, WordPress-style */}
+      <div className="group">
+        <input
+          type="text"
+          placeholder="Dodaj tytuł"
+          value={title}
+          onChange={e => onTitleChange(e.target.value)}
+          className="w-full text-[2.5rem] font-black bg-transparent border-none outline-none placeholder:text-muted-foreground/20 leading-[1.15] tracking-tight text-foreground transition-colors"
+        />
+      </div>
+
+      {/* Slug — compact inline */}
+      <div className="flex items-center gap-2 px-3 py-1.5 bg-muted/15 rounded-lg border border-transparent hover:border-border/50 transition-all max-w-lg">
+        <span className="text-[11px] text-muted-foreground/60 font-mono flex-shrink-0">bezpośredni link: /</span>
         <input
           type="text"
           value={slug}
           onChange={e => onSlugChange(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/--+/g, "-"))}
           placeholder="slug-artykulu"
-          className="flex-1 text-xs font-mono bg-transparent border-none outline-none text-foreground placeholder:text-muted-foreground/50 min-w-0"
+          className="flex-1 text-[11px] font-mono bg-transparent border-none outline-none text-primary placeholder:text-muted-foreground/40 min-w-0"
         />
       </div>
 
-      {/* Hero Image */}
+      {/* Hero Image — collapsible section */}
       <div>
-        {imageUrl ? (
-          <div className="relative rounded-2xl overflow-hidden group">
-            <img src={imageUrl} alt="" className="w-full h-52 object-cover" />
-            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
-              <label className="cursor-pointer bg-white/90 text-foreground px-4 py-2 rounded-lg text-sm font-medium hover:bg-white transition-colors">
-                Zmień
-                <input type="file" accept="image/*" className="hidden" onChange={onImageUpload} />
-              </label>
-              <button type="button" onClick={() => onImageUrlChange("")} className="bg-red-500/90 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-red-500 transition-colors">Usuń</button>
-            </div>
-          </div>
-        ) : (
-          <label className="flex flex-col items-center justify-center w-full h-36 border-2 border-dashed border-border rounded-2xl cursor-pointer hover:border-primary/50 hover:bg-muted/30 transition-all group">
-            {isUploading ? (
-              <span className="text-sm text-muted-foreground">Przesyłanie...</span>
-            ) : (
-              <>
-                <ImageIcon className="w-7 h-7 text-muted-foreground/40 group-hover:text-primary/50 transition-colors mb-2" />
-                <span className="text-sm text-muted-foreground">Kliknij aby dodać zdjęcie główne</span>
-              </>
-            )}
-            <input type="file" accept="image/*" className="hidden" onChange={onImageUpload} />
-          </label>
-        )}
-        <div className="mt-2 flex gap-2">
-          <input
-            type="text"
-            placeholder="lub wklej URL zdjęcia..."
-            value={imageUrl}
-            onChange={e => onImageUrlChange(e.target.value)}
-            className="flex-1 h-8 text-xs rounded-lg border border-border bg-muted/20 px-3 outline-none placeholder:text-muted-foreground/50 focus:border-primary/50 text-foreground"
-          />
-          {onOpenMediaLibrary && (
-            <button type="button" onClick={onOpenMediaLibrary} className="h-8 px-3 text-xs rounded-lg border border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors flex-shrink-0">
-              Biblioteka
-            </button>
+        <button
+          type="button"
+          onClick={() => setImageExpanded(!imageExpanded)}
+          className="flex items-center gap-2 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors mb-2"
+        >
+          <ImageIcon className="w-3.5 h-3.5" />
+          <span>Zdjęcie główne</span>
+          {imageUrl && <span className="w-1.5 h-1.5 rounded-full bg-primary" />}
+          <motion.span animate={{ rotate: imageExpanded ? 180 : 0 }} transition={{ duration: 0.15 }}>
+            <ChevronDown className="w-3 h-3" />
+          </motion.span>
+        </button>
+
+        <AnimatePresence>
+          {(imageExpanded || imageUrl) && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="overflow-hidden"
+            >
+              {imageUrl ? (
+                <div className="relative rounded-2xl overflow-hidden group mb-2">
+                  <img src={imageUrl} alt="" className="w-full h-48 object-cover" />
+                  <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
+                    <label className="cursor-pointer bg-white/90 text-foreground px-4 py-2 rounded-lg text-sm font-medium hover:bg-white transition-colors">
+                      Zmień
+                      <input type="file" accept="image/*" className="hidden" onChange={onImageUpload} />
+                    </label>
+                    <button type="button" onClick={() => onImageUrlChange("")} className="bg-red-500/90 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-red-500 transition-colors">Usuń</button>
+                  </div>
+                </div>
+              ) : (
+                <label className="flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-border/60 rounded-xl cursor-pointer hover:border-primary/40 hover:bg-muted/20 transition-all group mb-2">
+                  {isUploading ? (
+                    <span className="text-xs text-muted-foreground">Przesyłanie...</span>
+                  ) : (
+                    <>
+                      <ImageIcon className="w-5 h-5 text-muted-foreground/30 group-hover:text-primary/40 transition-colors mb-1" />
+                      <span className="text-xs text-muted-foreground/60">Kliknij lub przeciągnij zdjęcie</span>
+                    </>
+                  )}
+                  <input type="file" accept="image/*" className="hidden" onChange={onImageUpload} />
+                </label>
+              )}
+              <div className="flex gap-2 mb-1">
+                <input
+                  type="text"
+                  placeholder="URL zdjęcia..."
+                  value={imageUrl}
+                  onChange={e => onImageUrlChange(e.target.value)}
+                  className="flex-1 h-7 text-[11px] rounded-lg border border-border/50 bg-muted/10 px-2.5 outline-none placeholder:text-muted-foreground/40 focus:border-primary/40 text-foreground"
+                />
+                {onOpenMediaLibrary && (
+                  <button type="button" onClick={onOpenMediaLibrary} className="h-7 px-2.5 text-[11px] rounded-lg border border-border/50 bg-muted/10 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors flex-shrink-0">
+                    Biblioteka
+                  </button>
+                )}
+              </div>
+              <input
+                type="text"
+                placeholder="Autor zdjęcia..."
+                value={imageAuthor}
+                onChange={e => onImageAuthorChange(e.target.value)}
+                className="w-full h-7 text-[11px] rounded-lg border border-border/50 bg-muted/10 px-2.5 outline-none placeholder:text-muted-foreground/40 focus:border-primary/40 text-foreground"
+              />
+            </motion.div>
           )}
-        </div>
-        <input
-          type="text"
-          placeholder="Autor zdjęcia..."
-          value={imageAuthor}
-          onChange={e => onImageAuthorChange(e.target.value)}
-          className="mt-1.5 w-full h-8 text-xs rounded-lg border border-border bg-muted/20 px-3 outline-none placeholder:text-muted-foreground/50 focus:border-primary/50 text-foreground"
-        />
+        </AnimatePresence>
       </div>
 
-      {/* Lead / Excerpt */}
-      <textarea
-        placeholder="Lead / zajawka artykułu..."
-        value={excerpt}
-        onChange={e => onExcerptChange(e.target.value)}
-        rows={2}
-        className="w-full text-base bg-muted/10 border border-border/50 rounded-xl px-4 py-3 resize-none outline-none placeholder:text-muted-foreground/40 focus:border-primary/40 text-foreground leading-relaxed"
-      />
-
-      {/* Divider */}
-      <div className="flex items-center gap-3 pt-1">
-        <div className="h-px flex-1 bg-border/40" />
-        <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/50">Treść artykułu</span>
-        <div className="h-px flex-1 bg-border/40" />
+      {/* Lead / Excerpt — styled as a distinct block */}
+      <div className="relative">
+        <div className="absolute left-0 top-0 bottom-0 w-1 rounded-full bg-primary/30" />
+        <textarea
+          placeholder="Napisz zajawkę artykułu..."
+          value={excerpt}
+          onChange={e => onExcerptChange(e.target.value)}
+          rows={2}
+          className="w-full text-lg pl-4 bg-transparent border-none resize-none outline-none placeholder:text-muted-foreground/30 text-foreground/80 leading-relaxed font-medium"
+        />
       </div>
     </div>
   );
@@ -1797,9 +1822,9 @@ export default function BlockCanvas({ blocks, onChange, articleHeader, content, 
           </div>
         </div>
 
-        {/* Canvas body — full width, generous padding */}
-        <div className="flex-1 overflow-y-auto">
-          <div className="w-full max-w-none px-4 py-8 sm:px-6 lg:px-10">
+        {/* Canvas body — full width document surface */}
+        <div className="flex-1 overflow-y-auto bg-background">
+          <div className="w-full max-w-4xl mx-auto px-5 py-8 sm:px-8 lg:px-10">
 
             {/* Article header (title, slug, image, lead) */}
             {articleHeader && !previewMode && (
@@ -1816,24 +1841,39 @@ export default function BlockCanvas({ blocks, onChange, articleHeader, content, 
               </div>
             )}
 
-            {/* WYSIWYG content editor — shown when content prop is provided */}
-            {onContentChange && !previewMode && (
-              <div className="mb-6">
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="h-px flex-1 bg-border/40" />
-                  <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/50">Treść artykułu (edytor)</span>
-                  <div className="h-px flex-1 bg-border/40" />
-                </div>
-                <div className="rounded-2xl border border-border bg-card shadow-sm overflow-hidden">
-                  <InlineTiptap
-                    value={content ?? ""}
-                    onChange={onContentChange}
-                    placeholder="Zacznij pisać treść artykułu... (/ aby wstawić blok)"
-                  />
-                </div>
-              </div>
+            {/* ── Unified document surface: content editor + blocks ── */}
+            {!previewMode && (
+              <>
+                {/* Primary WYSIWYG writing surface */}
+                {onContentChange && (
+                  <div className="mb-4 min-h-[120px]">
+                    <InlineTiptap
+                      value={content ?? ""}
+                      onChange={onContentChange}
+                      placeholder="Zacznij pisać treść artykułu... Wpisz / aby wstawić blok"
+                      onInsertBlock={(type) => {
+                        const newBlock = createBlock(type as ArticleContentBlockType);
+                        onChange([...blocks, newBlock]);
+                      }}
+                    />
+                  </div>
+                )}
+
+                {/* Blocks divider — only show when there are blocks */}
+                {blocks.length > 0 && (
+                  <div className="flex items-center gap-3 my-4">
+                    <div className="h-px flex-1 bg-border/30" />
+                    <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/40 flex items-center gap-1.5">
+                      <Layers className="w-3 h-3" />
+                      Bloki treści ({blocks.length})
+                    </span>
+                    <div className="h-px flex-1 bg-border/30" />
+                  </div>
+                )}
+              </>
             )}
 
+            {/* Content preview in preview mode */}
             {onContentChange && previewMode && content && (
               <div
                 className="mb-6 article-content prose prose-sm max-w-none text-foreground leading-relaxed"
@@ -1841,21 +1881,22 @@ export default function BlockCanvas({ blocks, onChange, articleHeader, content, 
               />
             )}
 
-            {blocks.length === 0 && !previewMode && (
+            {/* Empty state — only when no content editor AND no blocks */}
+            {blocks.length === 0 && !onContentChange && !previewMode && (
               <motion.div
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="py-20 text-center"
+                className="py-16 text-center"
               >
-                <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-3xl border-2 border-dashed border-border bg-muted/20">
-                  <Sparkles className="h-7 w-7 text-muted-foreground/40" />
+                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border-2 border-dashed border-border bg-muted/20">
+                  <Sparkles className="h-6 w-6 text-muted-foreground/40" />
                 </div>
                 <p className="text-base font-semibold text-foreground">Zacznij budować artykuł</p>
-                <p className="mt-1 text-sm text-muted-foreground">Kliknij <kbd className="rounded border border-border bg-muted px-1 py-0.5 text-xs font-mono">+</kbd> lub wpisz <kbd className="rounded border border-border bg-muted px-1 py-0.5 text-xs font-mono">/</kbd> w paragrafie</p>
+                <p className="mt-1 text-sm text-muted-foreground">Kliknij <kbd className="rounded border border-border bg-muted px-1 py-0.5 text-xs font-mono">+</kbd> lub wpisz <kbd className="rounded border border-border bg-muted px-1 py-0.5 text-xs font-mono">/</kbd></p>
                 <button
                   type="button"
                   onClick={() => handleOpenLibrary(null)}
-                  className="mt-5 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+                  className="mt-4 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
                 >
                   <Plus className="h-4 w-4" />
                   Dodaj pierwszy blok
@@ -1863,8 +1904,8 @@ export default function BlockCanvas({ blocks, onChange, articleHeader, content, 
               </motion.div>
             )}
 
-            {blocks.length === 0 && previewMode && (
-              <div className="py-20 text-center text-sm text-muted-foreground">Brak bloków do podglądu.</div>
+            {blocks.length === 0 && previewMode && !content && (
+              <div className="py-20 text-center text-sm text-muted-foreground">Brak treści do podglądu.</div>
             )}
 
             {previewMode ? (
