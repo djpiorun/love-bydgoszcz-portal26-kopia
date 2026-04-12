@@ -378,6 +378,18 @@ body {
   border-radius: 1rem;
   margin: 1.5em 0;
 }
+.article-content mark {
+  background: hsl(var(--primary) / 0.15);
+  padding: 0.1em 0.2em;
+  border-radius: 0.2em;
+}
+.article-content u {
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1.5px;
+}
+.article-content s {
+  text-decoration-color: hsl(var(--muted-foreground) / 0.5);
+}
 .article-content code {
   background: hsl(var(--muted));
   padding: 0.15em 0.4em;

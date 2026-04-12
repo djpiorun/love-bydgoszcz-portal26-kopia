@@ -11,7 +11,7 @@ import {
   ArrowRight, CheckCircle, XSquare, AlertTriangle, Info, Quote,
   Star, Code2, Radio, Clock, User, Mail, BarChart3, CheckSquare,
   LayoutTemplate, Pencil, List as ListIcon, ChevronLeft, ChevronRight,
-  Hash, Layers,
+  Hash, Layers, Undo2, Redo2,
 } from "lucide-react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
@@ -22,6 +22,7 @@ import Highlight from "@tiptap/extension-highlight";
 import { TextStyle } from "@tiptap/extension-text-style";
 import FontFamily from "@tiptap/extension-font-family";
 import Color from "@tiptap/extension-color";
+import ImageExtension from "@tiptap/extension-image";
 import { Extension } from "@tiptap/core";
 import {
   Bold, Italic, Underline, Strikethrough, AlignLeft, AlignCenter,
@@ -143,11 +144,12 @@ function SlashCommandPalette({
 }
 
 // ─── Inline Tiptap for paragraph blocks ──────────────────────────────────────
-function InlineTiptap({ value, onChange, placeholder = "Zacznij pisać... (/ aby wstawić blok)", onInsertBlock }: {
+function InlineTiptap({ value, onChange, placeholder = "Zacznij pisać... (/ aby wstawić blok)", onInsertBlock, minHeight = "2em" }: {
   value: string;
   onChange: (html: string) => void;
   placeholder?: string;
   onInsertBlock?: (type: string) => void;
+  minHeight?: string;
 }) {
   const [toolbarVisible, setToolbarVisible] = useState(false);
   const [slashQuery, setSlashQuery] = useState<string | null>(null);
@@ -164,6 +166,7 @@ function InlineTiptap({ value, onChange, placeholder = "Zacznij pisać... (/ aby
       FontFamily.configure({ types: ["textStyle"] }),
       FontSize,
       Color.configure({ types: ["textStyle"] }),
+      ImageExtension.configure({ inline: false, allowBase64: false }),
     ],
     content: value,
     onUpdate: ({ editor }) => {
@@ -183,7 +186,8 @@ function InlineTiptap({ value, onChange, placeholder = "Zacznij pisać... (/ aby
     onBlur: () => setTimeout(() => { setToolbarVisible(false); }, 200),
     editorProps: {
       attributes: {
-        class: "outline-none min-h-[2em] text-foreground leading-relaxed text-[15px]",
+        class: `outline-none text-foreground leading-relaxed text-[15px]`,
+        style: `min-height: ${minHeight}`,
         "data-placeholder": placeholder,
       },
     },
@@ -265,6 +269,13 @@ function InlineTiptap({ value, onChange, placeholder = "Zacznij pisać... (/ aby
               if (url) editor.chain().focus().setLink({ href: url }).run();
               else editor.chain().focus().unsetLink().run();
             }} active={editor.isActive("link")} title="Link"><Link2 className="h-3.5 w-3.5" /></ToolBtn>
+            <ToolBtn onClick={() => {
+              const url = window.prompt("URL obrazka:");
+              if (url) editor.chain().focus().setImage({ src: url }).run();
+            }} active={false} title="Wstaw obraz"><ImageIcon className="h-3.5 w-3.5" /></ToolBtn>
+            <div className="mx-1 h-4 w-px bg-border" />
+            <ToolBtn onClick={() => editor.chain().focus().undo().run()} active={false} title="Cofnij (Ctrl+Z)"><Undo2 className="h-3.5 w-3.5" /></ToolBtn>
+            <ToolBtn onClick={() => editor.chain().focus().redo().run()} active={false} title="Ponów (Ctrl+Shift+Z)"><Redo2 className="h-3.5 w-3.5" /></ToolBtn>
           </motion.div>
         )}
       </AnimatePresence>
@@ -282,7 +293,7 @@ function InlineTiptap({ value, onChange, placeholder = "Zacznij pisać... (/ aby
 
       <EditorContent
         editor={editor}
-        className="article-content prose prose-sm max-w-none [&_.ProseMirror]:outline-none [&_.ProseMirror_p.is-editor-empty:first-child::before]:content-[attr(data-placeholder)] [&_.ProseMirror_p.is-editor-empty:first-child::before]:text-muted-foreground/40 [&_.ProseMirror_p.is-editor-empty:first-child::before]:pointer-events-none [&_.ProseMirror_p.is-editor-empty:first-child::before]:float-left [&_.ProseMirror_p.is-editor-empty:first-child::before]:h-0"
+        className="article-content prose prose-sm max-w-none [&_.ProseMirror]:outline-none [&_.ProseMirror]:py-1 [&_.ProseMirror_p.is-editor-empty:first-child::before]:content-[attr(data-placeholder)] [&_.ProseMirror_p.is-editor-empty:first-child::before]:text-muted-foreground/30 [&_.ProseMirror_p.is-editor-empty:first-child::before]:pointer-events-none [&_.ProseMirror_p.is-editor-empty:first-child::before]:float-left [&_.ProseMirror_p.is-editor-empty:first-child::before]:h-0 [&_.ProseMirror_p.is-editor-empty:first-child::before]:italic"
       />
     </div>
   );
@@ -1939,13 +1950,14 @@ export default function BlockCanvas({ blocks, onChange, articleHeader, content, 
             {/* ── Unified document surface: content editor + blocks ── */}
             {!previewMode && (
               <>
-                {/* Primary WYSIWYG writing surface */}
+                {/* Primary WYSIWYG writing surface — the main editing area */}
                 {onContentChange && (
-                  <div className="mb-4 min-h-[120px]">
+                  <div className="mb-6 min-h-[200px] rounded-xl border border-border/40 bg-card/50 px-5 py-4 shadow-sm transition-all focus-within:border-primary/30 focus-within:shadow-md focus-within:bg-card">
                     <InlineTiptap
                       value={content ?? ""}
                       onChange={onContentChange}
                       placeholder="Zacznij pisać treść artykułu... Wpisz / aby wstawić blok"
+                      minHeight="180px"
                       onInsertBlock={(type) => {
                         const newBlock = createBlock(type as ArticleContentBlockType);
                         onChange([...blocks, newBlock]);
