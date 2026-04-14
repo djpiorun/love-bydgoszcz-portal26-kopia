@@ -106,6 +106,25 @@ export const get = query({
   },
 });
 
+export const getForSitemap = query({
+  args: {},
+  handler: async (ctx) => {
+    const articles = await ctx.db
+      .query("articles")
+      .withIndex("by_publishedAt")
+      .order("desc")
+      .take(1000);
+    return articles
+      .filter(isPublicArticle)
+      .map((a) => ({
+        slug: a.slug || null,
+        title: a.title,
+        publishedAt: a.publishedAt,
+        updatedAt: (a as any).updatedAt ?? null,
+      }));
+  },
+});
+
 export const search = query({
   args: { query: v.string() },
   handler: async (ctx, args) => {
