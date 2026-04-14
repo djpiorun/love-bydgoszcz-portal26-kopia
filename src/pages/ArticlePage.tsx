@@ -1371,6 +1371,67 @@ const DEFAULT_ELEMENT_ORDER = [
   "patronage", "partner", "author_footer", "source", "bibliography", "tags", "comments"
 ];
 
+// ─── NewsArticle JSON-LD injection ────────────────────────────────────────────
+function useNewsArticleJsonLd(article: any, canonicalHref: string | null) {
+  useEffect(() => {
+    if (!article) return;
+
+    const baseUrl = window.location.origin;
+    const articleUrl = canonicalHref
+      ? (canonicalHref.startsWith("http") ? canonicalHref : `${baseUrl}${canonicalHref}`)
+      : window.location.href;
+
+    const jsonLd = {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": articleUrl,
+      },
+      "headline": article.title,
+      "description": article.excerpt || article.seoDescription || "",
+      "image": article.imageUrl ? [article.imageUrl] : [],
+      "datePublished": new Date(article.publishedAt).toISOString(),
+      "dateModified": article.updatedAt
+        ? new Date(article.updatedAt).toISOString()
+        : new Date(article.publishedAt).toISOString(),
+      "author": {
+        "@type": "Person",
+        "name": article.author || "Redakcja Love Bydgoszcz",
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Love Bydgoszcz",
+        "logo": {
+          "@type": "ImageObject",
+          "url": `${baseUrl}/assets/logo-lovebydgoszcz.png`,
+        },
+      },
+      "isPartOf": {
+        "@type": ["CreativeWork", "Product"],
+        "name": "Love Bydgoszcz",
+        "productID": "CAow6cjEDA:openaccess",
+      },
+      "isAccessibleForFree": "True",
+    };
+
+    const SCRIPT_ID = "article-jsonld";
+    let tag = document.getElementById(SCRIPT_ID) as HTMLScriptElement | null;
+    if (!tag) {
+      tag = document.createElement("script");
+      tag.id = SCRIPT_ID;
+      tag.type = "application/ld+json";
+      document.head.appendChild(tag);
+    }
+    tag.textContent = JSON.stringify(jsonLd);
+
+    return () => {
+      const existing = document.getElementById(SCRIPT_ID);
+      if (existing) existing.remove();
+    };
+  }, [article, canonicalHref]);
+}
+
 export default function ArticlePage() {
   const params = useParams<{ id?: string, slug?: string }>();
   const id = params.id || params.slug;
