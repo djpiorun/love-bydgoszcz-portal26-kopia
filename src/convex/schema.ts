@@ -879,6 +879,7 @@ const schema = defineSchema(
       labelMustKnow: v.optional(v.boolean()),
       labelAuthorArticle: v.optional(v.boolean()),
       label18Plus: v.optional(v.boolean()),
+      labelDepresja: v.optional(v.boolean()),
       // Article footer / bibliography
       bibliography: v.optional(v.string()),
       sources: v.optional(v.string()),

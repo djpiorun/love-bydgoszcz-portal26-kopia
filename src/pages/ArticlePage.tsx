@@ -29,7 +29,8 @@ import {
   BookmarkPlus, Star, Tag, Zap, AlertTriangle, Info, PenTool,
   Newspaper, Mic, BarChart2, FileText, Lightbulb, Users, Send,
   DollarSign, ExternalLink, BookOpen,
-  RefreshCw, Link2, ShieldCheck, Flame, Home, ZoomIn, X
+  RefreshCw, Link2, ShieldCheck, Flame, Home, ZoomIn, X,
+  PhoneCall, HeartHandshake,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -522,6 +523,76 @@ function ImportantBanner() {
 }
 
 /** KOMUNIKAT PRASOWY — ramka na dole artykułu */
+/** DEPRESJA — ramka wsparcia kryzysowego na dole artykułu */
+function DepressionSupportBox() {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, delay: 0.4 }}
+      className="mt-10 overflow-hidden rounded-2xl border-2 border-violet-200 bg-gradient-to-br from-violet-50 via-white to-indigo-50 shadow-lg shadow-violet-100/50 dark:from-violet-950/30 dark:via-background dark:to-indigo-950/20 dark:border-violet-800/50"
+    >
+      {/* Top accent bar */}
+      <div className="h-1.5 w-full bg-gradient-to-r from-violet-500 via-purple-500 to-indigo-500" />
+
+      <div className="p-6 sm:p-8">
+        {/* Header */}
+        <div className="flex items-start gap-4 mb-5">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center flex-shrink-0 shadow-lg shadow-violet-500/30">
+            <HeartHandshake className="w-6 h-6 text-white" />
+          </div>
+          <div>
+            <p className="text-xs font-black text-violet-600 dark:text-violet-400 uppercase tracking-widest mb-1">Ważna informacja</p>
+            <h3 className="text-xl font-black text-foreground leading-tight">Gdzie szukać pomocy?</h3>
+          </div>
+        </div>
+
+        <p className="text-sm text-muted-foreground leading-relaxed mb-5">
+          Jeśli przeżywasz trudny czas, jesteś w kryzysie lub masz myśli samobójcze — nie zostawaj z tym sam/a. Wsparcie jest dostępne bezpłatnie, całą dobę.
+        </p>
+
+        {/* Helplines */}
+        <div className="grid gap-3 sm:grid-cols-3 mb-5">
+          {[
+            { number: "800 70 22 22", label: "Centrum Wsparcia", desc: "Czynne 24/7", color: "bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300" },
+            { number: "116 111", label: "Telefon Zaufania", desc: "Dla dzieci i młodzieży", color: "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300" },
+            { number: "116 123", label: "Wsparcie dla dorosłych", desc: "Bezpłatna pomoc", color: "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300" },
+          ].map((line) => (
+            <a
+              key={line.number}
+              href={`tel:${line.number.replace(/\s/g, "")}`}
+              className={`flex items-center gap-3 rounded-xl border border-border/50 bg-background/80 p-3.5 transition-all hover:shadow-md hover:-translate-y-0.5 ${line.color}`}
+            >
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-current/10">
+                <PhoneCall className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="font-black text-base leading-none">{line.number}</p>
+                <p className="text-xs font-semibold mt-0.5 opacity-80 truncate">{line.label}</p>
+                <p className="text-[10px] opacity-60 truncate">{line.desc}</p>
+              </div>
+            </a>
+          ))}
+        </div>
+
+        {/* Emergency */}
+        <div className="flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 dark:bg-red-950/20 dark:border-red-900/50 px-4 py-3">
+          <div className="w-8 h-8 rounded-lg bg-red-500 flex items-center justify-center flex-shrink-0">
+            <PhoneCall className="w-4 h-4 text-white" />
+          </div>
+          <p className="text-sm font-semibold text-red-700 dark:text-red-400">
+            W sytuacji bezpośredniego zagrożenia życia zadzwoń pod numer <strong className="font-black">112</strong>
+          </p>
+        </div>
+
+        <p className="mt-4 text-xs text-muted-foreground text-center">
+          Nie musisz radzić sobie z tym sam/a. Pomoc jest bezpłatna i dostępna całą dobę.
+        </p>
+      </div>
+    </motion.div>
+  );
+}
+
 function PressReleaseFooterBlock({ title }: { title: string }) {
   return (
     <motion.div
@@ -1922,6 +1993,17 @@ export default function ArticlePage() {
               </div>
             ) : (
               <OurNewsFooterBlock title={article.title} />
+            )
+          )}
+
+          {/* Depression support box */}
+          {(article as any).labelDepresja && (
+            articleLayout === "hero" || articleLayout === "magazine" ? (
+              <div className={articleContainerClass}>
+                <DepressionSupportBox />
+              </div>
+            ) : (
+              <DepressionSupportBox />
             )
           )}
 
