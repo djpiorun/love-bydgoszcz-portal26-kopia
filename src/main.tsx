@@ -150,32 +150,44 @@ function MobileViewportPadding() {
   return null;
 }
 
+const SITE_DOMAIN = "https://lovebydgoszcz.pl";
+
+// Public pages where copy attribution should be active
+function isPublicPage(pathname: string): boolean {
+  const adminPaths = ["/panel", "/auth", "/logowanie"];
+  return !adminPaths.some((p) => pathname.startsWith(p));
+}
+
 function CopyAttribution() {
   const location = useLocation();
+
   useEffect(() => {
-    // Only on public pages, not admin panel
-    if (location.pathname.startsWith("/panel")) return;
+    if (!isPublicPage(location.pathname)) return;
 
     const handleCopy = (e: ClipboardEvent) => {
       const selection = window.getSelection();
       if (!selection || selection.isCollapsed) return;
-      const selectedText = selection.toString();
+      const selectedText = selection.toString().trim();
       if (selectedText.length < 20) return; // Only for meaningful selections
 
-      const pageUrl = window.location.href;
-      const attribution = `\n\nCzytaj więcej na Love Bydgoszcz: ${pageUrl}`;
+      // Build canonical URL using the production domain
+      const canonicalUrl = `${SITE_DOMAIN}${location.pathname}${location.search}`;
+      const attribution = `\n\nCzytaj więcej na Love Bydgoszcz: ${canonicalUrl}`;
       const fullText = selectedText + attribution;
 
       if (e.clipboardData) {
         e.clipboardData.setData("text/plain", fullText);
-        e.clipboardData.setData("text/html", `${selectedText}<br><br>Czytaj więcej na Love Bydgoszcz: <a href="${pageUrl}">${pageUrl}</a>`);
+        e.clipboardData.setData(
+          "text/html",
+          `${selectedText}<br><br>Czytaj więcej na Love Bydgoszcz: <a href="${canonicalUrl}">${canonicalUrl}</a>`
+        );
         e.preventDefault();
       }
     };
 
     document.addEventListener("copy", handleCopy);
     return () => document.removeEventListener("copy", handleCopy);
-  }, [location.pathname]);
+  }, [location.pathname, location.search]);
 
   return null;
 }
@@ -256,7 +268,6 @@ createRoot(document.getElementById("root")!).render(
           <RouteSyncer />
           <MobileViewportPadding />
           <ThemeColorSync />
-          <CopyAttribution />
           <CopyAttribution />
           <Suspense fallback={<RouteLoading />}>
             <AnimatedRoutes />
