@@ -150,6 +150,36 @@ function MobileViewportPadding() {
   return null;
 }
 
+function CopyAttribution() {
+  const location = useLocation();
+  useEffect(() => {
+    // Only on public pages, not admin panel
+    if (location.pathname.startsWith("/panel")) return;
+
+    const handleCopy = (e: ClipboardEvent) => {
+      const selection = window.getSelection();
+      if (!selection || selection.isCollapsed) return;
+      const selectedText = selection.toString();
+      if (selectedText.length < 20) return; // Only for meaningful selections
+
+      const pageUrl = window.location.href;
+      const attribution = `\n\nCzytaj więcej na Love Bydgoszcz: ${pageUrl}`;
+      const fullText = selectedText + attribution;
+
+      if (e.clipboardData) {
+        e.clipboardData.setData("text/plain", fullText);
+        e.clipboardData.setData("text/html", `${selectedText}<br><br>Czytaj więcej na Love Bydgoszcz: <a href="${pageUrl}">${pageUrl}</a>`);
+        e.preventDefault();
+      }
+    };
+
+    document.addEventListener("copy", handleCopy);
+    return () => document.removeEventListener("copy", handleCopy);
+  }, [location.pathname]);
+
+  return null;
+}
+
 function AnimatedRoutes() {
   const location = useLocation();
   return (
@@ -226,6 +256,8 @@ createRoot(document.getElementById("root")!).render(
           <RouteSyncer />
           <MobileViewportPadding />
           <ThemeColorSync />
+          <CopyAttribution />
+          <CopyAttribution />
           <Suspense fallback={<RouteLoading />}>
             <AnimatedRoutes />
           </Suspense>
