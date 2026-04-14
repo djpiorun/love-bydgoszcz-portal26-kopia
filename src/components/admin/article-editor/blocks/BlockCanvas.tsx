@@ -1314,6 +1314,7 @@ function BlockRow({
   onToggleHidden,
   onAddAfter,
   onInsertBlock,
+  blockRef,
 }: {
   block: ArticleContentBlock;
   index: number;
@@ -1328,6 +1329,7 @@ function BlockRow({
   onToggleHidden: () => void;
   onAddAfter: () => void;
   onInsertBlock?: (type: string) => void;
+  blockRef?: (el: HTMLElement | null) => void;
 }) {
   const dragControls = useDragControls();
   const isHidden = block.settings?.hidden;
@@ -1347,6 +1349,7 @@ function BlockRow({
       value={block}
       dragListener={false}
       dragControls={dragControls}
+      ref={blockRef as any}
     >
       <div className="group relative" style={{ paddingTop: isSelected ? "2.5rem" : undefined }}>
         {/* Floating block toolbar — appears above selected block */}
@@ -2037,26 +2040,23 @@ export default function BlockCanvas({ blocks, onChange, articleHeader, content, 
 
                 <Reorder.Group axis="y" values={blocks} onReorder={onChange} className="space-y-0">
                   {blocks.map((block, index) => (
-                    <div
+                    <BlockRow
                       key={block.id}
-                      ref={(el) => { blockRefs.current[block.id] = el; }}
-                    >
-                      <BlockRow
-                        block={block}
-                        index={index}
-                        total={blocks.length}
-                        isSelected={selectedId === block.id}
-                        previewMode={false}
-                        onSelect={() => setSelectedId(selectedId === block.id ? null : block.id)}
-                        onUpdate={handleUpdateBlock}
-                        onDelete={() => handleDeleteBlock(block.id)}
-                        onDuplicate={() => handleDuplicateBlock(block.id)}
-                        onMove={(dir) => handleMoveBlock(block.id, dir)}
-                        onToggleHidden={() => handleToggleHidden(block.id)}
-                        onAddAfter={() => handleOpenLibrary(index)}
-                        onInsertBlock={(type) => handleInsertBlockAfter(block.id, type)}
-                      />
-                    </div>
+                      block={block}
+                      index={index}
+                      total={blocks.length}
+                      isSelected={selectedId === block.id}
+                      previewMode={false}
+                      onSelect={() => setSelectedId(selectedId === block.id ? null : block.id)}
+                      onUpdate={handleUpdateBlock}
+                      onDelete={() => handleDeleteBlock(block.id)}
+                      onDuplicate={() => handleDuplicateBlock(block.id)}
+                      onMove={(dir) => handleMoveBlock(block.id, dir)}
+                      onToggleHidden={() => handleToggleHidden(block.id)}
+                      onAddAfter={() => handleOpenLibrary(index)}
+                      onInsertBlock={(type) => handleInsertBlockAfter(block.id, type)}
+                      blockRef={(el) => { blockRefs.current[block.id] = el; }}
+                    />
                   ))}
                 </Reorder.Group>
               </>
