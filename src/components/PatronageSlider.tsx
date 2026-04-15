@@ -30,8 +30,8 @@ export default function PatronageSlider() {
   const prevSlide = () => setCurrentIndex((prev) => (prev - 1 + patronages.length) % patronages.length);
 
   return (
-    <div className="relative pt-6 mt-6">
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1 bg-gradient-to-r from-amber-500 to-orange-600 text-white px-4 py-1 rounded-full text-[10px] font-black uppercase tracking-wider shadow-lg">
+    <div className="relative mt-10 pt-8">
+      <div className="absolute top-2 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1 bg-gradient-to-r from-amber-500 to-orange-600 text-white px-4 py-1 rounded-full text-[10px] font-black uppercase tracking-wider shadow-lg">
         <Star className="w-3 h-3 fill-current" />
         Patronat Redakcji
       </div>
