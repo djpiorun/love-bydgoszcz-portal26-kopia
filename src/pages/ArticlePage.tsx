@@ -1848,8 +1848,8 @@ export default function ArticlePage() {
           )}
 
           {showPartnerCard && (
-            <div className="mb-6 flex justify-end">
-              <div className="w-full sm:max-w-[320px]">
+            <div className="mb-6 flex justify-center">
+              <div className="w-full max-w-md">
                 <PartnerSponsorCard article={article} />
               </div>
             </div>

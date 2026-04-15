@@ -3220,6 +3220,66 @@ const wynik = "przyklad";</code></pre>`).run();
 
                 {bottomTab === "additional" && (
                   <div className="grid grid-cols-1 gap-4">
+                    {/* Aktualizacja publikacji */}
+                    <CollapsibleSection title="Aktualizacja publikacji" defaultOpen={true}>
+                      <div className="space-y-3">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={togglePublicationUpdates}
+                          className={`w-full justify-center ${form.showUpdates ? "border-primary/30 bg-primary/5 text-primary hover:bg-primary/10" : ""}`}
+                        >
+                          <Plus className="w-4 h-4 mr-1.5" />
+                          {form.showUpdates ? "Aktualizacje publikacji: Wyłącz" : "Aktualizacje publikacji: Włącz"}
+                        </Button>
+
+                        {form.showUpdates && (
+                          <div ref={publicationUpdatesRef} className="space-y-3">
+                            {publicationUpdates.map((update, index) => (
+                              <div key={update.id ?? `draft-${index}`} className="rounded-xl border border-blue-200 bg-blue-50/50 dark:border-blue-900 dark:bg-blue-950/20 p-3 space-y-2">
+                                <div className="flex items-center justify-between">
+                                  <p className="text-[11px] font-bold uppercase tracking-wide text-blue-600 dark:text-blue-400">
+                                    Aktualizacja {index + 1}
+                                  </p>
+                                  <div className="flex items-center gap-1.5">
+                                    <input
+                                      type="datetime-local"
+                                      value={new Date(update.publishedAt).toISOString().slice(0, 16)}
+                                      onChange={e => updatePublicationUpdateDraft(index, { publishedAt: new Date(e.target.value).getTime() })}
+                                      className="h-7 text-[11px] rounded-md border border-input bg-background px-2 py-0.5"
+                                    />
+                                    <button
+                                      type="button"
+                                      onClick={() => removePublicationUpdateDraft(index)}
+                                      className="h-7 w-7 flex items-center justify-center rounded-md hover:bg-red-100 hover:text-red-600 text-muted-foreground transition-colors"
+                                    >
+                                      <Trash2 className="w-3.5 h-3.5" />
+                                    </button>
+                                  </div>
+                                </div>
+                                <Textarea
+                                  value={update.content}
+                                  onChange={e => updatePublicationUpdateDraft(index, { content: e.target.value })}
+                                  placeholder="Treść aktualizacji..."
+                                  className="min-h-[80px] resize-none text-sm"
+                                />
+                              </div>
+                            ))}
+                            <Button
+                              type="button"
+                              variant="outline"
+                              onClick={addPublicationUpdateDraft}
+                              className="w-full justify-center"
+                            >
+                              <Plus className="w-4 h-4 mr-1.5" />
+                              Dodaj kolejną aktualizację
+                            </Button>
+                          </div>
+                        )}
+                      </div>
+                    </CollapsibleSection>
+
+                    {/* Ankieta */}
                     <CollapsibleSection title="Ankieta" defaultOpen={true}>
                       <div className="space-y-3">
                         <Button
@@ -3242,61 +3302,42 @@ const wynik = "przyklad";</code></pre>`).run();
                       </div>
                     </CollapsibleSection>
 
-                    <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                    <CollapsibleSection title="Aktualizacja publikacji" defaultOpen={true}>
-                      <div>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          onClick={togglePublicationUpdates}
-                          className={`w-full justify-center ${form.showUpdates ? "border-primary/30 bg-primary/5 text-primary hover:bg-primary/10" : ""}`}
-                        >
-                          <Plus className="w-4 h-4 mr-1.5" />
-                          {form.showUpdates ? "Aktualizacje publikacji: Wyłącz" : "Aktualizacje publikacji: Włącz"}
-                        </Button>
-                      </div>
-                    </CollapsibleSection>
-
+                    {/* Partner / Sponsor */}
                     <CollapsibleSection title="Partner / Sponsor" defaultOpen={true}>
                       <div className="space-y-3">
-                        <div className="rounded-xl border border-border bg-muted/20 px-3 py-2.5 text-[11px] leading-relaxed text-muted-foreground">
-                          Karta partnera wyświetla się w górnej części artykułu po prawej stronie. Jeśli dodasz logo, ono zastąpi nazwę. Link prowadzi do strony partnera lub sponsora.
-                        </div>
-                        <Input value={form.partnerName ?? ""} onChange={e => set("partnerName", e.target.value)} placeholder="Nazwa partnera lub sponsora" className="h-8 text-sm" />
-                        <div className="flex gap-1">
-                          <Input value={form.partnerUrl ?? ""} onChange={e => set("partnerUrl", e.target.value)} placeholder="URL partnera / sponsora" className="h-8 text-sm flex-1" />
-                          {form.partnerUrl && (
-                            <a href={form.partnerUrl} target="_blank" rel="noreferrer" className="h-8 w-8 flex items-center justify-center rounded-md border border-border hover:bg-muted transition-colors flex-shrink-0">
-                              <ExternalLink className="w-3 h-3 text-muted-foreground" />
-                            </a>
-                          )}
-                        </div>
-                        <Input value={form.partnerLogoUrl ?? ""} onChange={e => set("partnerLogoUrl", e.target.value)} placeholder="URL logo partnera" className="h-8 text-sm" />
-                        <Input value={form.partnerLabel ?? ""} onChange={e => set("partnerLabel", e.target.value)} placeholder="Etykieta nad kartą, np. Partner artykułu" className="h-8 text-sm" />
-                        {(form.partnerName || form.partnerLogoUrl || form.partnerLabel) && (
-                          <div className="rounded-[18px] border border-border bg-background p-3">
-                            <p className="text-[10px] font-black uppercase tracking-[0.16em] text-muted-foreground">
-                              {form.partnerLabel || "Partner / Sponsor artykułu"}
-                            </p>
-                            <div className="mt-2 flex items-center gap-3">
-                              {form.partnerLogoUrl ? (
-                                <img src={form.partnerLogoUrl} alt={form.partnerName || "Partner"} className="max-h-10 max-w-[120px] object-contain" />
-                              ) : (
-                                <p className="text-sm font-bold text-foreground">{form.partnerName || "Nazwa partnera"}</p>
+                        <div className="rounded-xl border border-amber-200 bg-amber-50/50 dark:border-amber-900 dark:bg-amber-950/20 px-4 py-3">
+                          <p className="text-[11px] font-bold uppercase tracking-wide text-amber-700 dark:text-amber-400 mb-2">Karta partnera</p>
+                          <p className="text-[11px] leading-relaxed text-muted-foreground mb-3">
+                            Wyświetla się nad tytułem artykułu na środku strony. Jeśli dodasz logo, zastąpi ono nazwę.
+                          </p>
+                          <div className="grid gap-2 sm:grid-cols-2">
+                            <Input value={form.partnerName ?? ""} onChange={e => set("partnerName", e.target.value)} placeholder="Nazwa partnera" className="h-8 text-sm" />
+                            <div className="flex gap-1">
+                              <Input value={form.partnerUrl ?? ""} onChange={e => set("partnerUrl", e.target.value)} placeholder="URL partnera" className="h-8 text-sm flex-1" />
+                              {form.partnerUrl && (
+                                <a href={form.partnerUrl} target="_blank" rel="noreferrer" className="h-8 w-8 flex items-center justify-center rounded-md border border-border hover:bg-muted transition-colors flex-shrink-0">
+                                  <ExternalLink className="w-3 h-3 text-muted-foreground" />
+                                </a>
                               )}
                             </div>
+                            <Input value={form.partnerLogoUrl ?? ""} onChange={e => set("partnerLogoUrl", e.target.value)} placeholder="URL logo partnera" className="h-8 text-sm" />
+                            <Input value={form.partnerLabel ?? ""} onChange={e => set("partnerLabel", e.target.value)} placeholder="Etykieta, np. Partner artykułu" className="h-8 text-sm" />
                           </div>
-                        )}
+                          {(form.partnerName || form.partnerLogoUrl || form.partnerLabel) && (
+                            <div className="mt-3 rounded-2xl border border-border bg-background p-3 flex items-center justify-center gap-3">
+                              <p className="text-[10px] font-black uppercase tracking-[0.16em] text-muted-foreground">
+                                {form.partnerLabel || "Partner / Sponsor artykułu"}
+                              </p>
+                              {form.partnerLogoUrl ? (
+                                <img src={form.partnerLogoUrl} alt={form.partnerName || "Partner"} className="max-h-8 max-w-[100px] object-contain" />
+                              ) : form.partnerName ? (
+                                <p className="text-sm font-bold text-foreground">{form.partnerName}</p>
+                              ) : null}
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </CollapsibleSection>
-
-                    {!isBydgoszczanieCategory && (
-                      <CollapsibleSection title="Osoba / Bohater artykułu" defaultOpen={true}>
-                        <Input value={form.personName ?? ""} onChange={e => set("personName", e.target.value)} placeholder="Imię i nazwisko osoby" className="h-8 text-sm" />
-                        <p className="text-xs text-muted-foreground mt-1">Wyświetlane w artykułach kategorii Bydgoszczanie</p>
-                      </CollapsibleSection>
-                    )}
-                    </div>
                   </div>
                 )}
           </div>}
