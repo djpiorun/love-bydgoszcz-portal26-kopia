@@ -163,6 +163,7 @@ function formatDate(ts: number) {
     day: "numeric",
     month: "long",
     year: "numeric",
+    timeZone: "Europe/Warsaw",
   });
 }
 
@@ -173,6 +174,7 @@ function formatDateTime(ts: number) {
     year: "numeric",
     hour: "2-digit",
     minute: "2-digit",
+    timeZone: "Europe/Warsaw",
   });
 }
 
@@ -186,10 +188,10 @@ function ImageCredit({ credit }: { credit?: string }) {
 }
 
 function getTitleClasses(title: string) {
-  const base = "font-black text-foreground tracking-tight";
-  if (title.length > 110) return `${base} text-2xl sm:text-3xl lg:text-4xl leading-[1.08]`;
-  if (title.length > 65) return `${base} text-3xl sm:text-4xl lg:text-[2.75rem] leading-[1.05]`;
-  return `${base} text-3xl sm:text-4xl lg:text-[3rem] leading-[1.02]`;
+  const base = "font-black text-foreground tracking-[-0.03em]";
+  if (title.length > 110) return `${base} text-[1.65rem] sm:text-3xl lg:text-[2.5rem] leading-[1.12]`;
+  if (title.length > 65) return `${base} text-[1.85rem] sm:text-[2.2rem] lg:text-[2.85rem] leading-[1.08]`;
+  return `${base} text-[2rem] sm:text-[2.5rem] lg:text-[3.25rem] leading-[1.05]`;
 }
 
 function getBydgoszczanieTitleClasses(title: string) {
@@ -660,30 +662,33 @@ function PartnerSponsorCard({ article }: { article: any }) {
   const hasLogo = !!partner.logoUrl;
   const hasUrl = !!partner.url;
 
-  const linkedVisual = (
-    <div className="mt-3 flex min-h-12 items-center gap-3">
-      {hasLogo ? (
-        <img src={partner.logoUrl} alt={partner.name || "Partner"} className="max-h-12 max-w-[168px] object-contain" />
-      ) : (
-        <span className="text-[15px] font-black leading-snug tracking-[-0.02em] text-slate-900 transition-colors hover:text-primary">
-          {partner.name}
-        </span>
-      )}
+  // Logo version: show logo with tooltip for name, no text name below
+  const logoVisual = (
+    <div className="mt-3 flex items-center justify-center" title={partner.name || undefined}>
+      <img src={partner.logoUrl} alt={partner.name || "Partner"} className="max-h-14 max-w-[200px] object-contain transition-transform duration-200 hover:scale-105" />
     </div>
   );
 
+  // Name-only version: larger centered text
+  const nameVisual = (
+    <div className="mt-3 flex items-center justify-center py-2">
+      <span className="text-xl font-black leading-snug tracking-[-0.02em] text-foreground text-center">
+        {partner.name}
+      </span>
+    </div>
+  );
+
+  const visual = hasLogo ? logoVisual : nameVisual;
+
   const content = (
-    <div className="rounded-[24px] border border-slate-200/90 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(248,250,252,0.95))] px-4 py-4 shadow-[0_18px_40px_rgba(15,23,42,0.06)]">
+    <div className="rounded-[24px] border border-slate-200/90 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(248,250,252,0.95))] px-5 py-4 shadow-[0_18px_40px_rgba(15,23,42,0.06)] text-center">
       <p className="text-[10px] font-black uppercase tracking-[0.24em] text-slate-500">{partner.label}</p>
       {hasUrl ? (
-        <a href={partner.url} target="_blank" rel="noreferrer" className="inline-flex">
-          {linkedVisual}
+        <a href={partner.url} target="_blank" rel="noreferrer" className="block" title={hasLogo ? partner.name || undefined : undefined}>
+          {visual}
         </a>
       ) : (
-        linkedVisual
-      )}
-      {hasLogo && partner.name && (
-        <p className="mt-3 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">{partner.name}</p>
+        visual
       )}
     </div>
   );
@@ -1185,48 +1190,63 @@ function renderElement(
                 <RefreshCw className="h-4 w-4" />
               </span>
               <div>
-                <h3 className="text-base font-black text-foreground">Aktualizacje publikacji</h3>
+                <h3 className="text-base font-black text-foreground">
+                  {updates.length === 1 ? "Aktualizacja publikacji" : "Aktualizacje publikacji"}
+                </h3>
               </div>
             </div>
-            <span className="rounded-full border border-primary/15 bg-primary/10 px-2.5 py-1 text-[11px] font-bold text-primary">
-              {updates.length}
-            </span>
+            {updates.length > 1 && (
+              <span className="rounded-full border border-primary/15 bg-primary/10 px-2.5 py-1 text-[11px] font-bold text-primary">
+                {updates.length}
+              </span>
+            )}
           </div>
-          <div className="relative space-y-3 before:absolute before:left-[97px] before:top-2 before:bottom-2 before:w-px before:bg-gradient-to-b before:from-primary/40 before:via-primary/15 before:to-transparent max-sm:before:left-[79px]">
-            {updates.map((upd: any, index: number) => {
-              const timeLabel = new Date(upd.publishedAt).toLocaleTimeString("pl-PL", {
-                hour: "2-digit",
-                minute: "2-digit",
-              });
-              const dateLabel = new Date(upd.publishedAt).toLocaleDateString("pl-PL", {
-                day: "numeric",
-                month: "long",
-                year: "numeric",
-              });
-
+          {updates.length === 1 ? (
+            /* Single update — simple card without timeline */
+            (() => {
+              const upd = updates[0] as any;
+              const timeLabel = new Date(upd.publishedAt).toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Warsaw" });
+              const dateLabel = new Date(upd.publishedAt).toLocaleDateString("pl-PL", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Warsaw" });
               return (
-                <div key={upd._id} className="grid grid-cols-[124px_1fr] items-start gap-5 max-sm:grid-cols-[108px_1fr] max-sm:gap-4">
-                  <div className="flex items-center justify-end gap-2 pt-1 text-right">
+                <div className="rounded-2xl border border-primary/20 bg-white px-4 py-3 shadow-sm">
+                  <div className="flex items-center gap-2 mb-2">
                     <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-primary">
                       <Clock className="h-3 w-3" />
                     </span>
-                    <div className="flex flex-col items-end">
-                      <p className="text-base font-black leading-none tracking-tight text-foreground">{timeLabel}</p>
-                      <p className="mt-1 text-[10px] leading-tight text-muted-foreground">{dateLabel}</p>
-                    </div>
+                    <p className="text-sm font-bold text-foreground">{timeLabel}</p>
+                    <p className="text-[11px] text-muted-foreground">{dateLabel}</p>
                   </div>
-                  <div className={`rounded-2xl border px-4 py-3 shadow-sm ${index === 0 ? "border-primary/20 bg-white" : "border-border bg-white/90"}`}>
-                    {index === 0 && (
-                      <span className="mb-2 inline-flex rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-black uppercase tracking-[0.18em] text-primary">
-                        Najnowsza
-                      </span>
-                    )}
-                    <p className="text-sm leading-relaxed text-foreground/80">{upd.content}</p>
-                  </div>
+                  <p className="text-sm leading-relaxed text-foreground/80">{upd.content}</p>
                 </div>
               );
-            })}
-          </div>
+            })()
+          ) : (
+            /* Multiple updates — timeline */
+            <div className="relative space-y-3 pl-4 before:absolute before:left-[7px] before:top-3 before:bottom-3 before:w-0.5 before:rounded-full before:bg-gradient-to-b before:from-primary/40 before:via-primary/15 before:to-transparent">
+              {updates.map((upd: any, index: number) => {
+                const timeLabel = new Date(upd.publishedAt).toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Warsaw" });
+                const dateLabel = new Date(upd.publishedAt).toLocaleDateString("pl-PL", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Warsaw" });
+                return (
+                  <div key={upd._id} className="relative pl-6">
+                    {/* Timeline dot */}
+                    <div className={`absolute left-[-4px] top-3 h-3 w-3 rounded-full border-2 border-background ${index === 0 ? "bg-primary" : "bg-muted-foreground/30"}`} />
+                    <div className={`rounded-2xl border px-4 py-3 shadow-sm ${index === 0 ? "border-primary/20 bg-white" : "border-border bg-white/90"}`}>
+                      <div className="flex items-center gap-2 mb-1.5">
+                        {index === 0 && (
+                          <span className="inline-flex rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-black uppercase tracking-[0.18em] text-primary">
+                            Najnowsza
+                          </span>
+                        )}
+                        <span className="text-xs font-bold text-foreground">{timeLabel}</span>
+                        <span className="text-[10px] text-muted-foreground">{dateLabel}</span>
+                      </div>
+                      <p className="text-sm leading-relaxed text-foreground/80">{upd.content}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </motion.section>
       ) : null;
 
@@ -1699,7 +1719,7 @@ export default function ArticlePage() {
                   </p>
                   <div className="mt-1 flex flex-wrap items-center gap-1.5">
                     <MobileMetaPill icon={Calendar} label={formatDate(article.publishedAt)} />
-                    <MobileMetaPill icon={Clock} label={new Date(article.publishedAt).toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" })} />
+                    <MobileMetaPill icon={Clock} label={new Date(article.publishedAt).toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Warsaw" })} />
                   </div>
                 </div>
               </div>

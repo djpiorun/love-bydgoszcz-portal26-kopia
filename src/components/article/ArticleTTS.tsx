@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AudioLines, Pause, Play, Square, Volume2, Headphones, User } from "lucide-react";
+import { AudioLines, Pause, Play, Square, Volume2, Headphones, User, X } from "lucide-react";
 
 function stripHtml(html?: string) {
   if (!html) return "";
@@ -412,76 +412,79 @@ export default function ArticleTTS({ article }: { article: any }) {
     return "🔊 " + cleanName + qualityBadge;
   };
 
-  return (
-    <div className="group relative my-10 overflow-hidden rounded-2xl border-2 border-primary/20 bg-gradient-to-br from-primary/5 via-background to-primary/10 shadow-lg transition-all duration-300 hover:border-primary/30 hover:shadow-xl">
-      {/* Animated backdrop pattern */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(120,119,198,0.1),transparent_70%)] opacity-50 transition-opacity duration-500 group-hover:opacity-70" />
-      <div className="pointer-events-none absolute -right-20 -top-20 h-40 w-40 rounded-full bg-primary/5 blur-3xl transition-all duration-500 group-hover:bg-primary/10" />
+  const [expanded, setExpanded] = useState(false);
 
-      <div className="relative mx-auto max-w-3xl px-6 py-5 sm:px-8 sm:py-6">
-        <div className="flex items-center justify-between gap-4 sm:gap-6">
-          {/* Left: Badge + Title */}
-          <div className="flex items-center gap-4 min-w-0">
-            <div className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary/30 to-primary/10 shadow-lg ring-2 ring-primary/20 transition-all duration-300 group-hover:scale-105 group-hover:shadow-xl group-hover:ring-primary/40">
-              <Headphones className="h-6 w-6 text-primary" />
-              <div className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[9px] font-bold text-primary-foreground shadow-md">
+  // Compact button mode (not expanded)
+  if (!expanded && !isPlaying) {
+    return (
+      <button
+        type="button"
+        onClick={() => setExpanded(true)}
+        className="group/tts mb-4 inline-flex items-center gap-2.5 rounded-full border border-primary/20 bg-primary/5 px-4 py-2 text-sm font-semibold text-primary transition-all duration-200 hover:bg-primary/10 hover:border-primary/30 hover:shadow-md active:scale-[0.98]"
+      >
+        <div className="relative flex h-8 w-8 items-center justify-center rounded-full bg-primary/15 transition-colors group-hover/tts:bg-primary/25">
+          <Headphones className="h-4 w-4" />
+          <div className="absolute -right-0.5 -top-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-primary text-[7px] font-bold text-primary-foreground">
+            PL
+          </div>
+        </div>
+        <span>Posłuchaj artykułu</span>
+      </button>
+    );
+  }
+
+  return (
+    <div className="group relative mb-4 overflow-hidden rounded-2xl border border-primary/20 bg-primary/5 shadow-sm transition-all duration-300 hover:border-primary/30">
+      <div className="relative px-5 py-4 sm:px-6">
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/15">
+              <Headphones className="h-5 w-5 text-primary" />
+              <div className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[8px] font-bold text-primary-foreground">
                 PL
               </div>
             </div>
             <div className="min-w-0">
-              <h3 className="text-base font-bold tracking-tight text-foreground sm:text-lg">
-                🎧 Audio Edition
-              </h3>
-              <p className="mt-1 text-xs font-medium text-muted-foreground/90 truncate sm:text-sm">{status}</p>
+              <p className="text-sm font-bold text-foreground">Posłuchaj artykułu</p>
+              <p className="text-xs text-muted-foreground truncate">{status}</p>
             </div>
           </div>
 
-          {/* Right: Playback Controls */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             {!isPlaying ? (
               <button
                 type="button"
                 onClick={start}
                 disabled={!speechText}
-                className="group/btn inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-primary to-primary/90 px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-lg transition-all duration-200 hover:scale-105 hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
-                title="Odtwórz artykuł"
+                className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground shadow-sm transition-all duration-200 hover:bg-primary/90 hover:shadow-md disabled:opacity-50"
               >
-                <Play className="h-4 w-4 transition-transform duration-200 group-hover/btn:scale-110" />
-                <span className="hidden sm:inline">Odtwórz</span>
+                <Play className="h-3.5 w-3.5" />
+                Odtwórz
               </button>
             ) : (
               <>
-                <button
-                  type="button"
-                  onClick={togglePause}
-                  className="inline-flex items-center gap-2 rounded-full border-2 border-primary/30 bg-background/90 backdrop-blur-sm px-4 py-2.5 text-sm font-semibold text-foreground shadow-md transition-all duration-200 hover:scale-105 hover:border-primary/50 hover:bg-primary/5 hover:shadow-lg"
-                  title={isPaused ? "Wznów" : "Pauza"}
-                >
-                  {isPaused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
-                  <span className="hidden sm:inline">{isPaused ? "Wznów" : "Pauza"}</span>
+                <button type="button" onClick={togglePause} className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-background px-3 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-primary/5">
+                  {isPaused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
+                  {isPaused ? "Wznów" : "Pauza"}
                 </button>
-                <button
-                  type="button"
-                  onClick={stop}
-                  className="inline-flex items-center justify-center rounded-full border-2 border-border bg-background/90 backdrop-blur-sm p-2.5 text-muted-foreground shadow-md transition-all duration-200 hover:scale-105 hover:border-primary/30 hover:bg-primary/5 hover:text-foreground hover:shadow-lg"
-                  title="Zatrzymaj"
-                >
-                  <Square className="h-4 w-4" />
+                <button type="button" onClick={stop} className="inline-flex items-center justify-center rounded-full border border-border bg-background p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
+                  <Square className="h-3.5 w-3.5" />
                 </button>
               </>
             )}
-
             <button
               type="button"
               onClick={() => setShowSettings(!showSettings)}
-              className={`inline-flex items-center justify-center rounded-full border-2 p-2.5 shadow-md transition-all duration-200 hover:scale-105 hover:shadow-lg ${
-                showSettings
-                  ? "border-primary/50 bg-primary/15 text-primary shadow-primary/20"
-                  : "border-border bg-background/90 backdrop-blur-sm text-muted-foreground hover:border-primary/30 hover:bg-primary/5 hover:text-foreground"
-              }`}
-              title="Ustawienia"
+              className={`inline-flex items-center justify-center rounded-full border p-2 transition-colors ${showSettings ? "border-primary/40 bg-primary/10 text-primary" : "border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"}`}
             >
-              <AudioLines className="h-4 w-4" />
+              <AudioLines className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => { stop(); setExpanded(false); }}
+              className="inline-flex items-center justify-center rounded-full border border-border bg-background p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            >
+              <X className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>

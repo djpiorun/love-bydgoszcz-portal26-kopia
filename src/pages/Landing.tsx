@@ -86,7 +86,7 @@ function HomepageUpdatesStrip() {
 
   const formatTime = (ts: number) => {
     const d = new Date(ts);
-    return d.toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" });
+    return d.toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Warsaw" });
   };
 
   const CATEGORY_COLORS: Record<string, string> = {
