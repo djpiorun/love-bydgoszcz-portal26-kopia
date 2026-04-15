@@ -1929,8 +1929,8 @@ export default function ArticlePage() {
                 )}
               </div>
 
-              <div className="flex items-center gap-2 lg:ml-auto flex-wrap">
-                <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+              <div className="flex items-center gap-2 lg:ml-auto lg:relative lg:left-16 xl:left-20 2xl:left-24 flex-wrap">
+                <div className="flex flex-wrap items-center gap-3 rounded-full border border-border/70 bg-background/90 px-4 py-2 text-sm text-muted-foreground">
                   <span className="flex items-center gap-1.5">
                     <User className="w-4 h-4" />
                     Autor {article.author}
@@ -1973,11 +1973,6 @@ export default function ArticlePage() {
                     )}
                     {article.title}
                   </h1>
-                  {article.category !== "bydgoszczanie" && (
-                    <div className="mt-3 flex justify-end">
-                      <ArticleTTS article={article} />
-                    </div>
-                  )}
                 </div>
                 {showPartnerCard ? (
                   <div>
