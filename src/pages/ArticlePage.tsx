@@ -1941,7 +1941,7 @@ export default function ArticlePage() {
                 </div>
 
                 {/* Right: Author/date bar + TTS — pinned to right edge */}
-                <div className="flex items-center gap-2 shrink-0 lg:-mr-44 xl:-mr-56 2xl:-mr-64">
+                <div className="flex items-center gap-2 shrink-0 lg:-mr-64 xl:-mr-80 2xl:-mr-96">
                   <div className="flex flex-wrap items-center gap-3 rounded-full border border-border/70 bg-background/90 px-4 py-2 text-sm text-muted-foreground">
                     <span className="flex items-center gap-1.5">
                       <User className="w-4 h-4" />
