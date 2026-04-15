@@ -418,7 +418,7 @@ export default function ArticleTTS({ article }: { article: any }) {
       <button
         type="button"
         onClick={() => setExpanded(true)}
-        className="group/tts mb-4 inline-flex items-center gap-2.5 rounded-full border border-primary/20 bg-primary/5 px-4 py-2 text-sm font-semibold text-primary transition-all duration-200 hover:bg-primary/10 hover:border-primary/30 hover:shadow-md active:scale-[0.98]"
+        className="group/tts inline-flex items-center gap-2.5 rounded-full border border-primary/20 bg-primary/5 px-4 py-2 text-sm font-semibold text-primary transition-all duration-200 hover:bg-primary/10 hover:border-primary/30 hover:shadow-md active:scale-[0.98]"
       >
         <div className="relative flex h-8 w-8 items-center justify-center rounded-full bg-primary/15 transition-colors group-hover/tts:bg-primary/25">
           <Headphones className="h-4 w-4" />
