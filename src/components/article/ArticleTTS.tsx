@@ -144,6 +144,8 @@ export default function ArticleTTS({ article }: { article: any }) {
   const [status, setStatus] = useState("Lektor PL gotowy");
   const [rate, setRate] = useState(0.98);
   const [customPitch, setCustomPitch] = useState(1.0);
+  const [showSettings, setShowSettings] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const queueRef = useRef<string[]>([]);
   const currentVoiceRef = useRef<SpeechSynthesisVoice | null>(null);
 
@@ -302,8 +304,6 @@ export default function ArticleTTS({ article }: { article: any }) {
     }
   };
 
-  const [showSettings, setShowSettings] = useState(false);
-
   if (!isSupported) return null;
 
   // Filtruj tylko polskie głosy i posortuj: najwyższa jakość najpierw
@@ -411,8 +411,6 @@ export default function ArticleTTS({ article }: { article: any }) {
     const cleanName = name.replace(/\(.*?\)/g, "").replace(/Microsoft|Google|Online|Natural/gi, "").trim();
     return "🔊 " + cleanName + qualityBadge;
   };
-
-  const [expanded, setExpanded] = useState(false);
 
   // Compact button mode (not expanded)
   if (!expanded && !isPlaying) {
