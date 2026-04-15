@@ -86,7 +86,9 @@ export default function SidebarWidgets() {
         </div>
       </div>
 
-      <PatronageSlider />
+      <div className="pt-10 lg:pt-14">
+        <PatronageSlider />
+      </div>
 
       {/* Rozkład Jazdy MZK Button */}
       <button 
