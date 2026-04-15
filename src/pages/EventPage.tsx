@@ -38,7 +38,26 @@ function formatEventDate(ts: number) {
 export default function EventPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const event = useQuery(api.events.get, { id: id as Id<"events"> });
+  
+  // Guard against invalid IDs (e.g. literal ":id" from template URLs)
+  const isValidId = id && id !== ":id" && !id.startsWith(":");
+  const event = useQuery(api.events.get, isValidId ? { id: id as Id<"events"> } : "skip");
+
+  if (!isValidId) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col">
+        <Navbar />
+        <div className="flex-1 flex items-center justify-center">
+          <div className="text-center">
+            <p className="text-lg font-semibold text-foreground mb-2">Nie znaleziono wydarzenia</p>
+            <p className="text-muted-foreground mb-4">Podany identyfikator jest nieprawidłowy.</p>
+            <button onClick={() => navigate("/")} className="text-primary font-semibold hover:underline">Wróć na stronę główną</button>
+          </div>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
 
   if (!event) {
     return (
