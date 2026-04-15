@@ -1896,73 +1896,78 @@ export default function ArticlePage() {
               <AuthorArticleBanner author={article.author} />
             )}
 
-            <div className="mb-4 flex flex-col gap-3 lg:mb-5 lg:flex-row lg:items-center lg:justify-between">
-              <div className="flex flex-wrap items-center gap-2 lg:flex-nowrap lg:gap-3 lg:pl-0">
-                <button
-                  onClick={goBack}
-                  className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground lg:-ml-24 xl:-ml-28"
-                >
-                  <ArrowLeft className="w-4 h-4" /> Wróć
-                </button>
-                <Link
-                  to={getCategoryHref(article.category)}
-                  className={`text-xs font-bold px-3 py-1 rounded-full text-white ${categoryColors[article.category] ?? "bg-primary"} uppercase tracking-wider transition-transform hover:scale-[1.03] hover:shadow-sm`}
-                >
-                  {categoryLabels[article.category] ?? article.category}
-                </Link>
-                {article.labelUrgent && (
-                  <span className="inline-flex items-center gap-1 text-xs font-black px-2.5 py-1 rounded-full bg-red-600 text-white uppercase tracking-wide whitespace-nowrap">
-                    <Zap className="w-3 h-3 fill-white" /> Pilne
-                  </span>
-                )}
-                {article.labelImportant && (
-                  <span className="inline-flex items-center gap-1 text-xs font-black px-2.5 py-1 rounded-full bg-amber-400 text-amber-900 uppercase tracking-wide whitespace-nowrap">
-                    <AlertTriangle className="w-3 h-3" /> Ważne
-                  </span>
-                )}
-                {article.labelOurNews && (
-                  <span className="inline-flex items-center gap-1 text-xs font-black px-2.5 py-1 rounded-full bg-blue-600 text-white uppercase tracking-wide whitespace-nowrap">
-                    <ShieldCheck className="w-3 h-3" /> Nasz tekst
-                  </span>
-                )}
-                {article.labelMustKnow && (
-                  <span className="inline-flex items-center gap-1 text-xs font-black px-2.5 py-1 rounded-full bg-violet-600 text-white uppercase tracking-wide whitespace-nowrap">
-                    <BookmarkPlus className="w-3 h-3" /> Musisz wiedzieć
-                  </span>
-                )}
-                {article.labelAuthorArticle && (
-                  <span className="inline-flex items-center gap-1 text-xs font-black px-2.5 py-1 rounded-full bg-teal-600 text-white uppercase tracking-wide whitespace-nowrap">
-                    <PenTool className="w-3 h-3" /> Artykuł autora
-                  </span>
-                )}
-              </div>
-
-              <div className="flex items-center gap-2 lg:ml-auto lg:relative lg:left-32 xl:left-44 2xl:left-52 shrink-0">
-                <div className="flex flex-wrap items-center gap-3 rounded-full border border-border/70 bg-background/90 px-4 py-2 text-sm text-muted-foreground">
-                  <span className="flex items-center gap-1.5">
-                    <User className="w-4 h-4" />
-                    Autor {article.author}
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    <Calendar className="w-4 h-4" />
-                    {formatDateTime(article.publishedAt)}
-                  </span>
-                  {article.updatedAt && (
-                    <span className="flex items-center gap-1.5">
-                      <Clock className="w-4 h-4" />
-                      Aktualizacja {formatDateTime(article.updatedAt)}
+            {/* Row 1: Wróć + badges (left) | Author/date + TTS (right, pinned) */}
+            <div className="mb-4 lg:mb-5">
+              <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                {/* Left: Wróć + category + labels — all inline on desktop */}
+                <div className="flex flex-wrap items-center gap-2 lg:gap-3 lg:pl-0">
+                  <button
+                    onClick={goBack}
+                    className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground lg:-ml-24 xl:-ml-28"
+                  >
+                    <ArrowLeft className="w-4 h-4" /> Wróć
+                  </button>
+                  <Link
+                    to={getCategoryHref(article.category)}
+                    className={`text-xs font-bold px-3 py-1 rounded-full text-white ${categoryColors[article.category] ?? "bg-primary"} uppercase tracking-wider transition-transform hover:scale-[1.03] hover:shadow-sm`}
+                  >
+                    {categoryLabels[article.category] ?? article.category}
+                  </Link>
+                  {article.labelUrgent && (
+                    <span className="inline-flex items-center gap-1 text-xs font-black px-2.5 py-1 rounded-full bg-red-600 text-white uppercase tracking-wide whitespace-nowrap">
+                      <Zap className="w-3 h-3 fill-white" /> Pilne
                     </span>
                   )}
-                  {article.allowComments !== false && commentCount !== undefined && commentCount > 0 && (
-                    <a href="#comments" className="flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-foreground transition-colors hover:bg-primary/10 hover:text-primary">
-                      <MessageSquare className="w-4 h-4" />
-                      {commentCount} {commentCount === 1 ? "komentarz" : commentCount < 5 ? "komentarze" : "komentarzy"}
-                    </a>
+                  {article.labelImportant && (
+                    <span className="inline-flex items-center gap-1 text-xs font-black px-2.5 py-1 rounded-full bg-amber-400 text-amber-900 uppercase tracking-wide whitespace-nowrap">
+                      <AlertTriangle className="w-3 h-3" /> Ważne
+                    </span>
+                  )}
+                  {article.labelOurNews && (
+                    <span className="inline-flex items-center gap-1 text-xs font-black px-2.5 py-1 rounded-full bg-blue-600 text-white uppercase tracking-wide whitespace-nowrap">
+                      <ShieldCheck className="w-3 h-3" /> Nasz tekst
+                    </span>
+                  )}
+                  {article.labelMustKnow && (
+                    <span className="inline-flex items-center gap-1 text-xs font-black px-2.5 py-1 rounded-full bg-violet-600 text-white uppercase tracking-wide whitespace-nowrap">
+                      <BookmarkPlus className="w-3 h-3" /> Musisz wiedzieć
+                    </span>
+                  )}
+                  {article.labelAuthorArticle && (
+                    <span className="inline-flex items-center gap-1 text-xs font-black px-2.5 py-1 rounded-full bg-teal-600 text-white uppercase tracking-wide whitespace-nowrap">
+                      <PenTool className="w-3 h-3" /> Artykuł autora
+                    </span>
                   )}
                 </div>
-                {article.category !== "bydgoszczanie" && (
-                  <ArticleTTS article={article} />
-                )}
+
+                {/* Right: Author/date bar + TTS — pinned to right edge */}
+                <div className="flex items-center gap-2 shrink-0 lg:-mr-16 xl:-mr-20 2xl:-mr-24">
+                  <div className="flex flex-wrap items-center gap-3 rounded-full border border-border/70 bg-background/90 px-4 py-2 text-sm text-muted-foreground">
+                    <span className="flex items-center gap-1.5">
+                      <User className="w-4 h-4" />
+                      Autor {article.author}
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                      <Calendar className="w-4 h-4" />
+                      {formatDateTime(article.publishedAt)}
+                    </span>
+                    {article.updatedAt && (
+                      <span className="flex items-center gap-1.5">
+                        <Clock className="w-4 h-4" />
+                        Aktualizacja {formatDateTime(article.updatedAt)}
+                      </span>
+                    )}
+                    {article.allowComments !== false && commentCount !== undefined && commentCount > 0 && (
+                      <a href="#comments" className="flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-foreground transition-colors hover:bg-primary/10 hover:text-primary">
+                        <MessageSquare className="w-4 h-4" />
+                        {commentCount} {commentCount === 1 ? "komentarz" : commentCount < 5 ? "komentarze" : "komentarzy"}
+                      </a>
+                    )}
+                  </div>
+                  {article.category !== "bydgoszczanie" && (
+                    <ArticleTTS article={article} />
+                  )}
+                </div>
               </div>
             </div>
 
