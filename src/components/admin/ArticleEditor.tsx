@@ -1427,7 +1427,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
 
     if (!form.title.trim()) { errors.add("title"); errorMessages.push("Tytuł jest wymagany"); }
     if (!form.excerpt.trim()) { errors.add("excerpt"); errorMessages.push("Lead jest wymagany"); }
-    if (!isQuizArticle && !isInterviewArticle && !isAnalysisArticle && !isReportArticle && !isOpinionArticle && !isDialogArticle && !isAnnouncementArticle && !isSponsoredArticle && (!form.content.trim() || form.content === "<p></p>")) { errors.add("content"); errorMessages.push("Treść jest wymagana"); }
+    if (!isQuizArticle && !isInterviewArticle && !isAnalysisArticle && !isReportArticle && !isOpinionArticle && !isDialogArticle && !isAnnouncementArticle && !isSponsoredArticle && editorMode !== "blocks" && (!form.content.trim() || form.content === "<p></p>")) { errors.add("content"); errorMessages.push("Treść jest wymagana"); }
     if (!form.author.trim()) { errors.add("author"); errorMessages.push("Autor jest wymagany"); }
     if (isBydgoszczanieCategory && !form.bydgoszczanie?.displayName?.trim()) { errors.add("bydgoszczanie"); errorMessages.push("Podaj imię i nazwisko bohatera"); }
     if (isSportCategory && !form.sport?.sportType) { errors.add("sport"); errorMessages.push("Wybierz dyscyplinę sportową"); }
@@ -3364,6 +3364,21 @@ const wynik = "przyklad";</code></pre>`).run();
         onClose={() => setBlockInsertModal(null)}
       />
     )}
+
+    {/* Media Library Picker */}
+    <MediaLibraryPicker
+      open={isMediaPickerOpen}
+      onClose={() => setIsMediaPickerOpen(false)}
+      onSelect={(asset: any) => {
+        if (asset?.url) {
+          set("imageUrl", asset.url);
+        }
+        setIsMediaPickerOpen(false);
+      }}
+      sourceKind="article"
+      accept="image"
+      title="Wybierz zdjęcie główne"
+    />
 
     {/* URL Input Modal */}
     <AnimatePresence>
