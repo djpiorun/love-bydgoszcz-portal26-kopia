@@ -1631,7 +1631,15 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
         milestones: form.ourActions.milestones?.filter((item) => item.title?.trim()) || undefined,
         gallery: form.ourActions.gallery?.filter(Boolean) || undefined,
       } : undefined;
-      const normalizedContent = isInterviewArticle ? "<p>[interview]</p>" : form.content;
+      const normalizedContent = isInterviewArticle ? "<p>[interview]</p>"
+        : isAnalysisArticle ? (form.content.trim() && form.content !== "<p></p>" ? form.content : "<p>[analysis]</p>")
+        : isReportArticle ? (form.content.trim() && form.content !== "<p></p>" ? form.content : "<p>[report]</p>")
+        : isOpinionArticle ? (form.content.trim() && form.content !== "<p></p>" ? form.content : "<p>[opinion]</p>")
+        : isDialogArticle ? (form.content.trim() && form.content !== "<p></p>" ? form.content : "<p>[dialog]</p>")
+        : isAnnouncementArticle ? (form.content.trim() && form.content !== "<p></p>" ? form.content : "<p>[announcement]</p>")
+        : isSponsoredArticle ? (form.content.trim() && form.content !== "<p></p>" ? form.content : "<p>[sponsored]</p>")
+        : isQuizArticle ? (form.content.trim() && form.content !== "<p></p>" ? form.content : "<p>[quiz]</p>")
+        : form.content;
       const payload = {
         title: form.title,
         excerpt: form.excerpt,
