@@ -2091,30 +2091,100 @@ const wynik = "przyklad";</code></pre>`).run();
                 ) : (
                   <SponsoredEditor sponsored={form.sponsored ?? createDefaultSponsored()} onChange={(next: any) => set("sponsored", next)} />
                 )}
+
+                {/* === Inline modules: Publication Updates & Poll (toggled from bottom panel) === */}
+                {form.showUpdates && (
+                  <div ref={publicationUpdatesRef} className="mb-6 rounded-[28px] border border-blue-200 bg-blue-50/30 dark:border-blue-900 dark:bg-blue-950/10 p-5 shadow-sm space-y-3">
+                    <div className="flex items-center justify-between mb-2">
+                      <p className="text-sm font-bold text-blue-700 dark:text-blue-400">📝 Aktualizacje publikacji</p>
+                      <Button type="button" variant="ghost" size="sm" className="h-7 px-2 text-xs text-blue-600" onClick={() => { set("showUpdates", false); }}>Wyłącz</Button>
+                    </div>
+                    {publicationUpdates.map((update, index) => (
+                      <div key={update.id ?? `draft-${index}`} className="rounded-xl border border-blue-200 bg-white dark:bg-blue-950/20 p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <p className="text-[11px] font-bold uppercase tracking-wide text-blue-600 dark:text-blue-400">Aktualizacja {index + 1}</p>
+                          <div className="flex items-center gap-1.5">
+                            <input type="datetime-local" value={new Date(update.publishedAt).toISOString().slice(0, 16)} onChange={e => updatePublicationUpdateDraft(index, { publishedAt: new Date(e.target.value).getTime() })} className="h-7 text-[11px] rounded-md border border-input bg-background px-2 py-0.5" />
+                            <button type="button" onClick={() => removePublicationUpdateDraft(index)} className="h-7 w-7 flex items-center justify-center rounded-md hover:bg-red-100 hover:text-red-600 text-muted-foreground transition-colors"><Trash2 className="w-3.5 h-3.5" /></button>
+                          </div>
+                        </div>
+                        <Textarea value={update.content} onChange={e => updatePublicationUpdateDraft(index, { content: e.target.value })} placeholder="Treść aktualizacji..." className="min-h-[80px] resize-none text-sm" />
+                      </div>
+                    ))}
+                    <Button type="button" variant="outline" onClick={addPublicationUpdateDraft} className="w-full justify-center"><Plus className="w-4 h-4 mr-1.5" />Dodaj kolejną aktualizację</Button>
+                  </div>
+                )}
+
+                {(form.poll?.enabled || form.poll?.title) && form.poll && (
+                  <div className="mb-6 rounded-[28px] border border-primary/20 bg-primary/5 p-5 shadow-sm">
+                    <div className="flex items-center justify-between mb-3">
+                      <p className="text-sm font-bold text-primary">📊 Ankieta</p>
+                      <Button type="button" variant="ghost" size="sm" className="h-7 px-2 text-xs text-primary" onClick={() => set("poll", { ...form.poll!, enabled: false })}>Wyłącz</Button>
+                    </div>
+                    <PollEditor poll={form.poll} articleContent={form.content} onChange={(next: any) => set("poll", next)} />
+                  </div>
+                )}
               </div>
             </div>
           ) : (
-            <BlockCanvas
-              blocks={contentBlocks}
-              onChange={setContentBlocks}
-              content={form.content}
-              onContentChange={(html) => set("content", html)}
-              articleHeader={{
-                title: form.title,
-                slug: form.slug ?? "",
-                imageUrl: form.imageUrl ?? "",
-                imageAuthor: form.imageAuthor ?? "",
-                excerpt: form.excerpt,
-                onTitleChange: (v) => set("title", v),
-                onSlugChange: (v) => { setSlugManuallyEdited(true); set("slug", v.toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/--+/g, "-")); },
-                onImageUrlChange: (v) => set("imageUrl", v),
-                onImageAuthorChange: (v) => set("imageAuthor", v),
-                onExcerptChange: (v) => set("excerpt", v),
-                onOpenMediaLibrary: () => setIsMediaPickerOpen(true),
-                onImageUpload: handleImageUpload,
-                isUploading,
-              }}
-            />
+            <div className="flex-1 min-w-0 flex flex-col overflow-y-auto overflow-x-hidden">
+              <BlockCanvas
+                blocks={contentBlocks}
+                onChange={setContentBlocks}
+                content={form.content}
+                onContentChange={(html) => set("content", html)}
+                articleHeader={{
+                  title: form.title,
+                  slug: form.slug ?? "",
+                  imageUrl: form.imageUrl ?? "",
+                  imageAuthor: form.imageAuthor ?? "",
+                  excerpt: form.excerpt,
+                  onTitleChange: (v) => set("title", v),
+                  onSlugChange: (v) => { setSlugManuallyEdited(true); set("slug", v.toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/--+/g, "-")); },
+                  onImageUrlChange: (v) => set("imageUrl", v),
+                  onImageAuthorChange: (v) => set("imageAuthor", v),
+                  onExcerptChange: (v) => set("excerpt", v),
+                  onOpenMediaLibrary: () => setIsMediaPickerOpen(true),
+                  onImageUpload: handleImageUpload,
+                  isUploading,
+                }}
+              />
+
+              {/* === Inline modules: Publication Updates & Poll (toggled from bottom panel) === */}
+              <div className="max-w-4xl mx-auto w-full px-6 pb-6">
+                {form.showUpdates && (
+                  <div ref={publicationUpdatesRef} className="mb-6 rounded-[28px] border border-blue-200 bg-blue-50/30 dark:border-blue-900 dark:bg-blue-950/10 p-5 shadow-sm space-y-3">
+                    <div className="flex items-center justify-between mb-2">
+                      <p className="text-sm font-bold text-blue-700 dark:text-blue-400">📝 Aktualizacje publikacji</p>
+                      <Button type="button" variant="ghost" size="sm" className="h-7 px-2 text-xs text-blue-600" onClick={() => { set("showUpdates", false); }}>Wyłącz</Button>
+                    </div>
+                    {publicationUpdates.map((update, index) => (
+                      <div key={update.id ?? `draft-${index}`} className="rounded-xl border border-blue-200 bg-white dark:bg-blue-950/20 p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <p className="text-[11px] font-bold uppercase tracking-wide text-blue-600 dark:text-blue-400">Aktualizacja {index + 1}</p>
+                          <div className="flex items-center gap-1.5">
+                            <input type="datetime-local" value={new Date(update.publishedAt).toISOString().slice(0, 16)} onChange={e => updatePublicationUpdateDraft(index, { publishedAt: new Date(e.target.value).getTime() })} className="h-7 text-[11px] rounded-md border border-input bg-background px-2 py-0.5" />
+                            <button type="button" onClick={() => removePublicationUpdateDraft(index)} className="h-7 w-7 flex items-center justify-center rounded-md hover:bg-red-100 hover:text-red-600 text-muted-foreground transition-colors"><Trash2 className="w-3.5 h-3.5" /></button>
+                          </div>
+                        </div>
+                        <Textarea value={update.content} onChange={e => updatePublicationUpdateDraft(index, { content: e.target.value })} placeholder="Treść aktualizacji..." className="min-h-[80px] resize-none text-sm" />
+                      </div>
+                    ))}
+                    <Button type="button" variant="outline" onClick={addPublicationUpdateDraft} className="w-full justify-center"><Plus className="w-4 h-4 mr-1.5" />Dodaj kolejną aktualizację</Button>
+                  </div>
+                )}
+
+                {(form.poll?.enabled || form.poll?.title) && form.poll && (
+                  <div className="mb-6 rounded-[28px] border border-primary/20 bg-primary/5 p-5 shadow-sm">
+                    <div className="flex items-center justify-between mb-3">
+                      <p className="text-sm font-bold text-primary">📊 Ankieta</p>
+                      <Button type="button" variant="ghost" size="sm" className="h-7 px-2 text-xs text-primary" onClick={() => set("poll", { ...form.poll!, enabled: false })}>Wyłącz</Button>
+                    </div>
+                    <PollEditor poll={form.poll} articleContent={form.content} onChange={(next: any) => set("poll", next)} />
+                  </div>
+                )}
+              </div>
+            </div>
           )}
 
           {/* Right Sidebar */}
@@ -3233,7 +3303,7 @@ const wynik = "przyklad";</code></pre>`).run();
 
                 {bottomTab === "additional" && (
                   <div className="grid grid-cols-1 gap-4">
-                    {/* Aktualizacja publikacji */}
+                    {/* Aktualizacja publikacji — toggle only, editing in main editor */}
                     <CollapsibleSection title="Aktualizacja publikacji" defaultOpen={true}>
                       <div className="space-y-3">
                         <Button
@@ -3243,56 +3313,15 @@ const wynik = "przyklad";</code></pre>`).run();
                           className={`w-full justify-center ${form.showUpdates ? "border-primary/30 bg-primary/5 text-primary hover:bg-primary/10" : ""}`}
                         >
                           <Plus className="w-4 h-4 mr-1.5" />
-                          {form.showUpdates ? "Aktualizacje publikacji: Wyłącz" : "Aktualizacje publikacji: Włącz"}
+                          {form.showUpdates ? "Aktualizacje publikacji: Włączone ✓" : "Aktualizacje publikacji: Włącz"}
                         </Button>
-
                         {form.showUpdates && (
-                          <div ref={publicationUpdatesRef} className="space-y-3">
-                            {publicationUpdates.map((update, index) => (
-                              <div key={update.id ?? `draft-${index}`} className="rounded-xl border border-blue-200 bg-blue-50/50 dark:border-blue-900 dark:bg-blue-950/20 p-3 space-y-2">
-                                <div className="flex items-center justify-between">
-                                  <p className="text-[11px] font-bold uppercase tracking-wide text-blue-600 dark:text-blue-400">
-                                    Aktualizacja {index + 1}
-                                  </p>
-                                  <div className="flex items-center gap-1.5">
-                                    <input
-                                      type="datetime-local"
-                                      value={new Date(update.publishedAt).toISOString().slice(0, 16)}
-                                      onChange={e => updatePublicationUpdateDraft(index, { publishedAt: new Date(e.target.value).getTime() })}
-                                      className="h-7 text-[11px] rounded-md border border-input bg-background px-2 py-0.5"
-                                    />
-                                    <button
-                                      type="button"
-                                      onClick={() => removePublicationUpdateDraft(index)}
-                                      className="h-7 w-7 flex items-center justify-center rounded-md hover:bg-red-100 hover:text-red-600 text-muted-foreground transition-colors"
-                                    >
-                                      <Trash2 className="w-3.5 h-3.5" />
-                                    </button>
-                                  </div>
-                                </div>
-                                <Textarea
-                                  value={update.content}
-                                  onChange={e => updatePublicationUpdateDraft(index, { content: e.target.value })}
-                                  placeholder="Treść aktualizacji..."
-                                  className="min-h-[80px] resize-none text-sm"
-                                />
-                              </div>
-                            ))}
-                            <Button
-                              type="button"
-                              variant="outline"
-                              onClick={addPublicationUpdateDraft}
-                              className="w-full justify-center"
-                            >
-                              <Plus className="w-4 h-4 mr-1.5" />
-                              Dodaj kolejną aktualizację
-                            </Button>
-                          </div>
+                          <p className="text-[11px] text-muted-foreground text-center">Moduł aktualizacji widoczny w edytorze powyżej ↑</p>
                         )}
                       </div>
                     </CollapsibleSection>
 
-                    {/* Ankieta */}
+                    {/* Ankieta — toggle only, editing in main editor */}
                     <CollapsibleSection title="Ankieta" defaultOpen={true}>
                       <div className="space-y-3">
                         <Button
@@ -3301,23 +3330,14 @@ const wynik = "przyklad";</code></pre>`).run();
                           onClick={() => {
                             const nextPoll = form.poll?.enabled ? { ...form.poll, enabled: false } : { ...(form.poll ?? createDefaultPoll()), enabled: true };
                             set("poll", nextPoll);
-                            if (nextPoll.enabled) {
-                              setBottomCollapsed(false);
-                              setBottomTab("additional");
-                            }
                           }}
                           className={`w-full justify-center ${form.poll?.enabled ? "border-primary/30 bg-primary/5 text-primary hover:bg-primary/10" : ""}`}
                         >
                           <Plus className="w-4 h-4 mr-1.5" />
-                          {form.poll?.enabled ? "Ankieta: Włączona" : "Ankieta: Dodaj"}
+                          {form.poll?.enabled ? "Ankieta: Włączona ✓" : "Ankieta: Dodaj"}
                         </Button>
-
-                        {(form.poll?.enabled || form.poll?.title) && form.poll && (
-                          <PollEditor
-                            poll={form.poll}
-                            articleContent={form.content}
-                            onChange={(next: any) => set("poll", next)}
-                          />
+                        {form.poll?.enabled && (
+                          <p className="text-[11px] text-muted-foreground text-center">Moduł ankiety widoczny w edytorze powyżej ↑</p>
                         )}
                       </div>
                     </CollapsibleSection>
