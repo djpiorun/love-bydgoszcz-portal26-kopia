@@ -187,9 +187,9 @@ function ImageCredit({ credit }: { credit?: string }) {
 
 function getTitleClasses(title: string) {
   const base = "font-black text-foreground tracking-tight";
-  if (title.length > 110) return `${base} text-4xl sm:text-5xl lg:text-6xl leading-[0.98]`;
-  if (title.length > 65) return `${base} text-5xl sm:text-6xl lg:text-7xl leading-[0.96]`;
-  return `${base} text-5xl sm:text-6xl lg:text-[5.35rem] leading-[0.94]`;
+  if (title.length > 110) return `${base} text-2xl sm:text-3xl lg:text-4xl leading-[1.08]`;
+  if (title.length > 65) return `${base} text-3xl sm:text-4xl lg:text-[2.75rem] leading-[1.05]`;
+  return `${base} text-3xl sm:text-4xl lg:text-[3rem] leading-[1.02]`;
 }
 
 function getBydgoszczanieTitleClasses(title: string) {
@@ -839,9 +839,12 @@ function ArticleContentArea({
       transition={{ duration: 0.5, delay: 0.4 }}
       className="prose prose-lg dark:prose-invert max-w-none"
     >
-      <p className="text-xl sm:text-2xl font-medium text-muted-foreground leading-relaxed mb-5">
-        {article.excerpt}
-      </p>
+      <div className="relative mb-6 rounded-2xl border border-border/60 bg-muted/20 px-5 py-5 sm:px-6 sm:py-6">
+        <div className="absolute left-0 top-4 bottom-4 w-1 rounded-full bg-primary/60" />
+        <p className="pl-3 text-base sm:text-lg font-medium leading-relaxed text-foreground/80 tracking-[-0.01em]">
+          {article.excerpt}
+        </p>
+      </div>
       <div
         className="text-foreground leading-relaxed article-content"
         dangerouslySetInnerHTML={{ __html: article.content }}
@@ -1028,15 +1031,20 @@ function renderElement(
           </div>
         </motion.div>
       ) : (
-        <motion.p
+        <motion.div
           key="excerpt"
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 0.35 }}
-          className="text-xl sm:text-2xl font-medium text-muted-foreground leading-relaxed mb-5"
+          className="mb-6"
         >
-          {article.excerpt}
-        </motion.p>
+          <div className="relative rounded-2xl border border-border/60 bg-muted/20 px-5 py-5 sm:px-6 sm:py-6">
+            <div className="absolute left-0 top-4 bottom-4 w-1 rounded-full bg-primary/60" />
+            <p className="pl-3 text-base sm:text-lg font-medium leading-relaxed text-foreground/80 tracking-[-0.01em]">
+              {article.excerpt}
+            </p>
+          </div>
+        </motion.div>
       );
 
     case "content":
@@ -1101,16 +1109,18 @@ function renderElement(
 
     case "author_footer": {
       const footerStyle = (article as any).authorFooterStyle ?? "graphic";
-      if (footerStyle === "none") return null;
+      if (footerStyle === "none") return (article as any).labelDepresja ? <DepressionSupportBox key="depression_box" /> : null;
       return (
-        <AuthorFooterCard
-          key="author_footer"
-          authorName={article.author}
-          coauthorName={article.coauthor}
-          coauthor2={(article as any).coauthor2}
-          coauthor3={(article as any).coauthor3}
-          style={footerStyle}
-        />
+        <div key="author_footer_group">
+          {(article as any).labelDepresja && <DepressionSupportBox />}
+          <AuthorFooterCard
+            authorName={article.author}
+            coauthorName={article.coauthor}
+            coauthor2={(article as any).coauthor2}
+            coauthor3={(article as any).coauthor3}
+            style={footerStyle}
+          />
+        </div>
       );
     }
 
@@ -2054,17 +2064,6 @@ export default function ArticlePage() {
               </div>
             ) : (
               <OurNewsFooterBlock title={article.title} />
-            )
-          )}
-
-          {/* Depression support box */}
-          {(article as any).labelDepresja && (
-            articleLayout === "hero" || articleLayout === "magazine" ? (
-              <div className={articleContainerClass}>
-                <DepressionSupportBox />
-              </div>
-            ) : (
-              <DepressionSupportBox />
             )
           )}
 

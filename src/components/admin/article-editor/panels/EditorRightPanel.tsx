@@ -283,6 +283,7 @@ export default function EditorRightPanel({
                           { key: "labelMustKnow", label: "MUSISZ WIEDZIEĆ", active: "bg-purple-100 text-purple-700 border-purple-200" },
                           { key: "labelAuthorArticle", label: "ARTYKUŁ AUTORA", active: "bg-teal-100 text-teal-700 border-teal-200" },
                           { key: "label18Plus", label: "18+", active: "bg-rose-100 text-rose-700 border-rose-200" },
+                          { key: "labelDepresja", label: "DEPRESJA", active: "bg-violet-100 text-violet-700 border-violet-200" },
                         ].map(({ key, label, active }) => (
                           <button
                             key={key}
