@@ -740,6 +740,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const [showCorrector, setShowCorrector] = useState(!!(article?.corrector && article.corrector.trim()));
   const [showPublisher, setShowPublisher] = useState(!!(article?.publisher && article.publisher.trim()));
   const [saving, setSaving] = useState(false);
+  const [validationErrors, setValidationErrors] = useState<Set<string>>(new Set());
   const [isUploading, setIsUploading] = useState(false);
   const [isPortraitUploading, setIsPortraitUploading] = useState(false);
   const [isGalleryUploading, setIsGalleryUploading] = useState(false);
@@ -833,7 +834,17 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     return () => window.removeEventListener("beforeunload", handler);
   }, [isDirty]);
 
-  const set = (key: keyof ArticleType, value: any) => setForm(f => ({ ...f, [key]: value }));
+  const set = (key: keyof ArticleType, value: any) => {
+    setForm(f => ({ ...f, [key]: value }));
+    // Clear validation error for this field when user edits it
+    if (validationErrors.has(key)) {
+      setValidationErrors(prev => {
+        const next = new Set(prev);
+        next.delete(key);
+        return next;
+      });
+    }
+  };
   const updateBydgoszczanie = (patch: Partial<ArticleBydgoszczanieDraft>) =>
     setForm((current) => ({
       ...current,
@@ -1411,61 +1422,65 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
 
   const handleSave = async (statusOverride?: string) => {
     const normalizedInterviewDraft = isInterviewArticle ? normalizeInterviewDraft(form.interview) : undefined;
-    if (!form.title.trim()) { toast.error("Tytuł jest wymagany"); return; }
-    if (!form.excerpt.trim()) { toast.error("Lead jest wymagany"); return; }
-    if (!isQuizArticle && !isInterviewArticle && !isAnalysisArticle && !isReportArticle && !isOpinionArticle && !isDialogArticle && !isAnnouncementArticle && !isSponsoredArticle && (!form.content.trim() || form.content === "<p></p>")) { toast.error("Treść jest wymagana"); return; }
-    if (!form.author.trim()) { toast.error("Autor jest wymagany"); return; }
-    if (isBydgoszczanieCategory && !form.bydgoszczanie?.displayName?.trim()) { toast.error("W kategorii Bydgoszczanie podaj imie i nazwisko lub pseudonim"); return; }
-    if (isSportCategory && !form.sport?.sportType) { toast.error("W artykule sportowym wybierz dyscyplinę"); return; }
-    if (isInvestmentCategory && !form.investment?.projectName?.trim()) { toast.error("W inwestycjach podaj nazwę projektu"); return; }
+    const errors = new Set<string>();
+    const errorMessages: string[] = [];
+
+    if (!form.title.trim()) { errors.add("title"); errorMessages.push("Tytuł jest wymagany"); }
+    if (!form.excerpt.trim()) { errors.add("excerpt"); errorMessages.push("Lead jest wymagany"); }
+    if (!isQuizArticle && !isInterviewArticle && !isAnalysisArticle && !isReportArticle && !isOpinionArticle && !isDialogArticle && !isAnnouncementArticle && !isSponsoredArticle && (!form.content.trim() || form.content === "<p></p>")) { errors.add("content"); errorMessages.push("Treść jest wymagana"); }
+    if (!form.author.trim()) { errors.add("author"); errorMessages.push("Autor jest wymagany"); }
+    if (isBydgoszczanieCategory && !form.bydgoszczanie?.displayName?.trim()) { errors.add("bydgoszczanie"); errorMessages.push("Podaj imię i nazwisko bohatera"); }
+    if (isSportCategory && !form.sport?.sportType) { errors.add("sport"); errorMessages.push("Wybierz dyscyplinę sportową"); }
+    if (isInvestmentCategory && !form.investment?.projectName?.trim()) { errors.add("investment"); errorMessages.push("Podaj nazwę projektu inwestycji"); }
     if (isQuizArticle) {
-      if (!form.quiz?.title.trim()) { toast.error("Tytuł quizu jest wymagany"); return; }
-      if (!form.quiz?.questions.length) { toast.error("Quiz musi mieć przynajmniej jedno pytanie"); return; }
-      if (form.quiz.questions.some((question) => !question.question.trim() || question.answers.length < 2)) {
-        toast.error("Każde pytanie quizu musi mieć treść i minimum 2 odpowiedzi");
-        return;
+      if (!form.quiz?.title.trim()) { errors.add("quiz_title"); errorMessages.push("Tytuł quizu jest wymagany"); }
+      if (!form.quiz?.questions.length) { errors.add("quiz_questions"); errorMessages.push("Quiz musi mieć przynajmniej jedno pytanie"); }
+      if (form.quiz?.questions.some((question) => !question.question.trim() || question.answers.length < 2)) {
+        errors.add("quiz_questions"); errorMessages.push("Każde pytanie quizu musi mieć treść i minimum 2 odpowiedzi");
       }
     }
     if (isInterviewArticle) {
-      if (!normalizedInterviewDraft?.participants.length) { toast.error("Wywiad musi mieć przynajmniej jednego rozmowce"); return; }
-      if (!normalizedInterviewDraft?.blocks.length) { toast.error("Wywiad musi miec przynajmniej jeden blok rozmowy"); return; }
+      if (!normalizedInterviewDraft?.participants.length) { errors.add("interview_participants"); errorMessages.push("Wywiad musi mieć przynajmniej jednego rozmówcę"); }
+      if (!normalizedInterviewDraft?.blocks.length) { errors.add("interview_blocks"); errorMessages.push("Wywiad musi mieć przynajmniej jeden blok rozmowy"); }
     }
     if (isAnalysisArticle) {
       if (!form.analysis?.thesis?.trim() && !form.analysis?.mainQuestion?.trim()) {
-        toast.error("Analiza musi mieć tezę albo główne pytanie");
-        return;
+        errors.add("analysis_thesis"); errorMessages.push("Analiza musi mieć tezę albo główne pytanie");
       }
       if (!form.analysis?.arguments.some((item) => item.trim()) && !form.analysis?.blocks.some((block) => block.content.trim())) {
-        toast.error("Analiza musi zawierać przynajmniej jeden argument lub blok analityczny");
-        return;
+        errors.add("analysis_arguments"); errorMessages.push("Analiza musi zawierać przynajmniej jeden argument lub blok");
       }
     }
     if (isReportArticle) {
-      if (!form.report?.intro?.trim()) { toast.error("Reportaz musi miec intro"); return; }
+      if (!form.report?.intro?.trim()) { errors.add("report_intro"); errorMessages.push("Reportaż musi mieć intro"); }
       if (!form.report?.blocks.some((block) => block.content.trim())) {
-        toast.error("Reportaz musi miec przynajmniej jedna scene lub blok reportazowy");
-        return;
+        errors.add("report_blocks"); errorMessages.push("Reportaż musi mieć przynajmniej jedną scenę");
       }
     }
     if (isOpinionArticle) {
-      if (!form.opinion?.thesis?.trim()) { toast.error("Opinia musi miec teze autora"); return; }
+      if (!form.opinion?.thesis?.trim()) { errors.add("opinion_thesis"); errorMessages.push("Opinia musi mieć tezę autora"); }
       if (!form.opinion?.arguments.some((item) => item.trim()) && !form.opinion?.blocks.some((block) => block.content.trim())) {
-        toast.error("Opinia musi miec przynajmniej jeden argument lub blok");
-        return;
+        errors.add("opinion_arguments"); errorMessages.push("Opinia musi mieć przynajmniej jeden argument lub blok");
       }
     }
     if (isDialogArticle) {
       if (!form.dialog?.participants.length || !form.dialog.blocks.some((block) => block.content.trim())) {
-        toast.error("Dialog musi miec uczestnikow i przynajmniej jedna wypowiedz");
-        return;
+        errors.add("dialog"); errorMessages.push("Dialog musi mieć uczestników i przynajmniej jedną wypowiedź");
       }
     }
     if (isAnnouncementArticle) {
-      if (!form.announcement?.institution?.trim()) { toast.error("Komunikat musi miec instytucje lub zrodlo"); return; }
+      if (!form.announcement?.institution?.trim()) { errors.add("announcement_institution"); errorMessages.push("Komunikat musi mieć instytucję lub źródło"); }
     }
     if (isSponsoredArticle) {
-      if (!form.sponsored?.partnerName?.trim()) { toast.error("Material sponsorowany musi miec nazwe partnera"); return; }
+      if (!form.sponsored?.partnerName?.trim()) { errors.add("sponsored_partner"); errorMessages.push("Materiał sponsorowany musi mieć nazwę partnera"); }
     }
+
+    if (errors.size > 0) {
+      setValidationErrors(errors);
+      errorMessages.forEach((msg) => toast.error(msg));
+      return;
+    }
+    setValidationErrors(new Set());
     setSaving(true);
     try {
       const queuedUpdates = publicationUpdates.filter((item) => item.content.trim());
@@ -1981,6 +1996,71 @@ const wynik = "przyklad";</code></pre>`).run();
           {isQuizArticle || isInterviewArticle || isAnalysisArticle || isReportArticle || isOpinionArticle || isDialogArticle || isAnnouncementArticle || isSponsoredArticle ? (
             <div className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden">
               <div className="max-w-4xl mx-auto px-6 py-6">
+                {/* Common article header for domain-type articles */}
+                <div className="mb-6 rounded-[28px] border border-border bg-background p-5 shadow-sm space-y-4">
+                  <div>
+                    <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1.5 block">Tytuł artykułu *</label>
+                    <Input
+                      value={form.title}
+                      onChange={(e) => { set("title", e.target.value); setValidationErrors((prev) => { const next = new Set(prev); next.delete("title"); return next; }); }}
+                      placeholder="Wpisz tytuł artykułu..."
+                      className={`text-lg font-bold ${validationErrors.has("title") ? "border-red-500 ring-1 ring-red-500" : ""}`}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1.5 block">Slug (URL)</label>
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs text-muted-foreground">/</span>
+                      <Input
+                        value={form.slug ?? ""}
+                        onChange={(e) => { setSlugManuallyEdited(true); set("slug", e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/--+/g, "-")); }}
+                        placeholder="slug-artykulu"
+                        className="h-8 text-sm font-mono"
+                      />
+                    </div>
+                  </div>
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <div>
+                      <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1.5 block">Zdjęcie główne</label>
+                      <div className="flex gap-2">
+                        <Input
+                          value={form.imageUrl ?? ""}
+                          onChange={(e) => set("imageUrl", e.target.value)}
+                          placeholder="URL zdjęcia głównego"
+                          className="h-8 text-sm flex-1"
+                        />
+                        <Button type="button" variant="outline" size="sm" className="h-8 px-3 text-xs" onClick={() => setIsMediaPickerOpen(true)}>
+                          Biblioteka
+                        </Button>
+                      </div>
+                      {form.imageUrl && (
+                        <div className="mt-2 rounded-xl overflow-hidden border border-border h-32">
+                          <img src={form.imageUrl} alt="Podgląd" className="w-full h-full object-cover" />
+                        </div>
+                      )}
+                    </div>
+                    <div>
+                      <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1.5 block">Autor zdjęcia</label>
+                      <Input
+                        value={form.imageAuthor ?? ""}
+                        onChange={(e) => set("imageAuthor", e.target.value)}
+                        placeholder="Autor zdjęcia..."
+                        className="h-8 text-sm"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1.5 block">Lead (opis) *</label>
+                    <Textarea
+                      value={form.excerpt}
+                      onChange={(e) => { set("excerpt", e.target.value); setValidationErrors((prev) => { const next = new Set(prev); next.delete("excerpt"); return next; }); }}
+                      placeholder="Krótki opis artykułu wyświetlany w listach i SEO..."
+                      className={`min-h-[80px] resize-none text-sm ${validationErrors.has("excerpt") ? "border-red-500 ring-1 ring-red-500" : ""}`}
+                    />
+                  </div>
+                </div>
+
+                {/* Domain-specific editor */}
                 {isQuizArticle ? (
                   <QuizEditor quiz={form.quiz ?? createDefaultQuiz()} articleTitle={form.title} articleLead={form.excerpt} onChange={(next: any) => set("quiz", next)} />
                 ) : isInterviewArticle ? (
