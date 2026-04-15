@@ -662,17 +662,17 @@ function PartnerSponsorCard({ article }: { article: any }) {
   const hasLogo = !!partner.logoUrl;
   const hasUrl = !!partner.url;
 
-  // Logo version: show logo with tooltip for name, no text name below
+  // Logo version: show logo only, name as tooltip
   const logoVisual = (
     <div className="mt-3 flex items-center justify-center" title={partner.name || undefined}>
-      <img src={partner.logoUrl} alt={partner.name || "Partner"} className="max-h-14 max-w-[200px] object-contain transition-transform duration-200 hover:scale-105" />
+      <img src={partner.logoUrl} alt={partner.name || "Partner"} className="max-h-16 max-w-[220px] object-contain transition-transform duration-200 hover:scale-105" />
     </div>
   );
 
-  // Name-only version: larger centered text
+  // Name-only version: larger, prominent centered text
   const nameVisual = (
-    <div className="mt-3 flex items-center justify-center py-2">
-      <span className="text-xl font-black leading-snug tracking-[-0.02em] text-foreground text-center">
+    <div className="mt-4 flex items-center justify-center py-3">
+      <span className="text-2xl font-black leading-snug tracking-[-0.02em] text-foreground text-center">
         {partner.name}
       </span>
     </div>
@@ -681,7 +681,7 @@ function PartnerSponsorCard({ article }: { article: any }) {
   const visual = hasLogo ? logoVisual : nameVisual;
 
   const content = (
-    <div className="rounded-[24px] border border-slate-200/90 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(248,250,252,0.95))] px-5 py-4 shadow-[0_18px_40px_rgba(15,23,42,0.06)] text-center">
+    <div className="rounded-[24px] border border-slate-200/90 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(248,250,252,0.95))] px-6 py-5 shadow-[0_18px_40px_rgba(15,23,42,0.06)] text-center">
       <p className="text-[10px] font-black uppercase tracking-[0.24em] text-slate-500">{partner.label}</p>
       {hasUrl ? (
         <a href={partner.url} target="_blank" rel="noreferrer" className="block" title={hasLogo ? partner.name || undefined : undefined}>
@@ -1929,7 +1929,7 @@ export default function ArticlePage() {
                 )}
               </div>
 
-              <div className="relative flex flex-wrap items-center gap-3 rounded-full border border-border/70 bg-background/90 px-4 py-2 text-sm text-muted-foreground lg:ml-auto lg:left-20 xl:left-28 2xl:left-36 lg:justify-end">
+              <div className="relative flex flex-wrap items-center gap-3 rounded-full border border-border/70 bg-background/90 px-4 py-2 text-sm text-muted-foreground lg:ml-auto lg:justify-end">
                 <span className="flex items-center gap-1.5">
                   <User className="w-4 h-4" />
                   Autor {article.author}
@@ -1961,7 +1961,6 @@ export default function ArticlePage() {
             ) : hasSplitLayout ? (
               <div className="mb-8 grid gap-6 lg:grid-cols-2 lg:items-start">
                 <div>
-                  <ArticleTTS article={article} />
                   <h1 className={getTitleClasses(article.title)}>
                     {article.category === "bydgoszczanie" && getBydgoszczanieProfile(article).displayName && (
                       <span className="mb-1.5 block text-rose-600 text-2xl sm:text-3xl uppercase tracking-widest">
@@ -1970,6 +1969,9 @@ export default function ArticlePage() {
                     )}
                     {article.title}
                   </h1>
+                  <div className="mt-3 flex justify-end">
+                    <ArticleTTS article={article} />
+                  </div>
                 </div>
                 {showPartnerCard ? (
                   <div>
@@ -1985,7 +1987,6 @@ export default function ArticlePage() {
               </div>
             ) : (
               <div className="mb-3">
-                <ArticleTTS article={article} />
                 <h1 className={getTitleClasses(article.title)}>
                   {article.category === "bydgoszczanie" && getBydgoszczanieProfile(article).displayName && (
                     <span className="mb-1.5 block text-rose-600 text-2xl sm:text-3xl uppercase tracking-widest">
@@ -1994,6 +1995,9 @@ export default function ArticlePage() {
                   )}
                   {article.title}
                 </h1>
+                <div className="mt-3 flex justify-end">
+                  <ArticleTTS article={article} />
+                </div>
               </div>
             )}
           </motion.div>

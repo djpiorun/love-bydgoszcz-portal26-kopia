@@ -747,6 +747,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const [isMediaPickerOpen, setIsMediaPickerOpen] = useState(false);
   const [isPortraitMediaPickerOpen, setIsPortraitMediaPickerOpen] = useState(false);
   const [isGalleryMediaPickerOpen, setIsGalleryMediaPickerOpen] = useState(false);
+  const [isPartnerLogoMediaPickerOpen, setIsPartnerLogoMediaPickerOpen] = useState(false);
   const [rightTab, setRightTab] = useState("basic");
   const [bottomTab, setBottomTab] = useState("settings");
   const [bottomCollapsed, setBottomCollapsed] = useState(true);
@@ -1279,6 +1280,8 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
       setPublicationUpdates([{ content: "", publishedAt: Date.now() }]);
     }
     if (nextValue) {
+      setBottomCollapsed(false);
+      setBottomTab("additional");
       requestAnimationFrame(() => {
         publicationUpdatesRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
       });
@@ -3328,18 +3331,28 @@ const wynik = "przyklad";</code></pre>`).run();
                                 </a>
                               )}
                             </div>
-                            <Input value={form.partnerLogoUrl ?? ""} onChange={e => set("partnerLogoUrl", e.target.value)} placeholder="URL logo partnera" className="h-8 text-sm" />
+                            <div className="flex gap-1">
+                              <Input value={form.partnerLogoUrl ?? ""} onChange={e => set("partnerLogoUrl", e.target.value)} placeholder="URL logo partnera" className="h-8 text-sm flex-1" />
+                              <Button type="button" variant="outline" size="sm" className="h-8 px-2 text-xs shrink-0" onClick={() => setIsPartnerLogoMediaPickerOpen(true)}>
+                                <ImageIcon className="w-3 h-3 mr-1" />Biblioteka
+                              </Button>
+                            </div>
                             <Input value={form.partnerLabel ?? ""} onChange={e => set("partnerLabel", e.target.value)} placeholder="Etykieta, np. Partner artykułu" className="h-8 text-sm" />
                           </div>
+                          {form.partnerLogoUrl && (
+                            <div className="mt-2 rounded-lg overflow-hidden border border-border h-16 flex items-center justify-center bg-background">
+                              <img src={form.partnerLogoUrl} alt={form.partnerName || "Logo partnera"} className="max-h-14 max-w-[180px] object-contain" />
+                            </div>
+                          )}
                           {(form.partnerName || form.partnerLogoUrl || form.partnerLabel) && (
-                            <div className="mt-3 rounded-2xl border border-border bg-background p-3 flex items-center justify-center gap-3">
-                              <p className="text-[10px] font-black uppercase tracking-[0.16em] text-muted-foreground">
+                            <div className="mt-3 rounded-2xl border border-border bg-background p-4 text-center">
+                              <p className="text-[10px] font-black uppercase tracking-[0.16em] text-muted-foreground mb-2">
                                 {form.partnerLabel || "Partner / Sponsor artykułu"}
                               </p>
                               {form.partnerLogoUrl ? (
-                                <img src={form.partnerLogoUrl} alt={form.partnerName || "Partner"} className="max-h-8 max-w-[100px] object-contain" />
+                                <img src={form.partnerLogoUrl} alt={form.partnerName || "Partner"} className="mx-auto max-h-12 max-w-[160px] object-contain" title={form.partnerName || undefined} />
                               ) : form.partnerName ? (
-                                <p className="text-sm font-bold text-foreground">{form.partnerName}</p>
+                                <p className="text-lg font-black text-foreground">{form.partnerName}</p>
                               ) : null}
                             </div>
                           )}
@@ -3378,6 +3391,21 @@ const wynik = "przyklad";</code></pre>`).run();
       sourceKind="article"
       accept="image"
       title="Wybierz zdjęcie główne"
+    />
+
+    {/* Partner Logo Media Library Picker */}
+    <MediaLibraryPicker
+      open={isPartnerLogoMediaPickerOpen}
+      onClose={() => setIsPartnerLogoMediaPickerOpen(false)}
+      onSelect={(asset: any) => {
+        if (asset?.url) {
+          set("partnerLogoUrl", asset.url);
+        }
+        setIsPartnerLogoMediaPickerOpen(false);
+      }}
+      sourceKind="article"
+      accept="image"
+      title="Wybierz logo partnera"
     />
 
     {/* URL Input Modal */}
