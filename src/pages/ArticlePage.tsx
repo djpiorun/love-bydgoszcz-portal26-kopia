@@ -1929,7 +1929,7 @@ export default function ArticlePage() {
                 )}
               </div>
 
-              <div className="flex items-center gap-2 lg:ml-auto lg:relative lg:left-16 xl:left-20 2xl:left-24 flex-wrap">
+              <div className="flex items-center gap-2 lg:ml-auto lg:relative lg:left-28 xl:left-36 2xl:left-44 shrink-0">
                 <div className="flex flex-wrap items-center gap-3 rounded-full border border-border/70 bg-background/90 px-4 py-2 text-sm text-muted-foreground">
                   <span className="flex items-center gap-1.5">
                     <User className="w-4 h-4" />
