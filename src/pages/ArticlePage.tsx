@@ -1929,26 +1929,31 @@ export default function ArticlePage() {
                 )}
               </div>
 
-              <div className="flex items-center gap-3 lg:ml-auto text-sm text-muted-foreground flex-wrap">
-                <span className="flex items-center gap-1.5">
-                  <User className="w-4 h-4" />
-                  Autor {article.author}
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <Calendar className="w-4 h-4" />
-                  {formatDateTime(article.publishedAt)}
-                </span>
-                {article.updatedAt && (
+              <div className="flex items-center gap-2 lg:ml-auto flex-wrap">
+                <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
                   <span className="flex items-center gap-1.5">
-                    <Clock className="w-4 h-4" />
-                    Aktualizacja {formatDateTime(article.updatedAt)}
+                    <User className="w-4 h-4" />
+                    Autor {article.author}
                   </span>
-                )}
-                {article.allowComments !== false && commentCount !== undefined && commentCount > 0 && (
-                  <a href="#comments" className="flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-foreground transition-colors hover:bg-primary/10 hover:text-primary">
-                    <MessageSquare className="w-4 h-4" />
-                    {commentCount} {commentCount === 1 ? "komentarz" : commentCount < 5 ? "komentarze" : "komentarzy"}
-                  </a>
+                  <span className="flex items-center gap-1.5">
+                    <Calendar className="w-4 h-4" />
+                    {formatDateTime(article.publishedAt)}
+                  </span>
+                  {article.updatedAt && (
+                    <span className="flex items-center gap-1.5">
+                      <Clock className="w-4 h-4" />
+                      Aktualizacja {formatDateTime(article.updatedAt)}
+                    </span>
+                  )}
+                  {article.allowComments !== false && commentCount !== undefined && commentCount > 0 && (
+                    <a href="#comments" className="flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-foreground transition-colors hover:bg-primary/10 hover:text-primary">
+                      <MessageSquare className="w-4 h-4" />
+                      {commentCount} {commentCount === 1 ? "komentarz" : commentCount < 5 ? "komentarze" : "komentarzy"}
+                    </a>
+                  )}
+                </div>
+                {article.category !== "bydgoszczanie" && (
+                  <ArticleTTS article={article} />
                 )}
               </div>
             </div>
@@ -1996,11 +2001,6 @@ export default function ArticlePage() {
                   )}
                   {article.title}
                 </h1>
-                {article.category !== "bydgoszczanie" && (
-                  <div className="mt-3 flex justify-end">
-                    <ArticleTTS article={article} />
-                  </div>
-                )}
               </div>
             )}
           </motion.div>
