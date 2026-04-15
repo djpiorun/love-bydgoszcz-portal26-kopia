@@ -1262,6 +1262,8 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
   const removeTag = (tag: string) => set("tags", form.tags?.filter(t => t !== tag) ?? []);
   const addPublicationUpdateDraft = () => {
     set("showUpdates", true);
+    setBottomCollapsed(false);
+    setBottomTab("additional");
     setPublicationUpdates((items) => [
       ...items,
       {
@@ -3296,7 +3298,14 @@ const wynik = "przyklad";</code></pre>`).run();
                         <Button
                           type="button"
                           variant="outline"
-                          onClick={() => set("poll", form.poll?.enabled ? { ...form.poll, enabled: false } : { ...(form.poll ?? createDefaultPoll()), enabled: true })}
+                          onClick={() => {
+                            const nextPoll = form.poll?.enabled ? { ...form.poll, enabled: false } : { ...(form.poll ?? createDefaultPoll()), enabled: true };
+                            set("poll", nextPoll);
+                            if (nextPoll.enabled) {
+                              setBottomCollapsed(false);
+                              setBottomTab("additional");
+                            }
+                          }}
                           className={`w-full justify-center ${form.poll?.enabled ? "border-primary/30 bg-primary/5 text-primary hover:bg-primary/10" : ""}`}
                         >
                           <Plus className="w-4 h-4 mr-1.5" />
