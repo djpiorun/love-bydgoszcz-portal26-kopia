@@ -34,7 +34,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { getArticleHref } from "@/lib/articleRouting";
+import { getArticleHref, getCategoryHref } from "@/lib/articleRouting";
 
 // AgeGate overlay component
 function AgeGate({ onConfirm }: { onConfirm: () => void }) {
@@ -124,6 +124,10 @@ const categoryColors: Record<string, string> = {
   gastronomia: "bg-orange-500",
   bydgoszczanie: "bg-rose-500",
   medyczna: "bg-teal-500",
+  sport: "bg-sky-500",
+  polityka: "bg-slate-600",
+  inwestycje: "bg-yellow-600",
+  nasze_dzialania: "bg-pink-500",
 };
 
 const categoryLabels: Record<string, string> = {
@@ -134,6 +138,10 @@ const categoryLabels: Record<string, string> = {
   gastronomia: "Gastronomia",
   bydgoszczanie: "Bydgoszczanie",
   medyczna: "Medyczna",
+  sport: "Sport",
+  polityka: "Polityka",
+  inwestycje: "Inwestycje",
+  nasze_dzialania: "Nasze Działania",
 };
 
 const articleTypeLabels: Record<string, { label: string; icon: any; color: string }> = {
@@ -1889,7 +1897,7 @@ export default function ArticlePage() {
             )}
 
             <div className="mb-4 flex flex-col gap-3 lg:mb-5 lg:flex-row lg:items-center lg:justify-between">
-              <div className="flex flex-wrap items-center gap-3 lg:pl-0">
+              <div className="flex flex-wrap items-center gap-2 lg:flex-nowrap lg:gap-3 lg:pl-0">
                 <button
                   onClick={goBack}
                   className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground lg:-ml-24 xl:-ml-28"
@@ -1897,39 +1905,39 @@ export default function ArticlePage() {
                   <ArrowLeft className="w-4 h-4" /> Wróć
                 </button>
                 <Link
-                  to={`/${article.category}`}
-                  className={`text-xs font-bold px-3 py-1 rounded-full text-white ${categoryColors[article.category]} uppercase tracking-wider transition-transform hover:scale-[1.03] hover:shadow-sm`}
+                  to={getCategoryHref(article.category)}
+                  className={`text-xs font-bold px-3 py-1 rounded-full text-white ${categoryColors[article.category] ?? "bg-primary"} uppercase tracking-wider transition-transform hover:scale-[1.03] hover:shadow-sm`}
                 >
-                  {categoryLabels[article.category]}
+                  {categoryLabels[article.category] ?? article.category}
                 </Link>
                 {article.labelUrgent && (
-                  <span className="inline-flex items-center gap-1 text-xs font-black px-2.5 py-1 rounded-full bg-red-600 text-white uppercase tracking-wide">
+                  <span className="inline-flex items-center gap-1 text-xs font-black px-2.5 py-1 rounded-full bg-red-600 text-white uppercase tracking-wide whitespace-nowrap">
                     <Zap className="w-3 h-3 fill-white" /> Pilne
                   </span>
                 )}
                 {article.labelImportant && (
-                  <span className="inline-flex items-center gap-1 text-xs font-black px-2.5 py-1 rounded-full bg-amber-400 text-amber-900 uppercase tracking-wide">
+                  <span className="inline-flex items-center gap-1 text-xs font-black px-2.5 py-1 rounded-full bg-amber-400 text-amber-900 uppercase tracking-wide whitespace-nowrap">
                     <AlertTriangle className="w-3 h-3" /> Ważne
                   </span>
                 )}
                 {article.labelOurNews && (
-                  <span className="inline-flex items-center gap-1 text-xs font-black px-2.5 py-1 rounded-full bg-blue-600 text-white uppercase tracking-wide">
+                  <span className="inline-flex items-center gap-1 text-xs font-black px-2.5 py-1 rounded-full bg-blue-600 text-white uppercase tracking-wide whitespace-nowrap">
                     <ShieldCheck className="w-3 h-3" /> Nasz tekst
                   </span>
                 )}
                 {article.labelMustKnow && (
-                  <span className="inline-flex items-center gap-1 text-xs font-black px-2.5 py-1 rounded-full bg-violet-600 text-white uppercase tracking-wide">
+                  <span className="inline-flex items-center gap-1 text-xs font-black px-2.5 py-1 rounded-full bg-violet-600 text-white uppercase tracking-wide whitespace-nowrap">
                     <BookmarkPlus className="w-3 h-3" /> Musisz wiedzieć
                   </span>
                 )}
                 {article.labelAuthorArticle && (
-                  <span className="inline-flex items-center gap-1 text-xs font-black px-2.5 py-1 rounded-full bg-teal-600 text-white uppercase tracking-wide">
+                  <span className="inline-flex items-center gap-1 text-xs font-black px-2.5 py-1 rounded-full bg-teal-600 text-white uppercase tracking-wide whitespace-nowrap">
                     <PenTool className="w-3 h-3" /> Artykuł autora
                   </span>
                 )}
               </div>
 
-              <div className="flex items-center gap-2 lg:ml-auto lg:relative lg:left-28 xl:left-36 2xl:left-44 shrink-0">
+              <div className="flex items-center gap-2 lg:ml-auto lg:relative lg:left-32 xl:left-44 2xl:left-52 shrink-0">
                 <div className="flex flex-wrap items-center gap-3 rounded-full border border-border/70 bg-background/90 px-4 py-2 text-sm text-muted-foreground">
                   <span className="flex items-center gap-1.5">
                     <User className="w-4 h-4" />
