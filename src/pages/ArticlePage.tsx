@@ -1858,7 +1858,7 @@ export default function ArticlePage() {
       {isMobile ? null : <Navbar />}
 
       {article.isPatronage && (
-        <div className={`w-full bg-gradient-to-r from-amber-500 to-orange-500 text-white py-2 ${isMobile ? "mt-0" : "mt-16"} z-40 relative shadow-md`}>
+        <div className={`w-full bg-gradient-to-r from-amber-500 to-orange-500 text-white py-2 ${isMobile ? "mt-0" : "mt-24"} z-40 relative shadow-md`}>
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-center gap-2 text-xs sm:text-sm font-black uppercase tracking-widest">
             <Star className="w-4 h-4 fill-current" />
             Patronat Redakcji Love Bydgoszcz
