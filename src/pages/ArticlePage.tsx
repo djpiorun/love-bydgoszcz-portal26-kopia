@@ -2013,6 +2013,78 @@ export default function ArticlePage() {
               </h1>
             </div>
           )}
+
+          {/* === DYNAMIC ELEMENT RENDERING === */}
+          {articleLayout === "hero" ? (
+            <div className={`${articleContainerClass} mt-0`}>
+              <CategoryLayoutWrapper category={article.category} categoryLayout={categoryLayout}>
+                {elementOrder.map((elementId) =>
+                  renderElement(elementId, article, updates, commentCount, hasSource, hasPartner, hasFooter, graphicsLayout)
+                )}
+              </CategoryLayoutWrapper>
+            </div>
+          ) : articleLayout === "magazine" ? (
+            <div className="flex gap-8">
+              <div className="flex-1 min-w-0">
+                <CategoryLayoutWrapper category={article.category} categoryLayout={categoryLayout}>
+                  {elementOrder.map((elementId) =>
+                    renderElement(elementId, article, updates, commentCount, hasSource, hasPartner, hasFooter, graphicsLayout)
+                  )}
+                </CategoryLayoutWrapper>
+              </div>
+              <aside className="w-64 shrink-0 hidden lg:block">
+                <div className="sticky top-28 space-y-4">
+                  <div className="rounded-xl border bg-muted/30 p-4">
+                    <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">Kategoria</p>
+                    <span className={`text-xs font-bold px-3 py-1 rounded-full text-white ${categoryColors[article.category] ?? "bg-primary"} uppercase tracking-wider`}>
+                      {categoryLabels[article.category] ?? article.category}
+                    </span>
+                  </div>
+                  {article.tags && article.tags.length > 0 && (
+                    <div className="rounded-xl border bg-muted/30 p-4">
+                      <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">Tagi</p>
+                      <div className="flex flex-wrap gap-1">
+                        {article.tags.map((tag: string) => (
+                          <span key={tag} className="text-xs bg-background border rounded-full px-2 py-0.5">{tag}</span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </aside>
+            </div>
+          ) : (
+            <CategoryLayoutWrapper category={article.category} categoryLayout={categoryLayout}>
+              {elementOrder.map((elementId) =>
+                renderElement(elementId, article, updates, commentCount, hasSource, hasPartner, hasFooter, graphicsLayout)
+              )}
+            </CategoryLayoutWrapper>
+          )}
+
+          {/* OurNews footer block */}
+          <div className={articleLayout === "hero" || articleLayout === "magazine" ? articleContainerClass : ""}>
+            <ArticleInlineAd placement="below_article" />
+          </div>
+
+          {article.labelOurNews && (
+            articleLayout === "hero" || articleLayout === "magazine" ? (
+              <div className={articleContainerClass}>
+                <OurNewsFooterBlock title={article.title} />
+              </div>
+            ) : (
+              <OurNewsFooterBlock title={article.title} />
+            )
+          )}
+
+          {article.articleType === "press_release" && (
+            articleLayout === "hero" || articleLayout === "magazine" ? (
+              <div className={articleContainerClass}>
+                <PressReleaseFooterBlock title={article.title} />
+              </div>
+            ) : (
+              <PressReleaseFooterBlock title={article.title} />
+            )
+          )}
         </article>
       </main>
 
