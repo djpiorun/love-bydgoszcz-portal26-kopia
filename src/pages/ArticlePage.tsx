@@ -1942,7 +1942,7 @@ export default function ArticlePage() {
                 </div>
 
                 {/* Right: Author/date bar + TTS — pinned to right edge */}
-                <div className="flex items-center gap-2 shrink-0 lg:-mr-48 xl:-mr-56 2xl:-mr-64">
+                <div className="flex items-center gap-2 shrink-0 lg:-mr-32 xl:-mr-40 2xl:-mr-48">
                   <div className="flex flex-wrap items-center gap-3 rounded-full border border-border/70 bg-background/90 px-4 py-2 text-sm text-muted-foreground">
                     <span className="flex items-center gap-1.5">
                       <User className="w-4 h-4" />
@@ -1965,14 +1965,11 @@ export default function ArticlePage() {
                       </a>
                     )}
                   </div>
+                  {article.category !== "bydgoszczanie" && (
+                    <ArticleTTS article={article} />
+                  )}
                 </div>
               </div>
-              {/* TTS full-width bar — below the row, expands when clicked */}
-              {article.category !== "bydgoszczanie" && (
-                <div className="mt-3">
-                  <ArticleTTS article={article} />
-                </div>
-              )}
             </div>
           </motion.div>
 
