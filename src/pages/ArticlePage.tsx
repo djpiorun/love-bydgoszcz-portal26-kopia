@@ -1125,6 +1125,7 @@ function renderElement(
       if (footerStyle === "none") return (article as any).labelDepresja ? <DepressionSupportBox key="depression_box" /> : null;
       return (
         <div key="author_footer_group">
+          {article.labelOurNews && <OurNewsFooterBlock title={article.title} />}
           {(article as any).labelDepresja && <DepressionSupportBox />}
           <AuthorFooterCard
             authorName={article.author}
@@ -1867,7 +1868,7 @@ export default function ArticlePage() {
         </div>
       )}
 
-      <main className={`flex-1 ${article.isPatronage ? "pt-8" : isMobile ? "pt-4" : "pt-24"} ${isMobile ? "pb-28" : "pb-16"} ${pageThemeClass}`}>
+      <main className={`flex-1 ${article.isPatronage ? "pt-2" : isMobile ? "pt-4" : "pt-24"} ${isMobile ? "pb-28" : "pb-16"} ${pageThemeClass}`}>
         <article className={articleLayout === "hero" ? "w-full" : articleContainerClass}>
           {articleLayout === "hero" ? (
             <div className={articleContainerClass} />
@@ -1964,43 +1965,24 @@ export default function ArticlePage() {
                       </a>
                     )}
                   </div>
-                  {article.category !== "bydgoszczanie" && (
-                    <ArticleTTS article={article} />
-                  )}
                 </div>
               </div>
+              {/* TTS full-width bar — below the row, expands when clicked */}
+              {article.category !== "bydgoszczanie" && (
+                <div className="mt-3">
+                  <ArticleTTS article={article} />
+                </div>
+              )}
             </div>
+          </motion.div>
 
-            {article.category === "bydgoszczanie" ? (
-              <>
-                <BydgoszczanieCoverHeader article={article} />
-              </>
-            ) : hasSplitLayout ? (
-              <div className="mb-8 grid gap-6 lg:grid-cols-2 lg:items-start">
-                <div>
-                  <h1 className={getTitleClasses(article.title)}>
-                    {article.category === "bydgoszczanie" && getBydgoszczanieProfile(article).displayName && (
-                      <span className="mb-1.5 block text-rose-600 text-2xl sm:text-3xl uppercase tracking-widest">
-                        {getBydgoszczanieProfile(article).displayName}
-                      </span>
-                    )}
-                    {article.title}
-                  </h1>
-                </div>
-                {showPartnerCard ? (
-                  <div>
-                    <InteractiveArticleImage imageUrl={article.imageUrl!} title={article.title} className="rounded-[2rem] overflow-hidden shadow-2xl min-h-[280px] sm:min-h-[360px]" />
-                    <ImageCredit credit={(article as any).imageAuthor} />
-                  </div>
-                ) : (
-                  <div>
-                    <InteractiveArticleImage imageUrl={article.imageUrl!} title={article.title} className="rounded-[2rem] overflow-hidden shadow-2xl min-h-[280px] sm:min-h-[360px]" />
-                    <ImageCredit credit={(article as any).imageAuthor} />
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div className="mb-3">
+          {article.category === "bydgoszczanie" ? (
+            <>
+              <BydgoszczanieCoverHeader article={article} />
+            </>
+          ) : hasSplitLayout ? (
+            <div className="mb-8 grid gap-6 lg:grid-cols-2 lg:items-start">
+              <div>
                 <h1 className={getTitleClasses(article.title)}>
                   {article.category === "bydgoszczanie" && getBydgoszczanieProfile(article).displayName && (
                     <span className="mb-1.5 block text-rose-600 text-2xl sm:text-3xl uppercase tracking-widest">
@@ -2010,107 +1992,29 @@ export default function ArticlePage() {
                   {article.title}
                 </h1>
               </div>
-            )}
-          </motion.div>
-
-          {/* === DYNAMIC ELEMENT RENDERING === */}
-          {articleLayout === "hero" ? (
-            <div className={`${articleContainerClass} ${articleLayout === "hero" ? "mt-0" : ""}`}>
-              <CategoryLayoutWrapper category={article.category} categoryLayout={categoryLayout}>
-                {elementOrder.map((elementId) =>
-                  renderElement(
-                    elementId,
-                    article,
-                    updates,
-                    commentCount,
-                    hasSource,
-                    hasPartner,
-                    hasFooter,
-                    graphicsLayout,
-                  )
-                )}
-              </CategoryLayoutWrapper>
-            </div>
-          ) : articleLayout === "magazine" ? (
-            <div className="flex gap-8">
-              <div className="flex-1 min-w-0">
-                <CategoryLayoutWrapper category={article.category} categoryLayout={categoryLayout}>
-                  {elementOrder.map((elementId) =>
-                    renderElement(
-                      elementId,
-                      article,
-                      updates,
-                      commentCount,
-                      hasSource,
-                      hasPartner,
-                      hasFooter,
-                      graphicsLayout,
-                    )
-                  )}
-                </CategoryLayoutWrapper>
-              </div>
-              <aside className="w-64 shrink-0 hidden lg:block">
-                <div className="sticky top-28 space-y-4">
-                  <div className="rounded-xl border bg-muted/30 p-4">
-                    <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">Kategoria</p>
-                    <span className={`text-xs font-bold px-3 py-1 rounded-full text-white ${categoryColors[article.category]} uppercase tracking-wider`}>
-                      {categoryLabels[article.category]}
-                    </span>
-                  </div>
-                  {article.tags && article.tags.length > 0 && (
-                    <div className="rounded-xl border bg-muted/30 p-4">
-                      <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">Tagi</p>
-                      <div className="flex flex-wrap gap-1">
-                        {article.tags.map((tag: string) => (
-                          <span key={tag} className="text-xs bg-background border rounded-full px-2 py-0.5">{tag}</span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
+              {showPartnerCard ? (
+                <div>
+                  <InteractiveArticleImage imageUrl={article.imageUrl!} title={article.title} className="rounded-[2rem] overflow-hidden shadow-2xl min-h-[280px] sm:min-h-[360px]" />
+                  <ImageCredit credit={(article as any).imageAuthor} />
                 </div>
-              </aside>
+              ) : (
+                <div>
+                  <InteractiveArticleImage imageUrl={article.imageUrl!} title={article.title} className="rounded-[2rem] overflow-hidden shadow-2xl min-h-[280px] sm:min-h-[360px]" />
+                  <ImageCredit credit={(article as any).imageAuthor} />
+                </div>
+              )}
             </div>
           ) : (
-            <CategoryLayoutWrapper category={article.category} categoryLayout={categoryLayout}>
-              {elementOrder.map((elementId) =>
-                renderElement(
-                  elementId,
-                  article,
-                  updates,
-                  commentCount,
-                  hasSource,
-                  hasPartner,
-                  hasFooter,
-                  graphicsLayout,
-                )
-              )}
-            </CategoryLayoutWrapper>
-          )}
-
-          {/* OurNews footer block — always after content if label set */}
-          <div className={articleLayout === "hero" || articleLayout === "magazine" ? articleContainerClass : ""}>
-            <ArticleInlineAd placement="below_article" />
-          </div>
-
-          {article.labelOurNews && (
-            articleLayout === "hero" || articleLayout === "magazine" ? (
-              <div className={articleContainerClass}>
-                <OurNewsFooterBlock title={article.title} />
-              </div>
-            ) : (
-              <OurNewsFooterBlock title={article.title} />
-            )
-          )}
-
-          {/* PressRelease footer block */}
-          {article.articleType === "press_release" && (
-            articleLayout === "hero" || articleLayout === "magazine" ? (
-              <div className={articleContainerClass}>
-                <PressReleaseFooterBlock title={article.title} />
-              </div>
-            ) : (
-              <PressReleaseFooterBlock title={article.title} />
-            )
+            <div className="mb-3">
+              <h1 className={getTitleClasses(article.title)}>
+                {article.category === "bydgoszczanie" && getBydgoszczanieProfile(article).displayName && (
+                  <span className="mb-1.5 block text-rose-600 text-2xl sm:text-3xl uppercase tracking-widest">
+                    {getBydgoszczanieProfile(article).displayName}
+                  </span>
+                )}
+                {article.title}
+              </h1>
+            </div>
           )}
         </article>
       </main>
