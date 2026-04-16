@@ -236,8 +236,8 @@ export default function AdminLayout() {
       </aside>
 
       {/* Main Content */}
-      <main className={`flex-1 ${mainMargin} w-full bg-slate-50/50 transition-all duration-300 h-screen overflow-hidden flex flex-col`}>
-        <div className="mt-14 lg:mt-0 flex-1 overflow-hidden flex flex-col">
+      <main className={`flex-1 ${mainMargin} w-full bg-slate-50/50 transition-all duration-300 h-screen overflow-y-auto flex flex-col`}>
+        <div className="mt-14 lg:mt-0 flex-1 flex flex-col p-4 sm:p-6">
           <Outlet />
         </div>
       </main>
