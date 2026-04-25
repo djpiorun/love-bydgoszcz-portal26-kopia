@@ -5,13 +5,13 @@ import { categoryValidator } from "./schema";
 import { getAuthUserId } from "@convex-dev/auth/server";
 
 export const list = query({
-  args: {},
-  handler: async (ctx) => {
+  args: { limit: v.optional(v.number()) },
+  handler: async (ctx, args) => {
     return await ctx.db
       .query("updates")
       .withIndex("by_publishedAt")
       .order("desc")
-      .take(50);
+      .take(args.limit ?? 10);
   },
 });
 

@@ -82,7 +82,7 @@ const categorySections = [
 ];
 
 function HomepageUpdatesStrip() {
-  const updates = useQuery(api.updates.list, {});
+  const updates = useQuery(api.updates.list, { limit: 5 });
 
   const formatTime = (ts: number) => {
     const d = new Date(ts);
@@ -207,7 +207,7 @@ function HomepageFeedBand({
 
 // ─── Polecane Nasze Publikacje — one article per category rotating ────────────
 function PolecanePubSection() {
-  const allArticles = useQuery(api.articles.list, { limit: 50 });
+  const allArticles = useQuery(api.articles.list, { limit: 20 });
   const resolved = useResolvedArticles(allArticles);
   const [active, setActive] = useState(0);
   const nav = useNavigate();

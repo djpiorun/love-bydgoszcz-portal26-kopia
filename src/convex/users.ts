@@ -88,23 +88,25 @@ async function buildUniqueUsername(ctx: QueryCtx | any, rawBase?: string, exclud
 async function syncDisplayNameAcrossContent(ctx: QueryCtx | any, previousName: string, nextName: string) {
   if (!previousName || previousName === nextName) return;
 
-  const [articles, stories, updates] = await Promise.all([
-    ctx.db.query("articles").withIndex("by_author", (q: any) => q.eq("author", previousName)).collect(),
-    ctx.db.query("stories").collect(),
-    ctx.db.query("updates").collect(),
+  const articles = await ctx.db
+    .query("articles")
+    .withIndex("by_author", (q: any) => q.eq("author", previousName))
+    .take(200);
+
+  await Promise.all(articles.map((article: any) => ctx.db.patch(article._id, { author: nextName })));
+
+  // Stories and updates: use indexed queries if available, otherwise limit
+  const stories = await ctx.db.query("stories").order("desc").take(100);
+  const updates = await ctx.db.query("updates").withIndex("by_publishedAt").order("desc").take(200);
+
+  await Promise.all([
+    ...stories
+      .filter((item: any) => item.author === previousName)
+      .map((item: any) => ctx.db.patch(item._id, { author: nextName })),
+    ...updates
+      .filter((item: any) => item.author === previousName)
+      .map((item: any) => ctx.db.patch(item._id, { author: nextName })),
   ]);
-
-  for (const article of articles) {
-    await ctx.db.patch(article._id, { author: nextName });
-  }
-
-  for (const story of stories.filter((item: any) => item.author === previousName)) {
-    await ctx.db.patch(story._id, { author: nextName });
-  }
-
-  for (const update of updates.filter((item: any) => item.author === previousName)) {
-    await ctx.db.patch(update._id, { author: nextName });
-  }
 }
 
 export const getAll = query({
@@ -439,7 +441,8 @@ export const getBySlugOrName = query({
       .first();
     if (byName) return byName;
 
-    const allUsers = await ctx.db.query("users").take(200);
+    // Limit fallback scan to 100 users
+    const allUsers = await ctx.db.query("users").take(100);
     const targetName = decoded.toLowerCase().replace(/-/g, " ");
     return allUsers.find((user) => {
       const userName = user.name?.toLowerCase();
@@ -457,7 +460,7 @@ export const getBySlugOrName = query({
 export const getAuthors = query({
   args: {},
   handler: async (ctx) => {
-    const users = await ctx.db.query("users").take(200);
+    const users = await ctx.db.query("users").take(100);
     return users.filter(u => u.name);
   }
 });
@@ -516,18 +519,25 @@ export const ensureCurrentUserProfile = mutation({
     }
 
     if (!user.isAnonymous) {
-      const users = await ctx.db.query("users").take(200);
-      const hasAdmin = users.some((existingUser) => existingUser.role === "admin");
-      const adminEmails = (process.env.ADMIN_EMAILS ?? "")
-        .split(",")
-        .map((value) => value.trim().toLowerCase())
-        .filter(Boolean);
+      // Only check for admin if role is not yet set - avoid scanning all users every login
+      if (user.role === undefined || user.role === "user") {
+        const adminEmails = (process.env.ADMIN_EMAILS ?? "")
+          .split(",")
+          .map((value) => value.trim().toLowerCase())
+          .filter(Boolean);
 
-      const shouldBecomeAdmin = !!email && (adminEmails.includes(email) || !hasAdmin);
-      if (shouldBecomeAdmin && user.role !== "admin") {
-        updates.role = "admin";
-      } else if (user.role === undefined) {
-        updates.role = "user";
+        if (email && adminEmails.includes(email)) {
+          updates.role = "admin";
+        } else if (user.role === undefined) {
+          // Only check hasAdmin if role is completely unset (new user) - scan limited
+          const allUsers = await ctx.db.query("users").take(50);
+          const hasAdmin = allUsers.some((u) => u.role === "admin");
+          if (!hasAdmin) {
+            updates.role = "admin";
+          } else {
+            updates.role = "user";
+          }
+        }
       }
     }
 

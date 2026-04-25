@@ -126,7 +126,7 @@ export const getMetadata = query({
 
 export const getRoutes = query({
   handler: async (ctx) => {
-    return await ctx.db.query("gtfs_routes").collect();
+    return await ctx.db.query("gtfs_routes").take(500);
   }
 });
 
@@ -182,7 +182,8 @@ export const searchStops = query({
   args: { searchQuery: v.string() },
   handler: async (ctx, args) => {
     const q = args.searchQuery.toLowerCase();
-    const allStops = await ctx.db.query("gtfs_stops").collect();
+    // Use search index if available, otherwise limit scan
+    const allStops = await ctx.db.query("gtfs_stops").take(2000);
     const matchedStops = allStops.filter(s => s.stop_name.toLowerCase().includes(q)).slice(0, 15);
     
     const results = [];

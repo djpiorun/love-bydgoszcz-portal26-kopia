@@ -141,7 +141,7 @@ export const list = query({
     limit: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
-    const limit = args.limit ?? 10;
+    const limit = Math.min(args.limit ?? 10, 50);
     let articles;
     if (args.category) {
       articles = await ctx.db
@@ -156,16 +156,20 @@ export const list = query({
         .order("desc")
         .take(limit);
     }
-    // Join author images from users table
-    return await Promise.all(articles.map(async (article) => {
-      if (article.authorUserId) {
-        const user = await ctx.db.get(article.authorUserId);
-        if (user?.image) {
-          return { ...article, authorImageUrl: user.image };
-        }
+    // Only join author images if authorUserId is present - avoid N+1 for articles without it
+    const userIds = [...new Set(articles.map(a => a.authorUserId).filter(Boolean))];
+    const userMap = new Map<string, string>();
+    for (const uid of userIds) {
+      const user = await ctx.db.get(uid as any);
+      const userImage = (user as any)?.image;
+      if (userImage) userMap.set(uid as string, userImage);
+    }
+    return articles.map(article => {
+      if (article.authorUserId && userMap.has(article.authorUserId as string)) {
+        return { ...article, authorImageUrl: userMap.get(article.authorUserId as string) };
       }
       return article;
-    }));
+    });
   },
 });
 
@@ -271,7 +275,7 @@ export const getByAuthor = query({
 export const getAll = query({
   args: {},
   handler: async (ctx) => {
-    const articles = await ctx.db.query("articles").order("desc").take(500);
+    const articles = await ctx.db.query("articles").order("desc").take(200);
     return await Promise.all(articles.map((article) => hydrateInterviewBlocks(ctx, article)));
   },
 });
@@ -287,12 +291,12 @@ export const getBySlug = query({
       return await hydrateInterviewBlocks(ctx, article);
     }
 
-    // Legacy fallback for older entries that never had `slug` persisted.
+    // Legacy fallback - limit to 500 instead of 2000
     const legacyArticles = await ctx.db
       .query("articles")
       .withIndex("by_publishedAt")
       .order("desc")
-      .take(2000);
+      .take(500);
     const legacyArticle = legacyArticles.find((entry) => buildArticleSlug(entry.title) === args.slug);
 
     if (!legacyArticle || !isPublicArticle(legacyArticle)) return null;
