@@ -1257,7 +1257,8 @@ const schema = defineSchema(
       location: v.optional(v.string()),
       isActive: v.optional(v.boolean()),
       rotationEnabled: v.optional(v.boolean()),
-    }),
+    })
+      .index("by_systemName", ["systemName"]),
 
     ad_partners: defineTable({
       name: v.string(),

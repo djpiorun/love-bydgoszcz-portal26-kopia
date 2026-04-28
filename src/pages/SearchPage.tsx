@@ -307,8 +307,8 @@ function DesktopSearchPage() {
     localStorage.setItem("searchHistory", JSON.stringify(newHistory));
   };
 
-  const articles = useQuery(api.articles.search, { query });
-  const events = useQuery(api.events.search, { query });
+  const articles = useQuery(api.articles.search, query ? { query } : "skip");
+  const events = useQuery(api.events.search, query ? { query } : "skip");
 
   const isLoading = query && (articles === undefined || events === undefined);
   const hasResults = (articles?.length || 0) > 0 || (events?.length || 0) > 0;

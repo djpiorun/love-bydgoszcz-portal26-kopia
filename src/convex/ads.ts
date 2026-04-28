@@ -951,9 +951,11 @@ export const createPortalDemoAds = mutation({
 export const getAdsByPlacement = query({
   args: { placementSystemName: v.string() },
   handler: async (ctx, args) => {
-    // Find the placement by systemName using index if available, otherwise limit scan
-    const placements = await ctx.db.query("ad_placements").take(30);
-    const placement = placements.find(p => p.systemName === args.placementSystemName);
+    // Use index for O(1) placement lookup
+    const placement = await ctx.db
+      .query("ad_placements")
+      .withIndex("by_systemName", q => q.eq("systemName", args.placementSystemName))
+      .first();
     if (!placement || !placement.isActive) return [];
 
     const now = Date.now();

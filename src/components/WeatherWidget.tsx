@@ -21,10 +21,22 @@ export default function WeatherWidget() {
 
     async function loadWeather() {
       try {
-        const data = await fetchBydgoszczWeather();
-        const summary = data ? toWeatherSummary(data) : null;
+        // Cache weather in sessionStorage for 30 minutes to avoid re-fetching on every navigation
+        const CACHE_KEY = "weather_bydgoszcz";
+        const CACHE_TTL = 30 * 60 * 1000;
+        const cached = sessionStorage.getItem(CACHE_KEY);
+        if (cached) {
+          const { data, ts } = JSON.parse(cached);
+          if (Date.now() - ts < CACHE_TTL && data) {
+            if (!cancelled) setWeatherData(data);
+            return;
+          }
+        }
+        const raw = await fetchBydgoszczWeather();
+        const summary = raw ? toWeatherSummary(raw) : null;
         if (!cancelled && summary) {
           setWeatherData(summary);
+          sessionStorage.setItem(CACHE_KEY, JSON.stringify({ data: summary, ts: Date.now() }));
         }
       } catch (error) {
         console.error("Weather fetch error:", error);
