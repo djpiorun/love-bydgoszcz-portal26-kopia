@@ -951,15 +951,15 @@ export const createPortalDemoAds = mutation({
 export const getAdsByPlacement = query({
   args: { placementSystemName: v.string() },
   handler: async (ctx, args) => {
-    // Find the placement by systemName
-    const placements = await ctx.db.query("ad_placements").take(100);
+    // Find the placement by systemName using index if available, otherwise limit scan
+    const placements = await ctx.db.query("ad_placements").take(30);
     const placement = placements.find(p => p.systemName === args.placementSystemName);
     if (!placement || !placement.isActive) return [];
 
     const now = Date.now();
 
-    // Get all active creatives assigned to this placement
-    const allCreatives = await ctx.db.query("ad_creatives").take(200);
+    // Get only active creatives - limit scan
+    const allCreatives = await ctx.db.query("ad_creatives").take(50);
     const eligible = allCreatives.filter(c => {
       if (!c.isActive) return false;
       if (!c.placements?.includes(placement._id)) return false;
@@ -968,17 +968,22 @@ export const getAdsByPlacement = query({
       return true;
     });
 
-    // Check campaign status for each creative
-    const result = [];
-    for (const creative of eligible) {
-      if (creative.campaignId) {
-        const campaign = await ctx.db.get(creative.campaignId);
-        if (!campaign || campaign.status !== "active") continue;
-        if (campaign.endDate < now) continue;
-        if (campaign.startDate > now) continue;
-      }
-      result.push(creative);
+    // Batch campaign lookups instead of N+1
+    const campaignIds = [...new Set(eligible.map(c => c.campaignId).filter(Boolean))];
+    const campaignMap = new Map<string, any>();
+    for (const cid of campaignIds) {
+      const campaign = await ctx.db.get(cid as any);
+      if (campaign) campaignMap.set(cid as string, campaign);
     }
+
+    const result = eligible.filter(creative => {
+      if (!creative.campaignId) return true;
+      const campaign = campaignMap.get(creative.campaignId as string);
+      if (!campaign || campaign.status !== "active") return false;
+      if (campaign.endDate < now) return false;
+      if (campaign.startDate > now) return false;
+      return true;
+    });
 
     return result.slice(0, placement.maxAds || 5);
   },

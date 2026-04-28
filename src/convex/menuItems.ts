@@ -4,7 +4,7 @@ import { v } from "convex/values";
 export const list = query({
   args: {},
   handler: async (ctx) => {
-    return await ctx.db.query("menu_items").withIndex("by_order").order("asc").take(200);
+    return await ctx.db.query("menu_items").withIndex("by_order").order("asc").take(50);
   },
 });
 

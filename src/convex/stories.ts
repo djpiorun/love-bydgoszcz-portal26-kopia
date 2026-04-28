@@ -15,7 +15,7 @@ export const getActive = query({
 export const getAll = query({
   args: {},
   handler: async (ctx) => {
-    return await ctx.db.query("stories").order("desc").collect();
+    return await ctx.db.query("stories").order("desc").take(50);
   },
 });
 

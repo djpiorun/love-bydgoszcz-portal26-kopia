@@ -144,7 +144,7 @@ export const getMediaConfig = query({
 export const getCategories = query({
   args: {},
   handler: async (ctx) => {
-    const categories = await ctx.db.query("category_settings").withIndex("by_order").collect();
+    const categories = await ctx.db.query("category_settings").withIndex("by_order").take(50);
     if (categories.length === 0) {
       return CATEGORY_DEFINITIONS.map((category, index) => ({
         key: category.value,
@@ -225,7 +225,7 @@ export const seedDefaultCategories = mutation({
     if (!userId) throw new Error("Unauthorized");
     const user = await ctx.db.get(userId);
     if (!user || user.role !== "admin") throw new Error("Unauthorized");
-    const existing = await ctx.db.query("category_settings").collect();
+    const existing = await ctx.db.query("category_settings").take(50);
     const existingKeys = new Set(existing.map((c) => c.key));
     const defaults = CATEGORY_DEFINITIONS.map((category, index) => ({
       key: category.value,
