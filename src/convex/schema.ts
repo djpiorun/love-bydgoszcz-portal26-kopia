@@ -1058,6 +1058,30 @@ const schema = defineSchema(
       createdAt: v.number(),
     }).index("by_isActive", ["isActive"]),
 
+    reels: defineTable({
+      title: v.string(),
+      description: v.optional(v.string()),
+      coverImage: v.optional(v.string()),
+      author: v.optional(v.string()),
+      category: v.optional(categoryValidator),
+      sourceType: v.union(
+        v.literal("upload"),
+        v.literal("link"),
+        v.literal("facebook"),
+        v.literal("instagram"),
+        v.literal("youtube"),
+      ),
+      videoUrl: v.string(),
+      embedUrl: v.optional(v.string()),
+      likes: v.optional(v.number()),
+      views: v.optional(v.number()),
+      isActive: v.boolean(),
+      publishedAt: v.number(),
+    })
+      .index("by_isActive", ["isActive"])
+      .index("by_category", ["category"])
+      .index("by_publishedAt", ["publishedAt"]),
+
     settings: defineTable({
       portalName: v.string(),
       seoDescription: v.string(),

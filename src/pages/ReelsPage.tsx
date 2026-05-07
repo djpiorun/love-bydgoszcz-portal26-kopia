@@ -1,12 +1,12 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { ChevronLeft, ChevronDown, X } from "lucide-react";
+import { ChevronLeft, X, Heart, MessageCircle, Eye, Play, ChevronDown } from "lucide-react";
 import { useNavigate, useParams } from "react-router";
 import { motion, AnimatePresence } from "framer-motion";
 import Comments from "@/components/Comments";
-import ReelItem from "@/components/ReelItem";
 import { useIsMobile } from "@/hooks/use-mobile";
+import type { Id } from "@/convex/_generated/dataModel";
 
 const categories = [
   { key: "miasto",        label: "Miasto",        color: "bg-blue-500" },
@@ -16,9 +16,174 @@ const categories = [
   { key: "gastronomia",   label: "Gastronomia",   color: "bg-orange-500" },
   { key: "bydgoszczanie", label: "Bydgoszczanie", color: "bg-violet-500" },
   { key: "medyczna",      label: "Medycyna",      color: "bg-teal-500" },
+  { key: "sport",         label: "Sport",         color: "bg-blue-600" },
+  { key: "polityka",      label: "Polityka",      color: "bg-slate-600" },
+  { key: "inwestycje",    label: "Inwestycje",    color: "bg-amber-600" },
 ] as const;
 
 type CategoryKey = (typeof categories)[number]["key"];
+
+type Reel = {
+  _id: Id<"reels">;
+  title: string;
+  description?: string;
+  coverImage?: string;
+  author?: string;
+  category?: string;
+  sourceType: "upload" | "link" | "facebook" | "instagram" | "youtube";
+  videoUrl: string;
+  embedUrl?: string;
+  likes?: number;
+  views?: number;
+  isActive: boolean;
+  publishedAt: number;
+};
+
+function ReelCard({
+  reel,
+  index,
+  activeIndex,
+  isLiked,
+  onToggleLike,
+  onShowComments,
+  showNextHint,
+}: {
+  reel: Reel;
+  index: number;
+  activeIndex: number;
+  isLiked: boolean;
+  onToggleLike: (id: string) => void;
+  onShowComments: (id: string) => void;
+  showNextHint?: boolean;
+}) {
+  const isActive = index === activeIndex;
+  const likeCount = Math.max(0, (reel.likes ?? 0) + (isLiked ? 1 : 0));
+
+  const renderVideo = () => {
+    if (reel.sourceType === "facebook" || reel.sourceType === "instagram") {
+      // Embed via iframe
+      const embedSrc = reel.embedUrl || reel.videoUrl;
+      return (
+        <iframe
+          src={embedSrc}
+          className="absolute inset-0 w-full h-full"
+          allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+          allowFullScreen
+          title={reel.title}
+        />
+      );
+    }
+    if (reel.sourceType === "youtube") {
+      const embedSrc = reel.embedUrl || reel.videoUrl.replace("watch?v=", "embed/").replace("youtu.be/", "youtube.com/embed/");
+      return (
+        <iframe
+          src={`${embedSrc}${isActive ? "?autoplay=1&mute=1" : ""}`}
+          className="absolute inset-0 w-full h-full"
+          allow="autoplay; encrypted-media"
+          allowFullScreen
+          title={reel.title}
+        />
+      );
+    }
+    // Direct video (upload or link)
+    return (
+      <video
+        src={reel.videoUrl}
+        className="absolute inset-0 w-full h-full object-cover"
+        autoPlay={isActive}
+        loop
+        muted
+        playsInline
+        poster={reel.coverImage}
+      />
+    );
+  };
+
+  return (
+    <div className="relative h-full w-full overflow-hidden bg-black">
+      {/* Video / Embed */}
+      {renderVideo()}
+
+      {/* Cover image fallback overlay when not active */}
+      {!isActive && reel.coverImage && (
+        <div className="absolute inset-0 z-10">
+          <img src={reel.coverImage} alt={reel.title} className="w-full h-full object-cover" />
+          <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-white/20 backdrop-blur-sm border border-white/30">
+              <Play className="w-6 h-6 text-white fill-white ml-1" />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Gradient overlays */}
+      <div className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-t from-black/80 via-transparent to-black/20" />
+
+      {/* Right side actions */}
+      <div className="absolute right-3 bottom-24 z-30 flex flex-col items-center gap-5">
+        <motion.button
+          type="button"
+          onClick={() => onToggleLike(reel._id)}
+          whileTap={{ scale: 0.85 }}
+          className="flex flex-col items-center gap-1"
+        >
+          <div className={`flex h-11 w-11 items-center justify-center rounded-full backdrop-blur-sm border transition-all duration-200 ${isLiked ? "bg-rose-500/80 border-rose-400" : "bg-black/30 border-white/20"}`}>
+            <Heart className={`w-5 h-5 transition-all duration-200 ${isLiked ? "fill-white text-white scale-110" : "text-white"}`} />
+          </div>
+          <span className="text-[11px] font-bold text-white drop-shadow">{likeCount > 0 ? likeCount : ""}</span>
+        </motion.button>
+
+        <motion.button
+          type="button"
+          onClick={() => onShowComments(reel._id)}
+          whileTap={{ scale: 0.85 }}
+          className="flex flex-col items-center gap-1"
+        >
+          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-black/30 backdrop-blur-sm border border-white/20">
+            <MessageCircle className="w-5 h-5 text-white" />
+          </div>
+          <span className="text-[11px] font-bold text-white drop-shadow">Komentarze</span>
+        </motion.button>
+
+        {(reel.views ?? 0) > 0 && (
+          <div className="flex flex-col items-center gap-1">
+            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-black/30 backdrop-blur-sm border border-white/20">
+              <Eye className="w-5 h-5 text-white" />
+            </div>
+            <span className="text-[11px] font-bold text-white drop-shadow">{reel.views}</span>
+          </div>
+        )}
+      </div>
+
+      {/* Bottom info */}
+      <div className="absolute bottom-0 left-0 right-16 z-30 p-4 pb-6">
+        {reel.author && (
+          <p className="text-[13px] font-black text-white/90 mb-1">@{reel.author}</p>
+        )}
+        <p className="text-sm font-bold text-white leading-snug line-clamp-2 mb-1">{reel.title}</p>
+        {reel.description && (
+          <p className="text-xs text-white/70 line-clamp-2">{reel.description}</p>
+        )}
+      </div>
+
+      {/* Next hint */}
+      <AnimatePresence>
+        {showNextHint && (
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 8 }}
+            className="pointer-events-none absolute bottom-4 left-1/2 z-30 -translate-x-1/2"
+          >
+            <div className="flex flex-col items-center gap-1">
+              <ChevronDown className="w-5 h-5 text-white/60 animate-bounce" />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
 
 export default function ReelsPage() {
   const { category } = useParams<{ category?: string }>();
@@ -26,13 +191,10 @@ export default function ReelsPage() {
   const activeCategory: CategoryKey = categories.some((c) => c.key === category)
     ? (category as CategoryKey)
     : categories[0].key;
-  const miastoArticles = useQuery(api.articles.getReels, { limit: 20, category: "miasto" as any });
-  const rozrywkaArticles = useQuery(api.articles.getReels, { limit: 20, category: "rozrywka" as any });
-  const kulturaArticles = useQuery(api.articles.getReels, { limit: 20, category: "kultura" as any });
-  const biznesArticles = useQuery(api.articles.getReels, { limit: 20, category: "biznes" as any });
-  const gastronomiaArticles = useQuery(api.articles.getReels, { limit: 20, category: "gastronomia" as any });
-  const bydgoszczanieArticles = useQuery(api.articles.getReels, { limit: 20, category: "bydgoszczanie" as any });
-  const medycznaArticles = useQuery(api.articles.getReels, { limit: 20, category: "medyczna" as any });
+
+  // Fetch reels for active category
+  const reels = useQuery(api.reels.list, { limit: 20, category: activeCategory as any });
+
   const navigate = useNavigate();
   const containerRef = useRef<HTMLDivElement>(null);
   const tabsRef = useRef<HTMLDivElement>(null);
@@ -45,20 +207,8 @@ export default function ReelsPage() {
   const [autoAdvancedCount, setAutoAdvancedCount] = useState(0);
   const [showNextHint, setShowNextHint] = useState(false);
   const progressIntervalRef = useRef<number | null>(null);
-  const updateLikeMutation = useMutation(api.articles.updateLike);
+  const toggleLikeMutation = useMutation(api.reels.toggleLike);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
-
-  const categoryArticles: Record<CategoryKey, typeof miastoArticles> = {
-    miasto: miastoArticles,
-    rozrywka: rozrywkaArticles,
-    kultura: kulturaArticles,
-    biznes: biznesArticles,
-    gastronomia: gastronomiaArticles,
-    bydgoszczanie: bydgoszczanieArticles,
-    medyczna: medycznaArticles,
-  };
-
-  const articles = categoryArticles[activeCategory];
 
   const currentCategoryIndex = useMemo(
     () => Math.max(0, categories.findIndex((c) => c.key === activeCategory)),
@@ -76,9 +226,9 @@ export default function ReelsPage() {
   }, [activeCategory]);
 
   useEffect(() => {
-    const saved = localStorage.getItem("reels_liked_articles");
+    const saved = localStorage.getItem("reels_liked");
     if (!saved) return;
-    try { setLiked(JSON.parse(saved)); } catch { localStorage.removeItem("reels_liked_articles"); }
+    try { setLiked(JSON.parse(saved)); } catch { localStorage.removeItem("reels_liked"); }
   }, []);
 
   useEffect(() => {
@@ -92,80 +242,65 @@ export default function ReelsPage() {
     const onScroll = () => {
       const viewportHeight = container.clientHeight || window.innerHeight;
       const idx = Math.round(container.scrollTop / viewportHeight);
-      if (idx !== activeIndex && idx >= 0 && idx < (articles?.length ?? 0)) {
+      if (idx !== activeIndex && idx >= 0 && idx < (reels?.length ?? 0)) {
         setActiveIndex(idx);
         setTimerProgress(0);
       }
     };
     container.addEventListener("scroll", onScroll, { passive: true });
     return () => container.removeEventListener("scroll", onScroll);
-  }, [activeIndex, articles]);
+  }, [activeIndex, reels]);
 
   useEffect(() => {
     if (progressIntervalRef.current) {
       window.clearInterval(progressIntervalRef.current);
       progressIntervalRef.current = null;
     }
-
-    if (!articles || articles.length === 0 || isTouching || showComments) return;
-
+    if (!reels || reels.length === 0 || isTouching || showComments) return;
     progressIntervalRef.current = window.setInterval(() => {
       setTimerProgress((prev) => {
         const next = prev + 100 / 60;
         return next >= 100 ? 100 : next;
       });
     }, 100);
-
     return () => {
       if (progressIntervalRef.current) {
         window.clearInterval(progressIntervalRef.current);
         progressIntervalRef.current = null;
       }
     };
-  }, [activeIndex, activeCategory, articles, isTouching, showComments]);
+  }, [activeIndex, activeCategory, reels, isTouching, showComments]);
 
   useEffect(() => {
     setShowNextHint(timerProgress >= 83);
-
-    if (timerProgress < 100 || !articles || articles.length === 0) return;
-
-    const isLastVisibleArticle = activeIndex >= articles.length - 1;
-    const reachedCategoryStep = autoAdvancedCount + 1 >= 8;
-
-    if (!isLastVisibleArticle && !reachedCategoryStep) {
+    if (timerProgress < 100 || !reels || reels.length === 0) return;
+    const isLastReel = activeIndex >= reels.length - 1;
+    const reachedStep = autoAdvancedCount + 1 >= 8;
+    if (!isLastReel && !reachedStep) {
       const nextIndex = activeIndex + 1;
       const viewportHeight = containerRef.current?.clientHeight || window.innerHeight;
-      containerRef.current?.scrollTo({
-        top: nextIndex * viewportHeight,
-        behavior: "smooth",
-      });
+      containerRef.current?.scrollTo({ top: nextIndex * viewportHeight, behavior: "smooth" });
       setActiveIndex(nextIndex);
       setAutoAdvancedCount((prev) => prev + 1);
       setTimerProgress(0);
       return;
     }
-
     if (currentCategoryIndex < categories.length - 1) {
       setTimerProgress(0);
       setAutoAdvancedCount(0);
       goToCategory(currentCategoryIndex + 1);
       return;
     }
-
-    if (!isLastVisibleArticle) {
+    if (!isLastReel) {
       const nextIndex = activeIndex + 1;
       const viewportHeight = containerRef.current?.clientHeight || window.innerHeight;
-      containerRef.current?.scrollTo({
-        top: nextIndex * viewportHeight,
-        behavior: "smooth",
-      });
+      containerRef.current?.scrollTo({ top: nextIndex * viewportHeight, behavior: "smooth" });
       setActiveIndex(nextIndex);
       setTimerProgress(0);
       return;
     }
-
     setTimerProgress(0);
-  }, [timerProgress, articles, activeIndex, autoAdvancedCount, currentCategoryIndex]);
+  }, [timerProgress, reels, activeIndex, autoAdvancedCount, currentCategoryIndex]);
 
   const goToCategory = (idx: number) => {
     const next = categories[idx];
@@ -177,9 +312,9 @@ export default function ReelsPage() {
     const was = liked[id];
     const next = { ...liked, [id]: !was };
     setLiked(next);
-    localStorage.setItem("reels_liked_articles", JSON.stringify(next));
-    try { await updateLikeMutation({ id: id as any, isLiked: !was }); }
-    catch { const r = { ...liked, [id]: was }; setLiked(r); localStorage.setItem("reels_liked_articles", JSON.stringify(r)); }
+    localStorage.setItem("reels_liked", JSON.stringify(next));
+    try { await toggleLikeMutation({ id: id as Id<"reels">, isLiked: !was }); }
+    catch { const r = { ...liked, [id]: was }; setLiked(r); localStorage.setItem("reels_liked", JSON.stringify(r)); }
   };
 
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -197,7 +332,7 @@ export default function ReelsPage() {
     if (dx > 0 && currentCategoryIndex > 0) goToCategory(currentCategoryIndex - 1);
   };
 
-  if (articles === undefined) {
+  if (reels === undefined) {
     return (
       <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black">
         <div className="h-8 w-8 animate-spin rounded-full border-4 border-white border-t-transparent" />
@@ -206,6 +341,32 @@ export default function ReelsPage() {
   }
 
   const activeCat = categories.find((c) => c.key === visibleCategoryBadge);
+
+  const reelsList = (
+    <>
+      {reels.map((reel, index) => (
+        <div key={reel._id} className="h-[100dvh] w-full snap-start snap-always">
+          <ReelCard
+            reel={reel as Reel}
+            index={index}
+            activeIndex={activeIndex}
+            isLiked={!!liked[reel._id]}
+            onToggleLike={toggleLike}
+            onShowComments={setShowComments}
+            showNextHint={showNextHint && index === activeIndex}
+          />
+        </div>
+      ))}
+      {reels.length === 0 && (
+        <div className="flex h-[100dvh] items-center justify-center px-8 text-center">
+          <div>
+            <p className="text-lg font-black text-white">Brak rolek</p>
+            <p className="mt-2 text-sm text-white/60">Przesuń w lewo lub prawo, aby zmienić kategorię.</p>
+          </div>
+        </div>
+      )}
+    </>
+  );
 
   return (
     <div
@@ -216,7 +377,7 @@ export default function ReelsPage() {
       {/* Progress Bar */}
       <div className={`absolute z-40 h-[3px] bg-white/15 ${isMobile ? 'inset-x-0 top-0' : 'left-1/2 -translate-x-1/2 top-0 w-full max-w-[450px] rounded-t-3xl overflow-hidden'}`}>
         <motion.div
-          className="h-full bg-blue-500 shadow-[0_0_16px_rgba(59,130,246,0.6)]"
+          className="h-full bg-rose-500 shadow-[0_0_16px_rgba(244,63,94,0.6)]"
           animate={{ width: `${timerProgress}%` }}
           transition={{ duration: 0.08, ease: "linear" }}
         />
@@ -224,33 +385,13 @@ export default function ReelsPage() {
 
       {/* Desktop: Centered vertical container */}
       {!isMobile && (
-        <div className="absolute inset-0 flex items-center justify-center">
+        <div className="absolute inset-0 flex items-center justify-center bg-black/60">
           <div
             ref={containerRef}
-            className="relative h-full w-full max-w-[450px] overflow-y-scroll snap-y snap-mandatory scrollbar-hide rounded-3xl"
+            className="relative h-full w-full max-w-[450px] overflow-y-scroll snap-y snap-mandatory scrollbar-hide"
             style={{ WebkitOverflowScrolling: "touch" }}
           >
-            {((articles as typeof miastoArticles) ?? []).map((article, index) => (
-              <div key={article._id} className="h-[100dvh] w-full snap-start snap-always">
-                <ReelItem
-                  article={article}
-                  index={index}
-                  activeIndex={activeIndex}
-                  isLiked={!!liked[article._id]}
-                  onToggleLike={toggleLike}
-                  onShowComments={setShowComments}
-                  showNextHint={showNextHint && index === activeIndex}
-                />
-              </div>
-            ))}
-            {articles !== undefined && articles.length === 0 && (
-              <div className="flex h-[100dvh] items-center justify-center px-8 text-center">
-                <div>
-                  <p className="text-lg font-black text-white">Brak rolek</p>
-                  <p className="mt-2 text-sm text-white/60">Przesuń w lewo lub prawo, aby zmienić kategorię.</p>
-                </div>
-              </div>
-            )}
+            {reelsList}
           </div>
         </div>
       )}
@@ -262,30 +403,11 @@ export default function ReelsPage() {
           className="absolute inset-0 overflow-y-scroll snap-y snap-mandatory scrollbar-hide"
           style={{ WebkitOverflowScrolling: "touch" }}
         >
-          {((articles as typeof miastoArticles) ?? []).map((article, index) => (
-            <div key={article._id} className="h-[100dvh] w-full snap-start snap-always">
-              <ReelItem
-                article={article}
-                index={index}
-                activeIndex={activeIndex}
-                isLiked={!!liked[article._id]}
-                onToggleLike={toggleLike}
-                onShowComments={setShowComments}
-                showNextHint={showNextHint && index === activeIndex}
-              />
-            </div>
-          ))}
-          {articles !== undefined && articles.length === 0 && (
-            <div className="flex h-[100dvh] items-center justify-center px-8 text-center">
-              <div>
-                <p className="text-lg font-black text-white">Brak rolek</p>
-                <p className="mt-2 text-sm text-white/60">Przesuń w lewo lub prawo, aby zmienić kategorię.</p>
-              </div>
-            </div>
-          )}
+          {reelsList}
         </div>
       )}
 
+      {/* Top overlay: back button + logo + category tabs */}
       <div
         className={`pointer-events-none absolute top-0 z-30 ${isMobile ? 'inset-x-0' : 'left-1/2 -translate-x-1/2 w-full max-w-[450px]'}`}
         style={{ background: "linear-gradient(to bottom, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.38) 55%, rgba(0,0,0,0) 100%)" }}
@@ -300,19 +422,17 @@ export default function ReelsPage() {
             >
               <ChevronLeft className="h-4.5 w-4.5" />
             </button>
-
             <img
               src="/logo-love-bydgoszcz.png"
               alt="Love Bydgoszcz"
               className="h-11 w-auto max-w-[13rem] object-contain drop-shadow-[0_3px_12px_rgba(0,0,0,0.6)]"
             />
-
             <div className="h-9 w-9 shrink-0" />
           </div>
 
           <div ref={tabsRef} className="mt-2.5 flex gap-1.5 overflow-x-auto scrollbar-hide pb-2">
             {categories.map((cat) => {
-              const isActive = cat.key === activeCategory;
+              const isActiveCat = cat.key === activeCategory;
               return (
                 <button
                   key={cat.key}
@@ -320,7 +440,7 @@ export default function ReelsPage() {
                   type="button"
                   onClick={() => goToCategory(categories.findIndex((c) => c.key === cat.key))}
                   className={`shrink-0 rounded-full px-3 py-1 text-[10px] font-black transition-all duration-150 active:scale-95 ${
-                    isActive
+                    isActiveCat
                       ? `${cat.color} text-white shadow-[0_4px_16px_-6px_rgba(0,0,0,0.5)]`
                       : "bg-white/18 text-white/80 backdrop-blur-sm"
                   }`}
@@ -333,6 +453,7 @@ export default function ReelsPage() {
         </div>
       </div>
 
+      {/* Category badge flash */}
       <AnimatePresence>
         {activeCat && (
           <motion.div
@@ -356,6 +477,7 @@ export default function ReelsPage() {
         )}
       </AnimatePresence>
 
+      {/* Comments drawer */}
       <AnimatePresence>
         {showComments && (
           <>

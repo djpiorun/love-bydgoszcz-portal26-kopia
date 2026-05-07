@@ -21,6 +21,7 @@ import AdminLayout from "./pages/admin/AdminLayout.tsx";
 import AdminDashboard from "./pages/admin/AdminDashboard.tsx";
 import AdminArticles from "./pages/admin/AdminArticles.tsx";
 import AdminStories from "./pages/admin/AdminStories.tsx";
+import AdminReels from "./pages/admin/AdminReels.tsx";
 import AdminEvents from "./pages/admin/AdminEvents.tsx";
 import AdminComments from "./pages/admin/AdminComments.tsx";
 import AdminUsers from "./pages/admin/AdminUsers.tsx";
@@ -237,6 +238,7 @@ function AnimatedRoutes() {
             <Route index element={<AdminDashboard />} />
             <Route path="artykuly" element={<AdminArticles />} />
             <Route path="stories" element={<AdminStories />} />
+            <Route path="rolki" element={<AdminReels />} />
             <Route path="wydarzenia" element={<AdminEvents />} />
             <Route path="media" element={<AdminMedia />} />
             <Route path="komentarze" element={<AdminComments />} />

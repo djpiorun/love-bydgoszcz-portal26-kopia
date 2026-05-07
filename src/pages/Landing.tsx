@@ -10,6 +10,7 @@ import BydgoszczanieSlider from "@/components/landing/BydgoszczanieSlider";
 import { HomepageDirectoryFeedSections } from "@/components/landing/HomepageDirectoryFeed";
 import HomepageHeroAd from "@/components/ads/HomepageHeroAd";
 import PartnerLogosStrip from "@/components/ads/PartnerLogosStrip";
+import ReelsStrip from "@/components/landing/ReelsStrip";
 import SEO from "@/components/SEO";
 import { Building2, Music, Palette, Briefcase, UtensilsCrossed, Users, Zap, MapPin, ChevronRight, ChevronLeft, Trophy, HardHat, Scale, Newspaper } from "lucide-react";
 import { useQuery } from "convex/react";
@@ -868,6 +869,9 @@ export default function Landing() {
             <section className="max-w-7xl mx-auto px-4 pb-4 sm:px-6 lg:px-8">
               <PartnerLogosStrip title="Partnerzy Love Bydgoszcz" className="pt-4" />
             </section>
+
+            {/* Rolki strip — above Polecane Publikacje */}
+            <ReelsStrip />
 
             {/* Polecane Nasze Publikacje — above Miasto */}
             <PolecanePubSection />
