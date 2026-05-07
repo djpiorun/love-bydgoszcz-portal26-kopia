@@ -534,6 +534,35 @@ function ImportantBanner() {
 
 /** KOMUNIKAT PRASOWY — ramka na dole artykułu */
 /** DEPRESJA — ramka wsparcia kryzysowego na dole artykułu */
+function BeingUpdatedBanner() {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, delay: 0.3 }}
+      className="mt-8 overflow-hidden rounded-2xl border-2 border-amber-200 bg-gradient-to-br from-amber-50 via-white to-yellow-50 shadow-lg shadow-amber-100/50 dark:from-amber-950/30 dark:via-background dark:to-yellow-950/20 dark:border-amber-800/50"
+    >
+      <div className="h-1.5 w-full bg-gradient-to-r from-amber-400 via-yellow-400 to-orange-400" />
+      <div className="flex items-start gap-4 p-5 sm:p-6">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 shadow-md shadow-amber-400/30">
+          <motion.div
+            animate={{ rotate: 360 }}
+            transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
+          >
+            <RefreshCcw className="h-5 w-5 text-white" />
+          </motion.div>
+        </div>
+        <div>
+          <p className="text-xs font-black uppercase tracking-widest text-amber-600 dark:text-amber-400 mb-1">W trakcie aktualizacji</p>
+          <p className="text-sm font-semibold text-foreground leading-relaxed">
+            Publikacja w trakcie aktualizacji. Pilny komunikat zostanie uzupełniony gdy uda nam się uzyskać więcej informacji.
+          </p>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
 function DepressionSupportBox() {
   return (
     <motion.div
@@ -1122,9 +1151,15 @@ function renderElement(
 
     case "author_footer": {
       const footerStyle = (article as any).authorFooterStyle ?? "graphic";
-      if (footerStyle === "none") return (article as any).labelDepresja ? <DepressionSupportBox key="depression_box" /> : null;
+      if (footerStyle === "none") return (
+        <div key="author_footer_group_none">
+          {(article as any).labelBeingUpdated && <BeingUpdatedBanner />}
+          {(article as any).labelDepresja ? <DepressionSupportBox key="depression_box" /> : null}
+        </div>
+      );
       return (
         <div key="author_footer_group">
+          {(article as any).labelBeingUpdated && <BeingUpdatedBanner />}
           {article.labelOurNews && <OurNewsFooterBlock title={article.title} />}
           {(article as any).labelDepresja && <DepressionSupportBox />}
           <AuthorFooterCard
@@ -2065,6 +2100,16 @@ export default function ArticlePage() {
           <div className={articleLayout === "hero" || articleLayout === "magazine" ? articleContainerClass : ""}>
             <ArticleInlineAd placement="below_article" />
           </div>
+
+          {(article as any).labelBeingUpdated && (
+            articleLayout === "hero" || articleLayout === "magazine" ? (
+              <div className={articleContainerClass}>
+                <BeingUpdatedBanner />
+              </div>
+            ) : (
+              <BeingUpdatedBanner />
+            )
+          )}
 
           {article.labelOurNews && (
             articleLayout === "hero" || articleLayout === "magazine" ? (
