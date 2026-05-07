@@ -540,6 +540,7 @@ export type ArticleType = {
   labelMustKnow?: boolean;
   labelAuthorArticle?: boolean;
   label18Plus?: boolean;
+  labelBeingUpdated?: boolean;
   bibliography?: string;
   sources?: string;
   footerInfo?: string;

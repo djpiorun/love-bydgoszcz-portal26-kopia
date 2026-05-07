@@ -128,6 +128,7 @@ type ArticleType = {
   labelAuthorArticle?: boolean;
   label18Plus?: boolean;
   labelDepresja?: boolean;
+  labelBeingUpdated?: boolean;
   bibliography?: string;
   sources?: string;
   footerInfo?: string;
@@ -714,6 +715,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     labelAuthorArticle: article?.labelAuthorArticle ?? false,
     label18Plus: article?.label18Plus ?? false,
     labelDepresja: article?.labelDepresja ?? false,
+    labelBeingUpdated: article?.labelBeingUpdated ?? false,
     bibliography: article?.bibliography ?? "",
     sources: article?.sources ?? "",
     footerInfo: article?.footerInfo ?? "",
@@ -1252,6 +1254,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
     form.labelAuthorArticle,
     form.label18Plus,
     form.labelDepresja,
+    form.labelBeingUpdated,
   ].filter(Boolean).length;
 
   const addTag = () => {
@@ -1693,6 +1696,7 @@ export default function ArticleEditor({ article, onSave, onCancel }: ArticleEdit
         labelAuthorArticle: form.labelAuthorArticle,
         label18Plus: form.label18Plus,
         labelDepresja: form.labelDepresja,
+        labelBeingUpdated: form.labelBeingUpdated,
         bibliography: form.bibliography || undefined,
         sources: form.sources || undefined,
         footerInfo: form.footerInfo || undefined,
@@ -3089,6 +3093,7 @@ const wynik = "przyklad";</code></pre>`).run();
                               { key: "labelAuthorArticle", label: "ARTYKUŁ AUTORA", color: "bg-teal-100 text-teal-700 border-teal-200" },
                               { key: "label18Plus", label: "18+", color: "bg-rose-100 text-rose-700 border-rose-200" },
                               { key: "labelDepresja", label: "DEPRESJA", color: "bg-violet-100 text-violet-700 border-violet-200" },
+                              { key: "labelBeingUpdated", label: "W TRAKCIE AKTUALIZACJI", color: "bg-amber-100 text-amber-700 border-amber-200" },
                             ].map(({ key, label, color }) => (
                               <button key={key} type="button" onClick={() => set(key as keyof ArticleType, !(form as any)[key])}
                                 className={`px-2.5 py-1 rounded-lg text-xs font-bold border-2 transition-all ${(form as any)[key] ? color + " border-current" : "bg-muted text-muted-foreground border-border hover:border-border/80"}`}

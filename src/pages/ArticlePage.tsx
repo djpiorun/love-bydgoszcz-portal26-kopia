@@ -30,7 +30,7 @@ import {
   Newspaper, Mic, BarChart2, FileText, Lightbulb, Users, Send,
   DollarSign, ExternalLink, BookOpen,
   RefreshCw, Link2, ShieldCheck, Flame, Home, ZoomIn, X,
-  PhoneCall, HeartHandshake,
+  PhoneCall, HeartHandshake, RefreshCcw,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useIsMobile } from "@/hooks/use-mobile";
