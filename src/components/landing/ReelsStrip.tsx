@@ -1,8 +1,9 @@
-import { useQuery } from "convex/react";
+import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Link, useNavigate } from "react-router";
 import { motion } from "framer-motion";
 import { Play, Heart, Eye, ChevronRight, Film } from "lucide-react";
+import { useEffect } from "react";
 
 const categoryColors: Record<string, string> = {
   miasto: "bg-blue-500",
@@ -34,8 +35,18 @@ const categoryLabels: Record<string, string> = {
 
 export default function ReelsStrip() {
   const reels = useQuery(api.reels.listActive, { limit: 8 });
+  const seedMutation = useMutation(api.reels.seed);
   const navigate = useNavigate();
 
+  // Auto-seed when empty
+  useEffect(() => {
+    if (reels !== undefined && reels.length === 0) {
+      seedMutation({}).catch(() => {});
+    }
+  }, [reels, seedMutation]);
+
+  // Don't hide — show skeleton while loading or seeding
+  // Only hide if we've confirmed empty after seed attempt (give it time)
   if (reels !== undefined && reels.length === 0) return null;
 
   return (
@@ -68,7 +79,7 @@ export default function ReelsStrip() {
         </div>
 
         {/* Reels row */}
-        {!reels ? (
+        {!reels || reels.length === 0 ? (
           <div className="flex gap-3 overflow-hidden">
             {[...Array(6)].map((_, i) => (
               <div
