@@ -83,8 +83,7 @@ function ErrorMessage({ message }: { message: string | null }) {
     <div className="mt-3 flex items-start gap-3 rounded-[1rem] border border-red-400/25 bg-red-500/10 px-4 py-3 text-sm text-red-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
       <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-300" />
       <div>
-        <p className="font-semibold">Nie udało się zalogować</p>
-        <p className="text-red-100/85">{message}</p>
+        <p className="font-semibold">Nieudana próba logowania, popraw dane i zaloguj się ponownie.</p>
       </div>
     </div>
   );
@@ -141,8 +140,8 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
 
       await new Promise((resolve) => setTimeout(resolve, 250));
       navigate(redirectTarget, { replace: true });
-    } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : "Nie udało się zalogować");
+    } catch (_submitError) {
+      setError("Nieudana próba logowania, popraw dane i zaloguj się ponownie.");
       setIsLoading(false);
     }
   };
