@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { toast } from "sonner";
-import { Plus, Edit, Trash2, Save, X, Play, Eye, EyeOff, Film, Link, Facebook, Instagram, Youtube, Upload } from "lucide-react";
+import { Plus, Edit, Trash2, Save, X, Play, Eye, EyeOff, Film, Link, Facebook, Instagram, Youtube, Upload, Sparkles } from "lucide-react";
 import type { Id } from "@/convex/_generated/dataModel";
 
 const CATEGORIES = [
@@ -40,6 +40,7 @@ interface ReelFormData {
   videoUrl: string;
   embedUrl: string;
   isActive: boolean;
+  showInStories: boolean;
 }
 
 const defaultForm: ReelFormData = {
@@ -52,6 +53,7 @@ const defaultForm: ReelFormData = {
   videoUrl: "",
   embedUrl: "",
   isActive: true,
+  showInStories: false,
 };
 
 export default function AdminReels() {
@@ -79,6 +81,7 @@ export default function AdminReels() {
       videoUrl: reel.videoUrl,
       embedUrl: reel.embedUrl ?? "",
       isActive: reel.isActive,
+      showInStories: reel.showInStories ?? false,
     });
   };
 
@@ -110,6 +113,7 @@ export default function AdminReels() {
         videoUrl: formData.videoUrl.trim(),
         embedUrl: formData.embedUrl.trim() || undefined,
         isActive: formData.isActive,
+        showInStories: formData.showInStories,
       };
 
       if (editingId) {
@@ -299,17 +303,34 @@ export default function AdminReels() {
               />
             </div>
 
-            <div className="md:col-span-2 flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => setFormData(p => ({ ...p, isActive: !p.isActive }))}
-                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${formData.isActive ? "bg-primary" : "bg-slate-200"}`}
-              >
-                <span className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${formData.isActive ? "translate-x-6" : "translate-x-1"}`} />
-              </button>
-              <span className="text-sm font-semibold text-slate-700">
-                {formData.isActive ? "Aktywna (widoczna publicznie)" : "Nieaktywna (ukryta)"}
-              </span>
+            <div className="md:col-span-2 flex flex-col gap-3">
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setFormData(p => ({ ...p, isActive: !p.isActive }))}
+                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${formData.isActive ? "bg-primary" : "bg-slate-200"}`}
+                >
+                  <span className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${formData.isActive ? "translate-x-6" : "translate-x-1"}`} />
+                </button>
+                <span className="text-sm font-semibold text-slate-700">
+                  {formData.isActive ? "Aktywna (widoczna publicznie)" : "Nieaktywna (ukryta)"}
+                </span>
+              </div>
+              <div className="flex items-center gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3">
+                <button
+                  type="button"
+                  onClick={() => setFormData(p => ({ ...p, showInStories: !p.showInStories }))}
+                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${formData.showInStories ? "bg-rose-500" : "bg-slate-200"}`}
+                >
+                  <span className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${formData.showInStories ? "translate-x-6" : "translate-x-1"}`} />
+                </button>
+                <div>
+                  <p className="text-sm font-bold text-rose-700">
+                    {formData.showInStories ? "✓ Wyświetlana w Relacje i Stories" : "Wyświetl w Relacje i Stories"}
+                  </p>
+                  <p className="text-xs text-rose-500 mt-0.5">Rolka pojawi się w sekcji Stories na stronie głównej</p>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -366,6 +387,11 @@ export default function AdminReels() {
                   {!reel.isActive && (
                     <div className="absolute top-2 left-2 bg-black/60 text-white text-[10px] font-bold px-2 py-0.5 rounded-md backdrop-blur-sm">
                       NIEAKTYWNA
+                    </div>
+                  )}
+                  {reel.showInStories && (
+                    <div className="absolute bottom-2 left-2 bg-rose-500/90 text-white text-[9px] font-bold px-2 py-0.5 rounded-md backdrop-blur-sm flex items-center gap-1">
+                      <Sparkles className="w-2.5 h-2.5" /> Stories
                     </div>
                   )}
                   <div className="absolute top-2 right-2 flex items-center gap-1 bg-black/50 text-white text-[10px] font-bold px-2 py-0.5 rounded-md backdrop-blur-sm">

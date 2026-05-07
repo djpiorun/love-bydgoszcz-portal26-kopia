@@ -45,6 +45,17 @@ export const listActive = query({
   },
 });
 
+export const listForStories = query({
+  args: {},
+  handler: async (ctx) => {
+    return await ctx.db
+      .query("reels")
+      .withIndex("by_showInStories", (q) => q.eq("showInStories", true))
+      .order("desc")
+      .take(10);
+  },
+});
+
 export const listAll = query({
   args: {},
   handler: async (ctx) => {
@@ -70,6 +81,7 @@ export const create = mutation({
     videoUrl: v.string(),
     embedUrl: v.optional(v.string()),
     isActive: v.boolean(),
+    showInStories: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
     await requireAdmin(ctx);
@@ -100,6 +112,7 @@ export const update = mutation({
     videoUrl: v.optional(v.string()),
     embedUrl: v.optional(v.string()),
     isActive: v.optional(v.boolean()),
+    showInStories: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
     await requireAdmin(ctx);

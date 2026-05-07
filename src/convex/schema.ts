@@ -1076,11 +1076,13 @@ const schema = defineSchema(
       likes: v.optional(v.number()),
       views: v.optional(v.number()),
       isActive: v.boolean(),
+      showInStories: v.optional(v.boolean()),
       publishedAt: v.number(),
     })
       .index("by_isActive", ["isActive"])
       .index("by_category", ["category"])
-      .index("by_publishedAt", ["publishedAt"]),
+      .index("by_publishedAt", ["publishedAt"])
+      .index("by_showInStories", ["showInStories"]),
 
     settings: defineTable({
       portalName: v.string(),
