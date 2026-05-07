@@ -105,9 +105,14 @@ const categoryButtonColors: Record<CategorySectionProps["category"], string> = {
   nasze_dzialania: "hover:bg-purple-600 hover:text-white hover:border-purple-600 group-hover:bg-purple-600 group-hover:text-white group-hover:border-purple-600",
 };
 
-export default function CategorySection({ id, title, category, description, icon, accentColor, className = "" }: CategorySectionProps) {
-  const articles = useQuery(api.articles.list, { category, limit: 7 });
-  const resolvedArticles = useResolvedArticles(articles);
+export default function CategorySection({ id, title, category, description, icon, accentColor, className = "", prefetchedArticles }: CategorySectionProps & { prefetchedArticles?: any[] }) {
+  // Only fetch from DB if no prefetched articles provided
+  const fetchedArticles = useQuery(
+    api.articles.list,
+    prefetchedArticles !== undefined ? "skip" : { category, limit: 7 }
+  );
+  const articlesToUse = prefetchedArticles !== undefined ? prefetchedArticles.slice(0, 7) : fetchedArticles;
+  const resolvedArticles = useResolvedArticles(articlesToUse as any);
   const navigate = useNavigate();
   const shellClass = categoryShells[category];
   const orbClass = categoryOrbs[category];
@@ -217,7 +222,7 @@ export default function CategorySection({ id, title, category, description, icon
                 </div>
 
                 <div className="grid content-start grid-cols-1 gap-6 sm:grid-cols-2">
-                  {resolvedArticles.slice(3).map((article, i) => (
+                  {resolvedArticles.slice(3).map((article: any, i: number) => (
                     <motion.div
                       key={article._id}
                       initial={{ opacity: 0, y: 24 }}

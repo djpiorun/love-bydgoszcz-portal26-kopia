@@ -236,12 +236,13 @@ export default function Navbar() {
   const location   = useLocation();
   const isMobile   = useIsMobile();
 
-  const menuData = useQuery(api.menuItems.list);
-  const pageMenuLinksData = useQuery(api.pages.listVisibleInMenu) ?? [];
+  const navData = useQuery(api.menuItems.getNavData);
+  const menuData = navData?.menuItems;
+  const pageMenuLinksData = navData?.menuPages ?? [];
   const hasConvexData = menuData !== undefined && menuData.length > 0;
 
   const moreLinks: NavItem[] = hasConvexData
-    ? menuData.filter(i => i.placement === "more" && i.isActive).sort((a, b) => a.order - b.order)
+    ? menuData!.filter(i => i.placement === "more" && i.isActive).sort((a, b) => a.order - b.order)
         .map(i => ({ name: i.label, path: i.path, icon: resolveIcon(i.icon), tooltip: i.tooltip, desc: i.tooltip }))
     : MORE_ITEMS;
 
@@ -253,7 +254,7 @@ export default function Navbar() {
   }));
 
   const kontaktLinksBase: NavItem[] = hasConvexData
-    ? menuData.filter(i => i.placement === "kontakt" && i.isActive).sort((a, b) => a.order - b.order)
+    ? menuData!.filter(i => i.placement === "kontakt" && i.isActive).sort((a, b) => a.order - b.order)
         .map(i => ({ name: i.label, path: i.path, icon: resolveIcon(i.icon), tooltip: i.tooltip, desc: i.tooltip }))
     : KONTAKT_ITEMS;
 

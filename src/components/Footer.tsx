@@ -5,8 +5,9 @@ import { useAuth } from "@/hooks/use-auth";
 import { Facebook, Instagram, Youtube, Twitter, Mail, MapPin, Phone, Newspaper, Users, Heart, FileText } from "lucide-react";
 
 export default function Footer() {
-  const settings = useQuery(api.settings.get);
-  const footerPages = useQuery(api.pages.listVisibleInFooter) ?? [];
+  const footerData = useQuery(api.settings.getFooterData);
+  const settings = footerData?.settings;
+  const footerPages = footerData?.footerPages ?? [];
   const { isAuthenticated } = useAuth();
   const portalName = settings?.portalName || "Love Bydgoszcz";
   const footerDescription =

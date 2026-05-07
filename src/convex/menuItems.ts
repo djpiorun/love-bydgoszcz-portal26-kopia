@@ -103,3 +103,17 @@ export const seedDefault = mutation({
     return { seeded: true };
   },
 });
+
+export const getNavData = query({
+  args: {},
+  handler: async (ctx) => {
+    const [menuItems, pages] = await Promise.all([
+      ctx.db.query("menu_items").withIndex("by_order").order("asc").take(50),
+      ctx.db.query("pages").withIndex("by_order").order("asc").take(50),
+    ]);
+    const menuPages = pages.filter(
+      (p) => !p.deletedAt && !p.archivedAt && p.status === "published" && p.isVisibleInMenu
+    );
+    return { menuItems, menuPages };
+  },
+});

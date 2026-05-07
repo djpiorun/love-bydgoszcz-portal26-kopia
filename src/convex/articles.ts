@@ -1359,3 +1359,47 @@ export const backfillBydgoszczanieProfiles = mutation({
     return { updated: articles.length };
   },
 });
+
+export const listForLanding = query({
+  args: {},
+  handler: async (ctx) => {
+    // Fetch recent articles across all categories in one pass
+    const articles = await ctx.db
+      .query("articles")
+      .withIndex("by_publishedAt")
+      .order("desc")
+      .take(200);
+
+    const publicArticles = articles.filter(isPublicArticle);
+
+    // Group by category, keep top 10 per category
+    const byCategory: Record<string, typeof publicArticles> = {};
+    for (const a of publicArticles) {
+      if (!a.category) continue;
+      if (!byCategory[a.category]) byCategory[a.category] = [];
+      if (byCategory[a.category].length < 10) byCategory[a.category].push(a);
+    }
+
+    // Batch author image lookups
+    const userIds = [...new Set(publicArticles.map(a => a.authorUserId).filter(Boolean))];
+    const userMap = new Map<string, string>();
+    for (const uid of userIds) {
+      const user = await ctx.db.get(uid as any);
+      const img = (user as any)?.image;
+      if (img) userMap.set(uid as string, img);
+    }
+
+    // Attach author images
+    const withImages: Record<string, typeof publicArticles> = {};
+    for (const [cat, arts] of Object.entries(byCategory)) {
+      withImages[cat] = arts.map(a => {
+        if (a.authorUserId && userMap.has(a.authorUserId as string)) {
+          return { ...a, authorImageUrl: userMap.get(a.authorUserId as string) };
+        }
+        return a;
+      });
+    }
+
+    return withImages;
+  },
+});

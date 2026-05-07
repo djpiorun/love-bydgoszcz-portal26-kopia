@@ -249,3 +249,17 @@ export const seedDefaultCategories = mutation({
     return { added, total: defaults.length };
   },
 });
+
+export const getFooterData = query({
+  args: {},
+  handler: async (ctx) => {
+    const [settings, pages] = await Promise.all([
+      ctx.db.query("settings").first(),
+      ctx.db.query("pages").withIndex("by_order").order("asc").take(50),
+    ]);
+    const footerPages = pages.filter(
+      (p) => !p.deletedAt && !p.archivedAt && p.status === "published" && p.isVisibleInFooter
+    );
+    return { settings, footerPages };
+  },
+});
