@@ -48,11 +48,12 @@ export const listActive = query({
 export const listForStories = query({
   args: {},
   handler: async (ctx) => {
-    return await ctx.db
+    const active = await ctx.db
       .query("reels")
-      .withIndex("by_showInStories", (q) => q.eq("showInStories", true))
+      .withIndex("by_isActive", (q) => q.eq("isActive", true))
       .order("desc")
-      .take(10);
+      .take(50);
+    return active.filter((r) => r.showInStories === true).slice(0, 10);
   },
 });
 

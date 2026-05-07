@@ -1081,8 +1081,7 @@ const schema = defineSchema(
     })
       .index("by_isActive", ["isActive"])
       .index("by_category", ["category"])
-      .index("by_publishedAt", ["publishedAt"])
-      .index("by_showInStories", ["showInStories"]),
+      .index("by_publishedAt", ["publishedAt"]),
 
     settings: defineTable({
       portalName: v.string(),
